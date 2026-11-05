@@ -20,7 +20,7 @@
  *   *.test.mjs
  *     The name a `node --test scripts/*.test.mjs` glob picks up, with no change to package.json.
  *
- * → ../docs/decisions/code.md#every-non-trivial-step-leaves-a-check
+ * → ../../docs/decisions/code.md#every-non-trivial-step-leaves-a-check
  */
 
 import { test } from "node:test";
@@ -31,7 +31,7 @@ import { fileURLToPath } from "node:url";
 // ============================ CONFIGURE ====================================================
 
 /** Where the colour tokens are declared. One file, or this test is measuring a copy. */
-const STYLESHEET = "../src/app/globals.css";
+const STYLESHEET = "../../src/app/globals.css";
 
 /** The three blocks the tokens live in. Adjust the markers to this project's stylesheet:
  *  the light block, and the dark theme written twice — once under the media query and once

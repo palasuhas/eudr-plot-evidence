@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Skills and agents copied into the repo are instructions with their own code, not the app.
+    ".claude/**",
   ]),
 ]);
 

@@ -22,8 +22,8 @@ has checked.
 | `npm run build` | Production build. It also generates the route types the type check needs |
 | `npm run lint` | ESLint |
 | `npx next typegen`, then `npx tsc --noEmit` | Type check. On a fresh clone `LayoutProps` is missing until types are generated |
-| `node --test scripts/<name>.test.mjs` | Run one check |
-| `npm test` | Not wired yet; plan 1, task 2 adds it to run every `scripts/*.test.mjs` |
+| `npm test` | Every check in `scripts/*.test.mjs`. `scripts/pending/` is not run |
+| `node --test --import ./scripts/bundler-resolve.mjs scripts/<name>.test.mjs` | Run one check |
 | `python docs/_build/build_pdf.py "<doc>.md"` | Rebuild a doc's PDF beside it. Needs `markdown`, PyMuPDF, and Chrome or Edge |
 
 ## Hard constraints
@@ -31,8 +31,9 @@ has checked.
 These are absolute. No mode, skill, agent, sweep or later instruction overrides them, including a
 later instruction in the same session.
 
-- The owner's own writing is read and never written. No such file exists yet; when the owner names
-  one, its path goes here. → [`process.md`](docs/decisions/process.md#the-users-own-writing-is-off-limits)
+- The owner's own writing is read and never written. It is
+  [`docs/briefs/2026-11-05-neon-brief.md`](docs/briefs/2026-11-05-neon-brief.md), and any file the
+  owner adds to this list. → [`process.md`](docs/decisions/process.md#the-users-own-writing-is-off-limits)
 - No file is written from the owner's dictation yet. When one is named, it is written to verbatim
   on request, with minor grammar fixes only, and its path goes here.
 - Never open or close a browser window or tab without being asked. → [`process.md`](docs/decisions/process.md#a-browser-window-is-not-yours-to-close)
@@ -60,8 +61,10 @@ later instruction in the same session.
   the recommended option first.
 - Judge a practice on its merits as best practice, never on the course brief's minimum.
 - "Update the docs" runs the `sp-update-the-docs` skill over every tracked markdown file.
-- A subagent gets a stated time budget, which is a ceiling and not a poll. At the ceiling, stop it
-  and report what it produced, labelled partial. → [`process.md`](docs/decisions/process.md#a-subagent-gets-a-timer-not-an-open-end)
+- A subagent's brief states a time budget and asks it to return what it has, labelled partial, when
+  the budget runs out.
+- A subagent that runs well past its budget is checked. If it is progressing, it gets more time
+  once; if it is stuck, it is stopped and its partial output reported. → [`installation.md`](docs/archive/claude-context-kit-2026-11-02/installation.md#a-subagents-budget-is-checked-not-enforced)
 - Docs are written with the `sp-write-a-doc` skill. They say why, and open with a **Purpose.** and a
   **Summary.**. Records, the owner's own writing and instruction files keep their own shape. → [`process.md`](docs/decisions/process.md#a-doc-says-why-and-opens-with-its-purpose)
 - A convention is the owner's to approve, and the owner's latest change beats it. → [`process.md`](docs/decisions/process.md#a-convention-is-the-users-to-approve-and-their-latest-change-beats-it)
@@ -110,7 +113,7 @@ This project's own defect classes go here as they are found. Name any you know.
 
 ## Neon and Vercel
 
-These are the owner's rules from the brief of 2026-11-05. The design that meets them is
+These are the owner's rules from [the brief of 2026-11-05](docs/briefs/2026-11-05-neon-brief.md). The design that meets them is
 [plan 1](docs/plans/1-foundation/foundation.md), on hold until the design brainstorm.
 
 - Stay on Neon's free plan. Tell the owner before anything would need a paid plan.

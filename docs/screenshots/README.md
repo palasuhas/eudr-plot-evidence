@@ -15,11 +15,11 @@ body of work, so anyone can see how a screen looked and why it changed.
 
 → [`../decisions/process.md#the-screenshots-are-filed-by-the-work-not-only-by-the-date`](../decisions/process.md#the-screenshots-are-filed-by-the-work-not-only-by-the-date)
 
-> **The table below is empty on purpose.** One row per folder, added with its first shot.
+No screenshots yet. The first folder arrives with the first plan that builds a screen, and one row per
+folder is added here with its first shot.
 
 | Folder | Plan | What is in it |
 |---|---|---|
-| | | |
 
 **Where two folders are easy to confuse, write the tell into this file:** the one visible difference
 that says which build a shot came from. It is found by opening the screenshots, not by reading the

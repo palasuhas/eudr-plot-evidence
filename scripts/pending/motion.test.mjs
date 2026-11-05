@@ -21,7 +21,7 @@
  *   *.test.mjs
  *     The name a `node --test scripts/*.test.mjs` glob picks up.
  *
- * → ../docs/decisions/code.md#one-way-to-do-each-thing
+ * → ../../docs/decisions/code.md#one-way-to-do-each-thing
  */
 
 import { test } from "node:test";
@@ -31,8 +31,8 @@ import { fileURLToPath } from "node:url";
 
 // ============================ CONFIGURE ====================================================
 
-const STYLESHEET = "../src/app/globals.css";
-const SOURCE_DIR = "../src";
+const STYLESHEET = "../../src/app/globals.css";
+const SOURCE_DIR = "../../src";
 const SOURCE_EXT = /\.(tsx?|jsx?)$/;
 
 /** The motion tokens that must exist. */

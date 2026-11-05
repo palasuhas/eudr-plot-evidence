@@ -12,17 +12,20 @@ again.
   glossary nobody finishes.
 - *The record* is already filled in; it travels with the process rules.
 
-> **This file arrives nearly empty on purpose.** It is a habit, not content. Add a word the first
-> time a document has to explain it twice. The groups below are a starting shape; use whatever this
-> project's vocabulary turns out to need.
+A word earns an entry the first time a document has to explain it twice.
 
 ## Parts of the screen
 
--
+None yet: no screen is designed.
 
 ## The domain
 
--
+The research doc's own glossary, in section 12 of
+[`Capstone Idea and Research.md`](Capstone%20Idea%20and%20Research.md), explains the footprint terms
+(LCA, Agribalyse, PEF, DQR and the rest). An entry here fixes a word this project uses in one exact
+sense. The first is open: the research doc says "stand-in", "proxy" and "match" for the Agribalyse
+entry used in place of a product. The design brainstorm picks one, and it goes here and into
+`CLAUDE.md`'s *Conventions*.
 
 ## The record
 

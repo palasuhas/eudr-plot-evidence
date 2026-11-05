@@ -11,9 +11,18 @@ This page is that hop, grouped by the question you are asking.
 - Anything under `archive/` is the record, not the current rule.
 - Headings in `decisions/` are link targets for code comments, so rename one only on purpose.
 
-> **This file is a shape, not content.** The questions and their tables are the part that travels
-> between projects; every row is this project's to fill in. Delete a row rather than leave it
-> pointing at a file that does not exist. A README that lies is worse than a short one.
+## "What is this project?"
+
+The idea came first and was researched before any code, so these are the place to start.
+
+| | |
+|---|---|
+| [`Capstone Idea and Research.md`](Capstone%20Idea%20and%20Research.md) | The footprint hotspot finder: what it does and for whom, the law, the open data, the competitors, how it works, and its sources. Its PDF is rebuilt from it. It is a dated record: it still says Supabase, which Neon replaced on 2026-11-05. |
+| [`Capstone Ideas.md`](Capstone%20Ideas.md) | The capstone ideas ranked against the course brief, and why this one was chosen on 2026-11-05. |
+| [`briefs/`](briefs/) | The owner's briefs, word for word. They are the owner's own writing: read, never edited. |
+| `Brief/` | Turing College's capstone brief, as a handbook and a deck in light and dark. |
+| `From Signal to Scale - …` | The Siemens x Quantis x BCG report and its summary deck, which some of the ideas drew on. |
+| `_build/build_pdf.py` | Rebuilds a doc's PDF from its Markdown. |
 
 ## "What am I allowed to do?"
 
@@ -22,7 +31,6 @@ The rules and their reasons are kept apart, so the rules stay short enough to re
 | | |
 |---|---|
 | [`../CLAUDE.md`](../CLAUDE.md) | The rules, stated as rules. No reasoning, no exceptions buried in prose. |
-| `../.claude/rules/` | The conventions, one file per topic, once `CLAUDE.md` has outgrown them. Loaded with it in every session. *(Delete this row until the folder exists.)* |
 | [`decisions/`](decisions/) | Why each rule exists: the decision, the reason, and what it cost. One file per topic, [indexed here](decisions/README.md). |
 | [`glossary.md`](glossary.md) | The words this project uses in a particular way. |
 
@@ -34,7 +42,7 @@ Every choice with a cost has a decisions entry. The files in [`decisions/`](deci
 |---|---|
 | How sessions work, what gets written down, what is never touched | [`decisions/process.md`](decisions/process.md) |
 | What the code may look like, and how a check proves anything | [`decisions/code.md`](decisions/code.md) |
-| *(add a row per decision file as it is written)* | |
+| Where this project changed the kit's rules, and why | [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md) |
 
 ## "What was this work supposed to be?"
 
@@ -46,18 +54,17 @@ Every choice with a cost has a decisions entry. The files in [`decisions/`](deci
 
 | | |
 |---|---|
-| `archive/status.md` | Past sessions, newest first: what each shipped and what it left unmeasured. |
-| `archive/decisions.md` | Decisions a later one reversed, kept for the argument. |
-| `archive/claude-context-kit-2026-11-02/` | Where this setup came from: the kit's README and transfer prompt. |
+| [`archive/claude-context-kit-2026-11-02/`](archive/claude-context-kit-2026-11-02/README.md) | Where this setup came from: the kit's README and transfer prompt, and the record of how it was installed here. |
 
-*(Link each row once its file exists.)* **Nothing in `archive/` is current.** Read it for the
-argument, not for the rule.
+Past sessions move to `archive/status.md`, and reversed decisions to `archive/decisions.md`, once
+there are any. **Nothing in `archive/` is current**, except where `CLAUDE.md` cites the install
+record for a rule. Read it for the argument, not for the rule.
 
 ## "What does it actually look like?"
 
 | | |
 |---|---|
-| [`screenshots/`](screenshots/) | The app as built, one folder per body of work. The design is judged against these, not against the mockups. |
+| [`screenshots/`](screenshots/README.md) | The app as built, one folder per body of work. The design is judged against these, not against the mockups. None yet. |
 
 ## "Where does this number come from?"
 
@@ -65,8 +72,7 @@ argument, not for the rule.
 |---|---|
 | [`reference/theme-light.md`](reference/theme-light.md), [`reference/theme-dark.md`](reference/theme-dark.md) | Two real applications sampled pixel by pixel, and the rules that fall out. Source material about other apps; it makes no claim about this one. |
 | [`reference/type-and-space.md`](reference/type-and-space.md) | Four shipped design systems read out of the live DOM: type scale, leading, tracking, control height, spacing. Same disclaimer. |
-| `reference/nextjs.md` | The pinned index of the Next.js docs, naming the page for each topic. Not here yet: it is rebuilt from the docs bundled with the installed version in plan 1, task 2. Until then, read `node_modules/next/dist/docs/`. |
-| `reference/` (the rest) | Received material: mockups, specs, example data. The code never touches it. |
+| [`reference/nextjs.md`](reference/nextjs.md) | The pinned index of the Next.js 16.4.3 docs bundled with the installed package, naming the page for each topic. Rebuilt when `next` is upgraded. |
 
 ---
 

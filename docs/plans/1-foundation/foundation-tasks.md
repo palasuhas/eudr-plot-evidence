@@ -20,7 +20,7 @@ and this plan, as the starting point. Everything after it goes through these bra
 | # | Task | Status | Landed | Not verified |
 | --- | --- | --- | --- | --- |
 | 1 | GitHub repository | not started | — | — |
-| 2 | Repo rules and checks | not started | — | — |
+| 2 | Repo rules and checks | kit parts done early (2026-11-06): `CLAUDE.md`, doc templates, Next.js index, `npm test`; settings, health route and README not started | — | The theme checks are parked in `scripts/pending/` until the design |
 | 3 | Checks on every pull request | blocked by 1, 2 | — | — |
 | 4 | Neon projects and branches | not started | — | — |
 | 5 | First migration and roles | blocked by 2, 4 | — | — |
@@ -51,7 +51,8 @@ course's GitHub organisation.
 - **Next.js index:** `docs/reference/nextjs.md` is rebuilt as an index of the docs bundled with
   Next.js 16.4.3.
 - **Checks wired:** `npm test` runs every `scripts/*.test.mjs`. `bundler-resolve.mjs` handles `.tsx`
-  files. The link check's pointer floor is set.
+  files. The link check's pointer floor is set. *Corrected 2026-11-06: Node cannot load a `.tsx`
+  file at all, so the resolver stays `.ts` only.*
 - **Settings:** `vercel.json` sets `"regions": ["fra1"]`, and `.env.example` lists every variable,
   with no values.
 - **Health route:** `/api/health` answers without importing any database code. A check fails if it

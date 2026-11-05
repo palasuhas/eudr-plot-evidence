@@ -31,12 +31,30 @@ const root = path.resolve(import.meta.dirname, "..");
  * folders. A path prefix, matched against `git ls-files` output. */
 const SKIP_PREFIXES = [
   "docs/archive/", // kept as a record and never corrected — a dead pointer there is the point
+  // Skills copied from elsewhere: their pointers are the vendor's to fix.
+  ".claude/skills/deploy-to-vercel/",
+  ".claude/skills/design-doc-mermaid/",
+  ".claude/skills/frontend-design/",
+  ".claude/skills/screenshot-to-doc/",
+  ".claude/skills/senior-backend/",
+  ".claude/skills/slidev/",
+  ".claude/skills/supabase-postgres-best-practices/",
+  ".claude/skills/vercel-cli-with-tokens/",
+  ".claude/skills/vercel-composition-patterns/",
+  ".claude/skills/vercel-optimize/",
+  ".claude/skills/vercel-react-best-practices/",
+  ".claude/skills/vercel-react-native-skills/",
+  ".claude/skills/vercel-react-view-transitions/",
+  ".claude/skills/web-design-guidelines/",
+  ".claude/skills/writing-guidelines/",
+  // Its one pointer is an example placeholder ("→ <a link to process.md#…>"), not a link.
+  ".claude/skills/sp-write-a-plan/",
 ];
 
 /* CONFIGURE: the floor under the number of pointers found. It exists so that a refactor which
  * silently stops matching anything fails loudly instead of passing with zero checks. Set it just
  * under the count the first green run reports, and raise it when the docs grow. */
-const MIN_POINTERS = 1;
+const MIN_POINTERS = 75;
 
 /* GitHub's anchor rule: lowercase, drop punctuation, then replace EACH space with a hyphen.
  * The last step is why a heading like "The + New project" keeps a double hyphen where the "+"
