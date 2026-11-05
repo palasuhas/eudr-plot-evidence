@@ -1,0 +1,269 @@
+# Code, and how it is checked
+
+**Purpose.** Code that looks right and a check that passes can still be wrong, and the person who
+owns the app often cannot read the code to tell. This file records why the code is shaped the way it
+is, and what a check has to do before it proves anything. Like [`process.md`](process.md), every
+entry was learned on a previous project, and each is carried here because the lesson was about
+building, not about that project's subject matter.
+
+**Summary.**
+
+- A check proves something only beside a control: the same operation succeeding, the same statement
+  the app sends.
+- Nothing happens on the user's behalf, and a missing value is shown as missing, never guessed.
+- One way per job and one word per idea, with no new dependency for a few lines.
+- Comments say why, and every file opens with a header a non-developer can read.
+
+Every entry is the same three things: **the decision, the reason, and what it cost.** Append this
+project's own code decisions here, or split them into a file per topic when this one gets long. The
+rules belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Correctness*, *Code shape* and
+*Framework and sources*, or in `.claude/rules/` once those grow.
+
+---
+
+## Every non-trivial step leaves a check
+
+**Decision.** Every non-trivial step leaves behind one runnable assert-based check under `scripts/`,
+named `*.test.mjs` and picked up by `npm test`. Node's own test runner and `assert`, no framework, no
+fixtures. Trivial one-liners get nothing.
+
+**Why.** The defects that matter most in an app render as a screen that looks right: a silently
+wrong number, a list showing the wrong rows, text quietly lost. Looking at the screen cannot catch
+them, which makes a check the only instrument that sees them. One check per step, written while the
+reason for it is still in mind, costs minutes. The same check written later requires reconstructing
+what the step was supposed to do.
+
+**No framework, because the runtime already does it.** Node 24 runs `node --test` and strips
+TypeScript types itself, so a check needs no loader to run TypeScript. What node cannot resolve is a
+path alias or an import written without its extension, and
+[`../../scripts/bundler-resolve.mjs`](../../scripts/bundler-resolve.mjs) is the 40-line hook that
+closes that gap. A framework would be a dependency for something the runtime already does, and a
+framework's configuration is the part of a test suite that rots.
+
+**Cost.** A check per step is a file per step, and some of them will never fail. The ones that never
+fail are not the waste they look like: they are why a refactor can be reviewed by running something
+rather than by reading everything.
+
+## A refusal proves nothing without the same operation succeeding
+
+**Decision.** A check that something is refused also shows the same operation succeeding, under the
+same role, beside it. A control on a neighbouring operation does not count.
+
+**The gap it came from.** Found reviewing a pull request's own diff, 2026-09-22. A database isolation
+test asked user B to fail at reading, changing and deleting user A's rows, and B failed every time.
+The file opened with positive controls, and all of them were reads. Every row it tested had been
+inserted by the database owner, a role that bypasses row-level security, so no write policy was ever
+exercised by an ordinary signed-in user. Delete the insert policies, or make them refuse everybody,
+and all fifteen assertions still passed. The suite would have been green over a database no
+signed-in user could write a row to.
+
+**Why this class of test needs it.** "Nothing happened" is the result of a correct refusal and of a
+broken everything: an empty table, a missing grant, the wrong database, a deleted policy. The
+assertion cannot tell them apart. A test asserting a value carries its own control; one asserting an
+absence does not, and needs a control on the same operation.
+
+**A control nobody has seen fail is itself uncontrolled.** The fix was proved by breaking it: one
+expected count was changed from `1` to `99`, the run failed with the right message, and it was put
+back.
+
+**Cost.** Nine more assertions and a second set of ids, and a teardown that removes rows written
+under the policy as well as rows written around it. The file is longer than what it proves, which is
+the usual shape for this kind of proof.
+
+## A check of a fix sends the statement the fixed code sends
+
+**Decision.** When the code under test is a statement the app sends (a query, an update, a request),
+the check copies it: its columns, its values, and what it leaves out. It asserts on what that
+statement leaves behind, not on a statement merely shaped like it.
+
+**The gap it came from.** Found reviewing a pull request's diff, 2026-09-22. A migration let a caller
+keep a row's `updated_at`, reading "kept" as "differs from the row's current value". The app kept the
+row's own value, which the trigger could not tell from sending none, so it stamped today and the row
+still jumped up the list. The check passed throughout: it sent a date two days back, which differed
+and was kept. It proved the trigger did what the trigger said, never what the app did.
+
+**The rule underneath.** A check written from the fix's description tests the description. One
+written from the call site tests the bug.
+
+**Cost.** The check must change whenever the call does. That is the point of it.
+
+## Untrusted input is checked by the parser that will use it
+
+**Decision.** Untrusted input is validated by the parser that will consume it, never against a list
+of the shapes it must not have.
+
+**The bug it came from.** Found reviewing a pull request's own diff, 2026-09-22. A sign-in redirect
+took a `?next=` path and first denied hostile prefixes: no leading `//`, no leading `/\`, and so on.
+But the URL parser deletes tab, line feed and carriage return before parsing. So `/⇥//evil.example`
+starts with one harmless slash, passes the list, and resolves to `https://evil.example/`. Three
+characters and six spellings got through, and the test file's six hostile strings all passed.
+
+**Why the list could never be finished.** It denies spellings, but what it guards is a parse.
+Backslashes were on it because someone remembered; control characters were not because nobody did.
+Every browser normalisation, now or later, is an entry missing.
+
+**So the check asks the parser.** `new URL(next, base)`, the same parser the caller uses next, and
+the value is kept only if its origin is ours. It asks the same question the caller asks, so the two
+cannot disagree. For the same reason it returns what the parser saw, not the string it was given.
+
+**Cost.** A `try`/`catch`, because the parser throws on input no resolution can save. And the value
+comes back in the parser's normalised spelling, which is correct but a change. The tests keep the six
+original spellings and six built from character codes 9, 10 and 13, because a regression here is
+silent.
+
+## Nothing happens on the user's behalf
+
+**Decision.** Nothing saves itself, calculates itself or creates itself. A record exists because it
+was saved; a number appears because it was asked for.
+
+**Why.** Three behaviours on one project came out of one mistake:
+
+- An "Untitled project" was created on load: a row in someone's list for work they never did.
+- Deleting the last project created a replacement at once, so the screen looked unchanged, which
+  read as a broken button.
+- A table appeared the moment a file was dropped, with a guessed column mapping applied. The guess
+  was usually right, which was the problem: numbers appeared before anyone had checked which columns
+  produced them.
+
+Each put a number or a record in front of the user that they had not asked for or checked. A second
+project, a notes app, reached the same rule from the other side: no autosave, because a save the
+user did not ask for is a save nobody checked.
+
+**Cost.** One extra click, and a changed input that clears the result rather than keeping numbers
+from a mapping that has moved.
+
+## A value the source does not have is not a value
+
+**Decision.** Never invent, interpolate, average or estimate a value that is not in the source. Show
+it as *not available*, on screen and in every export. What is exported equals what is on screen,
+including the empty rows.
+
+**Why.** An estimate and a fact look identical once they are in a table cell. Every tempting
+fallback produces a number that looks exactly like a real one, and a plausible invented number is
+the one failure that survives review and reaches whoever the file is sent to. *Not available* is a
+correct answer a reader can act on. The export half is the same rule read from the other end: the
+moment an export drops the empty rows, the file and the screen disagree, and the file is the one that
+travels.
+
+**Cost.** Uglier screens, and rows that come back empty where a less careful tool would fill them.
+
+## One way to do each thing
+
+**Decision.** One path per job. Two paths doing one job are one path not yet merged, and they get
+merged while they are still twins. A predicate written out at two call sites counts.
+
+**Why.** Two code paths doing one job do not stay identical. A fix lands in one, the other keeps the
+bug, and the bug now reproduces only on some routes. That is the most expensive shape a defect can
+take, because the report and the code disagree about whether it exists. Merging twins costs minutes;
+after they diverge it costs a rewrite.
+
+**Cost.** Some code is more general than one caller needs, and a genuinely different second case has
+to be argued for rather than forked quietly.
+
+## No new dependency for what a few lines do
+
+**Decision.** No new dependency for what a few lines do. No state library and no UI kit unless a
+decision entry argues for one.
+
+**Why.** A dependency's cost is not its install size. It is that every future reader has to know it
+too, and that it brings an upgrade treadmill and a second place for data to be stale. A state library
+in a small app mostly wraps what the framework already does. [`../../scripts/shoot.mjs`](../../scripts/shoot.mjs)
+is the example: it drives a headless Chrome over the DevTools protocol in under 300 lines, because
+Node has shipped a WebSocket client since version 22.
+
+**Cost.** Hand-written code where an import would have been one line, and a few wheels reinvented
+slightly worse than the library's.
+
+## One shape for one idea
+
+**Decision.** One word per idea, everywhere: stored fields, types, variables and screen labels alike.
+The project writes its vocabulary into `CLAUDE.md` as a list of *this word, never those*. Any value
+written in two places names the other in a comment.
+
+**Why.** This is a rule about search, not about taste. If one idea is `collection` in the database,
+`folder` in a component and *notebook* on screen, no single search finds every place it lives, and a
+change to it will be incomplete in a way that looks finished. The twin-value comment exists for the
+same reason: the second copy is invisible at the moment someone edits the first, and a comment is the
+cheapest thing that can be in two places at once.
+
+**A new word is a new idea, or it is forbidden.** On one project `archive` was on the forbidden list
+until it came off by becoming a second state (put away on purpose) rather than a second name for the
+first (trash). One idea must not acquire three names; two ideas may have two.
+
+**Cost.** Occasional awkward names where the natural English word on screen is not the project word,
+and the project word wins. Words that have to be explained twice earn an entry in
+[`../glossary.md`](../glossary.md).
+
+## A comment says why, and a file's header says it to a non-developer
+
+**Decision.** Added 2026-09-28, at the user's word. A comment in any file explains why the code is the
+way it is: what it guards against, what breaks without it, or what was tried first. It never repeats
+what the code does. Every code file opens with a header in three parts, in this order:
+
+- `PURPOSE`: one paragraph on why the file exists, in terms of what a person using the app gets. No
+  code, no role names, no jargon.
+- `SUMMARY`: two to four plain bullets on what it does, readable by someone deciding whether to accept
+  a change to it.
+- `THE DETAIL, FOR DEVELOPERS`: each name the file defines or touches, one or two lines each, the
+  reason and nothing the code already shows. Then its check, if it has one, and its `→` links.
+
+A comment below the header is one or two lines too. The history belongs in git and `docs/decisions/`.
+
+**Why.** The code already says what it does, so a comment that repeats it goes stale and adds nothing.
+The reason is the part a reader cannot recover. The header's first two parts exist because the owner
+decides whether to accept a change and does not read every language it is written in. A migration was
+the first case: it is read by someone deciding whether to push it, and a push changes the one
+database the project has.
+
+**It was one sentence first.** The same day, the headers opened with one plain sentence and went
+straight into technical entries. The user found that still too technical to read, so the purpose and
+the summary were split out above the detail, and the detail was cut to a line or two per entry.
+
+**What it corrected.** Rewriting the first four migrations' headers found stale claims of two kinds:
+two said the platform grants nothing on a new table, which a later migration had already disproved,
+and two described a storage layer the app no longer used. Comments drift, and rewriting them for a
+reader who cannot check the code is what surfaced it.
+
+**Cost.** A new file follows the shape from the start. Bringing existing files over is one task of
+its own, on its own branch, never piecemeal inside an unrelated change, because converting a file's
+comments inside other work hides the other work in its diff.
+
+**How the sweep proved it changed no code.** On the project this came from, the sweep was 61 files
+in four batches, merged 2026-09-30 as one pull request. A checker compared each file with its
+comments stripped, before and after, so "comments only" was a measured claim. A diff hygiene review
+then found false claims in the new comments and lost reasons, fixed before the merge. The rewrite is
+where stale comments surface, so the new text needs that review as much as code does.
+
+## The installed version beats the remembered version
+
+**Decision.** Before writing framework code from memory, check the pinned docs for the version
+actually installed: the index in [`../reference/`](../reference/), then the docs bundled inside the
+installed package, then the official article. For any dependency, scan the changelog for breaking
+changes before implementing against it.
+
+**Why.** Next.js 16 and React 19 moved APIs, defaults and file conventions, and remembered patterns
+are a specific, recurring source of bugs, the worst of which compile. Code written from an older
+mental model looks idiomatic, passes review, and misbehaves at a runtime boundary nobody thought to
+test. The `next` package ships version-matched docs on disk, so the correct answer is one file read
+away. A pinned index is what stopped one project's drift, which is why this kit carries it.
+
+**Cost.** A reading step before writing, on work that often feels too small for one. Sometimes the
+docs confirm exactly what memory said, and the read was pure overhead: the price of not knowing in
+advance which case you are in.
+
+## A reference file is built to, not averaged with
+
+**Decision.** When the user points at a reference file (a mockup, a screenshot, a brand kit, a spec),
+build to that file strictly, and report where it and the spoken request disagree instead of
+splitting the difference.
+
+**Why.** When a mockup and a sentence disagree, averaging them produces something neither party asked
+for and hides the conflict, so the disagreement is discovered at review with the evidence gone.
+Building to the file and naming the conflict puts the decision back with the person who owns it. The
+file is also the only half of the pair that is still legible next week.
+
+Measured source material is held to the same standard. The theme and type references in
+[`../reference/`](../reference/) describe other applications and make no claim about this one.
+
+**Cost.** More questions, and sometimes a build that is deliberately wrong in a way the user has to
+resolve before it can be right.

@@ -1,0 +1,44 @@
+# Plans
+
+**Purpose.** A plan says what a body of work was going to be, before anyone built it. It is the one
+document here that can be wrong on the record, and the wrong parts are the valuable ones: they show
+where the thinking moved. This page lists every plan the repo has had and where each one stands.
+
+**Summary.**
+
+- **A plan is never deleted**, not when it ships, not ever. It is marked shipped and left, and none
+  is rewritten to agree with the code. Every other document is written afterwards, so it is correct
+  by construction.
+- A rule that came out of a plan is copied into [`../decisions/`](../decisions/), never moved,
+  because rules are read from there.
+- A plan is a folder of two documents, the plan and its task list. The `sp-write-a-plan` skill
+  writes them, and `sp-land-a-task` takes each task from branch to merge.
+
+→ [`../decisions/process.md#a-plan-document-is-never-deleted`](../decisions/process.md#a-plan-document-is-never-deleted)
+
+**A plan is a folder of its own**, `<name>/`, and it holds:
+
+- `<name>.md`, the plan: what the work is for, the order, what is deliberately out, the open
+  questions.
+- `<name>-tasks.md`, the task list: one numbered task per item, what *done* means for each, and what
+  has to land first. It **opens with a progress table**, one row per task: status, the date it
+  landed, and what was not verified. A task's row is filled in on its task branch, before it merges.
+- `questions.md`, only if building the plan raised decisions nobody said out loud: what was asked,
+  which way it went, and how to undo it. Questions the plan opened with stay in the plan.
+- Anything else the work produces: a measurement, a sketch, a screenshot it argues from.
+
+→ [`../decisions/process.md#a-plan-and-its-task-list-are-two-documents`](../decisions/process.md#a-plan-and-its-task-list-are-two-documents),
+[`../decisions/process.md#a-tasks-progress-is-written-into-its-task-list-before-it-merges`](../decisions/process.md#a-tasks-progress-is-written-into-its-task-list-before-it-merges)
+
+**A project that works in sprints files each plan under its sprint**: `<sprint>/<name>/`. Plans that
+build in a sequence number their folders, never the files in them: `<sprint>/<n>-<name>/<name>.md`.
+That sprint gets a `README.md` holding the order and any cross-plan dependency.
+
+> **The table below is empty on purpose.** One row per plan, added the day the plan is written.
+
+| Plan | What it was | Status |
+|---|---|---|
+| [`1-foundation/`](1-foundation/foundation.md) | Environments, database roles and row rules, sign-in, storage and backups, on Neon and Vercel | Written 2026-11-05. On hold: the app's design, its unique selling point and the user's advantage are brainstormed first, then this plan is approved or revised |
+
+**Historical prose keeps the old names.** Where a plan names the project, a file or a storage key by
+what it was called at the time, that is left alone. Editing it would make the record a fiction.

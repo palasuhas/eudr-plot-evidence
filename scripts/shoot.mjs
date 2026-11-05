@@ -1,0 +1,301 @@
+/**
+ * PURPOSE
+ *
+ *   A screenshot or a measurement is only worth recording if it came from the app as it is now,
+ *   in a browser that cannot touch anything of the user's. This tool starts its own production
+ *   server and its own invisible Chrome, and shuts both down when it is done.
+ *
+ * SUMMARY
+ *
+ *   - Serves a fresh production build and drives a sealed headless Chrome over it.
+ *   - Refuses a port somebody else is already answering on.
+ *   - Tears down both by the process id it started, never by a name or a pattern.
+ *   - Not a test: a driver script imports it and says which states to shoot.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   withServer, withChrome
+ *     The sealed headless instance of process.md: `--headless`, its own profile, its own
+ *     debugging port, and a teardown by the process id it started. All four, or it is not that.
+ *   CONFIGURE
+ *     Where Chrome is, and the command that serves a production build. Run the build first; this
+ *     serves, it does not build.
+ *   WebSocket
+ *     Chrome speaks the DevTools Protocol over one, and node has had a client since 22, so there
+ *     is no dependency.
+ *
+ * → ./throwaway-ports.test.mjs
+ * → ../docs/decisions/process.md#a-sealed-headless-instance-needs-no-asking
+ * → ../docs/decisions/process.md#a-browser-window-is-not-yours-to-close
+ * → ../docs/decisions/code.md#no-new-dependency-for-what-a-few-lines-do
+ */
+import { spawn } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
+/* CONFIGURE: Windows' install path. CHROME overrides it, which is the whole of this
+ * script's portability story. */
+const CHROME =
+  process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/**
+ * Refuse a port somebody else is already answering on.
+ *
+ * A run that crashed leaves both its server and its headless Chrome alive, and
+ * the next run connects to whichever is still there: a `next start` from before
+ * the change being photographed, or a browser on another profile. Either way
+ * the pass reports the old thing as the new one, which was the source repo's most
+ * expensive recorded mistake and the one it kept repeating in new costumes.
+ * The browser half has no window to close, so nothing on screen says it is
+ * there.
+ *   → ../docs/decisions/process.md#a-browser-number-is-only-as-fresh-as-the-server-under-it
+ */
+async function refuseOccupied(port, probe, what) {
+  try {
+    await fetch(`http://127.0.0.1:${port}${probe}`)
+  } catch {
+    /* Nothing there, which is what we want. */
+    return
+  }
+  throw new Error(
+    `something is already answering on ${port}. It is probably a previous run's ${what}: find it ` +
+      `with \`netstat -ano | grep :${port}\` and kill that process id, or pass another port.`,
+  )
+}
+
+/**
+ * Chrome, driven for the length of one function, then killed by its pid.
+ *
+ * `run` is handed a page object with the four verbs a screenshot session needs:
+ * `go`, `run`, `wait` and `shot`.
+ */
+export async function withChrome(drive, { port = 9333, width = 1280, height = 900 } = {}) {
+  await refuseOccupied(port, '/json/version', 'headless Chrome')
+
+  const profile = mkdtempSync(path.join(tmpdir(), 'shoot-'))
+  let page
+  const chrome = spawn(
+    CHROME,
+    [
+      '--headless=new',
+      `--remote-debugging-port=${port}`,
+      `--user-data-dir=${profile}`,
+      `--window-size=${width},${height}`,
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-extensions',
+      '--hide-scrollbars',
+      '--force-device-scale-factor=1',
+      'about:blank',
+    ],
+    { stdio: 'ignore' },
+  )
+
+  try {
+    page = await attach(port, { width, height })
+    await drive(page)
+  } finally {
+    /* The socket keeps node's event loop alive on its own, so a driver that
+     * forgot to close it would hang after its last screenshot. */
+    page?.close()
+    /* By pid, and by the pid of the process this script started. `/T` takes the
+     * renderer children it spawned; it does not reach any other Chrome. */
+    if (process.platform === 'win32') {
+      spawn('taskkill', ['/PID', String(chrome.pid), '/T', '/F'], { stdio: 'ignore' })
+    } else {
+      chrome.kill()
+    }
+    await sleep(500)
+    try {
+      rmSync(profile, { recursive: true, force: true })
+    } catch {
+      /* Windows holds the profile directory for a moment after the process is
+       * gone. A temp directory left behind is not worth failing a screenshot
+       * pass over. */
+    }
+  }
+}
+
+/** The browser endpoint, once it is listening. Chrome takes a moment to open it. */
+async function endpoint(port) {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/json/version`)
+      const { webSocketDebuggerUrl } = await response.json()
+      if (webSocketDebuggerUrl) return webSocketDebuggerUrl
+    } catch {
+      /* not up yet */
+    }
+    await sleep(100)
+  }
+  throw new Error(`chrome never opened a debugging port on ${port}`)
+}
+
+/** One socket, one page target, flattened sessions. */
+async function attach(port, { width, height }) {
+  const socket = new WebSocket(await endpoint(port))
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve
+    socket.onerror = () => reject(new Error('the devtools socket refused the connection'))
+  })
+
+  let id = 0
+  const pending = new Map()
+  socket.onmessage = (event) => {
+    const message = JSON.parse(event.data)
+    const waiting = pending.get(message.id)
+    if (!waiting) return
+    pending.delete(message.id)
+    if (message.error) waiting.reject(new Error(`${message.error.message}`))
+    else waiting.resolve(message.result)
+  }
+
+  const call = (method, params = {}, sessionId) =>
+    new Promise((resolve, reject) => {
+      const next = ++id
+      pending.set(next, { resolve, reject })
+      socket.send(JSON.stringify({ id: next, method, params, sessionId }))
+    })
+
+  const { targetId } = await call('Target.createTarget', { url: 'about:blank' })
+  const { sessionId } = await call('Target.attachToTarget', { targetId, flatten: true })
+  const send = (method, params) => call(method, params, sessionId)
+
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Emulation.setDeviceMetricsOverride', {
+    width,
+    height,
+    deviceScaleFactor: 1,
+    mobile: false,
+  })
+
+  /** Evaluate an expression in the page and return its value. */
+  const evaluate = async (expression) => {
+    const { result, exceptionDetails } = await send('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    })
+    if (exceptionDetails) {
+      const detail = exceptionDetails.exception?.description ?? exceptionDetails.text
+      throw new Error(`in the page: ${detail}`)
+    }
+    return result.value
+  }
+
+  return {
+    /**
+     * Run an expression in every page **before** anything the page itself
+     * loads — before the inline script in <head>, before React. This is how a
+     * "was it right on the first frame" question gets a real answer rather than
+     * a reassuring one: a requestAnimationFrame callback registered here runs
+     * before the first paint.
+     */
+    async onNewDocument(expression) {
+      await send('Page.addScriptToEvaluateOnNewDocument', { source: expression })
+    },
+
+    /** Anything else the DevTools protocol can do. The escape hatch, so this
+     * file does not grow a wrapper per verb. */
+    cdp: send,
+
+    /** Let go of the browser. Called by withChrome; drivers do not. */
+    close: () => socket.close(),
+
+    /** Navigate, and wait until the document is done and the fonts are in. */
+    async go(url) {
+      await send('Page.navigate', { url })
+      await this.wait('document.readyState === "complete"')
+      await evaluate('document.fonts.ready')
+      await sleep(400)
+    },
+
+    /** Run an expression in the page. */
+    run: evaluate,
+
+    /** Poll an expression until it is true. */
+    async wait(expression, { timeout = 10_000 } = {}) {
+      const deadline = Date.now() + timeout
+      while (Date.now() < deadline) {
+        if (await evaluate(`Boolean(${expression})`)) return
+        await sleep(100)
+      }
+      throw new Error(`waited ${timeout}ms and this never became true: ${expression}`)
+    },
+
+    /** The viewport, in this theme, at this size. */
+    async theme(name) {
+      await send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-color-scheme', value: name }],
+      })
+    },
+
+    /** Resize, for the responsive pass. */
+    async resize(nextWidth, nextHeight = height) {
+      await send('Emulation.setDeviceMetricsOverride', {
+        width: nextWidth,
+        height: nextHeight,
+        deviceScaleFactor: 1,
+        mobile: false,
+      })
+      await sleep(200)
+    },
+
+    /** A PNG on disk. The directory is created; the file is overwritten. */
+    async shot(file) {
+      const { data } = await send('Page.captureScreenshot', { format: 'png' })
+      mkdirSync(path.dirname(file), { recursive: true })
+      writeFileSync(file, Buffer.from(data, 'base64'))
+      return file
+    },
+  }
+}
+
+/**
+ * A production build on a throwaway port, killed by its pid when `drive`
+ * returns. A development server serves a stylesheet that may be a day and a
+ * half old, and the page it renders is plausible enough to reason about.
+ *   → ../docs/decisions/process.md#a-browser-number-is-only-as-fresh-as-the-server-under-it
+ */
+export async function withServer(drive, { port = 3100 } = {}) {
+  const root = path.resolve(import.meta.dirname, '..')
+
+  await refuseOccupied(port, '/', 'server')
+  return await start()
+
+  async function start() {
+    /* CONFIGURE: the command that serves this project's production build on `port`. */
+    const server = spawn('npx', ['next', 'start', '--port', String(port)], {
+      cwd: root,
+      stdio: 'ignore',
+      shell: true,
+    })
+
+    try {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await fetch(`http://127.0.0.1:${port}/`)
+          break
+        } catch {
+          if (attempt > 150) throw new Error(`the server never answered on ${port}`)
+          await sleep(200)
+        }
+      }
+      await drive(`http://127.0.0.1:${port}`)
+    } finally {
+      /* By pid, and by the pid this script started. `/T` takes the node process
+       * the shell spawned; it reaches no other server. */
+      if (process.platform === 'win32') {
+        spawn('taskkill', ['/PID', String(server.pid), '/T', '/F'], { stdio: 'ignore' })
+      } else {
+        server.kill()
+      }
+      /* Long enough for the port to be free for the next run. */
+      await sleep(1500)
+    }
+  }
+}
