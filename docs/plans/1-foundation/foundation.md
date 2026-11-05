@@ -2,6 +2,9 @@
 
 *Written 2026-11-05. Tasks: [`foundation-tasks.md`](foundation-tasks.md). Nothing here is repeated there.*
 
+*On hold since 2026-11-05. The app's design, its unique selling point and the advantage it gives its
+users are brainstormed first. This plan is then approved or revised.*
+
 **Purpose.** Before the footprint hotspot finder can show anyone a result, it needs somewhere safe to
 keep their scans. Each person must see only their own data, and work in progress must never touch
 real users. If the database disappears, it has to come back. This plan builds that ground: three
@@ -145,6 +148,12 @@ These were left out on purpose, and each says why.
 - **Agribalyse import, barcode lookup, matching, results and AI.** These are version one's features,
   each a plan of its own. The foundation has to hold first.
 - **The per-user daily AI limit** (approved 2026-11-05). It belongs with the first AI call, in a
+  later plan.
+- **No numbers in the AI's explanation** (approved 2026-11-05). The research doc planned to reject an
+  explanation that holds a number not in the results. The architecture review found that such a
+  check misses numbers written as words, German decimal commas and rounded figures. So the
+  explanation names ingredients and stages in words only, and any digit or number word rejects it.
+  Every number stays in the results table beside it. It is built with the explanation step, in a
   later plan.
 - **Per-pull-request preview branches.** One shared preview branch was chosen on 2026-11-05. It
   needs no integration and no clean-up, and keeps the project well under 10 branches.
