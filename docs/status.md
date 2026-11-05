@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-05._
+_Updated 2026-11-06._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only.
@@ -50,8 +50,10 @@ Waiting on the owner:
 
 Waiting on work, after approval (plan 1, task 2):
 
-- Write `CLAUDE.md`, and fill the kit's doc templates. `docs/README.md`, `decisions/README.md`,
-  `glossary.md` and `screenshots/README.md` are still the kit's templates.
+- Fill the kit's doc templates. `docs/README.md`, `decisions/README.md`, `glossary.md` and
+  `screenshots/README.md` are still the kit's templates. `CLAUDE.md` was written early, on
+  2026-11-06, ahead of task 2.
+- Add `.claude/skills/` to the link check's skip list.
 - Rebuild `reference/nextjs.md`, and wire `scripts/*.test.mjs` to `npm test`.
 - Replace the scaffold's README, and keep the linter out of `.claude/`.
 
@@ -73,8 +75,12 @@ Everything else the tree cannot settle:
 - `npm install` reported 8 moderate vulnerabilities, and npm held back the install script of
   `unrs-resolver`. Neither was looked into.
 - Every Neon fact in plan 1 comes from Neon's docs, read 2026-11-05. Nothing has run against Neon.
-- The kit's link check has not run. A manual check found links that point at `CLAUDE.md` and
-  `archive/decisions.md`, which do not exist yet.
+- The kit's link check ran on 2026-11-06 and failed on 26 pointers. Every pointer in `CLAUDE.md`
+  and `docs/` resolves. 25 failures are inside vendored skills under `.claude/skills/`, which its
+  skip list does not cover yet. The last is in the kit's project copy of `sp-write-a-plan`, which
+  links to `process.md` with no folder path.
+- `docs/decisions/README.md` links to `archive/decisions.md`, which exists only once a decision is
+  reversed.
 
 ## Recent work on `main`
 

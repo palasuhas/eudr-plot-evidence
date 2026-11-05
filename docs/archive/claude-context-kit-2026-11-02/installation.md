@@ -12,8 +12,8 @@ what was left out, and why. A later session can then tell a deliberate differenc
   skills installed in the repo as well as globally.
 - Left out: the Supabase set, because the database is Neon, and the old Next.js docs index, which
   will be rebuilt from the installed version.
-- Not finished: `CLAUDE.md`, the doc templates and the tests. They wait for the owner to approve the
-  design.
+- Not finished: the doc templates and the tests. They wait for the owner to approve the design.
+  `CLAUDE.md` was written on 2026-11-06, ahead of that.
 
 The kit's own [`README.md`](README.md) says what each file is. [`TRANSFER-PROMPT.md`](TRANSFER-PROMPT.md)
 is the procedure that was followed, with the changes below.
@@ -203,5 +203,6 @@ checking. The rule says the timer is a ceiling, not a poll
 
 - `npm install` on 2026-11-05 reported 8 moderate vulnerabilities, and npm held back the install
   script of `unrs-resolver`. Neither was looked into.
-- Everything above went into the repo's first commit on `main`, on 2026-11-05. `CLAUDE.md`, the doc
-  templates, the test wiring and the Next.js index wait for the design's approval (plan 1, task 2).
+- Everything above went into the repo's first commit on `main`, on 2026-11-05. `CLAUDE.md` followed
+  on 2026-11-06. The doc templates, the test wiring and the Next.js index wait for the design's
+  approval (plan 1, task 2).

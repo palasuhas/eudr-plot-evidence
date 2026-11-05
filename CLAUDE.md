@@ -1,0 +1,147 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+@AGENTS.md
+
+## Project
+
+A footprint hotspot finder for food products. A professional scans a product. The app finds its
+closest Agribalyse stand-in, the user confirms it, and code shows which ingredients and life-cycle
+stages drive its footprint. Good means every number traces to a public source, and nothing reads as a
+label or grade. The idea is in [`docs/Capstone Idea and Research.md`](docs/Capstone%20Idea%20and%20Research.md).
+
+**Read [`docs/status.md`](docs/status.md) first.** It says what is live, what is open and what nobody
+has checked.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server on port 3000 |
+| `npm run build` | Production build. It also generates the route types the type check needs |
+| `npm run lint` | ESLint |
+| `npx next typegen`, then `npx tsc --noEmit` | Type check. On a fresh clone `LayoutProps` is missing until types are generated |
+| `node --test scripts/<name>.test.mjs` | Run one check |
+| `npm test` | Not wired yet; plan 1, task 2 adds it to run every `scripts/*.test.mjs` |
+| `python docs/_build/build_pdf.py "<doc>.md"` | Rebuild a doc's PDF beside it. Needs `markdown`, PyMuPDF, and Chrome or Edge |
+
+## Hard constraints
+
+These are absolute. No mode, skill, agent, sweep or later instruction overrides them, including a
+later instruction in the same session.
+
+- The owner's own writing is read and never written. No such file exists yet; when the owner names
+  one, its path goes here. → [`process.md`](docs/decisions/process.md#the-users-own-writing-is-off-limits)
+- No file is written from the owner's dictation yet. When one is named, it is written to verbatim
+  on request, with minor grammar fixes only, and its path goes here.
+- Never open or close a browser window or tab without being asked. → [`process.md`](docs/decisions/process.md#a-browser-window-is-not-yours-to-close)
+- A sealed headless browser needs no asking. It must have all four of these: `--headless`, a
+  `--user-data-dir` made for that run, a `--remote-debugging-port` chosen for that run, and a
+  teardown by the process id the launch returned. The browser-driving MCP tools are not this
+  exception. → [`process.md`](docs/decisions/process.md#a-sealed-headless-instance-needs-no-asking)
+- Never `git add -A`. Stage the files you changed.
+- Never commit code to `main` directly. Docs may go straight to `main`.
+- A migration is a file in the repo. A session may apply it to a `<name>-dev` branch and show its
+  check passing there. Only the owner applies a migration to production. → [`process.md`](docs/decisions/process.md#a-migration-is-written-never-pushed), [`installation.md`](docs/archive/claude-context-kit-2026-11-02/installation.md#a-migration-may-be-applied-to-a-development-branch)
+- Never run a command that writes to the production database.
+- Nothing happens on the owner's behalf. The owner creates every account, project, branch, role and
+  key, and pastes every key into `.env.local` and Vercel. The session writes the step-by-step and a
+  check for each step.
+- Connection strings and keys live only in `.env.local` and Vercel's environment variables. Never in
+  the repo, never in browser code.
+
+## Working with me
+
+- Ask rather than guess. A decision nobody said out loud was not made. → [`process.md`](docs/decisions/process.md#a-decision-nobody-said-out-loud-was-not-made)
+- State each decision and its reason in a line or two, in plain words.
+- Change the thing asked for, then stop. Name anything else that looks wrong; don't fix it.
+- Put pending decisions as questions, one point or small cluster at a time, each with its reason and
+  the recommended option first.
+- Judge a practice on its merits as best practice, never on the course brief's minimum.
+- "Update the docs" runs the `sp-update-the-docs` skill over every tracked markdown file.
+- A subagent gets a stated time budget, which is a ceiling and not a poll. At the ceiling, stop it
+  and report what it produced, labelled partial. → [`process.md`](docs/decisions/process.md#a-subagent-gets-a-timer-not-an-open-end)
+- Docs are written with the `sp-write-a-doc` skill. They say why, and open with a **Purpose.** and a
+  **Summary.**. Records, the owner's own writing and instruction files keep their own shape. → [`process.md`](docs/decisions/process.md#a-doc-says-why-and-opens-with-its-purpose)
+- A convention is the owner's to approve, and the owner's latest change beats it. → [`process.md`](docs/decisions/process.md#a-convention-is-the-users-to-approve-and-their-latest-change-beats-it)
+- This file holds rules only. Their reasons live in [`docs/decisions/`](docs/decisions/README.md). → [`process.md`](docs/decisions/process.md#claudemd-is-rules-this-folder-is-the-reasoning)
+- A one-off task goes through the command line. An MCP tool is for repeated work, or work that reacts
+  to the screen. → [`process.md`](docs/decisions/process.md#the-cli-for-a-one-off-mcp-for-what-reacts-to-the-screen)
+
+## Workflow
+
+- A plan is a folder, `docs/plans/<n>-<name>/`, holding `<name>.md` and `<name>-tasks.md`. The
+  `sp-write-a-plan` skill writes them. → [`process.md`](docs/decisions/process.md#a-plan-and-its-task-list-are-two-documents)
+- A plan is never deleted. A shipped plan is marked shipped. → [`process.md`](docs/decisions/process.md#a-plan-document-is-never-deleted)
+- A plan's branch is `plan/<name>` off `main`. Each task's branch is `task/<name>/<n>-<slug>` off
+  the plan branch, and the `sp-land-a-task` skill lands it. → [`process.md`](docs/decisions/process.md#a-plan-gets-a-branch-and-each-task-a-sub-branch)
+- Merge `main` into the plan branch at the start of each task. → [`installation.md`](docs/archive/claude-context-kit-2026-11-02/installation.md#a-plan-branch-takes-in-main-at-the-start-of-each-task)
+- A task's row in the progress table is filled in on its task branch, before it merges, with what was
+  not verified. → [`process.md`](docs/decisions/process.md#a-tasks-progress-is-written-into-its-task-list-before-it-merges)
+- Check the current branch when you commit, not when you branch. → [`process.md`](docs/decisions/process.md#a-shared-checkout-has-one-head)
+- Update `docs/status.md` the same day. It holds the present only. → [`process.md`](docs/decisions/process.md#statusmd-keeps-the-present-and-archives-the-record)
+- A file kept out of git is ignored by a rule naming its path. → [`process.md`](docs/decisions/process.md#an-ignore-that-lives-in-a-comment-is-not-an-ignore)
+
+## Concluding a session
+
+- A session ends one of three ways, and the `sp-conclude-session` skill runs it. → [`process.md`](docs/decisions/process.md#concluding-a-session-splits-by-size)
+  - **Minor work:** reviewed here and squash-merged.
+  - **Substantial work:** stops at the pull request.
+  - **A diff review:** merges the pull request it reviewed.
+- When it is not obvious which ending applies, ask.
+
+## Correctness
+
+This project's own defect classes go here as they are found. Name any you know.
+
+- Every non-trivial step leaves one runnable check in `scripts/*.test.mjs`. → [`code.md`](docs/decisions/code.md#every-non-trivial-step-leaves-a-check)
+- A check that something is refused also shows the same operation succeeding beside it. → [`code.md`](docs/decisions/code.md#a-refusal-proves-nothing-without-the-same-operation-succeeding)
+- A check of a fix sends the statement the fixed code sends. → [`code.md`](docs/decisions/code.md#a-check-of-a-fix-sends-the-statement-the-fixed-code-sends)
+- Untrusted input is checked by the parser that will use it, on the server. → [`code.md`](docs/decisions/code.md#untrusted-input-is-checked-by-the-parser-that-will-use-it)
+- Nothing saves, calculates or creates itself. → [`code.md`](docs/decisions/code.md#nothing-happens-on-the-users-behalf)
+- A value the source does not have is shown as "Not available", on screen and in every export. → [`code.md`](docs/decisions/code.md#a-value-the-source-does-not-have-is-not-a-value)
+- A browser number comes from a fresh production build and carries its commit. → [`process.md`](docs/decisions/process.md#a-browser-number-is-only-as-fresh-as-the-server-under-it)
+- The AI never writes a number. Code computes every figure, and AI text holds no digits or number
+  words. → [`foundation.md`](docs/plans/1-foundation/foundation.md#deliberately-not-in-this-plan)
+- The AI never picks the stand-in. The user confirms it.
+- Every AI-written text carries a visible "AI-generated" label.
+- No result shows a grade, a letter, a seal or an "eco" word.
+
+## Neon and Vercel
+
+These are the owner's rules from the brief of 2026-11-05. The design that meets them is
+[plan 1](docs/plans/1-foundation/foundation.md), on hold until the design brainstorm.
+
+- Stay on Neon's free plan. Tell the owner before anything would need a paid plan.
+- The Neon region is the one nearest the users in Germany, and the Vercel function region in
+  `vercel.json` sits beside it. If one moves, both move.
+- The app uses the pooled connection string. Migrations and `pg_dump` use the direct one.
+- Production has a Neon project of its own. Local development and previews use branches of a second
+  project, filled from seed data and never copied from production.
+- Every table has row-level security. The app connects with its own least-privilege roles, never the
+  owner role.
+- Use plain Postgres through Drizzle. Ask before using Neon Auth, the Data API or Neon Functions.
+- Sign-in is Better Auth, with its data in the app's own tables.
+- Files use S3-protocol storage. Try Neon Object Storage on a development branch first; Cloudflare R2
+  and Vercel Blob are the fallbacks, chosen by the owner.
+- A nightly `pg_dump` goes to the owner's Cloudflare R2 bucket, and its restore is tested once.
+- An uptime check or scheduled job calls a route that never touches the database.
+- Go through Neon's production checklist with the owner before launch.
+
+## Code shape and sources
+
+- One way to do each thing. Merge two paths doing one job while they are still twins. → [`code.md`](docs/decisions/code.md#one-way-to-do-each-thing)
+- No new dependency for what a few lines do. A new dependency needs a decision entry. → [`code.md`](docs/decisions/code.md#no-new-dependency-for-what-a-few-lines-do)
+- One word per idea, everywhere. The approved words are listed under *Conventions*. → [`code.md`](docs/decisions/code.md#one-shape-for-one-idea)
+- A comment says why. Every code file opens with a `PURPOSE`, `SUMMARY` and `THE DETAIL, FOR
+  DEVELOPERS` header, written with the `sp-write-a-doc` skill. → [`code.md`](docs/decisions/code.md#a-comment-says-why-and-a-files-header-says-it-to-a-non-developer)
+- JSON and generated files carry no header. → [`installation.md`](docs/archive/claude-context-kit-2026-11-02/installation.md#a-code-files-header-skips-json-and-generated-files)
+- The installed version beats the remembered one. Read `node_modules/next/dist/docs/` before Next.js
+  code, and Neon's docs (index at https://neon.com/docs/llms.txt) before Neon work. → [`code.md`](docs/decisions/code.md#the-installed-version-beats-the-remembered-version)
+- A reference file is built to, not averaged with. Report where it and the request disagree. → [`code.md`](docs/decisions/code.md#a-reference-file-is-built-to-not-averaged-with)
+
+## Conventions
+
+None approved yet. When this file passes about 300 lines, the conventions move to `.claude/rules/`,
+one file per topic, and this heading becomes their index. → [`process.md`](docs/decisions/process.md#claudemds-conventions-live-in-clauderules)
