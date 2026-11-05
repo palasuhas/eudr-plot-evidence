@@ -20,8 +20,8 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit on `main` is the squash-merge of `kit/finish-install`**, made 2026-11-06. It
-finished the kit's install. There is no remote yet: creating the GitHub repository is the owner's task
+**The live commit is `be800f9` on `main`**, the squash-merge of `kit/finish-install`, made
+2026-11-06. It finished the kit's install. No branch is open. There is no remote yet: creating the GitHub repository is the owner's task
 1 in plan 1.
 
 - **The kit:** what was copied, changed and left out, and why, is in
@@ -72,6 +72,8 @@ Waiting on work, after approval (plan 1, task 2):
 - `npx next typegen`, then `npx tsc --noEmit`: passed. Without the type generation, the check fails
   on `LayoutProps`, so CI in plan 1, task 3 has to run them in that order.
 - `npm run build`: passed.
+- After the merge, `npm test` was run again on `be800f9`: 3 of 3 pass. Lint, the type check and the
+  build were not re-run there; the merged tree is the branch's tree.
 
 Everything else the tree cannot settle:
 
@@ -89,7 +91,7 @@ index.
 
 | Commit | What |
 | --- | --- |
-| squash of `kit/finish-install` | Kit install finished: doc templates filled, Next.js index rebuilt, `npm test` wired, theme checks parked, subagent rule softened, Neon brief saved |
+| `be800f9` | Kit install finished: doc templates filled, Next.js index rebuilt, `npm test` wired, theme checks parked, subagent rule softened, Neon brief saved |
 | `ef85e2d` | `CLAUDE.md` added |
 | `f4fb295` | Plan 1 marked on hold; the no-numbers decision recorded |
 | `f0f437e` | Next.js 16.4.3 scaffold, the context kit, the research docs and plan 1 |

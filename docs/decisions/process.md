@@ -141,6 +141,10 @@ A query against a check that rolls back stays allowed.
 meanwhile. That is the point: a red check naming the missing migration is a better handoff than a
 green one reached by changing the database while nobody was looking.
 
+**Amended here 2026-11-05.** A session may apply a migration to a Neon development branch; only the
+owner applies one to production.
+→ [`installation.md`](../archive/claude-context-kit-2026-11-02/installation.md#a-migration-may-be-applied-to-a-development-branch)
+
 ## A subagent gets a timer, not an open end
 
 **Decision.** When a session hands work to a helper agent, it says out loud how long the helper may
@@ -155,6 +159,10 @@ thinking.
 **Cost.** The timer is a ceiling, not a poll; tight polling of work the harness already tracks is
 waste. The interval makes a hang surface as a sentence instead of silence. A half-finished review
 that arrives beats a whole one that never does.
+
+**Amended here 2026-11-06.** The budget is stated in the brief and checked, not enforced: an agent
+still making progress gets more time once.
+→ [`installation.md`](../archive/claude-context-kit-2026-11-02/installation.md#a-subagents-budget-is-checked-not-enforced)
 
 ## A plan document is never deleted
 
@@ -240,6 +248,9 @@ apart and still groups a plan's tasks under one name.
 **Cost.** More branches, and a merge per task, both cheap. The cost that matters is attention: an
 unmerged task branch is invisible in a way a dirty working tree is not. So the task list tracks it,
 and an item is done when its branch is merged, not when its code is written.
+
+**Added here 2026-11-05.** `main` is merged into the plan branch at the start of each task.
+→ [`installation.md`](../archive/claude-context-kit-2026-11-02/installation.md#a-plan-branch-takes-in-main-at-the-start-of-each-task)
 
 ## A task's progress is written into its task list, before it merges
 

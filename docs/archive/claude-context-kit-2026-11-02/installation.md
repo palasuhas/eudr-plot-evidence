@@ -11,10 +11,9 @@ what was left out, and why. A later session can then tell a deliberate differenc
 - Changed: two small rule tweaks, the migration rule widened by the owner's Neon brief, and the
   skills installed in the repo as well as globally. On 2026-11-06 the subagent budget became a
   check, and the two theme checks were parked until the design.
-- Left out: the Supabase set, because the database is Neon, and the old Next.js docs index, which
-  will be rebuilt from the installed version.
-- Not finished: the doc templates and the tests. They wait for the owner to approve the design.
-  `CLAUDE.md` was written on 2026-11-06, ahead of that.
+- Left out: the Supabase set, because the database is Neon, and the old Next.js docs index. A new
+  index was built from the installed version on 2026-11-06.
+- Finished on 2026-11-06: `CLAUDE.md`, the filled templates, the new Next.js index and `npm test`.
 
 The kit's own [`README.md`](README.md) says what each file is. [`TRANSFER-PROMPT.md`](TRANSFER-PROMPT.md)
 is the procedure that was followed, with the changes below.
@@ -28,12 +27,13 @@ repo root.
 |---|---|---|
 | `.claude/skills/sp-*` (8 skills), `.claude/commands/sp-explain.md` | same paths | As shipped |
 | `docs/decisions/process.md`, `docs/decisions/code.md` | same paths | As shipped, whole |
-| `docs/README.md`, `status.md`, `glossary.md`, `decisions/README.md`, `plans/README.md`, `screenshots/README.md` | same paths | Templates, not yet filled in |
+| `docs/README.md`, `status.md`, `glossary.md`, `decisions/README.md`, `plans/README.md`, `screenshots/README.md` | same paths | Filled in from the tree by 2026-11-06 |
 | `docs/reference/theme-light.md`, `theme-dark.md`, `type-and-space.md` and both screenshot folders | same paths | As shipped |
-| `scripts/*.mjs` (6 files) | same paths | Not yet configured or wired to `npm test` |
+| `scripts/*.mjs` (6 files) | same paths | Configured 2026-11-06 and run by `npm test`; `contrast.test.mjs` and `motion.test.mjs` wait in `scripts/pending/` |
 | `README.md`, `TRANSFER-PROMPT.md` | this folder | Record |
 
-Not installed: `docs/reference/nextjs.md`, the Supabase set, and `user-level/`. The 15 files in
+Not installed: the kit's `docs/reference/nextjs.md` (a new one was built on 2026-11-06), the
+Supabase set, and `user-level/`. The 15 files in
 `user-level/` were byte-identical to `~/.claude/` on 2026-11-05, so nothing was written there.
 
 ## Decisions about the install
@@ -107,8 +107,9 @@ inside the installed `next` package.
 **Why.** The kit's file was pinned to 16.3.4, and its markdown was escaped throughout (`\##`). This
 project runs 16.4.3, which ships its own docs in `node_modules/next/dist/docs/`.
 
-**Cost.** Until it is rebuilt, the rule "read the installed version's docs first" points at the
-package folder and at `AGENTS.md`, which `create-next-app` wrote.
+**Cost.** Until the new index was built on 2026-11-06, the rule "read the installed version's docs
+first" pointed at the package folder and at `AGENTS.md`, which `create-next-app` wrote. The index
+has to be rebuilt whenever `next` is upgraded.
 
 ### The Supabase set was removed
 
@@ -252,6 +253,5 @@ checking. The rule says the timer is a ceiling, not a poll
 
 - `npm install` on 2026-11-05 reported 8 moderate vulnerabilities, and npm held back the install
   script of `unrs-resolver`. Neither was looked into.
-- Everything above went into the repo's first commit on `main`, on 2026-11-05. `CLAUDE.md` followed
-  on 2026-11-06. The doc templates, the test wiring and the Next.js index wait for the design's
-  approval (plan 1, task 2).
+- Everything above reached `main` in four commits, `f0f437e` to `be800f9`, on 2026-11-05 and
+  2026-11-06.

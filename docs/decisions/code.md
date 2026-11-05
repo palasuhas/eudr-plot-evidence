@@ -234,6 +234,9 @@ comments stripped, before and after, so "comments only" was a measured claim. A 
 then found false claims in the new comments and lost reasons, fixed before the merge. The rewrite is
 where stale comments surface, so the new text needs that review as much as code does.
 
+**Amended here 2026-11-05.** JSON and generated files carry no header.
+→ [`installation.md`](../archive/claude-context-kit-2026-11-02/installation.md#a-code-files-header-skips-json-and-generated-files)
+
 ## The installed version beats the remembered version
 
 **Decision.** Before writing framework code from memory, check the pinned docs for the version
