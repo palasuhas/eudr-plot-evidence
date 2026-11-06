@@ -20,16 +20,19 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `a1cc9ef` on `main`**, made 2026-11-06. It numbered the project's own `docs/`
-folders the owner's way: `1_Idea and Research`, `2_Suhas's Briefs` and `3_Course Brief`, each with a
-README. The kit's folders kept their names. No app code has changed since
+**The live commit is `a449a97` on `main`**, made 2026-11-06. It made the repo's five differing `sp-`
+skill copies match the owner's global ones, after four project-only details were added to the global
+copies. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
 
 - **The kit:** what was copied, changed and left out, and why, is in
   [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md).
   Changed on 2026-11-06: a subagent's time budget is now checked, not enforced, and the two theme
-  checks wait in `scripts/pending/` until the design writes its colour and motion tokens.
+  checks wait in `scripts/pending/` until the design writes its colour and motion tokens. The same
+  day, the repo's `sp-` skills were made to match the global copies, which are the ones that run on
+  the owner's machine.
+  → [`decisions/process.md`](decisions/process.md#the-repos-skill-copies-match-the-global-ones)
 - **Plan 1, the foundation:** two Neon projects, database roles and row rules, sign-in, storage and
   backups. It is in [`plans/1-foundation/`](plans/1-foundation/foundation.md), written and on hold.
   The kit parts of its task 2 are done early.
@@ -76,6 +79,9 @@ Waiting on work, after approval (plan 1, task 2):
 - `npm run build`: passed.
 - After the merge, `npm test` was run again on `be800f9`: 3 of 3 pass. Lint, the type check and the
   build were not re-run there; the merged tree is the branch's tree.
+- On `a449a97`, `npm test`: 3 of 3 pass. The link check counts 68 pointers against a floor of 65,
+  lowered from 75 because the project skill copies' links are gone. Lint, the type check and the
+  build were not re-run, as no code they cover changed.
 
 Everything else the tree cannot settle:
 
@@ -93,6 +99,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `a449a97` | The repo's five differing `sp-` skill copies matched to the global ones; link-check floor 75 → 65 |
+| `8047a28` | `status.md` pointed at `a1cc9ef` |
 | `a1cc9ef` | The project's own `docs/` folders numbered and renamed to the owner's naming rules, each with a README |
 | `6f42730` | `status.md` pointed at the live commit |
 | `c5ea988` | `docs/` sorted into `research/`, `course-brief/` and `tools/`; eco-score source list added; two eco-score PDFs tracked |
