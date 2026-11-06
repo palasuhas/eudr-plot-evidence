@@ -641,10 +641,10 @@ they need the ask. A sealed headless instance stays the way to check the app una
 **Decision.** Added by the owner on 2026-11-06. The five `sp-` skills whose project copies had been
 written differently (`sp-conclude-session`, `sp-land-a-task`, `sp-update-the-docs`, `sp-write-a-doc`
 and `sp-write-a-plan`) now hold the same text as the owner's global copies in `~/.claude/skills/`. The
-owner chose each one separately. Four project-only details were kept by adding them to the global
+owner chose each one separately. Five project-only details were kept by adding them to the global
 copies first: switch branches only on a clean tree, a sweep's *Proposed* list and its check that
 progress tables match the merged branches, and two header and link-check notes in `sp-write-a-doc`.
-A reviewer subagent is checked on and never force-stopped, so its work is not lost.
+A reviewer subagent is checked on and never force-stopped on a timer, so its work is not lost.
 
 **Why.** Claude Code runs a personal skill over a project skill of the same name, so on the owner's
 machine the project copies never ran. They ran only in a cloud session or on another machine, where

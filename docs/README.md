@@ -27,7 +27,7 @@ importance, and their subfolders are lettered `A_`, `B_`… when they form no se
 separated by spaces, and a name says what the folder holds in four or five words at most. These
 names follow naming rules the owner set on 2026-11-06. The kit's folders
 (`decisions/`, `plans/`, `reference/`, `screenshots/` and `archive/`) keep their names for now, as
-Suhas decided the same day, because the kit's skills and `CLAUDE.md` refer to them by name.
+Suhas decided the same day.
 
 ## "What am I allowed to do?"
 

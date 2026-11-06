@@ -21,7 +21,7 @@ nobody has checked yet. This page holds the present only.
 ## Where things stand
 
 **The live commit is `a449a97` on `main`**, made 2026-11-06. It made the repo's five differing `sp-`
-skill copies match the owner's global ones, after four project-only details were added to the global
+skill copies match the owner's global ones, after five project-only details were added to the global
 copies. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
