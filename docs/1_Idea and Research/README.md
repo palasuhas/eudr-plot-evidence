@@ -1,0 +1,22 @@
+# Idea and Research
+
+**Purpose.** The app has to trace every number it shows to a public source, and nothing it says may
+read as a label or a grade. This folder holds the reasoning behind that: what the app is, why this
+idea won, and the sources the research stands on.
+
+**Summary.**
+
+- Start with `Capstone Idea and Research.md`. Its PDF is rebuilt from it, never edited by hand.
+- The files at this level are this project's own writing. The lettered subfolders hold documents
+  other people wrote, and the script that builds the PDF.
+- The research doc is a dated record. It still says Supabase, which Neon replaced on 2026-11-05.
+
+| File or folder | What it holds | Connects to |
+|---|---|---|
+| [`Capstone Idea and Research.md`](Capstone%20Idea%20and%20Research.md) | The footprint hotspot finder: who it is for, the law, the open data, the competitors, how it works, and its sources in section 13 | Plan 1 and the glossary point here |
+| `Capstone Idea and Research.pdf` | The research doc as a PDF | Rebuilt by `C_Build Scripts/build_pdf.py` |
+| [`Capstone Ideas.md`](Capstone%20Ideas.md) | The capstone ideas, ranked against the course brief, and why this one was chosen on 05.11.2026 | `../3_Course Brief/`, `B_Siemens Quantis BCG Report/` |
+| [`eco-score-sources.md`](eco-score-sources.md) | Every source link behind the eco-score research, in one list | Section 13 of the research doc; `A_Eco-Score Documents/` |
+| `A_Eco-Score Documents/` | A manual on eco-score product information (release 4, 28.07.2025) and a Utopia article on Lidl's eco-score | `eco-score-sources.md`, list 1 |
+| `B_Siemens Quantis BCG Report/` | *From Signal to Scale*, the Siemens x Quantis x BCG report, and its summary deck | `Capstone Ideas.md` drew on it |
+| `C_Build Scripts/` | `build_pdf.py`, which rebuilds a doc's PDF beside it | The command table in `../../CLAUDE.md` |

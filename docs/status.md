@@ -8,11 +8,11 @@ nobody has checked yet. This page holds the present only.
 **Summary.**
 
 - The capstone is a footprint hotspot finder for food products. The idea and its research are in
-  [`research/Capstone Idea and Research.md`](research/Capstone%20Idea%20and%20Research.md).
+  [`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
 - The repo holds a fresh Next.js 16.4.3 app, with the context kit fully installed, `CLAUDE.md`
   included. It has no app code yet.
 - The database is Neon, not Supabase, by the owner's brief of 2026-11-05, which is saved in
-  [`briefs/`](briefs/2026-11-05-neon-brief.md). The research doc still says Supabase, because it is a
+  [`2_Suhas's Briefs/`](2_Suhas's%20Briefs/2026-11-05-neon-brief.md). The research doc still says Supabase, because it is a
   dated record.
 - **The next session brainstorms first:** how the app should be designed, its unique selling point,
   and the advantage it gives its users. Plan 1 waits until that is settled, then is approved or
@@ -54,8 +54,8 @@ Waiting on the owner:
   - GDPR agreements with Neon and Vercel on free plans;
   - Vercel Hobby being non-commercial;
   - whether the repo belongs in the course's GitHub organisation.
-- Whether the third-party PDFs in `docs/research/source-documents/` and the course handbooks in
-  `docs/course-brief/` may sit in a repository before it is pushed anywhere.
+- Whether the third-party PDFs in `docs/1_Idea and Research/` and the course handbooks in
+  `docs/3_Course Brief/` may sit in a repository before it is pushed anywhere.
 
 Waiting on work, after approval (plan 1, task 2):
 

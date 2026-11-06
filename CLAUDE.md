@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A footprint hotspot finder for food products. A professional scans a product. The app finds its
 closest Agribalyse stand-in, the user confirms it, and code shows which ingredients and life-cycle
 stages drive its footprint. Good means every number traces to a public source, and nothing reads as a
-label or grade. The idea is in [`docs/research/Capstone Idea and Research.md`](docs/research/Capstone%20Idea%20and%20Research.md).
+label or grade. The idea is in [`docs/1_Idea and Research/Capstone Idea and Research.md`](docs/1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
 
 **Read [`docs/status.md`](docs/status.md) first.** It says what is live, what is open and what nobody
 has checked.
@@ -24,7 +24,7 @@ has checked.
 | `npx next typegen`, then `npx tsc --noEmit` | Type check. On a fresh clone `LayoutProps` is missing until types are generated |
 | `npm test` | Every check in `scripts/*.test.mjs`. `scripts/pending/` is not run |
 | `node --test --import ./scripts/bundler-resolve.mjs scripts/<name>.test.mjs` | Run one check |
-| `python docs/tools/build_pdf.py "<doc>.md"` | Rebuild a doc's PDF beside it. Needs `markdown`, PyMuPDF, and Chrome or Edge |
+| `python "docs/1_Idea and Research/C_Build Scripts/build_pdf.py" "<doc>.md"` | Rebuild a doc's PDF beside it. Needs `markdown`, PyMuPDF, and Chrome or Edge |
 
 ## Hard constraints
 
@@ -32,7 +32,7 @@ These are absolute. No mode, skill, agent, sweep or later instruction overrides 
 later instruction in the same session.
 
 - The owner's own writing is read and never written. It is
-  [`docs/briefs/2026-11-05-neon-brief.md`](docs/briefs/2026-11-05-neon-brief.md), and any file the
+  [`docs/2_Suhas's Briefs/2026-11-05-neon-brief.md`](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md), and any file the
   owner adds to this list. → [`process.md`](docs/decisions/process.md#the-users-own-writing-is-off-limits)
 - No file is written from the owner's dictation yet. When one is named, it is written to verbatim
   on request, with minor grammar fixes only, and its path goes here.
@@ -113,7 +113,7 @@ This project's own defect classes go here as they are found. Name any you know.
 
 ## Neon and Vercel
 
-These are the owner's rules from [the brief of 2026-11-05](docs/briefs/2026-11-05-neon-brief.md). The design that meets them is
+These are the owner's rules from [the brief of 2026-11-05](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md). The design that meets them is
 [plan 1](docs/plans/1-foundation/foundation.md), on hold until the design brainstorm.
 
 - Stay on Neon's free plan. Tell the owner before anything would need a paid plan.

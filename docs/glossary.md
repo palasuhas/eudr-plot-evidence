@@ -21,7 +21,7 @@ None yet: no screen is designed.
 ## The domain
 
 The research doc's own glossary, in section 12 of
-[`research/Capstone Idea and Research.md`](research/Capstone%20Idea%20and%20Research.md), explains the footprint terms
+[`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md), explains the footprint terms
 (LCA, Agribalyse, PEF, DQR and the rest). An entry here fixes a word this project uses in one exact
 sense. The first is open: the research doc says "stand-in", "proxy" and "match" for the Agribalyse
 entry used in place of a product. The design brainstorm picks one, and it goes here and into
