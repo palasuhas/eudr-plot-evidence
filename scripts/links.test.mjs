@@ -47,14 +47,12 @@ const SKIP_PREFIXES = [
   ".claude/skills/vercel-react-view-transitions/",
   ".claude/skills/web-design-guidelines/",
   ".claude/skills/writing-guidelines/",
-  // Its one pointer is an example placeholder ("→ <a link to process.md#…>"), not a link.
-  ".claude/skills/sp-write-a-plan/",
 ];
 
 /* CONFIGURE: the floor under the number of pointers found. It exists so that a refactor which
  * silently stops matching anything fails loudly instead of passing with zero checks. Set it just
  * under the count the first green run reports, and raise it when the docs grow. */
-const MIN_POINTERS = 75;
+const MIN_POINTERS = 65;
 
 /* GitHub's anchor rule: lowercase, drop punctuation, then replace EACH space with a hyphen.
  * The last step is why a heading like "The + New project" keeps a double hyphen where the "+"

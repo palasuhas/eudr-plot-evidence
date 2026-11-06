@@ -635,3 +635,33 @@ look-then-act loop needs and what a single action does not.
 **What it does not change.** The MCP browser tools attach to the user's own Chrome, so
 [`#a-browser-window-is-not-yours-to-close`](#a-browser-window-is-not-yours-to-close) still applies:
 they need the ask. A sealed headless instance stays the way to check the app unasked.
+
+## The repo's skill copies match the global ones
+
+**Decision.** Added by the owner on 2026-11-06. The five `sp-` skills whose project copies had been
+written differently (`sp-conclude-session`, `sp-land-a-task`, `sp-update-the-docs`, `sp-write-a-doc`
+and `sp-write-a-plan`) now hold the same text as the owner's global copies in `~/.claude/skills/`. The
+owner chose each one separately. Four project-only details were kept by adding them to the global
+copies first: switch branches only on a clean tree, a sweep's *Proposed* list and its check that
+progress tables match the merged branches, and two header and link-check notes in `sp-write-a-doc`.
+A reviewer subagent is checked on and never force-stopped, so its work is not lost.
+
+**Why.** Claude Code runs a personal skill over a project skill of the same name, so on the owner's
+machine the project copies never ran. They ran only in a cloud session or on another machine, where
+they behaved differently from what the owner saw, and one of them still carried a rule this project
+had replaced: a reviewer stopped by a timer. The global copies tell a session to read `CLAUDE.md`
+first, and every rule the project copies spelled out is in `CLAUDE.md`, here, or added to the global
+copies. One text everywhere means one behaviour everywhere.
+
+**Cost.**
+
+- The skills no longer link each step to its entry in this folder. A session finds the reason through
+  `CLAUDE.md`'s arrows instead, one hop further.
+- The two copies still live in two places. An edit to a global `sp-` skill has to be copied into
+  `.claude/skills/` in the same session, or the cloud copy drifts again.
+- With the project copies' links gone, `scripts/links.test.mjs` counts 68 pointers instead of 84,
+  and its floor came down from 75 to 65.
+
+This replaces the reasoning in the install record's
+[*The skills live in the repo as well as globally*](../archive/claude-context-kit-2026-11-02/installation.md#the-skills-live-in-the-repo-as-well-as-globally),
+which expected the project copies to be the ones used here.
