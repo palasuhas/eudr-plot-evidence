@@ -20,9 +20,10 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `be800f9` on `main`**, the squash-merge of `kit/finish-install`, made
-2026-11-06. It finished the kit's install. No branch is open. There is no remote yet: creating the GitHub repository is the owner's task
-1 in plan 1.
+**The live commit is `c5ea988` on `main`**, made 2026-11-06. It sorted `docs/` into `research/`,
+`course-brief/` and `tools/`, and added the eco-score source list. No app code has changed since
+`be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
+open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
 
 - **The kit:** what was copied, changed and left out, and why, is in
   [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md).
@@ -91,6 +92,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `c5ea988` | `docs/` sorted into `research/`, `course-brief/` and `tools/`; eco-score source list added; two eco-score PDFs tracked |
+| `13c4e1c` | Docs swept at session end |
 | `be800f9` | Kit install finished: doc templates filled, Next.js index rebuilt, `npm test` wired, theme checks parked, subagent rule softened, Neon brief saved |
 | `ef85e2d` | `CLAUDE.md` added |
 | `f4fb295` | Plan 1 marked on hold; the no-numbers decision recorded |
