@@ -20,8 +20,9 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `c5ea988` on `main`**, made 2026-11-06. It sorted `docs/` into `research/`,
-`course-brief/` and `tools/`, and added the eco-score source list. No app code has changed since
+**The live commit is `a1cc9ef` on `main`**, made 2026-11-06. It numbered the project's own `docs/`
+folders the owner's way: `1_Idea and Research`, `2_Suhas's Briefs` and `3_Course Brief`, each with a
+README. The kit's folders kept their names. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
 
@@ -92,6 +93,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `a1cc9ef` | The project's own `docs/` folders numbered and renamed to the owner's naming rules, each with a README |
+| `6f42730` | `status.md` pointed at the live commit |
 | `c5ea988` | `docs/` sorted into `research/`, `course-brief/` and `tools/`; eco-score source list added; two eco-score PDFs tracked |
 | `13c4e1c` | Docs swept at session end |
 | `be800f9` | Kit install finished: doc templates filled, Next.js index rebuilt, `npm test` wired, theme checks parked, subagent rule softened, Neon brief saved |
