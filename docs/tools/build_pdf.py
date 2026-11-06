@@ -1,6 +1,6 @@
 # PURPOSE
 #
-#   Turns a Markdown document in this folder into a PDF that reads well on paper and on screen,
+#   Turns a Markdown document in `docs/` into a PDF that reads well on paper and on screen,
 #   with working links, a table of contents and page numbers. The Markdown stays the source of
 #   truth; the PDF is rebuilt from it, never edited by hand.
 #

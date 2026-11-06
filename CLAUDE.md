@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A footprint hotspot finder for food products. A professional scans a product. The app finds its
 closest Agribalyse stand-in, the user confirms it, and code shows which ingredients and life-cycle
 stages drive its footprint. Good means every number traces to a public source, and nothing reads as a
-label or grade. The idea is in [`docs/Capstone Idea and Research.md`](docs/Capstone%20Idea%20and%20Research.md).
+label or grade. The idea is in [`docs/research/Capstone Idea and Research.md`](docs/research/Capstone%20Idea%20and%20Research.md).
 
 **Read [`docs/status.md`](docs/status.md) first.** It says what is live, what is open and what nobody
 has checked.
@@ -24,7 +24,7 @@ has checked.
 | `npx next typegen`, then `npx tsc --noEmit` | Type check. On a fresh clone `LayoutProps` is missing until types are generated |
 | `npm test` | Every check in `scripts/*.test.mjs`. `scripts/pending/` is not run |
 | `node --test --import ./scripts/bundler-resolve.mjs scripts/<name>.test.mjs` | Run one check |
-| `python docs/_build/build_pdf.py "<doc>.md"` | Rebuild a doc's PDF beside it. Needs `markdown`, PyMuPDF, and Chrome or Edge |
+| `python docs/tools/build_pdf.py "<doc>.md"` | Rebuild a doc's PDF beside it. Needs `markdown`, PyMuPDF, and Chrome or Edge |
 
 ## Hard constraints
 

@@ -8,7 +8,7 @@ nobody has checked yet. This page holds the present only.
 **Summary.**
 
 - The capstone is a footprint hotspot finder for food products. The idea and its research are in
-  [`Capstone Idea and Research.md`](Capstone%20Idea%20and%20Research.md).
+  [`research/Capstone Idea and Research.md`](research/Capstone%20Idea%20and%20Research.md).
 - The repo holds a fresh Next.js 16.4.3 app, with the context kit fully installed, `CLAUDE.md`
   included. It has no app code yet.
 - The database is Neon, not Supabase, by the owner's brief of 2026-11-05, which is saved in
@@ -53,8 +53,8 @@ Waiting on the owner:
   - GDPR agreements with Neon and Vercel on free plans;
   - Vercel Hobby being non-commercial;
   - whether the repo belongs in the course's GitHub organisation.
-- Whether the third-party report PDF and the course handbooks in `docs/` may sit in a repository
-  before it is pushed anywhere.
+- Whether the third-party PDFs in `docs/research/source-documents/` and the course handbooks in
+  `docs/course-brief/` may sit in a repository before it is pushed anywhere.
 
 Waiting on work, after approval (plan 1, task 2):
 

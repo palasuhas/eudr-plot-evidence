@@ -17,12 +17,13 @@ The idea came first and was researched before any code, so these are the place t
 
 | | |
 |---|---|
-| [`Capstone Idea and Research.md`](Capstone%20Idea%20and%20Research.md) | The footprint hotspot finder: what it does and for whom, the law, the open data, the competitors, how it works, and its sources. Its PDF is rebuilt from it. It is a dated record: it still says Supabase, which Neon replaced on 2026-11-05. |
-| [`Capstone Ideas.md`](Capstone%20Ideas.md) | The capstone ideas ranked against the course brief, and why this one was chosen on 2026-11-05. |
+| [`research/Capstone Idea and Research.md`](research/Capstone%20Idea%20and%20Research.md) | The footprint hotspot finder: what it does and for whom, the law, the open data, the competitors, how it works, and its sources. Its PDF is rebuilt from it. It is a dated record: it still says Supabase, which Neon replaced on 2026-11-05. |
+| [`research/Capstone Ideas.md`](research/Capstone%20Ideas.md) | The capstone ideas ranked against the course brief, and why this one was chosen on 2026-11-05. |
+| [`research/eco-score-sources.md`](research/eco-score-sources.md) | Every source link behind the eco-score research, from two research files, in one list. |
+| `research/source-documents/` | Documents other people wrote that the research drew on: the Siemens x Quantis x BCG report and its summary deck, a manual on eco-score product information, and a Utopia article on Lidl's eco-score. |
 | [`briefs/`](briefs/) | The owner's briefs, word for word. They are the owner's own writing: read, never edited. |
-| `Brief/` | Turing College's capstone brief, as a handbook and a deck in light and dark. |
-| `From Signal to Scale - …` | The Siemens x Quantis x BCG report and its summary deck, which some of the ideas drew on. |
-| `_build/build_pdf.py` | Rebuilds a doc's PDF from its Markdown. |
+| `course-brief/` | Turing College's capstone brief, as a handbook and a deck in light and dark. |
+| `tools/build_pdf.py` | Rebuilds a doc's PDF from its Markdown. |
 
 ## "What am I allowed to do?"
 
