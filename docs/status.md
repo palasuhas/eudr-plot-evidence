@@ -1,22 +1,28 @@
 # Status
 
-_Updated 2026-11-06._
+_Updated 2026-11-09._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only.
 
 **Summary.**
 
-- The capstone is a footprint hotspot finder for food products. The idea and its research are in
+- **The capstone's direction is open again.** The first idea, a footprint hotspot finder for food
+  products, was paused by the owner on 2026-11-09 during the design brainstorm. Its idea and research
+  stay in
   [`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
 - The repo holds a fresh Next.js 16.4.3 app, with the context kit fully installed, `CLAUDE.md`
   included. It has no app code yet.
 - The database is Neon, not Supabase, by the owner's brief of 2026-11-05, which is saved in
   [`2_Suhas's Briefs/`](2_Suhas's%20Briefs/2026-11-05-neon-brief.md). The research doc still says Supabase, because it is a
   dated record.
-- **The next session brainstorms first:** how the app should be designed, its unique selling point,
-  and the advantage it gives its users. Plan 1 waits until that is settled, then is approved or
-  revised.
+- **The brainstorm of 2026-11-07 to 09 researched open data across all industries:** climate,
+  nature, supply chains, sourcing, reporting and compliance, and satellite and geodata. Everything it
+  found is in a private dashboard, the
+  [Open Sustainability Data Atlas](https://claude.ai/artifact/B5hHXEyir3cGwiEpTPp9H4): 259 sources
+  with their licences, 10 app ideas, rules and dates, rivals, source checks, corrections and open
+  questions. Two ideas are recommended: **D1, a VS answer kit for small suppliers**, and **S3, EUDR
+  plot evidence**. The owner has not chosen yet. Plan 1 waits for that choice.
 
 ## Where things stand
 
@@ -49,10 +55,17 @@ open. There is no remote yet: creating the GitHub repository is the owner's task
 
 Waiting on the owner:
 
-- The design brainstorm: app design, unique selling point, user advantage. Next session.
-- The one word for the Agribalyse entry used in place of a product: "stand-in", "proxy" or "match".
-  Chosen in the brainstorm, then written into `CLAUDE.md` and the glossary.
-- Approve or revise plan 1 after the brainstorm.
+- **Choose the capstone's direction:** D1 (VS answer kit), S3 (EUDR plot evidence), or N1 (a
+  nature-sensitive sites check, with N2 folded in), or bring the food app back. The atlas's Analysis
+  tab holds each idea's data, blockers and rivals. The course ends 24 November.
+- Before building D1: email EFRAG (digital-reporting@efrag.org) about reusing its VS template, and
+  check the Annex II size columns in the EUR-Lex PDF. Before building S3: test reading the JRC
+  GFC2020 file over the web, and read the GFW Data API terms.
+- `CLAUDE.md`'s *Project* section and its stand-in rules still describe the food app. Rewrite them
+  once the direction is chosen.
+- The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
+  is needed only if the food app comes back.
+- Approve or revise plan 1 once the direction is chosen.
 - Plan 1's own open questions:
   - an email sender for sign-in;
   - GDPR agreements with Neon and Vercel on free plans;
@@ -82,6 +95,15 @@ Waiting on work, after approval (plan 1, task 2):
 - On `a449a97`, `npm test`: 3 of 3 pass. The link check counts 68 pointers against a floor of 65,
   lowered from 75 because the project skill copies' links are gone. Lint, the type check and the
   build were not re-run, as no code they cover changed.
+
+**The brainstorm's research, 2026-11-07 to 09:**
+
+- Most licences in the atlas rest on research agents' readings of official pages. Claude re-checked
+  23 claims at the source; each row in the atlas says how it was checked.
+- Most legal dates come from law-firm and consultancy summaries, not Official Journal texts.
+- Nothing was downloaded or test-built, so formats and file sizes come from documentation.
+- Only the atlas's Analysis tab has run in the owner's view. Its other seven tabs passed a syntax
+  check and have not run yet.
 
 Everything else the tree cannot settle:
 
