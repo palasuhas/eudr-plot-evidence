@@ -26,9 +26,8 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `19f5eb3` on `main`**, made 2026-11-06. It made `sp-conclude-session` check
-every request in the conversation before concluding, in the repo and the global copy, and fixed
-three doc details the session-end sweep found. No app code has changed since
+**The live commit is `63b0418` on `main`**, made 2026-11-09. It records the design brainstorm in this
+page and keeps the brainstorm tool's `.superpowers/` folder out of git. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
 
@@ -121,6 +120,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `63b0418` | The brainstorm recorded: food app paused, research atlas linked, direction open; `.superpowers/` ignored |
+| `1afc495` | `status.md` pointed at `19f5eb3` |
 | `19f5eb3` | `sp-conclude-session` checks every request before concluding; three doc details corrected by the sweep |
 | `c3bf69f` | `status.md` pointed at `a449a97` |
 | `a449a97` | The repo's five differing `sp-` skill copies matched to the global ones; link-check floor 75 → 65 |
