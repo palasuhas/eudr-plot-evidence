@@ -55,7 +55,7 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `92590a0` on `main`**, made 2026-11-10. It records the atlas's footprint round on
+**The live commit is `d7cbbfe` on `main`**, made 2026-11-10. It records the atlas's layered colours on
 this page. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
@@ -241,6 +241,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `d7cbbfe` | The atlas's layered colours recorded (version 12), with what was not checked |
 | `c439d75` | `status.md` pointed at `92590a0` |
 | `e4aa1e5` | The layering rule for screens recorded as the first convention, in `decisions/screens.md` |
 | `92590a0` | The atlas's footprint round recorded: a ninth area, seven ideas, Base Carbone counted |
