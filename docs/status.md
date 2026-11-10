@@ -39,7 +39,7 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `9148313` on `main`**, made 2026-11-10. It records the comparison's pinned menus in
+**The live commit is `d2500b8` on `main`**, made 2026-11-10. It records the comparison menus' verdict labels in
 this page. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
@@ -179,6 +179,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `d2500b8` | The comparison menus' coloured verdict labels recorded |
+| `857332b` | `status.md` pointed at `9148313` |
 | `9148313` | The comparison's pinned idea menus recorded |
 | `7527d59` | `status.md` pointed at `7f973f0` |
 | `7f973f0` | The atlas's AI uses for all 43 ideas recorded |
