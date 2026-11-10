@@ -24,7 +24,11 @@ nobody has checked yet. This page holds the present only.
   open questions and a glossary. On 2026-11-10 the owner chose a new design for it and made this
   page the atlas, with no data changed: a catalogue with a pinned section list, one table per
   view, a reading pane for any row, a side-by-side comparison of two ideas, and light and dark
-  modes in a fig palette. The
+  modes in a fig palette. Later that day it gained a plain-language layer, at the owner's request:
+  each idea opens with who it is for, the problem it solves and how the app helps; technical words
+  carry a pop-up explanation; the section list and the reading pane collapse; and tables turn into
+  cards on a phone. The research data itself is unchanged, and each idea keeps its original wording
+  under "The technical detail". The
   [earlier dashboard](https://claude.ai/artifact/B5hHXEyir3cGwiEpTPp9H4) still exists and is no
   longer kept up. Two ideas are recommended: **D1, a VS answer kit for small suppliers**, and
   **S3, EUDR plot evidence**. The owner has not chosen yet. Plan 1 waits for that choice.
@@ -119,11 +123,18 @@ Waiting on work, after approval (plan 1, task 2):
   sideways scroll showed. The published page itself was not opened by a session. The widths
   between phone and desktop, a screen reader, a real touch device and a contrast measurement were
   not tried.
-- The new page leaves out two things the earlier dashboard had: a full-screen button per table,
-  and pop-up definitions on terms in running text. Licence and check types are explained in the
-  reading pane instead, and every term is in its Glossary.
+- The plain-language version of the page (version 5) was rendered the same way, as a local copy in
+  a sealed headless Chrome with the real data, at 1440×900, 900×1000 and 400×860, in light and
+  dark. Every view loaded with no script error and no sideways scroll, a pop-up explanation
+  showed, the section list collapsed, and the Back button returned to the previous view. The
+  published page itself was not opened by a session. A screen reader, keyboard-only use, a real
+  touch device and a contrast measurement were not tried.
+- The page still leaves out one thing the earlier dashboard had: a full-screen button per table.
+  The reading pane can be widened instead.
+- The plain-language text for each idea restates the research data in simpler words. The owner has
+  not checked it against the original wording, which stays beside it.
 - The atlas's glossary definitions rest on its own data and general knowledge, not on official
-  texts.
+  texts. That includes the 61 terms added with the plain-language layer.
 
 Everything else the tree cannot settle:
 
@@ -141,6 +152,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `5ba4b18` | `status.md` pointed at `3b93717` |
 | `3b93717` | The catalogue atlas page recorded as the atlas; the earlier dashboard kept but no longer kept up |
 | `0e46003` | `status.md` pointed at `7eb76e3` |
 | `7eb76e3` | The atlas redesign (version 5) and the project-only Impeccable plugin recorded |
