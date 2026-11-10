@@ -39,7 +39,7 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `d2500b8` on `main`**, made 2026-11-10. It records the comparison menus' verdict labels in
+**The live commit is `e2a9682` on `main`**, made 2026-11-10. It records the atlas's course-case tags in
 this page. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
@@ -187,6 +187,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `e2a9682` | The atlas's course-case tag per idea recorded |
+| `fc03ba6` | `status.md` pointed at `d2500b8` |
 | `d2500b8` | The comparison menus' coloured verdict labels recorded |
 | `857332b` | `status.md` pointed at `9148313` |
 | `9148313` | The comparison's pinned idea menus recorded |
