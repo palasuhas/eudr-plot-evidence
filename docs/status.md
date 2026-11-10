@@ -39,7 +39,7 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `7f973f0` on `main`**, made 2026-11-10. It records the atlas's AI uses per idea in
+**The live commit is `9148313` on `main`**, made 2026-11-10. It records the comparison's pinned menus in
 this page. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
@@ -174,6 +174,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `9148313` | The comparison's pinned idea menus recorded |
+| `7527d59` | `status.md` pointed at `7f973f0` |
 | `7f973f0` | The atlas's AI uses for all 43 ideas recorded |
 | `989dcbd` | `status.md` pointed at `073d8bb` |
 | `073d8bb` | The atlas's 33 added ideas, feature lists for all 43 ideas and the rival check of five recorded |
