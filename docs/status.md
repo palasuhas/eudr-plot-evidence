@@ -20,7 +20,7 @@ nobody has checked yet. This page holds the present only.
   nature, supply chains, sourcing, reporting and compliance, and satellite and geodata. Everything it
   found is in a private page, the
   [Open Sustainability Data Atlas](https://claude.ai/artifact/1eFrp3jjs4V3zcmPf2mYXx): 259 sources
-  with their licences, 10 app ideas, rules and dates, competing tools, source checks, corrections,
+  with their licences, 43 app ideas, rules and dates, competing tools, source checks, corrections,
   open questions and a glossary. On 2026-11-10 the owner chose a new design for it and made this
   page the atlas, with no data changed: a catalogue with a pinned section list, one table per
   view, a reading pane for any row, a side-by-side comparison of two ideas, and light and dark
@@ -28,7 +28,11 @@ nobody has checked yet. This page holds the present only.
   each idea opens with who it is for, the problem it solves and how the app helps; technical words
   carry a pop-up explanation; the section list and the reading pane collapse; and tables turn into
   cards on a phone. The research data itself is unchanged, and each idea keeps its original wording
-  under "The technical detail". The
+  under "The technical detail". Later still that day, at the owner's request, 33 ideas were added
+  so that each of the eight data areas has some, every idea gained a list of features it could
+  have, and five of the new ideas had their competing tools checked on the web. None of the five
+  overtakes D1 or S3. The check also found three free tools that compete with S3, now listed in
+  the atlas. The first ten ideas and `data.js` are unchanged. The
   [earlier dashboard](https://claude.ai/artifact/B5hHXEyir3cGwiEpTPp9H4) still exists and is no
   longer kept up. Two ideas are recommended: **D1, a VS answer kit for small suppliers**, and
   **S3, EUDR plot evidence**. The owner has not chosen yet. Plan 1 waits for that choice.
@@ -75,7 +79,8 @@ Waiting on the owner:
   24 November.
 - Before building D1: email EFRAG (digital-reporting@efrag.org) about reusing its VS template, and
   check the Annex II size columns in the EUR-Lex PDF. Before building S3: test reading the JRC
-  GFC2020 file over the web, and read the GFW Data API terms.
+  GFC2020 file over the web, read the GFW Data API terms, and try the three free tools found on
+  2026-11-10 (EUDR Tools from Net Zero Compare, Tracer, TradeAware Lite) to see what S3 would add.
 - `CLAUDE.md`'s *Project* section and its stand-in rules still describe the food app. Rewrite them
   once the direction is chosen.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
@@ -135,6 +140,19 @@ Waiting on work, after approval (plan 1, task 2):
   not checked it against the original wording, which stays beside it.
 - The atlas's glossary definitions rest on its own data and general knowledge, not on official
   texts. That includes the 61 terms added with the plain-language layer.
+- Of the 33 ideas added on 2026-11-10, 28 had no research at all. Their verdicts are Claude's
+  judgement from the atlas's own source list, and the atlas marks them "Not researched".
+- The other five (RP-1, SC-1, CE-1, SD-1, SC-2) had only their competing tools and one licence
+  checked, by Claude alone with standard web search. Three pages could not be read: Net Zero
+  Compare's EUDR Tools (refused), euets.info (no connection) and the Access2Markets statistics
+  page (no content). TARIC, ITC Trade Map, eLCA and Global Nature Watch were not opened.
+- The feature lists for all 43 ideas are suggestions written by Claude. Nothing in them was
+  tested against the data.
+- The page with the added ideas (version 6) was rendered as a local copy in a sealed headless
+  Chrome at 1440×900 and 400×860, in light mode only. All 43 ideas listed, the two new filters
+  worked, an idea's reading pane and the comparison showed the feature lists, and no script error
+  or sideways scroll showed. Dark mode, the widths in between and the published page itself were
+  not tried.
 
 Everything else the tree cannot settle:
 
@@ -152,6 +170,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `2a72768` | `status.md` pointed at `8cc38b9` |
 | `8cc38b9` | The atlas's plain-language layer, pop-up explanations and collapsible panels recorded |
 | `5ba4b18` | `status.md` pointed at `3b93717` |
 | `3b93717` | The catalogue atlas page recorded as the atlas; the earlier dashboard kept but no longer kept up |
