@@ -45,7 +45,13 @@ nobody has checked yet. This page holds the present only.
   is **PF-1, a parts-list footprint matcher**, ranked Workable: a count of its main open dataset,
   France's Base Carbone, found 552 current figures for goods outside food and farming, with only
   13 for metals and 16 for plastics and rubber. None of the seven is recommended. The atlas is at
-  version 13; version 12 was a colour change by another session.
+  version 13.
+- **The atlas's layers now step apart in both modes** (version 12, 2026-11-10), at the owner's
+  request, after the comparison's idea menu opened in the same colour as the card under it. Each
+  layer that sits on another is darker in light mode and lighter in dark mode, at every depth:
+  page, card, control, menu, highlighted row. Only colours changed. The rule is the project's
+  first approved convention.
+  → [`decisions/screens.md`](decisions/screens.md#a-layer-steps-darker-in-light-mode-and-lighter-in-dark-mode)
 
 ## Where things stand
 
@@ -209,6 +215,15 @@ Waiting on work, after approval (plan 1, task 2):
   and no script error or sideways scroll showed. Early runs of the check failed three steps now
   and then, because the check did not wait for the page to draw; once it waited, three runs in a
   row passed. The published page itself was not opened. Colour contrast was not measured.
+- The layered colours (version 12) were rendered as a local copy in a sealed headless Chrome at
+  1440×900 only, in light and dark: the Summary, the ideas table and the sources table each with
+  a row open, and the comparison with its menu open. No script error showed. The contrast figures
+  were worked out by code from the colour values, not read from the screen. By that sum every
+  text pairing reaches 4.5 to 1 except one: in dark mode, a "Drop" or "Weak" label on the
+  menu's selected row comes to 4.13. Phone and tablet widths, hover states, the browser's own
+  filter dropdowns, keyboard use and a screen reader were not tried with the new colours.
+- The dark-mode menu keeps a drop shadow, which `reference/theme-dark.md` advises against. It was
+  left as it was.
 
 Everything else the tree cannot settle:
 
@@ -226,6 +241,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `c439d75` | `status.md` pointed at `92590a0` |
+| `e4aa1e5` | The layering rule for screens recorded as the first convention, in `decisions/screens.md` |
 | `92590a0` | The atlas's footprint round recorded: a ninth area, seven ideas, Base Carbone counted |
 | `eeb0888` | `status.md` pointed at `9871ef5` |
 | `9871ef5` | `status.md` swept at session end: summary, test depth, a doubt on earlier phone-width checks |
