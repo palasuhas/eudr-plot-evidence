@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-09._
+_Updated 2026-11-10._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only.
@@ -20,8 +20,10 @@ nobody has checked yet. This page holds the present only.
   nature, supply chains, sourcing, reporting and compliance, and satellite and geodata. Everything it
   found is in a private dashboard, the
   [Open Sustainability Data Atlas](https://claude.ai/artifact/B5hHXEyir3cGwiEpTPp9H4): 259 sources
-  with their licences, 10 app ideas, rules and dates, rivals, source checks, corrections and open
-  questions. Two ideas are recommended: **D1, a VS answer kit for small suppliers**, and **S3, EUDR
+  with their licences, 10 app ideas, rules and dates, competing tools, source checks, corrections,
+  open questions and a glossary. On 2026-11-10 its page was rebuilt to be easier to read, with no
+  data changed: a section list on the left, a Summary first, a reading panel on the right for any
+  row, and a full-screen view for each table. Two ideas are recommended: **D1, a VS answer kit for small suppliers**, and **S3, EUDR
   plot evidence**. The owner has not chosen yet. Plan 1 waits for that choice.
 
 ## Where things stand
@@ -38,6 +40,10 @@ open. There is no remote yet: creating the GitHub repository is the owner's task
   day, the repo's `sp-` skills were made to match the global copies, which are the ones that run on
   the owner's machine.
   → [`decisions/process.md`](decisions/process.md#the-repos-skill-copies-match-the-global-ones)
+- **The Impeccable design plugin** (`impeccable@impeccable` 4.8.2, by Paul Bakaus) is installed for
+  this project only, by the owner's choice on 2026-11-10. It is switched on in
+  `.claude/settings.local.json`, which git ignores. Its three hooks run its program at session start,
+  after each file edit and at session end, in every session in this folder.
 - **Plan 1, the foundation:** two Neon projects, database roles and row rules, sign-in, storage and
   backups. It is in [`plans/1-foundation/`](plans/1-foundation/foundation.md), written and on hold.
   The kit parts of its task 2 are done early.
@@ -55,8 +61,9 @@ open. There is no remote yet: creating the GitHub repository is the owner's task
 Waiting on the owner:
 
 - **Choose the capstone's direction:** D1 (VS answer kit), S3 (EUDR plot evidence), or N1 (a
-  nature-sensitive sites check, with N2 folded in), or bring the food app back. The atlas's Analysis
-  tab holds each idea's data, blockers and rivals. The course ends 24 November.
+  nature-sensitive sites check, with N2 folded in), or bring the food app back. The atlas's Summary
+  and App ideas sections hold each idea's data, blockers and competing tools. The course ends
+  24 November.
 - Before building D1: email EFRAG (digital-reporting@efrag.org) about reusing its VS template, and
   check the Annex II size columns in the EUR-Lex PDF. Before building S3: test reading the JRC
   GFC2020 file over the web, and read the GFW Data API terms.
@@ -101,8 +108,14 @@ Waiting on work, after approval (plan 1, task 2):
   23 claims at the source; each row in the atlas says how it was checked.
 - Most legal dates come from law-firm and consultancy summaries, not Official Journal texts.
 - Nothing was downloaded or test-built, so formats and file sizes come from documentation.
-- Only the atlas's Analysis tab has run in the owner's view. Its other seven tabs passed a syntax
-  check and have not run yet.
+- The atlas page, rebuilt to version 5 on 2026-11-10, ran only in a headless stand-in for the
+  dashboard shell, with the real data, at 1440×900 and 420×860. The dashboard's own check has not
+  judged version 5: its last record, at 10:19 UTC, says the owner's tab was hidden. Real fonts, dark
+  mode, a screen reader and a real touch device were not tried. One known flaw: with the reading
+  panel open on the Summary, the page scrolls about 300px.
+- The atlas's glossary definitions rest on its own data and general knowledge, not on official
+  texts. One tooltip is known to be wrong: an open question about CBAM's Annex II shows the
+  definition of the VS Annex II.
 
 Everything else the tree cannot settle:
 
