@@ -39,8 +39,8 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `073d8bb` on `main`**, made 2026-11-10. It records the atlas's 33 added ideas, feature
-lists and rival check in this page. No app code has changed since
+**The live commit is `7f973f0` on `main`**, made 2026-11-10. It records the atlas's AI uses per idea in
+this page. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
 
@@ -148,7 +148,7 @@ Waiting on work, after approval (plan 1, task 2):
   page (no content). TARIC, ITC Trade Map, eLCA and Global Nature Watch were not opened.
 - The feature lists and the AI uses for all 43 ideas are suggestions written by Claude. Nothing
   in them was tested against the data or against a model. Two AI uses, for SI-2 and SI-3, rely
-  on a model reading satellite pictures, and the atlas marks them as untested. Fifteen ideas are
+  on a model reading satellite pictures, and the atlas marks them as untested. Twelve ideas are
   marked as ones where AI adds little.
 - The page with the added ideas and AI uses (version 7) was rendered as a local copy in a sealed headless
   Chrome at 1440×900 and 400×860, in light mode only. All 43 ideas listed, the two new filters
@@ -172,6 +172,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `7f973f0` | The atlas's AI uses for all 43 ideas recorded |
+| `989dcbd` | `status.md` pointed at `073d8bb` |
 | `073d8bb` | The atlas's 33 added ideas, feature lists for all 43 ideas and the rival check of five recorded |
 | `2a72768` | `status.md` pointed at `8cc38b9` |
 | `8cc38b9` | The atlas's plain-language layer, pop-up explanations and collapsible panels recorded |
