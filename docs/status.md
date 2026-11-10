@@ -152,7 +152,12 @@ Waiting on work, after approval (plan 1, task 2):
   marked as ones where AI adds little.
 - The comparison's two idea menus now stay in view while it scrolls (version 8). That was checked
   the same way at 1440, 900 and 400 wide.
-- The page with the added ideas and AI uses (version 8) was rendered as a local copy in a sealed headless
+- Those two menus are now the page's own, not the browser's, so that each idea shows its coloured
+  verdict label (version 9). Opening, picking, Escape and a click outside were checked the same
+  way at 1440 wide in light and dark and at 400 wide in light. Arrow keys, a screen reader and a
+  real touch device were not tried. Good and Workable share one colour, as they do everywhere on
+  the page.
+- The page with the added ideas and AI uses (version 9) was rendered as a local copy in a sealed headless
   Chrome at 1440×900 and 400×860, in light mode only. All 43 ideas listed, the two new filters
   worked, an idea's reading pane and the comparison showed the feature lists, and no script error
   or sideways scroll showed. Dark mode, the widths in between and the published page itself were
