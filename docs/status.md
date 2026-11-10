@@ -157,7 +157,15 @@ Waiting on work, after approval (plan 1, task 2):
   way at 1440 wide in light and dark and at 400 wide in light. Arrow keys, a screen reader and a
   real touch device were not tried. Good and Workable share one colour, as they do everywhere on
   the page.
-- The page with the added ideas and AI uses (version 9) was rendered as a local copy in a sealed headless
+- Each idea now names the kind of capstone project in Turing College's brief it matches, in the
+  ideas table (with a filter), the reading pane and the comparison (version 10). The case names
+  come from the handbook in `docs/3_Course Brief/`, which was made from the brief; the brief
+  itself was not read. Which case each idea falls under is Claude's judgement: 33 ideas match
+  Case 2 (AI automation), 3 Case 1 (RAG assistant), 2 Case 3 (document search), 2 Case 4
+  (multi-modal), and 12 are marked as an own idea, some alongside a case. Cases 5 and 6 are left
+  out, because the handbook says any idea can be built as a paid product or a phone app. The
+  change was checked the same way at 1440 and 400 wide, in light mode.
+- The page with the added ideas and AI uses (version 10) was rendered as a local copy in a sealed headless
   Chrome at 1440×900 and 400×860, in light mode only. All 43 ideas listed, the two new filters
   worked, an idea's reading pane and the comparison showed the feature lists, and no script error
   or sideways scroll showed. Dark mode, the widths in between and the published page itself were
