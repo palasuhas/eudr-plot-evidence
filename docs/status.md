@@ -30,9 +30,11 @@ nobody has checked yet. This page holds the present only.
   cards on a phone. The research data itself is unchanged, and each idea keeps its original wording
   under "The technical detail". Later still that day, at the owner's request, 33 ideas were added
   so that each of the eight data areas has some, every idea gained a list of features it could
-  have and of what AI would do in it and how that helps, and five of the new ideas had their competing tools checked on the web. None of the five
-  overtakes D1 or S3. The check also found three free tools that compete with S3, now listed in
-  the atlas. The first ten ideas and `data.js` are unchanged. The
+  have, what AI would do in it and how that helps, and the kind of project in Turing College's
+  brief it matches. Five of the new ideas had their competing tools checked on the web. None of
+  the five overtakes D1 or S3. The check also found three free tools that compete with S3, now
+  listed in the atlas. In the comparison, the two idea menus stay in view and show each idea's
+  coloured verdict label. The first ten ideas and `data.js` are unchanged. The
   [earlier dashboard](https://claude.ai/artifact/B5hHXEyir3cGwiEpTPp9H4) still exists and is no
   longer kept up. Two ideas are recommended: **D1, a VS answer kit for small suppliers**, and
   **S3, EUDR plot evidence**. The owner has not chosen yet. Plan 1 waits for that choice.
@@ -134,6 +136,10 @@ Waiting on work, after approval (plan 1, task 2):
   showed, the section list collapsed, and the Back button returned to the previous view. The
   published page itself was not opened by a session. A screen reader, keyboard-only use, a real
   touch device and a contrast measurement were not tried.
+- A doubt about the two checks above: on 2026-11-10 a session found that a local copy of the
+  page lacks the tag that sets a phone's width, so a headless Chrome told to act as a phone drew
+  it 980 wide, not 400. Whether those two earlier checks at 400×860 ran that way is not known.
+  That session's own phone-width checks were re-run in a plain 400-wide window and passed.
 - The page still leaves out one thing the earlier dashboard had: a full-screen button per table.
   The reading pane can be widened instead.
 - The plain-language text for each idea restates the research data in simpler words. The owner has
@@ -166,10 +172,11 @@ Waiting on work, after approval (plan 1, task 2):
   out, because the handbook says any idea can be built as a paid product or a phone app. The
   change was checked the same way at 1440 and 400 wide, in light mode.
 - The page with the added ideas and AI uses (version 10) was rendered as a local copy in a sealed headless
-  Chrome at 1440×900 and 400×860, in light mode only. All 43 ideas listed, the two new filters
-  worked, an idea's reading pane and the comparison showed the feature lists, and no script error
-  or sideways scroll showed. Dark mode, the widths in between and the published page itself were
-  not tried.
+  Chrome at 1440×900 and 400×860, in light mode. All 43 ideas listed, the new filters worked, an
+  idea's reading pane and the comparison showed the feature lists, and no script error or
+  sideways scroll showed. That full pass was last run on version 8; versions 9 and 10 had only
+  the checks named above. Dark mode was tried for the comparison menus only. The widths in
+  between and the published page itself were not tried.
 
 Everything else the tree cannot settle:
 
