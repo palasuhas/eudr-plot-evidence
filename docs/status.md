@@ -30,7 +30,7 @@ nobody has checked yet. This page holds the present only.
   cards on a phone. The research data itself is unchanged, and each idea keeps its original wording
   under "The technical detail". Later still that day, at the owner's request, 33 ideas were added
   so that each of the eight data areas has some, every idea gained a list of features it could
-  have, and five of the new ideas had their competing tools checked on the web. None of the five
+  have and of what AI would do in it and how that helps, and five of the new ideas had their competing tools checked on the web. None of the five
   overtakes D1 or S3. The check also found three free tools that compete with S3, now listed in
   the atlas. The first ten ideas and `data.js` are unchanged. The
   [earlier dashboard](https://claude.ai/artifact/B5hHXEyir3cGwiEpTPp9H4) still exists and is no
@@ -146,9 +146,11 @@ Waiting on work, after approval (plan 1, task 2):
   checked, by Claude alone with standard web search. Three pages could not be read: Net Zero
   Compare's EUDR Tools (refused), euets.info (no connection) and the Access2Markets statistics
   page (no content). TARIC, ITC Trade Map, eLCA and Global Nature Watch were not opened.
-- The feature lists for all 43 ideas are suggestions written by Claude. Nothing in them was
-  tested against the data.
-- The page with the added ideas (version 6) was rendered as a local copy in a sealed headless
+- The feature lists and the AI uses for all 43 ideas are suggestions written by Claude. Nothing
+  in them was tested against the data or against a model. Two AI uses, for SI-2 and SI-3, rely
+  on a model reading satellite pictures, and the atlas marks them as untested. Fifteen ideas are
+  marked as ones where AI adds little.
+- The page with the added ideas and AI uses (version 7) was rendered as a local copy in a sealed headless
   Chrome at 1440×900 and 400×860, in light mode only. All 43 ideas listed, the two new filters
   worked, an idea's reading pane and the comparison showed the feature lists, and no script error
   or sideways scroll showed. Dark mode, the widths in between and the published page itself were
