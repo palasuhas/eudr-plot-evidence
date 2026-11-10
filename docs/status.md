@@ -38,6 +38,14 @@ nobody has checked yet. This page holds the present only.
   [earlier dashboard](https://claude.ai/artifact/B5hHXEyir3cGwiEpTPp9H4) still exists and is no
   longer kept up. Two ideas are recommended: **D1, a VS answer kit for small suppliers**, and
   **S3, EUDR plot evidence**. The owner has not chosen yet. Plan 1 waits for that choice.
+- **A footprint round on 2026-11-10 added a ninth data area, Product footprints,** at the owner's
+  request, because footprints are the owner's own field and the first research had no area for
+  them. Only the food app is parked; footprints of other products are not. The atlas now holds 273
+  sources and 50 ideas. The seven new ideas are PF-1 to PF-7. The closest to footprints at scale
+  is **PF-1, a parts-list footprint matcher**, ranked Workable: a count of its main open dataset,
+  France's Base Carbone, found 552 current figures for goods outside food and farming, with only
+  13 for metals and 16 for plastics and rubber. None of the seven is recommended. The atlas is at
+  version 13; version 12 was a colour change by another session.
 
 ## Where things stand
 
@@ -79,6 +87,11 @@ Waiting on the owner:
   nature-sensitive sites check, with N2 folded in), or bring the food app back. The atlas's Summary
   and App ideas sections hold each idea's data, blockers and competing tools. The course ends
   24 November.
+- Whether a footprint idea joins that shortlist. PF-1 is the candidate, and its open data is thin.
+  Whether PF-4, a garment footprint finder, counts as parked with the food app, since textiles
+  were that app's planned later step.
+- Before building PF-1: open the UK conversion-factor file to see whether it holds material
+  figures, and look in Base Carbone for manufacturing steps such as machining.
 - Before building D1: email EFRAG (digital-reporting@efrag.org) about reusing its VS template, and
   check the Annex II size columns in the EUR-Lex PDF. Before building S3: test reading the JRC
   GFC2020 file over the web, read the GFW Data API terms, and try the three free tools found on
@@ -178,6 +191,25 @@ Waiting on work, after approval (plan 1, task 2):
   the checks named above. Dark mode was tried for the comparison menus only. The widths in
   between and the published page itself were not tried.
 
+**The footprint round, 2026-11-10:**
+
+- Three research agents had 20 minutes each and all ran out of time, so the round is partial.
+  About half the vendors were seen in search results only, and six were not found.
+- Claude read 15 of the agents' claims at the source. One was wrong: an agent could not find
+  ÖKOBAUDAT's licence wording, which is on its database page. The atlas lists each check.
+- No EUR-Lex text and no ISO page could be read. The rule dates in this area rest on Commission
+  pages, a national ministry or secondary sources.
+- Base Carbone was downloaded and counted by code. Nothing else was downloaded or test-built. The
+  UK conversion-factor file was not opened.
+- The seven footprint verdicts are Claude's judgement. They do not weigh that footprints are the
+  owner's own field.
+- Version 13 was rendered as a local copy in a sealed headless Chrome at 1440×900 and 400×860, in
+  light and dark, with the other session's new colours merged in. Every view loaded with the row
+  count its data holds, PF-1 opened in the reading pane and in the comparison, a search found it,
+  and no script error or sideways scroll showed. Early runs of the check failed three steps now
+  and then, because the check did not wait for the page to draw; once it waited, three runs in a
+  row passed. The published page itself was not opened. Colour contrast was not measured.
+
 Everything else the tree cannot settle:
 
 - Nothing checks colour contrast or motion until the two parked checks return.
@@ -194,6 +226,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `PENDING` | The atlas's footprint round recorded: a ninth area, seven ideas, Base Carbone counted |
 | `9871ef5` | `status.md` swept at session end: summary, test depth, a doubt on earlier phone-width checks |
 | `4ff7952` | `status.md` pointed at `e2a9682` |
 | `e2a9682` | The atlas's course-case tag per idea recorded |
