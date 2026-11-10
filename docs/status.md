@@ -93,7 +93,8 @@ Waiting on the owner:
   nature-sensitive sites check, with N2 folded in), or bring the food app back. The atlas's Summary
   and App ideas sections hold each idea's data, blockers and competing tools. The course ends
   24 November.
-- Whether a footprint idea joins that shortlist. PF-1 is the candidate, and its open data is thin.
+- Whether a footprint idea joins that shortlist. Asked on 2026-11-10, the owner said not yet.
+  PF-1 is the candidate, and its open data is thin.
   Whether PF-4, a garment footprint finder, counts as parked with the food app, since textiles
   were that app's planned later step.
 - Before building PF-1: open the UK conversion-factor file to see whether it holds material
@@ -241,6 +242,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `PENDING` | The owner's "not yet" on a footprint idea joining the shortlist recorded, at session end |
+| `09bbb60` | `status.md` pointed at `d7cbbfe` |
 | `d7cbbfe` | The atlas's layered colours recorded (version 12), with what was not checked |
 | `c439d75` | `status.md` pointed at `92590a0` |
 | `e4aa1e5` | The layering rule for screens recorded as the first convention, in `decisions/screens.md` |
