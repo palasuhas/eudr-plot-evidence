@@ -31,8 +31,8 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `7eb76e3` on `main`**, made 2026-11-10. It records the atlas redesign and the
-Impeccable plugin in this page. No app code has changed since
+**The live commit is `3b93717` on `main`**, made 2026-11-10. It records the new atlas page in this
+page. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
 
@@ -141,6 +141,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `3b93717` | The catalogue atlas page recorded as the atlas; the earlier dashboard kept but no longer kept up |
 | `0e46003` | `status.md` pointed at `7eb76e3` |
 | `7eb76e3` | The atlas redesign (version 5) and the project-only Impeccable plugin recorded |
 | `b766252` | `status.md` pointed at `63b0418` |
