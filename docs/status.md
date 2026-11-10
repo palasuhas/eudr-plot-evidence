@@ -49,7 +49,7 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `9871ef5` on `main`**, made 2026-11-10. It records the session-end sweep of
+**The live commit is `92590a0` on `main`**, made 2026-11-10. It records the atlas's footprint round on
 this page. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
@@ -226,7 +226,8 @@ index.
 
 | Commit | What |
 | --- | --- |
-| `PENDING` | The atlas's footprint round recorded: a ninth area, seven ideas, Base Carbone counted |
+| `92590a0` | The atlas's footprint round recorded: a ninth area, seven ideas, Base Carbone counted |
+| `eeb0888` | `status.md` pointed at `9871ef5` |
 | `9871ef5` | `status.md` swept at session end: summary, test depth, a doubt on earlier phone-width checks |
 | `4ff7952` | `status.md` pointed at `e2a9682` |
 | `e2a9682` | The atlas's course-case tag per idea recorded |
