@@ -150,7 +150,9 @@ Waiting on work, after approval (plan 1, task 2):
   in them was tested against the data or against a model. Two AI uses, for SI-2 and SI-3, rely
   on a model reading satellite pictures, and the atlas marks them as untested. Twelve ideas are
   marked as ones where AI adds little.
-- The page with the added ideas and AI uses (version 7) was rendered as a local copy in a sealed headless
+- The comparison's two idea menus now stay in view while it scrolls (version 8). That was checked
+  the same way at 1440, 900 and 400 wide.
+- The page with the added ideas and AI uses (version 8) was rendered as a local copy in a sealed headless
   Chrome at 1440×900 and 400×860, in light mode only. All 43 ideas listed, the two new filters
   worked, an idea's reading pane and the comparison showed the feature lists, and no script error
   or sideways scroll showed. Dark mode, the widths in between and the published page itself were
