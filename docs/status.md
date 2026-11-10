@@ -39,8 +39,8 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `8cc38b9` on `main`**, made 2026-11-10. It records the atlas's plain-language layer in this
-page. No app code has changed since
+**The live commit is `073d8bb` on `main`**, made 2026-11-10. It records the atlas's 33 added ideas, feature
+lists and rival check in this page. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
 
@@ -170,6 +170,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `073d8bb` | The atlas's 33 added ideas, feature lists for all 43 ideas and the rival check of five recorded |
 | `2a72768` | `status.md` pointed at `8cc38b9` |
 | `8cc38b9` | The atlas's plain-language layer, pop-up explanations and collapsible panels recorded |
 | `5ba4b18` | `status.md` pointed at `3b93717` |
