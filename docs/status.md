@@ -18,13 +18,16 @@ nobody has checked yet. This page holds the present only.
   dated record.
 - **The brainstorm of 2026-11-07 to 09 researched open data across all industries:** climate,
   nature, supply chains, sourcing, reporting and compliance, and satellite and geodata. Everything it
-  found is in a private dashboard, the
-  [Open Sustainability Data Atlas](https://claude.ai/artifact/B5hHXEyir3cGwiEpTPp9H4): 259 sources
+  found is in a private page, the
+  [Open Sustainability Data Atlas](https://claude.ai/artifact/1eFrp3jjs4V3zcmPf2mYXx): 259 sources
   with their licences, 10 app ideas, rules and dates, competing tools, source checks, corrections,
-  open questions and a glossary. On 2026-11-10 its page was rebuilt to be easier to read, with no
-  data changed: a section list on the left, a Summary first, a reading panel on the right for any
-  row, and a full-screen view for each table. Two ideas are recommended: **D1, a VS answer kit for small suppliers**, and **S3, EUDR
-  plot evidence**. The owner has not chosen yet. Plan 1 waits for that choice.
+  open questions and a glossary. On 2026-11-10 the owner chose a new design for it and made this
+  page the atlas, with no data changed: a catalogue with a pinned section list, one table per
+  view, a reading pane for any row, a side-by-side comparison of two ideas, and light and dark
+  modes in a fig palette. The
+  [earlier dashboard](https://claude.ai/artifact/B5hHXEyir3cGwiEpTPp9H4) still exists and is no
+  longer kept up. Two ideas are recommended: **D1, a VS answer kit for small suppliers**, and
+  **S3, EUDR plot evidence**. The owner has not chosen yet. Plan 1 waits for that choice.
 
 ## Where things stand
 
@@ -43,7 +46,9 @@ open. There is no remote yet: creating the GitHub repository is the owner's task
 - **The Impeccable design plugin** (`impeccable@impeccable` 4.8.2, by Paul Bakaus) is installed for
   this project only, by the owner's choice on 2026-11-10. It is switched on in
   `.claude/settings.local.json`, which git ignores. Its three hooks run its program at session start,
-  after each file edit and at session end, in every session in this folder.
+  after each file edit and at session end, in every session in this folder. The project has no
+  `PRODUCT.md`, so the plugin's step that proposes design directions refuses to run. Writing one
+  waits for the capstone's direction.
 - **Plan 1, the foundation:** two Neon projects, database roles and row rules, sign-in, storage and
   backups. It is in [`plans/1-foundation/`](plans/1-foundation/foundation.md), written and on hold.
   The kit parts of its task 2 are done early.
@@ -108,14 +113,17 @@ Waiting on work, after approval (plan 1, task 2):
   23 claims at the source; each row in the atlas says how it was checked.
 - Most legal dates come from law-firm and consultancy summaries, not Official Journal texts.
 - Nothing was downloaded or test-built, so formats and file sizes come from documentation.
-- The atlas page, rebuilt to version 5 on 2026-11-10, ran only in a headless stand-in for the
-  dashboard shell, with the real data, at 1440×900 and 420×860. The dashboard's own check has not
-  judged version 5: its last record, at 10:19 UTC, says the owner's tab was hidden. Real fonts, dark
-  mode, a screen reader and a real touch device were not tried. One known flaw: with the reading
-  panel open on the Summary, the page scrolls about 300px.
+- The new atlas page was rendered only as a local copy in a sealed headless Chrome, with the real
+  data, at 1440 wide and at 400×860, in light and dark. Every section opened with the row count
+  its data holds, a row opened in each table, a search returned results, and no script error or
+  sideways scroll showed. The published page itself was not opened by a session. The widths
+  between phone and desktop, a screen reader, a real touch device and a contrast measurement were
+  not tried.
+- The new page leaves out two things the earlier dashboard had: a full-screen button per table,
+  and pop-up definitions on terms in running text. Licence and check types are explained in the
+  reading pane instead, and every term is in its Glossary.
 - The atlas's glossary definitions rest on its own data and general knowledge, not on official
-  texts. One tooltip is known to be wrong: an open question about CBAM's Annex II shows the
-  definition of the VS Annex II.
+  texts.
 
 Everything else the tree cannot settle:
 
@@ -133,6 +141,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `0e46003` | `status.md` pointed at `7eb76e3` |
 | `7eb76e3` | The atlas redesign (version 5) and the project-only Impeccable plugin recorded |
 | `b766252` | `status.md` pointed at `63b0418` |
 | `63b0418` | The brainstorm recorded: food app paused, research atlas linked, direction open; `.superpowers/` ignored |
