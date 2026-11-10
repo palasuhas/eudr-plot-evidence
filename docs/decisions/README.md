@@ -33,5 +33,9 @@ How the work itself is run, and how code proves what it claims.
 
 ## The product, its data and its screens
 
-None yet. The product's decisions start with the design brainstorm. Until a plan is approved, the
+| File | What is in it |
+|---|---|
+| [`screens.md`](screens.md) | How layers on a screen are told apart in light and dark mode |
+
+The product's other decisions start with the design brainstorm. Until a plan is approved, the
 reasons for its choices sit in [`../plans/1-foundation/foundation.md`](../plans/1-foundation/foundation.md).

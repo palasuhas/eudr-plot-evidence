@@ -146,5 +146,7 @@ These are the owner's rules from [the brief of 2026-11-05](docs/2_Suhas's%20Brie
 
 ## Conventions
 
-None approved yet. When this file passes about 300 lines, the conventions move to `.claude/rules/`,
+- A layer that sits on another steps darker in light mode and lighter in dark mode, at every depth. → [`screens.md`](docs/decisions/screens.md#a-layer-steps-darker-in-light-mode-and-lighter-in-dark-mode)
+
+When this file passes about 300 lines, the conventions move to `.claude/rules/`,
 one file per topic, and this heading becomes their index. → [`process.md`](docs/decisions/process.md#claudemds-conventions-live-in-clauderules)
