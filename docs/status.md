@@ -55,7 +55,7 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `d7cbbfe` on `main`**, made 2026-11-10. It records the atlas's layered colours on
+**The live commit is `157a0f0` on `main`**, made 2026-11-10. It records the owner's answer on the footprint shortlist on
 this page. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
@@ -242,7 +242,7 @@ index.
 
 | Commit | What |
 | --- | --- |
-| `PENDING` | The owner's "not yet" on a footprint idea joining the shortlist recorded, at session end |
+| `157a0f0` | The owner's "not yet" on a footprint idea joining the shortlist recorded, at session end |
 | `09bbb60` | `status.md` pointed at `d7cbbfe` |
 | `d7cbbfe` | The atlas's layered colours recorded (version 12), with what was not checked |
 | `c439d75` | `status.md` pointed at `92590a0` |
