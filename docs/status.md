@@ -35,7 +35,7 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `3b93717` on `main`**, made 2026-11-10. It records the new atlas page in this
+**The live commit is `8cc38b9` on `main`**, made 2026-11-10. It records the atlas's plain-language layer in this
 page. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
@@ -152,6 +152,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `8cc38b9` | The atlas's plain-language layer, pop-up explanations and collapsible panels recorded |
 | `5ba4b18` | `status.md` pointed at `3b93717` |
 | `3b93717` | The catalogue atlas page recorded as the atlas; the earlier dashboard kept but no longer kept up |
 | `0e46003` | `status.md` pointed at `7eb76e3` |
