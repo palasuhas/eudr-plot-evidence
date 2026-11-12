@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-10._
+_Updated 2026-11-12._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only.
@@ -44,8 +44,13 @@ nobody has checked yet. This page holds the present only.
   sources and 50 ideas. The seven new ideas are PF-1 to PF-7. The closest to footprints at scale
   is **PF-1, a parts-list footprint matcher**, ranked Workable: a count of its main open dataset,
   France's Base Carbone, found 552 current figures for goods outside food and farming, with only
-  13 for metals and 16 for plastics and rubber. None of the seven is recommended. The atlas is at
-  version 13.
+  13 for metals and 16 for plastics and rubber. None of the seven is recommended.
+- **The two checks before building S3 ran on 2026-11-12,** at the owner's request, and are in
+  the atlas (version 14, rows K41 to K44). The JRC 2020 forest map can be read one small piece at
+  a time over the web: one spot took about 0.7 seconds and under 25 KB, with no extra code
+  library. WRI's terms for the GFW Data API leave commercial use unsettled: they ask for credit
+  when the API is used in your own products, but say the services are offered for WRI's
+  charitable mission and that users agree to use them for it. The owner plans to ask WRI.
 - **The atlas's layers now step apart in both modes** (version 12, 2026-11-10), at the owner's
   request, after the comparison's idea menu opened in the same colour as the card under it. Each
   layer that sits on another is darker in light mode and lighter in dark mode, at every depth:
@@ -100,9 +105,12 @@ Waiting on the owner:
 - Before building PF-1: open the UK conversion-factor file to see whether it holds material
   figures, and look in Base Carbone for manufacturing steps such as machining.
 - Before building D1: email EFRAG (digital-reporting@efrag.org) about reusing its VS template, and
-  check the Annex II size columns in the EUR-Lex PDF. Before building S3: test reading the JRC
-  GFC2020 file over the web, read the GFW Data API terms, and try the three free tools found on
-  2026-11-10 (EUDR Tools from Net Zero Compare, Tracer, TradeAware Lite) to see what S3 would add.
+  check the Annex II size columns in the EUR-Lex PDF. Before building S3: create a GFW account
+  and Data API key, email WRI three questions (may a paid app use the Data API; what are its rate
+  and plot-size limits; does a plot outline sent in a query count as content submitted to WRI),
+  and try the three free tools found on 2026-11-10 (EUDR Tools from Net Zero Compare, Tracer,
+  TradeAware Lite) to see what S3 would add.
+- Whether S3 may send exact plot outlines to GFW before WRI answers the third question.
 - `CLAUDE.md`'s *Project* section and its stand-in rules still describe the food app. Rewrite them
   once the direction is chosen.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
@@ -225,6 +233,22 @@ Waiting on work, after approval (plan 1, task 2):
   filter dropdowns, keyboard use and a screen reader were not tried with the new colours.
 - The dark-mode menu keeps a drop shadow, which `reference/theme-dark.md` advises against. It was
   left as it was.
+
+**The two S3 checks, 2026-11-12:**
+
+- The forest map was read by a Python script with only the standard library, not by Node.js, so
+  whether the app's own code reads it the same way is not tested. Large outlines spread over many
+  tiles, and steady use of the JRC server, were not tried.
+- That the value 1 means forest is inferred from a deep-Amazon tile (99% ones) and a Sahara tile
+  (all zeros), not read from JRC's documentation.
+- WRI has two terms pages: one on wri.org, effective 16 Apr 2024, and an older one on
+  globalforestwatch.org. Which governs the Data API is not stated. Only WRI can settle commercial
+  use, the limits and how plot outlines are treated.
+- The steps for requesting a GFW key come from the API's own description file, not from a key
+  actually requested.
+- Atlas version 14 was rendered as a local copy in a sealed headless Chrome at its default size,
+  in light mode only. It loaded with no script error and showed the new Summary line and S3 text.
+  Phone width, dark mode and the published page itself were not tried.
 
 Everything else the tree cannot settle:
 
