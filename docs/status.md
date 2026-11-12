@@ -67,8 +67,8 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `72d6b1c` on `main`**, made 2026-11-12. It records the two checks before
-building S3 on this page. No app code has changed since
+**The live commit is `845c2f3` on `main`**, made 2026-11-12. It records the atlas's Project: S3
+tracker on this page. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
 
@@ -284,6 +284,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `845c2f3` | The atlas's Project: S3 tracker recorded (version 15); S3's tasks now live there |
+| `a34f9a9` | `status.md` pointed at `72d6b1c` |
 | `72d6b1c` | The two S3 checks recorded (atlas version 14): the forest map reads over the web; GFW's terms leave commercial use unsettled |
 | `860be8f` | `status.md` pointed at `157a0f0` |
 | `157a0f0` | The owner's "not yet" on a footprint idea joining the shortlist recorded, at session end |
