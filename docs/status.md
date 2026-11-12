@@ -7,7 +7,11 @@ nobody has checked yet. This page holds the present only.
 
 **Summary.**
 
-- **The capstone's direction is open again.** The first idea, a footprint hotspot finder for food
+- **The capstone is S3, EUDR plot evidence,** chosen by the owner on 2026-11-12. It shows what
+  public maps and satellite pictures say about a farm plot's forest since 2020, and checks the EU
+  plot file. The GFW Data API is parked to keep dependencies simple: v1 uses the JRC forest maps,
+  Hansen tree-cover-loss tiles downloaded directly, and Sentinel-2. S3's plan, tasks and decisions
+  live in the atlas's *S3 project* section. The first idea, a footprint hotspot finder for food
   products, was paused by the owner on 2026-11-09 during the design brainstorm. Its idea and research
   stay in
   [`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
@@ -37,7 +41,7 @@ nobody has checked yet. This page holds the present only.
   coloured verdict label. The first ten ideas and `data.js` are unchanged. The
   [earlier dashboard](https://claude.ai/artifact/B5hHXEyir3cGwiEpTPp9H4) still exists and is no
   longer kept up. Two ideas are recommended: **D1, a VS answer kit for small suppliers**, and
-  **S3, EUDR plot evidence**. The owner has not chosen yet. Plan 1 waits for that choice.
+  **S3, EUDR plot evidence**. The owner chose S3 on 2026-11-12.
 - **A footprint round on 2026-11-10 added a ninth data area, Product footprints,** at the owner's
   request, because footprints are the owner's own field and the first research had no area for
   them. Only the food app is parked; footprints of other products are not. The atlas now holds 273
@@ -50,14 +54,16 @@ nobody has checked yet. This page holds the present only.
   a time over the web: one spot took about 0.7 seconds and under 25 KB, with no extra code
   library. WRI's terms for the GFW Data API leave commercial use unsettled: they ask for credit
   when the API is used in your own products, but say the services are offered for WRI's
-  charitable mission and that users agree to use them for it. The owner plans to ask WRI.
-- **S3 is now managed from the atlas** (version 15, 2026-11-12), at the owner's request. A
-  *Project: S3* section in its sidebar holds eight views: overview and scope, next steps,
-  decisions, deadlines, data and accounts, risks and questions, competing tools, and contacts and
-  replies. All but competing tools are lists the owner edits on the page; they are saved with the
-  page and Claude can read them. This file links there instead of repeating S3's tasks. Scope as
-  agreed: v1 is the plot lookup at several levels of land detail plus the EU file check; the
-  other features go to v2.
+  charitable mission and that users agree to use them for it. Later that day the owner parked the
+  GFW API, so those questions no longer hold up S3.
+- **S3 is managed from the atlas** (version 16, 2026-11-12), at the owner's request, and the atlas
+  now opens there. The *S3 project* section, first in the sidebar, has five pages: Home (days
+  left, what to do next, decisions to make, the v1 checklist and risks), Tasks, Decisions, Sources,
+  and a Board with a milestone timeline over a kanban of tasks. The owner ticks, drags and edits on
+  the page; changes are saved with the page and Claude can read them. This file links there
+  instead of repeating S3's tasks. Scope as agreed: v1 is the plot lookup at several levels of land
+  detail plus the EU file check; the other features go to v2. The milestone dates on the board are
+  Claude's suggestions, labelled as such.
 - **The atlas's layers now step apart in both modes** (version 12, 2026-11-10), at the owner's
   request, after the comparison's idea menu opened in the same colour as the card under it. Each
   layer that sits on another is darker in light mode and lighter in dark mode, at every depth:
@@ -83,8 +89,8 @@ open. There is no remote yet: creating the GitHub repository is the owner's task
   this project only, by the owner's choice on 2026-11-10. It is switched on in
   `.claude/settings.local.json`, which git ignores. Its three hooks run its program at session start,
   after each file edit and at session end, in every session in this folder. The project has no
-  `PRODUCT.md`, so the plugin's step that proposes design directions refuses to run. Writing one
-  waits for the capstone's direction.
+  `PRODUCT.md`, so the plugin's step that proposes design directions refuses to run. One can now
+  be written for S3.
 - **Plan 1, the foundation:** two Neon projects, database roles and row rules, sign-in, storage and
   backups. It is in [`plans/1-foundation/`](plans/1-foundation/foundation.md), written and on hold.
   The kit parts of its task 2 are done early.
@@ -101,26 +107,16 @@ open. There is no remote yet: creating the GitHub repository is the owner's task
 
 Waiting on the owner:
 
-- **Choose the capstone's direction:** D1 (VS answer kit), S3 (EUDR plot evidence), or N1 (a
-  nature-sensitive sites check, with N2 folded in), or bring the food app back. The atlas's Summary
-  and App ideas sections hold each idea's data, blockers and competing tools. The course ends
-  24 November.
-- Whether a footprint idea joins that shortlist. Asked on 2026-11-10, the owner said not yet.
-  PF-1 is the candidate, and its open data is thin.
-  Whether PF-4, a garment footprint finder, counts as parked with the food app, since textiles
-  were that app's planned later step.
-- Before building PF-1: open the UK conversion-factor file to see whether it holds material
-  figures, and look in Base Carbone for manufacturing steps such as machining.
-- Before building D1: email EFRAG (digital-reporting@efrag.org) about reusing its VS template, and
-  check the Annex II size columns in the EUR-Lex PDF.
 - S3's own tasks, decisions and risks are in the atlas's
-  [Project: S3 section](https://claude.ai/artifact/1eFrp3jjs4V3zcmPf2mYXx). Read them
-  there; this file does not repeat them.
+  [S3 project section](https://claude.ai/artifact/1eFrp3jjs4V3zcmPf2mYXx). Read them
+  there; this file does not repeat them. The course ends 24 November.
+- D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
+  for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
 - `CLAUDE.md`'s *Project* section and its stand-in rules still describe the food app. Rewrite them
-  once the direction is chosen.
+  for S3 (task t11 in the atlas).
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
   is needed only if the food app comes back.
-- Approve or revise plan 1 once the direction is chosen.
+- Approve or revise plan 1 for S3. Task t15 in the atlas checks which parts S3 v1 really needs.
 - Plan 1's own open questions:
   - an email sender for sign-in;
   - GDPR agreements with Neon and Vercel on free plans;
@@ -267,6 +263,13 @@ Waiting on work, after approval (plan 1, task 2):
   screen reader were not tried with the new forms.
 - The starting entries restate this chat and the atlas. The AI features and region-level lookup
   are marked Undecided, because the owner has not ruled on them.
+- Version 16, the simpler S3 section, was tested the same way with a stand-in database: 27 scripted
+  steps passed, covering the page opening on S3, ticking tasks and features from Home and the
+  Tasks table, editing a risk and a milestone, moving a card by arrow key and by drag and drop,
+  adding a task, search, and the competing-tools link. The published page was not opened, and
+  phone width, dark mode and a screen reader were not tried. Claude removed the GFW-only entries
+  from the lists (five tasks, four risks, one source, the WRI contact and four dates that duplicate
+  the atlas's Key dates).
 
 Everything else the tree cannot settle:
 
