@@ -51,6 +51,13 @@ nobody has checked yet. This page holds the present only.
   library. WRI's terms for the GFW Data API leave commercial use unsettled: they ask for credit
   when the API is used in your own products, but say the services are offered for WRI's
   charitable mission and that users agree to use them for it. The owner plans to ask WRI.
+- **S3 is now managed from the atlas** (version 15, 2026-11-12), at the owner's request. A
+  *Project: S3* section in its sidebar holds eight views: overview and scope, next steps,
+  decisions, deadlines, data and accounts, risks and questions, competing tools, and contacts and
+  replies. All but competing tools are lists the owner edits on the page; they are saved with the
+  page and Claude can read them. This file links there instead of repeating S3's tasks. Scope as
+  agreed: v1 is the plot lookup at several levels of land detail plus the EU file check; the
+  other features go to v2.
 - **The atlas's layers now step apart in both modes** (version 12, 2026-11-10), at the owner's
   request, after the comparison's idea menu opened in the same colour as the card under it. Each
   layer that sits on another is darker in light mode and lighter in dark mode, at every depth:
@@ -105,12 +112,10 @@ Waiting on the owner:
 - Before building PF-1: open the UK conversion-factor file to see whether it holds material
   figures, and look in Base Carbone for manufacturing steps such as machining.
 - Before building D1: email EFRAG (digital-reporting@efrag.org) about reusing its VS template, and
-  check the Annex II size columns in the EUR-Lex PDF. Before building S3: create a GFW account
-  and Data API key, email WRI three questions (may a paid app use the Data API; what are its rate
-  and plot-size limits; does a plot outline sent in a query count as content submitted to WRI),
-  and try the three free tools found on 2026-11-10 (EUDR Tools from Net Zero Compare, Tracer,
-  TradeAware Lite) to see what S3 would add.
-- Whether S3 may send exact plot outlines to GFW before WRI answers the third question.
+  check the Annex II size columns in the EUR-Lex PDF.
+- S3's own tasks, decisions and risks are in the atlas's
+  [Project: S3 section](https://claude.ai/artifact/1eFrp3jjs4V3zcmPf2mYXx). Read them
+  there; this file does not repeat them.
 - `CLAUDE.md`'s *Project* section and its stand-in rules still describe the food app. Rewrite them
   once the direction is chosen.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
@@ -249,6 +254,19 @@ Waiting on work, after approval (plan 1, task 2):
 - Atlas version 14 was rendered as a local copy in a sealed headless Chrome at its default size,
   in light mode only. It loaded with no script error and showed the new Summary line and S3 text.
   Phone width, dark mode and the published page itself were not tried.
+
+**The Project: S3 tracker, 2026-11-12:**
+
+- Version 15 was tested as a local copy in a sealed headless Chrome, at its default size in light
+  mode, with a stand-in for the page's database. A scripted pass of 20 steps passed: the section
+  and its eight views showed, a task was added, marked done and deleted, the open-task count
+  followed, an unsaved change survived a refused "discard", and the other sections still worked.
+  The real database was not driven from the page; Claude wrote the starting entries itself and
+  read each list back.
+- The published page was not opened by a session. Phone width, dark mode, keyboard use and a
+  screen reader were not tried with the new forms.
+- The starting entries restate this chat and the atlas. The AI features and region-level lookup
+  are marked Undecided, because the owner has not ruled on them.
 
 Everything else the tree cannot settle:
 
