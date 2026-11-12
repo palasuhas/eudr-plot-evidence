@@ -5,8 +5,8 @@
 **Purpose.** These are the steps that turn the foundation plan into a working base, each with a
 check that proves it.
 
-**Summary.** Nothing has started. The plan is on hold until the app's design, its unique selling
-point and the user's advantage are brainstormed; it is then approved or revised. Tasks 1 and 4 are the
+**Summary.** Nothing has started. The brainstorm chose S3, EUDR plot evidence, on 2026-11-12; the
+plan is on hold until it is approved or revised for S3. Tasks 1 and 4 are the
 owner's alone, and tasks 5, 7, 9 and 10 have owner steps: accounts, keys and every production change.
 The session writes those steps and a check for each.
 

@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-12._
+_Updated 2026-11-13._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only.
@@ -112,8 +112,10 @@ Waiting on the owner:
   there; this file does not repeat them. The course ends 24 November.
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
-- `CLAUDE.md`'s *Project* section and its stand-in rules still describe the food app. Rewrite them
-  for S3 (task t11 in the atlas).
+- `CLAUDE.md`'s *Project* section now describes S3 (doc sweep of 2026-11-13). Its correctness
+  rules that name a stand-in, Agribalyse or ingredients still belong to the food app; rewrite them
+  for S3 with the owner (task t11 in the atlas). Plan 1's own text also still describes the food
+  app.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
   is needed only if the food app comes back.
 - Approve or revise plan 1 for S3. Task t15 in the atlas checks which parts S3 v1 really needs.

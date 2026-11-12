@@ -37,5 +37,6 @@ How the work itself is run, and how code proves what it claims.
 |---|---|
 | [`screens.md`](screens.md) | How layers on a screen are told apart in light and dark mode |
 
-The product's other decisions start with the design brainstorm. Until a plan is approved, the
-reasons for its choices sit in [`../plans/1-foundation/foundation.md`](../plans/1-foundation/foundation.md).
+The product's decisions so far (S3 as the capstone, its v1 scope, the GFW API parked) are kept in
+the atlas's S3 project section, linked from [`../status.md`](../status.md). Until a plan is
+approved, the reasons for its choices sit in [`../plans/1-foundation/foundation.md`](../plans/1-foundation/foundation.md).

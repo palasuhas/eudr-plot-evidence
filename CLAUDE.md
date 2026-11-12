@@ -6,10 +6,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A footprint hotspot finder for food products. A professional scans a product. The app finds its
-closest Agribalyse stand-in, the user confirms it, and code shows which ingredients and life-cycle
-stages drive its footprint. Good means every number traces to a public source, and nothing reads as a
-label or grade. The idea is in [`docs/1_Idea and Research/Capstone Idea and Research.md`](docs/1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
+S3, EUDR plot evidence, chosen by the owner on 2026-11-12. A user draws or uploads a farm plot, or
+names a point or a country. Code shows what public forest maps and satellite pictures say about it
+since the end of 2020, and checks the plot file against the EU's format rules. Good means every
+number traces to a public source, and nothing reads as a verdict, label or grade. Its plan, tasks and
+decisions are in the atlas's S3 project section, linked from `docs/status.md`. The paused first idea,
+a food footprint hotspot finder, is in [`docs/1_Idea and Research/Capstone Idea and Research.md`](docs/1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md);
+the rules below that name a stand-in or Agribalyse belong to it.
 
 **Read [`docs/status.md`](docs/status.md) first.** It says what is live, what is open and what nobody
 has checked.
@@ -114,7 +117,7 @@ This project's own defect classes go here as they are found. Name any you know.
 ## Neon and Vercel
 
 These are the owner's rules from [the brief of 2026-11-05](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md). The design that meets them is
-[plan 1](docs/plans/1-foundation/foundation.md), on hold until the design brainstorm.
+[plan 1](docs/plans/1-foundation/foundation.md), on hold until it is approved or revised for S3.
 
 - Stay on Neon's free plan. Tell the owner before anything would need a paid plan.
 - The Neon region is the one nearest the users in Germany, and the Vercel function region in
