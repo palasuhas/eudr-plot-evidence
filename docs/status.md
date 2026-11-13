@@ -16,8 +16,9 @@ nobody has checked yet. This page holds the present only.
   stay in
   [`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
 - The repo holds a Next.js 16.4.3 app, with the context kit fully installed, `CLAUDE.md`
-  included. `main` has no app code yet. **Plan 2's skeleton is on `plan/scaffold`,** built by an
-  unattended run on 2026-11-13 and waiting for the owner's "conclude": a JRC forest-map reader,
+  included. **Plan 2's skeleton is on `main`,** built by an unattended run on 2026-11-13 and
+  merged by the owner through [PR #2](https://github.com/palasuhas/eudr-plot-evidence/pull/2) at
+  `0a246a4` the same day: a JRC forest-map reader,
   safety headers, a per-request script policy, the page shell, the geometry door and checks on
   every pull request, and a point lookup that works end to end on a Vercel preview.
 - The database is Neon, not Supabase, by the owner's brief of 2026-11-05, which is saved in
@@ -86,10 +87,11 @@ nobody has checked yet. This page holds the present only.
 [`palasuhas/eudr-plot-evidence`](https://github.com/palasuhas/eudr-plot-evidence), private, since
 2026-11-13. The owner created it on their personal account; it moves to the course's organisation
 later. The same day the owner created the Vercel project `suhas-1596/eudr-plot-evidence`, linked to
-the repository, so every push to `main` deploys and every other branch gets a preview. It runs in
-Vercel's default US region until plan 2's task 3 sets `fra1`. `eabbd11` added
-[`architecture.md`](architecture.md), the design drawn from plan 2 before any app code. No app
-code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No branch is open.
+the repository, so every push to `main` deploys and every other branch gets a preview. Functions
+run in `fra1`, set by plan 2's task 3. The app code arrived with plan 2's merge, `0a246a4`. Vercel
+made no deployment for that merge commit, though it deployed every earlier push to `main`; the
+next push to `main` deploys the same code. No branch is open but `plan/scaffold`, kept as the
+plan's record.
 
 - **Commits are signed as `palasuhas`,** in the machine's global git config, at the owner's request
   on 2026-11-13. The first deployment was refused because its commits came from the owner's other
@@ -132,7 +134,7 @@ code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No b
   script policy, secret check and theme toggle are adapted. It is in
   [`plans/2-scaffold/`](plans/2-scaffold/scaffold.md), written 2026-11-13 from a `tc-ai-architect`
   review. **The owner approved it on 2026-11-13.** The same day an unattended run landed tasks 2 to 7
-  and task 9's secret check on `plan/scaffold`, which is pushed to GitHub and not merged into `main`. Task 8 passed on its Vercel preview once the owner created a bypass secret, and is merged too. The
+  and task 9's secret check on `plan/scaffold`, merged into `main` through PR #2 at `0a246a4`. Task 8 passed on its Vercel preview once the owner created a bypass secret, and is merged too. The
   wrap-up reviews found nothing Critical; the owner ruled on their findings the same day and the
   fixes are in, `server-only` among them, the one new package. A firewall rule limits the lookup
   to 30 calls a minute per visitor (task 10), checked on the preview. The eight questions the run answered
