@@ -1,0 +1,277 @@
+# Architecture
+
+**Purpose.** This page shows how S3's parts will fit together, and what each part does while
+someone looks up one spot on a map. You can see where a coordinate is checked, where the forest
+map is read, and why nothing about the spot is kept, without reading any code.
+
+**Summary.**
+
+- One app on Vercel, in Frankfurt, serves the page and does every map read on its own server. The
+  person's browser never talks to the forest-map servers.
+- The app stores nothing. There is no database and no sign-in in version one (owner, 2026-11-13,
+  atlas decision d08).
+- The forest map is read a small piece at a time, so one lookup fetches only the bytes it needs.
+  The only thing kept in memory is the map's own table of contents, which holds no location.
+- **This is the design, not the built app.** It is drawn from
+  [plan 2, the scaffold](plans/2-scaffold/scaffold.md), approved on 2026-11-13, before any app
+  code exists. When the code lands, redraw these pictures from the code. GitHub draws the
+  diagrams by itself, so the project needs no extra package.
+
+## The pieces
+
+This picture answers "who talks to whom". Purple is the app's own code, green is the services it
+uses, grey is the people, and a dashed box arrives in a later plan.
+
+```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: ui-sans-serif, system-ui, Segoe UI, sans-serif
+    fontSize: 14px
+    lineColor: "#888780"
+    edgeLabelBackground: "#FFFFFF"
+  flowchart:
+    curve: linear
+    nodeSpacing: 30
+    rankSpacing: 45
+    wrappingWidth: 300
+---
+flowchart TB
+    person("Person checking a plot<br/>Types one coordinate")
+    uptime("Uptime check<br/>Asks if the app is up")
+
+    subgraph vercel["Vercel, Frankfurt: Next.js"]
+        page("Entry page<br/>One coordinate form")
+        lookup("Lookup route<br/>Checks the input, reads the map")
+        health("Health route<br/>Calls nothing outside")
+    end
+
+    jrc("JRC forest map 2020<br/>Read a small piece at a time")
+    subgraph laterPlans["Later plans"]
+        more("TMF, Hansen<br/>More forest maps")
+        sentinel("Copernicus Sentinel-2<br/>Satellite pictures, key on the server")
+    end
+
+    person --> page
+    page --> lookup
+    uptime --> health
+    lookup --> jrc
+    lookup -.-> more
+    lookup -.-> sentinel
+
+    classDef person fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+    classDef own fill:#FFFFFF,stroke:#B4B2A9,color:#2C2C2A
+    classDef used fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    classDef later fill:#FFFFFF,stroke:#888780,color:#5F5E5A,stroke-dasharray: 5 4
+    class person,uptime person
+    class page,lookup,health own
+    class jrc used
+    class more,sentinel later
+    style vercel fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    style laterPlans fill:#FAFAF7,stroke:#B4B2A9,color:#5F5E5A,stroke-dasharray: 5 4
+```
+
+- **Every map read happens on the server.** It keeps the satellite key out of the browser, gives
+  untrusted input one place to be checked, and stops the map servers seeing the person's own
+  address beside the spot.
+  → [`plans/2-scaffold/scaffold.md`](plans/2-scaffold/scaffold.md#the-shape)
+- **The map servers still see roughly where the spot is.** That is the price of reading them. Which
+  outside services may learn a plot's location (JRC, Copernicus, Element 84) is still the owner's
+  open question.
+  → [`plans/2-scaffold/scaffold.md`](plans/2-scaffold/scaffold.md#open-questions)
+- **The health route touches nothing outside the app,** so an uptime check never wakes a map
+  server or spends an allowance.
+- **The server runs in Frankfurt,** set in `vercel.json` as `fra1`, near the users in Germany.
+- **Every page carries a fresh script policy.** A new random code on each request lets only the
+  app's own scripts run (plan 2, task 4).
+
+## One lookup, from coordinate to answer
+
+This picture follows one coordinate. Every refusal ends with a plain sentence. Every answer names
+its source, and none reads as a verdict.
+
+```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: ui-sans-serif, system-ui, Segoe UI, sans-serif
+    fontSize: 14px
+    lineColor: "#888780"
+    edgeLabelBackground: "#FFFFFF"
+  flowchart:
+    curve: linear
+    nodeSpacing: 40
+    rankSpacing: 40
+    wrappingWidth: 300
+---
+flowchart TB
+    typed("Coordinate typed<br/>Latitude and longitude")
+    intake("Server checks the input<br/>Under 4 MB, numbers in range")
+    refused("Refused in plain words<br/>Says what was wrong")
+    tile("Reader finds the map tile<br/>From the map's table of contents")
+    bytes("Fetches only those bytes<br/>One small web request")
+    value("Value read<br/>Forest, not forest, or no data")
+    answer("Answer on the page<br/>In words, with the source, version and date")
+    na("Not available<br/>In full, never shortened")
+
+    typed --> intake
+    intake --> refused
+    intake --> tile
+    tile --> bytes
+    bytes --> value
+    value --> answer
+    value --> na
+
+    classDef person fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+    classDef own fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    classDef used fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    class typed,answer,refused,na person
+    class intake,tile,value own
+    class bytes used
+```
+
+- **One door for every shape.** A typed point goes through the same server-side check that drawn
+  and uploaded outlines will use later, so one test covers all of them (plan 2, task 7).
+- **The size cap sits below Vercel's.** Vercel refuses a request over 4.5 MB before the app sees
+  it, in Vercel's words. The app refuses at 4 MB, in its own.
+- **Latitude runs from −90 to 90 and longitude from −180 to 180.** The EU's precision rules for
+  plot files arrive with the file check, in a later plan.
+- **"Forest" rests on an inference so far.** The value 1 was taken to mean forest from a test
+  read: a deep-Amazon tile was 99% ones and a Sahara tile all zeros. JRC's own documentation has
+  not been read yet; plan 2's task 2 does that (atlas risk r05).
+- **A spot the map does not cover shows "Not available",** never a guess and never a blank.
+  → [`decisions/code.md`](decisions/code.md#a-value-the-source-does-not-have-is-not-a-value)
+
+## Front end and back end, side by side
+
+These pictures follow one person through a lookup, and then the uptime check. Read each from top
+to bottom. Each column is one part, each arrow is one part asking another for something, and the
+numbers give the order.
+
+### 1. A lookup
+
+The browser sends only the coordinate. The server does the rest and sends back words.
+
+```mermaid
+---
+config:
+  theme: base
+  fontSize: 18
+  themeVariables:
+    fontFamily: ui-sans-serif, system-ui, Segoe UI, sans-serif
+    fontSize: 18px
+    actorBkg: "#F1EFE8"
+    actorBorder: "#888780"
+    actorTextColor: "#2C2C2A"
+    actorLineColor: "#B4B2A9"
+    signalColor: "#888780"
+    signalTextColor: "#2C2C2A"
+    noteBkgColor: "#F1EFE8"
+    noteBorderColor: "#B4B2A9"
+    noteTextColor: "#2C2C2A"
+  sequence:
+    mirrorActors: false
+    actorMargin: 30
+    boxMargin: 20
+---
+sequenceDiagram
+    participant B as Browser (front end)
+    participant S as App server (back end)<br/>Next.js on Vercel
+    participant J as JRC map server
+    rect rgb(255, 255, 255)
+    B->>S: 1. Open the entry page
+    S->>B: 2. Send the page, with a fresh script policy
+    B->>S: 3. Look up this coordinate
+    Note over S: Checks size and range, or refuses in plain words
+    S->>J: 4. First time only: the map's table of contents
+    Note over S: Kept in memory, holds no location
+    S->>J: 5. Only the bytes for this spot's tile
+    J->>S: 6. The bytes
+    S->>B: 7. The answer in words, with the source line
+    Note over B,S: Nothing about the spot is saved
+    end
+```
+
+Step 4 runs once per server instance, then the server reuses what it learned. Vercel may start a
+fresh instance at any time, so step 4 can come back now and then.
+
+### 2. The uptime check
+
+```mermaid
+---
+config:
+  theme: base
+  fontSize: 18
+  themeVariables:
+    fontFamily: ui-sans-serif, system-ui, Segoe UI, sans-serif
+    fontSize: 18px
+    actorBkg: "#F1EFE8"
+    actorBorder: "#888780"
+    actorTextColor: "#2C2C2A"
+    actorLineColor: "#B4B2A9"
+    signalColor: "#888780"
+    signalTextColor: "#2C2C2A"
+  sequence:
+    mirrorActors: false
+    actorMargin: 30
+    boxMargin: 20
+---
+sequenceDiagram
+    participant U as Uptime check
+    participant S as App server<br/>Health route
+    rect rgb(255, 255, 255)
+    U->>S: 1. Are you up?
+    S->>U: 2. Yes, without asking anyone else
+    end
+```
+
+- **Why only the table of contents is cached.** Next.js 16's own cache lives in one server's
+  memory and is often gone by the next request, and its shared version would put plot locations in
+  someone else's store. So nothing keyed by a spot is cached anywhere.
+  → [`plans/2-scaffold/scaffold.md`](plans/2-scaffold/scaffold.md#caching)
+- **Own reader or a package is still open.** If the map uses a compression Node.js reads by
+  itself, the reader is a few dozen lines of the project's own code. If not, the owner decides
+  before the `geotiff` package is added.
+
+## How a change reaches a preview
+
+Plan 2 also sets up the road from a commit to a page a reviewer can open. Nothing here exists yet:
+the GitHub repository is the owner's task 1.
+
+```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: ui-sans-serif, system-ui, Segoe UI, sans-serif
+    fontSize: 14px
+    lineColor: "#888780"
+    edgeLabelBackground: "#FFFFFF"
+  flowchart:
+    curve: linear
+    nodeSpacing: 40
+    rankSpacing: 40
+    wrappingWidth: 300
+---
+flowchart LR
+    push("Branch pushed<br/>to GitHub")
+    checks("GitHub Actions<br/>Tests, types, lint, build")
+    preview("Vercel preview<br/>A link per push")
+
+    push --> checks
+    push --> preview
+
+    classDef own fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    classDef used fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    class push own
+    class checks,preview used
+```
+
+- **The checks and the preview run side by side,** not one after the other. A failing check marks
+  the pull request; it does not stop Vercel building the preview.
+
+**Not verified:** nothing on this page has run. It is drawn from plan 2's text, before any app
+code. The forest map was read once from Python on 2026-11-12, not from Node.js. The diagrams were
+not rendered on GitHub, because the repository has no remote yet.
