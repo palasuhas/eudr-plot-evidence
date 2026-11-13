@@ -5,8 +5,8 @@
 **Purpose.** These are the steps from an empty Next.js app to a point lookup that works on a Vercel
 preview, each with a check that proves it.
 
-**Summary.** The owner approved the plan on 2026-11-13. Nothing has started. Tasks 1 and 9 are the
-owner's alone. Tasks 1, 3 and 6 also stand in for parts of plan 1's tasks 1, 2 and 3, which say so;
+**Summary.** The owner approved the plan on 2026-11-13. Task 1 and the owner's part of task 9 are
+done; no other task has started. Tasks 1 and 9 are the owner's alone, but for task 9's secret check. Tasks 1, 3 and 6 also stand in for parts of plan 1's tasks 1, 2 and 3, which say so;
 whichever plan runs first does the work once.
 
 **Branches.** `plan/scaffold` off `main`. Each task is `task/scaffold/<n>-<slug>` off the plan
@@ -17,15 +17,15 @@ merged into the plan branch.
 
 | # | Task | Status | Landed | Not verified |
 | --- | --- | --- | --- | --- |
-| 1 | GitHub repository and Vercel project | not started | — | — |
-| 2 | The forest map read from Node.js | not started | — | — |
+| 1 | GitHub repository and Vercel project | done, by the owner | 2026-11-13: [`palasuhas/eudr-plot-evidence`](https://github.com/palasuhas/eudr-plot-evidence), private; Vercel project `suhas-1596/eudr-plot-evidence`; first deployment Ready at `25ed6ed` | The course's teaching lead was not asked first: the owner chose a personal repository, to move to the course's organisation later. A branch preview has not been seen yet, only a production deployment. |
+| 2 | The forest map read from Node.js | not started | — | Checked early, 2026-11-13, by a throwaway script: the map is one 38 GB file, DEFLATE-compressed, which Node's own `zlib` reads. The sea reads 0, like the Sahara, so the done-when's "Not available" over the sea cannot pass as written. |
 | 3 | Repo settings, safety headers, health route | not started | — | — |
 | 4 | Per-request script policy | blocked by 3 | — | — |
 | 5 | Page shell | blocked by 3 | — | — |
-| 6 | Checks on every pull request | blocked by 1, 3 | — | — |
+| 6 | Checks on every pull request | blocked by 3 | — | — |
 | 7 | Geometry intake for a point | blocked by 3 | — | — |
-| 8 | Point lookup, end to end on a preview | blocked by 1, 2, 4, 5, 7 | — | — |
-| 9 | Copernicus account and key | not started | — | — |
+| 8 | Point lookup, end to end on a preview | blocked by 2, 4, 5, 7 | — | — |
+| 9 | Copernicus account and key | owner's steps 1–4 done; the secret check is left | 2026-11-13: account, OAuth client, `CDSE_CLIENT_ID` and `CDSE_CLIENT_SECRET` in `.env.local` and in Vercel's Production and Preview; a token request answered HTTP 200 | The token was asked for from the owner's machine only, not from Vercel. The secret check against a planted leak is not written yet. |
 
 ### 1. GitHub repository and Vercel project
 
@@ -104,6 +104,7 @@ in a sealed headless browser against a production build.
   `decisions/screens.md` requires. The values are placeholders until the design is chosen.
 - `global-error.tsx` adapted from Odyss, in this project's words.
 - One "Not available" constant and the component that shows it, in full words.
+- Odyss's `scripts/effects.test.mjs` copied in (R1 in the plan), so a one-line effect never ships.
 
 **Done when** the build passes and a sealed headless browser shows the entry page in light and dark,
 at 1440 and 400 wide, with no script error and no sideways scroll. The two parked checks in
@@ -120,7 +121,7 @@ Also plan 1's task 3. A GitHub Actions workflow runs `npm ci`, `npm test`, `npx 
 **Done when** this task's pull request shows the workflow passing, and a commit with a deliberately
 failing test, pushed and then reverted, showed it failing once.
 
-**Blocked by** 1, 3.
+**Blocked by** 3. (Task 1 is done.)
 
 ### 7. Geometry intake for a point
 
@@ -132,6 +133,8 @@ uploads use the same door in the next plan.
 - A coordinate is parsed as numbers in range: latitude −90 to 90, longitude −180 to 180. The EU file
   rules' precision requirements arrive with the file check, read from the live TRACES page.
 - Every refusal says what was wrong in plain words.
+- It follows rekhas-kitchen's `src/lib/order.ts` (R7 in the plan): it takes `unknown` and trusts no
+  value the browser sends.
 
 **Done when** a check sends a valid point and a set of bad ones (out of range, text, an oversized
 body) and shows the valid one accepted beside each refusal.
@@ -144,12 +147,13 @@ body) and shows the valid one accepted beside each refusal.
 - The entry page has a form for one coordinate. The answer shows the value in words, the source, its
   version and date, and that this is evidence about one spot only.
 - Every number on the page comes from code; nothing on it reads as a verdict.
+- The form's wait follows Odyss's `waiting.ts` and `Waiting.tsx` (R2 in the plan).
 
 **Done when** a script drives the preview URL in a sealed headless browser, enters the deep-Amazon
 and the Sahara spots, and sees the right answer and the source line for each. The progress row
 records the preview's commit.
 
-**Blocked by** 1, 2, 4, 5, 7.
+**Blocked by** 2, 4, 5, 7. (Task 1 is done.)
 
 ### 9. Copernicus account and key
 

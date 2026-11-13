@@ -67,7 +67,8 @@ and `use cache: remote` would put plot locations in a third-party store.
 
 ### What comes from Odyss
 
-All paths are under `Turing college projects/Odyss/`. Claude opened each file named here.
+All paths are in Odyss's private GitHub repository; read them there, not from a copy
+on the owner's computer (owner, 2026-11-13). Claude opened each file named here.
 
 | Odyss file | Here | Why |
 |---|---|---|
@@ -80,6 +81,29 @@ All paths are under `Turing college projects/Odyss/`. Claude opened each file na
 | `src/components/NotAvailable.tsx`, `NOT_AVAILABLE` in `src/lib/format.ts` | Adapt | Odyss shows "n.a."; this project's rule is "Not available" in full. The one-constant pattern stays. |
 | `src/lib/ai/` (`request.ts`, `openrouter.ts`, `admit.ts`, parts of `numbers.ts`), `Captcha.tsx`, `Tooltip.tsx`, `Popover.tsx` | Later | Each arrives with the first feature that needs it. |
 | `src/lib/supabase/`, sign-in, account, `ingest.ts`, `export.ts`, `read-errors.ts` | Leave | About a database, accounts or Odyss's own tables, none of which v1 has. |
+
+### More to reuse, from Odyss and rekhas-kitchen
+
+A second look on 2026-11-13, at the owner's request, read the private Odyss and
+rekhas-kitchen repositories on GitHub. The owner asked for these to be used where they fit; each
+names the task that brings it in. Only file headers were read for most, so each is checked again
+when its task copies it.
+
+| # | From | Here | Why |
+|---|---|---|---|
+| R1 | Odyss `scripts/effects.test.mjs` | Copy in task 5 | Blocks a one-line React effect whose return value becomes its clean-up, which crashed Odyss in production. |
+| R2 | Odyss `src/lib/waiting.ts`, `src/components/Waiting.tsx` | Copy in task 8 | Nothing for a fast answer, words after 0.4 s, a timer after 3 s. A map read takes about 0.1 to 0.7 s. |
+| R3 | Odyss `src/lib/countries.ts` | Later, country lookup | Turns any spelling of a country into one code and never guesses. Fed by the EU risk list, not Odyss's data. |
+| R4 | Odyss `src/lib/privacy.tsx` | Later, method page | One list of outside services and what each receives: the answer to who may learn a plot's location. |
+| R5 | Odyss `src/app/robots.ts`; `fromElsewhere` in `src/lib/ai/guard.ts`; `Captcha.tsx` | Later | Search-engine rules at launch; refusing other sites' pages and a bot check with the satellite route. |
+| R6 | Odyss `scripts/serve.mjs`, `scripts/playwright-run.mjs` | Leave | `scripts/shoot.mjs` here already serves a build and drives a sealed headless Chrome. One way to do each thing. |
+| R7 | rekhas-kitchen `src/lib/order.ts` | Follow the approach in task 7 | Takes `unknown`, trusts nothing the browser sends, refuses in plain words. The approach, not the code. |
+| R8 | rekhas-kitchen `next.config.ts` | Leave | Weaker headers than Odyss's, which win. |
+| R9 | rekhas-kitchen `.github/workflows/nightly-copy.yml` | Later, plan 1 | A nightly database copy; it keeps the copy on GitHub, where the Neon brief says Cloudflare R2. |
+| R10 | rekhas-kitchen Payload, Stripe, bag, webhook, brand files | Leave | A shop's features; S3 has none. |
+| R11 | A CI workflow | Write in task 6 | Neither repository has one to copy. |
+
+rekhas-kitchen's [`docs/architecture.md`](../../architecture.md) layout is already reused.
 
 ## The order
 
