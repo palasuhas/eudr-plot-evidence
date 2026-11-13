@@ -174,6 +174,22 @@ Node has shipped a WebSocket client since version 22.
 **Cost.** Hand-written code where an import would have been one line, and a few wheels reinvented
 slightly worse than the library's.
 
+## The server's own code is marked server-only
+
+**Decision.** Added 2026-11-13, at the owner's word. Code that reads an outside source or will hold a
+key starts with `import 'server-only'`, so a page that pulls it into the browser by mistake fails the
+build instead of shipping. The `server-only` package (0.0.1, React's own marker) is the one
+dependency this adds. `npm test` runs with `--conditions=react-server`, the condition Next's server
+build uses, so the checks can still load that code.
+
+**Why.** The wrap-up review of plan 2 (finding N1, 2026-11-13) found nothing stopping a future
+browser component from importing the forest-map reader or the lookup. Next.js's data-security guide
+asks for this marker on the server's data layer. Writing it by hand would mean a build plugin, far
+more than a few lines, and the Copernicus key's reader in the next plan needs the same guard.
+
+**Cost.** A package of two files and no code of its own. Every way of running server code outside
+Next, the tests and the live map script, has to pass the server condition, or the import throws.
+
 ## One shape for one idea
 
 **Decision.** One word per idea, everywhere: stored fields, types, variables and screen labels alike.

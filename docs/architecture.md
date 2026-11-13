@@ -11,11 +11,10 @@ map is read, and why nothing about the spot is kept, without reading any code.
 - The app stores nothing. There is no database and no sign-in in version one (owner, 2026-11-13,
   atlas decision d08).
 - The forest map is read a small piece at a time, so one lookup fetches only the bytes it needs.
-  The only thing kept in memory is the map's own table of contents, which holds no location.
-- **This is the design, not the built app.** It is drawn from
-  [plan 2, the scaffold](plans/2-scaffold/scaffold.md), approved on 2026-11-13, before any app
-  code exists. When the code lands, redraw these pictures from the code. GitHub draws the
-  diagrams by itself, so the project needs no extra package.
+  The only thing kept in memory is the map's own header, which holds no location.
+- **Drawn from [plan 2, the scaffold](plans/2-scaffold/scaffold.md) before the code, and checked
+  against the code once it was built** (2026-11-13). Where the build changed the design, the text
+  below says so. GitHub draws the diagrams by itself, so the project needs no extra package.
 
 ## The pieces
 
@@ -108,9 +107,9 @@ config:
 ---
 flowchart TB
     typed("Coordinate typed<br/>Latitude and longitude")
-    intake("Server checks the input<br/>Under 4 MB, numbers in range")
+    intake("Server checks the input<br/>Under 1 KB, numbers in range")
     refused("Refused in plain words<br/>Says what was wrong")
-    tile("Reader finds the map tile<br/>From the map's table of contents")
+    tile("Reader finds the map tile<br/>From the map's header and index")
     bytes("Fetches only those bytes<br/>One small web request")
     value("Value read<br/>Forest, not forest, or no data")
     answer("Answer on the page<br/>In words, with the source, version and date")
@@ -135,12 +134,15 @@ flowchart TB
 - **One door for every shape.** A typed point goes through the same server-side check that drawn
   and uploaded outlines will use later, so one test covers all of them (plan 2, task 7).
 - **The size cap sits below Vercel's.** Vercel refuses a request over 4.5 MB before the app sees
-  it, in Vercel's words. The app refuses at 4 MB, in its own.
+  it, in Vercel's words. The one door refuses at 4 MB, in its own, and the lookup sets 1 KB, since
+  a point is under 100 bytes. Too large answers 413; a bad coordinate 400.
+- **A visitor gets 30 lookups a minute.** A Vercel firewall rule answers "too many requests" past
+  that, before the app runs, so nobody can make the server hammer JRC's (plan 2, task 10).
 - **Latitude runs from −90 to 90 and longitude from −180 to 180.** The EU's precision rules for
   plot files arrive with the file check, in a later plan.
-- **"Forest" rests on an inference so far.** The value 1 was taken to mean forest from a test
-  read: a deep-Amazon tile was 99% ones and a Sahara tile all zeros. JRC's own documentation has
-  not been read yet; plan 2's task 2 does that (atlas risk r05).
+- **"Forest" is JRC's own label.** JRC's style file for version 4 names 0 "Non-forest" and 1
+  "Forest" (plan 2, task 2, settling atlas risk r05). The page says what the map labels the spot,
+  never a verdict.
 - **A spot the map does not cover shows "Not available",** never a guess and never a blank.
   → [`decisions/code.md`](decisions/code.md#a-value-the-source-does-not-have-is-not-a-value)
 
@@ -185,9 +187,9 @@ sequenceDiagram
     S->>B: 2. Send the page, with a fresh script policy
     B->>S: 3. Look up this coordinate
     Note over S: Checks size and range, or refuses in plain words
-    S->>J: 4. First time only: the map's table of contents
+    S->>J: 4. First time only: the map's header
     Note over S: Kept in memory, holds no location
-    S->>J: 5. Only the bytes for this spot's tile
+    S->>J: 5. This spot's index entries, then its tile
     J->>S: 6. The bytes
     S->>B: 7. The answer in words, with the source line
     Note over B,S: Nothing about the spot is saved
@@ -231,14 +233,17 @@ sequenceDiagram
   memory and is often gone by the next request, and its shared version would put plot locations in
   someone else's store. So nothing keyed by a spot is cached anywhere.
   → [`plans/2-scaffold/scaffold.md`](plans/2-scaffold/scaffold.md#caching)
-- **Own reader or a package is still open.** If the map uses a compression Node.js reads by
-  itself, the reader is a few dozen lines of the project's own code. If not, the owner decides
-  before the `geotiff` package is added.
+- **The reader is the project's own code.** The map uses DEFLATE, which Node.js reads by itself,
+  so no `geotiff` package. The map's full index is about 110 MB, so only its header is kept; each
+  lookup reads its two index entries by range (Q4 in plan 2's questions).
+- **The map-reading code is marked server-only,** so a page that pulled it into the browser would
+  fail the build. → [`decisions/code.md`](decisions/code.md#the-servers-own-code-is-marked-server-only)
 
 ## How a change reaches a preview
 
 Plan 2 also sets up the road from a commit to a page a reviewer can open. The repository and the
-Vercel previews exist since 2026-11-13; the GitHub Actions checks arrive with plan 2's task 6.
+Vercel previews and the GitHub Actions checks exist since 2026-11-13 (plan 2, tasks 1 and 6).
+Previews sit behind Vercel's sign-in; scripts reach them with the owner's bypass secret.
 
 ```mermaid
 ---
@@ -272,7 +277,6 @@ flowchart LR
 - **The checks and the preview run side by side,** not one after the other. A failing check marks
   the pull request; it does not stop Vercel building the preview.
 
-**Not verified:** nothing on this page has run. It is drawn from plan 2's text, before any app
-code. The forest map was read from Python on 2026-11-12, and on 2026-11-13 from Node.js by a
-throwaway script that is not the app's reader. Nobody has looked at the diagrams as GitHub draws
-them.
+**Not verified:** the lookup ran end to end on a Vercel preview on 2026-11-13, with the answers
+and safety headers this page describes. The uptime check has no monitor calling it yet. Nobody has
+looked at the diagrams as GitHub draws them.

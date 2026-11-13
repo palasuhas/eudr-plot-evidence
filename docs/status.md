@@ -15,8 +15,11 @@ nobody has checked yet. This page holds the present only.
   products, was paused by the owner on 2026-11-09 during the design brainstorm. Its idea and research
   stay in
   [`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
-- The repo holds a fresh Next.js 16.4.3 app, with the context kit fully installed, `CLAUDE.md`
-  included. It has no app code yet.
+- The repo holds a Next.js 16.4.3 app, with the context kit fully installed, `CLAUDE.md`
+  included. `main` has no app code yet. **Plan 2's skeleton is on `plan/scaffold`,** built by an
+  unattended run on 2026-11-13 and waiting for the owner's "conclude": a JRC forest-map reader,
+  safety headers, a per-request script policy, the page shell, the geometry door and checks on
+  every pull request, and a point lookup that works end to end on a Vercel preview.
 - The database is Neon, not Supabase, by the owner's brief of 2026-11-05, which is saved in
   [`2_Suhas's Briefs/`](2_Suhas's%20Briefs/2026-11-05-neon-brief.md). The research doc still says Supabase, because it is a
   dated record.
@@ -110,8 +113,9 @@ code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No b
 - **The kit:** what was copied, changed and left out, and why, is in
   [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md).
   Changed on 2026-11-06: a subagent's time budget is now checked, not enforced, and the two theme
-  checks wait in `scripts/pending/` until the design writes its colour and motion tokens. The same
-  day, the repo's `sp-` skills were made to match the global copies, which are the ones that run on
+  checks waited in `scripts/pending/`; the contrast check left it with plan 2's colour tokens on
+  2026-11-13, and the motion check waits for the design's motion tokens. On
+  2026-11-06 too, the repo's `sp-` skills were made to match the global copies, which are the ones that run on
   the owner's machine.
   → [`decisions/process.md`](decisions/process.md#the-repos-skill-copies-match-the-global-ones)
 - **The Impeccable design plugin** (`impeccable@impeccable` 4.8.2, by Paul Bakaus) is installed for
@@ -127,11 +131,14 @@ code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No b
   reads the JRC forest map on a preview. No database or sign-in: plan 1 waits. Odyss's headers,
   script policy, secret check and theme toggle are adapted. It is in
   [`plans/2-scaffold/`](plans/2-scaffold/scaffold.md), written 2026-11-13 from a `tc-ai-architect`
-  review. **The owner approved it on 2026-11-13.** Task 1 is done, with the first deployment Ready
-  at `25ed6ed`, and so are the owner's steps of task 9: a Copernicus key that returned a token. No
-  other task has started. Task 2's test of "Not available" now uses a spot outside the map, because
-  the map stores the sea as 0, like bare land (owner, 2026-11-13). Every blocker to an unattended
-  run found this day is cleared.
+  review. **The owner approved it on 2026-11-13.** The same day an unattended run landed tasks 2 to 7
+  and task 9's secret check on `plan/scaffold`, which is pushed to GitHub and not merged into `main`. Task 8 passed on its Vercel preview once the owner created a bypass secret, and is merged too. The
+  wrap-up reviews found nothing Critical; the owner ruled on their findings the same day and the
+  fixes are in, `server-only` among them, the one new package. A firewall rule limits the lookup
+  to 30 calls a minute per visitor (task 10), checked on the preview. The eight questions the run answered
+  for the owner are in
+  [`plans/2-scaffold/scaffold-questions.md`](plans/2-scaffold/scaffold-questions.md); the owner
+  overruled the first, so the task list is copied to `main` after each task.
 - **S3 v1 stores nothing,** decided by the owner on 2026-11-13 (atlas decision d08): no database and
   no sign-in. Plan 1 waits until saved plots arrive, and atlas task t15 is closed by it.
 - **Decisions made with the owner on 2026-11-05, recorded in plan 1:**
@@ -171,17 +178,25 @@ Waiting on the owner:
     account for now, with the third-party PDFs and course handbooks in it, as the owner chose on
     2026-11-13.
 
-Waiting on work, now that plan 2 is approved (its task 3, also plan 1's task 2):
+Waiting on the owner, from plan 2's unattended run:
 
-- `vercel.json` with the Frankfurt region, and `.env.example`.
-- The health route that never touches the database.
-- The project's own README, replacing the scaffold's.
+- Revoke the preview bypass secret in Vercel when no more preview checks are planned; a new one
+  can be made at any time.
+- Review the eight answered questions, then "conclude" to take `plan/scaffold` towards `main`.
+- Branch protection on GitHub, if a failing check should block a merge. The workflow runs, but
+  nothing yet makes it required.
+- Before launch: a separate Copernicus client for Preview, so a leaked preview cannot spend the live
+  site's allowance. `CDSE_CLIENT_SECRET` is marked Sensitive in both scopes (owner, 2026-11-13).
 
 ## Not verified
 
-**The latest run, 2026-11-13, on `main` at `f66476b`, on Node.js 26.13.1:** `npm test` 3 of 3
-pass; `npm run lint` no errors and the same 5 warnings; `npx next typegen` then `npx tsc --noEmit`
-pass; `npm run build` passed earlier that day on `25ed6ed`, with no code changed since.
+**The latest run, 2026-11-13, on `plan/scaffold` at the session-end sweep, on Node.js 26.13.1
+locally and 24 in GitHub Actions:** `npm test` 50 of 50 pass; `npm run lint` no errors and one
+warning (an unused floor in the contrast check); `npx next typegen` then `npx tsc --noEmit` pass;
+`npm run build` passes. The CSP, shell and lookup browser checks passed in a sealed headless Chrome
+on a local production build; the lookup check, the safety headers and the rate limit also passed
+on task 8's Vercel preview at `6b3b230`. The live site was not tried: it gets the app only when the
+pull request merges. Each task's row in the task list says what else was not tried.
 
 **The last run, 2026-11-06, on `kit/finish-install` before its merge:**
 
@@ -355,6 +370,9 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `738efad` | Plan 2's task list copied from `plan/scaffold` after each task (`5d93fe9` to `738efad`, nine commits) |
+| `98a2486` | `CLAUDE.md`: a finding explains itself to the owner |
+| `e24da7c` | Docs swept at session end |
 | `f66476b` | Plan 2, task 2: "Not available" tested outside the map, not over the sea |
 | `52bd3eb` | Plan 2: progress rows for tasks 1, 2 and 9, and the reuse table R1 to R11 |
 | `a313557` | Odyss's security scan commands and its Next.js and Vercel scanners, fitted to S3 |

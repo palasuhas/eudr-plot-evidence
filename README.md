@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EUDR plot evidence
 
-## Getting Started
+**Purpose.** The EU's deforestation regulation (EUDR) asks anyone selling cocoa, coffee, soy, palm
+oil, cattle, rubber or wood in the EU to show where it was grown, and that the land was not forest
+cleared after 2020. Small exporters and farmer groups rarely have a mapping specialist to check that.
+This app shows what public forest maps and satellite pictures say about a farm plot since the end of
+2020, and checks the plot file against the EU's format rules. Every number traces to a public source,
+and nothing on screen reads as a verdict.
 
-First, run the development server:
+**Summary.**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Today it answers one question for one typed coordinate: did JRC's 2020 forest map show forest
+  there? The answer names the map, its version, year and link.
+- Drawing or uploading a plot, more maps, satellite pictures and the EU file check come in later plans.
+- Nothing about a plot is stored. Every map read happens on the server.
+- Where things stand is in [`docs/status.md`](docs/status.md); the build plan is in
+  [`docs/plans/2-scaffold/`](docs/plans/2-scaffold/scaffold.md).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Running it
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You need Node.js 24 or later. Copy `.env.example` to `.env.local` and fill in the values.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm ci` | Installs exactly the versions in the lockfile |
+| `npm run dev` | Development server on port 3000 |
+| `npm test` | Every check in `scripts/*.test.mjs`, offline |
+| `npm run lint` | ESLint |
+| `npx next typegen`, then `npx tsc --noEmit` | Type check |
+| `npm run build` | Production build |
+| `node --conditions=react-server --import ./scripts/bundler-resolve.mjs scripts/gfc2020-live.mjs` | Asks JRC's live server about three known spots; needs the internet |
 
-## Learn More
+## Sources
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The forest map is JRC's Global Forest Cover 2020, version 4, © European Union, reused under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0). See
+[forobs.jrc.ec.europa.eu/GFC](https://forobs.jrc.ec.europa.eu/GFC).

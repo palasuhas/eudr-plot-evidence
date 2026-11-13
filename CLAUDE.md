@@ -26,7 +26,7 @@ has checked.
 | `npm run lint` | ESLint |
 | `npx next typegen`, then `npx tsc --noEmit` | Type check. On a fresh clone `LayoutProps` is missing until types are generated |
 | `npm test` | Every check in `scripts/*.test.mjs`. `scripts/pending/` is not run |
-| `node --test --import ./scripts/bundler-resolve.mjs scripts/<name>.test.mjs` | Run one check |
+| `node --test --conditions=react-server --import ./scripts/bundler-resolve.mjs scripts/<name>.test.mjs` | Run one check |
 | `python "docs/1_Idea and Research/C_Build Scripts/build_pdf.py" "<doc>.md"` | Rebuild a doc's PDF beside it. Needs `markdown`, PyMuPDF, and Chrome or Edge |
 
 ## Hard constraints
@@ -143,6 +143,7 @@ waits until saved plots arrive.
 
 - One way to do each thing. Merge two paths doing one job while they are still twins. → [`code.md`](docs/decisions/code.md#one-way-to-do-each-thing)
 - No new dependency for what a few lines do. A new dependency needs a decision entry. → [`code.md`](docs/decisions/code.md#no-new-dependency-for-what-a-few-lines-do)
+- Code that reads an outside source or holds a key starts with `import 'server-only'`. → [`code.md`](docs/decisions/code.md#the-servers-own-code-is-marked-server-only)
 - One word per idea, everywhere. The approved words are listed under *Conventions*. → [`code.md`](docs/decisions/code.md#one-shape-for-one-idea)
 - A comment says why. Every code file opens with a `PURPOSE`, `SUMMARY` and `THE DETAIL, FOR
   DEVELOPERS` header, written with the `sp-write-a-doc` skill. → [`code.md`](docs/decisions/code.md#a-comment-says-why-and-a-files-header-says-it-to-a-non-developer)
