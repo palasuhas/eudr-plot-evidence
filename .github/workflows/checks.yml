@@ -1,0 +1,51 @@
+# PURPOSE
+#
+#   Every proposed change is checked by a machine before anyone merges it, so a broken test, a type
+#   error or a failing build shows on the pull request instead of on the live site.
+#
+# SUMMARY
+#
+#   - Runs on every pull request, whatever branch it targets.
+#   - Installs from the lockfile, then runs the tests, the type check, the linter and the build.
+#   - Reads the code only; it holds no secrets and deploys nothing.
+#
+# THE DETAIL, FOR DEVELOPERS
+#
+#   npm ci
+#     Exactly the lockfile's versions, so the check runs what was reviewed.
+#   next typegen before tsc
+#     Generates the route types (`LayoutProps`) the type check needs on a fresh clone.
+#   permissions: contents: read
+#     The token GitHub gives the run can read the repository and nothing else.
+#   Node 24
+#     The oldest Node the README promises; Node 22 and later strip TypeScript types for `npm test`.
+#   Not here
+#     The live forest-map script and the browser checks: one needs JRC's server, the others Chrome
+#     against a build, and both are run by hand.
+#
+# → ../../README.md
+# → ../../docs/plans/2-scaffold/scaffold-tasks.md
+name: checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm run build
