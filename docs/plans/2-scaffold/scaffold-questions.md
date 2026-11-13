@@ -1,0 +1,76 @@
+# Plan 2: the scaffold, questions answered without you
+
+*Started 2026-11-13. Plan: [`scaffold.md`](scaffold.md). Tasks: [`scaffold-tasks.md`](scaffold-tasks.md).*
+
+**Purpose.** These questions came up while plan 2 ran unattended. Each would have been put to you;
+instead the run picked the recommended option, the one that breaks no rule, can be undone by
+reverting its task and does only what the plan says, and carried on. They are here for you to
+review. Any you would answer differently can be reverted with its task.
+
+**Summary.**
+
+- One entry per question, numbered in the order they came up, naming the task it came from.
+- *None selected: blocked* means no option was safe, so that task stopped instead.
+- Each task's **Not verified** cell in the task list names the questions answered for it.
+
+## Questions
+
+### Q1. Copy the task list onto `main` after each task?
+
+*From task 2, and every task after it.*
+
+The task-landing routine copies the task list onto `main` after each task, so `main` shows where the
+plan stands. The unattended-run rules forbid pushing to `main`.
+
+- **Leave `main` alone during the run** *(Recommended)*. The progress table on `plan/scaffold` is the
+  record; it reaches `main` when you conclude.
+- **Commit the copy to `main` locally, unpushed.** The shared checkout's `main` moves while you are
+  away, under any other session working there.
+- **Commit and push it.** Breaks the run's rule against pushing to `main`.
+
+**Selected:** leave `main` alone. It is the only option that pushes nothing to `main` and changes
+nothing in the shared checkout.
+
+### Q2. Where does the one "Not available" constant live?
+
+*From task 2.*
+
+Task 2's reader has to return "Not available" before task 5, which owns the constant, has run.
+
+- **Create it now in `src/lib/wording.ts`** *(Recommended)*, the plan's one place for fixed text.
+  Task 5 adds the component that shows it and reuses the constant.
+- **Write the words inline in the reader**, and move them in task 5. Two spellings exist for a while.
+- **Copy Odyss's `src/lib/format.ts`** now. Brings in formatting code nothing needs yet.
+
+**Selected:** `src/lib/wording.ts`. One constant from the start, in the place the plan names.
+
+### Q3. What "date" does the forest map's source line give?
+
+*From task 2.*
+
+The plan asks for the source's name, version, date and link. The map has several dates: the year it
+shows (2020), its metadata date (28 Nov 2025) and the file's last change on JRC's server (14 Sep 2026).
+
+- **The map's year, 2020** *(Recommended)*, as JRC names the map. It is the date a reader needs to
+  judge the evidence.
+- **The file's last-changed date**, read from JRC's server on each start. More moving parts, and it
+  says when the file was copied, not what it shows.
+- **The metadata date.** Not shown anywhere a user would check.
+
+**Selected:** 2020. The version, 4, is given beside it.
+
+### Q4. Keep the map's tile index in memory?
+
+*From task 2.*
+
+The plan says the file's header and tile index stay in the server's memory. The single 38 GB file's
+index is about 110 MB, too big for that.
+
+- **Keep only the parsed header in memory, and read the two index entries for a spot by range**
+  *(Recommended)*. Two 8-byte reads side by side, then the tile. Nothing about a spot is kept.
+- **Load the whole index once per server.** 110 MB per server instance, on every cold start.
+- **Use JRC's 10° tiles instead of the single file.** A second file layout to support, for no
+  gain shown.
+
+**Selected:** header in memory, index entries by range. It keeps the plan's rule that nothing keyed
+by a spot is cached, and a lookup measured 86 ms with the header already read.
