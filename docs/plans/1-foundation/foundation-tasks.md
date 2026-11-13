@@ -5,7 +5,7 @@
 **Purpose.** These are the steps that turn the foundation plan into a working base, each with a
 check that proves it.
 
-**Summary.** Nothing has started. The brainstorm chose S3, EUDR plot evidence, on 2026-11-12; the
+**Summary.** Only task 1 is done, through plan 2's task 1 on 2026-11-13. The brainstorm chose S3, EUDR plot evidence, on 2026-11-12; the
 plan is on hold. On 2026-11-13 the owner decided S3 v1 stores nothing, so it waits until saved plots
 arrive. Tasks 1 and 4 are the
 owner's alone, and tasks 5, 7, 9 and 10 have owner steps: accounts, keys and every production change.
@@ -24,7 +24,7 @@ does the work once.*
 
 | # | Task | Status | Landed | Not verified |
 | --- | --- | --- | --- | --- |
-| 1 | GitHub repository | not started | — | — |
+| 1 | GitHub repository | done, by the owner, as plan 2's task 1 | 2026-11-13: [`palasuhas/eudr-plot-evidence`](https://github.com/palasuhas/eudr-plot-evidence), private, on the owner's personal account | It moves to the course's GitHub organisation later; that move is not done. |
 | 2 | Repo rules and checks | kit parts done early (2026-11-06): `CLAUDE.md`, doc templates, Next.js index, `npm test`; settings, health route and README not started | — | The theme checks are parked in `scripts/pending/` until the design |
 | 3 | Checks on every pull request | blocked by 1, 2 | — | — |
 | 4 | Neon projects and branches | not started | — | — |

@@ -48,6 +48,7 @@ Every choice with a cost has a decisions entry. The files in [`decisions/`](deci
 |---|---|
 | How sessions work, what gets written down, what is never touched | [`decisions/process.md`](decisions/process.md) |
 | What the code may look like, and how a check proves anything | [`decisions/code.md`](decisions/code.md) |
+| How the app's parts fit together, in diagrams | [`architecture.md`](architecture.md), drawn from plan 2 before the code |
 | Where this project changed the kit's rules, and why | [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md) |
 
 ## "What was this work supposed to be?"

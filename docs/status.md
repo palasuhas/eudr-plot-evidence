@@ -92,12 +92,20 @@ code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No b
   on 2026-11-13. The first deployment was refused because its commits came from the owner's other
   GitHub account, and Vercel's free plan deploys only commits by the GitHub account linked to its
   login. The address is `palasuhas`'s GitHub no-reply address, so no inbox shows in the history.
-- **Node.js 26 is the target.** It became the long-term support line on 2026-10-28, and Vercel
-  already builds with 26.x. This machine still runs 24.20.0 until the owner upgrades it; plan 2's
-  task 3 pins 26 in `package.json`.
-- **`sp-autorun-a-plan` now allows a sealed headless Chrome** (`778d396`, the owner's call on
-  2026-11-13), the same four conditions as `CLAUDE.md`. Browser-driving MCP tools stay banned in an
-  unattended run.
+- **Node.js 26 is the runtime.** It became the long-term support line on 2026-10-28. Vercel builds
+  with 26.x, and this machine runs 26.13.1 since 2026-11-13, installed at the owner's request after
+  its checksum and OpenJS Foundation signature checked out. Plan 2's task 3 pins 26 in
+  `package.json`.
+- **`sp-autorun-a-plan` is ready for plan 2** (the owner's calls on 2026-11-13). It allows a sealed
+  headless Chrome on `CLAUDE.md`'s four conditions (`778d396`), and lets a task push its own
+  `task/` and `plan/` branches and open a pull request into the plan branch (`08c2e0f`). `main`
+  stays out of its reach. Its wrap-up scan now exists: Odyss's `tc-security-scan` commands and its
+  Next.js and Vercel scanners were copied from GitHub and fitted to S3 (`a313557`); the Supabase
+  scanner stayed behind.
+- **The GitHub repositories are the source for reuse.** At the owner's request, Odyss and
+  rekhas-kitchen are read from their private repositories on GitHub, not from
+  copies on this computer. Plan 2 lists what to take from each as R1 to R11, and names R1, R2 and R7
+  in the tasks that bring them in.
 
 - **The kit:** what was copied, changed and left out, and why, is in
   [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md).
@@ -119,9 +127,11 @@ code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No b
   reads the JRC forest map on a preview. No database or sign-in: plan 1 waits. Odyss's headers,
   script policy, secret check and theme toggle are adapted. It is in
   [`plans/2-scaffold/`](plans/2-scaffold/scaffold.md), written 2026-11-13 from a `tc-ai-architect`
-  review. **The owner approved it on 2026-11-13.** Four recommendations in its open questions still
-  await the owner. Task 1, the repository and the Vercel project, is the owner's and done but for
-  a first deployment shown Ready; no other task has started.
+  review. **The owner approved it on 2026-11-13.** Task 1 is done, with the first deployment Ready
+  at `25ed6ed`, and so are the owner's steps of task 9: a Copernicus key that returned a token. No
+  other task has started. Task 2's test of "Not available" now uses a spot outside the map, because
+  the map stores the sea as 0, like bare land (owner, 2026-11-13). Every blocker to an unattended
+  run found this day is cleared.
 - **S3 v1 stores nothing,** decided by the owner on 2026-11-13 (atlas decision d08): no database and
   no sign-in. Plan 1 waits until saved plots arrive, and atlas task t15 is closed by it.
 - **Decisions made with the owner on 2026-11-05, recorded in plan 1:**
@@ -149,16 +159,17 @@ Waiting on the owner:
   app.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
   is needed only if the food app comes back.
-- Rule on plan 2's four remaining recommendations: which outside services may learn a plot's
-  location, an own map reader or the `geotiff` package, the map stack, and guarding the
-  satellite allowance without sign-in.
+- Rule on plan 2's three remaining recommendations: which outside services may learn a plot's
+  location, the map stack, and guarding the satellite allowance without sign-in. The fourth, an own
+  map reader or the `geotiff` package, is settled by the plan's own rule: Node's `zlib` reads the
+  map, so the reader is the project's own code.
 - Plan 1's own open questions:
   - an email sender for sign-in;
   - GDPR agreements with Neon and Vercel on free plans;
   - Vercel Hobby being non-commercial;
-  - whether the repo belongs in the course's GitHub organisation.
-- Whether the third-party PDFs in `docs/1_Idea and Research/` and the course handbooks in
-  `docs/3_Course Brief/` may sit in a repository before it is pushed anywhere.
+  - when the repo moves to the course's GitHub organisation. It sits on the owner's personal
+    account for now, with the third-party PDFs and course handbooks in it, as the owner chose on
+    2026-11-13.
 
 Waiting on work, now that plan 2 is approved (its task 3, also plan 1's task 2):
 
@@ -167,6 +178,10 @@ Waiting on work, now that plan 2 is approved (its task 3, also plan 1's task 2):
 - The project's own README, replacing the scaffold's.
 
 ## Not verified
+
+**The latest run, 2026-11-13, on `main` at `f66476b`, on Node.js 26.13.1:** `npm test` 3 of 3
+pass; `npm run lint` no errors and the same 5 warnings; `npx next typegen` then `npx tsc --noEmit`
+pass; `npm run build` passed earlier that day on `25ed6ed`, with no code changed since.
 
 **The last run, 2026-11-06, on `kit/finish-install` before its merge:**
 
@@ -272,9 +287,15 @@ Waiting on work, now that plan 2 is approved (its task 3, also plan 1's task 2):
 
 **The two S3 checks, 2026-11-12:**
 
-- The forest map was read by a Python script with only the standard library, not by Node.js, so
-  whether the app's own code reads it the same way is not tested. Large outlines spread over many
+- The forest map was read by a Python script with only the standard library. On 2026-11-13 a
+  throwaway Node.js script, kept outside the repo, read JRC's single 38 GB file
+  (`JRC_GFC2020_V4_COG.tif`): BigTIFF, DEFLATE with no predictor, 1024-pixel tiles, covering 80° N
+  to 60° S. It returned 1 in the Amazon, 0 in the Sahara and 0 in the mid-Atlantic, each tile in
+  about 60 to 70 ms. The app's own reader is not written yet. Large outlines spread over many
   tiles, and steady use of the JRC server, were not tried.
+- The map's full tile index is about 110 MB, so plan 2's "header and tile index kept in memory, a
+  few kilobytes" does not hold for the single file. That script read each index entry by its own
+  range request instead. Task 2 settles which way the reader works.
 - That the value 1 means forest is inferred from a deep-Amazon tile (99% ones) and a Sahara tile
   (all zeros), not read from JRC's documentation.
 - WRI has two terms pages: one on wri.org, effective 16 Apr 2024, and an older one on
@@ -334,6 +355,12 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `f66476b` | Plan 2, task 2: "Not available" tested outside the map, not over the sea |
+| `52bd3eb` | Plan 2: progress rows for tasks 1, 2 and 9, and the reuse table R1 to R11 |
+| `a313557` | Odyss's security scan commands and its Next.js and Vercel scanners, fitted to S3 |
+| `08ce531` | `eudr-plot-evidence` recorded as the working name |
+| `08c2e0f` | `sp-autorun-a-plan` lets a task push its own task and plan branches |
+| `25ed6ed` | `status.md`: the GitHub repo, the Vercel project, `palasuhas` as author; first Ready deployment |
 | `eabbd11` | `architecture.md`: four diagrams of S3's design, from plan 2, in rekhas-kitchen's layout |
 | `778d396` | `sp-autorun-a-plan` allows a sealed headless Chrome |
 | `0f46e05` | The free UI tools guide (PDF, 3 Oct 2026) filed in `docs/4_Tool Guides/`, with a README |

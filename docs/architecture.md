@@ -237,8 +237,8 @@ sequenceDiagram
 
 ## How a change reaches a preview
 
-Plan 2 also sets up the road from a commit to a page a reviewer can open. Nothing here exists yet:
-the GitHub repository is the owner's task 1.
+Plan 2 also sets up the road from a commit to a page a reviewer can open. The repository and the
+Vercel previews exist since 2026-11-13; the GitHub Actions checks arrive with plan 2's task 6.
 
 ```mermaid
 ---
@@ -273,5 +273,6 @@ flowchart LR
   the pull request; it does not stop Vercel building the preview.
 
 **Not verified:** nothing on this page has run. It is drawn from plan 2's text, before any app
-code. The forest map was read once from Python on 2026-11-12, not from Node.js. The diagrams were
-not rendered on GitHub, because the repository has no remote yet.
+code. The forest map was read from Python on 2026-11-12, and on 2026-11-13 from Node.js by a
+throwaway script that is not the app's reader. Nobody has looked at the diagrams as GitHub draws
+them.
