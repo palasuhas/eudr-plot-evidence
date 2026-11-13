@@ -28,8 +28,10 @@ plan stands. The unattended-run rules forbid pushing to `main`.
   away, under any other session working there.
 - **Commit and push it.** Breaks the run's rule against pushing to `main`.
 
-**Selected:** leave `main` alone. It is the only option that pushes nothing to `main` and changes
-nothing in the shared checkout.
+**Selected at first:** leave `main` alone, the only option that pushed nothing to `main`.
+**Overruled by the owner, 2026-11-13,** who asked mid-run for the task list on `main`. From task 2
+on, the task list and this file are copied onto `main` and pushed after each task, as the
+task-landing routine says.
 
 ### Q2. Where does the one "Not available" constant live?
 
