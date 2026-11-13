@@ -57,7 +57,8 @@ nobody has checked yet. This page holds the present only.
   charitable mission and that users agree to use them for it. Later that day the owner parked the
   GFW API, so those questions no longer hold up S3.
 - **S3 is managed from the atlas** (version 16, 2026-11-12), at the owner's request, and the atlas
-  now opens there. The *S3 project* section, first in the sidebar, has five pages: Home (days
+  now opens there. The *S3 project* section, first in the sidebar, had five pages, with Links added
+  as a sixth in version 17: Home (days
   left, what to do next, decisions to make, the v1 checklist and risks), Tasks, Decisions, Sources,
   and a Board with a milestone timeline over a kanban of tasks. The owner ticks, drags and edits on
   the page; changes are saved with the page and Claude can read them. This file links there
@@ -81,7 +82,8 @@ nobody has checked yet. This page holds the present only.
 **The live commit is `6658e64` on `main`**, made 2026-11-13. It records the atlas's S3 Links page,
 after `0324e61` recorded the owner's stateless v1 and `da49c8b` added plan 2, the S3 scaffold. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
-open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
+open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 2 (also
+plan 1's task 1).
 
 - **The kit:** what was copied, changed and left out, and why, is in
   [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md).
@@ -103,7 +105,8 @@ open. There is no remote yet: creating the GitHub repository is the owner's task
   reads the JRC forest map on a preview. No database or sign-in: plan 1 waits. Odyss's headers,
   script policy, secret check and theme toggle are adapted. It is in
   [`plans/2-scaffold/`](plans/2-scaffold/scaffold.md), written 2026-11-13 from a `tc-ai-architect`
-  review, and awaits the owner's approval and four recommendations listed in its open questions.
+  review. **The owner approved it on 2026-11-13.** Four recommendations in its open questions still
+  await the owner, and no task has started.
 - **S3 v1 stores nothing,** decided by the owner on 2026-11-13 (atlas decision d08): no database and
   no sign-in. Plan 1 waits until saved plots arrive, and atlas task t15 is closed by it.
 - **Decisions made with the owner on 2026-11-05, recorded in plan 1:**
@@ -130,8 +133,8 @@ Waiting on the owner:
   app.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
   is needed only if the food app comes back.
-- Approve plan 2 and rule on its four remaining recommendations: which outside services may learn a
-  plot's location, an own map reader or the `geotiff` package, the map stack, and guarding the
+- Rule on plan 2's four remaining recommendations: which outside services may learn a plot's
+  location, an own map reader or the `geotiff` package, the map stack, and guarding the
   satellite allowance without sign-in.
 - Plan 1's own open questions:
   - an email sender for sign-in;
@@ -141,7 +144,7 @@ Waiting on the owner:
 - Whether the third-party PDFs in `docs/1_Idea and Research/` and the course handbooks in
   `docs/3_Course Brief/` may sit in a repository before it is pushed anywhere.
 
-Waiting on work, after approval (plan 1, task 2, now also plan 2, task 3):
+Waiting on work, now that plan 2 is approved (its task 3, also plan 1's task 2):
 
 - `vercel.json` with the Frankfurt region, and `.env.example`.
 - The health route that never touches the database.

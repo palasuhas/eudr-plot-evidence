@@ -6,7 +6,8 @@
 check that proves it.
 
 **Summary.** Nothing has started. The brainstorm chose S3, EUDR plot evidence, on 2026-11-12; the
-plan is on hold until it is approved or revised for S3. Tasks 1 and 4 are the
+plan is on hold. On 2026-11-13 the owner decided S3 v1 stores nothing, so it waits until saved plots
+arrive. Tasks 1 and 4 are the
 owner's alone, and tasks 5, 7, 9 and 10 have owner steps: accounts, keys and every production change.
 The session writes those steps and a check for each.
 

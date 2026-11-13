@@ -5,7 +5,7 @@
 **Purpose.** These are the steps from an empty Next.js app to a point lookup that works on a Vercel
 preview, each with a check that proves it.
 
-**Summary.** Nothing has started, and the plan awaits the owner's approval. Tasks 1 and 9 are the
+**Summary.** The owner approved the plan on 2026-11-13. Nothing has started. Tasks 1 and 9 are the
 owner's alone. Tasks 1, 3 and 6 also stand in for parts of plan 1's tasks 1, 2 and 3, which say so;
 whichever plan runs first does the work once.
 

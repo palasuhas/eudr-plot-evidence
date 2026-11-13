@@ -2,8 +2,8 @@
 
 *Written 2026-11-13. Tasks: [`scaffold-tasks.md`](scaffold-tasks.md). Nothing here is repeated there.*
 
-*Awaiting the owner's approval. It rests on five recommendations listed under* Open questions*. The
-first, a v1 that stores nothing, was approved by the owner on 2026-11-13; four remain.*
+*Approved by the owner on 2026-11-13. It rests on five recommendations listed under* Open
+questions*. The first, a v1 that stores nothing, was approved the same day; four remain open.*
 
 **Purpose.** Before anyone can look up a farm plot, the app has to exist somewhere a reviewer can open
 it, and the riskiest part of S3 has to be shown to work: reading the EU's forest map for one spot

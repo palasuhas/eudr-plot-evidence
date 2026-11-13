@@ -117,7 +117,8 @@ This project's own defect classes go here as they are found. Name any you know.
 ## Neon and Vercel
 
 These are the owner's rules from [the brief of 2026-11-05](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md). The design that meets them is
-[plan 1](docs/plans/1-foundation/foundation.md), on hold until it is approved or revised for S3.
+[plan 1](docs/plans/1-foundation/foundation.md), on hold: S3 v1 stores nothing (owner, 2026-11-13), so it
+waits until saved plots arrive.
 
 - Stay on Neon's free plan. Tell the owner before anything would need a paid plan.
 - The Neon region is the one nearest the users in Germany, and the Vercel function region in
