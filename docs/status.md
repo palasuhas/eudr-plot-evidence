@@ -15,8 +15,12 @@ nobody has checked yet. This page holds the present only.
   products, was paused by the owner on 2026-11-09 during the design brainstorm. Its idea and research
   stay in
   [`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
-- The repo holds a fresh Next.js 16.4.3 app, with the context kit fully installed, `CLAUDE.md`
-  included. It has no app code yet.
+- The repo holds a Next.js 16.4.3 app, with the context kit fully installed, `CLAUDE.md`
+  included. `main` has no app code yet. **Plan 2's skeleton is on `plan/scaffold`,** built by an
+  unattended run on 2026-11-13 and waiting for the owner's "conclude": a JRC forest-map reader,
+  safety headers, a per-request script policy, the page shell, the geometry door and checks on
+  every pull request. Task 8, the lookup on a preview, is blocked on a bypass secret only the owner
+  can create.
 - The database is Neon, not Supabase, by the owner's brief of 2026-11-05, which is saved in
   [`2_Suhas's Briefs/`](2_Suhas's%20Briefs/2026-11-05-neon-brief.md). The research doc still says Supabase, because it is a
   dated record.
@@ -127,11 +131,12 @@ code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No b
   reads the JRC forest map on a preview. No database or sign-in: plan 1 waits. Odyss's headers,
   script policy, secret check and theme toggle are adapted. It is in
   [`plans/2-scaffold/`](plans/2-scaffold/scaffold.md), written 2026-11-13 from a `tc-ai-architect`
-  review. **The owner approved it on 2026-11-13.** Task 1 is done, with the first deployment Ready
-  at `25ed6ed`, and so are the owner's steps of task 9: a Copernicus key that returned a token. No
-  other task has started. Task 2's test of "Not available" now uses a spot outside the map, because
-  the map stores the sea as 0, like bare land (owner, 2026-11-13). Every blocker to an unattended
-  run found this day is cleared.
+  review. **The owner approved it on 2026-11-13.** The same day an unattended run landed tasks 2 to 7
+  and task 9's secret check on `plan/scaffold`, which is not merged into `main`; GitHub holds it up to task 6. Task 8's code is on `task/scaffold/8-point-lookup`, pushed, passing on a local production
+  build; its preview check waits for a Vercel bypass secret. The eight questions the run answered
+  for the owner are in
+  [`plans/2-scaffold/scaffold-questions.md`](plans/2-scaffold/scaffold-questions.md); the owner
+  overruled the first, so the task list is copied to `main` after each task.
 - **S3 v1 stores nothing,** decided by the owner on 2026-11-13 (atlas decision d08): no database and
   no sign-in. Plan 1 waits until saved plots arrive, and atlas task t15 is closed by it.
 - **Decisions made with the owner on 2026-11-05, recorded in plan 1:**
@@ -171,17 +176,27 @@ Waiting on the owner:
     account for now, with the third-party PDFs and course handbooks in it, as the owner chose on
     2026-11-13.
 
-Waiting on work, now that plan 2 is approved (its task 3, also plan 1's task 2):
+Waiting on the owner, from plan 2's unattended run:
 
-- `vercel.json` with the Frankfurt region, and `.env.example`.
-- The health route that never touches the database.
-- The project's own README, replacing the scaffold's.
+- Task 8: create a Protection Bypass for Automation secret in Vercel and run
+  `scripts/lookup-browser.mjs` against the branch's preview. The steps are in task 8's row.
+- Review the eight answered questions, then "conclude" to take `plan/scaffold` towards `main`.
+- Branch protection on GitHub, if a failing check should block a merge. The workflow runs, but
+  nothing yet makes it required.
+- In Vercel, check that `CDSE_CLIENT_SECRET` is marked Sensitive, and consider a separate
+  Copernicus client for Preview (the wrap-up's Vercel scan, rated High; it could not see the
+  setting from outside).
+- The wrap-up reviews found nothing Critical. Their lower findings wait for a decision: a smaller
+  body limit and a tile-size cap on the lookup, `server-only` on the server code (a new package),
+  a rate limit before launch, and tidying in the diff review. The full lists are in the run's report.
 
 ## Not verified
 
-**The latest run, 2026-11-13, on `main` at `f66476b`, on Node.js 26.13.1:** `npm test` 3 of 3
-pass; `npm run lint` no errors and the same 5 warnings; `npx next typegen` then `npx tsc --noEmit`
-pass; `npm run build` passed earlier that day on `25ed6ed`, with no code changed since.
+**The latest run, 2026-11-13, on `plan/scaffold`, on Node.js 26.13.1 locally and 24 in GitHub
+Actions:** `npm test` 43 of 43 pass; `npm run lint` no errors and one warning (an unused floor in
+the contrast check); `npx next typegen` then `npx tsc --noEmit` pass; `npm run build` passes. The
+browser checks ran by hand in a sealed headless Chrome against local production builds, not on a
+preview. Each task's row in the task list says what else was not tried.
 
 **The last run, 2026-11-06, on `kit/finish-install` before its merge:**
 
