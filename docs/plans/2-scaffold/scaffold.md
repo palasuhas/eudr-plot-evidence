@@ -2,8 +2,8 @@
 
 *Written 2026-11-13. Tasks: [`scaffold-tasks.md`](scaffold-tasks.md). Nothing here is repeated there.*
 
-*Awaiting the owner's approval. It rests on five recommendations the owner has not yet ruled on,
-listed under* Open questions.
+*Awaiting the owner's approval. It rests on five recommendations listed under* Open questions*. The
+first, a v1 that stores nothing, was approved by the owner on 2026-11-13; four remain.*
 
 **Purpose.** Before anyone can look up a farm plot, the app has to exist somewhere a reviewer can open
 it, and the riskiest part of S3 has to be shown to work: reading the EU's forest map for one spot
@@ -118,9 +118,10 @@ The plans after this one follow the atlas's milestones: the plot lookup for an o
 
 ## Open questions
 
-These shape the plan, and none has been ruled on by the owner.
+These shape the plan. Only the first has been ruled on by the owner.
 
 - **Stateless v1.** Should v1 store nothing, with plan 1 waiting? The review recommends yes.
+  *Decided 2026-11-13: yes, by the owner (atlas decision d08).*
 - **Who may learn a plot's location?** JRC's server, Copernicus and the fallback Element 84 each see
   roughly where a plot is when the app reads from them. Decision d04 only rules out GFW. The review
   recommends allowing JRC and Copernicus, as EU public bodies, saying so on the method page, and using

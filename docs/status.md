@@ -97,7 +97,9 @@ open. There is no remote yet: creating the GitHub repository is the owner's task
   reads the JRC forest map on a preview. No database or sign-in: plan 1 waits. Odyss's headers,
   script policy, secret check and theme toggle are adapted. It is in
   [`plans/2-scaffold/`](plans/2-scaffold/scaffold.md), written 2026-11-13 from a `tc-ai-architect`
-  review, and awaits the owner's approval and five recommendations listed in its open questions.
+  review, and awaits the owner's approval and four recommendations listed in its open questions.
+- **S3 v1 stores nothing,** decided by the owner on 2026-11-13 (atlas decision d08): no database and
+  no sign-in. Plan 1 waits until saved plots arrive, and atlas task t15 is closed by it.
 - **Decisions made with the owner on 2026-11-05, recorded in plan 1:**
   - Neon replaces Supabase entirely.
   - Sign-in is Better Auth, in the app's own tables.
@@ -122,11 +124,9 @@ Waiting on the owner:
   app.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
   is needed only if the food app comes back.
-- Approve or revise plan 1 for S3. Task t15 in the atlas checks which parts S3 v1 really needs; plan
-  2's review recommends a v1 that stores nothing, so plan 1 waits.
-- Approve plan 2 and rule on its five open recommendations: a v1 that stores nothing, which outside
-  services may learn a plot's location, an own map reader or the `geotiff` package, the map stack,
-  and guarding the satellite allowance without sign-in.
+- Approve plan 2 and rule on its four remaining recommendations: which outside services may learn a
+  plot's location, an own map reader or the `geotiff` package, the map stack, and guarding the
+  satellite allowance without sign-in.
 - Plan 1's own open questions:
   - an email sender for sign-in;
   - GDPR agreements with Neon and Vercel on free plans;
