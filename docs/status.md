@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-13._
+_Updated 2026-11-14._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only.
@@ -96,8 +96,8 @@ run in `fra1`, set by plan 2's task 3. The app code arrived with plan 2's merge,
 made no deployment for that merge commit, though it deployed every earlier push to `main`; the
 next push, `44eac99`, a docs commit, deployed the same code. On that deployment the live site
 passed the lookup check, the safety headers with a fresh nonce per request, the health route and
-the rate limit (429 on lookup 29). No branch is open but `plan/scaffold`, kept as the
-plan's record.
+the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
+`plan/plot-lookup`, kept as the plans' records.
 
 - **Commits are signed as `palasuhas`,** in the machine's global git config, at the owner's request
   on 2026-11-13. The first deployment was refused because its commits came from the owner's other
@@ -155,7 +155,10 @@ plan's record.
   never sees the visitor; the country lookup uses JRC TMF and Hansen's country file, if its terms
   allow; an own LZW decoder if Hansen needs one; an outline size cap measured in task 1; one plot
   picked per lookup from a file. **An unattended run on 2026-11-13 landed tasks 1 to 7, 9 and 10 on
-  `plan/plot-lookup`**, not yet on `main`: a plot drawn on a map, a circle or a GeoJSON file is
+  `plan/plot-lookup`, and they reached `main` on 2026-11-14** through
+  [PR #3](https://github.com/palasuhas/eudr-plot-evidence/pull/3) at `49ee0aa`, after a diff and
+  security review whose fixes went onto the branch first. The merge came **before task 8's firewall
+  rules**, which the plan had asked for first (see *Open*). A plot drawn on a map, a circle or a GeoJSON file is
   looked up in GFC2020 and Hansen, with satellite pictures on request, a country lookup and a
   sources page. JRC TMF is read for countries only, the owner's choice after the run (Q4): its
   download cannot be read in pieces. Task 8 is the owner's and task 11 waits on it. The
@@ -194,13 +197,17 @@ Waiting on the owner:
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
 - Plan 3, from its unattended run of 2026-11-13:
-  - The owner reviewed Q1 to Q9 on 2026-11-13 and kept every answer. `plan/plot-lookup` waits at
-    [PR #3](https://github.com/palasuhas/eudr-plot-evidence/pull/3) for the owner's review, after
-    task 8's firewall rules.
-  - Task 8, before the plan reaches `main`: a firewall rate limit on `/api/pictures` (about 5
-    presses a minute per visitor suggested; each costs about 2 Copernicus units), and a generous one
-    on `/api/basemap/*` (a map view loads dozens of tiles). Then the session checks a 429 on a
-    preview.
+  - **Task 8, now urgent: the plan is on `main` without it** (merged 2026-11-14 at `49ee0aa`). Until
+    it is set, anyone can spend the live site's Copernicus allowance through `/api/pictures`. A
+    Vercel firewall rate limit on `/api/pictures` (about 5 presses a minute per visitor suggested;
+    each costs about 2 Copernicus units), and a generous one on `/api/basemap/*` (a map view loads
+    dozens of tiles). Then a session checks a 429. Task 11 waits on it.
+  - PR #3's review left these by choice, all optional tidy-ups: the build script's country-name
+    cleaner differs from the app's (RV3-7), licence credit lines repeated in the components (RV3-8),
+    helpers exported but used only in their own file (RV3-10), the corners' bounding box worked out
+    in four places (RV3-12), "90 days" typed apart from `RECENT_DAYS` (RV3-14), and Hansen's map files
+    read one after another rather than together (CR-6). A single-spot lookup still reads up to 4 MB
+    before refusing over 1 KB (RV3-4): the server cannot tell a spot from a plot before reading.
   - Email info@openfreemap.org to confirm relaying its map fits its terms (Q8).
 - Plan 1's own text still describes the food app.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
@@ -225,14 +232,25 @@ Waiting on the owner, from plan 2's unattended run:
 
 ## Not verified
 
-**The latest run, 2026-11-13, on `plan/plot-lookup` at the wrap-up of plan 3's unattended run, on
+**The latest run, 2026-11-14, on `plan/plot-lookup` at `d8e29ab`, PR #3's review fixes, just before
+its merge, on Node.js 26.13.1:** `npm test` 110 of 110 pass, the bundle check included once built;
+`npm run lint` no errors and the one known warning; `npx next typegen` then `npx tsc --noEmit` pass;
+`npm run build` passes. `scripts/map-browser.mjs` and `scripts/plot-browser.mjs` passed in a sealed
+headless Chrome on a local production build: a square drawn and looked up, every request to the
+app's own address, no script error. Not verified: the satellite pictures with real images (the
+review's copy had no Copernicus keys, so both read Not available); the review's two map fixes by
+hand in a browser (a pasted file with a corner off the map; looking up an outline still being
+drawn); the merge commit's Vercel deployment, which reported success but was not opened; the
+security scanners' citations of Vercel, MapLibre and OWASP pages, written from memory.
+
+**The run before, 2026-11-13, on `plan/plot-lookup` at the wrap-up of plan 3's unattended run, on
 Node.js 26.13.1:** `npm test` 109 of 109 pass; `npm run lint` no errors and the one known warning;
 `npx next typegen` then `npx tsc --noEmit` pass; `npm run build` passes. The plot, map, spot, CSP
 and shell browser checks passed in a sealed headless Chrome on a local production build. Nothing
 of plan 3 has run on a Vercel preview. Each task's row in plan 3's task list says what else was not
 tried.
 
-**The run before, 2026-11-13, on `plan/scaffold` at the session-end sweep, on Node.js 26.13.1
+**An earlier run, 2026-11-13, on `plan/scaffold` at the session-end sweep, on Node.js 26.13.1
 locally and 24 in GitHub Actions:** `npm test` 50 of 50 pass; `npm run lint` no errors and one
 warning (an unused floor in the contrast check); `npx next typegen` then `npx tsc --noEmit` pass;
 `npm run build` passes. The CSP, shell and lookup browser checks passed in a sealed headless Chrome
@@ -412,6 +430,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `49ee0aa` | Plan 3, the plot lookup, merged through PR #3 after a diff and security review; its fixes are one shared `send` and `Source` for the lookups, a guard on map-file grid sizes, and basemap tiles skipping the proxy |
 | `0088f37` | `CLAUDE.md`: a named source's own classification may be quoted (plan 3, Q3); the owner's rulings copied |
 | `4ddbf6e` | Plan 3's task list and questions copied from `plan/plot-lookup` after each task (`4ddbf6e` to `741bf3a`, six commits) |
 | `44b5cfc` | `status.md`: garbled characters from `880aaf6` undone |
