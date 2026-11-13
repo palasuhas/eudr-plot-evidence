@@ -94,3 +94,18 @@ refuses to build a page that waits for a request unless told so.
 
 **Selected:** the root layout renders per request. It is the one option that keeps the policy and
 leaves the project's config alone. The cost: no page is served from a prebuilt copy.
+
+### Q6. How much of Odyss's theme switch comes across?
+
+*From task 5.*
+
+Odyss's switch slides its glyphs open on hover, folds on a phone's results page and shows tooltips,
+using its own icon, tooltip and transition code. None of those exist here.
+
+- **Three plain text buttons: Light, System, Dark** *(Recommended)*. Keeps the three-way choice, the
+  stored key, the script that applies it before the first paint and the fix for the first render;
+  leaves the sliding and folding for the design.
+- **Copy it whole**, with its icons, tooltip and transition code. Brings in four files the plan
+  leaves for later, for a look the design has not chosen.
+
+**Selected:** three text buttons. The plan says the toggle carries over and Odyss's look does not.
