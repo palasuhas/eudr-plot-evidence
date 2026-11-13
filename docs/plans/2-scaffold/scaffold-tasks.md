@@ -70,7 +70,8 @@ its timing is written in the progress row.
 
 Also the remaining parts of plan 1's task 2.
 
-- `package.json` renamed from `footprint-hotspot-finder` to the working name the owner gives.
+- `package.json` renamed from `footprint-hotspot-finder` to `eudr-plot-evidence`, the working name
+  the owner gave on 2026-11-13. It matches the GitHub repository and the Vercel project.
 - `vercel.json` sets `"regions": ["fra1"]`, with git deploys on.
 - `.env.example` lists every variable, with no values.
 - The security headers and `poweredByHeader: false` from Odyss's `next.config.ts`, with its

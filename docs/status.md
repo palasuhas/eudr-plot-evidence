@@ -131,7 +131,8 @@ code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No b
   - Two Neon projects keep production apart, with one shared preview branch.
   - Drizzle is the ORM, and the AI text holds no numbers.
   - Each user gets a daily limit on AI calls.
-  - The product name is still open; `footprint-hotspot-finder` is its working name.
+  - The product name is still open. Its working name is `eudr-plot-evidence` since 2026-11-13,
+    the owner's choice, replacing `footprint-hotspot-finder`.
 
 ## Open
 
