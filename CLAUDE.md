@@ -59,6 +59,9 @@ later instruction in the same session.
 
 - Ask rather than guess. A decision nobody said out loud was not made. → [`process.md`](docs/decisions/process.md#a-decision-nobody-said-out-loud-was-not-made)
 - State each decision and its reason in a line or two, in plain words.
+- Write each finding so the owner can act on it without knowing the stack: what the part does, what
+  goes wrong for a user, then the fix and a verdict. Keep its identifier, and give findings from
+  several reviews identifiers that cannot clash. → [`process.md`](docs/decisions/process.md#a-finding-explains-itself-to-the-owner)
 - Change the thing asked for, then stop. Name anything else that looks wrong; don't fix it.
 - Put pending decisions as questions, one point or small cluster at a time, each with its reason and
   the recommended option first.
