@@ -90,7 +90,9 @@ later. The same day the owner created the Vercel project `suhas-1596/eudr-plot-e
 the repository, so every push to `main` deploys and every other branch gets a preview. Functions
 run in `fra1`, set by plan 2's task 3. The app code arrived with plan 2's merge, `0a246a4`. Vercel
 made no deployment for that merge commit, though it deployed every earlier push to `main`; the
-next push to `main` deploys the same code. No branch is open but `plan/scaffold`, kept as the
+next push, `44eac99`, a docs commit, deployed the same code. On that deployment the live site
+passed the lookup check, the safety headers with a fresh nonce per request, the health route and
+the rate limit (429 on lookup 29). No branch is open but `plan/scaffold`, kept as the
 plan's record.
 
 - **Commits are signed as `palasuhas`,** in the machine's global git config, at the owner's request
@@ -197,8 +199,8 @@ locally and 24 in GitHub Actions:** `npm test` 50 of 50 pass; `npm run lint` no 
 warning (an unused floor in the contrast check); `npx next typegen` then `npx tsc --noEmit` pass;
 `npm run build` passes. The CSP, shell and lookup browser checks passed in a sealed headless Chrome
 on a local production build; the lookup check, the safety headers and the rate limit also passed
-on task 8's Vercel preview at `6b3b230`. The live site was not tried: it gets the app only when the
-pull request merges. Each task's row in the task list says what else was not tried.
+on task 8's Vercel preview at `6b3b230`. After the merge, the same checks passed on the live site at
+`44eac99`. Each task's row in the task list says what else was not tried.
 
 **The last run, 2026-11-06, on `kit/finish-install` before its merge:**
 
