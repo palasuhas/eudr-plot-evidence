@@ -149,8 +149,12 @@ plan's record.
   overruled the first, so the task list is copied to `main` after each task.
 - **Plan 3, the plot lookup:** outline, point with a circle and country, with GFC2020, TMF, Hansen
   and Sentinel-2 pictures, each line labelled evidence or background. It is in
-  [`plans/3-plot-lookup/`](plans/3-plot-lookup/plot-lookup.md), written 2026-11-13 and not yet
-  approved. Before it was written the owner ruled on plan 2's three open recommendations: a
+  [`plans/3-plot-lookup/`](plans/3-plot-lookup/plot-lookup.md), written 2026-11-13. **The owner
+  approved it the same day** and settled its open questions: the three map packages go in only if
+  each passes five safety checks; the basemap's tiles come through S3's own server, so OpenFreeMap
+  never sees the visitor; the country lookup uses JRC TMF and Hansen's country file, if its terms
+  allow; an own LZW decoder if Hansen needs one; an outline size cap measured in task 1; one plot
+  picked per lookup from a file. No task has started. Before it was written the owner ruled on plan 2's three open recommendations: a
   drawable map from the start (MapLibre, Terra Draw, OpenFreeMap); JRC, Copernicus and the Hansen
   tile host may learn roughly where a plot is, Element 84 never; satellite pictures only on click,
   behind a rate limit with no bot check. Its first task is atlas task t13.
@@ -182,8 +186,7 @@ Waiting on the owner:
   there; this file does not repeat them. The course ends 24 November.
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
-- Approve plan 3, and rule on its open questions: chiefly whether the basemap host may see the
-  visitor beside the area they view, needed before its task 6 merges.
+- Plan 3's task 8, the firewall limit on the picture route, is the owner's, after task 7.
 - Plan 1's own text still describes the food app.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
   is needed only if the food app comes back.
@@ -387,6 +390,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| — | Plan 3 approved by the owner, its open questions settled |
 | `9ceadd0` | Plan 3, the plot lookup, written from the owner's answers; docs swept at session end |
 | `4138783` | `CLAUDE.md`: the two food-app rules rewritten for S3 (atlas t11) |
 | `70c79b8` | Three rival EUDR tools tried by hand, recorded in `1_Idea and Research/s3-competing-tools.md` |

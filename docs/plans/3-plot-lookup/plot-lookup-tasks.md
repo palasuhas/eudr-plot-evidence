@@ -6,7 +6,7 @@ there.*
 **Purpose.** These are the steps from plan 2's one-coordinate check to a lookup by outline, circle
 and country on a Vercel preview, each with a check that proves it.
 
-**Summary.** Written 2026-11-13 and not yet approved by the owner. No task has started. Tasks 8 and
+**Summary.** Written and approved by the owner on 2026-11-13. No task has started. Tasks 8 and
 part of 6 are the owner's. Atlas task t13, reading a Hansen tile, is task 1 here.
 
 **Branches.** `plan/plot-lookup` off `main`. Each task is `task/plot-lookup/<n>-<slug>` off the plan
@@ -36,8 +36,9 @@ annual-change file and from a Hansen loss-year tile over the web, and the task's
 each: the file's address and format, its compression, whether a window can be read by range
 request, the bytes and time per read, and what value means what, from the provider's own legend. The
 row also records the outline area that keeps a lookup under 10 seconds, which sets the size cap in
-task 2. If a file cannot be read in pieces, or needs a compression Node.js lacks, the row says so and
-the owner decides between an own decoder and a package with a decision entry before task 4. This is
+task 2. If a file cannot be read in pieces, the row says so and the owner decides before task 4. If
+it needs a compression Node.js lacks, such as LZW, task 4 writes a short decoder of its own with a
+check (owner, 2026-11-13). This is
 atlas task t13.
 
 **Blocked by** nothing.
@@ -89,11 +90,12 @@ still show.
 
 **Done when** the entry page shows a MapLibre map on OpenFreeMap's basemap where a person can draw an
 outline, drop a point and drag its radius, or upload or paste a file, and see the outline before
-sending it. `docs/decisions/code.md` has an entry for each of the three new packages. The script
-policy in `src/proxy.ts` allows only the basemap's own hosts, and `scripts/csp-browser.mjs` passes
-with the map loaded. The owner has ruled on the basemap host seeing the visitor (the plan's open
-questions) before this task merges. A browser check in a sealed headless Chrome draws an outline and
-sees the result.
+sending it. Each of the three new packages passed the plan's five safety checks, and
+`docs/decisions/code.md` has an entry for each that records them. The basemap's tiles come through a
+route on S3's own server, so the browser never contacts OpenFreeMap; the row records OpenFreeMap's
+terms for this and the bandwidth one map view costs. The script policy in `src/proxy.ts` gains no
+outside map host, and `scripts/csp-browser.mjs` passes with the map loaded. A browser check in a
+sealed headless Chrome draws an outline and sees the result.
 
 **Blocked by** 2.
 
@@ -123,8 +125,9 @@ on a recorded response, and one live request is recorded with its processing-uni
 
 **Done when** a country name, in any spelling the EU list uses, returns the EU risk class from
 Implementing Regulation (EU) 2025/1093, read at the source and built into the app with its date, and
-yearly loss from the two sources the owner approves (the plan's open questions), side by side, every
-line labelled background. A name it does not recognise is refused in a plain sentence, never
+yearly loss from JRC TMF's country statistics and Hansen's downloadable country file side by side,
+every line labelled background. The row records Hansen's file terms; if they do not allow this use,
+the Hansen line says Not available. A name it does not recognise is refused in a plain sentence, never
 guessed. Odyss's `src/lib/countries.ts` (plan 2's R3) is checked and adapted. An offline check covers
 a high, a standard and a low risk country, and an unknown name.
 

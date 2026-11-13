@@ -3,7 +3,8 @@
 *Written 2026-11-13. Tasks: [`plot-lookup-tasks.md`](plot-lookup-tasks.md). Nothing here is repeated
 there.*
 
-*Not yet approved by the owner. Its scope, the map stack, which outside services may learn a plot's
+*Approved by the owner on 2026-11-13, with its open questions settled the same day (see *Settled
+on 2026-11-13* below). Its scope, the map stack, which outside services may learn a plot's
 location, and how the satellite allowance is guarded were the owner's answers of 2026-11-13, given
 before it was written.*
 
@@ -19,7 +20,12 @@ be looked up too, as background. Every line names its map, and none reads as a v
 - **Four features, by the owner's choice:** look up by outline (s01), by point with a circle (s02),
   label each line as plot evidence or country background (s05), and look up a sourcing country (s03).
 - **A drawable map from the start:** MapLibre, Terra Draw and OpenFreeMap's keyless basemap, the
-  project's first three new dependencies for a feature (owner, 2026-11-13).
+  project's first three new dependencies for a feature (owner, 2026-11-13). Each package goes in
+  only if it passes five checks, or its task is blocked for the owner: an open-source licence that
+  allows this use, active maintenance by a known publisher, no high or critical `npm audit` issue,
+  no install script, and an exact version pinned in the lockfile (owner, 2026-11-13).
+- **The basemap's tiles come through S3's own server,** so OpenFreeMap never sees the visitor
+  (owner, 2026-11-13).
 - **Three outside services may learn roughly where a plot is:** JRC, Copernicus and the host of the
   Hansen loss tiles. Each is named on a method page. Element 84 is never used (owner, 2026-11-13).
 - **Satellite pictures load only on click, behind a per-visitor rate limit**, with no bot check
@@ -108,24 +114,25 @@ with the plot path.
 - **Recent alerts** (s08, risk r13). No alerts source is chosen, and s08 needs saved plots.
 - **Saving anything.** Plan 1 waits (d08).
 
+## Settled on 2026-11-13
+
+The owner answered each of the plan's open questions on 2026-11-13, when approving it.
+
+- **How large an outline S3 reads:** a cap by area, the largest that keeps a lookup under 10
+  seconds, measured in task 1 and refused in plain words above it. A 100 ha plot is about ten
+  thousand GFC2020 pixels, and a huge upload could mean thousands of tiles.
+- **Several plots in one file:** S3 lists them and the person picks one per lookup. A lookup of all
+  of them belongs with the file check in plan 4.
+- **The country lookup's two loss sources:** JRC TMF's country statistics, and Hansen's downloadable
+  country file if task 9 finds its terms allow this use. If they do not, the Hansen line says Not
+  available. GFW's API stays parked (d06).
+- **Hansen's compression:** if its tiles use LZW, the project writes a short decoder of its own,
+  with a check, rather than adding the `geotiff` package. Task 1 finds out whether it is needed.
+- **The basemap host:** the tiles are served through S3's own server, so OpenFreeMap learns the
+  areas viewed but never the visitor's address. This costs Vercel bandwidth on the free plan, and
+  OpenFreeMap's terms for serving its tiles this way are not yet checked; task 6 checks both.
+
 ## Open questions
 
-These are unsettled. Each has a recommendation, not an answer.
-
-- **How large an outline S3 reads.** A 100 ha plot is about ten thousand GFC2020 pixels; a huge
-  upload could mean thousands of tiles. Recommendation: a cap by area, measured in task 1, refused
-  in plain words above it.
-- **Several plots in one file.** EU plot files often hold many. Recommendation: list them and let the
-  person pick one per lookup in this plan; a lookup of all of them belongs with the file check.
-- **Which two sources the country lookup uses** for yearly loss. Candidates are JRC TMF's country
-  statistics and the Hansen country figures; the latter are published through GFW, whose API is
-  parked (d06), so the downloadable file and its terms need checking first.
-- **Hansen's compression.** If its tiles use LZW, Node.js has no built-in reader. A short decoder of
-  the project's own, or the `geotiff` package with a decision entry. Task 1 finds out.
-- **The basemap host sees more than the map readers do.** The browser fetches basemap tiles
-  directly, so OpenFreeMap learns the visitor's address together with the area they zoom into,
-  which is roughly where the plot is. That is a fourth service on top of the three the owner allowed,
-  and the only one that sees the visitor. Recommendation: accept it and name it on the method page,
-  or serve the tiles through S3's own server, which costs bandwidth. The owner decides before task 7.
 - From plan 2, still open: whether the repo belongs in the course's GitHub organisation, and Vercel
   Hobby being for non-commercial use.
