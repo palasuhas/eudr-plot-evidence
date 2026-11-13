@@ -125,6 +125,8 @@ this project answers with a redirect to Vercel's sign-in page, and a sealed brow
 
 **Selected:** none, so the task is **blocked**. Every option that finishes it needs your dashboard,
 a secret, or a looser guard. Steps for you are in task 8's row.
+**Settled by the owner, 2026-11-13,** who created the bypass secret the same day; task 8 then
+passed on its preview.
 
 ### Q8. How much of Odyss's waiting pattern comes across?
 
