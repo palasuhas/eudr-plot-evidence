@@ -10,6 +10,7 @@
  *
  *   - Reads the colour tokens out of the stylesheet itself, never out of a copy.
  *   - Asserts the contrast floor for each pair the project lists, light and dark.
+ *   - Checks each layer steps darker in light mode and lighter in dark mode.
  *   - Measures declared tokens, not painted pixels: a translucent layer still needs a browser.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -20,7 +21,7 @@
  *   *.test.mjs
  *     The name a `node --test scripts/*.test.mjs` glob picks up, with no change to package.json.
  *
- * → ../../docs/decisions/code.md#every-non-trivial-step-leaves-a-check
+ * → ../docs/decisions/code.md#every-non-trivial-step-leaves-a-check
  */
 
 import { test } from "node:test";
@@ -31,7 +32,7 @@ import { fileURLToPath } from "node:url";
 // ============================ CONFIGURE ====================================================
 
 /** Where the colour tokens are declared. One file, or this test is measuring a copy. */
-const STYLESHEET = "../../src/app/globals.css";
+const STYLESHEET = "../src/app/globals.css";
 
 /** The three blocks the tokens live in. Adjust the markers to this project's stylesheet:
  *  the light block, and the dark theme written twice — once under the media query and once
@@ -149,10 +150,14 @@ const AA_LARGE = 3;
 // The fourth field is not decoration — it is what a failure message reads as, and it is the
 // only record of why a pair is in the list at all.
 const PAIRS = [
-  // ["ink",    "canvas",  AA,       "headings and labels on the page"],
-  // ["body",   "surface", AA,       "prose in a card"],
-  // ["muted",  "raised",  AA,       "the table head's column names"],
-  // ["faint",  ["raised", 0.5, "surface"], AA_LARGE, "placeholder in a tinted column"],
+  ["ink", "canvas", AA, "headings and text on the page"],
+  ["ink", "surface", AA, "text in a card and the header"],
+  ["ink", "raised", AA, "a control's label"],
+  ["ink", "overlay", AA, "the chosen theme in the switch"],
+  ["muted", "canvas", AA, "quieter text on the page"],
+  ["muted", "surface", AA, "quieter text in a card"],
+  ["muted", "raised", AA, "an unchosen theme in the switch"],
+  ["muted", "overlay", AA, "quieter text on a menu"],
 ];
 
 // Two fills that sit against each other. Three different edge treatments, and they do not
@@ -174,10 +179,14 @@ const HAIRLINE = 1.12;
 
 // CONFIGURE: same shape as PAIRS.
 const FILLS = [
-  // ["surface",  "canvas",  NEST,     "a card, held off the page by this step and its hairline"],
-  // ["raised",   "surface", STATE,    "the table head and a row hover, inside a card"],
-  // ["line",     "surface", HAIRLINE, "a card's edge, and the rule between two table rows"],
+  ["surface", "canvas", NEST, "a card or the header, held off the page"],
+  ["raised", "surface", STATE, "a control inside a card"],
+  ["overlay", "raised", STATE, "the chosen option inside a control"],
+  ["line", "surface", HAIRLINE, "a card's edge"],
 ];
+
+/** The layers from the page up, each sitting on the one before. */
+const LAYERS = ["canvas", "surface", "raised", "overlay"];
 
 // The pairs the app knowingly fails, each on an explicit decision — a brand colour a floor
 // would overrule, a logotype, a gradient stop. **Measured, not deleted.** The floor here is
@@ -219,6 +228,18 @@ for (const theme of ["light", "dark"]) {
     assert.deepEqual(shortfalls(theme, EXEMPT), [], "an exempt pair has drifted further down");
   });
 }
+
+// The project's first convention: a layer on top is darker in light mode and lighter in dark
+// mode, at every depth. → ../docs/decisions/screens.md#a-layer-steps-darker-in-light-mode-and-lighter-in-dark-mode
+test("each layer steps darker in light mode and lighter in dark mode", () => {
+  const wrong = []
+  for (let i = 1; i < LAYERS.length; i++) {
+    const [under, over] = [LAYERS[i - 1], LAYERS[i]]
+    if (!(luminance(colour("light", over)) < luminance(colour("light", under)))) wrong.push(`light: ${over} is not darker than ${under}`)
+    if (!(luminance(colour("dark", over)) > luminance(colour("dark", under)))) wrong.push(`dark: ${over} is not lighter than ${under}`)
+  }
+  assert.deepEqual(wrong, [], "layers stepping the wrong way")
+})
 
 // The dark theme is written twice — once under `prefers-color-scheme` and once under the
 // attribute selector — because CSS has no way to say "these two selectors, same body" without
