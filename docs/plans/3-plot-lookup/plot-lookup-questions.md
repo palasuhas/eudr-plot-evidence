@@ -8,6 +8,8 @@ owner to review. Any answer can be overruled; each says what changing it would t
 
 **Summary.** One entry per question, numbered in the order they came up. Each names its task, the
 options, the one selected and why. A question with *None selected: blocked* stopped its task.
+**The owner reviewed all nine on 2026-11-13 and kept every selected answer** (see *The owner's
+rulings* at the end).
 
 ## Q1. Task 2: what happens to a plot given as a point inside an uploaded file?
 
@@ -145,3 +147,16 @@ measured on Vercel.
 
 **Selected: leave it.** It does what the plan says and nothing past it; the saving is yours to
 choose once the preview shows the real cost.
+
+## The owner's rulings, 2026-11-13
+
+The owner went through Q1 to Q9 after the run and kept the selected answer to each.
+
+- **Q1 to Q3 kept.** For Q3, quoting a named source's own classification, such as the EU's list,
+  is now an exception written into `CLAUDE.md`'s rule against risk labels.
+- **Q4 kept, and settled:** JRC TMF is read for countries only, for now. Plot results show
+  GFC2020 and Hansen. TMF for plots can come back later as a copy in storage the owner creates.
+- **Q5 to Q7 kept.**
+- **Q8 kept:** the relay stays, and the owner emails info@openfreemap.org to confirm it fits
+  OpenFreeMap's terms. Open until they answer.
+- **Q9 kept:** the map's weight is measured on a Vercel preview in task 11, and decided then.

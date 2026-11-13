@@ -132,6 +132,10 @@ The owner answered each of the plan's open questions on 2026-11-13, when approvi
   areas viewed but never the visitor's address. This costs Vercel bandwidth on the free plan, and
   OpenFreeMap's terms for serving its tiles this way are not yet checked; task 6 checks both.
 
+- **JRC TMF for plots** (2026-11-13, after the unattended run): read for countries only, for
+  now. Its download cannot be read in pieces (task 1); a copy in storage the owner creates is the
+  way back if plot results need it.
+
 ## Open questions
 
 - From plan 2, still open: whether the repo belongs in the course's GitHub organisation, and Vercel

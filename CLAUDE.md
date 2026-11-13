@@ -117,7 +117,9 @@ This project's own defect classes go here as they are found. Name any you know.
 - Every AI-written text carries a visible "AI-generated" label.
 - No result shows a verdict, risk label, grade, score, seal or badge, such as "compliant",
   "deforestation-free" or "low risk". It says what each named map shows, and the user draws the
-  conclusion.
+  conclusion. A named source's own classification, such as the EU's country list, may be quoted
+  as that source's, in a sentence naming it, labelled background, with no badge or colour. →
+  [`plot-lookup-questions.md`](docs/plans/3-plot-lookup/plot-lookup-questions.md#q3-task-9-how-should-the-eus-class-appear-when-no-result-may-show-a-risk-label)
 
 ## Neon and Vercel
 
