@@ -79,8 +79,9 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `6658e64` on `main`**, made 2026-11-13. It records the atlas's S3 Links page,
-after `0324e61` recorded the owner's stateless v1 and `da49c8b` added plan 2, the S3 scaffold. No app code has changed since
+**The live commit is `aa3a1d1` on `main`**, made 2026-11-13: the session-end doc sweep, recording
+the owner's approval of plan 2. Before it, `6658e64` recorded the atlas's S3 Links page, `0324e61`
+the owner's stateless v1, and `da49c8b` added plan 2, the S3 scaffold. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 2 (also
 plan 1's task 1).
@@ -318,6 +319,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `aa3a1d1` | Plan 2 approved by the owner; docs swept at session end (plan 1 waits for saved plots) |
+| `949883e` | `status.md` pointed at `6658e64` |
 | `6658e64` | The atlas's S3 Links page recorded (version 17) |
 | `2c63aa9` | `status.md` pointed at `0324e61` |
 | `0324e61` | The owner's stateless S3 v1 recorded (atlas d08); plan 1 waits |
