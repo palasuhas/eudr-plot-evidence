@@ -113,3 +113,35 @@ for you (Q4).
 **Selected: build it now.** It describes the app as it is, and says what is missing rather than
 leaving it out. It also names OpenFreeMap as the basemap, which task 6 serves through S3's own
 server as you chose; if task 6 does not land, that line comes out.
+
+## Q8. Task 6: do OpenFreeMap's terms allow S3 to relay its map?
+
+You chose to serve the background map through S3's own server, so OpenFreeMap never sees the
+visitor. OpenFreeMap's home page says its public map is free, with no limit on views, commercial
+use allowed, and credit required (shown on the map). Neither its home page nor its terms mention
+relaying or caching. The nearest line, under "User Conduct", forbids collecting data "in automated
+ways", except offline downloads of at most 3,000 tiles or 50 MB, sent with a User-Agent naming the
+app.
+
+- **Keep the relay, which fetches one visitor's view at a time and names itself, and ask
+  OpenFreeMap once to confirm** *(Recommended)*. Asking is an email only you can send, to
+  info@openfreemap.org.
+- **Read the "automated ways" line as not applying** and record that reading, without asking.
+- **Load the map straight from OpenFreeMap.** Fits its terms plainly, but reverses your privacy
+  choice of 2026-11-13.
+
+**Selected: keep the relay and ask.** It keeps your privacy choice, and the relay is not bulk
+collection. The email is yours to send; until it is answered this stays open.
+
+## Q9. Task 6: the first map view costs about 2.9 MB
+
+Measured on a local build: 28 requests, about 2.9 MB, mostly fonts (1.1 MB) and the shaded-relief
+picture tiles (1.0 MB). Vercel's network caches repeats, and may compress them; that was not
+measured on Vercel.
+
+- **Leave the map as it is for now** *(Recommended)*, and measure on a preview in task 11.
+- **Start the map over the tropics and drop the relief layer**, saving about 1 MB. A change to
+  how the map looks, which the plan does not ask for.
+
+**Selected: leave it.** It does what the plan says and nothing past it; the saving is yours to
+choose once the preview shows the real cost.
