@@ -17,15 +17,15 @@ merged into the plan branch.
 
 | # | Task | Status | Landed | Not verified |
 | --- | --- | --- | --- | --- |
-| 1 | TMF and Hansen file test | not started | — | — |
-| 2 | Geometry door for outlines and circles | not started | — | — |
+| 1 | TMF and Hansen file test | **done, not merged into main** (on `plan/plot-lookup`). Hansen reads in pieces; **TMF does not**, so the owner decides before task 4. Cap: 10,000 ha | 2026-11-13 | Timings from the owner's home connection only, not from Vercel's `fra1`. One TMF tile (2025, S10_W70) and two Hansen tiles tried. The LZW decoder was checked against Pillow on a Hansen strip only. Hansen's 1–25 range and TMF's legend are the subagent's reading; Claude re-checked range support, file sizes and the TIFF tags by hand. See the findings under the task |
+| 2 | Geometry door for outlines and circles | **done, not merged into main** (on `plan/plot-lookup`). `parsePlace` in `src/lib/geometry.ts`; caps 10,000 ha, a 5,641 m radius and 5,000 corners | 2026-11-13 | Checked offline only (`scripts/outline.test.mjs`, 15 checks); no route uses it yet, task 5 does. A hole crossing its outer ring is not caught, nor an outline across the 180th meridian. Point plots inside a file are left out of the list: Q1 answered without you |
 | 3 | GFC2020 for an outline | blocked by 2 | — | — |
 | 4 | TMF and Hansen readers | blocked by 1, 2 | — | — |
 | 5 | Assembler and result view | blocked by 3, 4 | — | — |
 | 6 | The map, with drawing | blocked by 2 | — | — |
 | 7 | Satellite pictures on click | blocked by 2 | — | — |
 | 8 | A limit per visitor on pictures | blocked by 7 | — | — |
-| 9 | Country lookup | not started | — | — |
+| 9 | Country lookup | **done, not merged into main** (on `plan/plot-lookup`). A second card on the entry page and `/api/country`; data built by `scripts/build-countries.mjs` | 2026-11-13 | Checked offline (`scripts/countries.test.mjs`, 8 checks) and by build; not opened in a browser. EU list read from the Publications Office copy, as EUR-Lex showed a bot check; no amending act found, but one from the last few days may not be indexed. Kosovo and a few disputed areas are left out of the datasets. The route has no rate limit, as it calls nothing outside the app. Q2 and Q3 answered without you |
 | 10 | Method page | blocked by 4, 7, 9 | — | — |
 | 11 | Everything end to end on a preview | blocked by 5, 6, 8, 10 | — | — |
 
@@ -42,6 +42,33 @@ check (owner, 2026-11-13). This is
 atlas task t13.
 
 **Blocked by** nothing.
+
+**What it found** (2026-11-13, a subagent's throwaway scripts in the run's scratch folder, with
+the key facts re-checked by Claude):
+
+| | Hansen loss year | JRC TMF annual change |
+|---|---|---|
+| Address | `storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/Hansen_GFC-2025-v1.13_lossyear_<10S>_<070W>.tif`, 10° tiles named by their top-left corner. v1.13 is the newest; it reaches 2025, not 2024 (risk r12 eases) | `ies-ows.jrc.ec.europa.eu/iforce/tmf_v1/download.py?type=tile&dataset=AnnualChange_<year>&lat=S10&lon=W70`, one 10° tile per year, 1990 to 2025 |
+| Format | GeoTIFF, 40,000 × 40,000 pixels of about 28 m, one 8-bit band, stored in one-row strips | BigTIFF, 256-pixel tiles of about 30 m, one 8-bit band, about 95 MB per tile per year |
+| Compression | LZW, no predictor. Node.js has no LZW reader: task 4 writes its own | LZW, no predictor |
+| Read in pieces? | **Yes**: range requests answer 206. A window is three requests: the strip offsets, the strip sizes, then the strips, which lie back to back | **No**: a range request gets the whole file (200, 94,650,026 bytes). Reading one tile means streaming the file from its start: 2.2 s for a tile 6% in, up to about 47 s for one near the end, per year |
+| Bytes and time | Header about 66 KB, 1.9 s cold. Window: 100 ha 133 KB in about 1.2 s; 1,000 ha 422 KB in 1.2 s; 10,000 ha 1.34 MB in 1.4 to 2.0 s | One 256-pixel tile is about 7 KB compressed, but only after the stream reaches it |
+| Values | 0 no loss; 1 to 25 loss mainly in 2001 to 2025. The provider's page says "1-20" beside "2001-2025"; value 25 was read in the file | 1 undisturbed tropical moist forest, 2 degraded, 3 deforested land, 4 regrowth, 5 water, 6 other land cover, which also holds no data (JRC's TMF Data Users Guide) |
+| Licence | CC BY 4.0, credit "Source: Hansen/UMD/Google/USGS/NASA" | Free of charge, without restriction of use; cite Vancutsem et al. 2021 |
+
+GFC2020, for comparison: 0.33 s for its header, then 126 to 141 ms per window of one or two tiles.
+
+**The size cap is 10,000 ha.** At that size Hansen and GFC2020 together took about 4 seconds cold,
+leaving room for a 10° tile edge and for Vercel's network. Hansen's strips grow with how varied the
+land is, so a much larger cap is not safe on this evidence.
+
+**TMF needs the owner.** No plot size meets 10 seconds through JRC's download, because the time
+depends on where the tile sits in its file. The subagent's options, each needing the owner:
+
+- keep a copy of the tropical TMF year-files in storage the app can read by range request (about
+  95 MB per tile per year; this needs a storage account the owner creates);
+- stream from JRC up to the tile needed, at 2 to 47 seconds per year;
+- JRC's map service or Earth Engine, which give pictures, not values, or need an account.
 
 ### 2. Geometry door for outlines and circles
 
