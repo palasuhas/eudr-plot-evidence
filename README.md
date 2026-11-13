@@ -28,7 +28,7 @@ You need Node.js 24 or later. Copy `.env.example` to `.env.local` and fill in th
 | `npm run lint` | ESLint |
 | `npx next typegen`, then `npx tsc --noEmit` | Type check |
 | `npm run build` | Production build |
-| `node --import ./scripts/bundler-resolve.mjs scripts/gfc2020-live.mjs` | Asks JRC's live server about three known spots; needs the internet |
+| `node --conditions=react-server --import ./scripts/bundler-resolve.mjs scripts/gfc2020-live.mjs` | Asks JRC's live server about three known spots; needs the internet |
 
 ## Sources
 

@@ -7,7 +7,7 @@
  *
  * SUMMARY
  *
- *   - Run: node --import ./scripts/bundler-resolve.mjs scripts/gfc2020-live.mjs
+ *   - Run: node --conditions=react-server --import ./scripts/bundler-resolve.mjs scripts/gfc2020-live.mjs
  *   - Prints the answer and the time for a deep-Amazon spot, a Sahara spot and a spot north of the
  *     map, and fails if any answer differs from what the offline check expects.
  *   - With --record, it also saves every byte range it read to scripts/fixtures/gfc2020-ranges.json,

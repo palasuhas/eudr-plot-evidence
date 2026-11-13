@@ -20,8 +20,9 @@
  *   sealed headless instance: its own profile and debugging port, torn down by process id.
  *   PORTS
  *     Chosen for this check so it never meets another run; shoot.mjs refuses a port in use.
- *   violations
- *     Collected from the first line of every document, before any of the page's own scripts.
+ *   WATCH_ERRORS
+ *     shoot.mjs's shared watcher, run from the first line of every document: a refused script
+ *     shows as "refused: script-src-elem", and an error the page throws fails the check too.
  *   relay
  *     Code run through DevTools is exempt from the policy, so the two test scripts are written
  *     into the page's HTML by a pass-through server that keeps the app's own policy header.
@@ -32,7 +33,7 @@
  */
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { withServer, withChrome } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 
 const PORTS = { server: 3147, relay: 3148, chrome: 9347 }
 
@@ -94,17 +95,15 @@ await withServer(
     try {
       await withChrome(
         async (page) => {
-          await page.onNewDocument(
-            'window.__violations=[];addEventListener("securitypolicyviolation",e=>window.__violations.push(e.violatedDirective))',
-          )
+          await page.onNewDocument(WATCH_ERRORS)
           await page.go(`${base}/`)
-          assert.deepEqual(await page.run('window.__violations'), [], 'the page load broke the policy')
+          assert.deepEqual(await page.run('window.__errors'), [], 'the page load broke the policy or threw')
           console.log('ok   the page loads with no policy violation')
 
           await page.go(`http://127.0.0.1:${PORTS.relay}/`)
           assert.equal(await page.run('window.__with === true'), true, 'the script with the nonce did not run')
           assert.equal(await page.run('window.__without === undefined'), true, 'the script without the nonce ran')
-          assert.deepEqual(await page.run('window.__violations'), ['script-src-elem'], 'not exactly one script refused')
+          assert.deepEqual(await page.run('window.__errors'), ['refused: script-src-elem'], 'not exactly one script refused')
           console.log('ok   an inline script without the nonce is refused; the same script with it runs')
         },
         { port: PORTS.chrome },

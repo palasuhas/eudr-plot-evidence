@@ -28,20 +28,15 @@
  */
 import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
-import { withServer, withChrome } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 import { SPOTS } from './gfc2020-spots.mjs'
+import { GFC2020_WORDS } from '../src/lib/wording.ts'
 
 const PORTS = { server: 3167, chrome: 9367 }
 const target = process.argv[2]
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
 
-const EXPECT = { forest: 'The map labels this spot Forest.', 'not forest': 'The map labels this spot Non-forest.' }
-
-const WATCH =
-  'window.__errors=[];' +
-  'addEventListener("error",e=>window.__errors.push("error: "+e.message));' +
-  'addEventListener("unhandledrejection",e=>window.__errors.push("rejection: "+e.reason));' +
-  'addEventListener("securitypolicyviolation",e=>window.__errors.push("refused: "+e.violatedDirective))'
+const EXPECT = GFC2020_WORDS
 
 async function drive(base) {
   await withChrome(
@@ -52,7 +47,7 @@ async function drive(base) {
           headers: { 'x-vercel-protection-bypass': bypass, 'x-vercel-set-bypass-cookie': 'true' },
         })
       }
-      await page.onNewDocument(WATCH)
+      await page.onNewDocument(WATCH_ERRORS)
       await page.go(base)
       assert.ok(await page.run('!!document.querySelector("input[name=latitude]")'), `no lookup form at ${base}`)
       for (const spot of SPOTS.filter((s) => s.expect in EXPECT)) {

@@ -42,6 +42,17 @@ const CHROME =
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
+ * Run in a page with `onNewDocument`, before any of the page's own code: collects uncaught errors,
+ * rejected promises and script-policy refusals into `window.__errors`, as "error: …",
+ * "rejection: …" and "refused: <directive>". One copy, shared by every browser check.
+ */
+export const WATCH_ERRORS =
+  'window.__errors=[];' +
+  'addEventListener("error",e=>window.__errors.push("error: "+e.message));' +
+  'addEventListener("unhandledrejection",e=>window.__errors.push("rejection: "+e.reason));' +
+  'addEventListener("securitypolicyviolation",e=>window.__errors.push("refused: "+e.violatedDirective))'
+
+/**
  * Refuse a port somebody else is already answering on.
  *
  * A run that crashed leaves both its server and its headless Chrome alive, and

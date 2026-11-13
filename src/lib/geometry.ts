@@ -7,8 +7,8 @@
  *
  * SUMMARY
  *
- *   - A request body over 4 MB is refused in the app's own words, before Vercel's 4.5 MB limit
- *     would refuse it in Vercel's.
+ *   - A request body over its limit is refused in the app's own words, as too large: 4 MB at most,
+ *     below Vercel's 4.5 MB, and far less where a request holds only a point.
  *   - A point needs a latitude from -90 to 90 and a longitude from -180 to 180, as numbers.
  *   - Takes `unknown` and trusts nothing the browser sends, following rekhas-kitchen's order.ts.
  *   - Outlines and uploaded files join this door in the next plan.
@@ -29,15 +29,22 @@
  */
 export const MAX_BODY_BYTES = 4 * 1024 * 1024
 
+/* A point's body is under 100 bytes; 1 KB leaves room for any spacing a client adds. */
+export const POINT_BODY_BYTES = 1024
+
 export type Point = { latitude: number; longitude: number }
 
-const TOO_LARGE = 'That is too much to send at once. The limit is 4 MB.'
+const tooLarge = (limit: number) =>
+  `That is too much to send at once. The limit is ${limit >= 1048576 ? `${limit / 1048576} MB` : `${limit / 1024} KB`}.`
 const NOT_JSON = 'The request could not be read. Please try again from the page.'
 
-export async function readBody(request: Request): Promise<{ body: unknown } | { error: string }> {
+export async function readBody(
+  request: Request,
+  limit = MAX_BODY_BYTES,
+): Promise<{ body: unknown } | { error: string; status: 400 | 413 }> {
   const declared = Number(request.headers.get('content-length'))
-  if (declared > MAX_BODY_BYTES) return { error: TOO_LARGE }
-  if (!request.body) return { error: NOT_JSON }
+  if (declared > limit) return { error: tooLarge(limit), status: 413 }
+  if (!request.body) return { error: NOT_JSON, status: 400 }
 
   const chunks: Uint8Array[] = []
   let size = 0
@@ -46,16 +53,16 @@ export async function readBody(request: Request): Promise<{ body: unknown } | { 
     const { done, value } = await reader.read()
     if (done) break
     size += value.byteLength
-    if (size > MAX_BODY_BYTES) {
+    if (size > limit) {
       await reader.cancel()
-      return { error: TOO_LARGE }
+      return { error: tooLarge(limit), status: 413 }
     }
     chunks.push(value)
   }
   try {
     return { body: JSON.parse(Buffer.concat(chunks).toString('utf8')) }
   } catch {
-    return { error: NOT_JSON }
+    return { error: NOT_JSON, status: 400 }
   }
 }
 

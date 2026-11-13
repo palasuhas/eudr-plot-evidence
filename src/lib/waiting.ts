@@ -25,10 +25,10 @@
  * → ../components/Waiting.tsx
  */
 
-export const WORKING_MS = 400;
-export const LONG_MS = 3000;
+const WORKING_MS = 400;
+const LONG_MS = 3000;
 
-export type WaitPhase = "idle" | "quiet" | "working" | "long";
+type WaitPhase = "idle" | "quiet" | "working" | "long";
 
 export function phaseAt(elapsed: number | null): WaitPhase {
   if (elapsed === null) return "idle";

@@ -11,6 +11,7 @@
  *   - Spots north of 80° N and south of 60° S, where the map has no data, read Not available.
  *   - Every answer carries the map's name, version, year and link.
  *   - The reader asks only for byte ranges that were recorded, so it never fetches the 38 GB file.
+ *   - A tile that claims a huge size is refused, beside the same tile read normally.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -22,16 +23,8 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { readGfc2020, GFC2020_SOURCE } from '@/lib/sources/gfc2020'
-import { SPOTS, FIXTURE } from './gfc2020-spots.mjs'
-
-const recorded = JSON.parse(readFileSync(FIXTURE, 'utf8'))
-const replay = async (start, length) => {
-  const saved = recorded[`${start}:${length}`]
-  if (!saved) throw new Error(`the reader asked for an unrecorded range ${start}:${length}`)
-  return new Uint8Array(Buffer.from(saved, 'base64'))
-}
+import { SPOTS, replay } from './gfc2020-spots.mjs'
 
 for (const spot of SPOTS) {
   test(`the forest map reads ${spot.expect} for the ${spot.name} spot`, async () => {
@@ -51,4 +44,14 @@ test('the source line names the map, its version, year and link', () => {
   assert.equal(GFC2020_SOURCE.date, '2020')
   assert.match(GFC2020_SOURCE.name, /GFC2020/)
   assert.match(GFC2020_SOURCE.link, /^https:\/\//)
+})
+
+test('a tile claiming a huge size is refused, beside the same tile read normally', async () => {
+  const amazon = SPOTS[0]
+  /* The tile-size table's entries are the only 4-byte reads, so this damages just that entry. */
+  const damaged = async (start, length) =>
+    length === 4 ? new Uint8Array([0xff, 0xff, 0xff, 0x7f]) : replay(start, length)
+  await assert.rejects(readGfc2020(amazon.latitude, amazon.longitude, damaged), /claims/)
+  const { value } = await readGfc2020(amazon.latitude, amazon.longitude, replay)
+  assert.equal(value, 'forest')
 })

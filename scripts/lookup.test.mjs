@@ -9,29 +9,21 @@
  *
  *   - The deep-Amazon spot answers forest and the Sahara spot not forest, each with the source.
  *   - A bad coordinate answers 400 with a sentence, beside a good one answering 200.
+ *   - A body over 1 KB answers 413, too large, beside a good one answering 200.
  *   - A map that cannot be reached answers 502 with a sentence, and none of the failure's text.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   Uses the same recorded bytes as gfc2020.test.mjs. An unrecorded range throws, which is also
- *   how the unreachable map is simulated.
+ *   Uses the same recorded bytes as gfc2020.test.mjs, through the shared `replay`.
  *
  * → ../src/lib/lookup.ts
  * → ./gfc2020.test.mjs
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { lookup, MAP_UNREACHABLE } from '@/lib/lookup'
 import { GFC2020_SOURCE } from '@/lib/sources/gfc2020'
-import { SPOTS, FIXTURE } from './gfc2020-spots.mjs'
-
-const recorded = JSON.parse(readFileSync(FIXTURE, 'utf8'))
-const replay = async (start, length) => {
-  const saved = recorded[`${start}:${length}`]
-  if (!saved) throw new Error(`unrecorded range ${start}:${length}`)
-  return new Uint8Array(Buffer.from(saved, 'base64'))
-}
+import { SPOTS, replay } from './gfc2020-spots.mjs'
 const post = (body) => new Request('http://localhost/api/lookup', { method: 'POST', body: JSON.stringify(body) })
 
 for (const spot of SPOTS) {
@@ -59,4 +51,12 @@ test("a map that cannot be reached answers 502 in words, without the failure's t
   const { status, body } = await lookup(post({ latitude: 1, longitude: 1 }), unreachable)
   assert.equal(status, 502)
   assert.deepEqual(body, { error: MAP_UNREACHABLE })
+})
+
+test('a body over 1 KB answers 413 as too large, beside a good one answering 200', async () => {
+  const point = { latitude: SPOTS[0].latitude, longitude: SPOTS[0].longitude }
+  const big = await lookup(post({ ...point, padding: 'x'.repeat(2048) }), replay)
+  assert.equal(big.status, 413)
+  assert.equal(big.body.error, 'That is too much to send at once. The limit is 1 KB.')
+  assert.equal((await lookup(post(point), replay)).status, 200)
 })

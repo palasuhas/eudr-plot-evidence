@@ -133,7 +133,9 @@ code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No b
   [`plans/2-scaffold/`](plans/2-scaffold/scaffold.md), written 2026-11-13 from a `tc-ai-architect`
   review. **The owner approved it on 2026-11-13.** The same day an unattended run landed tasks 2 to 7
   and task 9's secret check on `plan/scaffold`, which is not merged into `main`; GitHub holds it up to task 6. Task 8's code is on `task/scaffold/8-point-lookup`, pushed, passing on a local production
-  build; its preview check waits for a Vercel bypass secret. The eight questions the run answered
+  build; its preview check waits for a Vercel bypass secret. The wrap-up reviews found nothing
+  Critical; the owner ruled on their findings the same day, and the fixes are on task 8's branch,
+  `server-only` among them, the one new package. The eight questions the run answered
   for the owner are in
   [`plans/2-scaffold/scaffold-questions.md`](plans/2-scaffold/scaffold-questions.md); the owner
   overruled the first, so the task list is copied to `main` after each task.
@@ -183,12 +185,10 @@ Waiting on the owner, from plan 2's unattended run:
 - Review the eight answered questions, then "conclude" to take `plan/scaffold` towards `main`.
 - Branch protection on GitHub, if a failing check should block a merge. The workflow runs, but
   nothing yet makes it required.
-- In Vercel, check that `CDSE_CLIENT_SECRET` is marked Sensitive, and consider a separate
-  Copernicus client for Preview (the wrap-up's Vercel scan, rated High; it could not see the
-  setting from outside).
-- The wrap-up reviews found nothing Critical. Their lower findings wait for a decision: a smaller
-  body limit and a tile-size cap on the lookup, `server-only` on the server code (a new package),
-  a rate limit before launch, and tidying in the diff review. The full lists are in the run's report.
+- Task 10: publish a rate-limit rule on the lookup in Vercel's firewall, then run
+  `scripts/rate-limit-check.mjs`. The steps are in task 10.
+- Before launch: a separate Copernicus client for Preview, so a leaked preview cannot spend the live
+  site's allowance. `CDSE_CLIENT_SECRET` is marked Sensitive in both scopes (owner, 2026-11-13).
 
 ## Not verified
 

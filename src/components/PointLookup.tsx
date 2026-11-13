@@ -10,12 +10,14 @@
  *
  *   - Sends only the two numbers typed; the server checks them and reads the map.
  *   - A slow answer shows "Looking up…" from 0.4 s and counts the seconds from 3 s.
- *   - A refusal is shown in the server's own words.
+ *   - A refusal is shown in the server's own words. A lookup that never left, or that the server
+ *     could not answer, says which.
  *   - A spot the map has no value for reads "Not available".
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   Every figure shown comes from the server's answer or the source constant, never typed here.
+ *   LookupAnswer is imported as a type only, so none of the server's code reaches the browser.
  *   The inputs are text with a decimal keyboard, since the server is the one that parses them.
  *
  * → ../lib/lookup.ts, ../lib/wording.ts, ./Waiting.tsx
@@ -24,41 +26,43 @@
 import { useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
-import { GFC2020_WORDS, NOT_AVAILABLE, ONE_SPOT_ONLY } from "@/lib/wording";
-
-type Answer = {
-  point: { latitude: number; longitude: number };
-  value: string;
-  source: { name: string; version: string; date: string; link: string };
-};
+import type { LookupAnswer } from "@/lib/lookup";
+import {
+  GFC2020_WORDS,
+  LOOKUP_NOT_SENT,
+  NOT_AVAILABLE,
+  ONE_SPOT_ONLY,
+  SERVER_DID_NOT_ANSWER,
+} from "@/lib/wording";
 
 const FIELD = "w-full rounded-md border border-line bg-raised px-3 py-2";
 
 export function PointLookup() {
   const { since, run } = useWaiting();
-  const [answer, setAnswer] = useState<Answer | null>(null);
+  const [answer, setAnswer] = useState<LookupAnswer | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(form: FormData) {
     setError(null);
     await run(async () => {
+      const failed = (message: string) => {
+        setAnswer(null);
+        setError(message);
+      };
+      let response: Response;
       try {
-        const response = await fetch("/api/lookup", {
+        response = await fetch("/api/lookup", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ latitude: form.get("latitude"), longitude: form.get("longitude") }),
         });
-        const body = await response.json();
-        if (!response.ok) {
-          setAnswer(null);
-          setError(body.error);
-        } else {
-          setAnswer(body);
-        }
       } catch {
-        setAnswer(null);
-        setError("The lookup could not be sent. Please check your connection and try again.");
+        return failed(LOOKUP_NOT_SENT);
       }
+      // A platform error page (a timeout, say) is not JSON: that is the server not answering.
+      const body = await response.json().catch(() => null);
+      if (!response.ok || !body) return failed(body?.error ?? SERVER_DID_NOT_ANSWER);
+      setAnswer(body);
     });
   }
 

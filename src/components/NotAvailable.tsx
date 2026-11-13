@@ -19,6 +19,6 @@
  */
 import { NOT_AVAILABLE } from "@/lib/wording";
 
-export function NotAvailable({ className }: { className?: string }) {
-  return <span className={className}>{NOT_AVAILABLE}</span>;
+export function NotAvailable() {
+  return <span>{NOT_AVAILABLE}</span>;
 }
