@@ -56,3 +56,47 @@ country lookup to return the EU's class, which uses the words "low", "standard" 
 **Selected: say it as the regulation's listing.** It quotes a named public source, as every other
 line does, and S3 adds no judgement of its own. The wording is `riskSentence` in
 `src/lib/wording.ts`.
+
+## Q4. Task 4: TMF cannot be read in pieces. Hold the whole task, or land Hansen alone?
+
+Task 1 found that JRC's TMF download sends the whole 95 MB year-file for every request, so a
+lookup cannot read just the plot. The plan says you decide how TMF is read before task 4. Hansen
+reads in pieces and needs nothing from you.
+
+- **Land the Hansen reader now and leave the TMF reader blocked for you** *(Recommended)*. Task 4's
+  row says which half is done. The result view (task 5) shows the maps that have a reader, and
+  TMF joins when you choose how it is read.
+- **Block all of task 4.** The result view and the method page wait too, with Hansen finished
+  but unused.
+- **Stream TMF from JRC up to the tile needed.** Works, but takes 2 to 47 seconds per year, past
+  the 10-second goal, and pulls megabytes per lookup from JRC's server.
+
+**Selected: land Hansen, hold TMF.** Nothing needs undoing whichever way you decide for TMF, and
+the plan's later tasks keep moving. The choice for TMF itself is yours: a copy in storage you
+create (the subagent's recommendation), streaming, or leaving TMF to the country lookup only.
+
+## Q5. Task 7: the cloud figure is for a whole satellite tile, not the plot
+
+Copernicus reports cloud cover for the whole Sentinel-2 tile a picture comes from, about 110 km
+across. The plot's own box may be clear under a cloudy tile, or cloudy under a clear one.
+
+- **Show Copernicus's figure, with a sentence saying it covers the whole tile** *(Recommended)*.
+  It is the source's own number, said as what it is.
+- **Measure cloud inside the box with a cloud-mask request.** More accurate, but it costs more of
+  the free allowance on every press, and S3 would be computing a figure Copernicus did not give.
+
+**Selected: the source's figure, said plainly.** It adds no cost and no number of S3's own. The
+sentence is `cloudSentence` in `src/lib/wording.ts`.
+
+## Q6. Task 7: a very small plot gives a blurry picture
+
+Sentinel-2's pixels are 10 m, so a 1-hectare plot is about ten pixels across, stretched to the
+picture's 512-pixel width.
+
+- **Show the plot's own box as it is** *(Recommended)*, and let the method page (task 10) say why
+  small plots look coarse.
+- **Widen the box to at least 1 km** for context. Clearer, but the picture would then show land
+  outside the plot without saying where the plot is in it.
+
+**Selected: the plot's own box.** It shows only what was asked for, and nothing about another
+person's land around it.
