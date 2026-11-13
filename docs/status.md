@@ -387,6 +387,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `9ceadd0` | Plan 3, the plot lookup, written from the owner's answers; docs swept at session end |
 | `4138783` | `CLAUDE.md`: the two food-app rules rewritten for S3 (atlas t11) |
 | `70c79b8` | Three rival EUDR tools tried by hand, recorded in `1_Idea and Research/s3-competing-tools.md` |
 | `738efad` | Plan 2's task list copied from `plan/scaffold` after each task (`5d93fe9` to `738efad`, nine commits) |
