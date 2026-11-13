@@ -11,8 +11,7 @@ names a point or a country. Code shows what public forest maps and satellite pic
 since the end of 2020, and checks the plot file against the EU's format rules. Good means every
 number traces to a public source, and nothing reads as a verdict, label or grade. Its plan, tasks and
 decisions are in the atlas's S3 project section, linked from `docs/status.md`. The paused first idea,
-a food footprint hotspot finder, is in [`docs/1_Idea and Research/Capstone Idea and Research.md`](docs/1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md);
-the rules below that name a stand-in or Agribalyse belong to it.
+a food footprint hotspot finder, is in [`docs/1_Idea and Research/Capstone Idea and Research.md`](docs/1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
 
 **Read [`docs/status.md`](docs/status.md) first.** It says what is live, what is open and what nobody
 has checked.
@@ -113,9 +112,12 @@ This project's own defect classes go here as they are found. Name any you know.
 - A browser number comes from a fresh production build and carries its commit. → [`process.md`](docs/decisions/process.md#a-browser-number-is-only-as-fresh-as-the-server-under-it)
 - The AI never writes a number. Code computes every figure, and AI text holds no digits or number
   words. → [`foundation.md`](docs/plans/1-foundation/foundation.md#deliberately-not-in-this-plan)
-- The AI never picks the stand-in. The user confirms it.
+- Code finds every file error and every map reading. The AI only rewords what code found, and never
+  finds, clears or judges anything itself.
 - Every AI-written text carries a visible "AI-generated" label.
-- No result shows a grade, a letter, a seal or an "eco" word.
+- No result shows a verdict, risk label, grade, score, seal or badge, such as "compliant",
+  "deforestation-free" or "low risk". It says what each named map shows, and the user draws the
+  conclusion.
 
 ## Neon and Vercel
 
