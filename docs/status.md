@@ -73,8 +73,7 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `5ec14f3` on `main`**, made 2026-11-13. It is the session-end doc sweep after
-S3 was chosen. No app code has changed since
+**The live commit is `da49c8b` on `main`**, made 2026-11-13. It adds plan 2, the S3 scaffold. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
 
@@ -298,6 +297,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `da49c8b` | Plan 2, the S3 scaffold, written from a `tc-ai-architect` review; plan 1 cross-referenced |
+| `bf5f815` | `status.md` pointed at the session-end commit |
 | `5ec14f3` | Docs swept at session end for S3: `CLAUDE.md`'s project text, plan 1's hold, the decisions index, the glossary |
 | `d025720` | `status.md` pointed at `27cf77c` |
 | `27cf77c` | S3 recorded as the capstone, the GFW API parked, and the atlas's simpler S3 section (version 16) |
