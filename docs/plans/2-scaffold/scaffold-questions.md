@@ -109,3 +109,33 @@ using its own icon, tooltip and transition code. None of those exist here.
   leaves for later, for a look the design has not chosen.
 
 **Selected:** three text buttons. The plan says the toggle carries over and Odyss's look does not.
+
+### Q7. Task 8's preview is behind Vercel's sign-in. What now?
+
+*From task 8.*
+
+Task 8 is done when a script drives a Vercel preview in a sealed headless browser. Every preview of
+this project answers with a redirect to Vercel's sign-in page, and a sealed browser has no sign-in.
+
+- **Block the task, with everything else ready** *(Recommended)*. The code is on
+  `task/scaffold/8-point-lookup`, pushed, and passes on a local production build. You create a
+  Protection Bypass for Automation secret and run the script against the preview.
+- **Turn Deployment Protection off for previews.** A dashboard setting, and it loosens a guard.
+- **Count the local production build as enough and merge.** Does not meet the plan's done-when.
+
+**Selected:** none, so the task is **blocked**. Every option that finishes it needs your dashboard,
+a secret, or a looser guard. Steps for you are in task 8's row.
+
+### Q8. How much of Odyss's waiting pattern comes across?
+
+*From task 8.*
+
+Odyss's `Waiting.tsx` also holds results to a minimum wait, shows lines one by one, draws a ring
+for icon buttons and reserves room for other labels. The lookup form needs none of them.
+
+- **The timing rule, the busy label and the screen-reader line only** *(Recommended)*. Nothing for
+  a fast answer, "Looking up…" from 0.4 s, the seconds from 3 s; `waiting.ts` copied as it is.
+- **Copy it whole.** Brings in Odyss's `floors.ts` and button styles for features nothing uses.
+
+**Selected:** the timing rule, the busy label and the screen-reader line. The rest arrives with the
+first feature that needs it.
