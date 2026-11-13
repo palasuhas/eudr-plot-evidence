@@ -72,7 +72,8 @@ test('a body that is not JSON is refused in words', async () => {
 test('a body over 4 MB is refused by its declared size, and by its real size', async () => {
   const big = JSON.stringify({ ...VALID, padding: 'x'.repeat(MAX_BODY_BYTES) })
   const declared = await intake(post(big, { 'content-length': String(big.length) }))
-  assert.match(declared.error, /too much to send at once/)
+  assert.equal(declared.error, 'That is too much to send at once. The limit is 4 MB.')
+  assert.equal(declared.status, 413)
 
   const stream = new ReadableStream({
     start(controller) {
@@ -82,6 +83,7 @@ test('a body over 4 MB is refused by its declared size, and by its real size', a
   })
   const undeclared = await intake(post(stream))
   assert.match(undeclared.error, /too much to send at once/)
+  assert.equal(undeclared.status, 413)
 })
 
 test('a body just under 4 MB is read', async () => {

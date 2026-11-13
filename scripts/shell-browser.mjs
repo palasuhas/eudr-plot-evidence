@@ -16,9 +16,9 @@
  *
  *   Not in `npm test`: it needs a build and Chrome. It uses scripts/shoot.mjs, the project's
  *   sealed headless instance, torn down by process id.
- *   errors
- *     Collected from the first line of every document: uncaught errors, rejected promises and
- *     script-policy refusals, so the theme script's nonce is checked too.
+ *   WATCH_ERRORS
+ *     shoot.mjs's shared watcher: uncaught errors, rejected promises and script-policy refusals,
+ *     so the theme script's nonce is checked too.
  *   Screenshots
  *     Only when a folder is given, and never into the repo by default.
  *
@@ -27,22 +27,16 @@
  */
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { withServer, withChrome } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 
 const PORTS = { server: 3157, chrome: 9357 }
 const SHOTS = process.argv[2]
-
-const WATCH =
-  'window.__errors=[];' +
-  'addEventListener("error",e=>window.__errors.push("error: "+e.message));' +
-  'addEventListener("unhandledrejection",e=>window.__errors.push("rejection: "+e.reason));' +
-  'addEventListener("securitypolicyviolation",e=>window.__errors.push("refused: "+e.violatedDirective))'
 
 await withServer(
   async (base) => {
     await withChrome(
       async (page) => {
-        await page.onNewDocument(WATCH)
+        await page.onNewDocument(WATCH_ERRORS)
         for (const theme of ['light', 'dark']) {
           for (const width of [1440, 400]) {
             await page.theme(theme)

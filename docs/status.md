@@ -19,8 +19,7 @@ nobody has checked yet. This page holds the present only.
   included. `main` has no app code yet. **Plan 2's skeleton is on `plan/scaffold`,** built by an
   unattended run on 2026-11-13 and waiting for the owner's "conclude": a JRC forest-map reader,
   safety headers, a per-request script policy, the page shell, the geometry door and checks on
-  every pull request. Task 8, the lookup on a preview, is blocked on a bypass secret only the owner
-  can create.
+  every pull request, and a point lookup that works end to end on a Vercel preview.
 - The database is Neon, not Supabase, by the owner's brief of 2026-11-05, which is saved in
   [`2_Suhas's Briefs/`](2_Suhas's%20Briefs/2026-11-05-neon-brief.md). The research doc still says Supabase, because it is a
   dated record.
@@ -132,8 +131,10 @@ code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No b
   script policy, secret check and theme toggle are adapted. It is in
   [`plans/2-scaffold/`](plans/2-scaffold/scaffold.md), written 2026-11-13 from a `tc-ai-architect`
   review. **The owner approved it on 2026-11-13.** The same day an unattended run landed tasks 2 to 7
-  and task 9's secret check on `plan/scaffold`, which is not merged into `main`; GitHub holds it up to task 6. Task 8's code is on `task/scaffold/8-point-lookup`, pushed, passing on a local production
-  build; its preview check waits for a Vercel bypass secret. The eight questions the run answered
+  and task 9's secret check on `plan/scaffold`, which is pushed to GitHub and not merged into `main`. Task 8 passed on its Vercel preview once the owner created a bypass secret, and is merged too. The
+  wrap-up reviews found nothing Critical; the owner ruled on their findings the same day and the
+  fixes are in, `server-only` among them, the one new package. A firewall rule limits the lookup
+  to 30 calls a minute per visitor (task 10), checked on the preview. The eight questions the run answered
   for the owner are in
   [`plans/2-scaffold/scaffold-questions.md`](plans/2-scaffold/scaffold-questions.md); the owner
   overruled the first, so the task list is copied to `main` after each task.
@@ -178,17 +179,13 @@ Waiting on the owner:
 
 Waiting on the owner, from plan 2's unattended run:
 
-- Task 8: create a Protection Bypass for Automation secret in Vercel and run
-  `scripts/lookup-browser.mjs` against the branch's preview. The steps are in task 8's row.
+- Revoke the preview bypass secret in Vercel when no more preview checks are planned; a new one
+  can be made at any time.
 - Review the eight answered questions, then "conclude" to take `plan/scaffold` towards `main`.
 - Branch protection on GitHub, if a failing check should block a merge. The workflow runs, but
   nothing yet makes it required.
-- In Vercel, check that `CDSE_CLIENT_SECRET` is marked Sensitive, and consider a separate
-  Copernicus client for Preview (the wrap-up's Vercel scan, rated High; it could not see the
-  setting from outside).
-- The wrap-up reviews found nothing Critical. Their lower findings wait for a decision: a smaller
-  body limit and a tile-size cap on the lookup, `server-only` on the server code (a new package),
-  a rate limit before launch, and tidying in the diff review. The full lists are in the run's report.
+- Before launch: a separate Copernicus client for Preview, so a leaked preview cannot spend the live
+  site's allowance. `CDSE_CLIENT_SECRET` is marked Sensitive in both scopes (owner, 2026-11-13).
 
 ## Not verified
 

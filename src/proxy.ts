@@ -34,7 +34,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 const CSP_HEADER = 'Content-Security-Policy'
 
-export function policy(nonce: string) {
+function policy(nonce: string) {
   const dev = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''
   return [
     "default-src 'self'",

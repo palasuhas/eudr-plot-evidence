@@ -27,7 +27,11 @@
  *   Reads per lookup
  *     The header once per server instance (64 KB, cached as parsed numbers). Then one 8-byte entry
  *     from each of the tile offset and tile size tables, side by side, and the one tile. The tables
- *     themselves are about 110 MB, so they are never loaded whole.
+ *     themselves are about 110 MB, so they are never loaded whole. Each entry's size is read from
+ *     the header, not assumed.
+ *   The tile cap
+ *     A tile larger than its pixels plus a little is refused, and inflating stops at the pixel
+ *     count, so a damaged file cannot make one lookup download or unpack far more than one tile.
  *   readRange
  *     Injected so the offline check in scripts/gfc2020.test.mjs can serve bytes recorded from the
  *     real file. The live one insists on 206 Partial Content: a server that ignores Range would
@@ -37,10 +41,11 @@
  * → ../../../docs/plans/2-scaffold/scaffold-tasks.md
  * → ../../../docs/decisions/code.md#a-value-the-source-does-not-have-is-not-a-value
  */
+import 'server-only'
 import { inflateSync } from 'node:zlib'
 import { NOT_AVAILABLE } from '../wording'
 
-export const GFC2020_URL =
+const GFC2020_URL =
   'https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/FOREST/GFC2020/LATEST/single-cog/JRC_GFC2020_V4_COG.tif'
 
 export const GFC2020_SOURCE = {
@@ -53,6 +58,8 @@ export const GFC2020_SOURCE = {
 
 export type Gfc2020Value = 'forest' | 'not forest' | typeof NOT_AVAILABLE
 
+export type Gfc2020Source = typeof GFC2020_SOURCE
+
 export type ReadRange = (start: number, length: number) => Promise<Uint8Array>
 
 const HEADER_BYTES = 65536
@@ -63,6 +70,7 @@ type Layout = {
   tileWidth: number
   tileHeight: number
   offsetsAt: number
+  offsetSize: number
   countsAt: number
   countSize: number
   originX: number
@@ -102,8 +110,8 @@ function readNumber(view: DataView, at: number, type: number): number {
   throw new Error(`TIFF field type ${type} is not one this reader knows`)
 }
 
-/* Parses the first image's directory. Exported for the check, which feeds it recorded bytes. */
-export async function readLayout(readRange: ReadRange): Promise<Layout> {
+/* Parses the first image's directory. */
+async function readLayout(readRange: ReadRange): Promise<Layout> {
   const bytes = await readRange(0, HEADER_BYTES)
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   // ponytail: little-endian BigTIFF only, which is what JRC publishes; a different file fails loudly.
@@ -124,14 +132,18 @@ export async function readLayout(readRange: ReadRange): Promise<Layout> {
       at: inline ? at + 12 : Number(view.getBigUint64(at + 12, true)),
     })
   }
+  const field = (tag: number) => {
+    const found = tags.get(tag)
+    if (!found) throw new Error(`The forest map's header lacks TIFF tag ${tag}`)
+    return found
+  }
   const one = (tag: number, index = 0) => {
-    const field = tags.get(tag)
-    if (!field) throw new Error(`The forest map's header lacks TIFF tag ${tag}`)
-    const at = field.at + index * TYPE_SIZE[field.type]
-    if (at + TYPE_SIZE[field.type] > bytes.byteLength) {
+    const { at: start, type } = field(tag)
+    const at = start + index * TYPE_SIZE[type]
+    if (at + TYPE_SIZE[type] > bytes.byteLength) {
       throw new Error(`TIFF tag ${tag} lies past the header read`)
     }
-    return readNumber(view, at, field.type)
+    return readNumber(view, at, type)
   }
   const compression = one(259)
   if (compression !== 8 && compression !== 32946) {
@@ -152,9 +164,10 @@ export async function readLayout(readRange: ReadRange): Promise<Layout> {
     height: one(257),
     tileWidth: one(322),
     tileHeight: one(323),
-    offsetsAt: tags.get(324)!.at,
-    countsAt: tags.get(325)!.at,
-    countSize: TYPE_SIZE[tags.get(325)!.type],
+    offsetsAt: field(324).at,
+    offsetSize: TYPE_SIZE[field(324).type],
+    countsAt: field(325).at,
+    countSize: TYPE_SIZE[field(325).type],
     scaleX: one(33550, 0),
     scaleY: one(33550, 1),
     originX: one(33922, 3),
@@ -203,7 +216,7 @@ export async function readGfc2020(
   const tile =
     Math.floor(row / layout.tileHeight) * tilesAcross + Math.floor(column / layout.tileWidth)
   const [offsetBytes, countBytes] = await Promise.all([
-    readRange(layout.offsetsAt + tile * 8, 8),
+    readRange(layout.offsetsAt + tile * layout.offsetSize, layout.offsetSize),
     readRange(layout.countsAt + tile * layout.countSize, layout.countSize),
   ])
   const offset = littleEndian(offsetBytes)
@@ -214,7 +227,11 @@ export async function readGfc2020(
     /* A tile left out of the file holds the no-data value, or 0 when there is none, as GDAL reads it. */
     pixel = layout.nodata ?? 0
   } else {
-    const pixels = inflateSync(await readRange(offset, count))
+    /* A damaged or replaced file could claim a huge tile; one tile is never more than its pixels
+     * plus DEFLATE's few bytes of overhead, so anything larger is refused, before and after inflating. */
+    const pixelCount = layout.tileWidth * layout.tileHeight
+    if (count > pixelCount + 1024) throw new Error(`A forest map tile claims ${count} bytes`)
+    const pixels = inflateSync(await readRange(offset, count), { maxOutputLength: pixelCount })
     pixel =
       pixels[(row % layout.tileHeight) * layout.tileWidth + (column % layout.tileWidth)]
   }

@@ -1,20 +1,23 @@
 /**
  * PURPOSE
  *
- *   The entry page: where a person starts a lookup. For now it says what the app does; the
- *   coordinate form arrives with the point lookup.
+ *   The entry page: where a person types one coordinate and sees what the EU's forest map for
+ *   the end of 2020 shows there, with the map named.
  *
  * SUMMARY
  *
- *   - One card on the page, inside the shared frame.
+ *   - One card on the page, inside the shared frame, holding the lookup form and its answer.
+ *   - Drawing, uploading and country lookup join it in later plans.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   Home
- *     Plan 2, task 8 adds the form and the answer here.
+ *     A server component; the form is the client part. → ../components/PointLookup.tsx
  *
  * → ../../docs/plans/2-scaffold/scaffold-tasks.md
  */
+import { PointLookup } from "@/components/PointLookup";
+
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
@@ -24,6 +27,7 @@ export default function Home() {
           Type a coordinate and see what the EU&apos;s forest map for the end of 2020 shows there,
           with the source named beside it. Nothing you type is stored.
         </p>
+        <PointLookup />
       </section>
     </main>
   );
