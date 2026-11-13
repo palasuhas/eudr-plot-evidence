@@ -73,7 +73,8 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `da49c8b` on `main`**, made 2026-11-13. It adds plan 2, the S3 scaffold. No app code has changed since
+**The live commit is `0324e61` on `main`**, made 2026-11-13. It records the owner's stateless v1,
+after `da49c8b` added plan 2, the S3 scaffold. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 1.
 
@@ -297,6 +298,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `0324e61` | The owner's stateless S3 v1 recorded (atlas d08); plan 1 waits |
+| `a843ddc` | `status.md` pointed at `da49c8b` |
 | `da49c8b` | Plan 2, the S3 scaffold, written from a `tc-ai-architect` review; plan 1 cross-referenced |
 | `bf5f815` | `status.md` pointed at the session-end commit |
 | `5ec14f3` | Docs swept at session end for S3: `CLAUDE.md`'s project text, plan 1's hold, the decisions index, the glossary |
