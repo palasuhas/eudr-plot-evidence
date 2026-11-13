@@ -1,0 +1,89 @@
+/**
+ * PURPOSE
+ *
+ *   The skeleton is done when a person can open the app, type a coordinate and get the right
+ *   answer with the source named. This does exactly that in a sealed headless Chrome, for a
+ *   deep-Amazon spot and a Sahara spot, against a local production build or a Vercel preview.
+ *
+ * SUMMARY
+ *
+ *   - Local build: `npm run build`, then node scripts/lookup-browser.mjs
+ *   - A preview: node scripts/lookup-browser.mjs https://<preview>.vercel.app
+ *     Previews sit behind Vercel's sign-in, so set VERCEL_AUTOMATION_BYPASS_SECRET first, from
+ *     the project's Deployment Protection settings. The secret is sent as a header, never printed.
+ *   - Fails on a wrong answer, a missing source line, a script error or a refused script.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   Not in `npm test`: it needs Chrome, and JRC's live server, since the app reads the real map.
+ *   It uses scripts/shoot.mjs, the project's sealed headless instance, torn down by process id.
+ *   x-vercel-protection-bypass, x-vercel-set-bypass-cookie
+ *     Vercel's documented way for automation to pass Deployment Protection, sent on every
+ *     request the page makes.
+ *   SPOTS
+ *     Shared with the map checks, less the spot outside the map, which the offline checks cover.
+ *
+ * → ../src/components/PointLookup.tsx, ../src/lib/lookup.ts
+ * → ./gfc2020-spots.mjs, ./shoot.mjs
+ */
+import assert from 'node:assert/strict'
+import { execSync } from 'node:child_process'
+import { withServer, withChrome } from './shoot.mjs'
+import { SPOTS } from './gfc2020-spots.mjs'
+
+const PORTS = { server: 3167, chrome: 9367 }
+const target = process.argv[2]
+const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
+
+const EXPECT = { forest: 'The map labels this spot Forest.', 'not forest': 'The map labels this spot Non-forest.' }
+
+const WATCH =
+  'window.__errors=[];' +
+  'addEventListener("error",e=>window.__errors.push("error: "+e.message));' +
+  'addEventListener("unhandledrejection",e=>window.__errors.push("rejection: "+e.reason));' +
+  'addEventListener("securitypolicyviolation",e=>window.__errors.push("refused: "+e.violatedDirective))'
+
+async function drive(base) {
+  await withChrome(
+    async (page) => {
+      if (bypass) {
+        await page.cdp('Network.enable')
+        await page.cdp('Network.setExtraHTTPHeaders', {
+          headers: { 'x-vercel-protection-bypass': bypass, 'x-vercel-set-bypass-cookie': 'true' },
+        })
+      }
+      await page.onNewDocument(WATCH)
+      await page.go(base)
+      assert.ok(await page.run('!!document.querySelector("input[name=latitude]")'), `no lookup form at ${base}`)
+      for (const spot of SPOTS.filter((s) => s.expect in EXPECT)) {
+        await page.run(`(() => {
+          document.querySelector('input[name=latitude]').value = ${JSON.stringify(String(spot.latitude))}
+          document.querySelector('input[name=longitude]').value = ${JSON.stringify(String(spot.longitude))}
+          document.querySelector('form button[type=submit]').click()
+        })()`)
+        const here = `At latitude ${spot.latitude}, longitude ${spot.longitude}`
+        await page.wait(`document.querySelector("[data-answer]")?.innerText.includes(${JSON.stringify(here)})`, {
+          timeout: 20_000,
+        })
+        const shown = await page.run(`({
+          answer: document.querySelector('[data-answer]').innerText,
+          source: document.querySelector('[data-source]')?.innerText ?? '',
+        })`)
+        assert.ok(shown.answer.includes(EXPECT[spot.expect]), `${spot.name}: expected "${EXPECT[spot.expect]}", saw "${shown.answer}"`)
+        assert.match(shown.source, /GFC2020.*version 4, map year 2020/s, `${spot.name}: source line missing or wrong`)
+        console.log(`ok   ${spot.name}: "${EXPECT[spot.expect]}" with the source line`)
+      }
+      assert.deepEqual(await page.run('window.__errors'), [], 'script errors or refused scripts')
+      console.log('ok   no script error and no refused script')
+    },
+    { port: PORTS.chrome },
+  )
+}
+
+if (target) {
+  console.log(`against ${target}${bypass ? ', with the bypass header' : ', without a bypass secret'}`)
+  await drive(target)
+} else {
+  console.log(`against a local production build of ${execSync('git rev-parse --short HEAD').toString().trim()}`)
+  await withServer(drive, { port: PORTS.server })
+}
