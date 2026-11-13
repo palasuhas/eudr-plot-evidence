@@ -21,6 +21,7 @@ numbered folder has a README saying what every file in it holds.
 | [`1_Idea and Research/`](1_Idea%20and%20Research/README.md) | The footprint hotspot finder and the research behind it. Start with `Capstone Idea and Research.md`. The ideas it beat, every eco-score source link, the documents other people wrote, and the script that rebuilds a doc's PDF sit beside it. |
 | [`2_Suhas's Briefs/`](2_Suhas's%20Briefs/README.md) | The owner's briefs, word for word. They are the owner's own writing: read, never edited. |
 | [`3_Course Brief/`](3_Course%20Brief/README.md) | Turing College's capstone brief, as a handbook and a deck in light and dark. |
+| [`4_Tool Guides/`](4_Tool%20Guides/README.md) | Guides to free tools and libraries and their licences, each a dated snapshot. |
 
 **How the folders are named.** The folders made for this project's own material are numbered by
 importance, and their subfolders are lettered `A_`, `B_`… when they form no sequence. Words are
