@@ -1,0 +1,171 @@
+# Plan 2: the scaffold, tasks
+
+*Written 2026-11-13. Plan: [`scaffold.md`](scaffold.md). The argument for every choice below is there.*
+
+**Purpose.** These are the steps from an empty Next.js app to a point lookup that works on a Vercel
+preview, each with a check that proves it.
+
+**Summary.** Nothing has started, and the plan awaits the owner's approval. Tasks 1 and 9 are the
+owner's alone. Tasks 1, 3 and 6 also stand in for parts of plan 1's tasks 1, 2 and 3, which say so;
+whichever plan runs first does the work once.
+
+**Branches.** `plan/scaffold` off `main`. Each task is `task/scaffold/<n>-<slug>` off the plan
+branch, and is merged back when its *done when* line is true. At the start of each task, `main` is
+merged into the plan branch.
+
+## Progress
+
+| # | Task | Status | Landed | Not verified |
+| --- | --- | --- | --- | --- |
+| 1 | GitHub repository and Vercel project | not started | — | — |
+| 2 | The forest map read from Node.js | not started | — | — |
+| 3 | Repo settings, safety headers, health route | not started | — | — |
+| 4 | Per-request script policy | blocked by 3 | — | — |
+| 5 | Page shell | blocked by 3 | — | — |
+| 6 | Checks on every pull request | blocked by 1, 3 | — | — |
+| 7 | Geometry intake for a point | blocked by 3 | — | — |
+| 8 | Point lookup, end to end on a preview | blocked by 1, 2, 4, 5, 7 | — | — |
+| 9 | Copernicus account and key | not started | — | — |
+
+### 1. GitHub repository and Vercel project
+
+**This one is the user's.** It is also plan 1's task 1 and the first step of plan 1's task 7.
+
+1. Create a private, empty GitHub repository, with no README or licence. Check: its page says
+   "Private" and shows the empty-repository quick setup.
+2. Give the session its URL. The session adds it as `origin` and shows `git remote -v`. Check: the
+   URL printed is the one you created.
+3. Approve the first push of `main`. Check: `gh repo view` lists the latest commit.
+4. Create a Vercel project from the repository, on the Hobby plan. Check: its first deployment from
+   `main` succeeds.
+
+**Done when** the repository holds `main`, `origin` points at it, and a push to a branch produces a
+Vercel preview URL.
+
+**Blocked by** nothing. Ask the course's teaching lead (STL) first whether the repository belongs in
+the course's GitHub organisation.
+
+### 2. The forest map read from Node.js
+
+This is the atlas's task t08, with t07 folded in.
+
+- A reader for JRC GFC2020 that takes one coordinate, finds the right tile, fetches only the bytes it
+  needs with an HTTP range request, and returns the value or "Not available", with the source's name,
+  version, date and link.
+- The file's header and tile index are kept in the server's memory; nothing keyed by a coordinate is.
+- The meaning of the value 1 is confirmed in JRC's own documentation, and the link written into the
+  reader's header (task t07, risk r05).
+- The compression the file uses is recorded. If Node.js's own `zlib` reads it, the reader is the
+  project's own code. If not, the owner hears before the `geotiff` package is added, and a decision
+  entry is written.
+
+**Done when** an offline check, run by `npm test` against bytes recorded from the real file, returns
+forest for a deep-Amazon spot and not forest for a Sahara spot, and "Not available" for a spot over
+the sea. A live script kept outside `npm test` returns the same three answers from JRC's server, and
+its timing is written in the progress row.
+
+**Blocked by** nothing.
+
+### 3. Repo settings, safety headers, health route
+
+Also the remaining parts of plan 1's task 2.
+
+- `package.json` renamed from `footprint-hotspot-finder` to the working name the owner gives.
+- `vercel.json` sets `"regions": ["fra1"]`, with git deploys on.
+- `.env.example` lists every variable, with no values.
+- The security headers and `poweredByHeader: false` from Odyss's `next.config.ts`, with its
+  `scripts/headers.test.mjs` adapted.
+- `/api/health` answers without importing any code that reaches outside the app.
+- The scaffold's README is replaced by the project's own: what S3 does, the problem, how to run it.
+
+**Done when** `npm test`, `npx next typegen` then `npx tsc --noEmit`, `npm run lint` and
+`npm run build` all pass on the task branch. The headers check has been seen failing once with one
+header removed, and the health check once with a deliberately bad import.
+
+**Blocked by** nothing.
+
+### 4. Per-request script policy
+
+Odyss's `src/proxy.ts`, adapted: a fresh nonce on every request, stamped on Next's scripts and the
+layout's own, and the Supabase sign-in gate removed. The map's tile hosts are added when the map
+arrives, not now.
+
+**Done when** a check shows every page response carrying a policy with a nonce that differs between
+two requests, and an inline script without the nonce refused while one with it runs (the control),
+in a sealed headless browser against a production build.
+
+**Blocked by** 3.
+
+### 5. Page shell
+
+- The root layout, with the three-way theme toggle and its early theme script adapted from Odyss.
+- Colour tokens on `:root`, stepping darker in light mode and lighter in dark mode for each layer, as
+  `decisions/screens.md` requires. The values are placeholders until the design is chosen.
+- `global-error.tsx` adapted from Odyss, in this project's words.
+- One "Not available" constant and the component that shows it, in full words.
+
+**Done when** the build passes and a sealed headless browser shows the entry page in light and dark,
+at 1440 and 400 wide, with no script error and no sideways scroll. The two parked checks in
+`scripts/pending/` are tried against the tokens; if they pass they move into `scripts/`, and if not,
+the progress row says why.
+
+**Blocked by** 3.
+
+### 6. Checks on every pull request
+
+Also plan 1's task 3. A GitHub Actions workflow runs `npm ci`, `npm test`, `npx next typegen` then
+`npx tsc --noEmit`, `npm run lint` and `npm run build` on every pull request.
+
+**Done when** this task's pull request shows the workflow passing, and a commit with a deliberately
+failing test, pushed and then reverted, showed it failing once.
+
+**Blocked by** 1, 3.
+
+### 7. Geometry intake for a point
+
+The one server-side door every shape will come through. In this plan it takes a point; outlines and
+uploads use the same door in the next plan.
+
+- A request body over 4 MB is refused in the app's own words, before Vercel's 4.5 MB limit refuses
+  it in Vercel's.
+- A coordinate is parsed as numbers in range: latitude −90 to 90, longitude −180 to 180. The EU file
+  rules' precision requirements arrive with the file check, read from the live TRACES page.
+- Every refusal says what was wrong in plain words.
+
+**Done when** a check sends a valid point and a set of bad ones (out of range, text, an oversized
+body) and shows the valid one accepted beside each refusal.
+
+**Blocked by** 3.
+
+### 8. Point lookup, end to end on a preview
+
+- A lookup route takes a point through task 7's intake and task 2's reader.
+- The entry page has a form for one coordinate. The answer shows the value in words, the source, its
+  version and date, and that this is evidence about one spot only.
+- Every number on the page comes from code; nothing on it reads as a verdict.
+
+**Done when** a script drives the preview URL in a sealed headless browser, enters the deep-Amazon
+and the Sahara spots, and sees the right answer and the source line for each. The progress row
+records the preview's commit.
+
+**Blocked by** 1, 2, 4, 5, 7.
+
+### 9. Copernicus account and key
+
+**This one is the user's.** It is the atlas's task t05. The next plan uses it for before-and-after
+pictures; it sits here because an account takes calendar time.
+
+1. Create a Copernicus Data Space account. Check: you can sign in to its dashboard.
+2. Create an OAuth client for Sentinel Hub. Check: the dashboard lists it.
+3. Put its id and secret in `.env.local`, and in Vercel's Preview and Production environments. Check:
+   `vercel env ls` lists both names in both scopes.
+4. The session runs a script that obtains a token on the server and prints only whether it worked.
+   Check: it says it worked.
+
+The session also adapts Odyss's `scripts/ai-key.test.mjs` to the Copernicus secret: it fails if the
+secret's name appears in any browser code.
+
+**Done when** the token script succeeds, and the secret check passes and has been seen failing once
+against a planted leak.
+
+**Blocked by** nothing.

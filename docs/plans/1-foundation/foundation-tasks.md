@@ -15,6 +15,10 @@ branch, and is merged back when its *done when* line is true. At the start of ea
 merged into the plan branch. The repo's first commit on `main` holds the Next.js scaffold, the kit
 and this plan, as the starting point. Everything after it goes through these branches.
 
+*Added 2026-11-13: [plan 2](../2-scaffold/scaffold-tasks.md)'s tasks 1, 3 and 6 cover this plan's task
+1, the unstarted parts of task 2, task 3, and the Vercel project in task 7. Whichever plan runs first
+does the work once.*
+
 ## Progress
 
 | # | Task | Status | Landed | Not verified |

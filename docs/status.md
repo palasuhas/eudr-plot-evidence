@@ -94,6 +94,11 @@ open. There is no remote yet: creating the GitHub repository is the owner's task
 - **Plan 1, the foundation:** two Neon projects, database roles and row rules, sign-in, storage and
   backups. It is in [`plans/1-foundation/`](plans/1-foundation/foundation.md), written and on hold.
   The kit parts of its task 2 are done early.
+- **Plan 2, the scaffold:** S3's skeleton, from the repo and Vercel project to a point lookup that
+  reads the JRC forest map on a preview. No database or sign-in: plan 1 waits. Odyss's headers,
+  script policy, secret check and theme toggle are adapted. It is in
+  [`plans/2-scaffold/`](plans/2-scaffold/scaffold.md), written 2026-11-13 from a `tc-ai-architect`
+  review, and awaits the owner's approval and five recommendations listed in its open questions.
 - **Decisions made with the owner on 2026-11-05, recorded in plan 1:**
   - Neon replaces Supabase entirely.
   - Sign-in is Better Auth, in the app's own tables.
@@ -118,7 +123,11 @@ Waiting on the owner:
   app.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
   is needed only if the food app comes back.
-- Approve or revise plan 1 for S3. Task t15 in the atlas checks which parts S3 v1 really needs.
+- Approve or revise plan 1 for S3. Task t15 in the atlas checks which parts S3 v1 really needs; plan
+  2's review recommends a v1 that stores nothing, so plan 1 waits.
+- Approve plan 2 and rule on its five open recommendations: a v1 that stores nothing, which outside
+  services may learn a plot's location, an own map reader or the `geotiff` package, the map stack,
+  and guarding the satellite allowance without sign-in.
 - Plan 1's own open questions:
   - an email sender for sign-in;
   - GDPR agreements with Neon and Vercel on free plans;
@@ -127,7 +136,7 @@ Waiting on the owner:
 - Whether the third-party PDFs in `docs/1_Idea and Research/` and the course handbooks in
   `docs/3_Course Brief/` may sit in a repository before it is pushed anywhere.
 
-Waiting on work, after approval (plan 1, task 2):
+Waiting on work, after approval (plan 1, task 2, now also plan 2, task 3):
 
 - `vercel.json` with the Frankfurt region, and `.env.example`.
 - The health route that never touches the database.

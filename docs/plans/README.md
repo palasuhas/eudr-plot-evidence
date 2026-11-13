@@ -39,6 +39,7 @@ That sprint gets a `README.md` holding the order and any cross-plan dependency.
 | Plan | What it was | Status |
 |---|---|---|
 | [`1-foundation/`](1-foundation/foundation.md) | Environments, database roles and row rules, sign-in, storage and backups, on Neon and Vercel | Written 2026-11-05. On hold: the app's design, its unique selling point and the user's advantage are brainstormed first, then this plan is approved or revised |
+| [`2-scaffold/`](2-scaffold/scaffold.md) | S3's skeleton: repo and Vercel, safety plumbing adapted from Odyss, the forest map read from Node.js, and a point lookup working on a preview. No database or sign-in | Written 2026-11-13. Awaiting the owner's approval and five open recommendations |
 
 **Historical prose keeps the old names.** Where a plan names the project, a file or a storage key by
 what it was called at the time, that is left alone. Editing it would make the record a fiction.
