@@ -113,8 +113,9 @@ code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No b
 - **The kit:** what was copied, changed and left out, and why, is in
   [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md).
   Changed on 2026-11-06: a subagent's time budget is now checked, not enforced, and the two theme
-  checks wait in `scripts/pending/` until the design writes its colour and motion tokens. The same
-  day, the repo's `sp-` skills were made to match the global copies, which are the ones that run on
+  checks waited in `scripts/pending/`; the contrast check left it with plan 2's colour tokens on
+  2026-11-13, and the motion check waits for the design's motion tokens. On
+  2026-11-06 too, the repo's `sp-` skills were made to match the global copies, which are the ones that run on
   the owner's machine.
   → [`decisions/process.md`](decisions/process.md#the-repos-skill-copies-match-the-global-ones)
 - **The Impeccable design plugin** (`impeccable@impeccable` 4.8.2, by Paul Bakaus) is installed for
@@ -189,11 +190,13 @@ Waiting on the owner, from plan 2's unattended run:
 
 ## Not verified
 
-**The latest run, 2026-11-13, on `plan/scaffold`, on Node.js 26.13.1 locally and 24 in GitHub
-Actions:** `npm test` 43 of 43 pass; `npm run lint` no errors and one warning (an unused floor in
-the contrast check); `npx next typegen` then `npx tsc --noEmit` pass; `npm run build` passes. The
-browser checks ran by hand in a sealed headless Chrome against local production builds, not on a
-preview. Each task's row in the task list says what else was not tried.
+**The latest run, 2026-11-13, on `plan/scaffold` at the session-end sweep, on Node.js 26.13.1
+locally and 24 in GitHub Actions:** `npm test` 50 of 50 pass; `npm run lint` no errors and one
+warning (an unused floor in the contrast check); `npx next typegen` then `npx tsc --noEmit` pass;
+`npm run build` passes. The CSP, shell and lookup browser checks passed in a sealed headless Chrome
+on a local production build; the lookup check, the safety headers and the rate limit also passed
+on task 8's Vercel preview at `6b3b230`. The live site was not tried: it gets the app only when the
+pull request merges. Each task's row in the task list says what else was not tried.
 
 **The last run, 2026-11-06, on `kit/finish-install` before its merge:**
 
@@ -367,6 +370,9 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `738efad` | Plan 2's task list copied from `plan/scaffold` after each task (`5d93fe9` to `738efad`, nine commits) |
+| `98a2486` | `CLAUDE.md`: a finding explains itself to the owner |
+| `e24da7c` | Docs swept at session end |
 | `f66476b` | Plan 2, task 2: "Not available" tested outside the map, not over the sea |
 | `52bd3eb` | Plan 2: progress rows for tasks 1, 2 and 9, and the reuse table R1 to R11 |
 | `a313557` | Odyss's security scan commands and its Next.js and Vercel scanners, fitted to S3 |
