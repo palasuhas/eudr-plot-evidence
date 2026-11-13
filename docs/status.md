@@ -64,6 +64,11 @@ nobody has checked yet. This page holds the present only.
   instead of repeating S3's tasks. Scope as agreed: v1 is the plot lookup at several levels of land
   detail plus the EU file check; the other features go to v2. The milestone dates on the board are
   Claude's suggestions, labelled as such.
+- **The S3 section has a Links page** (version 17, 2026-11-13), at the owner's request: 19 pages
+  worth opening while building S3, grouped as the EU's plot-file rules, forest maps, satellite
+  pictures, the country risk list and tools. Each says in plain words what the page is and how it
+  helps the project. The links live in the page's database, like the other S3 lists, so the owner
+  can add or change them there. Only https addresses become clickable.
 - **The atlas's layers now step apart in both modes** (version 12, 2026-11-10), at the owner's
   request, after the comparison's idea menu opened in the same colour as the card under it. Each
   layer that sits on another is darker in light mode and lighter in dark mode, at every depth:
@@ -261,6 +266,18 @@ Waiting on work, after approval (plan 1, task 2, now also plan 2, task 3):
 - Atlas version 14 was rendered as a local copy in a sealed headless Chrome at its default size,
   in light mode only. It loaded with no script error and showed the new Summary line and S3 text.
   Phone width, dark mode and the published page itself were not tried.
+
+**The S3 Links page, version 17, 2026-11-13:**
+
+- Tested as a local copy in a sealed headless Chrome with a stand-in for the page's database: 15
+  scripted checks passed at 1440 wide in light and dark and at 400 wide, covering every row
+  showing, links opening in a new tab, a non-https address shown as Not available beside a working
+  one, the reading pane, the Kind filter, adding a link, search, and Home, Board, Sources and the
+  ideas table still working. The published page was not opened by a session.
+- Each link was fetched once by script on 13 Nov and answered. EUR-Lex returned a holding page
+  instead of the text, so its row has no "last checked" date. The pages' contents were not all
+  read: only the title page of the EU's v1.5 PDF, and the EU Forest Observatory showed no map viewer
+  in its page text.
 
 **The Project: S3 tracker, 2026-11-12:**
 
