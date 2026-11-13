@@ -76,3 +76,21 @@ index is about 110 MB, too big for that.
 
 **Selected:** header in memory, index entries by range. It keeps the plan's rule that nothing keyed
 by a spot is cached, and a lookup measured 86 ms with the header already read.
+
+### Q5. How does every page render per request?
+
+*From task 4.*
+
+A fresh nonce exists only per request, so a page built ahead of time would carry Next's scripts
+without it, and the policy would refuse them. The project has Next's Cache Components on, which
+refuses to build a page that waits for a request unless told so.
+
+- **Mark the root layout as rendering per request** *(Recommended)*: `await connection()` and
+  `export const instant = false`, as the build's own error message offers. Every page waits for its
+  request, like Odyss's.
+- **Turn Cache Components off.** A config change the plan does not ask for.
+- **Keep a prebuilt shell and render the rest per request.** The shell's scripts carry no nonce and
+  are refused, so the page would not work.
+
+**Selected:** the root layout renders per request. It is the one option that keeps the policy and
+leaves the project's config alone. The cost: no page is served from a prebuilt copy.
