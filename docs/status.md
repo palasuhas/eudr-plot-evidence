@@ -74,6 +74,10 @@ nobody has checked yet. This page holds the present only.
   pictures, the country risk list and tools. Each says in plain words what the page is and how it
   helps the project. The links live in the page's database, like the other S3 lists, so the owner
   can add or change them there. Only https addresses become clickable.
+- **The S3 section shows each row's code** (version 18, 2026-11-13), at the owner's request, so
+  codes said in chat (t06, d09, s06) can be found on the page: before each title on Home and the
+  Board, and as a first column, "Code", on Tasks, Decisions, Sources and Links. Tested on a local
+  copy with stand-in rows in a sealed headless Chrome; the live page with real rows was not opened.
 - **The atlas's layers now step apart in both modes** (version 12, 2026-11-10), at the owner's
   request, after the comparison's idea menu opened in the same colour as the card under it. Each
   layer that sits on another is darker in light mode and lighter in dark mode, at every depth:
