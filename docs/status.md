@@ -1,4 +1,4 @@
-# Status
+﻿# Status
 
 _Updated 2026-11-13._
 
@@ -83,7 +83,7 @@ nobody has checked yet. This page holds the present only.
   layer that sits on another is darker in light mode and lighter in dark mode, at every depth:
   page, card, control, menu, highlighted row. Only colours changed. The rule is the project's
   first approved convention.
-  → [`decisions/screens.md`](decisions/screens.md#a-layer-steps-darker-in-light-mode-and-lighter-in-dark-mode)
+  â†’ [`decisions/screens.md`](decisions/screens.md#a-layer-steps-darker-in-light-mode-and-lighter-in-dark-mode)
 
 ## Where things stand
 
@@ -125,7 +125,7 @@ plan's record.
   2026-11-13, and the motion check waits for the design's motion tokens. On
   2026-11-06 too, the repo's `sp-` skills were made to match the global copies, which are the ones that run on
   the owner's machine.
-  → [`decisions/process.md`](decisions/process.md#the-repos-skill-copies-match-the-global-ones)
+  â†’ [`decisions/process.md`](decisions/process.md#the-repos-skill-copies-match-the-global-ones)
 - **The Impeccable design plugin** (`impeccable@impeccable` 4.8.2, by Paul Bakaus) is installed for
   this project only, by the owner's choice on 2026-11-10. It is switched on in
   `.claude/settings.local.json`, which git ignores. Its three hooks run its program at session start,
@@ -239,20 +239,20 @@ on task 8's Vercel preview at `6b3b230`. After the merge, the same checks passed
 - Most legal dates come from law-firm and consultancy summaries, not Official Journal texts.
 - Nothing was downloaded or test-built, so formats and file sizes come from documentation.
 - The new atlas page was rendered only as a local copy in a sealed headless Chrome, with the real
-  data, at 1440 wide and at 400×860, in light and dark. Every section opened with the row count
+  data, at 1440 wide and at 400Ã—860, in light and dark. Every section opened with the row count
   its data holds, a row opened in each table, a search returned results, and no script error or
   sideways scroll showed. The published page itself was not opened by a session. The widths
   between phone and desktop, a screen reader, a real touch device and a contrast measurement were
   not tried.
 - The plain-language version of the page (version 5) was rendered the same way, as a local copy in
-  a sealed headless Chrome with the real data, at 1440×900, 900×1000 and 400×860, in light and
+  a sealed headless Chrome with the real data, at 1440Ã—900, 900Ã—1000 and 400Ã—860, in light and
   dark. Every view loaded with no script error and no sideways scroll, a pop-up explanation
   showed, the section list collapsed, and the Back button returned to the previous view. The
   published page itself was not opened by a session. A screen reader, keyboard-only use, a real
   touch device and a contrast measurement were not tried.
 - A doubt about the two checks above: on 2026-11-10 a session found that a local copy of the
   page lacks the tag that sets a phone's width, so a headless Chrome told to act as a phone drew
-  it 980 wide, not 400. Whether those two earlier checks at 400×860 ran that way is not known.
+  it 980 wide, not 400. Whether those two earlier checks at 400Ã—860 ran that way is not known.
   That session's own phone-width checks were re-run in a plain 400-wide window and passed.
 - The page still leaves out one thing the earlier dashboard had: a full-screen button per table.
   The reading pane can be widened instead.
@@ -286,7 +286,7 @@ on task 8's Vercel preview at `6b3b230`. After the merge, the same checks passed
   out, because the handbook says any idea can be built as a paid product or a phone app. The
   change was checked the same way at 1440 and 400 wide, in light mode.
 - The page with the added ideas and AI uses (version 10) was rendered as a local copy in a sealed headless
-  Chrome at 1440×900 and 400×860, in light mode. All 43 ideas listed, the new filters worked, an
+  Chrome at 1440Ã—900 and 400Ã—860, in light mode. All 43 ideas listed, the new filters worked, an
   idea's reading pane and the comparison showed the feature lists, and no script error or
   sideways scroll showed. That full pass was last run on version 8; versions 9 and 10 had only
   the checks named above. Dark mode was tried for the comparison menus only. The widths in
@@ -297,21 +297,21 @@ on task 8's Vercel preview at `6b3b230`. After the merge, the same checks passed
 - Three research agents had 20 minutes each and all ran out of time, so the round is partial.
   About half the vendors were seen in search results only, and six were not found.
 - Claude read 15 of the agents' claims at the source. One was wrong: an agent could not find
-  ÖKOBAUDAT's licence wording, which is on its database page. The atlas lists each check.
+  Ã–KOBAUDAT's licence wording, which is on its database page. The atlas lists each check.
 - No EUR-Lex text and no ISO page could be read. The rule dates in this area rest on Commission
   pages, a national ministry or secondary sources.
 - Base Carbone was downloaded and counted by code. Nothing else was downloaded or test-built. The
   UK conversion-factor file was not opened.
 - The seven footprint verdicts are Claude's judgement. They do not weigh that footprints are the
   owner's own field.
-- Version 13 was rendered as a local copy in a sealed headless Chrome at 1440×900 and 400×860, in
+- Version 13 was rendered as a local copy in a sealed headless Chrome at 1440Ã—900 and 400Ã—860, in
   light and dark, with the other session's new colours merged in. Every view loaded with the row
   count its data holds, PF-1 opened in the reading pane and in the comparison, a search found it,
   and no script error or sideways scroll showed. Early runs of the check failed three steps now
   and then, because the check did not wait for the page to draw; once it waited, three runs in a
   row passed. The published page itself was not opened. Colour contrast was not measured.
 - The layered colours (version 12) were rendered as a local copy in a sealed headless Chrome at
-  1440×900 only, in light and dark: the Summary, the ideas table and the sources table each with
+  1440Ã—900 only, in light and dark: the Summary, the ideas table and the sources table each with
   a row open, and the comparison with its menu open. No script error showed. The contrast figures
   were worked out by code from the colour values, not read from the screen. By that sum every
   text pairing reaches 4.5 to 1 except one: in dark mode, a "Drop" or "Weak" label on the
@@ -324,8 +324,8 @@ on task 8's Vercel preview at `6b3b230`. After the merge, the same checks passed
 
 - The forest map was read by a Python script with only the standard library. On 2026-11-13 a
   throwaway Node.js script, kept outside the repo, read JRC's single 38 GB file
-  (`JRC_GFC2020_V4_COG.tif`): BigTIFF, DEFLATE with no predictor, 1024-pixel tiles, covering 80° N
-  to 60° S. It returned 1 in the Amazon, 0 in the Sahara and 0 in the mid-Atlantic, each tile in
+  (`JRC_GFC2020_V4_COG.tif`): BigTIFF, DEFLATE with no predictor, 1024-pixel tiles, covering 80Â° N
+  to 60Â° S. It returned 1 in the Amazon, 0 in the Sahara and 0 in the mid-Atlantic, each tile in
   about 60 to 70 ms. The app's own reader is not written yet. Large outlines spread over many
   tiles, and steady use of the JRC server, were not tried.
 - The map's full tile index is about 110 MB, so plan 2's "header and tile index kept in memory, a
@@ -390,7 +390,7 @@ index.
 
 | Commit | What |
 | --- | --- |
-| — | Plan 3 approved by the owner, its open questions settled |
+| â€” | Plan 3 approved by the owner, its open questions settled |
 | `9ceadd0` | Plan 3, the plot lookup, written from the owner's answers; docs swept at session end |
 | `4138783` | `CLAUDE.md`: the two food-app rules rewritten for S3 (atlas t11) |
 | `70c79b8` | Three rival EUDR tools tried by hand, recorded in `1_Idea and Research/s3-competing-tools.md` |
@@ -452,7 +452,7 @@ index.
 | `1afc495` | `status.md` pointed at `19f5eb3` |
 | `19f5eb3` | `sp-conclude-session` checks every request before concluding; three doc details corrected by the sweep |
 | `c3bf69f` | `status.md` pointed at `a449a97` |
-| `a449a97` | The repo's five differing `sp-` skill copies matched to the global ones; link-check floor 75 → 65 |
+| `a449a97` | The repo's five differing `sp-` skill copies matched to the global ones; link-check floor 75 â†’ 65 |
 | `8047a28` | `status.md` pointed at `a1cc9ef` |
 | `a1cc9ef` | The project's own `docs/` folders numbered and renamed to the owner's naming rules, each with a README |
 | `6f42730` | `status.md` pointed at the live commit |
