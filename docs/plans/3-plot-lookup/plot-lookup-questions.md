@@ -100,3 +100,16 @@ picture's 512-pixel width.
 
 **Selected: the plot's own box.** It shows only what was asked for, and nothing about another
 person's land around it.
+
+## Q7. Task 10: the method page waits on task 4, whose TMF half is blocked. Build it now?
+
+The method page is blocked by tasks 4, 7 and 9. Task 4's Hansen half landed; its TMF half waits
+for you (Q4).
+
+- **Build it now, listing what S3 reads today, and say plainly that TMF is not read for plots
+  yet** *(Recommended)*. When you choose how TMF is read, its line is added in the same change.
+- **Wait for TMF.** The page would stay missing although every source S3 reads today is known.
+
+**Selected: build it now.** It describes the app as it is, and says what is missing rather than
+leaving it out. It also names OpenFreeMap as the basemap, which task 6 serves through S3's own
+server as you chose; if task 6 does not land, that line comes out.
