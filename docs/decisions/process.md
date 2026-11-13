@@ -548,6 +548,25 @@ cannot be reworded, because pointers link to it by anchor, so some headings stay
 **Not verified.** `npm test` checks that every pointer resolves to a heading; no check reads a
 sentence. This voice is held by reading it.
 
+## A finding explains itself to the owner
+
+**Decision.** Added 2026-11-13, at the owner's word. A finding from a review, a scan or an audit is
+written for someone who does not know the stack. Each one says what the part of the app does, what
+would go wrong for a person using it, what to do, and the verdict, in plain words. Its identifier
+stays, so the plain version can be matched to the technical detail below it. When several reviews
+report together, each review's findings get their own prefix, so no two share an identifier.
+
+**Why.** Plan 2's unattended run ended on 2026-11-13 with three reviews reported in one go. The
+report relayed their findings in the reviewers' own shorthand, such as "`server-only` on the server
+code" or "a tile-size cap", with no word on what a tile is or why a cap matters. Two reviews had each
+numbered their findings M1, L1 and L2, so one identifier named two different problems. The owner
+could not decide on findings they could not follow, and asked for the whole table again in plain
+language.
+
+**Cost.** A findings report gets longer: each item needs a sentence of context before its fix. The
+technical detail still goes under the table, so the report also grows a second layer to keep in step
+with the first.
+
 ## A doc says why, and opens with its purpose
 
 **Decision.** Added 2026-09-29, at the user's word. A doc explains why things are the way they are,
