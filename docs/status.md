@@ -79,9 +79,10 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `aa3a1d1` on `main`**, made 2026-11-13: the session-end doc sweep, recording
-the owner's approval of plan 2. Before it, `6658e64` recorded the atlas's S3 Links page, `0324e61`
-the owner's stateless v1, and `da49c8b` added plan 2, the S3 scaffold. No app code has changed since
+**The live commit is `0f46e05` on `main`**, made 2026-11-13: a guide to free UI tools and their
+licences filed in a new folder, `docs/4_Tool Guides/`, at the owner's request. Before it, `aa3a1d1`
+was the session-end doc sweep recording the owner's approval of plan 2, `6658e64` recorded the
+atlas's S3 Links page, `0324e61` the owner's stateless v1, and `da49c8b` added plan 2. No app code has changed since
 `be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
 open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 2 (also
 plan 1's task 1).
@@ -319,6 +320,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `0f46e05` | The free UI tools guide (PDF, 3 Oct 2026) filed in `docs/4_Tool Guides/`, with a README |
+| `6b8e2c0` | `status.md` pointed at `aa3a1d1` |
 | `aa3a1d1` | Plan 2 approved by the owner; docs swept at session end (plan 1 waits for saved plots) |
 | `949883e` | `status.md` pointed at `6658e64` |
 | `6658e64` | The atlas's S3 Links page recorded (version 17) |
