@@ -75,10 +75,11 @@ flowchart TB
   untrusted input one place to be checked, and stops the map servers seeing the person's own
   address beside the spot.
   → [`plans/2-scaffold/scaffold.md`](plans/2-scaffold/scaffold.md#the-shape)
-- **The map servers still see roughly where the spot is.** That is the price of reading them. Which
-  outside services may learn a plot's location (JRC, Copernicus, Element 84) is still the owner's
-  open question.
-  → [`plans/2-scaffold/scaffold.md`](plans/2-scaffold/scaffold.md#open-questions)
+- **The map servers still see roughly where the spot is.** That is the price of reading them. The
+  owner allowed three on 2026-11-13: JRC, Copernicus and the host of the Hansen loss tiles; Element
+  84 is never used. Whether the basemap host, which the browser reaches directly, may see the
+  visitor is still open.
+  → [`plans/3-plot-lookup/plot-lookup.md`](plans/3-plot-lookup/plot-lookup.md#open-questions)
 - **The health route touches nothing outside the app,** so an uptime check never wakes a map
   server or spends an allowance.
 - **The server runs in Frankfurt,** set in `vercel.json` as `fra1`, near the users in Germany.

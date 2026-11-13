@@ -147,6 +147,20 @@ plan's record.
   for the owner are in
   [`plans/2-scaffold/scaffold-questions.md`](plans/2-scaffold/scaffold-questions.md); the owner
   overruled the first, so the task list is copied to `main` after each task.
+- **Plan 3, the plot lookup:** outline, point with a circle and country, with GFC2020, TMF, Hansen
+  and Sentinel-2 pictures, each line labelled evidence or background. It is in
+  [`plans/3-plot-lookup/`](plans/3-plot-lookup/plot-lookup.md), written 2026-11-13 and not yet
+  approved. Before it was written the owner ruled on plan 2's three open recommendations: a
+  drawable map from the start (MapLibre, Terra Draw, OpenFreeMap); JRC, Copernicus and the Hansen
+  tile host may learn roughly where a plot is, Element 84 never; satellite pictures only on click,
+  behind a rate limit with no bot check. Its first task is atlas task t13.
+- **Three rival tools were tried by hand on 2026-11-13** (atlas task t06, now closed): Polygon One,
+  WHISP and EUDR Tools, with made-up plots only. The file check is crowded; S3's difference is named
+  maps, pictures and no verdict. The record is
+  [`1_Idea and Research/s3-competing-tools.md`](1_Idea%20and%20Research/s3-competing-tools.md).
+- **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
+  wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
+  it; and no result shows a verdict, risk label, grade, score, seal or badge.
 - **S3 v1 stores nothing,** decided by the owner on 2026-11-13 (atlas decision d08): no database and
   no sign-in. Plan 1 waits until saved plots arrive, and atlas task t15 is closed by it.
 - **Decisions made with the owner on 2026-11-05, recorded in plan 1:**
@@ -168,16 +182,11 @@ Waiting on the owner:
   there; this file does not repeat them. The course ends 24 November.
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
-- `CLAUDE.md`'s *Project* section now describes S3 (doc sweep of 2026-11-13). Its correctness
-  rules that name a stand-in, Agribalyse or ingredients still belong to the food app; rewrite them
-  for S3 with the owner (task t11 in the atlas). Plan 1's own text also still describes the food
-  app.
+- Approve plan 3, and rule on its open questions: chiefly whether the basemap host may see the
+  visitor beside the area they view, needed before its task 6 merges.
+- Plan 1's own text still describes the food app.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
   is needed only if the food app comes back.
-- Rule on plan 2's three remaining recommendations: which outside services may learn a plot's
-  location, the map stack, and guarding the satellite allowance without sign-in. The fourth, an own
-  map reader or the `geotiff` package, is settled by the plan's own rule: Node's `zlib` reads the
-  map, so the reader is the project's own code.
 - Plan 1's own open questions:
   - an email sender for sign-in;
   - GDPR agreements with Neon and Vercel on free plans;
@@ -378,6 +387,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `4138783` | `CLAUDE.md`: the two food-app rules rewritten for S3 (atlas t11) |
+| `70c79b8` | Three rival EUDR tools tried by hand, recorded in `1_Idea and Research/s3-competing-tools.md` |
 | `738efad` | Plan 2's task list copied from `plan/scaffold` after each task (`5d93fe9` to `738efad`, nine commits) |
 | `98a2486` | `CLAUDE.md`: a finding explains itself to the owner |
 | `e24da7c` | Docs swept at session end |

@@ -39,7 +39,8 @@ That sprint gets a `README.md` holding the order and any cross-plan dependency.
 | Plan | What it was | Status |
 |---|---|---|
 | [`1-foundation/`](1-foundation/foundation.md) | Environments, database roles and row rules, sign-in, storage and backups, on Neon and Vercel | Written 2026-11-05. On hold. The owner decided on 2026-11-13 that S3 v1 stores nothing, so it waits until saved plots arrive; plan 2 takes over its repo, settings and CI tasks |
-| [`2-scaffold/`](2-scaffold/scaffold.md) | S3's skeleton: repo and Vercel, safety plumbing adapted from Odyss, the forest map read from Node.js, and a point lookup working on a preview. No database or sign-in | Written and approved 2026-11-13, with a stateless v1, and built the same day: all ten tasks merged on `plan/scaffold`, with a pull request into `main`. Three recommendations in its open questions still await the owner |
+| [`2-scaffold/`](2-scaffold/scaffold.md) | S3's skeleton: repo and Vercel, safety plumbing adapted from Odyss, the forest map read from Node.js, and a point lookup working on a preview. No database or sign-in | Written and approved 2026-11-13, with a stateless v1, and built the same day: all ten tasks merged on `plan/scaffold`, with a pull request into `main`. The owner ruled on its three open recommendations on 2026-11-13, before plan 3 was written: see plan 3's summary |
+| [`3-plot-lookup/`](3-plot-lookup/plot-lookup.md) | The plot lookup: outline, point with a circle and country, with GFC2020, TMF, Hansen and Sentinel-2 pictures on click, a drawable map, and each line labelled evidence or background | Written 2026-11-13 from the owner's answers on scope, map stack, outside services and the picture guard. Not yet approved |
 
 **Historical prose keeps the old names.** Where a plan names the project, a file or a storage key by
 what it was called at the time, that is left alone. Editing it would make the record a fiction.

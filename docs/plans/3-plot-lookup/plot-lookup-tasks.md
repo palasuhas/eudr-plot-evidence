@@ -1,0 +1,150 @@
+# Plan 3: the plot lookup, tasks
+
+*Written 2026-11-13. Plan: [`plot-lookup.md`](plot-lookup.md). The argument for every choice below is
+there.*
+
+**Purpose.** These are the steps from plan 2's one-coordinate check to a lookup by outline, circle
+and country on a Vercel preview, each with a check that proves it.
+
+**Summary.** Written 2026-11-13 and not yet approved by the owner. No task has started. Tasks 8 and
+part of 6 are the owner's. Atlas task t13, reading a Hansen tile, is task 1 here.
+
+**Branches.** `plan/plot-lookup` off `main`. Each task is `task/plot-lookup/<n>-<slug>` off the plan
+branch, and is merged back when its *done when* line is true. At the start of each task, `main` is
+merged into the plan branch.
+
+## Progress
+
+| # | Task | Status | Landed | Not verified |
+| --- | --- | --- | --- | --- |
+| 1 | TMF and Hansen file test | not started | — | — |
+| 2 | Geometry door for outlines and circles | not started | — | — |
+| 3 | GFC2020 for an outline | blocked by 2 | — | — |
+| 4 | TMF and Hansen readers | blocked by 1, 2 | — | — |
+| 5 | Assembler and result view | blocked by 3, 4 | — | — |
+| 6 | The map, with drawing | blocked by 2 | — | — |
+| 7 | Satellite pictures on click | blocked by 2 | — | — |
+| 8 | A limit per visitor on pictures | blocked by 7 | — | — |
+| 9 | Country lookup | not started | — | — |
+| 10 | Method page | blocked by 4, 7, 9 | — | — |
+| 11 | Everything end to end on a preview | blocked by 5, 6, 8, 10 | — | — |
+
+### 1. TMF and Hansen file test
+
+**Done when** a throwaway script, kept out of `src/`, has read one plot-sized window from a TMF
+annual-change file and from a Hansen loss-year tile over the web, and the task's row records for
+each: the file's address and format, its compression, whether a window can be read by range
+request, the bytes and time per read, and what value means what, from the provider's own legend. The
+row also records the outline area that keeps a lookup under 10 seconds, which sets the size cap in
+task 2. If a file cannot be read in pieces, or needs a compression Node.js lacks, the row says so and
+the owner decides between an own decoder and a package with a decision entry before task 4. This is
+atlas task t13.
+
+**Blocked by** nothing.
+
+### 2. Geometry door for outlines and circles
+
+**Done when** `src/lib/geometry.ts` turns a drawn outline, a point with a radius, or a pasted or
+uploaded GeoJSON file into checked polygons, and `scripts/geometry.test.mjs` shows each accepted
+beside refused ones: an outline that does not close, crosses itself, has too few corners, swapped
+latitude and longitude that fall outside the ranges, a radius of zero or over the cap, an outline
+over the area cap, and a file that is not GeoJSON. Each refusal is a plain sentence. A circle comes
+out as a polygon, so no reader handles circles. A file with several plots comes back as a list to
+pick from.
+
+**Blocked by** nothing.
+
+### 3. GFC2020 for an outline
+
+**Done when** the GFC2020 reader returns, for an outline, the share of its area labelled forest,
+reading every tile the outline touches and no other. `scripts/gfc2020.test.mjs` replays recorded
+bytes for an outline inside one tile, one across a tile edge, and one partly outside the map's
+coverage, which says how much of the outline the map does not cover rather than guessing. The
+single-point path still passes its checks.
+
+**Blocked by** 2.
+
+### 4. TMF and Hansen readers
+
+**Done when** `src/lib/sources/tmf.ts` and `src/lib/sources/hansen.ts` each return, for an outline,
+the area cleared or lost per year since 2021, or "Not available", with the map's name, version, year
+and link, the way task 1 found they can be read. Each has an offline check on recorded bytes with an
+outline that lost tree cover in a known year beside one that did not. Outside the tropics, TMF
+answers "Not available". Each starts with `import 'server-only'`.
+
+**Blocked by** 1, 2.
+
+### 5. Assembler and result view
+
+**Done when** one lookup route takes an outline, asks every map reader, and returns one result whose
+every line names its map and carries the label *evidence for this plot* or *background for the
+country*. The entry page shows it, with every value from code and every sentence from
+`src/lib/wording.ts`. A check confirms no plot-evidence line holds "compliant", "deforestation-free", "risk",
+"pass" or "fail", and that a reader's failure shows that line as Not available while the others
+still show.
+
+**Blocked by** 3, 4.
+
+### 6. The map, with drawing
+
+**Done when** the entry page shows a MapLibre map on OpenFreeMap's basemap where a person can draw an
+outline, drop a point and drag its radius, or upload or paste a file, and see the outline before
+sending it. `docs/decisions/code.md` has an entry for each of the three new packages. The script
+policy in `src/proxy.ts` allows only the basemap's own hosts, and `scripts/csp-browser.mjs` passes
+with the map loaded. The owner has ruled on the basemap host seeing the visitor (the plan's open
+questions) before this task merges. A browser check in a sealed headless Chrome draws an outline and
+sees the result.
+
+**Blocked by** 2.
+
+### 7. Satellite pictures on click
+
+**Done when** a picture route asks Copernicus for one picture from late 2020 and one recent, for the
+outline's box, each with its date and the cloud cover Copernicus reports, and the page fetches them
+only when "Show satellite pictures" is pressed. The route is the only code that reads
+`CDSE_CLIENT_SECRET`, and `scripts/cdse-secret.test.mjs` still passes. When Copernicus does not
+answer, each picture shows as Not available and the rest of the result stays. An offline check runs
+on a recorded response, and one live request is recorded with its processing-unit cost.
+
+**Blocked by** 2.
+
+### 8. A limit per visitor on pictures
+
+**This one is the user's.** It follows plan 2's task 10.
+
+1. In Vercel's firewall, add a rate-limit rule for the picture route's path, with the number of
+   requests per minute the session suggests from task 7's cost. Check: the rule shows as published.
+2. Tell the session. It runs `scripts/rate-limit-check.mjs` against the picture route on a preview.
+   Check: the request after the limit answers 429.
+
+**Blocked by** 7.
+
+### 9. Country lookup
+
+**Done when** a country name, in any spelling the EU list uses, returns the EU risk class from
+Implementing Regulation (EU) 2025/1093, read at the source and built into the app with its date, and
+yearly loss from the two sources the owner approves (the plan's open questions), side by side, every
+line labelled background. A name it does not recognise is refused in a plain sentence, never
+guessed. Odyss's `src/lib/countries.ts` (plan 2's R3) is checked and adapted. An offline check covers
+a high, a standard and a low risk country, and an unknown name.
+
+**Blocked by** nothing.
+
+### 10. Method page
+
+**Done when** a method page lists every map and picture source with what it answers, its version,
+coverage and licence, and every outside service that learns roughly where a plot is (JRC,
+Copernicus, the Hansen tile host and the basemap host), following Odyss's `src/lib/privacy.tsx`
+(plan 2's R4). The links check in `npm test` covers its links.
+
+**Blocked by** 4, 7, 9.
+
+### 11. Everything end to end on a preview
+
+**Done when** on a Vercel preview a sealed headless Chrome draws an outline in the Amazon and one in
+Côte d'Ivoire, looks up a point with a circle, and looks up a country, and each result shows every
+map line with its source and label, pictures on click, and no script error. The safety headers and
+nonce still pass, the lookup and picture routes answer 429 past their limits, and `/api/health`
+still touches nothing outside the app. Atlas milestone k09 is marked reached.
+
+**Blocked by** 5, 6, 8, 10.
