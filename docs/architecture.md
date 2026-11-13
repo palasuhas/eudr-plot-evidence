@@ -1,7 +1,7 @@
 # Architecture
 
-**Purpose.** This page shows how S3's parts will fit together, and what each part does while
-someone looks up one spot on a map. You can see where a coordinate is checked, where the forest
+**Purpose.** This page shows how S3's parts fit together, and what each part does while
+someone looks up a plot or one spot on a map. You can see where a coordinate is checked, where the forest
 map is read, and why nothing about the spot is kept, without reading any code.
 
 **Summary.**
@@ -13,7 +13,9 @@ map is read, and why nothing about the spot is kept, without reading any code.
 - The forest map is read a small piece at a time, so one lookup fetches only the bytes it needs.
   The only thing kept in memory is the map's own header, which holds no location.
 - **Drawn from [plan 2, the scaffold](plans/2-scaffold/scaffold.md) before the code, and checked
-  against the code once it was built** (2026-11-13). Where the build changed the design, the text
+  against the code once it was built** (2026-11-13). "The pieces" was redrawn for
+  [plan 3](plans/3-plot-lookup/plot-lookup.md) at its unattended run the same day; the step-by-step
+  pictures below still follow plan 2's single spot. Where the build changed the design, the text
   below says so. GitHub draws the diagrams by itself, so the project needs no extra package.
 
 ## The pieces
@@ -37,36 +39,46 @@ config:
     wrappingWidth: 300
 ---
 flowchart TB
-    person("Person checking a plot<br/>Types one coordinate")
+    person("Person checking a plot<br/>Draws, uploads or types it")
     uptime("Uptime check<br/>Asks if the app is up")
 
     subgraph vercel["Vercel, Frankfurt: Next.js"]
-        page("Entry page<br/>One coordinate form")
-        lookup("Lookup route<br/>Checks the input, reads the map")
+        page("Entry page<br/>Map, plot, spot and country forms")
+        lookup("Lookup route<br/>Checks the plot, reads both maps")
+        pictures("Picture route<br/>Asks for two pictures, on request")
+        country("Country route<br/>Answers from built-in data")
+        basemap("Basemap relay<br/>Fetches the map's tiles")
         health("Health route<br/>Calls nothing outside")
     end
 
     jrc("JRC forest map 2020<br/>Read a small piece at a time")
-    subgraph laterPlans["Later plans"]
-        more("TMF, Hansen<br/>More forest maps")
-        sentinel("Copernicus Sentinel-2<br/>Satellite pictures, key on the server")
+    hansen("Hansen loss map, on Google storage<br/>Read a small piece at a time")
+    sentinel("Copernicus Sentinel-2<br/>Satellite pictures, key on the server")
+    ofm("OpenFreeMap<br/>Background map tiles")
+    subgraph laterPlans["Later"]
+        tmf("JRC TMF for plots<br/>Countries only for now")
     end
 
     person --> page
     page --> lookup
+    page --> pictures
+    page --> country
+    page --> basemap
     uptime --> health
     lookup --> jrc
-    lookup -.-> more
-    lookup -.-> sentinel
+    lookup --> hansen
+    pictures --> sentinel
+    basemap --> ofm
+    lookup -.-> tmf
 
     classDef person fill:#F1EFE8,stroke:#888780,color:#2C2C2A
     classDef own fill:#FFFFFF,stroke:#B4B2A9,color:#2C2C2A
     classDef used fill:#E1F5EE,stroke:#0F6E56,color:#085041
     classDef later fill:#FFFFFF,stroke:#888780,color:#5F5E5A,stroke-dasharray: 5 4
     class person,uptime person
-    class page,lookup,health own
-    class jrc used
-    class more,sentinel later
+    class page,lookup,pictures,country,basemap,health own
+    class jrc,hansen,sentinel,ofm used
+    class tmf later
     style vercel fill:#EEEDFE,stroke:#534AB7,color:#3C3489
     style laterPlans fill:#FAFAF7,stroke:#B4B2A9,color:#5F5E5A,stroke-dasharray: 5 4
 ```
@@ -75,11 +87,11 @@ flowchart TB
   untrusted input one place to be checked, and stops the map servers seeing the person's own
   address beside the spot.
   → [`plans/2-scaffold/scaffold.md`](plans/2-scaffold/scaffold.md#the-shape)
-- **The map servers still see roughly where the spot is.** That is the price of reading them. The
+- **The map servers still see roughly where the plot is.** That is the price of reading them. The
   owner allowed three on 2026-11-13: JRC, Copernicus and the host of the Hansen loss tiles; Element
-  84 is never used. Whether the basemap host, which the browser reaches directly, may see the
-  visitor is still open.
-  → [`plans/3-plot-lookup/plot-lookup.md`](plans/3-plot-lookup/plot-lookup.md#open-questions)
+  84 is never used. The background map comes through S3's own relay, so OpenFreeMap learns which
+  areas are viewed but never the visitor (owner, 2026-11-13).
+  → [`plans/3-plot-lookup/plot-lookup.md`](plans/3-plot-lookup/plot-lookup.md#settled-on-2026-11-13)
 - **The health route touches nothing outside the app,** so an uptime check never wakes a map
   server or spends an allowance.
 - **The server runs in Frankfurt,** set in `vercel.json` as `fra1`, near the users in Germany.

@@ -1,0 +1,113 @@
+"use client";
+
+/**
+ * PURPOSE
+ *
+ *   A button that shows two satellite pictures of the plot's surroundings, one from late 2020 and
+ *   one recent, each with its date, the cloud cover Copernicus reports and the source. Nothing is
+ *   asked of Copernicus until the button is pressed, since each picture spends a free allowance.
+ *
+ * SUMMARY
+ *
+ *   - Sends the place it is given, as the lookup sends it; the server checks it again.
+ *   - A picture Copernicus could not give reads "Not available"; the other one still shows.
+ *   - A refusal is shown in the server's own words. A request that never left, or that the
+ *     server could not answer, says which.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   Picture, Pictures
+ *     The answer's shape lives here, not beside the Copernicus reader: scripts/cdse-secret.test.mjs
+ *     fails if a browser file imports that reader in any way, a type-only import included. The
+ *     reader imports these types instead, which are erased before anything runs.
+ *   Placed by PlotResult in PlotLookup.tsx, under each plot's result.
+ *   The image is a data: URL, which the CSP's img-src already allows.
+ *
+ * → ../lib/sources/sentinel2.ts, ../lib/pictures.ts, ../lib/wording.ts
+ */
+import { useState } from "react";
+import { Busy, useWaiting } from "@/components/Waiting";
+import { NotAvailable } from "@/components/NotAvailable";
+import type { PlaceSent } from "@/components/PlotLookup";
+import { Source } from "@/components/Source";
+import { send } from "@/lib/send";
+import {
+  BEFORE_PICTURE,
+  NOT_AVAILABLE,
+  PICTURE_WORDS,
+  PICTURES_BUSY,
+  RECENT_PICTURE,
+  SHOW_PICTURES,
+  cloudSentence,
+  pictureAlt,
+} from "@/lib/wording";
+
+export type Picture = { image: string; date: string; cloudCover: number } | typeof NOT_AVAILABLE;
+export type Pictures = {
+  before: Picture;
+  recent: Picture;
+  source: { name: string; link: string; licence: string; terms: string };
+};
+
+export function SatellitePictures({ place }: { place: PlaceSent }) {
+  const { since, run } = useWaiting();
+  const [answer, setAnswer] = useState<Pictures | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function show() {
+    setError(null);
+    await run(async () => {
+      const sent = await send<Pictures>("/api/pictures", place);
+      setAnswer("answer" in sent ? sent.answer : null);
+      setError("error" in sent ? sent.error : null);
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <button type="button" onClick={show} disabled={since !== null} className="self-start rounded-md bg-overlay px-4 py-2 font-medium">
+        <Busy since={since} idle={SHOW_PICTURES} busy={PICTURES_BUSY} />
+      </button>
+
+      {error && (
+        <p role="alert" className="rounded-md border border-line bg-raised px-3 py-2">
+          {error}
+        </p>
+      )}
+
+      {answer && (
+        <section aria-live="polite" data-pictures className="flex flex-col gap-3 rounded-md border border-line bg-raised p-4">
+          <p className="text-sm text-muted">{PICTURE_WORDS}</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {([
+              [BEFORE_PICTURE, answer.before],
+              [RECENT_PICTURE, answer.recent],
+            ] as const).map(([label, picture]) => (
+              <figure key={label} className="flex flex-col gap-1">
+                <figcaption className="font-medium">{label}</figcaption>
+                {picture === NOT_AVAILABLE ? (
+                  <p>
+                    <NotAvailable />
+                  </p>
+                ) : (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a data: URL from our own server; next/image adds nothing here */}
+                    <img src={picture.image} alt={pictureAlt(picture.date)} className="w-full rounded-md" />
+                    <p className="text-sm">{picture.date}</p>
+                    <p className="text-sm text-muted">{cloudSentence(picture.cloudCover)}</p>
+                  </>
+                )}
+              </figure>
+            ))}
+          </div>
+          <Source name={answer.source.name} link={answer.source.link}>
+            <a href={answer.source.terms} className="underline" target="_blank" rel="noreferrer">
+              {answer.source.licence}
+            </a>
+            .
+          </Source>
+        </section>
+      )}
+    </div>
+  );
+}

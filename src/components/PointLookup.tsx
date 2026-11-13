@@ -27,13 +27,8 @@ import { useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import type { LookupAnswer } from "@/lib/lookup";
-import {
-  GFC2020_WORDS,
-  LOOKUP_NOT_SENT,
-  NOT_AVAILABLE,
-  ONE_SPOT_ONLY,
-  SERVER_DID_NOT_ANSWER,
-} from "@/lib/wording";
+import { send } from "@/lib/send";
+import { GFC2020_WORDS, NOT_AVAILABLE, ONE_SPOT_ONLY } from "@/lib/wording";
 
 const FIELD = "w-full rounded-md border border-line bg-raised px-3 py-2";
 
@@ -45,24 +40,12 @@ export function PointLookup() {
   async function submit(form: FormData) {
     setError(null);
     await run(async () => {
-      const failed = (message: string) => {
-        setAnswer(null);
-        setError(message);
-      };
-      let response: Response;
-      try {
-        response = await fetch("/api/lookup", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ latitude: form.get("latitude"), longitude: form.get("longitude") }),
-        });
-      } catch {
-        return failed(LOOKUP_NOT_SENT);
-      }
-      // A platform error page (a timeout, say) is not JSON: that is the server not answering.
-      const body = await response.json().catch(() => null);
-      if (!response.ok || !body) return failed(body?.error ?? SERVER_DID_NOT_ANSWER);
-      setAnswer(body);
+      const sent = await send<LookupAnswer>("/api/lookup", {
+        latitude: form.get("latitude"),
+        longitude: form.get("longitude"),
+      });
+      setAnswer("answer" in sent ? sent.answer : null);
+      setError("error" in sent ? sent.error : null);
     });
   }
 

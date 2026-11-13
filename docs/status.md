@@ -105,8 +105,8 @@ plan's record.
   login. The address is `palasuhas`'s GitHub no-reply address, so no inbox shows in the history.
 - **Node.js 26 is the runtime.** It became the long-term support line on 2026-10-28. Vercel builds
   with 26.x, and this machine runs 26.13.1 since 2026-11-13, installed at the owner's request after
-  its checksum and OpenJS Foundation signature checked out. Plan 2's task 3 pins 26 in
-  `package.json`.
+  its checksum and OpenJS Foundation signature checked out. Nothing in the repo pins the version:
+  `package.json` has no `engines` field, and GitHub Actions runs 24 (checked 2026-11-13).
 - **`sp-autorun-a-plan` is ready for plan 2** (the owner's calls on 2026-11-13). It allows a sealed
   headless Chrome on `CLAUDE.md`'s four conditions (`778d396`), and lets a task push its own
   `task/` and `plan/` branches and open a pull request into the plan branch (`08c2e0f`). `main`
@@ -154,7 +154,14 @@ plan's record.
   each passes five safety checks; the basemap's tiles come through S3's own server, so OpenFreeMap
   never sees the visitor; the country lookup uses JRC TMF and Hansen's country file, if its terms
   allow; an own LZW decoder if Hansen needs one; an outline size cap measured in task 1; one plot
-  picked per lookup from a file. No task has started. Before it was written the owner ruled on plan 2's three open recommendations: a
+  picked per lookup from a file. **An unattended run on 2026-11-13 landed tasks 1 to 7, 9 and 10 on
+  `plan/plot-lookup`**, not yet on `main`: a plot drawn on a map, a circle or a GeoJSON file is
+  looked up in GFC2020 and Hansen, with satellite pictures on request, a country lookup and a
+  sources page. JRC TMF is read for countries only, the owner's choice after the run (Q4): its
+  download cannot be read in pieces. Task 8 is the owner's and task 11 waits on it. The
+  nine questions the run answered are in
+  [`plans/3-plot-lookup/plot-lookup-questions.md`](plans/3-plot-lookup/plot-lookup-questions.md).
+  Before it was written the owner ruled on plan 2's three open recommendations: a
   drawable map from the start (MapLibre, Terra Draw, OpenFreeMap); JRC, Copernicus and the Hansen
   tile host may learn roughly where a plot is, Element 84 never; satellite pictures only on click,
   behind a rate limit with no bot check. Its first task is atlas task t13.
@@ -186,7 +193,15 @@ Waiting on the owner:
   there; this file does not repeat them. The course ends 24 November.
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
-- Plan 3's task 8, the firewall limit on the picture route, is the owner's, after task 7.
+- Plan 3, from its unattended run of 2026-11-13:
+  - The owner reviewed Q1 to Q9 on 2026-11-13 and kept every answer. `plan/plot-lookup` waits at
+    [PR #3](https://github.com/palasuhas/eudr-plot-evidence/pull/3) for the owner's review, after
+    task 8's firewall rules.
+  - Task 8, before the plan reaches `main`: a firewall rate limit on `/api/pictures` (about 5
+    presses a minute per visitor suggested; each costs about 2 Copernicus units), and a generous one
+    on `/api/basemap/*` (a map view loads dozens of tiles). Then the session checks a 429 on a
+    preview.
+  - Email info@openfreemap.org to confirm relaying its map fits its terms (Q8).
 - Plan 1's own text still describes the food app.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
   is needed only if the food app comes back.
@@ -210,7 +225,14 @@ Waiting on the owner, from plan 2's unattended run:
 
 ## Not verified
 
-**The latest run, 2026-11-13, on `plan/scaffold` at the session-end sweep, on Node.js 26.13.1
+**The latest run, 2026-11-13, on `plan/plot-lookup` at the wrap-up of plan 3's unattended run, on
+Node.js 26.13.1:** `npm test` 109 of 109 pass; `npm run lint` no errors and the one known warning;
+`npx next typegen` then `npx tsc --noEmit` pass; `npm run build` passes. The plot, map, spot, CSP
+and shell browser checks passed in a sealed headless Chrome on a local production build. Nothing
+of plan 3 has run on a Vercel preview. Each task's row in plan 3's task list says what else was not
+tried.
+
+**The run before, 2026-11-13, on `plan/scaffold` at the session-end sweep, on Node.js 26.13.1
 locally and 24 in GitHub Actions:** `npm test` 50 of 50 pass; `npm run lint` no errors and one
 warning (an unused floor in the contrast check); `npx next typegen` then `npx tsc --noEmit` pass;
 `npm run build` passes. The CSP, shell and lookup browser checks passed in a sealed headless Chrome
@@ -390,6 +412,9 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `0088f37` | `CLAUDE.md`: a named source's own classification may be quoted (plan 3, Q3); the owner's rulings copied |
+| `4ddbf6e` | Plan 3's task list and questions copied from `plan/plot-lookup` after each task (`4ddbf6e` to `741bf3a`, six commits) |
+| `44b5cfc` | `status.md`: garbled characters from `880aaf6` undone |
 | `f58e83f` | Plan 3 approved by the owner, its open questions settled |
 | `9ceadd0` | Plan 3, the plot lookup, written from the owner's answers; docs swept at session end |
 | `4138783` | `CLAUDE.md`: the two food-app rules rewritten for S3 (atlas t11) |

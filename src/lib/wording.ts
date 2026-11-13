@@ -9,6 +9,7 @@
  *   - NOT_AVAILABLE is the one wording for a value a source does not have, in full, never shortened.
  *   - The forest map's answer is said as what the map labels the spot, never as a verdict.
  *   - A lookup that fails says whether it was never sent or the server did not answer.
+ *   - Satellite pictures carry their date and the cloud cover Copernicus reports, said as its figure.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -34,3 +35,61 @@ export const ONE_SPOT_ONLY =
 /* The two ways a lookup can fail before the server answers it. */
 export const LOOKUP_NOT_SENT = 'The lookup could not be sent. Please check your connection and try again.'
 export const SERVER_DID_NOT_ANSWER = 'The server could not answer just now. Please try again.'
+
+/* Every line of a result carries one of these two labels (plan 3, s05). */
+export const EVIDENCE_LABEL = 'Evidence for this plot'
+export const BACKGROUND_LABEL = 'Background for the country'
+
+/* The EU's class, said as what the regulation lists, never as S3's own judgement. */
+export function riskSentence(regulation: string, name: string, euName: string | null, risk: 'low' | 'standard' | 'high') {
+  if (risk === 'standard') {
+    return `${regulation} does not list ${name}, so ${name} has the standard level the regulation gives every country it does not list.`
+  }
+  return `${regulation} lists ${euName ?? name} as a ${risk}-risk country.`
+}
+
+export const TMF_COUNTRY_WORDS =
+  'Tropical moist forest that JRC TMF counts as deforested, and as degraded, in each year, in hectares.'
+export const HANSEN_COUNTRY_WORDS =
+  'Tree cover lost in each year where the canopy covered at least 30%, in hectares. Loss is not the same as deforestation.'
+export const COUNTRY_NOT_IN_DATASET = 'this dataset has no figures for the country.'
+
+/* Satellite pictures: loaded only on request, each said with its date and Copernicus's own cloud figure. */
+export const ONE_PLOT_PER_LOOKUP = 'This file holds several plots. Pick one: a lookup covers one plot at a time.'
+export const SHOW_PICTURES = 'Show satellite pictures'
+export const PICTURES_BUSY = 'Asking Copernicus…'
+export const BEFORE_PICTURE = 'Late 2020'
+export const RECENT_PICTURE = 'Last 90 days'
+export const PICTURE_WORDS =
+  'The clearest Sentinel-2 picture of the box around the plot in each period, as Copernicus reports cloud. Compare them yourself: the app draws no conclusion from them.'
+export const cloudSentence = (cloudCover: number) =>
+  `Copernicus reports ${cloudCover}% cloud over the whole satellite tile this picture comes from, not just this box.`
+export const pictureAlt = (date: string) => `Satellite picture of the box around the plot, ${date}`
+
+/* A plot's result (plan 3, task 5). Each line says what its map shows, never a verdict, and no
+ * plot line may hold "compliant", "deforestation-free", "risk", "pass" or "fail". */
+export const percent = (share: number) => `${(share * 100).toLocaleString('en', { maximumFractionDigits: 1 })}%`
+export const plotSize = (hectares: number) =>
+  `The plot is about ${hectares.toLocaleString('en', { maximumFractionDigits: 1 })} hectares.`
+export function gfc2020PlotSentence({ forest, notForest, notCovered }: { forest: number; notForest: number; notCovered: number }) {
+  const covered = `The map labels ${percent(forest)} of the plot Forest and ${percent(notForest)} Non-forest, at the end of 2020.`
+  return notCovered > 0 ? `${covered} It does not cover the other ${percent(notCovered)}.` : covered
+}
+export const HANSEN_PLOT_WORDS =
+  'Tree cover the map shows lost inside the plot in each year since 2021, in hectares. It counts trees removed or dead for any reason, in plantations too, so loss is not the same as deforestation.'
+export const notCoveredSentence = (share: number) => `The map does not cover ${percent(share)} of the plot.`
+export const NO_VALUE_FOR_PLOT = 'the map has no value for this plot.'
+export const mapUnreachable = (map: string) => `${map} could not be reached just now. Please try again in a moment.`
+
+/* The map on the entry page (task 6). */
+export const BASEMAP_UNREACHABLE = 'The background map could not be reached just now.'
+export const BASEMAP_REFUSED = 'Not a basemap file.'
+export const MAP_LABEL = 'Map for drawing a plot'
+export const MAP_HINT =
+  'Draw an outline: click each corner, then click the first corner again. Or drop a circle: click its centre, move out to its edge, and click again.'
+export const DRAW_OUTLINE = 'Draw an outline'
+export const DRAW_CIRCLE = 'Drop a circle'
+export const EDIT_SHAPE = 'Move or reshape'
+export const CLEAR_SHAPE = 'Clear'
+export const LOOK_UP_PLOT = 'Look up this plot'
+export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can still be looked up.'

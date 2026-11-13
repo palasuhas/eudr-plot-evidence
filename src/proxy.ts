@@ -20,11 +20,15 @@
  *     Next reads the nonce off the request's policy header and stamps its own scripts; the layout
  *     stamps its own from `x-nonce`. Pages must render per request for this, so the root layout
  *     reads the request. `style-src-attr 'unsafe-inline'` because a style attribute runs no code.
- *     The map's tile hosts join `img-src` and `connect-src` when the map arrives, not before.
+ *     No map host joins: the map's background comes through S3's own /api/basemap. MapLibre's
+ *     worker loads from the app's own static files, and needs `worker-src 'self'` because
+ *     'strict-dynamic' makes script-src, which workers fall back to, ignore 'self'.
  *   'unsafe-eval' in development only
  *     React rebuilds error stacks with `eval` under `next dev`.
  *   config.matcher
- *     Skips the build's static files and the icon, which run no script.
+ *     Skips the build's static files, the icon and the basemap relay's tiles, which run no script.
+ *     The relay is skipped so each tile is not a proxy call as well (review DEP-L1); every other
+ *     API route keeps the policy, as the pages do.
  *
  * → ../scripts/csp-browser.mjs
  * → ../node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md
@@ -43,6 +47,7 @@ function policy(nonce: string) {
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
+    "worker-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -63,5 +68,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/basemap/).*)'],
 }

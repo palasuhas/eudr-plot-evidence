@@ -1,0 +1,119 @@
+/**
+ * PURPOSE
+ *
+ *   Someone sourcing from a country wants the background: how the EU's own list classes it, and
+ *   how much forest two public datasets say it lost each year. This answers that for any spelling
+ *   the EU list, the ISO list or the two datasets use, and refuses a name it does not know rather
+ *   than guess which country was meant.
+ *
+ * SUMMARY
+ *
+ *   - Returns the EU's class for the country, as Implementing Regulation (EU) 2025/1093 lists it,
+ *     with the regulation named and dated.
+ *   - Returns yearly figures since 2021 from JRC TMF (deforestation and degradation) and from
+ *     Hansen (tree cover loss at 30% canopy), side by side, each with its source.
+ *   - A dataset that has no figures for the country says "Not available".
+ *   - Every line is background for the country, never evidence about a plot.
+ *   - An unknown name is refused in a plain sentence, with no suggestion applied.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   The data is countries-data.json, built by scripts/build-countries.mjs from the three sources.
+ *   normalise and the name index are adapted from Odyss's src/lib/countries.ts (plan 2, R3): codes
+ *   and display names claim a spelling first, aliases only fill what is left, so "Congo" stays
+ *   the Republic of the Congo, as the EU list uses it.
+ *   Odyss's spelling suggestion is left out: the task asks for a refusal, and a suggestion can
+ *   come later if people mistype.
+ *
+ * → ../../scripts/build-countries.mjs
+ * → ../../scripts/countries.test.mjs
+ * → ../../docs/plans/3-plot-lookup/plot-lookup-tasks.md
+ */
+import 'server-only'
+import data from './countries-data.json' with { type: 'json' }
+import { NOT_AVAILABLE } from './wording'
+
+export type RiskClass = 'low' | 'standard' | 'high'
+type Country = {
+  name: string
+  aliases: string[]
+  risk: RiskClass
+  euName?: string
+  tmf?: Record<string, { deforestation: number; degradation: number }>
+  hansen?: Record<string, number>
+}
+const COUNTRIES = data.countries as Record<string, Country>
+
+export const EU_RISK_SOURCE = {
+  name: 'Commission Implementing Regulation (EU) 2025/1093',
+  date: '22 May 2025',
+  link: 'http://data.europa.eu/eli/reg_impl/2025/1093/oj',
+} as const
+export const TMF_COUNTRY_SOURCE = {
+  name: 'JRC Tropical Moist Forest (TMF) country statistics',
+  version: 'February 2026',
+  link: 'https://forobs.jrc.ec.europa.eu/TMF/data',
+} as const
+export const HANSEN_COUNTRY_SOURCE = {
+  name: 'Hansen/UMD/Google/USGS/NASA tree cover loss, country figures by Global Forest Watch',
+  version: '2025 edition, file of 28 April 2026',
+  link: 'https://www.globalforestwatch.org/dashboards/global/',
+} as const
+
+export type CountryAnswer = {
+  country: { code: string; name: string; euName: string | null }
+  risk: RiskClass
+  tmf: { year: number; deforestation: number; degradation: number }[] | typeof NOT_AVAILABLE
+  hansen: { year: number; loss: number }[] | typeof NOT_AVAILABLE
+  built: string
+  sources: { eu: typeof EU_RISK_SOURCE; tmf: typeof TMF_COUNTRY_SOURCE; hansen: typeof HANSEN_COUNTRY_SOURCE }
+}
+
+export function normalise(input: string): string {
+  return input
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[’‘]/g, "'")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+/* Normalised spelling -> ISO3. Alias-first would silently return the wrong Congo. */
+const INDEX = (() => {
+  const index = new Map<string, string>()
+  for (const [code, { name, euName }] of Object.entries(COUNTRIES)) {
+    for (const spelling of [code, name, euName]) if (spelling) index.set(normalise(spelling), code)
+  }
+  for (const [code, { aliases }] of Object.entries(COUNTRIES)) {
+    for (const alias of aliases) if (!index.has(normalise(alias))) index.set(normalise(alias), code)
+  }
+  return index
+})()
+
+const unknown = (name: string) =>
+  `S3 does not recognise "${name.slice(0, 60)}" as a country. Please check the spelling, or use the country's English name.`
+
+export function lookupCountry(input: unknown): { answer: CountryAnswer } | { error: string } {
+  const name = typeof input === 'string' ? input.trim() : ''
+  if (!name) return { error: 'Please type a country name, such as Ghana.' }
+  const code = INDEX.get(normalise(name))
+  if (!code) return { error: unknown(name) }
+
+  const country = COUNTRIES[code]
+  const years = (record: object | undefined) =>
+    Object.keys(record ?? {}).map(Number).sort((a, b) => a - b)
+  return {
+    answer: {
+      country: { code, name: country.name, euName: country.euName ?? null },
+      risk: country.risk,
+      tmf: country.tmf
+        ? years(country.tmf).map((year) => ({ year, ...country.tmf![year] }))
+        : NOT_AVAILABLE,
+      hansen: country.hansen
+        ? years(country.hansen).map((year) => ({ year, loss: country.hansen![year] }))
+        : NOT_AVAILABLE,
+      built: data.built,
+      sources: { eu: EU_RISK_SOURCE, tmf: TMF_COUNTRY_SOURCE, hansen: HANSEN_COUNTRY_SOURCE },
+    },
+  }
+}

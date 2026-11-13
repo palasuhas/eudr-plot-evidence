@@ -1,0 +1,147 @@
+/**
+ * PURPOSE
+ *
+ *   The map is done when a person can draw a plot on it and read what the forest maps show, and
+ *   when their browser never talked to anyone but S3 to do it. This does both in a sealed headless
+ *   Chrome against a local production build, with real mouse clicks on the map.
+ *
+ * SUMMARY
+ *
+ *   - Local build: `npm run build`, then node scripts/map-browser.mjs
+ *   - Loads the page, waits for the map, and counts the bytes its first view cost.
+ *   - Fails if the page asked any host but its own, if the map's credit line is missing, or if the
+ *     page scrolls sideways at 400 px.
+ *   - Pastes an outline and checks the map shows it, then draws a square by clicking its corners,
+ *     presses "Look up this plot" and waits for both map lines.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   Not in `npm test`: it needs Chrome, OpenFreeMap and the live forest maps.
+ *   Hosts
+ *     Every request DevTools reports for the page, its worker's tile requests included, is
+ *     checked against the server's own origin. `data:` and `blob:` addresses never leave Chrome.
+ *   Bytes
+ *     Sum of `encodedDataLength`, the bytes on the wire, for /api/basemap requests until none has
+ *     been made for two seconds. At this view, zoom 1, a different starting view costs differently.
+ *   Clicks
+ *     Input.dispatchMouseEvent, which Chrome turns into the pointer events Terra Draw listens for.
+ *
+ * → ../src/components/PlotMap.tsx, ../src/lib/basemap.ts
+ * → ./shoot.mjs, ./plot-browser.mjs
+ */
+import assert from 'node:assert/strict'
+import { execSync } from 'node:child_process'
+import path from 'node:path'
+import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+
+const PORTS = { server: 3169, chrome: 9369 }
+const SHOTS = process.env.SHOTS
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/* About 1 km by 1 km near Soubré, Côte d'Ivoire, as in plot-browser.mjs. */
+const IVORY = { type: 'Polygon', coordinates: [[[-6.6, 5.8], [-6.591, 5.8], [-6.591, 5.791], [-6.6, 5.791], [-6.6, 5.8]]] }
+
+await withServer(
+  async (base) => {
+    await withChrome(
+      async (page) => {
+        const requests = new Map()
+        page.on(({ method, params }) => {
+          if (method === 'Network.requestWillBeSent') requests.set(params.requestId, { url: params.request.url, bytes: 0 })
+          if (method === 'Network.loadingFinished' && requests.has(params.requestId))
+            requests.get(params.requestId).bytes = params.encodedDataLength
+        })
+        /* The map's worker fetches the vector tiles: attach to it paused, watch it, then let it run. */
+        page.on(async ({ method, params }) => {
+          if (method !== 'Target.attachedToTarget') return
+          await page.cdp('Network.enable', {}, params.sessionId)
+          await page.cdp('Runtime.runIfWaitingForDebugger', {}, params.sessionId)
+        })
+        await page.cdp('Network.enable')
+        await page.cdp('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true })
+        await page.onNewDocument(WATCH_ERRORS)
+        await page.go(base)
+
+        const basemap = () => [...requests.values()].filter((r) => r.url.includes('/api/basemap/'))
+        await page.wait(`document.querySelector('[data-plot-map] canvas')`, { timeout: 30_000 })
+        for (let seen = -1; seen !== basemap().length; ) {
+          seen = basemap().length
+          await sleep(2000)
+        }
+        const first = basemap()
+        const total = first.reduce((sum, r) => sum + r.bytes, 0)
+        const kinds = {}
+        for (const r of first) {
+          const kind = r.url.match(/\/api\/basemap\/([a-z_]+)/)[1]
+          kinds[kind] = (kinds[kind] ?? 0) + r.bytes
+        }
+        console.log(`ok   first map view: ${first.length} basemap requests, ${(total / 1024).toFixed(0)} KB on the wire ${JSON.stringify(kinds)}`)
+        assert.ok(first.some((r) => r.url.endsWith('.pbf') && r.url.includes('/planet/')), 'no vector tile was requested')
+
+        const credit = await page.run(`document.querySelector('.maplibregl-ctrl-attrib')?.textContent ?? ''`)
+        for (const name of ['OpenFreeMap', 'OpenMapTiles', 'OpenStreetMap']) assert.ok(credit.includes(name), `the map does not credit ${name}`)
+        console.log('ok   the map credits OpenFreeMap, OpenMapTiles and OpenStreetMap')
+
+        await page.resize(400)
+        assert.ok(await page.run('document.documentElement.scrollWidth <= 400'), 'the page scrolls sideways at 400 px')
+        console.log('ok   no sideways scroll at 400 px')
+        await page.resize(1280)
+
+        /* A pasted file shows on the map before it is sent: the map moves to it. */
+        await page.run(`(() => {
+          const area = document.querySelector('textarea[name=geojson]')
+          const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set
+          set.call(area, ${JSON.stringify(JSON.stringify(IVORY))})
+          area.dispatchEvent(new Event('input', { bubbles: true }))
+        })()`)
+        await sleep(2500)
+        if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-file.png'))}`)
+
+        /* Draw a square by clicking its corners, then the first corner again to close it. */
+        await page.run(`document.querySelector('[data-plot-map]').scrollIntoView({ block: 'center' })`)
+        await sleep(300)
+        const box = await page.run(`(() => { const r = document.querySelector('[data-plot-map] canvas').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height } })()`)
+        const cx = box.x + box.width / 2
+        const cy = box.y + box.height / 2
+        const corners = [[-60, -60], [60, -60], [60, 60], [-60, 60], [-60, -60]]
+        for (const [dx, dy] of corners) {
+          const at = { x: cx + dx, y: cy + dy, button: 'left', clickCount: 1 }
+          await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y })
+          await sleep(80)
+          await page.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', ...at })
+          await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at })
+          await sleep(250)
+        }
+        const lookUp = `[...document.querySelectorAll('button')].find((b) => b.innerText.includes('Look up this plot'))`
+        await page.wait(`!${lookUp}.disabled`, { timeout: 5000 })
+        console.log('ok   a square drawn by clicking its corners')
+        if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-drawn.png'))}`)
+
+        await page.run(`${lookUp}.click()`)
+        await page.wait(`document.querySelector('[data-plot-answer] [data-line=hansen]') || document.querySelector('[role=alert]')`, { timeout: 60_000 })
+        const shown = await page.run(`({
+          alert: document.querySelector('[role=alert]')?.innerText ?? null,
+          size: document.querySelector('[data-plot-answer] p')?.innerText ?? '',
+          gfc2020: document.querySelector('[data-plot-answer] [data-line=gfc2020]')?.innerText ?? '',
+          hansen: document.querySelector('[data-plot-answer] [data-line=hansen]')?.innerText ?? '',
+        })`)
+        assert.equal(shown.alert, null, `the page showed "${shown.alert}"`)
+        assert.match(shown.gfc2020, /GFC2020/)
+        assert.match(shown.hansen, /Global Forest Change/)
+        console.log(`ok   the drawn plot looked up: ${shown.size}; both map lines shown`)
+        if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-answer.png'))}`)
+
+        const own = new URL(base).origin
+        const outside = [...requests.values()].map((r) => r.url).filter((u) => !u.startsWith(own) && !/^(data|blob):/.test(u))
+        assert.deepEqual(outside, [], 'the page asked a host other than its own')
+        console.log(`ok   all ${requests.size} requests went to ${own} only`)
+
+        assert.deepEqual(await page.run('window.__errors'), [], 'script errors or refused scripts')
+        console.log('ok   no script error and no refused script')
+      },
+      { port: PORTS.chrome },
+    )
+  },
+  { port: PORTS.server },
+)
+console.log(`on a local production build of ${execSync('git rev-parse --short HEAD').toString().trim()}`)

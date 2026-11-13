@@ -54,7 +54,7 @@ async function drive(base) {
         await page.run(`(() => {
           document.querySelector('input[name=latitude]').value = ${JSON.stringify(String(spot.latitude))}
           document.querySelector('input[name=longitude]').value = ${JSON.stringify(String(spot.longitude))}
-          document.querySelector('form button[type=submit]').click()
+          document.querySelector('input[name=latitude]').form.querySelector('button[type=submit]').click()
         })()`)
         const here = `At latitude ${spot.latitude}, longitude ${spot.longitude}`
         await page.wait(`document.querySelector("[data-answer]")?.innerText.includes(${JSON.stringify(here)})`, {
@@ -62,7 +62,7 @@ async function drive(base) {
         })
         const shown = await page.run(`({
           answer: document.querySelector('[data-answer]').innerText,
-          source: document.querySelector('[data-source]')?.innerText ?? '',
+          source: document.querySelector('[data-answer] [data-source]')?.innerText ?? '',
         })`)
         assert.ok(shown.answer.includes(EXPECT[spot.expect]), `${spot.name}: expected "${EXPECT[spot.expect]}", saw "${shown.answer}"`)
         assert.match(shown.source, /GFC2020.*version 4, map year 2020/s, `${spot.name}: source line missing or wrong`)

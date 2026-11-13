@@ -10,6 +10,7 @@
  *   - Every page renders per request, so each one carries a fresh script policy.
  *   - A theme chosen on this browser is applied before the first paint; "follow my computer" is
  *     left to the stylesheet.
+ *   - The header links home and to the sources and method page on every page.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -28,6 +29,7 @@
  */
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import "./globals.css";
@@ -67,8 +69,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col font-sans">
         <header className="flex items-center justify-between gap-4 border-b border-line bg-surface px-4 py-3">
-          <span className="font-semibold">EUDR plot evidence</span>
-          <ThemeToggle />
+          <Link href="/" className="font-semibold">
+            EUDR plot evidence
+          </Link>
+          <nav className="flex items-center gap-4">
+            <Link href="/method" className="text-sm underline">
+              Sources and method
+            </Link>
+            <ThemeToggle />
+          </nav>
         </header>
         {children}
       </body>

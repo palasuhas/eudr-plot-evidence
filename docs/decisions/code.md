@@ -190,6 +190,47 @@ more than a few lines, and the Copernicus key's reader in the next plan needs th
 **Cost.** A package of two files and no code of its own. Every way of running server code outside
 Next, the tests and the live map script, has to pass the server condition, or the import throws.
 
+## The map uses MapLibre and Terra Draw
+
+**Decision.** Added 2026-11-13, at the owner's word (plan 3, task 6). The entry page's map uses three
+packages, each pinned to an exact version: `maplibre-gl` 6.16.0 draws the map, `terra-draw` 1.39.0
+lets a person draw an outline or a circle on it, and `terra-draw-maplibre-gl-adapter` 1.5.0 joins the
+two. Each passed the plan's five checks, recorded below as run on 2026-11-13.
+
+**Why.** A map that pans, zooms and draws vector tiles is many thousands of lines of WebGL, and
+drawing and reshaping a polygon with corner handles is thousands more. Neither is a few lines.
+
+### maplibre-gl 6.16.0
+
+- **Licence:** BSD-3-Clause. Its 23 new dependencies are each MIT, ISC, BSD-2-Clause, BSD-3-Clause
+  or MIT-or-Apache-2.0.
+- **Maintained by a known publisher:** the MapLibre organisation, github.com/maplibre/maplibre-gl-js.
+- **npm audit:** `npm audit --omit=dev` finds 0 vulnerabilities after all three are installed.
+- **No install script:** none in it or in any of its new dependencies.
+- **Pinned:** `"maplibre-gl": "6.16.0"` in `package.json`, with its integrity hash in the lockfile.
+  6.17 and 6.18 exist but were younger than this machine's npm seven-day `min-release-age`, which
+  was left on.
+
+### terra-draw 1.39.0
+
+- **Licence:** MIT. No dependencies of its own.
+- **Maintained by a known publisher:** James Milner, github.com/JamesLMilner/terra-draw.
+- **npm audit:** 0 vulnerabilities, as above.
+- **No install script.**
+- **Pinned:** `"terra-draw": "1.39.0"`, with its integrity hash in the lockfile.
+
+### terra-draw-maplibre-gl-adapter 1.5.0
+
+- **Licence:** MIT. No dependencies; Terra Draw and MapLibre are its peers.
+- **Maintained by a known publisher:** James Milner, in Terra Draw's repository.
+- **npm audit:** 0 vulnerabilities, as above.
+- **No install script.**
+- **Pinned:** `"terra-draw-maplibre-gl-adapter": "1.5.0"`, with its integrity hash in the lockfile.
+
+**Cost.** About 1.1 MB of map code and a 0.5 MB worker file, loaded only in the browser on the entry
+page. MapLibre's worker needs `worker-src 'self'` in the script policy. Three packages to upgrade
+together, as the adapter follows both of the others.
+
 ## One shape for one idea
 
 **Decision.** One word per idea, everywhere: stored fields, types, variables and screen labels alike.

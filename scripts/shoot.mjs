@@ -155,8 +155,10 @@ async function attach(port, { width, height }) {
 
   let id = 0
   const pending = new Map()
+  const listeners = []
   socket.onmessage = (event) => {
     const message = JSON.parse(event.data)
+    if (message.method) for (const listen of listeners) listen(message)
     const waiting = pending.get(message.id)
     if (!waiting) return
     pending.delete(message.id)
@@ -211,8 +213,12 @@ async function attach(port, { width, height }) {
     },
 
     /** Anything else the DevTools protocol can do. The escape hatch, so this
-     * file does not grow a wrapper per verb. */
-    cdp: send,
+     * file does not grow a wrapper per verb. A third argument sends it to another
+     * session, such as a worker's from Target.attachedToTarget. */
+    cdp: (method, params, session = sessionId) => call(method, params, session),
+
+    /** Every DevTools event, as { method, params, sessionId }, after the domain is enabled. */
+    on: (listen) => listeners.push(listen),
 
     /** Let go of the browser. Called by withChrome; drivers do not. */
     close: () => socket.close(),

@@ -1,0 +1,132 @@
+/**
+ * PURPOSE
+ *
+ *   The method page tells people where every figure comes from and which outside services learn
+ *   roughly where their plot is. Both lists are written here once, beside the readers' own source
+ *   constants, so the page can never name a version the app does not read.
+ *
+ * SUMMARY
+ *
+ *   - Every map, picture and list S3 reads: what it answers, its version, what it covers and its
+ *     licence, with a link.
+ *   - Every outside service that learns roughly where a plot is, and what exactly it learns.
+ *   - Where S3's server runs, and that nothing about a plot is kept.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   SOURCES
+ *     Names, versions and links come from each reader's constant, so a new edition changes one
+ *     place. What each answers, its coverage and its licence are written here, from task 1 and
+ *     the providers' own pages (2026-11-13).
+ *   SERVICES
+ *     Follows Odyss's src/lib/privacy.tsx (plan 2, R4): one entry per outside company, `says`
+ *     following the name. A task that adds a service adds it here in the same change. The owner
+ *     allowed JRC, Copernicus and the Hansen tile host to learn roughly where a plot is, and chose
+ *     to serve the basemap through S3's own server so OpenFreeMap never sees the visitor
+ *     (2026-11-13).
+ *   SERVERS_IN
+ *     `fra1` in ../../vercel.json. A region move changes both.
+ *
+ * → ../app/method/page.tsx
+ * → ../../docs/plans/3-plot-lookup/plot-lookup.md
+ */
+import 'server-only'
+import { GFC2020_SOURCE } from './sources/gfc2020'
+import { HANSEN_SOURCE } from './sources/hansen'
+import { SENTINEL2_SOURCE } from './sources/sentinel2'
+import { EU_RISK_SOURCE, TMF_COUNTRY_SOURCE, HANSEN_COUNTRY_SOURCE } from './countries'
+import { EVIDENCE_LABEL, BACKGROUND_LABEL } from './wording'
+
+export const SERVERS_IN = 'Frankfurt'
+
+type Source = {
+  name: string
+  link: string
+  version: string
+  answers: string
+  covers: string
+  licence: string
+  label: typeof EVIDENCE_LABEL | typeof BACKGROUND_LABEL
+}
+
+export const SOURCES: Source[] = [
+  {
+    ...GFC2020_SOURCE,
+    version: `version ${GFC2020_SOURCE.version}, map year ${GFC2020_SOURCE.date}`,
+    answers: 'What share of a plot, or which single spot, the EU\'s own forest map labelled forest at the end of 2020.',
+    covers: 'The whole world from 80° north to 60° south, in pixels of about 10 metres.',
+    licence: '© European Union, CC BY 4.0.',
+    label: EVIDENCE_LABEL,
+  },
+  {
+    ...HANSEN_SOURCE,
+    version: `${HANSEN_SOURCE.version}, loss years ${HANSEN_SOURCE.date}`,
+    answers:
+      'How many hectares of tree cover inside a plot were lost in each year since 2021. Tree cover loss counts any trees removed or dead, by felling, fire or storm, in plantations too, so it is not the same as deforestation.',
+    covers: 'Land worldwide, in files of 10 by 10 degrees and pixels of about 30 metres. Open sea has no file.',
+    licence: 'CC BY 4.0. Source: Hansen/UMD/Google/USGS/NASA.',
+    label: EVIDENCE_LABEL,
+  },
+  {
+    name: SENTINEL2_SOURCE.name,
+    link: SENTINEL2_SOURCE.link,
+    version: 'the clearest picture from October to December 2020, and from the last 90 days',
+    answers:
+      'What the box around a plot looked like, in two true-colour pictures, only when you press for them. The cloud figure is the one Copernicus reports for the whole satellite tile.',
+    covers: 'Land worldwide, in pixels of 10 metres.',
+    licence: `${SENTINEL2_SOURCE.licence}.`,
+    label: EVIDENCE_LABEL,
+  },
+  {
+    ...EU_RISK_SOURCE,
+    version: EU_RISK_SOURCE.date,
+    answers: 'Which countries the EU lists as low or high risk under its deforestation regulation. Every country it does not list has the standard level.',
+    covers: 'Every country.',
+    licence: 'EU legislation, free to reuse.',
+    label: BACKGROUND_LABEL,
+  },
+  {
+    ...TMF_COUNTRY_SOURCE,
+    answers: 'How many hectares of tropical moist forest each country lost to deforestation, and to degradation, in each year since 2021.',
+    covers: 'Countries with tropical moist forest; others read Not available.',
+    licence: 'Free of charge, without restriction of use. Vancutsem and others, 2021.',
+    label: BACKGROUND_LABEL,
+  },
+  {
+    ...HANSEN_COUNTRY_SOURCE,
+    answers: 'How many hectares of tree cover each country lost in each year since 2021, where the canopy covered at least 30%.',
+    covers: 'Countries and territories worldwide.',
+    licence: 'CC BY 4.0. Source: Hansen/UMD/Google/USGS/NASA, figures by Global Forest Watch.',
+    label: BACKGROUND_LABEL,
+  },
+]
+
+/* Not read yet, and said so, so nobody assumes it is behind a figure. */
+export const NOT_YET_READ =
+  "JRC's Tropical Moist Forest map is not read for plots yet: its download cannot be read in pieces, so how S3 reads it is still to be decided. Its country figures above are read."
+
+export const SERVICES = [
+  {
+    name: 'Vercel',
+    says: ` hosts S3. Its servers in ${SERVERS_IN} run every lookup, and it sees every request to the site, such as your address on the internet and the plot or country you sent. S3 keeps none of it after answering.`,
+  },
+  {
+    name: 'JRC, the European Commission\'s Joint Research Centre,',
+    says: " hosts the 2020 forest map. S3's server reads only the parts of the map under your plot, so JRC can tell roughly where the plot is. It sees S3's server asking, never you.",
+  },
+  {
+    name: 'Google',
+    says: " hosts the tree cover loss map's files. As with JRC, S3's server reads only the parts under your plot, so Google can tell roughly where it is, and never sees you.",
+  },
+  {
+    name: 'Copernicus, the EU\'s Earth observation programme,',
+    says: " sends the satellite pictures, only when you press for them. S3's server asks for the box around your plot, so Copernicus sees that box, never you.",
+  },
+  {
+    name: 'OpenFreeMap',
+    says: " draws the background map. S3's server fetches the map's pieces for the area you look at, so OpenFreeMap learns which areas are viewed, but never your address.",
+  },
+] as const
+
+export const NOTHING_KEPT =
+  'S3 stores no plot, no country and no lookup. It keeps no account, and it writes nothing about a plot to its logs.'

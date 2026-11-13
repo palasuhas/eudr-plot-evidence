@@ -9,12 +9,16 @@ and nothing on screen reads as a verdict.
 
 **Summary.**
 
-- Today it answers one question for one typed coordinate: did JRC's 2020 forest map show forest
-  there? The answer names the map, its version, year and link.
-- Drawing or uploading a plot, more maps, satellite pictures and the EU file check come in later plans.
+- A plot drawn on a map, given as a circle around a point, or pasted or uploaded as GeoJSON is
+  looked up in two maps: JRC's 2020 forest map (the share labelled forest) and the Hansen tree
+  cover loss map (hectares lost each year since 2021). Each line names its map.
+- Satellite pictures from late 2020 and the last 90 days load only when asked for.
+- A country lookup shows the EU's own country list and two datasets' yearly loss, as background.
+- A single coordinate can still be looked up on its own. The EU file check comes in a later plan.
 - Nothing about a plot is stored. Every map read happens on the server.
-- Where things stand is in [`docs/status.md`](docs/status.md); the build plan is in
-  [`docs/plans/2-scaffold/`](docs/plans/2-scaffold/scaffold.md).
+- Where things stand is in [`docs/status.md`](docs/status.md); the current plan is in
+  [`docs/plans/3-plot-lookup/`](docs/plans/3-plot-lookup/plot-lookup.md). Every source is listed
+  on the app's own sources page, `/method`.
 
 ## Running it
 
@@ -29,9 +33,14 @@ You need Node.js 24 or later. Copy `.env.example` to `.env.local` and fill in th
 | `npx next typegen`, then `npx tsc --noEmit` | Type check |
 | `npm run build` | Production build |
 | `node --conditions=react-server --import ./scripts/bundler-resolve.mjs scripts/gfc2020-live.mjs` | Asks JRC's live server about three known spots; needs the internet |
+| `node scripts/build-countries.mjs` | Rebuilds the country data from the EU list, JRC TMF and Hansen; run when a source publishes a new edition |
+| `npm run build`, then `node scripts/plot-browser.mjs` | Looks up two plots in a sealed headless Chrome against a local build; needs the internet and spends about 4 Copernicus units |
 
 ## Sources
 
 The forest map is JRC's Global Forest Cover 2020, version 4, © European Union, reused under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0). See
-[forobs.jrc.ec.europa.eu/GFC](https://forobs.jrc.ec.europa.eu/GFC).
+[forobs.jrc.ec.europa.eu/GFC](https://forobs.jrc.ec.europa.eu/GFC). Tree cover loss is Hansen
+GFC-2025-v1.13, CC BY 4.0, credit Hansen/UMD/Google/USGS/NASA. Pictures contain modified
+Copernicus Sentinel data. The background map is OpenFreeMap, © OpenMapTiles, data from
+OpenStreetMap. Every source, the country data's included, is on the app's `/method` page.
