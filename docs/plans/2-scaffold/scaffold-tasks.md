@@ -18,7 +18,7 @@ merged into the plan branch.
 | # | Task | Status | Landed | Not verified |
 | --- | --- | --- | --- | --- |
 | 1 | GitHub repository and Vercel project | done, by the owner | 2026-11-13: [`palasuhas/eudr-plot-evidence`](https://github.com/palasuhas/eudr-plot-evidence), private; Vercel project `suhas-1596/eudr-plot-evidence`; first deployment Ready at `25ed6ed` | The course's teaching lead was not asked first: the owner chose a personal repository, to move to the course's organisation later. A branch preview has not been seen yet, only a production deployment. |
-| 2 | The forest map read from Node.js | not started | — | Checked early, 2026-11-13, by a throwaway script: the map is one 38 GB file, DEFLATE-compressed, which Node's own `zlib` reads. The sea reads 0, like the Sahara, so the done-when's "Not available" over the sea cannot pass as written. |
+| 2 | The forest map read from Node.js | not started | — | Checked early, 2026-11-13, by a throwaway script: the map is one 38 GB file, DEFLATE-compressed, which Node's own `zlib` reads. The sea reads 0, like the Sahara, so the done-when now tests "Not available" outside the map's coverage instead (owner, 2026-11-13). The coverage, 80° N to 60° S, was read from the file's header, not JRC's documentation. |
 | 3 | Repo settings, safety headers, health route | not started | — | — |
 | 4 | Per-request script policy | blocked by 3 | — | — |
 | 5 | Page shell | blocked by 3 | — | — |
@@ -60,8 +60,9 @@ This is the atlas's task t08, with t07 folded in.
   entry is written.
 
 **Done when** an offline check, run by `npm test` against bytes recorded from the real file, returns
-forest for a deep-Amazon spot and not forest for a Sahara spot, and "Not available" for a spot over
-the sea. A live script kept outside `npm test` returns the same three answers from JRC's server, and
+forest for a deep-Amazon spot and not forest for a Sahara spot, and "Not available" for a spot
+outside the map's coverage, north of 80° or south of 60°. A spot over the sea reads not forest,
+because the map stores the sea as 0, like bare land (owner's choice, 2026-11-13). A live script kept outside `npm test` returns the same three answers from JRC's server, and
 its timing is written in the progress row.
 
 **Blocked by** nothing.
