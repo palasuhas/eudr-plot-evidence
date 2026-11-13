@@ -79,13 +79,25 @@ nobody has checked yet. This page holds the present only.
 
 ## Where things stand
 
-**The live commit is `0f46e05` on `main`**, made 2026-11-13: a guide to free UI tools and their
-licences filed in a new folder, `docs/4_Tool Guides/`, at the owner's request. Before it, `aa3a1d1`
-was the session-end doc sweep recording the owner's approval of plan 2, `6658e64` recorded the
-atlas's S3 Links page, `0324e61` the owner's stateless v1, and `da49c8b` added plan 2. No app code has changed since
-`be800f9`, the squash-merge of `kit/finish-install`, which finished the kit's install. No branch is
-open. There is no remote yet: creating the GitHub repository is the owner's task 1 in plan 2 (also
-plan 1's task 1).
+**`main` is on GitHub,** at
+[`palasuhas/eudr-plot-evidence`](https://github.com/palasuhas/eudr-plot-evidence), private, since
+2026-11-13. The owner created it on their personal account; it moves to the course's organisation
+later. The same day the owner created the Vercel project `suhas-1596/eudr-plot-evidence`, linked to
+the repository, so every push to `main` deploys and every other branch gets a preview. It runs in
+Vercel's default US region until plan 2's task 3 sets `fra1`. `eabbd11` added
+[`architecture.md`](architecture.md), the design drawn from plan 2 before any app code. No app
+code has changed since `be800f9`, the squash-merge of `kit/finish-install`. No branch is open.
+
+- **Commits are signed as `palasuhas`,** in the machine's global git config, at the owner's request
+  on 2026-11-13. The first deployment was refused because its commits came from the owner's other
+  GitHub account, and Vercel's free plan deploys only commits by the GitHub account linked to its
+  login. The address is `palasuhas`'s GitHub no-reply address, so no inbox shows in the history.
+- **Node.js 26 is the target.** It became the long-term support line on 2026-10-28, and Vercel
+  already builds with 26.x. This machine still runs 24.20.0 until the owner upgrades it; plan 2's
+  task 3 pins 26 in `package.json`.
+- **`sp-autorun-a-plan` now allows a sealed headless Chrome** (`778d396`, the owner's call on
+  2026-11-13), the same four conditions as `CLAUDE.md`. Browser-driving MCP tools stay banned in an
+  unattended run.
 
 - **The kit:** what was copied, changed and left out, and why, is in
   [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md).
@@ -108,7 +120,8 @@ plan 1's task 1).
   script policy, secret check and theme toggle are adapted. It is in
   [`plans/2-scaffold/`](plans/2-scaffold/scaffold.md), written 2026-11-13 from a `tc-ai-architect`
   review. **The owner approved it on 2026-11-13.** Four recommendations in its open questions still
-  await the owner, and no task has started.
+  await the owner. Task 1, the repository and the Vercel project, is the owner's and done but for
+  a first deployment shown Ready; no other task has started.
 - **S3 v1 stores nothing,** decided by the owner on 2026-11-13 (atlas decision d08): no database and
   no sign-in. Plan 1 waits until saved plots arrive, and atlas task t15 is closed by it.
 - **Decisions made with the owner on 2026-11-05, recorded in plan 1:**
@@ -320,6 +333,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `eabbd11` | `architecture.md`: four diagrams of S3's design, from plan 2, in rekhas-kitchen's layout |
+| `778d396` | `sp-autorun-a-plan` allows a sealed headless Chrome |
 | `0f46e05` | The free UI tools guide (PDF, 3 Oct 2026) filed in `docs/4_Tool Guides/`, with a README |
 | `6b8e2c0` | `status.md` pointed at `aa3a1d1` |
 | `aa3a1d1` | Plan 2 approved by the owner; docs swept at session end (plan 1 waits for saved plots) |
