@@ -14,10 +14,11 @@ and nothing on screen reads as a verdict.
   cover loss map (hectares lost each year since 2021). Each line names its map.
 - Satellite pictures from late 2020 and the last 90 days load only when asked for.
 - A country lookup shows the EU's own country list and two datasets' yearly loss, as background.
-- A single coordinate can still be looked up on its own. The EU file check comes in a later plan.
-- Nothing about a plot is stored. Every map read happens on the server.
+- A single coordinate can still be looked up on its own. The EU file check comes in plan 4.
+- Nothing about a plot is stored yet. Every map read happens on the server. Plan 4 adds sign-in and
+  saved plots on Neon.
 - Where things stand is in [`docs/status.md`](docs/status.md); the current plan is in
-  [`docs/plans/3-plot-lookup/`](docs/plans/3-plot-lookup/plot-lookup.md). Every source is listed
+  [`docs/plans/4-finish/`](docs/plans/4-finish/finish.md). Every source is listed
   on the app's own sources page, `/method`.
 
 ## Running it

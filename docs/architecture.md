@@ -8,8 +8,9 @@ map is read, and why nothing about the spot is kept, without reading any code.
 
 - One app on Vercel, in Frankfurt, serves the page and does every map read on its own server. The
   person's browser never talks to the forest-map servers.
-- The app stores nothing. There is no database and no sign-in in version one (owner, 2026-11-13,
-  atlas decision d08).
+- The app stores nothing yet: there is no database and no sign-in. Plan 4 adds both, on Neon with
+  Better Auth, so signed-in people can save plots (owner, 2026-11-15, reversing atlas decision d08 of
+  2026-11-13). These pictures show the app as built.
 - The forest map is read a small piece at a time, so one lookup fetches only the bytes it needs.
   The only thing kept in memory is the map's own header, which holds no location.
 - **Drawn from [plan 2, the scaffold](plans/2-scaffold/scaffold.md) before the code, and checked

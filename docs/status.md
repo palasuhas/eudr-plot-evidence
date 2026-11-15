@@ -133,7 +133,8 @@ the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
   `PRODUCT.md`, so the plugin's step that proposes design directions refuses to run. One can now
   be written for S3.
 - **Plan 1, the foundation:** two Neon projects, database roles and row rules, sign-in, storage and
-  backups. It is in [`plans/1-foundation/`](plans/1-foundation/foundation.md), written and on hold.
+  backups. It is in [`plans/1-foundation/`](plans/1-foundation/foundation.md), written for the food
+  app and **superseded on 2026-11-15 by plan 4**, which builds its design for S3.
   The kit parts of its task 2 are done early.
 - **Plan 2, the scaffold:** S3's skeleton, from the repo and Vercel project to a point lookup that
   reads the JRC forest map on a preview. No database or sign-in: plan 1 waits. Odyss's headers,
@@ -208,12 +209,15 @@ Waiting on the owner:
   there; this file does not repeat them. The course ends 24 November.
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
+- Plan 4, approved 2026-11-15, starts with the owner's steps:
+  - **Task 2, urgent: the firewall rules** (plan 3's task 8, which plan 3 merged without). Until
+    they are set, anyone can spend the live site's Copernicus allowance through `/api/pictures`. Then
+    the OpenRouter key with a spending cap. Steps and checks are in
+    [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
+  - **Task 3: ask the STL** whether the graders accept Neon in place of Supabase, then create the two
+    Neon projects.
+  - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
 - Plan 3, from its unattended run of 2026-11-13:
-  - **Task 8, now urgent: the plan is on `main` without it** (merged 2026-11-14 at `49ee0aa`). Until
-    it is set, anyone can spend the live site's Copernicus allowance through `/api/pictures`. A
-    Vercel firewall rate limit on `/api/pictures` (about 5 presses a minute per visitor suggested;
-    each costs about 2 Copernicus units), and a generous one on `/api/basemap/*` (a map view loads
-    dozens of tiles). Then a session checks a 429. Task 11 waits on it.
   - PR #3's review left these by choice, all optional tidy-ups: the build script's country-name
     cleaner differs from the app's (RV3-7), licence credit lines repeated in the components (RV3-8),
     helpers exported but used only in their own file (RV3-10), the corners' bounding box worked out
@@ -221,12 +225,10 @@ Waiting on the owner:
     read one after another rather than together (CR-6). A single-spot lookup still reads up to 4 MB
     before refusing over 1 KB (RV3-4): the server cannot tell a spot from a plot before reading.
   - Email info@openfreemap.org to confirm relaying its map fits its terms (Q8).
-- Plan 1's own text still describes the food app.
 - The one word for the Agribalyse entry used in place of a product ("stand-in", "proxy" or "match")
   is needed only if the food app comes back.
-- Plan 1's own open questions:
-  - an email sender for sign-in;
-  - GDPR agreements with Neon and Vercel on free plans;
+- Still open from plan 1, now carried by plan 4 (an email sender was ruled out and the GDPR terms go
+  to plan 4's task 9, both on 2026-11-15):
   - Vercel Hobby being non-commercial;
   - when the repo moves to the course's GitHub organisation. It sits on the owner's personal
     account for now, with the third-party PDFs and course handbooks in it, as the owner chose on
@@ -234,13 +236,13 @@ Waiting on the owner:
 
 Waiting on the owner, from plan 2's unattended run:
 
-- Revoke the preview bypass secret in Vercel when no more preview checks are planned; a new one
-  can be made at any time.
-- Review the eight answered questions, then "conclude" to take `plan/scaffold` towards `main`.
-- Branch protection on GitHub, if a failing check should block a merge. The workflow runs, but
-  nothing yet makes it required.
-- Before launch: a separate Copernicus client for Preview, so a leaked preview cannot spend the live
-  site's allowance. `CDSE_CLIENT_SECRET` is marked Sensitive in both scopes (owner, 2026-11-13).
+- Revoke the preview bypass secret in Vercel when no more preview checks are planned (plan 4, task
+  25); a new one can be made at any time.
+- Branch protection on GitHub, if a failing check should block a merge (plan 4, task 21, optional).
+  The workflow runs, but nothing yet makes it required.
+- Before launch: a separate Copernicus client for Preview (plan 4, task 21), so a leaked preview
+  cannot spend the live site's allowance. `CDSE_CLIENT_SECRET` is marked Sensitive in both scopes
+  (owner, 2026-11-13).
 
 ## Not verified
 
@@ -442,6 +444,9 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `9c0a592` | `status.md`: the atlas's d07, d08, s12 and s13 updated to match plan 4; docs swept at session end in the commit after it |
+| `caba169` | `CLAUDE.md`: the Neon design is now built by plan 4, and S3 v1 stores saved plots (owner, 2026-11-15) |
+| `bac9bb3` | Plan 4, finishing S3 v1, written and approved: every requirement of the course brief mapped to a task; Neon and sign-in from plan 1's design, which it supersedes; atlas d08 reversed |
 | `49ee0aa` | Plan 3, the plot lookup, merged through PR #3 after a diff and security review; its fixes are one shared `send` and `Source` for the lookups, a guard on map-file grid sizes, and basemap tiles skipping the proxy |
 | `0088f37` | `CLAUDE.md`: a named source's own classification may be quoted (plan 3, Q3); the owner's rulings copied |
 | `4ddbf6e` | Plan 3's task list and questions copied from `plan/plot-lookup` after each task (`4ddbf6e` to `741bf3a`, six commits) |

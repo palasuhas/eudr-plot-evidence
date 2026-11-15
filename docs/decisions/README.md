@@ -38,6 +38,8 @@ How the work itself is run, and how code proves what it claims.
 | [`screens.md`](screens.md) | How layers on a screen are told apart in light and dark mode |
 
 The product's decisions so far (S3 as the capstone, its v1 scope, the GFW API parked, a v1 that
-stores nothing) are kept in the atlas's S3 project section, linked from [`../status.md`](../status.md).
+stored nothing, reversed on 2026-11-15 for saved plots on Neon) are kept in the atlas's S3 project
+section, linked from [`../status.md`](../status.md).
 The reasons for the scaffold's choices sit in [`../plans/2-scaffold/scaffold.md`](../plans/2-scaffold/scaffold.md),
-approved 2026-11-13, and those of the foundation, on hold, in [`../plans/1-foundation/foundation.md`](../plans/1-foundation/foundation.md).
+approved 2026-11-13; those of the foundation in [`../plans/1-foundation/foundation.md`](../plans/1-foundation/foundation.md),
+superseded on 2026-11-15 by [`../plans/4-finish/finish.md`](../plans/4-finish/finish.md), which builds its design for S3.
