@@ -177,8 +177,8 @@ the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
   [`plans/4-finish/`](plans/4-finish/finish.md), 25 tasks, written 2026-11-15 and **approved by
   the owner the same day**, with its open questions settled: Neon kept (the owner asks the STL), Case
   2, 20 AI calls a day, accounts erased after 12 months unused, GDPR terms checked and stated, outline
-  and slides for the talk. This closes atlas decision d07 and reverses d08; the atlas itself was not
-  edited. Still open: the talk's date. Nothing started.
+  and slides for the talk. This closes atlas decision d07 and reverses d08, both updated in the atlas
+  with scope rows s12 and s13 moved to v1. Still open: the talk's date. Nothing started.
 - **Three rival tools were tried by hand on 2026-11-13** (atlas task t06, now closed): Polygon One,
   WHISP and EUDR Tools, with made-up plots only. The file check is crowded; S3's difference is named
   maps, pictures and no verdict. The record is
@@ -188,8 +188,7 @@ the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
   it; and no result shows a verdict, risk label, grade, score, seal or badge.
 - **S3 v1 gets a database and sign-in after all** (owner, 2026-11-15), reversing atlas decision d08
   of 2026-11-13, so that it meets the course's brief: a signed-in person saves plots and their dated
-  results. Plan 4 builds it to plan 1's design, and plan 1 is superseded. The atlas still shows d08
-  as made; it was not edited.
+  results. Plan 4 builds it to plan 1's design, and plan 1 is superseded. The atlas's d08 says so.
 - **Decisions made with the owner on 2026-11-05, recorded in plan 1:**
   - Neon replaces Supabase entirely.
   - Sign-in is Better Auth, in the app's own tables.
