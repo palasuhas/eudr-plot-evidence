@@ -2,6 +2,9 @@
 
 *Written 2026-11-05. Tasks: [`foundation-tasks.md`](foundation-tasks.md). Nothing here is repeated there.*
 
+*Superseded on 2026-11-15 by [plan 4](../4-finish/finish.md#the-database-from-plan-1), which builds
+this design for S3 (the owner's choice). Left as written, as a record.*
+
 *On hold since 2026-11-05. The app's design, its unique selling point and the advantage it gives its
 users are brainstormed first. This plan is then approved or revised.*
 

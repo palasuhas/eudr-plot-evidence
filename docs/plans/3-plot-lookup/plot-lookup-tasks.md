@@ -8,7 +8,9 @@ and country on a Vercel preview, each with a check that proves it.
 
 **Summary.** Written and approved by the owner on 2026-11-13. Tasks 1 to 7, 9 and 10 are done and
 on `main` (PR #3, `49ee0aa`, 2026-11-14), TMF for plots apart. Task 8 is the owner's and still
-open; task 11 waits on it. Tasks 8 and part of 6 are the owner's. Atlas task t13, reading a Hansen tile, is task 1 here.
+open; task 11 waits on it. Tasks 8 and part of 6 are the owner's. Atlas task t13, reading a Hansen tile, is task 1 here. Plan 4
+([`../4-finish/`](../4-finish/finish-tasks.md), written 2026-11-15) folds task 8 into its task 2 and
+waits on task 11 for its task 19.
 
 **Branches.** `plan/plot-lookup` off `main`. Each task is `task/plot-lookup/<n>-<slug>` off the plan
 branch, and is merged back when its *done when* line is true. At the start of each task, `main` is

@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-14._
+_Updated 2026-11-15._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only.
@@ -168,6 +168,17 @@ the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
   drawable map from the start (MapLibre, Terra Draw, OpenFreeMap); JRC, Copernicus and the Hansen
   tile host may learn roughly where a plot is, Element 84 never; satellite pictures only on click,
   behind a rate limit with no bot check. Its first task is atlas task t13.
+- **Plan 4, finishing S3 v1:** every requirement of the course's brief, mapped task by task: the EU
+  plot-file check (s06) with a corrected download, a CSV reader and whole-file lookup; accounts and
+  saved plots on Neon with Better Auth, row-level security and "delete my data", folding in plan 1's
+  design; three AI features through OpenRouter for signed-in people (s11, s12, s13); the evidence
+  sheet (s07); then plan 3's last two tasks, an interface review, the README, a security pass, the
+  reviewed pull request, known plots run on the live site, and the talk. It is in
+  [`plans/4-finish/`](plans/4-finish/finish.md), 25 tasks, written 2026-11-15 and **approved by
+  the owner the same day**, with its open questions settled: Neon kept (the owner asks the STL), Case
+  2, 20 AI calls a day, accounts erased after 12 months unused, GDPR terms checked and stated, outline
+  and slides for the talk. This closes atlas decision d07 and reverses d08; the atlas itself was not
+  edited. Still open: the talk's date. Nothing started.
 - **Three rival tools were tried by hand on 2026-11-13** (atlas task t06, now closed): Polygon One,
   WHISP and EUDR Tools, with made-up plots only. The file check is crowded; S3's difference is named
   maps, pictures and no verdict. The record is
@@ -175,8 +186,10 @@ the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
   it; and no result shows a verdict, risk label, grade, score, seal or badge.
-- **S3 v1 stores nothing,** decided by the owner on 2026-11-13 (atlas decision d08): no database and
-  no sign-in. Plan 1 waits until saved plots arrive, and atlas task t15 is closed by it.
+- **S3 v1 gets a database and sign-in after all** (owner, 2026-11-15), reversing atlas decision d08
+  of 2026-11-13, so that it meets the course's brief: a signed-in person saves plots and their dated
+  results. Plan 4 builds it to plan 1's design, and plan 1 is superseded. The atlas still shows d08
+  as made; it was not edited.
 - **Decisions made with the owner on 2026-11-05, recorded in plan 1:**
   - Neon replaces Supabase entirely.
   - Sign-in is Better Auth, in the app's own tables.

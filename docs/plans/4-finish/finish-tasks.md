@@ -1,0 +1,426 @@
+# Plan 4: finishing S3 v1, tasks
+
+*Written 2026-11-15. Plan: [`finish.md`](finish.md). The argument for every choice below is there.*
+
+**Purpose.** These are the steps from plan 3's plot lookup to a finished capstone that meets every
+requirement of the course's brief: the EU file check and its helpers, accounts and saved plots on
+Neon, the three AI features and the evidence sheet, then the live site proven, documented, reviewed
+and presented.
+
+**Summary.** Written and approved by the owner on 2026-11-15. Nothing started. Tasks 2, 3 and 21 are
+the owner's; tasks 4, 10 and 25 have owner steps. Plan 3's tasks 8 and 11 land through tasks 2 and 19
+here; plan 3's task list names this dependency too. Plan 1's tasks 4 to 8 and 10 are taken over by
+tasks 3 to 7 and 10 here.
+
+**Branches.** `plan/finish` off `main`. Each task is `task/finish/<n>-<slug>` off the plan branch, and
+is merged back when its *done when* line is true. At the start of each task, `main` is merged into the
+plan branch. Owner tasks need no branch.
+
+**New packages.** Drizzle (`drizzle-orm`, `drizzle-kit`), Neon's serverless driver and Better Auth
+arrive with tasks 4 and 7. Each goes in only if it passes plan 3's five checks (an open-source licence
+that allows this use, active maintenance by a known publisher, no high or critical `npm audit` issue,
+no install script, an exact version pinned in the lockfile), and each gets an entry in
+`docs/decisions/code.md`. One that fails blocks its task for the owner.
+
+## Progress
+
+| # | Task | Status | Landed | Not verified |
+| --- | --- | --- | --- | --- |
+| 1 | The EU's rules, written down | not started | — | — |
+| 2 | Firewall rules and the OpenRouter key | not started | — | — |
+| 3 | Neon projects and branches | not started | — | — |
+| 4 | First migration and roles | blocked by 3 | — | — |
+| 5 | Row rules proven through the pooler | blocked by 4 | — | — |
+| 6 | Three environments shown apart | blocked by 5 | — | — |
+| 7 | Sign-in | blocked by 5, 6 | — | — |
+| 8 | Saved plots | blocked by 7 | — | — |
+| 9 | Delete my data, and the privacy page | blocked by 8 | — | — |
+| 10 | Nightly backup and a tested restore | blocked by 6 | — | — |
+| 11 | The file check | blocked by 1 | — | — |
+| 12 | The corrected file | blocked by 11 | — | — |
+| 13 | The spreadsheet reader | blocked by 11 | — | — |
+| 14 | The evidence sheet | not started | — | — |
+| 15 | Every plot in a file, looked up in one go | blocked by 11, 14 | — | — |
+| 16 | The AI module, and AI explains the errors (s11) | blocked by 2, 7, 11 | — | — |
+| 17 | AI finds the location columns (s12) | blocked by 13, 16 | — | — |
+| 18 | AI sums up a plot (s13) | blocked by 14, 16 | — | — |
+| 19 | Everything on a preview | blocked by 9, 10, 12, 15, 17, 18 and plan 3's task 11 | — | — |
+| 20 | A review of the interface | blocked by 19 | — | — |
+| 21 | Launch settings | blocked by 19 | — | — |
+| 22 | README, method and privacy pages, and docs | blocked by 19 | — | — |
+| 23 | Security scan and the reviewed pull request | blocked by 20, 21, 22 | — | — |
+| 24 | Known plots run on the live site | blocked by 23 | — | — |
+| 25 | Talk outline, showcase upload and talk | blocked by 24 | — | — |
+
+### 1. The EU's rules, written down
+
+**Done when** the EU's live GeoJSON page (TRACES, updated 17 Aug 2026) and the v1.5 PDF of 5 May 2025
+have been read in full, and `src/lib/eu-file-rules.ts` lists every rule with an error code, the page
+and section it comes from, and the fixed sentence that explains it in plain words. Every place the two
+documents disagree is recorded in this task's row, with the live page's version used (risk r08). The
+EU's own example files (a single point, a point and an outline, one farmer's plots, many farmers'
+plots) are saved under `scripts/fixtures/` with their source address. Polygon One's rule list from
+`docs/1_Idea and Research/s3-competing-tools.md` is compared, and any rule it checks that the EU pages
+do not state is listed as not adopted, with why.
+
+**Blocked by** nothing.
+
+### 2. Firewall rules and the OpenRouter key
+
+**This one is the user's.** It is plan 3's task 8, plus the rules this plan adds.
+
+1. In Vercel's firewall, a rate-limit rule on `/api/pictures`, about 5 requests a minute per visitor.
+   Check: the rule shows as published.
+2. A rule on `/api/basemap/*`, generous enough for a map view's dozens of tiles; about 300 a minute
+   per visitor is the suggestion. Check: published.
+3. Create an OpenRouter account and key, set a monthly spending cap there, and paste the key into
+   `.env.local` and Vercel, marked Sensitive. Check: the key's name shows in Vercel's environment
+   variables for Production and Preview.
+4. A rule on the AI route, `/api/ai`, about 10 requests a minute per visitor. Check: published.
+5. Tell the session. It runs `scripts/rate-limit-check.mjs` against each route on a preview. Check:
+   each answers 429 past its limit. Plan 3's task 8 is then marked done in its own list.
+
+**Blocked by** nothing.
+
+### 3. Neon projects and branches
+
+**This one is the user's.** It is plan 1's task 4, with S3's names. The session writes nothing to Neon.
+
+0. Ask the STL whether the graders accept Neon in place of the brief's Supabase, with sign-in,
+   row-level security and "delete my data" all built (owner, 2026-11-15). It blocks nothing, but an
+   early "no" changes the plan. Check: the answer is in this task's row.
+1. Sign up for Neon on the free plan. Check: the console shows the Free plan.
+2. Create `eudr-plot-evidence-prod` in AWS Europe Central 1 (Frankfurt), on the newest Postgres
+   version offered. Check: the project's settings show region `aws-eu-central-1` and that version.
+3. Create `eudr-plot-evidence-dev` in the same region, on the same version. Check: same as step 2.
+4. In `eudr-plot-evidence-dev`, create branches `local` and `preview` from `main`, with no expiry.
+   Check: the Branches page lists `main`, `local` and `preview`.
+5. In both projects, set each compute's maximum size to 1 CU. Check: each shows 0.25 to 1 CU.
+6. Give the session the two project ids. They are not secrets. Check: the session can quote them back.
+
+**Blocked by** nothing.
+
+### 4. First migration and roles
+
+It is plan 1's task 5. The session reads Neon's docs (index at https://neon.com/docs/llms.txt) first,
+sets up Drizzle, and writes the first migration: the `app` and `auth` schemas; the `setup_check`,
+`plots`, `results` and `ai_calls` tables; row-level security switched on and forced on every table;
+grants to `app_user` and `auth_service`. It writes the role SQL with no passwords in it, and a check
+script that lists every table in both schemas and fails on any without forced row-level security.
+
+The owner's steps:
+
+1. Generate two passwords of at least 20 random characters each, in a password manager. Check:
+   neither is written in any file inside the repo.
+2. Run the role SQL on `eudr-plot-evidence-dev` `main`, with the passwords filled in, in Neon's SQL
+   Editor. Check: `select rolname, rolbypassrls from pg_roles where rolname in
+   ('app_user','auth_service')` shows both, with `rolbypassrls` false.
+3. Put the owner's direct connection string for `eudr-plot-evidence-dev` `main` in `.env.local`. The
+   session applies the migration there.
+4. Reset `local` and `preview` from their parent. Check: both list the migration as applied.
+
+**Done when** the migration is applied on all three `eudr-plot-evidence-dev` branches, and the
+forced-security check passes there and has been seen failing once on a table without it. Production
+gets its migration in task 21.
+
+**Blocked by** 3.
+
+### 5. Row rules proven through the pooler
+
+It is plan 1's task 6. **Done when** the one helper that opens a user-data transaction and sets the
+user's id exists, and a check run as `app_user` over the pooled connection on `local` shows: user A
+saves a plot and reads it back (the control); user B cannot read, change or delete it; a query without
+the helper sees no rows; the id set in one transaction is empty in the next on the same pool. It has
+been seen failing once with a policy removed, on a scratch branch deleted afterwards. If the setting
+does not survive the pooler, plan 1's fallback driver is tried, and the owner hears before anything
+else changes.
+
+**Blocked by** 4.
+
+### 6. Three environments shown apart
+
+It is plan 1's task 7, minus the Vercel project, which exists. The session adds a `/setup-check` page
+showing the `setup_check` label of the branch it reached.
+
+1. **The user's:** put the `local` pooled strings for `app_user` and `auth_service` in `.env.local`.
+   Check: `npm run dev` then `/setup-check` shows `local`.
+2. **The user's:** in Vercel's Preview environment, add the pooled strings for `preview`, marked
+   Sensitive. Check: a preview of the plan branch shows `preview`.
+
+**Done when** local and a preview each show their own label and no other, and the README's environment
+table names each branch and where each value comes from. Production's label is shown in task 21.
+
+**Blocked by** 5.
+
+### 7. Sign-in
+
+It is plan 1's task 8. **Done when** Better Auth, with the Drizzle adapter and its tables in the `auth`
+schema reached only through `auth_service`, lets a person sign up, sign in and sign out with email and
+password, with its rate limits stored in the database and its telemetry checked and switched off if on
+by default. The sign-up page says there is no password reset. A check on `local` signs up, in and out;
+shows `app_user` refused on the sessions table while `auth_service` reads it (the control); and shows
+a signed-in person's id reaching task 5's helper. The secret checks in `scripts/` cover the new keys.
+The same works by hand on a preview.
+
+**Blocked by** 5, 6.
+
+### 8. Saved plots
+
+**Done when** a signed-in person can press "Save this plot" under a result, name the plot, and see it
+in "My plots" with the date of each saved result. Nothing saves without the press. Opening a saved
+result shows it as saved, with its date and the commit S3 ran on. "Look up again" adds a new dated
+result beside the old ones. Deleting a plot deletes its results. Values a source did not have are saved
+and shown as Not available. A check on `local` saves, lists, re-runs and deletes as user A, and shows
+user B seeing none of it.
+
+**Blocked by** 7.
+
+### 9. Delete my data, and the privacy page
+
+**Done when** "Delete my account and data" on the account page, after the person confirms, erases the
+account, its sessions, every saved plot and result, and its AI-call counts. A check on `local` creates
+a throwaway account with two plots, deletes it, and shows every one of its rows gone in every table,
+while a second account's rows remain (the control). A privacy page, linked from the footer and the
+sign-up form, says what is stored, where, that an account not signed into for 12 months is erased
+without warning (task 10), who else sees it (Neon, Vercel, and the outside services on `/method`), and
+how to delete it. It also says what Neon's and Vercel's current terms offer free plans on GDPR, such as
+a data processing agreement, read at the source for this task, including any gap (owner,
+2026-11-15). The pages read and their dates are in this task's row.
+
+**Blocked by** 8.
+
+### 10. Nightly backup and a tested restore
+
+It is plan 1's task 10.
+
+1. **The user's:** create a private Cloudflare R2 bucket and an API token limited to it; set a rule
+   deleting files older than 30 days; add the token, the R2 endpoint and the production owner's direct
+   string as GitHub secrets. Check: the secrets list shows the names, and the bucket is private.
+2. **The session's:** a GitHub Actions workflow runs nightly and on demand, dumps production with a
+   `pg_dump` matching its Postgres version, and uploads a dated file to R2. After the dump, it erases
+   every account not signed into for 12 months, with its plots, results and AI-call counts (owner,
+   2026-11-15), using one fixed SQL file kept in the repo, and logs only how many accounts it erased.
+   A check on `local` shows an account last signed into 13 months ago erased beside one from 11 months
+   ago kept (the control). It runs in GitHub Actions, not as a Vercel route, because scheduled calls to
+   the app must never touch the database.
+3. **The user's:** run it once on demand, after task 21 has migrated production. Check: the run passes
+   and the file is in R2.
+4. **The user's:** restore the file into a throwaway Neon project with the session's commands, and run
+   its row-count comparison. Check: every table's count matches. Then delete the throwaway project.
+
+**Done when** one scheduled run and one tested restore have succeeded, the throwaway project is
+deleted, the restore never touched `eudr-plot-evidence-dev`, and the 12-month erasure check passes.
+
+**Blocked by** 6. Steps 3 and 4 wait for task 21.
+
+### 11. The file check
+
+**Done when** a route takes a pasted or uploaded GeoJSON file of up to 4 MB, the lookup's own
+`MAX_BODY_BYTES` rather than a second limit, checks every plot against every rule from task 1, and
+returns every error by plot, never stopping at the first. A third card on the entry page shows them,
+each with its fixed sentence from `src/lib/wording.ts`. A file over 4 MB, or one that is not JSON, is
+refused in a plain sentence that says why; the size refusal names the EU's own 25 MB limit too. The
+lookup door's limit of 20,000 corners per file is not reused here: the row records how long the check
+takes on a 4 MB file, and the limit that keeps it under 10 seconds. A file with no errors is described
+as having broken no rule on the named page, never as valid or accepted. `scripts/file-check.test.mjs`
+runs every EU example file, which find no errors, beside a broken copy of each that finds exactly the
+errors planted in it, and checks that no result holds "valid", "compliant", "accepted", "pass" or
+"fail". The parsing is shared with `src/lib/geometry.ts`, not written twice.
+
+**Blocked by** 1.
+
+### 12. The corrected file
+
+**Done when** the file check's card offers a corrected download for the errors code can fix without
+guessing, lists each change before it is made, and makes only the changes the person ticks. Errors it
+cannot fix, such as a point plot over 4 ha, are listed as needing the person. The correction runs in
+the browser on the person's own file. `scripts/file-correct.test.mjs` shows each fixable error fixed
+beside an unticked one left alone, and that the corrected file then passes task 11's check.
+
+**Blocked by** 11.
+
+### 13. The spreadsheet reader
+
+**Done when** the file check's card also takes a CSV, the server reads it within the same 4 MB limit,
+and shows each column's heading beside code's description of its values (whether they look like
+latitudes, longitudes, areas in hectares or text). The person picks which column is which, and code
+builds a plot file of points, with areas where given, that goes straight into task 11's check. Values
+out of range, such as a latitude of 120, are listed by row, never silently dropped. It works without
+the AI, so task 17 only adds a suggestion. The CSV parser is a few lines of the project's own, handling
+quoted fields, commas and semicolons, with no new package. `scripts/spreadsheet.test.mjs` reads a clean
+CSV and a messy one (German headings, semicolons, swapped latitude and longitude columns, a blank row)
+and shows each built file beside one refused.
+
+**Blocked by** 11.
+
+### 14. The evidence sheet
+
+**Done when** a "Print evidence sheet" button under a plot result, and under a saved result once task
+8 has landed, opens a print layout: the outline and its area, every map line with its name, version,
+year, link and label, the pictures if loaded, Not available where a source had no answer, the lookup's
+date and time, and a link to `/method`. It fetches nothing new. A browser check in a sealed headless
+Chrome prints one sheet to PDF on a local production build, and finds every source name and no verdict
+word in it. It fits on A4 portrait and US letter.
+
+**Blocked by** nothing.
+
+### 15. Every plot in a file, looked up in one go
+
+**Done when** a file with several plots, whether uploaded, pasted or built from a CSV, offers "Look up
+every plot" for up to 100 plots (owner, 2026-11-15); a larger file says so and leaves its plots to be
+looked up one by one. The browser sends one plot at a time to the existing `/api/lookup`, no faster
+than its limit of 30 a minute allows, and a table fills in each plot's map lines as they answer, with a
+count and a Stop button. On a 429 or a timeout it waits and tries that plot once more, then marks it
+"Not looked up" with a button to try again. Any row opens the plot's full result. "Print all evidence
+sheets" prints one page per looked-up plot. No server route is added. `scripts/plot-queue.test.mjs`
+runs the queue against a stand-in lookup that answers, refuses with 429 once, and times out, and shows
+the pacing never exceeds the limit. A browser check looks up the EU's many-farmers example file on a
+local production build and sees every row fill.
+
+**Blocked by** 11, 14.
+
+### 16. The AI module, and AI explains the errors (s11)
+
+**Done when** one server module, starting with `import 'server-only'`, is the only code that reads the
+OpenRouter key, and one route, `/api/ai`, takes one of the three jobs in the plan for a signed-in
+person only, within 20 calls a day per person across the three jobs (owner, 2026-11-15), counted in
+the database. For each job it sends only what
+the plan's table allows. It refuses any answer holding a digit, a number word or a verdict word, and
+then shows nothing from the AI. Every AI text carries the label "AI-generated". The first job is s11:
+"Explain in plain words" beside a file's error list. Signed out, the button says it needs an account.
+When the AI fails or is slow, the rest of the card is unchanged. `scripts/ai.test.mjs` runs on recorded
+answers, checks that no request body holds a coordinate, shows a refused answer beside an accepted one
+for each refusal rule, a signed-out request refused beside a signed-in one, and the request past the
+daily limit refused. One live request is recorded with its cost. The method page names OpenRouter, the
+model and what each job sends.
+
+**Blocked by** 2, 7, 11.
+
+### 17. AI finds the location columns (s12)
+
+**Done when** a "Find the location columns" button on task 13's column list sends the column headings
+and code's description of each column, never a cell value, and pre-fills the person's choices with the
+AI's suggestion, labelled AI-generated. Nothing is built until the person confirms. A suggestion naming
+a column that does not exist, or one whose values code finds out of range for that role, is discarded
+and the choice left blank. `scripts/ai.test.mjs` gains the messy CSV from task 13 with a recorded
+answer, a check that the request body holds no cell value, and a refused suggestion beside an accepted
+one.
+
+**Blocked by** 13, 16.
+
+### 18. AI sums up a plot (s13)
+
+**Done when** a "Sum up in words" button under a plot result sends each map's name and code's category
+for its answer, and whether code found the maps disagreeing, and nothing else: no coordinate, area,
+percentage, year or country. The summary shows under the map lines, labelled AI-generated, and on the
+evidence sheet if it was asked for. The categories and the disagreement test are code's, in
+`src/lib/wording.ts`, and checked offline. `scripts/ai.test.mjs` gains a plot where the maps agree and
+one where they disagree, a check that the request body holds only the allowed fields, and a recorded
+summary containing a verdict word that is refused beside one that is shown.
+
+**Blocked by** 14, 16.
+
+### 19. Everything on a preview
+
+**Done when** plan 3's task 11 has passed, and on a Vercel preview a sealed headless Chrome: signs up a
+test account; draws and looks up a plot, saves it, looks it up again and sees two dated results; checks
+a broken EU example file and sees its errors; downloads a corrected file; reads a CSV with the AI's
+column suggestion; looks up every plot in the many-farmers example file; asks for the plain-words
+explanation and a plot's summary, each with its label; prints an evidence sheet for a saved result;
+then deletes the account and sees its plots gone. Signed out, the AI buttons say they need an account.
+The safety headers and nonce still pass, every route with a limit answers 429 past it, `/api/health`
+still touches no database, and no script error shows. Atlas milestone k10 is marked reached.
+
+**Blocked by** 9, 10, 12, 15, 17, 18 and plan 3's task 11.
+
+### 20. A review of the interface
+
+The brief grades the interface and how it works to use. **Done when** the `web-design-guidelines`
+review has run over every page, and the contrast check has returned from `scripts/pending/` and passes
+in light and dark mode. Every page has been used by keyboard alone and at 400, 900 and 1440 wide in a
+sealed headless Chrome, with no sideways scroll. The findings fixed and the ones left by choice are in
+this task's row.
+
+**Blocked by** 19.
+
+### 21. Launch settings
+
+**This one is the user's.** The session writes each command and its check.
+
+1. Run the role SQL on `eudr-plot-evidence-prod` `main`, then apply every migration there with the
+   command the session gives. Check: the forced-security check passes against production.
+2. In Vercel's Production environment, add the production pooled strings and Better Auth's secret,
+   marked Sensitive. Check: after the merge in task 23, `/setup-check` on the live site shows
+   `production`.
+3. Walk through Neon's production checklist with the session, item by item, and note which items the
+   free plan leaves undone. Check: the list is in this task's row.
+4. In Copernicus, a second OAuth client for Preview, its secret in Vercel's Preview scope only. Check:
+   a preview's pictures still load, and the live site's still do.
+5. Optional: GitHub branch protection on `main`, requiring the checks to pass. Check: a pull request
+   shows the checks as required.
+6. Optional: the email to OpenFreeMap about relaying its map (plan 3, Q8).
+
+**Blocked by** 19.
+
+### 22. README, method and privacy pages, and docs
+
+**Done when** the README opens with one paragraph on the goal, the problem it solves and how S3 works,
+as the brief asks, and covers every feature in this plan. A section on how it was built names the
+course's techniques with this project's own examples, and names S3 as the brief's Case 2, AI
+automation (owner, 2026-11-15): `CLAUDE.md`, the skills, subagents and slash
+commands used and where, the MCP tools used, and the reviewed pull requests. It says Neon replaces
+Supabase by the owner's choice, and how the database, sign-in, row-level security and "delete my data"
+work. The method page names every outside service, OpenRouter and Neon included; the privacy page
+matches what task 9 built. `docs/architecture.md` shows the database and sign-in. The
+`sp-update-the-docs` sweep has run over every tracked markdown file, and `npm test` passes, the links
+check included.
+
+**Blocked by** 19.
+
+### 23. Security scan and the reviewed pull request
+
+**Done when** `tc-security-scan` and the diff review have run over the whole plan branch, every
+Critical and High finding that code can fix is fixed, and a second scan in a fresh session finds none
+left. The findings left by choice are listed in this task's row. `npm audit`'s moderate findings,
+never looked into so far, are listed with a verdict each. A pull request from `plan/finish` into
+`main` has been reviewed with `sp-review-and-land-a-pr` and merged by the owner. The live site passes
+task 19's checks again on the merge commit, with a throwaway account deleted afterwards. Atlas
+milestone k11 is marked reached.
+
+**Blocked by** 20, 21, 22.
+
+### 24. Known plots run on the live site
+
+**Done when** a set of about ten made-up plots with known answers, kept in `scripts/fixtures/`, has
+been looked up on the live site and the results recorded in `docs/evaluation.md` with the commit they
+ran on: plots in standing forest, plots cleared in a known year since 2021, farmland that was never
+forest, sea, a plot outside GFC2020's coverage, and one across a tile edge. Each plot's expected answer
+comes from the providers' own viewers (the Hansen interactive map, the GFC2020 viewer), opened by hand,
+and the record says where S3 and the viewer differ. The EU example files' file-check results, each AI
+job's answer for the same inputs run three times, and the row-security and delete-my-data checks'
+results are in the same record. This is the talk's evaluation section.
+
+**Blocked by** 23.
+
+### 25. Talk outline, showcase upload and talk
+
+**This one is partly the user's.** Claude writes the outline and slides (owner, 2026-11-15); the owner
+checks the brief, uploads and presents.
+
+1. The owner re-reads the brief's own page on intra.turingcollege.com for changes since the handbook
+   was made, and tells the session of any. Check: each change has a task, or a reason it needs none.
+2. Claude writes `docs/talk.md`: the six points the brief asks for (problem, solution, data,
+   evaluation, challenges, what's next) in Situation, Complication, Resolution order, with a SMART goal
+   for S3, ten minutes long, every number taken from `docs/evaluation.md` or `docs/status.md` with its
+   source named. It names S3 as Case 2 and says why Neon stands in for Supabase. Check: the owner has
+   read it and approved it.
+3. Claude makes slides from the approved outline, in a format the owner picks when this task starts,
+   with no number on a slide that the outline does not source. Check: the owner has run through them
+   once, in ten minutes.
+4. The owner revokes the preview bypass secret, once no more preview checks are planned. Check: it no
+   longer shows in Vercel.
+5. The owner uploads S3 to showcase.turingcollege.com, with the live address and the README. Check:
+   the project's page opens in a private window.
+6. The owner presents: ten minutes, then five for questions. Check: done before 24 November.
+
+**Blocked by** 24.
