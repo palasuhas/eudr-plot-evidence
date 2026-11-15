@@ -1,0 +1,68 @@
+# Plan 4: questions answered during the unattended run
+
+*Started 2026-11-16. Plan: [`finish.md`](finish.md). Tasks: [`finish-tasks.md`](finish-tasks.md).*
+
+**Purpose.** These questions came up during an unattended run of plan 4, while the owner was away.
+Each was answered with the option that breaks no rule, can be undone by reverting its task, and does
+only what the plan says. They are here for the owner to review, and any answer can be changed.
+
+**Summary.**
+
+- Each entry names its task, the question, the options, the one selected and why.
+- A task's progress row names the questions answered without the owner.
+- An answer the owner changes is redone as a fix on the plan branch.
+
+## Q1. Task 1: the EU's v1.5 PDF is not on an EU site
+
+Task 1 asks for the v1.5 PDF of 5 May 2025 to be read beside the live page. No EU site holds it. The
+only copy found is on the Czech national forestry institute's site (nli.gov.cz), and the owner
+allowed downloads from EU sites only.
+
+- **Use the live page alone, and record that the PDF was not compared** *(Recommended)*. Within the
+  owner's permission. Risk r08 already says the live page wins where the two disagree.
+- **Download the Czech copy.** Goes past what the owner allowed.
+- **Block task 1.** Blocks tasks 11, 12, 13 and 15, which need its rules.
+
+**Selected:** use the live page alone. **Why:** the plan already settles disagreements in the live
+page's favour, so the PDF could only add rules the EU has since dropped. Its comparison is listed as
+not verified, for the owner to allow or skip.
+
+## Q2. Task 1: the EU's single-point example breaks the EU's own rule
+
+The live page's Feature example writes a Point's coordinates as a list holding one pair, where its
+own Definitions, and RFC 7946, say a Point is one pair.
+
+- **Keep it exactly as published, and expect the check to find that one fault in it**
+  *(Recommended)*. The fixtures stay the EU's own text.
+- **Correct it before saving.** The fixture would no longer be the EU's file.
+- **Leave it out.** Task 1 names four example files.
+
+**Selected:** keep it as published. **Why:** a fixture is only useful if it is the EU's file. The slip
+is written down in `scripts/fixtures/eu/README.md`, so task
+11's test expects one fault there and none in the other three.
+
+## Q3. Task 1: "two or more" parts in a MultiPoint, MultiPolygon or GeometryCollection
+
+The EU's page describes each of these as holding two or more parts. RFC 7946 allows one, and many map
+programs save a single outline as a one-part MultiPolygon.
+
+- **List it as a rule, worded as what the page describes, with how to write it instead**
+  *(Recommended)*. Task 1 asks for every rule the pages state.
+- **Leave it out as not adopted.** Would drop a rule the page states.
+
+**Selected:** list it, as `too-few-members`. **Why:** the plan asks for every rule on the page. The
+sentence says what the page describes and that a single part can be written as a Point or Polygon,
+so it does not claim the EU will refuse the file.
+
+## Q4. Task 1: where the fixed sentences live
+
+Task 1 puts each rule's sentence in `src/lib/eu-file-rules.ts`. Task 11 says its card shows each
+error "with its fixed sentence from `src/lib/wording.ts`".
+
+- **Keep the rule sentences in `eu-file-rules.ts`, beside their source; `wording.ts` keeps the card's
+  own words** *(Recommended)*. One place for each EU rule, with its page and section.
+- **Move the rule sentences into `wording.ts`.** Splits each rule from its source.
+
+**Selected:** keep them in `eu-file-rules.ts`. **Why:** a rule, its source and its sentence change
+together when the EU's page changes. Task 11 imports them from there, so no sentence is written
+twice.

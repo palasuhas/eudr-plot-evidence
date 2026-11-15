@@ -7,7 +7,7 @@ requirement of the course's brief: the EU file check and its helpers, accounts a
 Neon, the three AI features and the evidence sheet, then the live site proven, documented, reviewed
 and presented.
 
-**Summary.** Written and approved by the owner on 2026-11-15. Nothing started. Tasks 2, 3 and 21 are
+**Summary.** Written and approved by the owner on 2026-11-15. An unattended run started 2026-11-16; its questions are in [`finish-questions.md`](finish-questions.md). Tasks 2, 3 and 21 are
 the owner's; tasks 4, 10 and 25 have owner steps. Plan 3's tasks 8 and 11 land through tasks 2 and 19
 here; plan 3's task list names this dependency too. Plan 1's tasks 4 to 8 and 10 are taken over by
 tasks 3 to 7 and 10 here.
@@ -26,7 +26,7 @@ no install script, an exact version pinned in the lockfile), and each gets an en
 
 | # | Task | Status | Landed | Not verified |
 | --- | --- | --- | --- | --- |
-| 1 | The EU's rules, written down | not started | — | — |
+| 1 | The EU's rules, written down | done, not merged into main (on plan/finish) | 2026-11-16: `src/lib/eu-file-rules.ts` lists 25 rules, each with a code, its EU page and section, and a fixed sentence, plus nine rules not adopted with why. Read in full: the live GeoJSON page (updated 17 Aug 2026), the Validation Rules page, and the FAQ's geolocation answer. The EU's four examples are in `scripts/fixtures/eu/` with their source. `scripts/eu-file-rules.test.mjs` checks every rule has a source and no verdict word, with the word test seen catching a planted one. Tests, typecheck, lint and build pass. | The v1.5 PDF was not read or compared: no copy is on an EU site (Q1). The EU pages disagree with each other in two places, recorded below. The sentences have not been read by the owner. Q1 to Q4 answered without you. |
 | 2 | Firewall rules and the OpenRouter key | not started | — | — |
 | 3 | Neon projects and branches | not started | — | — |
 | 4 | First migration and roles | blocked by 3 | — | — |
@@ -64,6 +64,13 @@ plots) are saved under `scripts/fixtures/` with their source address. Polygon On
 do not state is listed as not adopted, with why.
 
 **Blocked by** nothing.
+
+**Landed 2026-11-16.** Where the EU's pages disagree, and what was used:
+
+- **Truncation or rounding.** The live page says the system truncates coordinates to six decimals under *Important notes*, and calls it rounding in error 7, whose own example truncates. The Validation Rules page says truncate. Truncation is used.
+- **Six decimals as a minimum.** The FAQ says coordinates have "a minimum of 6 decimal digits"; the GeoJSON page says only that extra decimals are cut, and its own examples use fewer. Not adopted as a rule: JSON drops trailing zeros, so a file cannot show it.
+- **The single-point example.** The live page's Feature example breaks its own definition of a Point (Q2). Kept as published; the file check is expected to find that one fault.
+- **The v1.5 PDF** was not compared (Q1).
 
 ### 2. Firewall rules and the OpenRouter key
 
