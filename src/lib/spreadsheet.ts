@@ -42,8 +42,18 @@ export type RowProblem = { row: number; reason: 'blank' | 'latitude' | 'longitud
 export type Choice = { latitude: number; longitude: number; area?: number | null; name?: number | null }
 export type Sheet = { headings: string[]; rows: { row: number; cells: string[] }[] }
 
+/* A spreadsheet past these is refused before any column is described, so a crafted file cannot keep
+ * the server busy, and the built file and its check stay well under Vercel's 4.5 MB reply (wrap-up,
+ * FIN-SEC-H1 and M3: about 170 bytes a point, so 10,000 points is under 2 MB). */
+export const MAX_CSV_COLUMNS = 100
+export const MAX_CSV_ROWS = 10_000
+
 const NUMBER = /^\s*-?\d+([.,]\d+)?\s*$/
-export const toNumber = (cell: string): number | null => (NUMBER.test(cell) ? Number(cell.trim().replace(',', '.')) : null)
+/* Finite only: hundreds of digits parse as Infinity, which a file would save as null (FIN-SEC-L4). */
+export const toNumber = (cell: string): number | null => {
+  const n = NUMBER.test(cell) ? Number(cell.trim().replace(',', '.')) : NaN
+  return Number.isFinite(n) ? n : null
+}
 const isBlank = (cells: string[]) => cells.every((c) => !c.trim())
 
 function delimiter(text: string): ',' | ';' {
@@ -93,10 +103,11 @@ export function readCsv(text: string): Sheet {
 }
 
 export function describe(sheet: Sheet): Column[] {
+  const filled = sheet.rows.filter((r) => !isBlank(r.cells)) // once, not once per column (FIN-SEC-H1)
   return sheet.headings.map((heading, c) => {
-    const values = sheet.rows.map((r) => r.cells[c] ?? '').filter((v) => v.trim())
+    const values = filled.map((r) => r.cells[c] ?? '').filter((v) => v.trim())
     const numbers = values.map(toNumber)
-    const blank = sheet.rows.filter((r) => !isBlank(r.cells) && !(r.cells[c] ?? '').trim()).length
+    const blank = filled.length - values.length
     if (values.length === 0 || numbers.some((n) => n === null)) return { heading, looksLike: ['text'], blank, range: null }
     const [min, max] = [Math.min(...(numbers as number[])), Math.max(...(numbers as number[]))]
     const looksLike: Kind[] = []

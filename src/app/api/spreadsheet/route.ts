@@ -23,24 +23,36 @@
  * → ../../../../scripts/spreadsheet.test.mjs
  */
 import { readBody } from '@/lib/geometry'
-import { readCsv, describe, buildPlots, choiceError } from '@/lib/spreadsheet'
+import { readCsv, describe, buildPlots, choiceError, MAX_CSV_COLUMNS, MAX_CSV_ROWS } from '@/lib/spreadsheet'
 import { checkFile } from '@/lib/file-check'
-import { CSV_EMPTY, CSV_PICK_BOTH, CSV_SAME_COLUMN, CSV_UNREADABLE, FILE_TOO_LARGE } from '@/lib/wording'
+import { CSV_EMPTY, CSV_PICK_BOTH, CSV_SAME_COLUMN, CSV_UNREADABLE, FILE_NOT_CHECKED, FILE_TOO_LARGE, csvTooBig } from '@/lib/wording'
 
 const refuse = (error: string, status = 400) => Response.json({ error }, { status })
 
 export async function POST(request: Request) {
+  /* Anything the reader did not foresee still answers in a sentence, never a bare error (wrap-up, FIN-SEC-L2). */
+  try {
+    return await answer(request)
+  } catch (error) {
+    console.error('spreadsheet failed', error)
+    return refuse(FILE_NOT_CHECKED)
+  }
+}
+
+async function answer(request: Request) {
   const read = await readBody(request)
   if ('error' in read) return refuse(read.status === 413 ? FILE_TOO_LARGE : read.error, read.status)
   const { csv, choice } = (read.body && typeof read.body === 'object' ? read.body : {}) as { csv?: unknown; choice?: unknown }
   if (typeof csv !== 'string') return refuse(CSV_UNREADABLE)
   const sheet = readCsv(csv)
   if (sheet.headings.length === 0 || sheet.rows.length === 0) return refuse(CSV_EMPTY)
+  if (sheet.headings.length > MAX_CSV_COLUMNS || sheet.rows.length > MAX_CSV_ROWS) return refuse(csvTooBig(MAX_CSV_COLUMNS, MAX_CSV_ROWS), 413)
 
-  const columns = describe(sheet)
-  if (choice === undefined) return Response.json({ columns })
+  if (choice === undefined) return Response.json({ columns: describe(sheet) })
   const wrong = choiceError(sheet, choice)
   if (wrong) return refuse(wrong === 'same-column' ? CSV_SAME_COLUMN : CSV_PICK_BOTH)
   const { file, problems } = buildPlots(sheet, choice as Parameters<typeof buildPlots>[1])
-  return Response.json({ columns, file, problems, check: checkFile(file) })
+  const check = checkFile(file)
+  if ('tooMany' in check) return refuse(csvTooBig(MAX_CSV_COLUMNS, MAX_CSV_ROWS), 413) // cannot happen below the row cap
+  return Response.json({ file, problems, check })
 }

@@ -36,7 +36,7 @@ import { Busy, useWaiting } from "@/components/Waiting";
 import { GEOMETRY_TYPES, type FileCheck as Result } from "@/lib/file-check";
 import { featuresOf } from "@/lib/geometry";
 import { PlotQueue } from "@/components/PlotQueue";
-import { EU_FILE_RULES, EU_PAGES, TYPE_II_COUNTRY, type EuRuleCode } from "@/lib/eu-file-rules";
+import { EU_FILE_RULES, EU_PAGES, TYPE_II_COUNTRY, type EuRuleCode, type EuSource } from "@/lib/eu-file-rules";
 import { send } from "@/lib/send";
 import { applyCorrections, corrections } from "@/lib/file-correct";
 import type { Column, RowProblem } from "@/lib/spreadsheet";
@@ -63,12 +63,9 @@ import {
 const FIELD = "w-full rounded-md border border-line bg-raised px-3 py-2";
 const BUTTON = "rounded-md bg-overlay px-4 py-2 font-medium";
 
-function Rule({ code, where }: { code: EuRuleCode; where?: string }) {
-  const { sentence, sources } = EU_FILE_RULES[code];
+/* An EU sentence's source line: each page it rests on, by name and section. */
+function Sources({ sources }: { sources: readonly EuSource[] }) {
   return (
-    <li data-fault={code} className="flex flex-col gap-1">
-      <p>{sentence}</p>
-      {where && <p className="text-sm text-muted">{where}</p>}
       <p className="text-sm">
         Source:{" "}
         {sources.map(({ page, section }, i) => (
@@ -82,6 +79,16 @@ function Rule({ code, where }: { code: EuRuleCode; where?: string }) {
         ))}
         .
       </p>
+  );
+}
+
+function Rule({ code, where }: { code: EuRuleCode; where?: string }) {
+  const { sentence, sources } = EU_FILE_RULES[code];
+  return (
+    <li data-fault={code} className="flex flex-col gap-1">
+      <p>{sentence}</p>
+      {where && <p className="text-sm text-muted">{where}</p>}
+      <Sources sources={sources} />
     </li>
   );
 }
@@ -115,7 +122,12 @@ function Report({ result }: { result: Result }) {
       ) : (
         clean > 0 && <p>{othersBrokeNone(clean)}</p>
       )}
-      {result.withoutCountry > 0 && <p className="text-sm">{TYPE_II_COUNTRY.sentence(result.withoutCountry)}</p>}
+      {result.withoutCountry > 0 && (
+        <div data-type-ii className="flex flex-col gap-1">
+          <p className="text-sm">{TYPE_II_COUNTRY.sentence(result.withoutCountry)}</p>
+          <Sources sources={TYPE_II_COUNTRY.sources} />
+        </div>
+      )}
     </div>
   );
 }
@@ -132,9 +144,10 @@ function parsed(text: string): unknown {
 function Corrections({ file, result }: { file: unknown; result: Extract<Result, { plots: unknown }> }) {
   const list = useMemo(() => corrections(file), [file]);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
-  const faults = result.plots.reduce((n, p) => n + p.faults.length + (p.crossingsUnchecked ? 1 : 0), 0);
-  const fixable = new Set(list.map((c) => `${c.plot}:${c.code}`)).size;
-  if (list.length === 0) return faults > 0 ? <p className="text-sm">{NEEDS_YOU}</p> : null;
+  /* Fault by fault, not by totals: the corrector may offer a fix for a fault the check never got to (P4R-4). */
+  const fixable = new Set(list.map((c) => `${c.plot}:${c.code}`));
+  const needsYou = result.plots.some((p, i) => p.crossingsUnchecked || p.faults.some((f) => !fixable.has(`${i}:${f.code}`)));
+  if (list.length === 0) return needsYou ? <p className="text-sm">{NEEDS_YOU}</p> : null;
 
   function download() {
     const blob = new Blob([JSON.stringify(applyCorrections(file, ticked))], { type: "application/geo+json" });
@@ -142,7 +155,8 @@ function Corrections({ file, result }: { file: unknown; result: Extract<Result, 
     link.href = URL.createObjectURL(blob);
     link.download = "corrected.geojson";
     link.click();
-    URL.revokeObjectURL(link.href);
+    /* Later, not at once: some browsers drop a download whose address is withdrawn as it starts (P4R-12). */
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
   }
 
   return (
@@ -175,7 +189,7 @@ function Corrections({ file, result }: { file: unknown; result: Extract<Result, 
       <button type="button" onClick={download} disabled={ticked.size === 0} className={`${BUTTON} self-start`}>
         {DOWNLOAD_CORRECTED}
       </button>
-      {faults > fixable && <p className="text-sm">{NEEDS_YOU}</p>}
+      {needsYou && <p className="text-sm">{NEEDS_YOU}</p>}
     </section>
   );
 }

@@ -29,7 +29,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { checkFile, isIso2, MAX_EDGE_PAIRS } from '@/lib/file-check'
+import { checkFile, isIso2, MAX_EDGE_PAIRS, MAX_CHECK_PLOTS } from '@/lib/file-check'
 import { EU_FILE_RULES, TYPE_II_COUNTRY } from '@/lib/eu-file-rules'
 import { MAX_BODY_BYTES } from '@/lib/geometry'
 import * as wording from '@/lib/wording'
@@ -143,7 +143,24 @@ test("over 4 MB is turned away naming the EU's 25 MB, beside a small file that i
   const { error } = await big.json()
   assert.equal(error, wording.FILE_TOO_LARGE)
   assert.match(error, /25 MB/)
-  assert.match(error, new RegExp(`over ${MAX_BODY_BYTES / 1048576} MB`), "the sentence's 4 MB is geometry.ts's limit")
+  assert.match(error, new RegExp(`about ${MAX_BODY_BYTES / 1048576} MB`), "the sentence's 4 MB is geometry.ts's limit")
+})
+
+test('a file of more plots than the cap is refused before any is checked, beside one at the cap', async () => {
+  const post = (features) =>
+    POST(new Request('http://s3.test/api/file-check', { method: 'POST', body: JSON.stringify({ geojson: { type: 'FeatureCollection', features } }) }))
+  const at = await post(Array(MAX_CHECK_PLOTS).fill(0))
+  assert.equal(at.status, 200)
+  assert.equal((await at.json()).plots.length, MAX_CHECK_PLOTS)
+  const over = await post(Array(MAX_CHECK_PLOTS + 1).fill(0))
+  assert.equal(over.status, 413)
+  assert.equal((await over.json()).error, wording.tooManyPlots(MAX_CHECK_PLOTS + 1, MAX_CHECK_PLOTS))
+})
+
+test('a file nested deeper than the stack still answers in a sentence', async () => {
+  const deep = await POST(new Request('http://s3.test/api/file-check', { method: 'POST', body: '{"geojson":' + '{"type":"GeometryCollection","geometries":['.repeat(20_000) + '{"type":"Point","coordinates":[0,0]}' + ']}'.repeat(20_000) + '}' }))
+  assert.equal(deep.status, 400)
+  assert.deepEqual(await deep.json(), { error: wording.FILE_NOT_CHECKED })
 })
 
 test('nothing the check can show reads as a verdict', () => {
@@ -160,6 +177,9 @@ test('nothing the check can show reads as a verdict', () => {
     wording.plotsChecked(4),
     wording.CROSSINGS_UNCHECKED,
     wording.CHECK_FILE,
+    wording.FILE_NOT_CHECKED,
+    wording.tooManyPlots(10_001, 10_000),
+    wording.csvTooBig(100, 10_000),
   ]
   assert.match('This file is valid.', VERDICT)
   assert.match('The file passes.', VERDICT)

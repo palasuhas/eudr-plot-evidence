@@ -13,7 +13,7 @@
  *     retries included.
  *   - A 429 or a timeout waits, then tries the same plot once more; a second miss marks it "Not
  *     looked up". A refusal with a reason, such as a plot too large, is shown as it is and not retried.
- *   - Stop ends the run after the plot in flight; the plots after it are left unsent.
+ *   - Stop ends the run after the plot in flight; the plots after it are marked not looked up.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -82,8 +82,11 @@ export async function runQueue({ plots, send, onOutcome, stopped, pacer, clock =
     return reply
   }
 
-  for (const [index, plot] of plots.slice(0, MAX_QUEUE_PLOTS).entries()) {
-    if (stopped()) return
+  const queue = plots.slice(0, MAX_QUEUE_PLOTS)
+  /* After Stop, every plot still to go is said to be not looked up, so each can be tried again (P4R-3). */
+  const stopRest = (from: number) => queue.slice(from).forEach((_, k) => onOutcome(from + k, { state: 'not-looked-up' }))
+  for (const [index, plot] of queue.entries()) {
+    if (stopped()) return stopRest(index)
     const request = requestFor(plot)
     if (!request) {
       onOutcome(index, { state: 'not-sent' })
@@ -92,7 +95,7 @@ export async function runQueue({ plots, send, onOutcome, stopped, pacer, clock =
     let reply = await attempt(request)
     if (reply === 'timeout' || reply.status === 429) {
       await clock.sleep(RETRY_WAIT_MS)
-      if (stopped()) return
+      if (stopped()) return stopRest(index)
       reply = await attempt(request)
     }
     if (reply === 'timeout' || reply.status === 429 || reply.status >= 500) onOutcome(index, { state: 'not-looked-up' })

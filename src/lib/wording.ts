@@ -98,10 +98,11 @@ export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can s
 /* The EU file check (plan 4, task 11). The rules' own sentences live beside their sources in
  * eu-file-rules.ts; these are the card's words around them. None calls a file valid or accepted. */
 export const CHECK_FILE = 'Check file'
-/* 4 MB is geometry.ts's MAX_BODY_BYTES, written out so the browser never loads geometry.ts;
- * scripts/file-check.test.mjs fails if the two drift apart. */
+/* "Too large", not "over 4 MB": the limit counts the request, which is a little larger than the file
+ * (wrap-up, P4R-5). 4 MB is geometry.ts's MAX_BODY_BYTES; scripts/file-check.test.mjs fails if the
+ * two drift apart. */
 export const FILE_TOO_LARGE =
-  `That file is over 4 MB, the most S3 can check at once. The EU's own limit is ${EU_MAX_FILE_MB} MB of plot files per due diligence statement, so S3's limit is not the EU's.`
+  `That file is too large to check at once: S3 takes files of up to about 4 MB. The EU's own limit is ${EU_MAX_FILE_MB} MB of plot files per due diligence statement, so S3's limit is not the EU's.`
 export const noRuleBroken = (page: { title: string; updated: string }) =>
   `No rule on the EU's page "${page.title}" (updated ${page.updated}) or its Validation Rules was found broken in this file. S3 checks only the rules those pages state.`
 export const othersBrokeNone = (plots: number) =>
@@ -110,6 +111,9 @@ export const plotsChecked = (plots: number) => `${plots === 1 ? 'One plot' : `${
 export const plotLabel = (name: string | null, i: number) => name ?? `Plot ${i + 1}`
 export const faultWhere = (where: string | null, count: number) =>
   [where, count > 1 ? `${(count - 1).toLocaleString('en')} more like it in this plot` : null].filter(Boolean).join('; ')
+export const FILE_NOT_CHECKED = 'That file could not be checked. Please make sure it is a GeoJSON plot file or a CSV spreadsheet, and try again.'
+export const tooManyPlots = (plots: number, most: number) =>
+  `That file holds ${plots.toLocaleString('en')} plots. S3 checks up to ${most.toLocaleString('en')} in one file; please split it.`
 export const CROSSINGS_UNCHECKED =
   'This file holds more outline than S3 can test for crossings in time, so whether this outline crosses itself was not checked. Every other rule was.'
 
@@ -127,6 +131,8 @@ export const CSV_UNREADABLE = 'The spreadsheet could not be read. Please save it
 export const CSV_EMPTY = 'That spreadsheet has no rows under its headings.'
 export const CSV_PICK_BOTH = 'Pick the column that holds latitudes and the one that holds longitudes.'
 export const CSV_SAME_COLUMN = 'Latitude and longitude must come from two different columns.'
+export const csvTooBig = (columns: number, rows: number) =>
+  `That spreadsheet is too large to read at once. S3 reads up to ${columns} columns and ${rows.toLocaleString('en')} rows; please split it.`
 export const COLUMNS_HINT =
   "Here is what S3 found in each column. Say which holds each plot's latitude and longitude, and if there are any, its area in hectares and its name."
 export const COLUMN_ROLES = { latitude: 'Latitude', longitude: 'Longitude', area: 'Area, hectares (optional)', name: 'Plot name (optional)' } as const
@@ -174,5 +180,10 @@ export const QUEUE_PACE =
 export const tooManyForQueue = (plots: number, most: number) =>
   `This file holds ${plots.toLocaleString('en')} plots. S3 looks up at most ${most} in one go, so look these up one by one.`
 export const queueCount = (done: number, plots: number) => `${done.toLocaleString('en')} of ${plots.toLocaleString('en')} plots looked up.`
-export const queueForest = (forest: number) => `${percent(forest)} Forest at the end of 2020`
-export const queueLoss = (hectares: number) => `${hectares.toLocaleString('en', { maximumFractionDigits: 2 })} ha lost since 2021`
+/* A row's two lines, short. Each says how much of the plot its map does not cover, as the full result
+ * does, and small losses keep their digits rather than reading as 0 (wrap-up, P4R-1). */
+const uncovered = (share: number) => (share > 0 ? `; the map does not cover ${percent(share)}` : '')
+export const queueForest = ({ forest, notCovered }: { forest: number; notCovered: number }) =>
+  `${percent(forest)} Forest at the end of 2020${uncovered(notCovered)}`
+export const queueLoss = (hectares: number, notCovered: number) =>
+  `${hectares.toLocaleString('en', { maximumSignificantDigits: hectares > 0 && hectares < 1 ? 2 : undefined, maximumFractionDigits: hectares >= 1 ? 2 : undefined })} ha lost since 2021${uncovered(notCovered)}`
