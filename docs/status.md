@@ -191,13 +191,19 @@ the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
   maps, pictures and no verdict. The record is
   [`1_Idea and Research/s3-competing-tools.md`](1_Idea%20and%20Research/s3-competing-tools.md).
 - **Plan 5, the interface:** one workspace with a rail, the map and a reading pane, a pistachio
-  palette measured from photographs, Public Sans, and the design rules learned on Odyss. It is in
-  [`plans/5-interface/`](plans/5-interface/interface.md), 9 tasks, written 2026-11-16 and **not yet
-  approved**. It is built after plan 4's task 19 and takes over plan 4's task 20. Open: where green
-  may appear without reading as a verdict, and the gradient's two colours. Its row in the plans index
-  waits for PR #4 to merge, which rewrites the row beside it. Not verified: Odyss's history was read
-  by a research agent, with its token values and cited headings spot-checked, not read in full; the
-  draft colours come from no photograph.
+  palette measured from photographs, Public Sans, and Odyss's design system without its look. It is
+  in [`plans/5-interface/`](plans/5-interface/interface.md), 9 tasks, written 2026-11-16 and revised
+  the same day from two studies kept beside it: what Odyss's design teaches
+  ([`odyss-design.md`](plans/5-interface/odyss-design.md)) and the free libraries checked one by one
+  ([`libraries.md`](plans/5-interface/libraries.md)). **Not approved as a whole;** the owner asked
+  for an unattended run of what is feasible. Task 1 can start; tasks 2 to 5 wait for PR #4 to merge;
+  task 6 waits for plan 4's sign-in; task 9 takes over plan 4's task 20. No package ships to a
+  visitor; `axe-core` is proposed for development only. Open: whether light-mode cards go darker
+  (the convention) or white (as in Odyss), where green may appear, the gradient's two colours. Its
+  row in the plans index waits for PR #4, which rewrites the row beside it. Not verified: nothing in
+  Odyss was seen in a browser; four research agents read it and this session checked about fifty of
+  their cited lines; the layout study ran out of time; licences and browser support rest on one
+  day's reading; the draft colours come from no photograph.
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
   it; and no result shows a verdict, risk label, grade, score, seal or badge.

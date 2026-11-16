@@ -1,49 +1,73 @@
 # Plan 5: the interface, tasks
 
-*Written 2026-11-16. Plan: [`interface.md`](interface.md). The argument for every choice below is there.*
+*Written 2026-11-16 and revised the same day. Plan: [`interface.md`](interface.md). The argument for
+every choice below is there.*
 
 **Purpose.** These are the steps from today's page of stacked cards to one workspace with a look of
 its own, checked on a phone, by keyboard and for contrast.
 
-**Summary.** Written 2026-11-16, not yet approved, nothing started. Task 1 can start at once. Tasks
-2 to 9 wait for plan 4's task 19, everything on a preview; plan 4's task list names this dependency
-once the owner approves this plan. Task 9 takes over plan 4's task 20. The plan's open questions on
-green and the gradient are answered inside task 1.
+**Summary.** Nothing started. Task 1 can start at once. Tasks 2 to 5 wait for plan 4's open pull
+request, PR #4, to be merged into `main`. Task 6 waits for plan 4's sign-in and saved plots. Task 9
+takes over plan 4's task 20. The owner has not approved the plan as a whole, and asked on
+2026-11-16 for an unattended run of what is feasible. The values each task builds to are in
+[`odyss-design.md`](odyss-design.md), and each library verdict is in [`libraries.md`](libraries.md).
 
 **Branches.** `plan/interface` off `main`. Each task is `task/interface/<n>-<slug>` off the plan
 branch, and is merged back when its *done when* line is true. At the start of each task, `main` is
 merged into the plan branch.
 
-**New packages.** None. A task that finds it needs one stops and asks the owner.
+**New packages.** None that ships to a visitor. One for development only, `axe-core`, arrives with
+task 9 if it passes plan 3's five checks (an open-source licence that allows this use, active
+maintenance by a known publisher, no high or critical `npm audit` issue, no install script, an exact
+version pinned in the lockfile) and gets an entry in `docs/decisions/code.md`. A task that finds it
+needs any other package stops and asks the owner.
+
+**Reused from Odyss.** Read from Odyss's private repository on GitHub, as plan 2 set, and adapted, never
+copied whole: the shared-style file's shape (`src/components/ui.ts`), the icon drawing function
+(`src/components/icons.tsx`), the note and tooltip (`Popover.tsx`, `Tooltip.tsx`), the exit helper
+(`useExit.ts`), the page-transition file and link (`src/lib/transition.ts`, `MoveLink.tsx`), the
+keyboard-only focus script, and the two checks (`scripts/contrast.test.mjs`,
+`scripts/motion.test.mjs`). Each task that brings one in names it in its row.
 
 ## Progress
 
 | # | Task | Status | Landed | Not verified |
 | --- | --- | --- | --- | --- |
 | 1 | Photographs and the measured palette | not started | — | — |
-| 2 | Tokens, typeface and the two checks | blocked by 1 and plan 4's task 19 | — | — |
+| 2 | Tokens, typeface and the two checks | blocked by 1 and PR #4 | — | — |
 | 3 | The frame and the shared controls | blocked by 2 | — | — |
 | 4 | The lookup workspace | blocked by 3 | — | — |
 | 5 | The file check page | blocked by 3 | — | — |
-| 6 | Saved plots, sign-in and the reading pages | blocked by 3 | — | — |
-| 7 | The phone layout | blocked by 4, 5, 6 | — | — |
-| 8 | Motion | blocked by 4, 5, 6 | — | — |
-| 9 | The review of the interface | blocked by 7, 8 | — | — |
+| 6 | Saved plots, sign-in and the reading pages | blocked by 3 and plan 4's tasks 7 to 9 | — | — |
+| 7 | The phone layout | blocked by 4, 5 | — | — |
+| 8 | Motion | blocked by 4, 5 | — | — |
+| 9 | The review of the interface | blocked by 6, 7, 8 and plan 4's task 19 | — | — |
 
 ## Tasks
 
 ### 1. Photographs and the measured palette
 
 The palette is taken from pictures, not from memory. **Done when** three to five photographs of
-pistachios, each under a licence that allows this use, are in `docs/reference/Pistachio references/`
-with a README naming each one's source, author and licence. A script kept beside them reads each
-photo and reports its main colours and the share of the picture each covers, and its output is
-saved there. A page of swatches shows the owner, in light and dark: the four layers, ink, muted,
-the accent plum, brown, the error colour, green in the places the owner allows it, the main button
-with its gradient, and each colour's share of a sample screen. Every text pairing on the page is
-at or above 4.5 to 1, both ends of the gradient included, worked out by code. The owner has
-answered the plan's open questions on green, the gradient's two colours and amber, and has approved
-the values; the answers are recorded in the plan under a dated heading.
+pistachios are in `docs/reference/Pistachio references/`, taken from Wikimedia Commons first and
+Unsplash second, public-domain or CC0 where possible, with a README naming each one's title,
+author, source address, licence and its link, and whether the copy was changed. A script kept
+beside them reads each photo's pixels through a sealed headless Chrome canvas, groups them, and
+reports the main colours and the share of the picture each covers; its output is saved there. A
+page of swatches shows the owner, in light and dark:
+
+- the four layers, ink, body, muted and faint text, the accent plum, brown and the error colour;
+- a card drawn both ways in light mode, darker than the page as the convention says and white as
+  Odyss has it;
+- green in each place Claude recommends allowing it, and nowhere else;
+- the main button with its gradient, at rest, hovered and disabled, beside an outline button and a
+  grey one;
+- each colour's share of a sample screen beside its share of the photographs.
+
+Every text pairing on the page is at or above 4.5 to 1 on every layer it sits on, both ends of the
+gradient included, and each layer is at least 1.05 from the one under it in the right direction,
+all worked out by code. The owner has answered the plan's open questions on light-mode layers,
+green, the gradient's two colours and amber, and has approved the values; the answers are recorded
+in the plan under a dated heading.
 
 **Blocked by** nothing.
 
@@ -52,28 +76,53 @@ the values; the answers are recorded in the plan under a dated heading.
 ### 2. Tokens, typeface and the two checks
 
 Every later screen is built from named values, so they come first. **Done when**
-`src/app/globals.css` holds task 1's colours for both modes, the six type sizes with their line
-heights, the three control heights, the radii, and the four motion lengths with their curve, and no
-component file holds a colour or a duration written as a literal. Public Sans is loaded through
-`next/font` in three weights and no request for a font leaves the app's own address, shown by the
-browser check that already lists requests. `scripts/contrast.test.mjs` passes on the new values in
-both modes and holds the step direction of every layer. `scripts/pending/motion.test.mjs` is back in
-`scripts/`, configured from the new tokens, and passes; `scripts/pending/README.md` says so. A new
-check fails when a result line, a number in a result or "Not available" carries any colour class but
-ink or muted, and is seen failing on a planted one.
+`src/app/globals.css` holds, for both modes:
 
-**Blocked by** 1, and plan 4's task 19.
+- task 1's colours: four layers, four text tiers, a hairline and a stronger outline, the accent with
+  its soft tint and the colour for text on it, the error colour, and the shadow and rim for a card
+  and for a floating thing, with no shadow in dark mode;
+- six type sizes, 32, 24, 17, 15, 13 and 12, each with its line height, and Tailwind's own sizes
+  switched off so a seventh cannot be typed; the phone's sizes one step up under 768 wide;
+- three control heights, 36, 32 and 28, and corners at a quarter of the height: 8 for a control, 12
+  for a panel, 6 for a tooltip;
+- four motion lengths, 120, 240, 160 and 480 ms, two curves, and one entrance keyframe.
+
+No component file holds a colour, a size or a duration written as a literal. Public Sans is loaded
+through `next/font` in three weights, no request for a font leaves the app's own address, and a
+column of figures set in it lines up digit under digit in a sealed headless Chrome, shown by a
+screenshot in this task's row. `scripts/contrast.test.mjs` holds every pair to Odyss's floors (text
+4.5, a missing value or glyph 3, a layer 1.05, a state 1.1 and in the right direction, a hairline
+1.12), plus two of this plan's own: white text at 4.5 on both ends of the gradient, and a field's
+outline at 3 to 1. It also fails if the two copies of the dark values differ.
+`scripts/pending/motion.test.mjs` is back in `scripts/`, configured from the new tokens, and passes;
+`scripts/pending/README.md` says so. A new check fails when a result line, a number in a result or
+"Not available" carries any colour class but ink, body, muted or faint, and is seen failing on a
+planted one.
+
+**Blocked by** 1, and PR #4 merged into `main`.
 
 ### 3. The frame and the shared controls
 
-One frame holds every page. **Done when** every page renders inside a rail and a pane, the rail
-lists the four pages with the current one marked, and the theme switch and account sit at its foot.
-The window itself does not scroll at 1440 by 900: the pane does. One file holds the shared class
-strings for the filled button, the outline button, the grey button, the quiet link, a field, a
-field label, a chip and a segmented control, and one file holds the icons, drawn at 16 pixels in
-the inherited colour. Each page has at most one filled button. Every control shows a focus ring by
-keyboard, and the rail is reachable and usable by keyboard alone. `scripts/shell-browser.mjs` is
-updated and passes in a sealed headless Chrome on a production build.
+One frame holds every page. **Done when** every page renders inside a rail and a pane. The rail
+lists the four pages, each with an icon and the current one marked by the hover grey and a medium
+weight, never by the accent; the theme switch and account sit at its foot. The theme switch offers
+light, system and dark, stores nothing for system, and shows its choice before the first paint, as
+it does today. The window itself does not scroll at 1440 by 900: the pane does, and every child of
+the pane says whether it may shrink. One file holds the shared class strings:
+
+- the filled button, the outline button with the accent edge, the grey boxed button, bare words that
+  underline on hover, and a 32-pixel glyph button; each with its hover, its press to 98%, its
+  disabled look and the hand cursor on the string, and no width;
+- a field with its focus border, a small muted label above it, and a bare field for a list;
+- a chip, a grey badge, and a segmented control built on radio buttons.
+
+One file holds the icons, drawn on a 24 grid with one stroke width, no fill, in the colour of their
+words. A glyph-only control carries a name for screen readers and a small tooltip that shows on
+hover and on keyboard focus and never takes focus. A note opens below what was pressed, as a
+browser pop-over, stays inside the window, and closes on Escape or a press elsewhere. A question is
+the browser's dialog, with the safe answer first. The focus ring shows only while the keyboard is in
+use. Each page has at most one filled button. The rail is reachable and usable by keyboard alone.
+`scripts/shell-browser.mjs` is updated and passes in a sealed headless Chrome on a production build.
 
 **Blocked by** 2.
 
@@ -84,21 +133,26 @@ a plot, the fields for the chosen way, the map, and one "Look up" button. A resu
 beside the map that scrolls by itself while the map stays in view, and closing it gives the map the
 room back. The result shows the same sentences, labels, sources and order as before this task: a
 check compares the text of a known plot's result before and after. Nothing above the result moves
-when it arrives. Field labels are muted, table headers are not bold, and no card sits inside a
-card. The page title has one plain sentence under it, read by the owner. `scripts/plot-browser.mjs`,
-`scripts/map-browser.mjs` and `scripts/lookup-browser.mjs` are updated and pass, and the evidence
-sheet still prints the result alone.
+when it arrives. Field labels are muted; the yearly table has hairlines, no stripes, a header in
+ordinary weight and right-aligned numbers; no card sits inside a card; "Not available" is grey text.
+While a lookup runs, the button's words change in a reserved space so its width never moves, as the
+existing waiting helper does. The plot's outline on the map takes the accent. The page title has one
+plain sentence under it, read by the owner. `scripts/plot-browser.mjs`, `scripts/map-browser.mjs`
+and `scripts/lookup-browser.mjs` are updated and pass, and the evidence sheet still prints the
+result alone. Before and after screenshots at 1440 wide in both modes are in this task's row.
 
 **Blocked by** 3.
 
 ### 5. The file check page
 
-**Done when** *Check a plot file* is a page of its own with two sections split by a hairline: the
-file above, the faults below. The fault count is a chip on the faults section's header. The list of
-faults, the corrections and the whole-file lookup's table each scroll inside their own frame when
-long, with the table's header pinned. A file with no fault and a file with many are both shown in
-the task's row as screenshots. `scripts/file-check-browser.mjs` and `scripts/plot-queue-browser.mjs`
-are updated and pass.
+**Done when** *Check a plot file* is a page of its own with two headed sections split by a hairline
+with 16 pixels above and below: the file above, the faults below. The fault count is a chip on the
+faults section's header and is always visible. The list of faults, the corrections and the
+whole-file lookup's table each scroll inside their own frame when long, with the table's header
+pinned and the frame no taller than its rows. A scrolling frame can be reached and scrolled by
+keyboard. A file with no fault and a file with many are both shown in the task's row as
+screenshots. `scripts/file-check-browser.mjs` and `scripts/plot-queue-browser.mjs` are updated and
+pass.
 
 **Blocked by** 3.
 
@@ -108,43 +162,67 @@ are updated and pass.
 opens a plot's dated result in the lookup's reading pane. A signed-out visitor sees one sentence
 and a sign-in link there, not an empty table. Sign-in, sign-up, the account page, *Sources and
 method* and the privacy page use the shared controls, with reading text capped near 70 characters a
-line. Every AI text keeps its visible "AI-generated" label. The browser checks plan 4 wrote for
-these pages are updated and pass.
+line. "Delete my data" asks in the browser's dialog, with Cancel first and holding focus. Every AI
+text keeps its visible "AI-generated" label. A wrong address shows a page inside the frame that says
+nothing was lost, with one grey button home and no red. The browser checks plan 4 wrote for these
+pages are updated and pass.
 
-**Blocked by** 3.
+**Blocked by** 3, and plan 4's tasks 7 to 9.
 
 ### 7. The phone layout
 
-**Done when**, at 390 wide, the rail is a drawer behind a menu button, the result opens as a sheet
-from the bottom edge over the map and can be dismissed, tables turn into one card per row or scroll
-sideways inside their own frame, every type step and control is one step larger than on a desktop,
-no button spans the full width, and every pressable thing is at least 44 pixels tall. No page
-scrolls sideways at 390, 768, 900 or 1440 wide, shown by a sealed headless Chrome on a production
-build. The check opens a real 390-wide window rather than a device emulation, because of the doubt
-recorded in `docs/status.md` about earlier phone-width checks.
+**Done when**, at 390 wide, the rail is a drawer behind a menu button, built on the browser's own
+pop-over or dialog. The result opens as a sheet from the bottom edge over the map, as a browser
+dialog, and is dismissed by its close button, Escape or a tap outside. Panels lose their card and
+keep a 24-pixel gutter. Every type size and control is one step larger than on a desktop: controls
+40 and 36 tall, glyph buttons 36. No button spans the full width. Tables scroll sideways inside
+their own frame or turn into one card per row. No page scrolls sideways at 390, 768, 900 or 1440
+wide, shown by a sealed headless Chrome on a production build. The check opens a real 390-wide
+window rather than a device emulation, because of the doubt recorded in `docs/status.md` about
+earlier phone-width checks. The row says that 44-pixel touch targets, a real phone and the widths
+between 391 and 767 were not tried, unless they were.
 
-**Blocked by** 4, 5, 6.
+**Blocked by** 4, 5.
 
 ### 8. Motion
 
-**Done when** a hover, a press, a pane or sheet arriving and leaving, and a page change each use one
-of the four lengths and the one curve; the pane and the sheet slide, and nothing crossfades or
-loops. With reduced motion asked for, nothing travels. `scripts/motion.test.mjs` passes. The task's
-row says which moves were watched in a browser by a person and which were not.
+**Done when** each move uses one of the four lengths and one of the two curves:
 
-**Blocked by** 4, 5, 6.
+- a hover and a press at 120 ms;
+- a note, the account pop-over and a tooltip arriving at 240 and leaving at 160, the note rising 4
+  pixels in and sinking out, the tooltip fading only;
+- the dialog rising 4 pixels and growing from 98%, its backdrop fading only;
+- the drawer and the sheet sliding their own length with no fade;
+- the reading pane opening at 240 and closing at 160;
+- a page change sliding the new page 24 pixels in from the side the person went, with the rail
+  still;
+- the theme crossfading over 480.
+
+Nothing loops but a ring inside a button or line while a wait lasts. With reduced motion asked for,
+every length is 0.01 ms and no page transition starts. One file starts every page transition, as
+Odyss's does; if this app's cached pages break it, React's own component is used instead and the
+row says why. `scripts/motion.test.mjs` passes and fails on a planted fifth length. The task's row
+says which moves were watched in a browser by a person and which were not.
+
+**Blocked by** 4, 5.
 
 ### 9. The review of the interface
 
-This is plan 4's task 20, done on the new screens. **Done when** the `web-design-guidelines` review
-has run over every page, the contrast check passes in both modes, every page has been used by
-keyboard alone and at 400, 900 and 1440 wide in a sealed headless Chrome with no sideways scroll,
-and a fresh reader shown each page for five seconds can say what it is for and what to do next,
-recorded before and after as Odyss's UX pass did. Screenshots of every page in both modes at 1440
-and 390 are in `docs/screenshots/`, taken from a fresh production build and naming its commit. The
-findings fixed and the ones left by choice are in this task's row, and the owner has looked at the
-live preview.
+This is plan 4's task 20, done on the new screens. **Done when**:
 
-**Blocked by** 7, 8.
+- a fresh reader shown each page for five seconds can say what it is, who it is for, why to trust
+  it and what to do next, recorded before the redesign and after it, as Odyss's UX pass did;
+- the `web-design-guidelines` review has run over every page;
+- `axe-core`, if it passed its five checks, runs inside the sealed browser checks on every page in
+  both modes and reports no violation, or each one left is named;
+- the contrast check passes in both modes;
+- every page has been used by keyboard alone, and at 400, 900 and 1440 wide with no sideways scroll;
+- screenshots of every page in both modes at 1440 and 390 are in `docs/screenshots/`, taken from a
+  fresh production build and naming its commit.
+
+The findings fixed and the ones left by choice are in this task's row, and the owner has looked at
+the live preview.
+
+**Blocked by** 6, 7, 8, and plan 4's task 19.
 
 **The last look is the owner's.**
