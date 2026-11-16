@@ -1,7 +1,8 @@
 # Plan 6: the redesign from the mockups
 
-*Written 2026-11-16 and revised the same day with the owner's answers. Tasks: [`redesign-tasks.md`](redesign-tasks.md). Nothing here is repeated
-there.*
+*Written 2026-11-16 and revised the same day with the owner's answers. Tasks 1 to 6, 8 and 9
+shipped to `main` the same evening (PR #6, `5f5f916`); the rest are open. Tasks:
+[`redesign-tasks.md`](redesign-tasks.md). Nothing here is repeated there.*
 
 **Purpose.** [Plan 5](../5-interface/interface.md) gave the app one workspace and a design system,
 but its pages still read as flat stacks of similar text. The owner asked ChatGPT for a brand kit
@@ -207,7 +208,8 @@ the owner's answers are P6D-12 to P6D-22 above, and what they opened is below.
 ## Not read, not verified
 
 - The mockups were grouped from reduced contact sheets; five were read at full size.
-- No colour in this plan has been seen on a screen. The contrast figure above is arithmetic.
+- The contrast figure above is arithmetic. The owner approved the built colours on 2026-11-16
+  from screenshots of the final build in both themes, not on the live app.
 - Odyss's `ThemeToggle.tsx` was counted, 307 lines, when this plan was written. Task 2 read it: it
   needs Odyss's `Tooltip.tsx` and `useExit.ts`, three glyphs and three style strings, all brought
   with it (redesign-questions.md, Q8 to Q10).

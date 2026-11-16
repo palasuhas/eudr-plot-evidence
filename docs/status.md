@@ -216,17 +216,18 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   owner's picks among them: not approved as a whole. **The owner lifted the ban on
   result labels the same day** (P6D-21): a result may carry a coloured label or tick saying what a
   named map shows, never a legal conclusion. No label is built yet. Plan 5's task 9 is struck for
-  plan 6's review. **An unattended run on 2026-11-16 built plan 6's tasks 1 to 6, 8 and 9 on
-  `plan/redesign`, not merged into `main`:** the aubergine palette, Odyss's theme switch, the shared
-  tiles and folds, and the lookup, country, file check, method and phone layouts from the mockups.
-  Its 29 answered questions are in
+  plan 6's review. **Plan 6's tasks 1 to 6, 8 and 9 are on `main`,** built by an unattended run on
+  2026-11-16 and squash-merged by the owner's word through
+  [PR #6](https://github.com/palasuhas/eudr-plot-evidence/pull/6) at `5f5f916` the same evening:
+  the aubergine palette, Odyss's theme switch, the shared tiles and folds, and the lookup, country,
+  file check, method and phone layouts from the mockups. Vercel reported its deployment of
+  `5f5f916` complete; nobody opened it. The run's 29 answered questions are in
   [`plans/6-redesign/redesign-questions.md`](plans/6-redesign/redesign-questions.md), for the owner.
-  [PR #6](https://github.com/palasuhas/eudr-plot-evidence/pull/6) was reviewed that evening with
-  the owner, nothing Critical or High; its fixes and the owner's three answers are on the branch
-  (P6V-, in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16)).
-  The JRC server answered by then: the plot, spot and country results read word for word as before
-  the redesign, and the phone check passed live. **The owner approved the colours from screenshots** the same evening, the last thing
-  task 1 waited on; the PR waits only for the owner's go-ahead to merge. Tasks 7, 10 to 16 wait on the owner or plan 4; the About
+  The PR review found nothing Critical or High; its fixes and the owner's three answers are listed
+  as P6V- in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16).
+  The plot, spot and country results read word for word as before the redesign, against the live
+  JRC server, and the phone check passed live. The owner approved the colours from screenshots of
+  the final build, not on the live app. Tasks 7, 10 to 16 wait on the owner or plan 4; the About
   page's words are drafted in [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
@@ -299,7 +300,17 @@ Waiting on the owner, from plan 2's unattended run:
 
 ## Not verified
 
-**The latest run, 2026-11-16, PR #5's review fixes on `plan/interface` at `cafe0c9`, just before
+**The latest run, 2026-11-16, PR #6's review fixes on `plan/redesign` at `b614382`, just before
+its merge, on Node.js 26.13.1:** `npm test` 170 of 170 pass; `npm run lint` no problems; `npx next
+typegen` then `npx tsc --noEmit` pass; `npm run build` passes. In a sealed headless Chrome on a
+local production build, the plot-pane, file-check, phone, shell, country, lookup-head, motion and
+result-text checks pass, the last two against the live JRC server; the two new plot-pane steps
+were each seen failing on a planted bug. GitHub's check passed on `b614382`, and Vercel reported
+its deployment of `5f5f916` complete; neither was opened. Not verified: the colours on the live
+app (the owner approved them from screenshots), a real phone, a screen reader, Firefox or Safari,
+including Safari's `::details-content`; each task's row in plan 6's task list says the rest.
+
+**The run before, 2026-11-16, PR #5's review fixes on `plan/interface` at `cafe0c9`, just before
 its merge, on Node.js 26.13.1:** `npm test` 158 of 158 pass; `npm run lint` no problems; `npx next
 typegen` then `npx tsc --noEmit` pass; `npm run build` passes. In a sealed headless Chrome on a
 local production build, the CSP, shell, file-check, phone, motion, result-text, font, map, lookup,
