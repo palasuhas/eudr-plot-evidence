@@ -140,3 +140,13 @@ read by the owner. The owner is away.
 
 **Selected: the new words, for the owner to read.** No sentence a result shows changed;
 `scripts/result-text-browser.mjs` compares them letter by letter with a copy taken before the task.
+
+## Q11. Task 5: the file check page's new words, and a count chip at zero
+
+- **Two section titles, "The file" and "What the check found", and a grey chip counting faults,
+  shown at zero too ("0 faults")** *(Recommended)*. The count is worked out by code from the
+  check's own list; the chip is the grey fact chip, never green or red.
+- **Hide the chip when there is no fault.** A count that appears and disappears is a thing that
+  jumps, and "always visible" is the plan's wording.
+
+**Selected: the two titles and an always-shown grey chip, for the owner to read.**
