@@ -88,3 +88,38 @@ is away and asked for as much of the plan as is feasible.
 **Selected: merge and build on it, approval pending.** It can be undone by reverting, it does what
 the owner asked for this run, and the task's row says plainly that the approval is still the
 owner's.
+
+## Q7. Task 3: Saved plots and the account in the rail before plan 4 builds them?
+
+The plan's rail lists four pages and the account. Saved plots and sign-in wait on plan 4's tasks 7
+to 9, so neither exists yet.
+
+- **Leave both out of the rail until task 6 builds their pages** *(Recommended)*. The rail shows the
+  three pages that work.
+- **Show them now, greyed out.** A row that leads nowhere is a control that does nothing.
+- **Show them now, leading to a "coming soon" page.** A page the owner did not ask for.
+
+**Selected: leave them out until task 6.** Adding a row later is a one-line change, and nothing on
+screen promises a feature that is not there.
+
+## Q8. Task 3: build the question dialog now, before anything asks a question?
+
+Task 3's "done when" names a question in the browser's dialog, with the safe answer first. The
+first real question is "Delete my data", in task 6.
+
+- **Build it with its first use, in task 6** *(Recommended)*. The dialog's movement is already in
+  the stylesheet from task 2; the component waits for a question to ask.
+- **Build it now, unused.** Code nothing runs, and its first caller may want it shaped differently.
+
+**Selected: build it with task 6.** So task 3's line about the dialog is not yet true, and its row
+says so.
+
+## Q9. Task 3: the rail on a phone, and the new words, before tasks 4 and 7
+
+- **Below 768 pixels the rail sits across the top until task 7 makes it a drawer, and the one new
+  sentence, the rail's "About this app" note, stays until the owner reads it** *(Recommended)*.
+- **Hide the rail on a phone until task 7.** A phone would lose its only way to the other pages.
+
+**Selected: across the top for now.** The note reads: "What public forest maps say about a farm
+plot since the end of 2020, with every source named. It shows what each map says; the conclusion is
+yours." It is new wording the owner has not read.
