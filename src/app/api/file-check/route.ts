@@ -21,8 +21,8 @@
  * → ../../../../scripts/file-check.test.mjs
  */
 import { readBody } from '@/lib/geometry'
-import { checkFile } from '@/lib/file-check'
-import { FILE_TOO_LARGE } from '@/lib/wording'
+import { checkFile, MAX_CHECK_PLOTS } from '@/lib/file-check'
+import { FILE_NOT_CHECKED, FILE_TOO_LARGE, tooManyPlots } from '@/lib/wording'
 
 export async function POST(request: Request) {
   const read = await readBody(request)
@@ -30,5 +30,13 @@ export async function POST(request: Request) {
     return Response.json({ error: read.status === 413 ? FILE_TOO_LARGE : read.error }, { status: read.status })
   }
   const body = (read.body && typeof read.body === 'object' ? read.body : {}) as { geojson?: unknown }
-  return Response.json(checkFile(body.geojson))
+  /* A file nested deeper than the check expects still answers in a sentence (wrap-up, FIN-SEC-L1, L2). */
+  try {
+    const result = checkFile(body.geojson)
+    if ('tooMany' in result) return Response.json({ error: tooManyPlots(result.tooMany, MAX_CHECK_PLOTS) }, { status: 413 })
+    return Response.json(result)
+  } catch (error) {
+    console.error('file check failed', error)
+    return Response.json({ error: FILE_NOT_CHECKED }, { status: 400 })
+  }
 }

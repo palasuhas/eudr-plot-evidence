@@ -26,7 +26,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readCsv, describe, buildPlots } from '@/lib/spreadsheet'
+import { readCsv, describe, buildPlots, toNumber, MAX_CSV_COLUMNS, MAX_CSV_ROWS } from '@/lib/spreadsheet'
 import { POST } from '@/app/api/spreadsheet/route'
 import * as wording from '@/lib/wording'
 
@@ -89,6 +89,20 @@ test('a bad choice of columns is refused, beside the same file built with a good
   assert.deepEqual(await post({ csv: MESSY, choice: { longitude: 1, latitude: 1 } }), { status: 400, body: { error: wording.CSV_SAME_COLUMN } })
   assert.deepEqual(await post({ csv: MESSY, choice: { latitude: 1 } }), { status: 400, body: { error: wording.CSV_PICK_BOTH } })
   assert.deepEqual(await post({ csv: MESSY, choice: { latitude: 1, longitude: 9 } }), { status: 400, body: { error: wording.CSV_PICK_BOTH } })
+})
+
+test('a sheet past the column or row cap is refused before it is described, beside one at the caps', async () => {
+  const sheet = (columns, rows) => [Array(columns).fill('h').join(','), ...Array(rows).fill(Array(columns).fill('1').join(','))].join('\n')
+  assert.equal((await post({ csv: sheet(MAX_CSV_COLUMNS, 2) })).status, 200)
+  assert.equal((await post({ csv: sheet(2, MAX_CSV_ROWS) })).status, 200)
+  const tooBig = { status: 413, body: { error: wording.csvTooBig(MAX_CSV_COLUMNS, MAX_CSV_ROWS) } }
+  assert.deepEqual(await post({ csv: sheet(MAX_CSV_COLUMNS + 1, 2) }), tooBig)
+  assert.deepEqual(await post({ csv: sheet(2, MAX_CSV_ROWS + 1) }), tooBig)
+})
+
+test('a number too long to hold is no number, beside a plain one', () => {
+  assert.equal(toNumber('2,5'), 2.5)
+  assert.equal(toNumber('9'.repeat(400)), null)
 })
 
 test('without a choice the route only describes, and an empty sheet is refused', async () => {

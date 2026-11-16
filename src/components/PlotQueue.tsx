@@ -27,7 +27,7 @@
  * → ../lib/plot-queue.ts, ./PlotLookup.tsx, ./PointLookup.tsx, ./EvidenceSheet.tsx
  * → ../../scripts/plot-queue.test.mjs, ../../scripts/file-check-browser.mjs
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NotAvailable } from "@/components/NotAvailable";
 import { PlotResult } from "@/components/PlotLookup";
 import { SpotResult } from "@/components/PointLookup";
@@ -55,6 +55,9 @@ import {
 } from "@/lib/wording";
 
 const BUTTON = "rounded-md bg-overlay px-3 py-1 font-medium";
+
+/* One for the page, so two tables, or a run and a retry, never send faster than the limit together (P4R-2). */
+const PAGE_PACER: Pacer = { nextStart: 0 };
 
 type Row = Outcome & { at?: Date };
 
@@ -88,9 +91,15 @@ function Lines({ body }: { body: unknown }) {
   const { gfc2020, hansen } = body as PlotAnswer;
   return (
     <>
-      <td className="py-1 pr-3">{gfc2020.value === NOT_AVAILABLE ? <NotAvailable /> : queueForest(gfc2020.value.forest)}</td>
       <td className="py-1 pr-3">
-        {hansen.value === NOT_AVAILABLE ? <NotAvailable /> : queueLoss(hansen.value.years.reduce((sum, y) => sum + y.hectares, 0))}
+        {gfc2020.value === NOT_AVAILABLE || gfc2020.value.notCovered >= 1 ? <NotAvailable /> : queueForest(gfc2020.value)}
+      </td>
+      <td className="py-1 pr-3">
+        {hansen.value === NOT_AVAILABLE || hansen.value.notCovered >= 1 ? (
+          <NotAvailable />
+        ) : (
+          queueLoss(hansen.value.years.reduce((sum, y) => sum + y.hectares, 0), hansen.value.notCovered)
+        )}
       </td>
     </>
   );
@@ -110,8 +119,14 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
   const [running, setRunning] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const stop = useRef(false);
-  const pacer = useRef<Pacer>({ nextStart: 0 });
   const sheets = useRef<HTMLDivElement>(null);
+  /* A table that goes away, such as when another file is checked, stops its run (P4R-2). */
+  useEffect(
+    () => () => {
+      stop.current = true;
+    },
+    [],
+  );
 
   if (plots.length < 2) return null;
   if (plots.length > MAX_QUEUE_PLOTS) return <p className="text-sm">{tooManyForQueue(plots.length, MAX_QUEUE_PLOTS)}</p>;
@@ -124,7 +139,7 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
       send: lookup,
       onOutcome: (k, outcome) => setRows((now) => Object.assign([...now], { [indexes[k]]: { ...outcome, at: new Date() } })),
       stopped: () => stop.current,
-      pacer: pacer.current,
+      pacer: PAGE_PACER,
     });
     setRunning(false);
   }

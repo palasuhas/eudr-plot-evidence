@@ -120,6 +120,7 @@ test('a point goes as a spot and an outline as itself', () => {
 test('stop ends the run, and no more than 100 plots are sent', async () => {
   const stopped = await run(Array.from({ length: 10 }, () => outline('a')), { a: [OK] }, { stopAfter: 3 })
   assert.equal(stopped.starts.length, 3)
+  assert.deepEqual(stopped.outcomes.map((o) => o.state), [...Array(3).fill('answered'), ...Array(7).fill('not-looked-up')], 'the rest can be tried again')
   const many = await run(Array.from({ length: MAX_QUEUE_PLOTS + 5 }, () => outline('a')), { a: [OK] })
   assert.equal(many.starts.length, MAX_QUEUE_PLOTS)
 })

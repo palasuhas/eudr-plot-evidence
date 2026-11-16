@@ -55,6 +55,10 @@ export const MAX_EDGE_PAIRS = 30_000_000
 export const GEOMETRY_TYPES = ['Point', 'MultiPoint', 'Polygon', 'MultiPolygon', 'GeometryCollection'] as const
 const LINE_TYPES = ['LineString', 'MultiLineString']
 
+/* The most plots one file may hold, refused before any is checked, so a file of millions of empty
+ * plots cannot build a reply too large to send or hold (wrap-up, FIN-SEC-M1). */
+export const MAX_CHECK_PLOTS = 10_000
+
 /* One fault: its rule, where it first occurs in the plot, and how many times in all. */
 export type Fault = { code: EuRuleCode; where: string | null; count: number }
 export type PlotCheck = { name: string | null; faults: Fault[]; crossingsUnchecked: boolean }
@@ -222,7 +226,7 @@ function properties(plot: Plot, value: unknown, type: string | null): boolean {
   return true
 }
 
-export function checkFile(input: unknown): FileCheck {
+export function checkFile(input: unknown): FileCheck | { tooMany: number } {
   let value = input
   if (typeof input === 'string') {
     try {
@@ -234,6 +238,7 @@ export function checkFile(input: unknown): FileCheck {
   const items = featuresOf(value, [...GEOMETRY_TYPES, ...LINE_TYPES])
   if (!items) return { fileFault: 'not-geojson' }
   if (items.length === 0) return { fileFault: 'no-features' }
+  if (items.length > MAX_CHECK_PLOTS) return { tooMany: items.length }
 
   let withoutCountry = 0
   const budget = { left: MAX_EDGE_PAIRS }
