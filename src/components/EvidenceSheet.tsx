@@ -32,7 +32,7 @@ import type { RefObject } from "react";
 import type { Polygon } from "@/lib/geometry";
 import { OUTLINE_LABEL, PRINT_SHEET } from "@/lib/wording";
 
-export function PrintSheet({ target }: { target: RefObject<HTMLElement | null> }) {
+export function PrintSheet({ target, label = PRINT_SHEET }: { target: RefObject<HTMLElement | null>; label?: string }) {
   function print() {
     const element = target.current;
     if (!element) return;
@@ -52,7 +52,7 @@ export function PrintSheet({ target }: { target: RefObject<HTMLElement | null> }
 
   return (
     <button type="button" data-print-sheet onClick={print} className="self-start rounded-md bg-overlay px-4 py-2 font-medium print:hidden">
-      {PRINT_SHEET}
+      {label}
     </button>
   );
 }

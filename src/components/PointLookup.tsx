@@ -71,30 +71,35 @@ export function PointLookup() {
         </p>
       )}
 
-      {answer && (
-        <section aria-live="polite" data-answer className="flex flex-col gap-2 rounded-md border border-line bg-raised p-4">
-          <p className="text-sm text-muted">
-            At latitude {answer.point.latitude}, longitude {answer.point.longitude}
-          </p>
-          <p className="text-lg font-medium">
-            {answer.value === NOT_AVAILABLE ? (
-              <>
-                <NotAvailable />: the map has no value for this spot.
-              </>
-            ) : (
-              GFC2020_WORDS[answer.value]
-            )}
-          </p>
-          <p data-source className="text-sm">
-            Source:{" "}
-            <a href={answer.source.link} className="underline" target="_blank" rel="noreferrer">
-              {answer.source.name}
-            </a>
-            , version {answer.source.version}, map year {answer.source.date}. © European Union, CC BY 4.0.
-          </p>
-          <p className="text-sm text-muted">{ONE_SPOT_ONLY}</p>
-        </section>
-      )}
+      {answer && <SpotResult answer={answer} />}
     </div>
+  );
+}
+
+/* One spot's answer. Also shown for a point plot in a whole-file lookup (task 15). */
+export function SpotResult({ answer }: { answer: LookupAnswer }) {
+  return (
+    <section aria-live="polite" data-answer className="flex flex-col gap-2 rounded-md border border-line bg-raised p-4">
+      <p className="text-sm text-muted">
+        At latitude {answer.point.latitude}, longitude {answer.point.longitude}
+      </p>
+      <p className="text-lg font-medium">
+        {answer.value === NOT_AVAILABLE ? (
+          <>
+            <NotAvailable />: the map has no value for this spot.
+          </>
+        ) : (
+          GFC2020_WORDS[answer.value]
+        )}
+      </p>
+      <p data-source className="text-sm">
+        Source:{" "}
+        <a href={answer.source.link} className="underline" target="_blank" rel="noreferrer">
+          {answer.source.name}
+        </a>
+        , version {answer.source.version}, map year {answer.source.date}. © European Union, CC BY 4.0.
+      </p>
+      <p className="text-sm text-muted">{ONE_SPOT_ONLY}</p>
+    </section>
   );
 }

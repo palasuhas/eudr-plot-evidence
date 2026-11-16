@@ -158,3 +158,21 @@ export const SHEET_NOTE =
   'Each line says what its named map shows for this plot, with its source. S3 draws no conclusion from them.'
 export const SHEET_METHOD = 'How each map was read, and what it can and cannot show:'
 export const OUTLINE_LABEL = 'The plot outline, north up, not to a fixed scale.'
+
+/* Every plot in a file, looked up in one go (plan 4, task 15). */
+export const LOOK_UP_EVERY_PLOT = 'Look up every plot'
+export const STOP = 'Stop'
+export const TRY_AGAIN = 'Try again'
+export const OPEN_RESULT = 'Open'
+export const PRINT_ALL_SHEETS = 'Print all evidence sheets'
+export const NOT_LOOKED_UP = 'Not looked up'
+export const NOT_SENT = 'Not sent: S3 looks up outlines and single points'
+export const WAITING = 'Waiting'
+export const POINT_NOT_HANSEN = 'Not read for a point'
+export const QUEUE_PACE =
+  'Plots are looked up one at a time, about one every two seconds, to stay within the lookup limit everyone shares.'
+export const tooManyForQueue = (plots: number, most: number) =>
+  `This file holds ${plots.toLocaleString('en')} plots. S3 looks up at most ${most} in one go, so look these up one by one.`
+export const queueCount = (done: number, plots: number) => `${done.toLocaleString('en')} of ${plots.toLocaleString('en')} plots looked up.`
+export const queueForest = (forest: number) => `${percent(forest)} Forest at the end of 2020`
+export const queueLoss = (hectares: number) => `${hectares.toLocaleString('en', { maximumFractionDigits: 2 })} ha lost since 2021`

@@ -1,0 +1,205 @@
+"use client";
+
+/**
+ * PURPOSE
+ *
+ *   A person with a file of many plots can look every one up with one press, and watch a table
+ *   fill in as each answers, instead of picking plots one by one. Any row opens that plot's full
+ *   result, and every looked-up plot can be printed as its own evidence sheet.
+ *
+ * SUMMARY
+ *
+ *   - "Look up every plot", for a file of 2 to 100 plots; a larger file is told to go one by one.
+ *   - Each row shows what GFC2020 and Hansen say, or why the plot was not looked up, with a count
+ *     and a Stop button while it runs.
+ *   - A plot not looked up has "Try again"; "Print all evidence sheets" prints one page per plot.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   PlotQueue
+ *     The pacing and retries are lib/plot-queue.ts's. The pacer lives in a ref, so a single
+ *     plot's "Try again" keeps the same two-second spacing as the run. No server route is added:
+ *     each plot goes to /api/lookup as any lookup does.
+ *   The print-all sheets
+ *     Rendered hidden, one PlotResult or SpotResult per answered plot, each on its own page, and
+ *     marked for print by the same PrintSheet button as a single sheet.
+ *
+ * → ../lib/plot-queue.ts, ./PlotLookup.tsx, ./PointLookup.tsx, ./EvidenceSheet.tsx
+ * → ../../scripts/plot-queue.test.mjs, ../../scripts/file-check-browser.mjs
+ */
+import { useRef, useState } from "react";
+import { NotAvailable } from "@/components/NotAvailable";
+import { PlotResult } from "@/components/PlotLookup";
+import { SpotResult } from "@/components/PointLookup";
+import { PrintSheet } from "@/components/EvidenceSheet";
+import type { LookupAnswer, PlotAnswer } from "@/lib/lookup";
+import { MAX_QUEUE_PLOTS, requestFor, runQueue, type Outcome, type Pacer, type Reply } from "@/lib/plot-queue";
+import {
+  GFC2020_WORDS,
+  LOOK_UP_EVERY_PLOT,
+  NOT_AVAILABLE,
+  NOT_LOOKED_UP,
+  NOT_SENT,
+  OPEN_RESULT,
+  POINT_NOT_HANSEN,
+  PRINT_ALL_SHEETS,
+  QUEUE_PACE,
+  STOP,
+  TRY_AGAIN,
+  WAITING,
+  plotLabel,
+  queueCount,
+  queueForest,
+  queueLoss,
+  tooManyForQueue,
+} from "@/lib/wording";
+
+const BUTTON = "rounded-md bg-overlay px-3 py-1 font-medium";
+
+type Row = Outcome & { at?: Date };
+
+async function lookup(request: Record<string, unknown>, signal: AbortSignal): Promise<Reply> {
+  const response = await fetch("/api/lookup", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(request),
+    signal,
+  });
+  return { status: response.status, body: await response.json().catch(() => null) };
+}
+
+const nameOf = (plot: unknown) => {
+  const p = (plot as { properties?: Record<string, unknown> })?.properties ?? {};
+  const name = [p.ProductionPlace, p.name, p.ProducerName].find((v) => typeof v === "string" && v.trim());
+  return typeof name === "string" ? name : null;
+};
+
+/* The two map lines of a row, said short; the full result is one click away. */
+function Lines({ body }: { body: unknown }) {
+  if (body && typeof body === "object" && "point" in body) {
+    const spot = body as LookupAnswer;
+    return (
+      <>
+        <td className="py-1 pr-3">{spot.value === NOT_AVAILABLE ? <NotAvailable /> : GFC2020_WORDS[spot.value]}</td>
+        <td className="py-1 pr-3 text-muted">{POINT_NOT_HANSEN}</td>
+      </>
+    );
+  }
+  const { gfc2020, hansen } = body as PlotAnswer;
+  return (
+    <>
+      <td className="py-1 pr-3">{gfc2020.value === NOT_AVAILABLE ? <NotAvailable /> : queueForest(gfc2020.value.forest)}</td>
+      <td className="py-1 pr-3">
+        {hansen.value === NOT_AVAILABLE ? <NotAvailable /> : queueLoss(hansen.value.years.reduce((sum, y) => sum + y.hectares, 0))}
+      </td>
+    </>
+  );
+}
+
+function Full({ plot, row }: { plot: unknown; row: Row & { state: "answered" } }) {
+  const request = requestFor(plot) ?? {};
+  return "point" in (row.body as object) ? (
+    <SpotResult answer={row.body as LookupAnswer} />
+  ) : (
+    <PlotResult answer={row.body as PlotAnswer} place={request} at={row.at ?? new Date()} />
+  );
+}
+
+export function PlotQueue({ plots }: { plots: unknown[] }) {
+  const [rows, setRows] = useState<(Row | null)[]>([]);
+  const [running, setRunning] = useState(false);
+  const [open, setOpen] = useState<number | null>(null);
+  const stop = useRef(false);
+  const pacer = useRef<Pacer>({ nextStart: 0 });
+  const sheets = useRef<HTMLDivElement>(null);
+
+  if (plots.length < 2) return null;
+  if (plots.length > MAX_QUEUE_PLOTS) return <p className="text-sm">{tooManyForQueue(plots.length, MAX_QUEUE_PLOTS)}</p>;
+
+  async function go(indexes: number[]) {
+    stop.current = false;
+    setRunning(true);
+    await runQueue({
+      plots: indexes.map((i) => plots[i]),
+      send: lookup,
+      onOutcome: (k, outcome) => setRows((now) => Object.assign([...now], { [indexes[k]]: { ...outcome, at: new Date() } })),
+      stopped: () => stop.current,
+      pacer: pacer.current,
+    });
+    setRunning(false);
+  }
+
+  const done = rows.filter((r) => r && r.state !== "not-sent").length;
+  const answered = rows.flatMap((r, i) => (r?.state === "answered" ? [{ row: r, i }] : []));
+
+  return (
+    <section data-plot-queue className="flex flex-col gap-3 border-t border-line pt-4">
+      <p className="text-sm">{QUEUE_PACE}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" data-queue-start disabled={running} onClick={() => go(plots.map((_, i) => i))} className={BUTTON}>
+          {LOOK_UP_EVERY_PLOT}
+        </button>
+        {running && (
+          <button type="button" data-queue-stop onClick={() => (stop.current = true)} className={BUTTON}>
+            {STOP}
+          </button>
+        )}
+        {rows.length > 0 && <p data-queue-count className="text-sm">{queueCount(done, plots.length)}</p>}
+        {answered.length > 0 && !running && (
+          <span data-print-all>
+            <PrintSheet target={sheets} label={PRINT_ALL_SHEETS} />
+          </span>
+        )}
+      </div>
+      {rows.length > 0 && (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-muted">
+              <th className="py-1 pr-3 font-medium">Plot</th>
+              <th className="py-1 pr-3 font-medium">GFC2020</th>
+              <th className="py-1 pr-3 font-medium">Hansen tree cover loss</th>
+              <th className="py-1 font-medium" />
+            </tr>
+          </thead>
+          <tbody>
+            {plots.map((plot, i) => {
+              const row = rows[i];
+              return (
+                <tr key={i} data-queue-row={row?.state ?? "waiting"} className="border-t border-line align-top">
+                  <th className="py-1 pr-3 text-left font-medium">{plotLabel(nameOf(plot), i)}</th>
+                  {row?.state === "answered" ? (
+                    <Lines body={row.body} />
+                  ) : (
+                    <td colSpan={2} className="py-1 pr-3">
+                      {!row ? WAITING : row.state === "refused" ? row.error : row.state === "not-sent" ? NOT_SENT : NOT_LOOKED_UP}
+                    </td>
+                  )}
+                  <td className="py-1">
+                    {row?.state === "answered" && (
+                      <button type="button" onClick={() => setOpen(i)} className="underline">
+                        {OPEN_RESULT}
+                      </button>
+                    )}
+                    {row?.state === "not-looked-up" && !running && (
+                      <button type="button" onClick={() => go([i])} className="underline">
+                        {TRY_AGAIN}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      {open !== null && rows[open]?.state === "answered" && <Full key={open} plot={plots[open]} row={rows[open] as Row & { state: "answered" }} />}
+      <div ref={sheets} data-all-sheets className="hidden print:block">
+        {answered.map(({ row, i }) => (
+          <div key={i} className="break-after-page">
+            <Full plot={plots[i]} row={row as Row & { state: "answered" }} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
