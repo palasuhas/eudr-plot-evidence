@@ -96,8 +96,8 @@ run in `fra1`, set by plan 2's task 3. The app code arrived with plan 2's merge,
 made no deployment for that merge commit, though it deployed every earlier push to `main`; the
 next push, `44eac99`, a docs commit, deployed the same code. On that deployment the live site
 passed the lookup check, the safety headers with a fresh nonce per request, the health route and
-the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
-`plan/plot-lookup`, kept as the plans' records.
+the rate limit (429 on lookup 29). Besides `main`, `plan/scaffold` and `plan/plot-lookup` are kept
+as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks.
 
 - **Commits are signed as `palasuhas`,** in the machine's global git config, at the owner's request
   on 2026-11-13. The first deployment was refused because its commits came from the owner's other
@@ -180,10 +180,12 @@ the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
   2, 20 AI calls a day, accounts erased after 12 months unused, GDPR terms checked and stated, outline
   and slides for the talk. This closes atlas decision d07 and reverses d08, both updated in the atlas
   with scope rows s12 and s13 moved to v1. Still open: the talk's date. **An unattended run on
-  2026-11-16 landed tasks 1 and 11 to 15 on `plan/finish`**, waiting in
-  [PR #4](https://github.com/palasuhas/eudr-plot-evidence/pull/4) for the owner's review: the EU's file
+  2026-11-16 landed tasks 1 and 11 to 15 on `plan/finish`, and they reached `main` the same day**
+  through [PR #4](https://github.com/palasuhas/eudr-plot-evidence/pull/4) at `b4d7b73`, a merge
+  commit, after a diff and security review whose fixes went onto the branch first: the EU's file
   rules written down, the file check with its card, the corrected file, the CSV reader, the
-  evidence sheet and the whole-file lookup. Its eight answered questions, confirmed by the owner
+  evidence sheet and the whole-file lookup. Vercel deployed `b4d7b73` to production. The review's
+  findings and fixes are recorded in plan 4's task list. Its eight answered questions, confirmed by the owner
   the same day, are in [`plans/4-finish/finish-questions.md`](plans/4-finish/finish-questions.md).
   Every other task waits on the owner's steps in tasks 2 and 3.
 - **Three rival tools were tried by hand on 2026-11-13** (atlas task t06, now closed): Polygon One,
@@ -237,9 +239,12 @@ Waiting on the owner:
   - **Task 3: ask the STL** whether the graders accept Neon in place of Supabase, then create the two
     Neon projects.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
+  - **Urgent, since PR #4 is live: add Vercel firewall rate limits for `/api/file-check` and
+    `/api/spreadsheet`**, beside task 2's (FIN-SEC-L6, P4S-M2). The owner chose on 2026-11-16 to
+    merge first and add them the same day; until then anyone can call both routes without limit.
+    They hold no key, so the cost is server time only.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
-    confirmed by the owner the same day, with Q8's pointer added): add Vercel firewall rate limits
-    for the two new routes, `/api/file-check` and `/api/spreadsheet`, beside task 2's (wrap-up FIN-SEC-L6); and
+    confirmed by the owner the same day, with Q8's pointer added):
     decide the wrap-up's open items: how the whole-file lookup should share the one request helper
     (P4R-6), and whether to drop the unused `too-large` rule (P4R-11). Optional tidy-ups left by
     choice: P4R-7, 9, 10, 13 to 16 and FIN-SEC-L5, listed in plan 4's task list under the wrap-up.
@@ -272,7 +277,18 @@ Waiting on the owner, from plan 2's unattended run:
 
 ## Not verified
 
-**The latest run, 2026-11-16, the unattended run of plan 4 on `plan/finish`, on Node.js 26.13.1:**
+**The latest run, 2026-11-16, PR #4's review fixes on `plan/finish` at `0d78e50`, just before its
+merge, on Node.js 26.13.1:** `npm test` 141 tests, 140 pass and 1 skipped as before; `npm run lint`
+no errors and the one known warning; `npx next typegen` then `npx tsc --noEmit` pass; `npm run build`
+passes. `scripts/evidence-sheet-browser.mjs`, `scripts/file-check-browser.mjs` and
+`scripts/plot-queue-browser.mjs` passed in a sealed headless Chrome on a local production build.
+GitHub's check on the PR failed only on the link check, from plan 5's draft on `main` (`862e872`);
+the plan 5 session fixed it in `258565d`, and the check was not re-run. Vercel reported the preview
+of `0d78e50` and the production deployment of `b4d7b73` as successful; neither was opened. Not
+verified: a real Excel CSV file in its own encoding; a person's own Ctrl+P; Vercel's actual reply to
+an upload over 4.5 MB; the live site, whose two new routes have no firewall limit yet.
+
+**The run before, 2026-11-16, the unattended run of plan 4 on `plan/finish`, on Node.js 26.13.1:**
 `npm test` 138 of 138 pass; `npm run lint` no errors and the one known warning; `npx tsc --noEmit`
 and `npm run build` pass. In a sealed headless Chrome on local production builds,
 `scripts/file-check-browser.mjs`, `scripts/evidence-sheet-browser.mjs` and
@@ -468,6 +484,10 @@ Everything else the tree cannot settle:
 - Nothing checks colour contrast or motion until the two parked checks return.
 - `npm install` reported 8 moderate vulnerabilities, and npm held back the install script of
   `unrs-resolver`. Neither was looked into.
+- The shared checkout's `node_modules` was found on 2026-11-16 without the `server-only` package,
+  so nine checks fail there with "Cannot find package 'server-only'". A fresh `npm ci` in a
+  worktree passed every check. Running `npm ci` in the shared checkout fixes it; it was left for
+  the owner, as other sessions use that folder.
 - Every Neon fact in plan 1 comes from Neon's docs, read 2026-11-05. Nothing has run against Neon.
 - `docs/decisions/README.md` names `archive/decisions.md`, which exists only once a decision is
   reversed.
@@ -479,6 +499,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `b4d7b73` | Plan 4's tasks 1 and 11 to 15 merged through PR #4 after a diff and security review; its fixes cap the CSV reader while it reads, check ISO codes against the written list, stamp sheets with the server's time, print point plots as full sheets, and add a built file's download |
 | `9c0a592` | `status.md`: the atlas's d07, d08, s12 and s13 updated to match plan 4; docs swept at session end in the commit after it |
 | `caba169` | `CLAUDE.md`: the Neon design is now built by plan 4, and S3 v1 stores saved plots (owner, 2026-11-15) |
 | `bac9bb3` | Plan 4, finishing S3 v1, written and approved: every requirement of the course brief mapped to a task; Neon and sign-in from plan 1's design, which it supersedes; atlas d08 reversed |
