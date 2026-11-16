@@ -52,6 +52,27 @@ no install script, an exact version pinned in the lockfile), and each gets an en
 | 24 | Known plots run on the live site | blocked by 23 | — | — |
 | 25 | Talk outline, showcase upload and talk | blocked by 24 | — | — |
 
+### Wrap-up of the unattended run, 2026-11-16
+
+The run ended with a diff review and a security scan of `plan/finish` against `main`. Fixed on
+`task/finish/wrap-up`, each with a check: a crafted CSV could keep the server busy (FIN-SEC-H1, now
+capped at 100 columns and 10,000 rows, blank rows found once); the whole-file table could show 0
+for ground a map does not cover, and rounded small losses to 0 (P4R-1); a run kept going after its
+table was gone, and two tables paced apart (P4R-2, now one pacer a page and a stop on unmount); a
+file of millions of empty plots (FIN-SEC-M1, now capped at 10,000 plots); a bare server error on
+an unexpected file (FIN-SEC-L1, L2); plots after Stop left as "Waiting" (P4R-3); the "need you"
+note counted by totals (P4R-4); "over 4 MB" for a file just under (P4R-5); the Type II note without
+its source (P4R-8); the download link withdrawn at once (P4R-12); and a number too long to hold
+(FIN-SEC-L4).
+
+Left for the owner: firewall rate limits on `/api/file-check` and `/api/spreadsheet` (FIN-SEC-L6);
+how the queue should use the shared request helper (P4R-6); whether to drop the unused `too-large`
+rule (P4R-11). Left by choice, optional: shared copies of the line types and property names
+(P4R-7), helpers that could move to a browser-safe file (P4R-9), the queue's own plot-name reader
+(P4R-10), the Excel byte-order mark and trailing blank lines in a CSV (P4R-14), hidden sheets
+printing on a person's own Ctrl+P (P4R-15), the two-second gap sitting on the limit (P4R-16), and
+the collinearity test past 95 degrees of span (FIN-SEC-L5).
+
 ### 1. The EU's rules, written down
 
 **Done when** the EU's live GeoJSON page (TRACES, updated 17 Aug 2026) and the v1.5 PDF of 5 May 2025
