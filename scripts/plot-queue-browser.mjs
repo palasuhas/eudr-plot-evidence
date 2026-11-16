@@ -58,7 +58,9 @@ async function drive(base) {
         if (row.state === 'answered') assert.match(row.text, /Forest at the end of 2020|Not available/)
         if (row.state === 'refused') assert.match(row.text, /hectares/)
       }
-      assert.match(await page.run('document.querySelector("[data-queue-count]").innerText'), /4 of 4 plots looked up/)
+      /* The count is of plots with an answer: a refused plot was not looked up (review RV4-1). */
+      const count = rows.filter((r) => r.state === 'answered').length
+      assert.match(await page.run('document.querySelector("[data-queue-count]").innerText'), new RegExp(`${count} of 4 plots looked up`))
       console.log(`ok   every row filled: ${rows.map((r) => r.state).join(', ')}`)
 
       for (let i = 1; i < sent.length; i++) assert.ok(sent[i] - sent[i - 1] >= 1990, `lookups ${i - 1} and ${i} went ${Math.round(sent[i] - sent[i - 1])} ms apart`)
