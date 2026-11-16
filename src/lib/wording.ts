@@ -148,3 +148,13 @@ const PROBLEM_WORDS = {
 export const rowProblem = ({ row, reason }: { row: number; reason: keyof typeof PROBLEM_WORDS }) =>
   `Row ${row} ${PROBLEM_WORDS[reason]}, so no plot was built from it.`
 export const plotsBuilt = (plots: number) => `${plots === 1 ? 'One plot' : `${plots.toLocaleString('en')} plots`} built from the spreadsheet.`
+
+/* The evidence sheet (plan 4, task 14): a print layout of a result the page already holds. */
+export const PRINT_SHEET = 'Print evidence sheet'
+export const SHEET_TITLE = 'Evidence sheet: what public maps show for this plot'
+export const lookedUpAt = (at: Date) =>
+  `Looked up ${at.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'long' })}.`
+export const SHEET_NOTE =
+  'Each line says what its named map shows for this plot, with its source. S3 draws no conclusion from them.'
+export const SHEET_METHOD = 'How each map was read, and what it can and cannot show:'
+export const OUTLINE_LABEL = 'The plot outline, north up, not to a fixed scale.'
