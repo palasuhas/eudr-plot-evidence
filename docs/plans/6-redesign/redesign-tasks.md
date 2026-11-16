@@ -1,13 +1,15 @@
 # Plan 6: the redesign from the mockups, tasks
 
-*Written 2026-11-16. Plan: [`redesign.md`](redesign.md). The argument for every choice below is
+*Written 2026-11-16 and revised the same day with the owner's answers. Plan: [`redesign.md`](redesign.md). The argument for every choice below is
 there.*
 
 **Purpose.** These are the steps from plan 5's pages to the layouts the owner picked from the
 ChatGPT mockups, each checked for contrast, for unchanged words and on a phone.
 
 **Summary.** Nothing is started. Tasks 1 to 9 can be built now. Task 10 waits for plan 4. Tasks
-11 to 14 each wait for the owner's words, and tasks 7 and 15 hold steps only the owner can do.
+11, 12 and 14 each wait for words the owner approves, task 13 for a plan of its own, and tasks 7
+and 15 hold steps only the owner can do. This plan's task 16 is the one review of the interface:
+plan 5's task 9 is struck in its favour (P6D-16).
 
 **Branches.** `plan/redesign` off `main`. Each task is `task/redesign/<n>-<slug>` off the plan
 branch, merged back when its *done when* line is true. At the start of each task, `main` is
@@ -28,7 +30,7 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 
 | # | Task | Status | Landed | Not verified |
 | --- | --- | --- | --- | --- |
-| 1 | Colour: gradient, edge and layers | not started | — | — |
+| 1 | Colour: gradient, edge, accent, layers and the two result colours | not started | — | — |
 | 2 | The theme switch from Odyss | blocked by 1 | — | — |
 | 3 | The shared pieces | blocked by 1 | — | — |
 | 4 | The lookup page | blocked by 3 | — | — |
@@ -40,23 +42,30 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 | 10 | Saved plots and sign-in | blocked by 3, plan 4's tasks 7 to 9 | — | — |
 | 11 | To-do: About S3 | blocked by 3, its words | — | — |
 | 12 | To-do: Next steps | blocked by 3, its words | — | — |
-| 13 | To-do: Settings | blocked by 3, its contents | — | — |
-| 14 | To-do: Country overview | blocked by 3, its design | — | — |
+| 13 | To-do: Settings | blocked by a plan of its own | — | — |
+| 14 | To-do: Country overview | blocked by 1, 3, its words | — | — |
 | 15 | The name and the logo | not started; the owner's first | — | — |
 | 16 | The review | blocked by 4 to 9 | — | — |
 
 ## Tasks
 
-### 1. Colour: gradient, edge and layers
+### 1. Colour: gradient, edge, accent, layers and the two result colours
 
 **Done when** the main button runs `#4A2A55` into `#A44562` in both themes with white words at
 4.5 to 1 or better on both ends. The second-choice button has a gradient border, with its own two
 edge colours at 3 to 1 or better on its resting fill and its hover fill, in both themes. Canvas
-is `#FAFAF7` and surface `#F4F1EA` in light mode. Raised and overlay are neutral greys the owner
-picked from a swatch page shown on a real screen, each a step darker than the layer under it in
-light mode and lighter in dark. `scripts/contrast.test.mjs` holds every one of these and is seen
-failing on a planted miss. The two copies of the dark values still match. No heading, icon or
-rail row carries the accent, and a check fails on a planted one.
+is `#FAFAF7` and surface `#F4F1EA` in light mode. Raised and overlay are `#EBEBE9` and `#E0E0DE`
+in light mode and `#2F2F2D` and `#3B3B39` in dark (P6D-12), each a step darker than the layer
+under it in light mode and lighter in dark; if a value misses a floor, the nearest neutral that
+passes is proposed to the owner. The accent is an aubergine that reaches 4.5 to 1 as link text
+on every layer, in both themes, and links, the focus border and the plot's outline take it. A
+result green and a result red exist as tokens, each at 4.5 to 1 as text and 3 to 1 as a glyph on
+every layer a result sits on, and the red is not the error red. The owner has seen the accent,
+the four layers and the two result colours on a real screen and approved them.
+`scripts/contrast.test.mjs` holds every one of these and is seen failing on a planted miss. The
+two copies of the dark values still match. No heading, icon or rail row carries the accent, and a
+check fails on a planted one. `scripts/result-colour.test.mjs` allows the two result colours on a
+label or tick and nothing else, and is seen failing on a planted third.
 
 **Blocked by** nothing. Open questions 1 and 2 are asked at its start.
 
@@ -88,7 +97,8 @@ Lookup".
 **Done when** the title, sentence, way picker and tool row take less height than today, measured
 and recorded. After a lookup the map is zoomed to the plot, its outline is drawn, and its area
 shows beside it. The result pane leads with the forest-map finding as a tile, then the yearly
-table, each with its source line under it. No tick and no green appears on the result. The
+table, each with its source line under it. A tick or coloured label appears only where the
+owner has approved its rule and words (open question 2), is set by code, and names its map. The
 drawing hint sits on the map. The map's own colours are quieter than the plot's outline.
 
 **Blocked by** 3.
@@ -99,8 +109,8 @@ Mockup: "EUDR Evidence Lookup for Côte d’Ivoire" (P6D-4).
 
 **Done when** a country result shows the background sentence above two yearly tables side by
 side at 1440, stacked at 390, each with its own source line under it and right-aligned tabular
-figures. The background is labelled as background and quoted as its source's, with no badge. No
-tick and no green.
+figures. The background is labelled as background and quoted as its source's. A label follows
+the same footing as task 4's.
 
 **Blocked by** 3.
 
@@ -132,8 +142,9 @@ date, and open question 3 is answered.
 Mockup: "EUDR Plot Evidence Sources and Method-1" (P6D-6).
 
 **Done when** each source is a card with a picture, its name, what it is used for, and a facts
-row of version, coverage and licence, and the method is a step strip. Every sentence is the
-page's present wording. Until task 7 lands, an icon tile stands where each picture goes.
+row of version, coverage and licence, and the method is a step strip. Each picture carries a
+small caption saying it is an illustration (P6D-15). Every sentence is the page's present
+wording. Until task 7 lands, an icon tile stands where each picture goes.
 `scripts/method.test.mjs` passes.
 
 **Blocked by** 3. The pictures wait for 7.
@@ -161,37 +172,45 @@ covers the same screens; whichever lands second builds on the first.
 
 Mockups: "About S3_ Transparent EUDR Evidence", "About S3_ EUDR Evidence Guide".
 
-**Done when** the owner has approved the page's words in a file, the page is built from the
-shared pieces with those words, and it is in the rail. It claims nothing the app cannot back.
+**Done when** Claude has drafted the page's words in a file from what the app does (P6D-17),
+the owner has approved them, the page is built from the shared pieces with those words, and it is
+in the rail. It claims nothing the app cannot back, and no tick sits beside a claim.
 
-**Blocked by** 3, and open question 4.
+**Blocked by** 3, and the owner's approval of the words.
 
 ### 12. To-do: Next steps
 
 Mockup: "EUDR Next Steps Workflow Guide".
 
-**Done when** the owner has decided whether the app gives advice, approved the words, and the
-page is built and in the rail.
+**Done when** the page gives the mockup's kind of advice (P6D-18) in words the owner has
+approved, carries a line saying it does not replace the reader's own legal responsibility, links
+each piece of advice to the EU page it rests on, and is in the rail.
 
-**Blocked by** 3, and open question 5.
+**Blocked by** 3, and the owner's approval of the words.
 
 ### 13. To-do: Settings
 
 Mockups: "EUDR Plot Evidence Settings", "EUDR Plot Evidence Settings Dashboard".
 
-**Done when** the owner has listed what can be set, each setting does something real, and the
-page is built. A setting that changes a result says so on that result.
+**Done when** a plan of its own is written and approved for the mockup's list (P6D-19): which
+checks run, data versions, the analysis area, the result toggles and a language. Each setting
+does something real, a setting that changes a result says so on that result, and no setting can
+hide a source line.
 
-**Blocked by** 3, and open question 6.
+**Blocked by** that plan, and open question 4.
 
 ### 14. To-do: Country overview
 
 Mockup: "EUDR Country Overview Dashboard".
 
-**Done when** the owner has approved a design that carries no label, colour or word of
-judgement on a country, and the page is built to it with every figure sourced.
+**Done when** the page lists countries with a red "Tree-cover loss detected" or a green "No
+tree-cover loss detected" label (P6D-20), set by code: red if the Hansen map records any
+tree-cover loss in the country from 2021 on, green if none (P6D-22). Each label names the Hansen
+map, every figure has its source line, and opening a row runs the country lookup. A check proves
+the rule on one country of each colour. The mockup's "EUDR-relevant" column is built only if the
+owner approves its words and its source.
 
-**Blocked by** 3, and open question 7.
+**Blocked by** 1, 3, and open question 3.
 
 ### 15. The name and the logo
 
@@ -212,4 +231,4 @@ has run on each in a sealed headless Chrome with its findings fixed or listed, t
 test has been answered for each screen, and the owner has looked at the app on a real screen and
 a real phone.
 
-**Blocked by** 4 to 9. Open question 9 decides whether this replaces plan 5's task 9.
+**Blocked by** 4 to 9. It replaces plan 5's task 9 (P6D-16).

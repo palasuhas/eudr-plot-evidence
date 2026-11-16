@@ -213,7 +213,10 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   page mockups, with ten screenshots of the branch at `a9ec3d5`, is in
   [`plans/5-interface/chatgpt-design-brief/`](plans/5-interface/chatgpt-design-brief/). ChatGPT's 40
   mockups came back the same day, and [plan 6](plans/6-redesign/redesign.md) was written from the
-  owner's picks among them: not approved as a whole, not started.
+  owner's picks among them: not approved as a whole, not started. **The owner lifted the ban on
+  result labels the same day** (P6D-21): a result may carry a coloured label or tick saying what a
+  named map shows, never a legal conclusion. No label is built yet. Plan 5's task 9 is struck for
+  plan 6's review.
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
   it; and no result shows a verdict, risk label, grade, score, seal or badge.

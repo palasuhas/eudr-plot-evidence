@@ -1,6 +1,6 @@
 # Plan 6: the redesign from the mockups
 
-*Written 2026-11-16. Tasks: [`redesign-tasks.md`](redesign-tasks.md). Nothing here is repeated
+*Written 2026-11-16 and revised the same day with the owner's answers. Tasks: [`redesign-tasks.md`](redesign-tasks.md). Nothing here is repeated
 there.*
 
 **Purpose.** [Plan 5](../5-interface/interface.md) gave the app one workspace and a design system,
@@ -11,23 +11,26 @@ controls where they expect them, without the app losing a rule it already keeps.
 
 **Summary.**
 
-- **The mockups give layout, never colour or words.** Their headings and icons are aubergine,
-  some of their sentences are invented, and some show ticks on results. None of that is built.
-- **Colour changes in three places only:** the main button's gradient becomes aubergine into
-  berry, the second-choice button takes a gradient border, and the page layers move to the
-  mockups' warm ivory with neutral grey upper layers.
+- **The mockups give layout, never words.** Their headings and icons are aubergine and some of
+  their sentences are invented. Neither is built.
+- **A result may now carry a coloured label or a tick.** The owner lifted the ban on 2026-11-16.
+  A label says what one named map shows and never a legal conclusion.
+- **Colour changes in five places:** the main button's gradient becomes aubergine into berry,
+  the second-choice button takes a gradient border, the accent and links become aubergine, the
+  page layers move to warm ivory with neutral grey upper layers, and results gain a green and a
+  red.
 - **No package ships to a visitor.** Every new piece is built on what the browser and the
   installed Next.js and React already have, as [`libraries.md`](../5-interface/libraries.md) found.
-- **Four new pages are to-dos, each held by its words.** About, Next steps, Settings and Country
-  overview are drawn in the mockups with content that is untrue, undecided or against a rule. Each
-  waits for the owner's wording before it is built.
+- **Four new pages are to-dos.** About, Next steps and Country overview each wait for words the
+  owner approves. Settings is the mockup's full list, which is new function and needs a plan of
+  its own.
 - **Not approved as a whole.** The owner's picks of 2026-11-16 are recorded below; the plan's
-  order and its open questions are still the owner's to accept.
+  order and its remaining open questions are still the owner's to accept.
 
 ## What the owner decided
 
 This section is here because every choice below was said in chat on 2026-11-16 and is written
-nowhere else. It concludes that eleven points are settled and the rest are open questions.
+nowhere else. It concludes that twenty-two points are settled and five are open.
 
 | Id | Decision | In the owner's words, or how it was put |
 |---|---|---|
@@ -42,10 +45,29 @@ nowhere else. It concludes that eleven points are settled and the rest are open 
 | P6D-9 | The theme switch is Odyss's, copied | "The design and code should be exactly the same for odyss and this app", with only this app's palette |
 | P6D-10 | The page layers are the mockups' warm ivory | "go with B" |
 | P6D-11 | The two upper layers, raised and overlay, are neutral colours | "by making the raised and overlay surfaces neutral colors" |
+| P6D-12 | Light mode's raised and overlay are `#EBEBE9` and `#E0E0DE`; dark mode's are `#2F2F2D` and `#3B3B39` | "A true neutral and dark neutral", from a drawn swatch sheet |
+| P6D-13 | The accent moves from plum to aubergine: the focus border and the plot's outline | Picked in the question panel |
+| P6D-14 | Text links take the accent colour | Picked over the recommended neutral. It widens P6D-2 |
+| P6D-15 | Each generated source picture carries a caption saying it is an illustration | Picked in the question panel |
+| P6D-16 | Plan 5's task 9 is struck; this plan's last task is the one review | Picked in the question panel |
+| P6D-17 | About S3: Claude drafts the words, the owner approves them | Picked in the question panel |
+| P6D-18 | Next steps gives advice, with a line that it does not replace the reader's own legal responsibility | Picked over the recommended "how to use the app only" |
+| P6D-19 | Settings is the mockup's list: which checks run, data versions, the analysis area, result toggles and a language | Picked over the recommended "only what exists" |
+| P6D-20 | Country overview uses the red and green labels | "let's use the traffic light verdict" |
+| P6D-21 | The ban on labels is lifted on every result, not on that page alone | Picked over the recommended "Country overview only" |
+| P6D-22 | A country is red if the Hansen map records any tree-cover loss from 2021 on, and green if none | Picked in the question panel |
 
 P6D-3 reverses plan 5's Q3, plum into brown at a measured 11%. P6D-9 reverses plan 5's "adapted,
-never copied whole" for this one component. P6D-10 and P6D-11 change the palette plan 5's Q1 to Q6
+never copied whole" for this one component. P6D-10 to P6D-13 change the palette plan 5's Q1 to Q6
 approved.
+
+**P6D-21 reverses a project rule.** Until 2026-11-16 `CLAUDE.md` said no result shows a verdict,
+risk label, grade, score, seal or badge, and the brief to ChatGPT said green is never a result
+colour. The rule now reads: a result may carry a coloured label or a tick that says what one named
+map shows, set by code from a written rule and naming its map. What was offered and accepted was
+"coloured labels and ticks may appear on any result". Legal conclusions were not part of that
+offer, so "compliant", "deforestation-free", "low risk", grades, scores and seals stay out. If the
+owner meant those as well, that is a further decision.
 
 ## The shape
 
@@ -63,14 +85,15 @@ three control heights and four layers the app already has.
 
 - **Colour on the furniture.** Headings are ink, a sentence under a title is body, an icon takes
   the colour of its words, and the current rail page is marked by a layer and a weight (P6D-1).
-- **A tick, a green banner or a coloured label on a result.** The mockups' "Forest map finding"
-  banner with a green tick is a verdict mark. The sentence stays; the tick and the green do not.
+- **A label the app cannot back.** A tick or a coloured label is built only where code sets it
+  from a written rule and it names its map (P6D-21). The mockups' green tick beside "Forest map
+  finding" is built on that footing; a tick beside a claim, as on the About mockup, is not.
 - **Words and numbers.** Every result sentence, label, figure and source line is the app's own.
   The mockups rewrote several and made up others.
 - **A source list moved away from its figures.** Each result keeps its source line directly
   under it, even where the mockup gathers sources at the foot.
 
-**Colour.** Three changes, each held by `scripts/contrast.test.mjs`.
+**Colour.** Five changes, each held by `scripts/contrast.test.mjs`.
 
 - The main button runs `#4A2A55` into `#A44562` with white words. By arithmetic, white on the
   berry end is about 5.8 to 1; the test is the proof, not this line.
@@ -79,8 +102,14 @@ three control heights and four layers the app already has.
   border. The edge has its own two colours, since a thin line needs 3 to 1 against both the
   resting and the hover fill and a button's fill does not.
 - Canvas and surface take the mockups' values, `#FAFAF7` and `#F4F1EA`. Raised and overlay
-  become neutral greys chosen so each still steps darker than the layer under it, by the floors
-  the test already holds. The owner picks the two greys from a swatch page on a real screen.
+  become the neutral greys of P6D-12, in both themes. The owner chose them from flat drawn
+  swatches, so the test's floors and a look on a real screen still have to confirm them.
+- The accent becomes an aubergine, and links take it (P6D-13, P6D-14). Its exact shade is the
+  one that reaches 4.5 to 1 as link text on every layer, lifted in dark mode.
+- Results gain two colours, a green and a red, for labels and ticks. The red is not the error
+  red, which keeps meaning "the app refused or failed". The written list of what each colour
+  means grows by these two, and `scripts/result-colour.test.mjs` changes from "no colour on a
+  result" to "only these two, and only on a label".
 
 **Shared pieces, built once.** The picked layouts repeat five things. Each is built once in the
 shared-style file and used by every page after it.
@@ -144,9 +173,11 @@ the shared pieces land first, the existing pages next, and the invented pages la
 This section is here so nobody builds these by reading a mockup. It concludes that each was
 left out for a rule or for a missing decision, not for effort.
 
-- **The mockups' tick marks and coloured result labels.** They are verdicts.
+- **A legal conclusion on a result.** No "compliant", "deforestation-free" or "low risk", and no
+  grade, score or seal.
 - **The mockups' wording.** Words are approved in a file before a layout is built round them.
-- **A coloured link.** Links stay neutral and underlined unless the owner decides otherwise.
+- **A setting that hides a source.** The Settings mockup has a switch for "Show EU source links
+  in the results". Every number keeps its source line whatever is set.
 - **The mockups' type.** They draw heavier, larger headings than the six sizes allow. The scale
   stays closed.
 - **Motion beyond the four lengths.** A fold and a tile arrive on the lengths plan 5 set.
@@ -156,28 +187,22 @@ left out for a rule or for a missing decision, not for effort.
 
 ## Open questions
 
-These are unsettled, and each blocks only the task that names it.
+These are unsettled, and each blocks only the task that names it. Nine were asked on 2026-11-16;
+the owner's answers are P6D-12 to P6D-22 above, and what they opened is below.
 
-1. **The two neutral greys** for raised and overlay, and whether dark mode's upper layers go
-   neutral as well. The mockups show dark mode on the brand board only.
-2. **Does the aubergine gradient change the accent itself?** The focus border and the plot's
-   outline on the map use the plum accent, `#8B4757`. It may now sit oddly beside an aubergine
-   button.
-3. **Are generated pictures right for an evidence tool?** A made-up forest photograph beside a
-   real data source could be taken for that source's own image. A caption saying it is an
-   illustration would settle it; the project's label rule covers AI text and is silent on
-   pictures.
-4. **About S3: what is true?** The mockup calls S3 "an EU service", which it is not, and lists
-   "key principles" nobody wrote.
-5. **Next steps: may the app give advice?** So far it says what the maps show and stops.
-6. **Settings: what is there to set?** The mockup offers data versions, a language and a PDF
-   report. None exists.
-7. **Country overview and the no-verdict rule.** The mockup labels countries "Tree-cover loss
-   detected" in red and "No tree-cover loss detected" in green. That is a traffic light. The
-   page needs a design that lists what each source says with no label.
-8. **Link colour.** Odyss lets a link take the accent; P6D-2 as said does not.
-9. **Plan 5's task 9**, the review of the interface, overlaps this plan's last task. One of them
-   should be struck in favour of the other.
+1. **The aubergine accent's exact shade,** in each theme. Task 1 proposes it from the contrast
+   check, and the owner approves it on a real screen.
+2. **The result green and red,** and the wording of each label on a plot, a spot and a country
+   result. P6D-22 gives the rule for Country overview only. A plot's rule is not written: which
+   map, which threshold, which words.
+3. **"Any loss since 2020" will mark nearly every forested country red.** The owner chose it
+   with that said. Whether the page is still useful that way is for the owner to judge once it
+   is on a screen.
+4. **Settings needs a plan of its own.** Choosing data versions changes results, a custom
+   analysis area changes every figure, and a language means every sentence twice. Each is new
+   function, not a restyle.
+5. **Legal conclusions.** Kept out, as the note under the table says. The owner has not said so
+   in as many words.
 
 ## Not read, not verified
 

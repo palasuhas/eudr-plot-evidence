@@ -9,7 +9,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 S3, EUDR plot evidence, chosen by the owner on 2026-11-12. A user draws or uploads a farm plot, or
 names a point or a country. Code shows what public forest maps and satellite pictures say about it
 since the end of 2020, and checks the plot file against the EU's format rules. Good means every
-number traces to a public source, and nothing reads as a verdict, label or grade. Its plan, tasks and
+number traces to a public source, and a label says only what a named map shows, never a legal
+conclusion. Its plan, tasks and
 decisions are in the atlas's S3 project section, linked from `docs/status.md`. The paused first idea,
 a food footprint hotspot finder, is in [`docs/1_Idea and Research/Capstone Idea and Research.md`](docs/1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
 
@@ -62,10 +63,13 @@ later instruction in the same session.
   goes wrong for a user, then the fix and a verdict. Keep its identifier, and give findings from
   several reviews identifiers that cannot clash. → [`process.md`](docs/decisions/process.md#a-finding-explains-itself-to-the-owner)
 - Change the thing asked for, then stop. Name anything else that looks wrong; don't fix it.
-- Put pending decisions as questions in the question panel (`AskUserQuestion`), never as a table or
+- Put pending decisions as questions in the question panel (`AskUserQuestion`), not as a table or
   list in chat. One point or small cluster at a time. Each question gives enough context in plain
   language to answer without the chat, each option says what it means, and the recommended option
-  comes first, marked as recommended (owner, 2026-11-16).
+  comes first, marked as recommended. This is a strong guideline, not a hard constraint: skip the
+  panel where it has to be skipped. A choice between mockups or other pictures is asked in chat,
+  one question at a time, with the pictures printed there, and the context and plain-language
+  parts still apply (owner, 2026-11-16).
 - Judge a practice on its merits as best practice, never on the course brief's minimum.
 - "Update the docs" runs the `sp-update-the-docs` skill over every tracked markdown file.
 - A subagent's brief states a time budget and asks it to return what it has, labelled partial, when
@@ -117,10 +121,13 @@ This project's own defect classes go here as they are found. Name any you know.
 - Code finds every file error and every map reading. The AI only rewords what code found, and never
   finds, clears or judges anything itself.
 - Every AI-written text carries a visible "AI-generated" label.
-- No result shows a verdict, risk label, grade, score, seal or badge, such as "compliant",
-  "deforestation-free" or "low risk". It says what each named map shows, and the user draws the
-  conclusion. A named source's own classification, such as the EU's country list, may be quoted
-  as that source's, in a sentence naming it, labelled background, with no badge or colour. →
+- A result may carry a coloured label or a tick that says what one named map shows, such as
+  "Tree-cover loss detected" (owner, 2026-11-16, lifting the earlier ban on any label). Code sets
+  each label from a written rule, and the label names its map. No result states a legal
+  conclusion: never "compliant", "deforestation-free" or "low risk", and no grade, score or seal.
+  A named source's own classification, such as the EU's country list, may be quoted as that
+  source's, in a sentence naming it, labelled background. →
+  [`redesign.md`](docs/plans/6-redesign/redesign.md#what-the-owner-decided),
   [`plot-lookup-questions.md`](docs/plans/3-plot-lookup/plot-lookup-questions.md#q3-task-9-how-should-the-eus-class-appear-when-no-result-may-show-a-risk-label)
 
 ## Neon and Vercel
