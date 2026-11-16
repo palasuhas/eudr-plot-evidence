@@ -74,6 +74,35 @@ The Next.js and Vercel security scans found nothing in the changed files. The Ve
 theme is stored under `odyss:theme`; that is wrong: the code stores `eudr:theme`
 (`ThemeToggle.tsx`), and only Odyss's copied header comment names the old key.
 
+## The PR review, 2026-11-16
+
+This section is here because PR #6 was reviewed again before merging, with the owner present, and
+its findings and the owner's answers are written nowhere else. It concludes that nothing Critical
+or High was found, three quick fixes and three owner answers were applied on `plan/redesign`, and
+the merge waits for the owner to see the colours on a real screen (task 1's last step). It agrees
+with P6R-6 to P6R-11 as written. Ids are P6V-.
+
+| Id | What was wrong | Outcome |
+| --- | --- | --- |
+| P6V-1 | The reduced-motion rule named the fold's body in its shared list, so a browser without `::details-content` dropped the whole rule. | Fixed: a rule of its own; `shared-pieces.test.mjs` holds it and failed on the old stylesheet. |
+| P6V-2 | `plot-pane-browser.mjs` claimed to check the zoom and the outline, and the outline leaving (P6R-2) had no check. | Fixed: it checks the zoom by the tiles the map asks for, and that a country result takes the old plot off the map; each failed on its planted bug. |
+| P6V-3 | Two kinds of hover label: Odyss's on the theme switch, the app's own on every other glyph button. | Owner: keep both, as Q8 settled (P6D-9). |
+| P6V-4 | The result green and red are built but on no screen yet. | No action: task 1 asks for them; the label waits for open question 2. |
+| P6V-5 | Two headers still named the old palette. | Fixed. |
+| P6V-6 | The light edge colours repeat the main button's. | No action: two roles, each held to its own floor by the contrast check. |
+| P6V-7 | A fixed answer written twice in two checks. | Already P6R-11. |
+| P6V-8 | "Changes S3 can make" always started shut. | Owner: open whenever a fix is on offer. Done; `file-check-browser.mjs` checks it. |
+| P6V-9 | The summary tile "breaking none of those rules" pointed at no rules. | Owner: "breaking none of the EU's file rules". Done. |
+| P6V-10 | The two theme switches keep separate open orders. | Optional, no action: the rail and the drawer never show together. |
+| P6V-11 | The area tag would fail on a plot with no corners. | No action: the server refuses an outline under three corners (`geometry.ts`). |
+| P6V-12 | Each fold's summary holds a heading, which some screen readers read without the fold's state. | Optional, left for task 16's screen-reader pass. |
+| P6V-13 | Security, both scans. | Nothing found in the changed files. |
+
+**The live runs no longer wait.** The JRC forest-map server answered on the evening of 2026-11-16:
+`result-text-browser.mjs` passes for the plot, the spot and the country, word for word, and
+`phone-browser.mjs` passes without `--fixture`. Not verified: the colours on a real screen, a screen
+reader, a real phone, and Safari's handling of `::details-content`.
+
 ## Tasks
 
 ### 1. Colour: gradient, edge, accent, layers and the two result colours

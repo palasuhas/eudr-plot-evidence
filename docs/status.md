@@ -221,11 +221,13 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   tiles and folds, and the lookup, country, file check, method and phone layouts from the mockups.
   Its 29 answered questions are in
   [`plans/6-redesign/redesign-questions.md`](plans/6-redesign/redesign-questions.md), for the owner.
-  **Not verified: the owner has not seen the colours** (task 1's last step), and no live plot or spot
-  lookup ran, because the JRC forest-map server did not answer from this machine all day; the plot
-  and phone results were checked with made-up answers inside the sealed browser, and the country's
-  words letter by letter. Tasks 7, 10 to 16 wait on the owner or plan 4; the About page's words are
-  drafted in [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
+  [PR #6](https://github.com/palasuhas/eudr-plot-evidence/pull/6) was reviewed that evening with
+  the owner, nothing Critical or High; its fixes and the owner's three answers are on the branch
+  (P6V-, in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16)).
+  The JRC server answered by then: the plot, spot and country results read word for word as before
+  the redesign, and the phone check passed live. **The PR waits for the owner to see the colours on
+  a real screen** (task 1's last step). Tasks 7, 10 to 16 wait on the owner or plan 4; the About
+  page's words are drafted in [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
   it; and no result shows a verdict, risk label, grade, score, seal or badge.
