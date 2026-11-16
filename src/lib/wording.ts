@@ -19,6 +19,7 @@
  * → ../../docs/decisions/code.md#a-value-the-source-does-not-have-is-not-a-value
  */
 import type { Gfc2020Value } from './sources/gfc2020'
+import { EU_MAX_FILE_MB } from './eu-file-rules'
 
 export const NOT_AVAILABLE = 'Not available'
 
@@ -93,3 +94,21 @@ export const EDIT_SHAPE = 'Move or reshape'
 export const CLEAR_SHAPE = 'Clear'
 export const LOOK_UP_PLOT = 'Look up this plot'
 export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can still be looked up.'
+
+/* The EU file check (plan 4, task 11). The rules' own sentences live beside their sources in
+ * eu-file-rules.ts; these are the card's words around them. None calls a file valid or accepted. */
+export const CHECK_FILE = 'Check file'
+/* 4 MB is geometry.ts's MAX_BODY_BYTES, written out so the browser never loads geometry.ts;
+ * scripts/file-check.test.mjs fails if the two drift apart. */
+export const FILE_TOO_LARGE =
+  `That file is over 4 MB, the most S3 can check at once. The EU's own limit is ${EU_MAX_FILE_MB} MB of plot files per due diligence statement, so S3's limit is not the EU's.`
+export const noRuleBroken = (page: { title: string; updated: string }) =>
+  `No rule on the EU's page "${page.title}" (updated ${page.updated}) or its Validation Rules was found broken in this file. S3 checks only the rules those pages state.`
+export const othersBrokeNone = (plots: number) =>
+  `${plots === 1 ? 'The other plot breaks' : `The other ${plots.toLocaleString('en')} plots break`} none of those rules.`
+export const plotsChecked = (plots: number) => `${plots === 1 ? 'One plot' : `${plots.toLocaleString('en')} plots`} checked.`
+export const plotLabel = (name: string | null, i: number) => name ?? `Plot ${i + 1}`
+export const faultWhere = (where: string | null, count: number) =>
+  [where, count > 1 ? `${(count - 1).toLocaleString('en')} more like it in this plot` : null].filter(Boolean).join('; ')
+export const CROSSINGS_UNCHECKED =
+  'This file holds more outline than S3 can test for crossings in time, so whether this outline crosses itself was not checked. Every other rule was.'

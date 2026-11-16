@@ -8,19 +8,22 @@
  *
  *   - The first card looks up a plot: drawn on a map, a circle or a GeoJSON file, and the result
  *     from every map.
+ *   - The next card checks a plot file against the EU's own file rules, and lists every rule
+ *     each plot breaks with the EU page that states it.
  *   - The next card looks up one spot, as plan 2 built it.
- *   - The third card looks up a country: the EU's class and two datasets' yearly figures, all
+ *   - The last card looks up a country: the EU's class and two datasets' yearly figures, all
  *     background for the country, never evidence about a plot.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   Home
  *     A server component; the forms are the client parts. → ../components/PlotLookup.tsx,
- *     ../components/PointLookup.tsx, ../components/CountryLookup.tsx
+ *     ../components/FileCheck.tsx, ../components/PointLookup.tsx, ../components/CountryLookup.tsx
  *
  * → ../../docs/plans/3-plot-lookup/plot-lookup-tasks.md
  */
 import { PlotLookup } from "@/components/PlotLookup";
+import { FileCheck } from "@/components/FileCheck";
 import { PointLookup } from "@/components/PointLookup";
 import { CountryLookup } from "@/components/CountryLookup";
 
@@ -35,6 +38,14 @@ export default function Home() {
           named. Nothing you send is stored.
         </p>
         <PlotLookup />
+      </section>
+      <section className="mt-6 rounded-xl border border-line bg-surface p-6">
+        <h2 className="text-xl font-semibold">Check a plot file</h2>
+        <p className="mt-3 text-muted">
+          Paste or choose a GeoJSON plot file and see every rule on the EU&apos;s own pages that each
+          plot breaks, with the page that states it. Nothing you send is stored.
+        </p>
+        <FileCheck />
       </section>
       <section className="mt-6 rounded-xl border border-line bg-surface p-6">
         <h2 className="text-xl font-semibold">What do public forest maps say about a spot?</h2>
