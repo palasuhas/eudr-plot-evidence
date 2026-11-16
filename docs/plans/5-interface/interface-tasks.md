@@ -33,7 +33,7 @@ keyboard-only focus script, and the two checks (`scripts/contrast.test.mjs`,
 
 | # | Task | Status | Landed | Not verified |
 | --- | --- | --- | --- | --- |
-| 1 | Photographs and the measured palette | not started | — | — |
+| 1 | Photographs and the measured palette | done, not merged into main (on `plan/interface`); **waiting for the owner's approval** | 2026-11-16 | The owner has not seen the swatch page nor approved the values (Q6), and the plan has no dated heading of the owner's answers: Q1 to Q5 were answered without the owner. Five photos from Wikimedia Commons, two CC0 and three public domain, each licence read from Commons's own record. Measured by `measure.mjs` and derived by `palette.mjs`, both run in a sealed headless Chrome; 82 pairings all clear their floors by code. Only Claude looked at `swatches.png`. Not tried: Unsplash, colour profiles, a real screen's rendering of the colours. The photos show no violet, so the accent is rose-mauve (Q5). |
 | 2 | Tokens, typeface and the two checks | blocked by 1 | — | — |
 | 3 | The frame and the shared controls | blocked by 2 | — | — |
 | 4 | The lookup workspace | blocked by 3 | — | — |
