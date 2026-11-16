@@ -1,0 +1,119 @@
+You are a senior product designer. I am attaching 10 screenshots of my web app as it looks today. I want two things from you: a brand kit, and improved mockups of every page. Read this whole brief before you start.
+
+=====================================================================
+1. WHAT THE APP IS
+=====================================================================
+
+Working name: "EUDR plot evidence" (the name may change).
+
+The EU Deforestation Regulation (EUDR) asks companies that sell cocoa, coffee, soy, palm oil, cattle, rubber and wood in the EU to show where each farm plot is. This app helps a person look at the public evidence for one plot.
+
+A person gives a farm plot in one of five ways: draws it on the map, gives a circle (latitude, longitude, radius), uploads a plot file, names a single spot, or names a country. The app then shows what named public forest maps and satellite pictures say about that place since the end of 2020. A second page checks a plot file (GeoJSON or CSV) against the EU's own format rules and lists every fault with the EU page that states the rule.
+
+Who uses it: compliance staff at small importers and traders, cooperative managers and auditors. They are careful, not technical, often on a laptop, sometimes on a phone in the field. They need to trust what they read.
+
+The feeling it should give: a calm, premium, trustworthy evidence tool. A quiet reference instrument, like a well-made atlas or a lab notebook. Not a marketing site, not a dashboard full of charts, not "AI magic".
+
+=====================================================================
+2. RULES YOU MUST NOT BREAK (these are product rules, not style choices)
+=====================================================================
+
+a) NO VERDICTS. No result may show a verdict, risk label, grade, score, seal, badge, tick or traffic-light colour. Never words such as "compliant", "deforestation-free", "low risk", "passed", "safe". The app says what each named map shows, and the user draws the conclusion.
+b) GREEN IS NOT A RESULT COLOUR. Green may confirm only an action the person took (saved, downloaded, signed in). It never appears on a map result, a number or a plot.
+c) EVERY NUMBER HAS ITS SOURCE. Each result line is followed by its source line (map name, version, year, licence). Keep those source lines in every mockup; style them, never drop them.
+d) KEEP THE WORDS. Do not rewrite the sentences inside results. Copy them from the screenshots. You may restyle titles, labels and buttons, but do not invent new numbers: use only the numbers visible in the screenshots.
+e) MISSING VALUES read "Not available", in grey.
+f) Any AI-written text carries a visible "AI-generated" label. (No screen has AI text yet; if your design adds a place for it, show the label.)
+g) ONE LOUD BUTTON per page ("Look up" on the lookup page, "Check file" on the file page). A real second choice gets an outlined button; everything else is a quiet grey or plain-text button.
+h) NO LANDING PAGE, NO TOUR, NOTHING THAT HAPPENS BY ITSELF. The tool is the first thing a visitor sees. No pop-ups that open unasked, no autoplay, no looping animation.
+i) ACCESSIBLE. Text contrast at least 4.5:1 on every surface it sits on, at least 3:1 for icons, field outlines and grey "Not available" text. Smallest text 12 px. Every icon-only button has a name.
+
+=====================================================================
+3. THE DESIGN SYSTEM SO FAR (improve it, do not throw it away)
+=====================================================================
+
+Taste in eight lines: premium and minimal with few accent colours. Colour off the furniture. One loud button. Labels quieter than values. Lines, not boxes. Nothing jumps. No empty space. Smaller, then shorter.
+
+Palette, taken from the pistachio nut (shell creams, the purple skin, the brown hull):
+  These are the colours the app uses today.
+  LIGHT
+    Layers (page to topmost): canvas #FCF9F5, surface #F5F0E8, raised #EFE7DC, overlay #E7DED1
+    Text tiers: ink #2E1E22, body #4F3E42, muted #62584D, faint #6A6157
+    Hairline #DFD7CD, field outline #8B7B69
+    Accent (plum) #8B4757, text on accent #FFFFFF
+    Error (rose-red) #BC242C, confirm (green) #206F41
+    Main-button gradient #9D475B into #8E683A, white text
+  DARK
+    Layers: canvas #171410, surface #25221C, raised #312D26, overlay #3C372F
+    Text tiers: ink #F0E6E8, body #D8CBCE, muted #B5AB9D, faint #A8A095
+    Hairline #36332D, field outline #8B8072
+    Accent #D49AA7, text on accent #171410
+    Error #F57E83, confirm #45B674
+  What colour may mean: plum = "press this"; error red = "the app refused or failed"; grey = a missing value; green = confirms an action the person took (see rule 2b). Nothing else carries colour.
+  One gradient, plum into brown, on the main button only.
+  Text tiers are solid colours, never transparency.
+
+Layers: a layer that sits on another steps DARKER in light mode and LIGHTER in dark mode, at every depth (page, panel, control, menu). Hover steps one further the same way.
+
+Type: Public Sans only, weights 400, 600, 700. Six sizes only: 32, 24, 17, 15, 13, 12 px. Numbers in tables use tabular (equal-width) digits and are right-aligned.
+
+Shape: corner radius 8 on controls, 12 on panels, 6 on tooltips. Control heights 36, 32, 28 (4 px taller on a phone). Tables are lines with a quiet header, not boxes.
+
+Layout: a 224 px left rail (app name, "Look up a plot", "Check a plot file", "Sources and method", and later "Saved plots"; theme switch and account at its foot). On the lookup page the map is the large centre and the result opens in a reading pane about 400 px wide on the right that scrolls by itself. The browser window itself never scrolls. Under 768 px the rail becomes a drawer behind a menu button and the result slides up as a sheet from the bottom.
+
+Motion (for your notes only): 120 ms hover/press, 240 ms arrive, 160 ms leave, 480 ms for anything that travels; a 4 px rise as the one entrance; no bounce, no loop.
+
+No logo exists yet; the rail shows the name in words.
+
+=====================================================================
+4. THE SCREENSHOTS (in this order)
+=====================================================================
+
+01-lookup-empty-light-1440      Home page, "Look up a plot", before any lookup. Desktop 1440 x 900, light mode.
+02-lookup-plot-result-light-1440 The same page after a circle lookup: the reading pane on the right shows the plot's size, the forest-map result, the yearly tree-cover-loss table and their sources. KNOWN GAP: the map stays at world view; in your mockup, zoom the map to the plot and draw its outline in the plum accent.
+03-lookup-plot-result-dark-1440  The same result in dark mode.
+04-lookup-spot-result-light-1440 A single-spot lookup result.
+05-lookup-country-result-light-1440 A country lookup result (a country needs no map).
+06-check-empty-light-1440       "Check a plot file" page before a check.
+07-check-faults-light-1440      The same page after checking a file with faults: a fault count chip, each fault by plot with its EU source, and the offered corrections below.
+08-method-light-1440            "Sources and method", a plain reading page.
+09-phone-menu-light-390         Phone (390 x 844), the menu drawer open.
+10-phone-result-sheet-light-390 Phone, a spot result risen as a sheet from the bottom.
+
+What I already think is weak (add your own findings):
+- The page header (title, sentence, way picker, fields) takes a lot of height above the map.
+- The reading pane is a long stack of similar-weight text; the eye has nowhere to land first.
+- "Evidence for this plot" labels repeat and read like captions rather than section heads.
+- The file check page is long and visually flat; the faults list and the corrections run together.
+- The rail feels plain; the theme switch at its foot is crowded.
+- The map's colourful default style competes with the plum plot outline.
+
+=====================================================================
+5. WHAT I WANT FROM YOU
+=====================================================================
+
+Work in this order, and STOP after each step until I write "next". Generate one image per step.
+
+STEP 1 - CRITIQUE (text only, no image).
+A table with one row per problem you see across the 10 screenshots: the screen, what is wrong, what you would change. Most important first. Keep each cell to one or two short sentences.
+
+STEP 2 - BRAND KIT (one image board, plus text).
+Image: a single brand board showing the colour palette (light and dark, with hex codes and the role of each colour), the type scale with Public Sans at the six sizes, buttons in their three tiers (filled gradient, outlined, quiet), a text field, the segmented way picker, a chip, a table row, the source-line style, the "Not available" style, a few line icons, and two or three wordmark ideas for "EUDR plot evidence" (simple, typographic, no leaf or globe cliches, no checkmarks).
+Text: the same tokens as CSS custom properties for light and dark, with a contrast ratio next to every text-on-surface pair. If you change any colour from section 3, say which and why.
+
+STEPS 3 onwards - ONE MOCKUP PER PAGE, at the same size as its screenshot:
+  3. Look up a plot, empty (desktop, light)
+  4. Look up a plot, with the circle result (desktop, light)
+  5. Look up a plot, with the circle result (desktop, dark)
+  6. Spot result (desktop, light)
+  7. Country result (desktop, light)
+  8. Check a plot file, empty (desktop, light)
+  9. Check a plot file, with faults (desktop, light)
+  10. Sources and method (desktop, light)
+  11. Phone: menu open (390 x 844)
+  12. Phone: result sheet (390 x 844)
+  13. NOT BUILT YET, design from scratch in the same system: "Saved plots" (a table-like list, one row per saved plot with its dated results; opening a row shows the result in the reading pane) and a simple sign-in page.
+
+For each mockup, write under the image: what changed from the screenshot and why, in a short bulleted list, and which tokens it uses. Keep every result sentence and number exactly as in the screenshot. Make text in the image sharp and legible; if a long passage would blur, show fewer lines rather than garbled text.
+
+Before you begin, tell me in one or two lines if anything in this brief is unclear or contradicts itself.
