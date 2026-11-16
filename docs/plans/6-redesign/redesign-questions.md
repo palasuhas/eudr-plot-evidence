@@ -355,3 +355,38 @@ owner's choice with task 7.
 
 **Selected: the page's own words.** The labels "What it answers", "Version", "What it covers" and
 "Licence" are kept too.
+
+## Q27. Task 9: what does the sheet's button say, and what does it do?
+
+The plan names the phone sheet's button "look up another"; the mockup says "Check another location"
+and draws it filled.
+
+- **"Look up another", a second-choice button that closes the sheet back to the lookup**
+  *(Recommended)*: the plan's own words, the second-choice look the plan asks for, and closing
+  returns focus to the page's "Look up", as the close button already does.
+- **The mockup's words, filled**: two loud buttons and unapproved words, both ruled out by the plan.
+
+**Selected: "Look up another", second choice.** It is kept in `wording.ts`.
+
+## Q28. Task 9: how does the phone check run while the live forest map is down?
+
+`phone-browser.mjs` opens the result sheet with a live spot lookup, which reads the JRC map that
+did not answer all day.
+
+- **Add a `--fixture` flag that answers the spot lookup inside the sealed browser, live by
+  default** *(Recommended)*: the check is about the sheet, which the flag still proves; nothing is
+  weakened for a normal run, and screenshots taken with it are named `fixture`.
+- **Leave the check failing**: task 9 could not show its own "done when".
+
+**Selected: the opt-in flag.** The live run is listed for the owner.
+
+## Q29. Task 9: does the drawer show the mockup's labelled theme choices?
+
+The drawer mockup labels Light, System and Dark under their glyphs. Task 2 copied Odyss's switch as
+it is (P6D-9), which shows one glyph and opens to three.
+
+- **Keep Odyss's switch in the drawer too** *(Recommended)*: the owner asked for Odyss's switch
+  exactly, and on a real touch screen it shows all three glyphs at once.
+- **Draw the mockup's labelled version**: a second switch, against P6D-9.
+
+**Selected: Odyss's switch.** The drawer takes the mockup's rules under the name and over the foot.
