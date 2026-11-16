@@ -1,0 +1,43 @@
+You are a brand strategist who names software products. Suggest names for my web app. Read the whole brief first.
+
+=====================================================================
+1. WHAT THE APP IS
+=====================================================================
+
+Working name: "EUDR plot evidence". Internally it is called "S3", which cannot be the public name: it collides with a well-known cloud storage product.
+
+The EU Deforestation Regulation (EUDR) asks companies that sell cocoa, coffee, soy, palm oil, cattle, rubber and wood in the EU to show where each farm plot is. A person gives a farm plot (draws it, uploads a file, names a spot or a country). The app shows what named public forest maps and satellite pictures say about that place since the end of 2020, with the source of every number. A second page checks a plot file against the EU's own format rules and lists each fault.
+
+Who uses it: compliance staff at small importers and traders, cooperative managers and auditors. Careful, not technical. Many read English as a second language; the first users are in Germany.
+
+Character: a calm, premium, trustworthy reference instrument. Like a well-made atlas or a lab notebook. Not a marketing site, not "AI magic".
+
+=====================================================================
+2. RULES A NAME MUST NOT BREAK
+=====================================================================
+
+a) NO VERDICT. The app never says a plot is compliant, safe or deforestation-free. It shows evidence and the user concludes. So no name may promise an outcome: nothing with "clear", "clean", "safe", "certified", "verified", "proof", "pass", "green", "trust", "guard", "shield", "comply" or "zero".
+b) NOT OFFICIAL. It is an independent tool, not an EU service. Nothing that reads as an EU body or programme: no "EU", "Euro" or "Commission" at the front, and nothing close to "Copernicus", "TRACES" or "JRC".
+c) NO LAW IN THE NAME. Avoid "EUDR" inside the name itself, since the regulation may be renamed or amended. It can sit in the tagline.
+d) NO NATURE CLICHES. No leaf, tree, forest, canopy, root, seed, earth, planet, terra, eco or green as the main word.
+e) NO AI WORDS. No "AI", "GPT", "smart", "genius" or "-ify".
+f) Easy to say and spell for a German or French speaker. One or two words, at most 12 letters, no hyphen, no digits.
+g) Must not be the name of a well-known product. If you know of one, say so and drop it.
+
+=====================================================================
+3. WHERE TO LOOK FOR IDEAS
+=====================================================================
+
+Surveying and map-making (a plot, a parcel, a boundary stone, a benchmark, a field book, a cadastre). Evidence and record-keeping (a ledger, a dossier, an exhibit, a register). Looking closely (a lens, a loupe, a sounding). Plain invented words built from these. The app's palette comes from the pistachio: shell cream, aubergine skin. That may inspire a name but need not.
+
+=====================================================================
+4. WHAT I WANT FROM YOU
+=====================================================================
+
+STEP 1. Twenty names in a table: the name, how to say it, where it comes from in one short sentence, and the tagline that would sit under it (at most eight words, and this is where "EUDR" may appear). Group them under four or five directions.
+
+STEP 2. Your best five, each with: why it fits this user, the risk you see in it, how it reads in German and French, and how it looks set in lower case, in Title Case and as a short web address.
+
+STEP 3. Stop and wait. I will pick, or ask for another round in one direction.
+
+Be honest about limits: you cannot check trademarks or whether a web address is free. Say so once, and tell me what to check myself for each of the five.

@@ -1,0 +1,47 @@
+You are an art director. Make three small pictures for the "Sources and method" page of a web app. Read the whole brief first.
+
+=====================================================================
+1. WHERE THE PICTURES GO
+=====================================================================
+
+The app shows what public forest maps and satellite pictures say about one farm plot, for the EU Deforestation Regulation. Its "Sources and method" page lists three public data sources, one card each. Each card has a small picture on its left, about 170 x 140 px on screen, with rounded 8 px corners.
+
+The page is calm and neutral: a warm ivory background (#FAFAF7), near-black text, grey lines. The pictures are the only colour on the page, so they must be quiet.
+
+=====================================================================
+2. THE THREE PICTURES
+=====================================================================
+
+Each is a view straight down from the air, as a drone or aircraft would see it. One picture per step; stop after each until I write "next".
+
+PICTURE 1 - for "JRC Global Forest Cover 2020".
+Unbroken tropical forest canopy seen from directly above. Dense tree crowns, edge to edge, no clearing, no road, no river.
+
+PICTURE 2 - for "Hansen Global Forest Change" (tree cover loss).
+The edge between standing forest and cleared land, from directly above. About half canopy, half bare reddish-brown soil with a few felled trunks and a dirt track. A plain record of land, not a disaster image: no fire, no smoke, no machines, no people.
+
+PICTURE 3 - for "Copernicus Sentinel-2" (satellite pictures).
+A patchwork of small farm fields and tree lines from directly above, in several greens and tans, as land looks in a satellite picture. No buildings larger than a shed.
+
+=====================================================================
+3. RULES FOR ALL THREE
+=====================================================================
+
+- Photographic and believable. Not an illustration, not 3D, not painterly.
+- Straight-down view, even midday light, no long shadows, no horizon, no sky.
+- Muted, natural colour. Slightly lowered saturation and contrast so all three sit together and beside ivory. No vivid greens, no teal and orange grading, no vignette.
+- No text, labels, logos, watermarks, borders, map pins, grid lines or interface elements.
+- No people, animals, vehicles or recognisable places.
+- Do not imitate a real satellite product or add fake sensor overlays. These are illustrations of a kind of land, not data.
+- The subject fills the frame, so the picture still reads when cropped to 4:3 and shrunk to 170 px wide.
+- All three share one look: same height above ground, same light, same colour treatment.
+
+=====================================================================
+4. WHAT TO DELIVER
+=====================================================================
+
+For each picture: one image at 1200 x 900 px (4:3), then two alternatives if I ask. Under each, one line saying what it shows, to use as its alternative text.
+
+After the third, show the three side by side at 170 x 140 px on a #FAFAF7 background and again on a #171410 dark background, so I can judge them at their real size in both themes.
+
+Where the files go once chosen: public/sources/gfc2020.jpg, public/sources/hansen.jpg, public/sources/sentinel2.jpg in the app's repository.

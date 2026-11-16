@@ -1,0 +1,69 @@
+You are a senior identity designer. Make a logo kit for my web app. Read the whole brief first.
+
+The app's name is: [PASTE THE CHOSEN NAME HERE]
+Its tagline is:    [PASTE THE TAGLINE HERE]
+
+=====================================================================
+1. WHAT THE APP IS
+=====================================================================
+
+The EU Deforestation Regulation (EUDR) asks companies that sell cocoa, coffee, soy, palm oil, cattle, rubber and wood in the EU to show where each farm plot is. A person gives a farm plot. The app shows what named public forest maps and satellite pictures say about that place since the end of 2020, with the source of every number, and checks a plot file against the EU's format rules.
+
+Who uses it: compliance staff at small importers and traders, cooperative managers and auditors.
+
+Character: a calm, premium, trustworthy reference instrument. Like a well-made atlas or a lab notebook. Quiet, exact, a little warm.
+
+=====================================================================
+2. RULES THE LOGO MUST NOT BREAK
+=====================================================================
+
+a) NO VERDICT MARKS. The app never says a plot is compliant or safe. So no tick, checkmark, shield, seal, badge, rosette, ribbon, star, thumbs-up or laurel anywhere in the mark.
+b) NOT OFFICIAL. No ring of stars, no flag, nothing that reads as an EU body.
+c) NO NATURE CLICHES. No leaf, tree, sprout, globe, planet, water drop or hands.
+d) NO MAP PIN. It is the most used mark in this field.
+e) NEUTRAL FIRST. The logo is drawn in one colour and must work in near-black on ivory and in ivory on near-black. In the app, colour is kept for buttons, so the logo in the app's side rail is a single neutral ink. A colour version may exist for the browser tab icon and a social card only.
+f) LEGIBLE SMALL. The mark must read at 16 x 16 px. If a detail vanishes at that size, remove it.
+g) GEOMETRIC AND SIMPLE. Built from a few straight lines and arcs on a grid, one stroke weight, so it can be redrawn as a short SVG path. No gradients inside the mark's construction, no shadows, no 3D.
+
+=====================================================================
+3. THE SYSTEM IT JOINS
+=====================================================================
+
+Typeface: Public Sans, weights 400, 600, 700.
+Icons in the app: thin line icons, 24 px grid, stroke 1.75 to 2, round ends, no fill. The mark should feel like their sturdier relative.
+Corners: 8 px on controls, 12 px on panels.
+
+Colours:
+  Ink (light mode)      #2E1E22
+  Ivory page            #FAFAF7
+  Dark page             #171410
+  Ink (dark mode)       #F0E6E8
+  Brand gradient        #4A2A55 (aubergine) into #A44562 (berry), left to right
+The palette comes from the pistachio: cream shell, aubergine skin.
+
+Ideas worth exploring, none required: a plot outline (an irregular four- or five-sided field); a surveyor's corner mark or boundary stone; the cross-hair or registration mark from a map sheet; a square pixel grid as a satellite sees land; a bracket or frame around a small shape, as in "this plot, looked at closely"; the first letter of the name built from a plot outline.
+
+=====================================================================
+4. WHAT I WANT FROM YOU
+=====================================================================
+
+Work in this order and STOP after each step until I write "next". One image per step.
+
+STEP 1 - SIX DIRECTIONS. One board with six different marks, each shown in near-black on ivory at 96 px and at 16 px, with a three-word name for the idea. Under the image, one line each on what it means and what could go wrong with it.
+
+STEP 2 - REFINE. I will pick one or two. Show each on the 24 px construction grid with its lines and arcs marked, and three small variations of weight and proportion.
+
+STEP 3 - THE KIT. One board for the chosen mark:
+  - the mark alone;
+  - the wordmark alone, in Public Sans, with the exact weight and letter-spacing stated;
+  - a horizontal lockup (mark left, name right) and a stacked lockup;
+  - each of those in ink on ivory, ivory on dark, and one colour version using the brand gradient;
+  - the browser tab icon at 16, 32 and 180 px, on light and on dark;
+  - clear space and the smallest allowed size for each lockup;
+  - four "do not" examples (stretched, recoloured, on a busy photo, with an added tick).
+
+STEP 4 - THE FILES, AS TEXT. The mark as clean SVG code with a 24 x 24 viewBox, using stroke="currentColor" or fill="currentColor" so it takes its colour from the page; the same for each lockup; and the tab icon as SVG. Keep each path short enough to read. State the stroke width, the join and the cap.
+
+Make text in images sharp. If you cannot draw the name's letters exactly, show the mark alone in the image and give the wordmark in the SVG step instead.
+
+Before you begin, tell me in one or two lines if anything in this brief is unclear or contradicts itself.

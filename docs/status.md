@@ -211,7 +211,9 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   owner, as plan 5's task list records) and squash-merged at `27c2bb3`. Tasks 6 and 9 wait for plan
   4's sign-in, saved plots and preview. No package was added. A ChatGPT brief for a brand kit and
   page mockups, with ten screenshots of the branch at `a9ec3d5`, is in
-  [`plans/5-interface/chatgpt-design-brief/`](plans/5-interface/chatgpt-design-brief/).
+  [`plans/5-interface/chatgpt-design-brief/`](plans/5-interface/chatgpt-design-brief/). ChatGPT's 40
+  mockups came back the same day, and [plan 6](plans/6-redesign/redesign.md) was written from the
+  owner's picks among them: not approved as a whole, not started.
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
   it; and no result shows a verdict, risk label, grade, score, seal or badge.
