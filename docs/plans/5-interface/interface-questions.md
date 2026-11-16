@@ -150,3 +150,16 @@ read by the owner. The owner is away.
   jumps, and "always visible" is the plan's wording.
 
 **Selected: the two titles and an always-shown grey chip, for the owner to read.**
+
+## Q12. Task 8: how a page change is carried
+
+- **Odyss's way, adapted: one small file starts every page change through the browser's own view
+  transition** *(Recommended, as the plan says)*. React's own component only if this app's cached
+  pages break it.
+- **React's `<ViewTransition>` component in each page.** Odyss turned it down untested; the plan
+  keeps it as the fallback.
+
+**Selected: one file, `src/lib/transition.ts`.** It worked with this app's cached pages in the
+sealed browser check: the new page slid in and the old one faded out on both directions. The
+browser's back and forward buttons change page with no movement, as Odyss's trimmed copy would
+need more code to slide them.
