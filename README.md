@@ -14,7 +14,11 @@ and nothing on screen reads as a verdict.
   cover loss map (hectares lost each year since 2021). Each line names its map.
 - Satellite pictures from late 2020 and the last 90 days load only when asked for.
 - A country lookup shows the EU's own country list and two datasets' yearly loss, as background.
-- A single coordinate can still be looked up on its own. The EU file check comes in plan 4.
+- A single coordinate can still be looked up on its own.
+- A plot file, or a spreadsheet saved as CSV, is checked against every rule on the EU's own GeoJSON
+  page. Each fault is listed by plot with the EU page that states it; faults with one right fix can
+  be corrected in a downloaded copy, and every plot in a file can be looked up in one go.
+- A plot's result prints as a one-page evidence sheet, with every source and the lookup's date.
 - Nothing about a plot is stored yet. Every map read happens on the server. Plan 4 adds sign-in and
   saved plots on Neon.
 - Where things stand is in [`docs/status.md`](docs/status.md); the current plan is in

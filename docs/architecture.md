@@ -44,8 +44,10 @@ flowchart TB
     uptime("Uptime check<br/>Asks if the app is up")
 
     subgraph vercel["Vercel, Frankfurt: Next.js"]
-        page("Entry page<br/>Map, plot, spot and country forms")
+        page("Entry page<br/>Map, plot, file check, spot and country forms")
         lookup("Lookup route<br/>Checks the plot, reads both maps")
+        filecheck("File check route<br/>Checks a plot file against the EU's rules")
+        sheet("Spreadsheet route<br/>Reads a CSV, builds a plot file")
         pictures("Picture route<br/>Asks for two pictures, on request")
         country("Country route<br/>Answers from built-in data")
         basemap("Basemap relay<br/>Fetches the map's tiles")
@@ -62,6 +64,8 @@ flowchart TB
 
     person --> page
     page --> lookup
+    page --> filecheck
+    page --> sheet
     page --> pictures
     page --> country
     page --> basemap
@@ -77,7 +81,7 @@ flowchart TB
     classDef used fill:#E1F5EE,stroke:#0F6E56,color:#085041
     classDef later fill:#FFFFFF,stroke:#888780,color:#5F5E5A,stroke-dasharray: 5 4
     class person,uptime person
-    class page,lookup,pictures,country,basemap,health own
+    class page,lookup,filecheck,sheet,pictures,country,basemap,health own
     class jrc,hansen,sentinel,ofm used
     class tmf later
     style vercel fill:#EEEDFE,stroke:#534AB7,color:#3C3489
@@ -93,6 +97,10 @@ flowchart TB
   84 is never used. The background map comes through S3's own relay, so OpenFreeMap learns which
   areas are viewed but never the visitor (owner, 2026-11-13).
   → [`plans/3-plot-lookup/plot-lookup.md`](plans/3-plot-lookup/plot-lookup.md#settled-on-2026-11-13)
+- **The file check and spreadsheet routes call nothing outside the app** (plan 4, tasks 11 and 13).
+  They read the person's file on the server, check it against the rules in `src/lib/eu-file-rules.ts`
+  and send back what they found; nothing is kept. The corrected file and the whole-file lookup run in
+  the browser, the second through the same lookup route as any plot.
 - **The health route touches nothing outside the app,** so an uptime check never wakes a map
   server or spends an allowance.
 - **The server runs in Frankfurt,** set in `vercel.json` as `fra1`, near the users in Germany.
@@ -152,8 +160,9 @@ flowchart TB
   a point is under 100 bytes. Too large answers 413; a bad coordinate 400.
 - **A visitor gets 30 lookups a minute.** A Vercel firewall rule answers "too many requests" past
   that, before the app runs, so nobody can make the server hammer JRC's (plan 2, task 10).
-- **Latitude runs from −90 to 90 and longitude from −180 to 180.** The EU's precision rules for
-  plot files arrive with the file check, in a later plan.
+- **Latitude runs from −90 to 90 and longitude from −180 to 180.** The EU's own rules for plot
+  files, its six-decimal precision among them, are the file check's, in `src/lib/eu-file-rules.ts`
+  (plan 4, task 1).
 - **"Forest" is JRC's own label.** JRC's style file for version 4 names 0 "Non-forest" and 1
   "Forest" (plan 2, task 2, settling atlas risk r05). The page says what the map labels the spot,
   never a verdict.

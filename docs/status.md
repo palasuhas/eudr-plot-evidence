@@ -182,9 +182,9 @@ the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
   with scope rows s12 and s13 moved to v1. Still open: the talk's date. **An unattended run on
   2026-11-16 landed tasks 1 and 11 to 15 on `plan/finish`**, not merged into `main`: the EU's file
   rules written down, the file check with its card, the corrected file, the CSV reader, the
-  evidence sheet and the whole-file lookup. Its eight answered questions are in
-  [`plans/4-finish/finish-questions.md`](plans/4-finish/finish-questions.md). Every other task
-  waits on the owner's steps in tasks 2 and 3.
+  evidence sheet and the whole-file lookup. Its eight answered questions, confirmed by the owner
+  the same day, are in [`plans/4-finish/finish-questions.md`](plans/4-finish/finish-questions.md).
+  Every other task waits on the owner's steps in tasks 2 and 3.
 - **Three rival tools were tried by hand on 2026-11-13** (atlas task t06, now closed): Polygon One,
   WHISP and EUDR Tools, with made-up plots only. The file check is crowded; S3's difference is named
   maps, pictures and no verdict. The record is
@@ -222,9 +222,9 @@ Waiting on the owner:
   - **Task 3: ask the STL** whether the graders accept Neon in place of Supabase, then create the two
     Neon projects.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
-  - **From the unattended run of 2026-11-16:** review the eight questions answered without the
-    owner (Q1 to Q8 in `finish-questions.md`); add Vercel firewall rate limits for the two new
-    routes, `/api/file-check` and `/api/spreadsheet`, beside task 2's (wrap-up FIN-SEC-L6); and
+  - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
+    confirmed by the owner the same day, with Q8's pointer added): add Vercel firewall rate limits
+    for the two new routes, `/api/file-check` and `/api/spreadsheet`, beside task 2's (wrap-up FIN-SEC-L6); and
     decide the wrap-up's open items: how the whole-file lookup should share the one request helper
     (P4R-6), and whether to drop the unused `too-large` rule (P4R-11). Optional tidy-ups left by
     choice: P4R-7, 9, 10, 13 to 16 and FIN-SEC-L5, listed in plan 4's task list under the wrap-up.
