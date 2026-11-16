@@ -180,7 +180,8 @@ the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
   2, 20 AI calls a day, accounts erased after 12 months unused, GDPR terms checked and stated, outline
   and slides for the talk. This closes atlas decision d07 and reverses d08, both updated in the atlas
   with scope rows s12 and s13 moved to v1. Still open: the talk's date. **An unattended run on
-  2026-11-16 landed tasks 1 and 11 to 15 on `plan/finish`**, not merged into `main`: the EU's file
+  2026-11-16 landed tasks 1 and 11 to 15 on `plan/finish`**, waiting in
+  [PR #4](https://github.com/palasuhas/eudr-plot-evidence/pull/4) for the owner's review: the EU's file
   rules written down, the file check with its card, the corrected file, the CSV reader, the
   evidence sheet and the whole-file lookup. Its eight answered questions, confirmed by the owner
   the same day, are in [`plans/4-finish/finish-questions.md`](plans/4-finish/finish-questions.md).
