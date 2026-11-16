@@ -17,6 +17,8 @@
  *     with only the ticked ones made, in the browser (task 12).
  *   - A CSV spreadsheet gets its columns described; the person picks which is which, and the
  *     plot file built from them is checked like any other, each row left out named (task 13).
+ *   - A file of several plots, pasted, chosen or built from a CSV, can have every plot looked up
+ *     in one go (task 15, ./PlotQueue.tsx).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -31,7 +33,9 @@
  */
 import { useMemo, useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
-import type { FileCheck as Result } from "@/lib/file-check";
+import { GEOMETRY_TYPES, type FileCheck as Result } from "@/lib/file-check";
+import { featuresOf } from "@/lib/geometry";
+import { PlotQueue } from "@/components/PlotQueue";
 import { EU_FILE_RULES, EU_PAGES, TYPE_II_COUNTRY, type EuRuleCode } from "@/lib/eu-file-rules";
 import { send } from "@/lib/send";
 import { applyCorrections, corrections } from "@/lib/file-correct";
@@ -318,6 +322,7 @@ export function FileCheck() {
           {"plots" in result.check && (
             <Corrections key={result.text} file={result.file} result={result.check} />
           )}
+          {"plots" in result.check && <PlotQueue key={`queue:${result.text}`} plots={featuresOf(result.file, GEOMETRY_TYPES) ?? []} />}
         </section>
       )}
     </div>
