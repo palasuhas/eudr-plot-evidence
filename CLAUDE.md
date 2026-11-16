@@ -62,8 +62,10 @@ later instruction in the same session.
   goes wrong for a user, then the fix and a verdict. Keep its identifier, and give findings from
   several reviews identifiers that cannot clash. → [`process.md`](docs/decisions/process.md#a-finding-explains-itself-to-the-owner)
 - Change the thing asked for, then stop. Name anything else that looks wrong; don't fix it.
-- Put pending decisions as questions, one point or small cluster at a time, each with its reason and
-  the recommended option first.
+- Put pending decisions as questions in the question panel (`AskUserQuestion`), never as a table or
+  list in chat. One point or small cluster at a time. Each question gives enough context in plain
+  language to answer without the chat, each option says what it means, and the recommended option
+  comes first, marked as recommended (owner, 2026-11-16).
 - Judge a practice on its merits as best practice, never on the course brief's minimum.
 - "Update the docs" runs the `sp-update-the-docs` skill over every tracked markdown file.
 - A subagent's brief states a time budget and asks it to return what it has, labelled partial, when
