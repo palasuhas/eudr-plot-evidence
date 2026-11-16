@@ -208,6 +208,7 @@ the owner's answers are P6D-12 to P6D-22 above, and what they opened is below.
 
 - The mockups were grouped from reduced contact sheets; five were read at full size.
 - No colour in this plan has been seen on a screen. The contrast figure above is arithmetic.
-- Odyss's `ThemeToggle.tsx` was counted, 307 lines, and not read through. What it imports, and so
-  what else must come with it, is not known.
+- Odyss's `ThemeToggle.tsx` was counted, 307 lines, when this plan was written. Task 2 read it: it
+  needs Odyss's `Tooltip.tsx` and `useExit.ts`, three glyphs and three style strings, all brought
+  with it (redesign-questions.md, Q8 to Q10).
 - The three comparison sheets the owner picked from were temporary files and are not kept.

@@ -213,10 +213,19 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   page mockups, with ten screenshots of the branch at `a9ec3d5`, is in
   [`plans/5-interface/chatgpt-design-brief/`](plans/5-interface/chatgpt-design-brief/). ChatGPT's 40
   mockups came back the same day, and [plan 6](plans/6-redesign/redesign.md) was written from the
-  owner's picks among them: not approved as a whole, not started. **The owner lifted the ban on
+  owner's picks among them: not approved as a whole. **The owner lifted the ban on
   result labels the same day** (P6D-21): a result may carry a coloured label or tick saying what a
   named map shows, never a legal conclusion. No label is built yet. Plan 5's task 9 is struck for
-  plan 6's review.
+  plan 6's review. **An unattended run on 2026-11-16 built plan 6's tasks 1 to 6, 8 and 9 on
+  `plan/redesign`, not merged into `main`:** the aubergine palette, Odyss's theme switch, the shared
+  tiles and folds, and the lookup, country, file check, method and phone layouts from the mockups.
+  Its 29 answered questions are in
+  [`plans/6-redesign/redesign-questions.md`](plans/6-redesign/redesign-questions.md), for the owner.
+  **Not verified: the owner has not seen the colours** (task 1's last step), and no live plot or spot
+  lookup ran, because the JRC forest-map server did not answer from this machine all day; the plot
+  and phone results were checked with made-up answers inside the sealed browser, and the country's
+  words letter by letter. Tasks 7, 10 to 16 wait on the owner or plan 4; the About page's words are
+  drafted in [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
   it; and no result shows a verdict, risk label, grade, score, seal or badge.
