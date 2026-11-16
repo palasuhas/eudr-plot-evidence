@@ -16,15 +16,20 @@
  *   - Faults with one right fix are offered as changes to tick, and a corrected copy downloads
  *     with only the ticked ones made, in the browser (task 12).
  *   - A CSV spreadsheet gets its columns described; the person picks which is which, and the
- *     plot file built from them is checked like any other, each row left out named (task 13).
+ *     plot file built from them is checked like any other, each row left out named, and can be
+ *     downloaded (task 13).
  *   - A file of several plots, pasted, chosen or built from a CSV, can have every plot looked up
  *     in one go (task 15, ./PlotQueue.tsx).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   FileCheck
- *     The result type is imported as a type only. Every sentence comes from lib/eu-file-rules.ts
- *     or lib/wording.ts; every count is the server's.
+ *     The check is the server's. The corrector and the plot list for the whole-file lookup run
+ *     here, on the person's own file. Every sentence comes from lib/eu-file-rules.ts or
+ *     lib/wording.ts; every count is the server's.
+ *   tooLarge
+ *     Vercel turns away a request over 4.5 MB before S3's code runs, so the size is checked here
+ *     first, against the server's own limit, and the same sentence shown (review RV4-3).
  *   isGeoJson
  *     Text starting with a brace or bracket goes to the file check; anything else is read as CSV.
  *
@@ -34,7 +39,8 @@
 import { useMemo, useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
 import { GEOMETRY_TYPES, type FileCheck as Result } from "@/lib/file-check";
-import { featuresOf } from "@/lib/geometry";
+import { MAX_BODY_BYTES, featuresOf } from "@/lib/geometry";
+import { decodeText } from "@/lib/file-text";
 import { PlotQueue } from "@/components/PlotQueue";
 import { EU_FILE_RULES, EU_PAGES, TYPE_II_COUNTRY, type EuRuleCode, type EuSource } from "@/lib/eu-file-rules";
 import { send } from "@/lib/send";
@@ -51,7 +57,9 @@ import {
   CORRECTIONS_HEADING,
   CORRECTIONS_HINT,
   CROSSINGS_UNCHECKED,
+  DOWNLOAD_BUILT,
   DOWNLOAD_CORRECTED,
+  FILE_TOO_LARGE,
   NEEDS_YOU,
   faultWhere,
   noRuleBroken,
@@ -141,23 +149,28 @@ function parsed(text: string): unknown {
   }
 }
 
+/* The request is the file wrapped in JSON, so it is measured as it will be sent. */
+const tooLarge = (request: unknown) => new Blob([JSON.stringify(request)]).size > MAX_BODY_BYTES;
+
+/* A plot file made here in the browser, handed to the person. Nothing is sent. */
+function download(file: unknown, name: string) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/geo+json" }));
+  link.download = name;
+  link.click();
+  /* Later, not at once: some browsers drop a download whose address is withdrawn as it starts (P4R-12). */
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
+
 function Corrections({ file, result }: { file: unknown; result: Extract<Result, { plots: unknown }> }) {
   const list = useMemo(() => corrections(file), [file]);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
-  /* Fault by fault, not by totals: the corrector may offer a fix for a fault the check never got to (P4R-4). */
-  const fixable = new Set(list.map((c) => `${c.plot}:${c.code}`));
-  const needsYou = result.plots.some((p, i) => p.crossingsUnchecked || p.faults.some((f) => !fixable.has(`${i}:${f.code}`)));
+  /* Fault by fault, not by totals: the corrector may offer a fix for a fault the check never got to
+   * (P4R-4). Counted, since a plot can break one rule twice with only one of the two fixable (review RV4-7). */
+  const fixes = new Map<string, number>();
+  for (const c of list) fixes.set(`${c.plot}:${c.code}`, (fixes.get(`${c.plot}:${c.code}`) ?? 0) + 1);
+  const needsYou = result.plots.some((p, i) => p.crossingsUnchecked || p.faults.some((f) => (fixes.get(`${i}:${f.code}`) ?? 0) < f.count));
   if (list.length === 0) return needsYou ? <p className="text-sm">{NEEDS_YOU}</p> : null;
-
-  function download() {
-    const blob = new Blob([JSON.stringify(applyCorrections(file, ticked))], { type: "application/geo+json" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "corrected.geojson";
-    link.click();
-    /* Later, not at once: some browsers drop a download whose address is withdrawn as it starts (P4R-12). */
-    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-  }
 
   return (
     <section data-corrections className="flex flex-col gap-3 border-t border-line pt-4">
@@ -186,7 +199,7 @@ function Corrections({ file, result }: { file: unknown; result: Extract<Result, 
           </li>
         ))}
       </ul>
-      <button type="button" onClick={download} disabled={ticked.size === 0} className={`${BUTTON} self-start`}>
+      <button type="button" onClick={() => download(applyCorrections(file, ticked), "corrected.geojson")} disabled={ticked.size === 0} className={`${BUTTON} self-start`}>
         {DOWNLOAD_CORRECTED}
       </button>
       {needsYou && <p className="text-sm">{NEEDS_YOU}</p>}
@@ -261,6 +274,7 @@ export function FileCheck() {
     setError(null);
     setResult(null);
     setSheet(null);
+    if (tooLarge(isGeoJson(text) ? { geojson: text } : { csv: text })) return setError(FILE_TOO_LARGE);
     await run(async () => {
       if (!isGeoJson(text)) {
         const sent = await send<{ columns: Column[] }>("/api/spreadsheet", { csv: text });
@@ -306,7 +320,7 @@ export function FileCheck() {
             type="file"
             aria-label="Choose a GeoJSON plot file or a CSV spreadsheet to check"
             accept=".geojson,.json,.csv,application/geo+json,application/json,text/csv"
-            onChange={async (e) => setText((await e.target.files?.[0]?.text()) ?? "")}
+            onChange={async (e) => setText(decodeText((await e.target.files?.[0]?.arrayBuffer()) ?? new ArrayBuffer(0)))}
             className="text-sm"
           />
           <button type="submit" disabled={since !== null || !text.trim()} className={BUTTON}>
@@ -325,6 +339,11 @@ export function FileCheck() {
           {result.problems && (
             <div data-row-problems className="flex flex-col gap-1">
               {"plots" in result.check && <p className="font-medium">{plotsBuilt(result.check.plots.length)}</p>}
+              {"plots" in result.check && (
+                <button type="button" data-download-built onClick={() => download(result.file, "plots.geojson")} className={`${BUTTON} self-start`}>
+                  {DOWNLOAD_BUILT}
+                </button>
+              )}
               {result.problems.map((p) => (
                 <p key={p.row} className="text-sm">
                   {rowProblem(p)}

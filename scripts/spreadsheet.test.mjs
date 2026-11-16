@@ -29,6 +29,7 @@ import assert from 'node:assert/strict'
 import { readCsv, describe, buildPlots, toNumber, MAX_CSV_COLUMNS, MAX_CSV_ROWS } from '@/lib/spreadsheet'
 import { POST } from '@/app/api/spreadsheet/route'
 import * as wording from '@/lib/wording'
+import { decodeText } from '@/lib/file-text'
 
 const CLEAN = 'name,latitude,longitude,area_ha\nFarm A,5.123456,-4.123456,2.5\nFarm B,6.2,-5.1,1\n'
 const MESSY = [
@@ -121,4 +122,11 @@ test('without a choice the route only describes, and an empty sheet is refused',
   assert.deepEqual(Object.keys(body), ['columns'])
   assert.deepEqual(await post({ csv: 'name,latitude\n' }), { status: 400, body: { error: wording.CSV_EMPTY } })
   assert.deepEqual(await post({ csv: 7 }), { status: 400, body: { error: wording.CSV_UNREADABLE } })
+})
+
+test("a CSV in Excel's own encoding keeps its umlauts, beside the same text in UTF-8", () => {
+  const text = 'Betrieb;Breitengrad\nHof Süd;5,1\n'
+  assert.equal(decodeText(new TextEncoder().encode(text)), text)
+  assert.equal(decodeText(new TextEncoder().encode('\uFEFF' + text)), text, 'a byte-order mark is dropped')
+  assert.equal(decodeText(Uint8Array.from(text, (ch) => ch.charCodeAt(0))), text, 'Windows-1252 bytes')
 })
