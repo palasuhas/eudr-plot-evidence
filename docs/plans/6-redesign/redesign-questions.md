@@ -157,3 +157,27 @@ no knob, and its first convention is that a layer on top is darker in light mode
 **Selected: `overlay`.** Odyss's other names map one to one: `rounded-md` to `rounded-tip`,
 `rounded-lg` to `rounded-control`, `text-caption` to `text-12`, the tooltip's `tip` and `on-tip` to
 `ink` and `canvas`, and its `--shadow-tip` to this app's `--shadow-card`.
+
+## Q11. Task 3: what layer is a tile inside the result pane?
+
+A tile is "a titled block on the next layer". On the page that is `raised`, but the result pane is
+already `raised`, so a tile there would vanish into it.
+
+- **The layer a step past its container, set by the container** *(Recommended)*: a tile reads
+  `--tile`, which is `raised` on the page and `overlay` in the result pane and the phone's sheet,
+  so every tile stays one step up, as the layer convention asks.
+- **Always `raised`**: tiles in the pane would have no edge.
+
+**Selected: a step past its container.** It is the same mechanism task 1 used for the button's fill.
+
+## Q12. Task 3: where is the fold checked in a browser?
+
+The task wants a fold that opens by keyboard, animates on the plan's lengths and is instant under
+reduced motion. Task 3 builds the piece; no page uses it yet, so there is nothing to open.
+
+- **Check it in task 6, where the file check's folds are built** *(Recommended)*: one browser
+  check on the real page, not a test page that ships nothing.
+- **Add a hidden test page now**: a route visitors could reach, built only for a check.
+
+**Selected: check it in task 6.** Task 3's own check reads the stylesheet: the fold is `<details>`,
+runs on the entrance and exit lengths, and reduced motion cuts it.
