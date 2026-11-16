@@ -196,11 +196,11 @@ the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
   the same day from two studies kept beside it: what Odyss's design teaches
   ([`odyss-design.md`](plans/5-interface/odyss-design.md)) and the free libraries checked one by one
   ([`libraries.md`](plans/5-interface/libraries.md)). **Not approved as a whole;** the owner asked
-  for an unattended run of what is feasible. Task 1 can start; tasks 2 to 5 wait for PR #4 to merge;
+  for an unattended run of what is feasible. Task 1 can start, and tasks 2 to 5 follow it now that PR #4 is merged;
   task 6 waits for plan 4's sign-in; task 9 takes over plan 4's task 20. No package ships to a
   visitor; `axe-core` is proposed for development only. Open: whether light-mode cards go darker
-  (the convention) or white (as in Odyss), where green may appear, the gradient's two colours. Its
-  row in the plans index waits for PR #4, which rewrites the row beside it. Not verified: nothing in
+  (the convention) or white (as in Odyss), where green may appear, the gradient's two colours.
+  Not verified: nothing in
   Odyss was seen in a browser; four research agents read it and this session checked about fifty of
   their cited lines; the layout study ran out of time; licences and browser support rest on one
   day's reading; the draft colours come from no photograph.

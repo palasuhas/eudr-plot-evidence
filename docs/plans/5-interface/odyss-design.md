@@ -442,6 +442,37 @@ measured and compared, not judged from memory.
 - **Check the state the mockup does not draw:** ten rows, a long name, an empty list.
 - **Every task says what was not verified.**
 
+## The brand kit
+
+This section is here because the owner asked how the brand kit was used. It concludes that the kit
+gave the starting colours and proportions, and that almost every part of it was then changed by
+measurement or by the owner's eye.
+
+| Part | What the kit gave | What became of it |
+|---|---|---|
+| Page colours | Off-white `#F5F6F3` and navy `#0C1B33` | Kept exactly, as the light and dark pages |
+| Blue | `#245A9C` | Kept in light; lifted to `#7fb2ea` in dark so it clears the text floor |
+| Teal | `#39A6A6` | Darkened twice to `#1d6363`, the second time because a test failed |
+| Coral | `#E4775C` | Deepened to `#DE6040` everywhere, on request (2026-10-09) |
+| Gradient | Blue to coral, on dark only | Built in both themes; a different one per theme "looked flat blue" |
+| Greys | Six swatches | Firmed when light mode looked washed out, then shifted off blue |
+| Typeface | Poppins | Plus Jakarta Sans, then Figtree, picked by the owner from a sheet of four |
+| Type sizes | 40, 28, 20, 16, 14, 12 | Cut a fifth to 32, 24, 17, 15, 13, 11 |
+| Buttons | Three levels, drawn 240 by 48 | The 5 to 1 shape and the quarter-height corner kept; sizes came down to 180 by 36 |
+| Icons | Twelve line glyphs | The style kept; the app draws its own set |
+| Logo | A ring, a sail and waves | Redrawn subtler as an O with a wave, from the owner's own mockup |
+| Photographs | Four | Six kept, on the landing page only |
+| Red and amber | Not in the kit | Added, for failure and for odd input |
+| Tone | Journey, ocean, direction | "minimal, quiet, dense but airy", after Notion, ChatGPT and Claude |
+
+Three kit images exist and disagree with each other. Odyss's rule for that: "The hex on the label
+beats the pixel under it." A generated mockup is treated the same way, as "a measurement, not a
+picture".
+
+What this teaches the new app: a palette taken from a source, here photographs, is a starting
+point. Each colour still has to pass the contrast floors on every layer it sits on, and the owner's
+eye on a real screen has the last word.
+
 ## What stays in Odyss
 
 - The navy, off-white, blue, teal and coral palette, and the blue-to-coral gradient.

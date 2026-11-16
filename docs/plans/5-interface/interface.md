@@ -31,8 +31,8 @@ for twice.
   transitions cover every control, and Next.js already hosts the font. `axe-core` is added for
   development only, to check accessibility. Each library was checked in
   [`libraries.md`](libraries.md).
-- **The first five tasks need only plan 4's open pull request merged;** the rest wait for plan 4's
-  later features. The last task takes over plan 4's task 20, the review of the interface.
+- **The first five tasks can be built now,** since plan 4's pull request is merged; the rest wait
+  for plan 4's later features. The last task takes over plan 4's task 20, the review of the interface.
 
 ## What Odyss taught
 
@@ -197,7 +197,8 @@ before the others, since it is what a grader opens.
 on a preview, so that two sessions never edit the same screen. The owner then asked for an
 unattended run to build what is feasible. This revision reads the two together, and that reading is
 Claude's: steps 2 to 4 wait only for plan 4's open pull request, PR #4, to be merged into `main`,
-because the screens they restyle are all in it and the session that built it has finished. Step 5
+because the screens they restyle are all in it and the session that built it has finished. PR #4
+was merged later on 2026-11-16, so those steps are free to start. Step 5
 waits for plan 4's sign-in and saved plots. If the owner meant the stricter reading, the task list's
 *blocked by* lines are the only thing to change.
 
@@ -277,6 +278,5 @@ waits for plan 4's sign-in and saved plots. If the owner meant the stricter read
   control. A country lookup shows no map, so it may sit better as a rail page.
 - **Public Sans's upkeep.** Its repository is reported as no longer actively developed. A finished
   typeface does not rot, so the plan keeps it, and task 2 tests that its digits line up.
-- **The deadline.** The course ends on 24 November, PR #4 is not merged, and plan 4's sign-in is not
-  built. If time runs short, tasks 8, 7 and 6 are the ones to cut, in that order; the owner decides.
+- **The deadline.** The course ends on 24 November and plan 4's sign-in is not built. If time runs short, tasks 8, 7 and 6 are the ones to cut, in that order; the owner decides.
 - **The product's name** is still the working name, so the rail's wordmark may change.

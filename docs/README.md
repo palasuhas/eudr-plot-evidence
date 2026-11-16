@@ -79,6 +79,7 @@ record for a rule. Read it for the argument, not for the rule.
 |---|---|
 | [`reference/theme-light.md`](reference/theme-light.md), [`reference/theme-dark.md`](reference/theme-dark.md) | Two real applications sampled pixel by pixel, and the rules that fall out. Source material about other apps; it makes no claim about this one. |
 | [`reference/type-and-space.md`](reference/type-and-space.md) | Four shipped design systems read out of the live DOM: type scale, leading, tracking, control height, spacing. Same disclaimer. |
+| [`reference/UI_LIBRARIES_AND_REDESIGN_RESEARCH_V2.md`](reference/UI_LIBRARIES_AND_REDESIGN_RESEARCH_V2.md) | Free UI libraries judged for another of the owner's apps, 2026-11-13, added by the owner as source material. Re-judged for this app in [`plans/5-interface/libraries.md`](plans/5-interface/libraries.md). Its companion PDF sits beside it and is the same file as the one in `4_Tool Guides/`. |
 | [`reference/nextjs.md`](reference/nextjs.md) | The pinned index of the Next.js 16.4.3 docs bundled with the installed package, naming the page for each topic. Rebuilt when `next` is upgraded. |
 
 ---

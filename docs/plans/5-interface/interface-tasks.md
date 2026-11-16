@@ -6,8 +6,8 @@ every choice below is there.*
 **Purpose.** These are the steps from today's page of stacked cards to one workspace with a look of
 its own, checked on a phone, by keyboard and for contrast.
 
-**Summary.** Nothing started. Task 1 can start at once. Tasks 2 to 5 wait for plan 4's open pull
-request, PR #4, to be merged into `main`. Task 6 waits for plan 4's sign-in and saved plots. Task 9
+**Summary.** Nothing started. Task 1 can start at once, and tasks 2 to 5 follow it: plan 4's pull
+request, PR #4, which they waited for, was merged into `main` on 2026-11-16. Task 6 waits for plan 4's sign-in and saved plots. Task 9
 takes over plan 4's task 20. The owner has not approved the plan as a whole, and asked on
 2026-11-16 for an unattended run of what is feasible. The values each task builds to are in
 [`odyss-design.md`](odyss-design.md), and each library verdict is in [`libraries.md`](libraries.md).
@@ -34,7 +34,7 @@ keyboard-only focus script, and the two checks (`scripts/contrast.test.mjs`,
 | # | Task | Status | Landed | Not verified |
 | --- | --- | --- | --- | --- |
 | 1 | Photographs and the measured palette | not started | — | — |
-| 2 | Tokens, typeface and the two checks | blocked by 1 and PR #4 | — | — |
+| 2 | Tokens, typeface and the two checks | blocked by 1 | — | — |
 | 3 | The frame and the shared controls | blocked by 2 | — | — |
 | 4 | The lookup workspace | blocked by 3 | — | — |
 | 5 | The file check page | blocked by 3 | — | — |
@@ -99,7 +99,7 @@ outline at 3 to 1. It also fails if the two copies of the dark values differ.
 "Not available" carries any colour class but ink, body, muted or faint, and is seen failing on a
 planted one.
 
-**Blocked by** 1, and PR #4 merged into `main`.
+**Blocked by** 1. It also waited for PR #4, merged on 2026-11-16.
 
 ### 3. The frame and the shared controls
 
