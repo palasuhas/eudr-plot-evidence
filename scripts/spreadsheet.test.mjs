@@ -79,8 +79,8 @@ test('columns are described by code, and no description holds a cell value', () 
     ['text'],
   ])
   assert.deepEqual(columns[0].range, { min: -5.4, max: -4.123456 })
-  for (const { range: _range, ...description } of columns) {
-    assert.deepEqual(Object.keys(description).sort(), ['blank', 'heading', 'looksLike'])
+  for (const column of columns) {
+    assert.deepEqual(Object.keys(column).filter((k) => k !== 'range').sort(), ['blank', 'heading', 'looksLike'])
   }
 })
 

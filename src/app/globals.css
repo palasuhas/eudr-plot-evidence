@@ -63,3 +63,50 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
 }
+
+/* The evidence sheet (plan 4, task 14). While "Print evidence sheet" has marked the page, print
+ * shows the marked result alone: everything else goes, and the cards holding it lose their frame.
+ * The light colours are forced, three :root deep to outrank the dark-mode rules above, so a sheet
+ * printed from dark mode is still dark ink on white paper. */
+@media print {
+  :root:root:root {
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-raised: #ffffff;
+    --color-overlay: #ffffff;
+    --color-ink: #000000;
+    --color-muted: #333333;
+    --color-line: #999999;
+  }
+  @page {
+    margin: 14mm;
+  }
+  html[data-printing] body *:not([data-print-target], [data-print-target] *, :has([data-print-target])) {
+    display: none !important;
+  }
+  html[data-printing] body :has([data-print-target]) {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    max-width: none !important;
+  }
+  html[data-printing] [data-print-target] {
+    border: 0;
+    padding: 0;
+    gap: 0.6rem;
+  }
+  html[data-printing] [data-print-target] a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    word-break: break-all;
+  }
+  html[data-printing] [data-print-target] footer a[href^="http"]::after {
+    content: none;
+  }
+  html[data-printing] [data-print-target] button {
+    display: none !important;
+  }
+  html[data-printing] [data-print-target] img {
+    max-height: 70mm;
+    width: auto;
+  }
+}

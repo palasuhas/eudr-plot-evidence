@@ -62,7 +62,8 @@ type Line<Value, Source> = {
   source: Source
 }
 export type PlotAnswer = {
-  plot: { name: string | null; hectares: number }
+  /* The outline comes back so the evidence sheet can draw it without asking again (plan 4, task 14). */
+  plot: { name: string | null; hectares: number; polygons: Polygon[] }
   gfc2020: Line<Gfc2020Shares, Gfc2020Source>
   hansen: Line<HansenLoss, typeof HANSEN_SOURCE>
 }
@@ -125,7 +126,7 @@ export async function lookup(request: Request, readRange: ReadRange = liveReadRa
     line('Hansen', HANSEN_SOURCE, () => readHansenOutline(outline, readFile)),
   ])
   const answer: PlotAnswer = {
-    plot: { name: outline.name, hectares: outline.hectares },
+    plot: { name: outline.name, hectares: outline.hectares, polygons: outline.polygons },
     gfc2020,
     hansen,
   }

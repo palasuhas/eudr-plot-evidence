@@ -15,6 +15,8 @@
  *   - The result: the plot's size, what GFC2020 labels it, Hansen's tree cover loss per year, each
  *     with its source, and a button for satellite pictures that loads nothing until pressed.
  *   - A map that could not be reached says so on its own line; the others still show.
+ *   - "Print evidence sheet" prints the result alone, with the outline, the lookup's date and time,
+ *     and the method page's address (task 14).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -24,11 +26,12 @@
  *
  * → ../lib/lookup.ts, ../lib/wording.ts, ./SatellitePictures.tsx
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Busy, useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import { SatellitePictures } from "@/components/SatellitePictures";
+import { OutlineSketch, PrintSheet } from "@/components/EvidenceSheet";
 import { Label, Source } from "@/components/Source";
 import type { PlotAnswer, PlotChoices } from "@/lib/lookup";
 import { send } from "@/lib/send";
@@ -36,6 +39,10 @@ import {
   HANSEN_PLOT_WORDS,
   NOT_AVAILABLE,
   NO_VALUE_FOR_PLOT,
+  SHEET_METHOD,
+  SHEET_NOTE,
+  SHEET_TITLE,
+  lookedUpAt,
   ONE_PLOT_PER_LOOKUP,
   gfc2020PlotSentence,
   mapUnreachable,
@@ -61,10 +68,18 @@ function Missing({ unreachable, map }: { unreachable: boolean; map: string }) {
   );
 }
 
-export function PlotResult({ answer, place }: { answer: PlotAnswer; place: PlaceSent }) {
+export function PlotResult({ answer, place, at }: { answer: PlotAnswer; place: PlaceSent; at: Date }) {
   const { gfc2020, hansen } = answer;
+  const sheet = useRef<HTMLElement>(null);
   return (
-    <section aria-live="polite" data-plot-answer className="flex flex-col gap-4 rounded-md border border-line bg-raised p-4">
+    <section ref={sheet} aria-live="polite" data-plot-answer className="flex flex-col gap-4 rounded-md border border-line bg-raised p-4">
+      {/* The evidence sheet's own header, on paper only (task 14). */}
+      <header data-sheet-header className="hidden flex-col gap-2 print:flex">
+        <h2 className="text-lg font-semibold">{SHEET_TITLE}</h2>
+        {answer.plot.name && <p className="font-medium">{answer.plot.name}</p>}
+        <OutlineSketch polygons={answer.plot.polygons} />
+        <p className="text-sm">{lookedUpAt(at)}</p>
+      </header>
       <p className="text-sm text-muted">
         {answer.plot.name ? `${answer.plot.name}. ` : ""}
         {plotSize(answer.plot.hectares)}
@@ -110,13 +125,20 @@ export function PlotResult({ answer, place }: { answer: PlotAnswer; place: Place
       </div>
 
       <SatellitePictures place={place} />
+      <PrintSheet target={sheet} />
+      <footer data-sheet-footer className="hidden flex-col gap-1 text-sm print:flex">
+        <p>{SHEET_NOTE}</p>
+        <p>
+          {SHEET_METHOD} <a href={new URL("/method", window.location.origin).href}>{new URL("/method", window.location.origin).href}</a>
+        </p>
+      </footer>
     </section>
   );
 }
 
 export function PlotLookup() {
   const { since, run } = useWaiting();
-  const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent } | null>(null);
+  const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent; at: Date } | null>(null);
   const [choices, setChoices] = useState<PlotChoices["choices"] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState("");
@@ -128,7 +150,7 @@ export function PlotLookup() {
       const body = "answer" in sent ? sent.answer : null;
       setError("error" in sent ? sent.error : null);
       setChoices(body && "choices" in body ? body.choices : null);
-      setAnswer(body && !("choices" in body) ? { result: body, place } : null);
+      setAnswer(body && !("choices" in body) ? { result: body, place, at: new Date() } : null);
     });
   }
 
@@ -230,7 +252,7 @@ export function PlotLookup() {
       )}
 
       {/* Keyed by the place, so a new plot never shows the last plot's pictures (wrap-up, P3R-2). */}
-      {answer && <PlotResult key={JSON.stringify(answer.place)} answer={answer.result} place={answer.place} />}
+      {answer && <PlotResult key={JSON.stringify(answer.place)} answer={answer.result} place={answer.place} at={answer.at} />}
     </div>
   );
 }
