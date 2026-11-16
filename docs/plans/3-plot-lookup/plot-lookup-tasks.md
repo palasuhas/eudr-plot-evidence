@@ -145,6 +145,10 @@ on a recorded response, and one live request is recorded with its processing-uni
 
 **This one is the user's.** It follows plan 2's task 10.
 
+*2026-11-16: taken over by [plan 4's task 2](../4-finish/finish-tasks.md#2-firewall-rules-and-the-openrouter-key).
+A Hobby project gets one rate-limit rule, so pictures shares the lookup's rule instead of having
+its own (owner's choice). The steps below are the original plan.*
+
 1. In Vercel's firewall, add a rate-limit rule for the picture route's path, with the number of
    requests per minute the session suggests from task 7's cost. Check: the rule shows as published.
 2. Tell the session. It runs `scripts/rate-limit-check.mjs` against the picture route on a preview.

@@ -255,17 +255,17 @@ Waiting on the owner:
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
-  - **Task 2, urgent: the firewall rules** (plan 3's task 8, which plan 3 merged without). Until
-    they are set, anyone can spend the live site's Copernicus allowance through `/api/pictures`. Then
-    the OpenRouter key with a spending cap. Steps and checks are in
+  - **Task 2, urgent: widen the lookup's firewall rule** to `/api/pictures`, `/api/file-check`,
+    `/api/spreadsheet` and `/api/ai`, at 40 a minute per visitor (plan 3's task 8, FIN-SEC-L6,
+    P4S-M2). A Hobby project gets one rate-limit rule, so the owner chose one shared rule on
+    2026-11-16. Until it is published, anyone can spend the live site's Copernicus allowance
+    through `/api/pictures`, and call the two file routes without limit. Then the OpenRouter key
+    with a spending cap, then a deployment's address for the session's check, already rewritten
+    on `plan/finish`. Steps and checks are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
-  - **Task 3: ask the STL** whether the graders accept Neon in place of Supabase, then create the two
-    Neon projects.
+  - **Task 3: ask the STL** (the owner plans to on 2026-11-17) whether the graders accept Neon in
+    place of Supabase, then create the two Neon projects.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
-  - **Urgent, since PR #4 is live: add Vercel firewall rate limits for `/api/file-check` and
-    `/api/spreadsheet`**, beside task 2's (FIN-SEC-L6, P4S-M2). The owner chose on 2026-11-16 to
-    merge first and add them the same day; until then anyone can call both routes without limit.
-    They hold no key, so the cost is server time only.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
     decide the wrap-up's open items: how the whole-file lookup should share the one request helper
