@@ -225,8 +225,8 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   the owner, nothing Critical or High; its fixes and the owner's three answers are on the branch
   (P6V-, in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16)).
   The JRC server answered by then: the plot, spot and country results read word for word as before
-  the redesign, and the phone check passed live. **The PR waits for the owner to see the colours on
-  a real screen** (task 1's last step). Tasks 7, 10 to 16 wait on the owner or plan 4; the About
+  the redesign, and the phone check passed live. **The owner approved the colours from screenshots** the same evening, the last thing
+  task 1 waited on; the PR waits only for the owner's go-ahead to merge. Tasks 7, 10 to 16 wait on the owner or plan 4; the About
   page's words are drafted in [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
