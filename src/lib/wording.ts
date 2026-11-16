@@ -112,3 +112,11 @@ export const faultWhere = (where: string | null, count: number) =>
   [where, count > 1 ? `${(count - 1).toLocaleString('en')} more like it in this plot` : null].filter(Boolean).join('; ')
 export const CROSSINGS_UNCHECKED =
   'This file holds more outline than S3 can test for crossings in time, so whether this outline crosses itself was not checked. Every other rule was.'
+
+/* The corrected file (plan 4, task 12). Nothing changes without a tick. */
+export const CORRECTIONS_HEADING = 'Changes S3 can make for you'
+export const CORRECTIONS_HINT =
+  'Each of these faults has one right fix. Tick the ones you want: S3 makes only those, in a copy of your file, here in your browser. Nothing is sent.'
+export const DOWNLOAD_CORRECTED = 'Download a corrected file'
+export const NEEDS_YOU =
+  'The other faults listed above need you: S3 cannot fix them without guessing what the plot should be.'

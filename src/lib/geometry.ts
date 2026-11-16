@@ -77,7 +77,7 @@ export async function readBody(
   }
 }
 
-const DECIMAL = /^\s*-?\d+(\.\d+)?\s*$/
+export const DECIMAL = /^\s*-?\d+(\.\d+)?\s*$/
 
 function coordinate(value: unknown): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null
