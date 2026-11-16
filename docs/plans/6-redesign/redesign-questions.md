@@ -111,3 +111,49 @@ colours on a real screen. The owner is away, and every later task builds on thes
 
 **Selected: merge, approval outstanding.** Its row says so, and screenshots are filed for the
 owner's look.
+
+## Q8. Task 2: Odyss's switch needs Odyss's tooltip. Bring it, though the app has its own?
+
+Odyss's `ThemeToggle.tsx` wraps each glyph in Odyss's `Tooltip`, which needs Odyss's `useExit`. This
+app already names its glyph buttons with a small CSS label (`TIP` in `ui.ts`), so bringing the
+tooltip makes two ways of doing one job, which the project's "one way to do each thing" rule warns
+against.
+
+- **Bring `Tooltip.tsx` and `useExit.ts` whole, used by the switch only** *(Recommended)*: the task
+  says any helper the switch needs comes with it, and P6D-9 is the owner's later word for this one
+  component. Merging the app's glyph labels into the one tooltip is left as a follow-up for the
+  owner.
+- **Swap Odyss's tooltip for the app's `TIP`**: one way, but the switch would no longer be Odyss's
+  file with only colour names changed.
+
+**Selected: bring both whole.** The owner's later decision beats the general rule, as `CLAUDE.md`
+says; the two tooltips are named in the report as a follow-up.
+
+## Q9. Task 2: the rail's switch and the phone drawer's switch no longer redraw each other
+
+Plan 5 made both switches read the theme from the page, so a choice in one showed in the other at
+once (review P5R-11). Odyss's file keeps the choice in each switch. After a reload both agree, and
+the check for that still passes; only a window resized from phone width to wide, after a choice in
+the drawer, would show the rail's switch a choice behind until the next reload.
+
+- **Keep Odyss's file as it is, and note the gap** *(Recommended)*: the task asks for Odyss's file
+  with only colour names changed, the page's theme itself is always right, and the gap needs a
+  resize to show.
+- **Add a few lines that redraw on a theme change**: closes the gap, but changes Odyss's code.
+
+**Selected: keep Odyss's file.** If the owner wants P5R-11's behaviour back, it is a few lines in
+this one file.
+
+## Q10. Task 2: which of this app's colours stands for Odyss's "knob"?
+
+Odyss draws the chosen glyph on a white "knob" in light mode and a lifted grey in dark. This app has
+no knob, and its first convention is that a layer on top is darker in light mode.
+
+- **`overlay`, the layer a step past the switch's track** *(Recommended)*: darker in light, lighter
+  in dark, and the same look every chosen thing has here.
+- **A new white `knob` token**: Odyss's look exactly, but a lighter layer on a darker one breaks the
+  convention, which is the owner's to change.
+
+**Selected: `overlay`.** Odyss's other names map one to one: `rounded-md` to `rounded-tip`,
+`rounded-lg` to `rounded-control`, `text-caption` to `text-12`, the tooltip's `tip` and `on-tip` to
+`ink` and `canvas`, and its `--shadow-tip` to this app's `--shadow-card`.
