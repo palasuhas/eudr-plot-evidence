@@ -73,6 +73,33 @@ rule (P4R-11). Left by choice, optional: shared copies of the line types and pro
 printing on a person's own Ctrl+P (P4R-15), the two-second gap sitting on the limit (P4R-16), and
 the collinearity test past 95 degrees of span (FIN-SEC-L5).
 
+### The review of pull request 4, 2026-11-16
+
+Before the merge into `main`, the PR had a diff review (RV4), a `/code-review` (CR4), and the
+Next.js (P4S) and Vercel (VDEP) security scans. Nothing was critical or high. Fixed on
+`task/finish/pr4-review`, each with a check: the queue's count counted refused and unsent plots as
+looked up (RV4-1, CR4-1); a file over Vercel's 4.5 MB got a bare error, now refused in the page
+with S3's sentence (RV4-3, VDEP-L1); a CSV of millions of line breaks was read whole before the
+caps, now refused while reading (P4S-M1); retired codes such as SU and YU passed as ISO countries,
+now checked against the 249 written out (CR4-2); a long-named CSV could build a reply over 4.5 MB
+(VDEP-L2); a reply with no answer in it would crash the table (CR4-5); two spellings of one EU
+property name were both renamed, losing one value (CR4-6); Stop overwrote answers already shown
+(RV4-6); `spreadsheet.ts` marked server-only (P4S-L2).
+
+The owner's decisions, applied: point plots print as full evidence sheets (RV4-2); a CSV-built file
+can be downloaded (RV4-4); a file that is not UTF-8 is read again as Windows-1252, as Excel saves
+(RV4-5); the sheet's date is the server's stamp on the answer (RV4-10); merged with a merge commit,
+then the firewall rules for the two new routes added the same day (P4S-M2, FIN-SEC-L6). Optional
+fixes the owner asked for: one verdict check over every fixed sentence (RV4-14); a near-closed
+outline closed by rewriting its last corner (RV4-8, CR4-3); the sheet header, footer and print
+colours only on a sheet being printed (RV4-11); the "needs you" note counted per fault (RV4-7); an
+unclosed CSV quote said (RV4-9); leftovers tidied (RV4-13); the hidden print copies memoised (CR4-9).
+
+**Checked:** 141 tests (140 pass, 1 skipped as before), typecheck, lint, build, and the evidence
+sheet, file check and whole-file lookup browser checks in a sealed headless Chrome.
+**Not verified:** a real Excel CSV file; a person's own Ctrl+P; Vercel's actual reply to an
+oversized upload; anything on the live site before the owner's firewall rules exist.
+
 ### 1. The EU's rules, written down
 
 **Done when** the EU's live GeoJSON page (TRACES, updated 17 Aug 2026) and the v1.5 PDF of 5 May 2025
