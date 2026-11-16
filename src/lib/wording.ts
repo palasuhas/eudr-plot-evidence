@@ -120,3 +120,31 @@ export const CORRECTIONS_HINT =
 export const DOWNLOAD_CORRECTED = 'Download a corrected file'
 export const NEEDS_YOU =
   'The other faults listed above need you: S3 cannot fix them without guessing what the plot should be.'
+
+/* The spreadsheet reader (plan 4, task 13). Code describes each column; the person picks. */
+export const BUILD_PLOTS = 'Build the plot file'
+export const CSV_UNREADABLE = 'The spreadsheet could not be read. Please save it as CSV and try again.'
+export const CSV_EMPTY = 'That spreadsheet has no rows under its headings.'
+export const CSV_PICK_BOTH = 'Pick the column that holds latitudes and the one that holds longitudes.'
+export const CSV_SAME_COLUMN = 'Latitude and longitude must come from two different columns.'
+export const COLUMNS_HINT =
+  "Here is what S3 found in each column. Say which holds each plot's latitude and longitude, and if there are any, its area in hectares and its name."
+export const COLUMN_ROLES = { latitude: 'Latitude', longitude: 'Longitude', area: 'Area, hectares (optional)', name: 'Plot name (optional)' } as const
+const KIND_WORDS = { latitude: 'latitudes', longitude: 'longitudes', hectares: 'areas in hectares' } as const
+const list = (words: string[]) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} or ${words.at(-1)}`)
+export function columnSentence({ looksLike, blank, range }: { looksLike: string[]; blank: number; range: { min: number; max: number } | null }) {
+  const kinds = looksLike.filter((k): k is keyof typeof KIND_WORDS => k in KIND_WORDS).map((k) => KIND_WORDS[k])
+  const what = range === null
+    ? 'Text.'
+    : `Numbers from ${range.min.toLocaleString('en')} to ${range.max.toLocaleString('en')}. ${kinds.length ? `Could be ${list(kinds)}.` : 'Too large for a latitude or longitude.'}`
+  return blank > 0 ? `${what} ${blank === 1 ? 'One row has' : `${blank.toLocaleString('en')} rows have`} nothing here.` : what
+}
+const PROBLEM_WORDS = {
+  blank: 'is blank',
+  latitude: 'has no latitude from -90 to 90',
+  longitude: 'has no longitude from -180 to 180',
+  area: 'has an area that is not a number of hectares above zero',
+} as const
+export const rowProblem = ({ row, reason }: { row: number; reason: keyof typeof PROBLEM_WORDS }) =>
+  `Row ${row} ${PROBLEM_WORDS[reason]}, so no plot was built from it.`
+export const plotsBuilt = (plots: number) => `${plots === 1 ? 'One plot' : `${plots.toLocaleString('en')} plots`} built from the spreadsheet.`

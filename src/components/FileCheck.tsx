@@ -15,14 +15,19 @@
  *   - Plots without a ProducerCountry are counted in a sentence of their own, not as faults.
  *   - Faults with one right fix are offered as changes to tick, and a corrected copy downloads
  *     with only the ticked ones made, in the browser (task 12).
+ *   - A CSV spreadsheet gets its columns described; the person picks which is which, and the
+ *     plot file built from them is checked like any other, each row left out named (task 13).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   FileCheck
  *     The result type is imported as a type only. Every sentence comes from lib/eu-file-rules.ts
  *     or lib/wording.ts; every count is the server's.
+ *   isGeoJson
+ *     Text starting with a brace or bracket goes to the file check; anything else is read as CSV.
  *
- * → ../lib/file-check.ts, ../app/api/file-check/route.ts, ../lib/eu-file-rules.ts, ../lib/file-correct.ts
+ * → ../lib/file-check.ts, ../app/api/file-check/route.ts, ../lib/eu-file-rules.ts, ../lib/file-correct.ts,
+ *   ../lib/spreadsheet.ts, ../app/api/spreadsheet/route.ts
  */
 import { useMemo, useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
@@ -30,7 +35,14 @@ import type { FileCheck as Result } from "@/lib/file-check";
 import { EU_FILE_RULES, EU_PAGES, TYPE_II_COUNTRY, type EuRuleCode } from "@/lib/eu-file-rules";
 import { send } from "@/lib/send";
 import { applyCorrections, corrections } from "@/lib/file-correct";
+import type { Column, RowProblem } from "@/lib/spreadsheet";
 import {
+  BUILD_PLOTS,
+  COLUMN_ROLES,
+  COLUMNS_HINT,
+  columnSentence,
+  plotsBuilt,
+  rowProblem,
   CHECK_FILE,
   CORRECTIONS_HEADING,
   CORRECTIONS_HINT,
@@ -164,18 +176,94 @@ function Corrections({ file, result }: { file: unknown; result: Extract<Result, 
   );
 }
 
+type Built = { file: unknown; problems: RowProblem[]; check: Result };
+type Role = keyof typeof COLUMN_ROLES;
+type Picked = Record<Role, number | null>;
+
+/* A CSV's columns, described by code, and the person's pick of which is which (task 13). */
+function ColumnPicker({ columns, since, onBuild }: { columns: Column[]; since: number | null; onBuild: (choice: Picked) => void }) {
+  const [choice, setChoice] = useState<Picked>({ latitude: null, longitude: null, area: null, name: null });
+  const heading = (c: Column, i: number) => c.heading || `Column ${i + 1}`;
+  return (
+    <section data-columns className="flex flex-col gap-3 rounded-md border border-line bg-raised p-4">
+      <p className="text-sm">{COLUMNS_HINT}</p>
+      <table className="w-full text-sm">
+        <tbody>
+          {columns.map((c, i) => (
+            <tr key={i} data-column={i} className="border-t border-line">
+              <th className="py-1 pr-3 text-left align-top font-medium">{heading(c, i)}</th>
+              <td className="py-1">{columnSentence(c)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(Object.keys(COLUMN_ROLES) as Role[]).map((role) => (
+          <label key={role} className="flex flex-col gap-1">
+            <span className="text-sm text-muted">{COLUMN_ROLES[role]}</span>
+            <select
+              name={`column-${role}`}
+              value={choice[role] ?? ""}
+              onChange={(e) => setChoice({ ...choice, [role]: e.target.value === "" ? null : Number(e.target.value) })}
+              className={FIELD}
+            >
+              <option value="">None</option>
+              {columns.map((c, i) => (
+                <option key={i} value={i}>
+                  {heading(c, i)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+      <button
+        type="button"
+        disabled={since !== null || choice.latitude === null || choice.longitude === null}
+        onClick={() => onBuild(choice)}
+        className={`${BUTTON} self-start`}
+      >
+        <Busy since={since} idle={BUILD_PLOTS} busy="Building…" />
+      </button>
+    </section>
+  );
+}
+
+const isGeoJson = (text: string) => /^\s*[{[]/.test(text);
+
 export function FileCheck() {
   const { since, run } = useWaiting();
   const [text, setText] = useState("");
   /* The file is parsed once per check, so ticking a box never re-reads a large file. */
-  const [result, setResult] = useState<{ check: Result; file: unknown; text: string } | null>(null);
+  const [result, setResult] = useState<{ check: Result; file: unknown; text: string; problems?: RowProblem[] } | null>(null);
+  const [sheet, setSheet] = useState<{ columns: Column[]; csv: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function check() {
     setError(null);
+    setResult(null);
+    setSheet(null);
     await run(async () => {
+      if (!isGeoJson(text)) {
+        const sent = await send<{ columns: Column[] }>("/api/spreadsheet", { csv: text });
+        setSheet("answer" in sent ? { columns: sent.answer.columns, csv: text } : null);
+        setError("error" in sent ? sent.error : null);
+        return;
+      }
       const sent = await send<Result>("/api/file-check", { geojson: text });
       setResult("answer" in sent ? { check: sent.answer, file: parsed(text), text } : null);
+      setError("error" in sent ? sent.error : null);
+    });
+  }
+
+  async function build(csv: string, choice: Picked) {
+    setError(null);
+    await run(async () => {
+      const sent = await send<Built>("/api/spreadsheet", { csv, choice });
+      if ("answer" in sent) {
+        const { file, problems, check } = sent.answer;
+        setResult({ check, file, text: JSON.stringify(file), problems });
+      }
       setError("error" in sent ? sent.error : null);
     });
   }
@@ -184,7 +272,7 @@ export function FileCheck() {
     <div className="mt-6 flex flex-col gap-4">
       <form action={check} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted">Paste a GeoJSON plot file, or choose one</span>
+          <span className="text-sm text-muted">Paste a GeoJSON plot file or a spreadsheet saved as CSV, or choose one</span>
           <textarea
             name="file-check"
             value={text}
@@ -198,8 +286,8 @@ export function FileCheck() {
         <div className="flex flex-wrap items-center gap-3">
           <input
             type="file"
-            aria-label="Choose a GeoJSON plot file to check"
-            accept=".geojson,.json,application/geo+json,application/json"
+            aria-label="Choose a GeoJSON plot file or a CSV spreadsheet to check"
+            accept=".geojson,.json,.csv,application/geo+json,application/json,text/csv"
             onChange={async (e) => setText((await e.target.files?.[0]?.text()) ?? "")}
             className="text-sm"
           />
@@ -213,8 +301,19 @@ export function FileCheck() {
           {error}
         </p>
       )}
+      {sheet && <ColumnPicker key={sheet.csv} columns={sheet.columns} since={since} onBuild={(choice) => build(sheet.csv, choice)} />}
       {result && (
         <section aria-live="polite" data-file-check className="flex flex-col gap-4 rounded-md border border-line bg-raised p-4">
+          {result.problems && (
+            <div data-row-problems className="flex flex-col gap-1">
+              {"plots" in result.check && <p className="font-medium">{plotsBuilt(result.check.plots.length)}</p>}
+              {result.problems.map((p) => (
+                <p key={p.row} className="text-sm">
+                  {rowProblem(p)}
+                </p>
+              ))}
+            </div>
+          )}
           <Report result={result.check} />
           {"plots" in result.check && (
             <Corrections key={result.text} file={result.file} result={result.check} />

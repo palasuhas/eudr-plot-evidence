@@ -10,6 +10,7 @@
  *   - The broken copy shows each plot's planted fault, with a source line naming the EU page.
  *   - The one fixable fault is offered unticked, and the download holds only that change (task 12).
  *   - The EU's own file shows the sentence that no rule on the page was found broken.
+ *   - A CSV's columns are described; picked, they build plots and name each row left out (task 13).
  *   - No script error and no refused script.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -80,6 +81,27 @@ async function drive(base) {
       await page.wait('!!document.querySelector("[data-no-rule-broken]")', { timeout: 15_000 })
       assert.match(await page.run('document.querySelector("[data-no-rule-broken]").innerText'), /No rule on the EU's page "EUDR GeoJSON File Description"/)
       console.log("ok   the EU's own file shows that no rule on the page was found broken")
+
+      /* Task 13: a CSV gets its columns described, the person picks, and each row left out is named. */
+      await page.run(paste('Längengrad;Breitengrad;Betrieb\n-4,1;5,1;Hof Nord\n;;\n-5,3;120;Hof Ost\n-5,4;6,4;Hof West'))
+      await page.run(`document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]').click()`)
+      await page.wait('document.querySelectorAll("[data-column]").length === 3', { timeout: 15_000 })
+      await page.run(`(() => {
+        const pick = (role, value) => {
+          const select = document.querySelector('select[name=column-' + role + ']')
+          Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, value)
+          select.dispatchEvent(new Event('change', { bubbles: true }))
+        }
+        pick('longitude', '0'); pick('latitude', '1'); pick('name', '2')
+      })()`)
+      await page.wait(`!document.querySelector('[data-columns] button').disabled`)
+      await page.run(`document.querySelector('[data-columns] button').click()`)
+      await page.wait('!!document.querySelector("[data-row-problems]")', { timeout: 15_000 })
+      const built = await page.run('document.querySelector("[data-row-problems]").innerText')
+      assert.match(built, /2 plots built from the spreadsheet/)
+      assert.match(built, /Row 3 is blank/)
+      assert.match(built, /Row 4 has no latitude from -90 to 90/)
+      console.log('ok   a CSV builds its plots from the picked columns and names each row left out')
 
       assert.deepEqual(await page.run('window.__errors'), [], 'script errors or refused scripts')
       console.log('ok   no script error and no refused script')
