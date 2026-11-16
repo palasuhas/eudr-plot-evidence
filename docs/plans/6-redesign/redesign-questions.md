@@ -181,3 +181,65 @@ reduced motion. Task 3 builds the piece; no page uses it yet, so there is nothin
 
 **Selected: check it in task 6.** Task 3's own check reads the stylesheet: the fold is `<details>`,
 runs on the entrance and exit lengths, and reduced motion cuts it.
+
+## Q13. Task 4: what words does the area beside the plot use?
+
+The task wants the plot's area shown beside it on the map. The result's own sentence, "The plot is
+about … hectares.", is too long for a tag on a map.
+
+- **"About … hectares", a new short form of the same figure, kept in `wording.ts`**
+  *(Recommended)*: the figure is the server's, rounded as the sentence rounds it, and the words sit
+  with every other sentence the app shows.
+- **The full sentence on the map**: a long box over the plot it is meant to point at.
+
+**Selected: "About … hectares".** The pane's own sentence is unchanged.
+
+## Q14. Task 4: does the plot's size line move out of the pane?
+
+The mockup leads the pane with the forest-map tile. Today the pane's first line is the plot's size,
+which now also shows on the map.
+
+- **Keep the size line where it is, above the tiles** *(Recommended)*: the plan says the result
+  text stays the same letter by letter, and moving or dropping a line changes it; the forest-map
+  tile is still the first tile.
+- **Drop it from the pane**: the size is on the map, but the evidence sheet and a screen reader
+  would lose it.
+
+**Selected: keep it above the tiles.**
+
+## Q15. Task 4: which of the mockup's words and figures does the result take?
+
+The mockup titles its tiles "Forest map finding" and "Tree cover loss in the plot", puts a green
+tick beside the first, and ends the table with a total row.
+
+- **The layout only: two tiles with the app's own label, its glyph, and no tick or total**
+  *(Recommended)*: the plan takes no words from a mockup, a tick needs the owner's rule and words
+  (open question 2), and a total is a new figure no sentence has been approved for.
+- **Take the mockup's titles and total**: new words and a new figure, unapproved.
+
+**Selected: the layout only.** Both tiles still read "Evidence for this plot", as before.
+
+## Q16. Task 4: how is the result checked while the live forest map is down?
+
+The European Commission's forest-map server did not answer from this machine all day, so no lookup
+returns and `result-text-browser.mjs`, the check that the result's words are unchanged, cannot run.
+
+- **A new browser check that answers the page's lookup with a fixed answer, inside the sealed
+  browser** *(Recommended)*: it proves the layout (zoom, outline, area tag, tile order, source
+  lines, no scroll) with the app's own code from the request on; its screenshots are named
+  `fixture` because their figures are made up. The letter-by-letter check stays for the owner to run.
+- **Merge with no browser check of the result**: the pane would be unseen.
+
+**Selected: the fixture check.** "Result text unchanged" is listed as not verified.
+
+## Q17. Task 4: how much quieter does the background map get?
+
+The plan wants the map's own colours quieter than the plot's outline.
+
+- **Grey the map's picture layers by half and draw the plot's line at 3 pixels** *(Recommended)*:
+  the outline is the thickest, most saturated line on the map, and OpenFreeMap's own vector
+  colours are left as drawn.
+- **Recolour the whole background style**: a much bigger change to a style the app relays, not
+  owns.
+
+**Selected: the light touch.** The owner can judge it on a real screen.
