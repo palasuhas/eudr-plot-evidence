@@ -1,59 +1,71 @@
 /**
  * PURPOSE
  *
- *   Anyone can call the lookup, and every call makes the server ask JRC's server for map data. A
- *   limit per visitor, set in Vercel's firewall, stops one visitor from calling it thousands of
- *   times. This proves the limit is really there, without touching JRC.
+ *   Anyone can call S3's costly routes, and some of them spend an outside allowance (JRC's map
+ *   server, Copernicus pictures, later the AI key). One limit per visitor, set in Vercel's firewall,
+ *   stops one visitor from calling them thousands of times. This proves the limit is really there
+ *   on every one of those routes, without spending any outside allowance.
  *
  * SUMMARY
  *
  *   - Run: node scripts/rate-limit-check.mjs https://<deployment>.vercel.app [limit]
- *   - Sends one more lookup than the limit (30 by default), each with a coordinate the app refuses,
- *     so not one of them reaches JRC's server.
- *   - Passes when the first answer is the app's own refusal (400) and a later one is Vercel's
- *     "too many requests" (429).
+ *   - Sends one more request than the limit (40 by default), taking the limited routes in turn, each
+ *     with a body the app refuses or checks on its own, so not one reaches an outside server.
+ *   - Passes when every route first answers as the app (not 429), and after the limit every route
+ *     answers Vercel's "too many requests" (429).
  *   - For a preview, set VERCEL_AUTOMATION_BYPASS_SECRET first; it is sent as a header, never printed.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   Not in `npm test`: it needs a deployment with the firewall rule published (plan 2, task 10).
- *   The first request answering 400 is the control: it shows the requests reach the app at all,
- *   so a 429 later is the limit and not a path that never worked. Run it once; it uses up this
- *   address's allowance for the window, about a minute.
+ *   Not in `npm test`: it needs a deployment with the firewall rule published (plan 4, task 2).
+ *   A Hobby project gets one rate-limit rule, so the routes share one count (owner, 2026-11-16);
+ *   that is why the requests rotate through the routes and the limit is one number. The first
+ *   answer from each route is the control: it shows that route reaches the app at all, so a 429
+ *   later is the limit and not a path that never worked. `/api/ai` answers 404 until plan 4's task
+ *   16 builds it; the firewall still counts it. Run it once; it uses up this address's allowance
+ *   for the window, about a minute.
  *
- * → ../docs/plans/2-scaffold/scaffold-tasks.md
- * → ../src/lib/lookup.ts
+ * → ../docs/plans/4-finish/finish-tasks.md
  */
+const ROUTES = ['/api/lookup', '/api/pictures', '/api/file-check', '/api/spreadsheet', '/api/ai']
+
 const [base, limitArg] = process.argv.slice(2)
 if (!base) {
   console.error('usage: node scripts/rate-limit-check.mjs https://<deployment>.vercel.app [limit]')
   process.exit(2)
 }
-const limit = Number(limitArg ?? 30)
+const limit = Number(limitArg ?? 40)
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
 
 const headers = { 'content-type': 'application/json' }
 if (bypass) headers['x-vercel-protection-bypass'] = bypass
 
-const statuses = []
-for (let i = 0; i <= limit; i++) {
-  const response = await fetch(new URL('/api/lookup', base), {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ latitude: 'not a number', longitude: 0 }),
-    redirect: 'manual',
-  })
-  statuses.push(response.status)
-  if (response.status === 429) break
+/* One body every route refuses or checks without help: no place, no file, no spreadsheet. */
+const body = JSON.stringify({ latitude: 'not a number', longitude: 0 })
+const send = route => fetch(new URL(route, base), { method: 'POST', headers, body, redirect: 'manual' }).then(r => r.status)
+
+const first = {}
+let refusedAt = 0
+for (let i = 0; i <= limit + 1; i++) {
+  const route = ROUTES[i % ROUTES.length]
+  const status = await send(route)
+  first[route] ??= status
+  if (status === 429) { refusedAt = i + 1; break }
 }
 
-console.log(`statuses: ${statuses.join(' ')}`)
-if (statuses[0] !== 400) {
-  console.error(`FAIL: the first lookup answered ${statuses[0]}, not the app's 400, so the requests never reached the app`)
+/* Past the limit, every route must be refused, not only the one that crossed it. */
+const after = {}
+for (const route of ROUTES) after[route] = await send(route)
+
+let failed = false
+for (const route of ROUTES) {
+  const ok = first[route] !== 429 && first[route] < 500 && after[route] === 429
+  if (!ok) failed = true
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${route}: first ${first[route]}, after the limit ${after[route]}`)
+}
+if (!refusedAt) {
+  console.error(`FAIL: ${limit + 2} requests and no 429: the limit is not in place`)
   process.exit(1)
 }
-if (!statuses.includes(429)) {
-  console.error(`FAIL: ${statuses.length} lookups and no 429: the limit is not in place`)
-  process.exit(1)
-}
-console.log(`ok   the app answered first, and Vercel refused lookup ${statuses.indexOf(429) + 1} with 429`)
+console.log(`Vercel refused request ${refusedAt} with 429`)
+process.exit(failed ? 1 : 0)
