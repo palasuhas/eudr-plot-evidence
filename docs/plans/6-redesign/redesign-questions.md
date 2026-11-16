@@ -144,6 +144,10 @@ the drawer, would show the rail's switch a choice behind until the next reload.
 **Selected: keep Odyss's file.** If the owner wants P5R-11's behaviour back, it is a few lines in
 this one file.
 
+**Changed at the wrap-up review:** the diff review rated this High (P6R-1), and the run's rule is
+that a High finding is fixed, so the few lines were added: the two switches redraw each other again,
+and the shell check holds it.
+
 ## Q10. Task 2: which of this app's colours stands for Odyss's "knob"?
 
 Odyss draws the chosen glyph on a white "knob" in light mode and a lifted grey in dark. This app has
@@ -390,3 +394,39 @@ it is (P6D-9), which shows one glyph and opens to three.
 - **Draw the mockup's labelled version**: a second switch, against P6D-9.
 
 **Selected: Odyss's switch.** The drawer takes the mockup's rules under the name and over the foot.
+
+## Q30. Task 11: draft the About page's words now, or wait?
+
+P6D-17 says Claude drafts the About page's words and the owner approves them. The page is built
+only after that approval.
+
+- **Draft them now in a file, build nothing** *(Recommended)*: the owner comes back to words to
+  approve; the mockup's claims the app cannot back ("an EU service", "follows the EUDR
+  requirements") are left out, and "Get in touch" is left as a question, since the app shows no
+  address.
+- **Wait for the owner**: nothing to approve on their return.
+
+**Selected: drafted, in [`about-words.md`](about-words.md).** Task 11 stays blocked until they are
+approved.
+
+## Q31. Task 12: draft the Next steps advice too?
+
+P6D-18 says the page gives advice, with a line that it does not replace the reader's own legal
+responsibility; the plan does not say who drafts it.
+
+- **Leave it for the owner** *(Recommended)*: advice under a regulation is the closest thing in the
+  app to a legal claim, and nothing says Claude drafts it.
+- **Draft it**: words that could read as legal guidance, unasked.
+
+**Selected: left for the owner.**
+
+## Q32. Task 14: build Country overview with the label rule the owner gave?
+
+P6D-22 gives the rule and P6D-20 the two labels, and the country data is the app's own. The page's
+title, its sentence and its column heads are not approved, and the plan says words are approved
+before a layout is built round them.
+
+- **Leave it blocked on its words** *(Recommended)*: the rule is settled, the page's words are not.
+- **Build it with words written now**: unapproved words on a new page.
+
+**Selected: blocked on its words.**
