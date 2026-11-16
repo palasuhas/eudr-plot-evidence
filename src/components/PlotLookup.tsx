@@ -44,6 +44,7 @@ import {
   SHEET_TITLE,
   lookedUpAt,
   ONE_PLOT_PER_LOOKUP,
+  WHOLE_FILE_POINTER,
   gfc2020PlotSentence,
   mapUnreachable,
   notCoveredSentence,
@@ -220,6 +221,7 @@ export function PlotLookup() {
       {choices && (
         <section data-choices className="flex flex-col gap-2 rounded-md border border-line bg-raised p-4">
           <p>{ONE_PLOT_PER_LOOKUP}</p>
+          <p data-whole-file-pointer className="text-sm text-muted">{WHOLE_FILE_POINTER}</p>
           <ul className="flex flex-col gap-2">
             {choices.map((choice, i) => (
               <li key={i}>
