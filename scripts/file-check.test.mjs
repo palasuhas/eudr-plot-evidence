@@ -111,6 +111,10 @@ test('every other rule is found, each beside the same plot without it', () => {
 test('ISO codes: real two-letter codes pass, reserved and three-letter ones do not', () => {
   for (const code of ['BR', 'CI', 'AO', 'CM', 'GB']) assert.ok(isIso2(code), code)
   for (const code of ['BRA', 'br', 'UK', 'EU', 'XX', 'ZZ', 'QM', '']) assert.ok(!isIso2(code), code)
+  /* Retired and reserved codes the runtime's region list still names (review CR4-2). */
+  for (const code of ['SU', 'YU', 'DD', 'AN', 'FX', 'AC', 'EA', 'XK']) assert.ok(!isIso2(code), code)
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  assert.equal([...letters].flatMap((a) => [...letters].map((b) => a + b)).filter(isIso2).length, 249, 'ISO 3166-1 assigns 249 codes')
 })
 
 test('plots without a ProducerCountry are counted, not called faults', () => {

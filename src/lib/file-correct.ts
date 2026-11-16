@@ -64,12 +64,17 @@ function ring(found: Found[], plot: number, value: unknown, where: string) {
     })
   }
   if (!same(corners[0], corners.at(-1)!)) {
+    /* A last corner that is the first at six decimals is rewritten, not followed by a copy, which
+     * would leave two corners that become the same point (review RV4-8). */
+    const nearly = truncSame(corners[0], corners.at(-1)!)
     found.push({
       id: `${plot}:${where}:close`,
       plot,
       code: 'polygon-not-closed',
-      change: `${where}: repeat the first corner at the end, so the outline closes.`,
-      apply: () => corners.push([...corners[0]]),
+      change: nearly
+        ? `${where}: write the last corner exactly as the first, so the outline closes.`
+        : `${where}: repeat the first corner at the end, so the outline closes.`,
+      apply: () => void corners.splice(nearly ? corners.length - 1 : corners.length, nearly ? 1 : 0, [...corners[0]]),
     })
   }
 }
@@ -128,7 +133,9 @@ function properties(found: Found[], plot: number, value: unknown) {
   const props = value as Record<string, unknown>
   for (const key of Object.keys(props)) {
     const eu = EU_NAME.get(key.toLowerCase())
-    if (!eu || eu === key || eu in props) continue // a clash with the right name is the person's call
+    /* A clash is the person's call: with the right name, or with another spelling of it, where
+     * renaming both would keep one value and drop the other unsaid (review CR4-6). */
+    if (!eu || eu === key || Object.keys(props).some((k) => k !== key && k.toLowerCase() === key.toLowerCase())) continue
     found.push({
       id: `${plot}:prop:${key}`,
       plot,

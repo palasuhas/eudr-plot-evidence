@@ -67,6 +67,16 @@ test("all changes together leave only the fault that needs the person, by task 1
   assert.deepEqual(faults(applyCorrections(file, all)), [[], [], [], [], ['point-area-over-4ha']])
 })
 
+test('an outline closed only at six decimals is closed without a new fault, and two spellings of one name are left alone', () => {
+  const ring = [[10, 5], [10.01, 5], [10.01, 5.01], [10.0000001, 5]]
+  const nearly = { type: 'Feature', properties: { area: 2, AREA: 5 }, geometry: { type: 'Polygon', coordinates: [ring] } }
+  assert.deepEqual(faults(nearly), [['polygon-not-closed', 'property-name-case']])
+  assert.deepEqual(corrections(nearly).map((c) => c.code), ['polygon-not-closed'], 'neither spelling of Area is offered')
+  const fixed = applyCorrections(nearly, new Set(corrections(nearly).map((c) => c.id)))
+  assert.deepEqual(faults(fixed), [['property-name-case']])
+  assert.deepEqual(fixed.geometry.coordinates[0], [...ring.slice(0, 3), [10, 5]])
+})
+
 test("nothing ticked changes nothing, and the person's own file is never touched", () => {
   assert.deepEqual(applyCorrections(file, new Set()), original)
   applyCorrections(file, new Set(corrections(file).map((c) => c.id)))
