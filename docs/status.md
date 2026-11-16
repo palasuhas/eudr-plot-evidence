@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-15._
+_Updated 2026-11-16._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only.
@@ -179,7 +179,13 @@ the rate limit (429 on lookup 29). No branch is open but `plan/scaffold` and
   the owner the same day**, with its open questions settled: Neon kept (the owner asks the STL), Case
   2, 20 AI calls a day, accounts erased after 12 months unused, GDPR terms checked and stated, outline
   and slides for the talk. This closes atlas decision d07 and reverses d08, both updated in the atlas
-  with scope rows s12 and s13 moved to v1. Still open: the talk's date. Nothing started.
+  with scope rows s12 and s13 moved to v1. Still open: the talk's date. **An unattended run on
+  2026-11-16 landed tasks 1 and 11 to 15 on `plan/finish`**, waiting in
+  [PR #4](https://github.com/palasuhas/eudr-plot-evidence/pull/4) for the owner's review: the EU's file
+  rules written down, the file check with its card, the corrected file, the CSV reader, the
+  evidence sheet and the whole-file lookup. Its eight answered questions, confirmed by the owner
+  the same day, are in [`plans/4-finish/finish-questions.md`](plans/4-finish/finish-questions.md).
+  Every other task waits on the owner's steps in tasks 2 and 3.
 - **Three rival tools were tried by hand on 2026-11-13** (atlas task t06, now closed): Polygon One,
   WHISP and EUDR Tools, with made-up plots only. The file check is crowded; S3's difference is named
   maps, pictures and no verdict. The record is
@@ -225,6 +231,12 @@ Waiting on the owner:
   - **Task 3: ask the STL** whether the graders accept Neon in place of Supabase, then create the two
     Neon projects.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
+  - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
+    confirmed by the owner the same day, with Q8's pointer added): add Vercel firewall rate limits
+    for the two new routes, `/api/file-check` and `/api/spreadsheet`, beside task 2's (wrap-up FIN-SEC-L6); and
+    decide the wrap-up's open items: how the whole-file lookup should share the one request helper
+    (P4R-6), and whether to drop the unused `too-large` rule (P4R-11). Optional tidy-ups left by
+    choice: P4R-7, 9, 10, 13 to 16 and FIN-SEC-L5, listed in plan 4's task list under the wrap-up.
 - Plan 3, from its unattended run of 2026-11-13:
   - PR #3's review left these by choice, all optional tidy-ups: the build script's country-name
     cleaner differs from the app's (RV3-7), licence credit lines repeated in the components (RV3-8),
@@ -253,6 +265,15 @@ Waiting on the owner, from plan 2's unattended run:
   (owner, 2026-11-13).
 
 ## Not verified
+
+**The latest run, 2026-11-16, the unattended run of plan 4 on `plan/finish`, on Node.js 26.13.1:**
+`npm test` 138 of 138 pass; `npm run lint` no errors and the one known warning; `npx tsc --noEmit`
+and `npm run build` pass. In a sealed headless Chrome on local production builds,
+`scripts/file-check-browser.mjs`, `scripts/evidence-sheet-browser.mjs` and
+`scripts/plot-queue-browser.mjs` passed. Not verified: anything on a Vercel preview or against the
+live firewall rule; the file check's timing on Vercel (measured on the dev machine only); an
+evidence sheet with satellite pictures loaded, or printed from dark mode; the v1.5 EU PDF, never
+compared (Q1); every new screen by a person, at phone width or in dark mode.
 
 **The latest run, 2026-11-14, on `plan/plot-lookup` at `d8e29ab`, PR #3's review fixes, just before
 its merge, on Node.js 26.13.1:** `npm test` 110 of 110 pass, the bundle check included once built;

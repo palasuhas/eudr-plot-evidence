@@ -15,6 +15,8 @@
  *   - The result: the plot's size, what GFC2020 labels it, Hansen's tree cover loss per year, each
  *     with its source, and a button for satellite pictures that loads nothing until pressed.
  *   - A map that could not be reached says so on its own line; the others still show.
+ *   - "Print evidence sheet" prints the result alone, with the outline, the date and time the
+ *     server stamped on the lookup, and the method page's address (task 14).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -24,11 +26,12 @@
  *
  * → ../lib/lookup.ts, ../lib/wording.ts, ./SatellitePictures.tsx
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Busy, useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import { SatellitePictures } from "@/components/SatellitePictures";
+import { OutlineSketch, PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
 import { Label, Source } from "@/components/Source";
 import type { PlotAnswer, PlotChoices } from "@/lib/lookup";
 import { send } from "@/lib/send";
@@ -37,6 +40,7 @@ import {
   NOT_AVAILABLE,
   NO_VALUE_FOR_PLOT,
   ONE_PLOT_PER_LOOKUP,
+  WHOLE_FILE_POINTER,
   gfc2020PlotSentence,
   mapUnreachable,
   notCoveredSentence,
@@ -63,8 +67,13 @@ function Missing({ unreachable, map }: { unreachable: boolean; map: string }) {
 
 export function PlotResult({ answer, place }: { answer: PlotAnswer; place: PlaceSent }) {
   const { gfc2020, hansen } = answer;
+  const sheet = useRef<HTMLElement>(null);
   return (
-    <section aria-live="polite" data-plot-answer className="flex flex-col gap-4 rounded-md border border-line bg-raised p-4">
+    <section ref={sheet} aria-live="polite" data-plot-answer className="flex flex-col gap-4 rounded-md border border-line bg-raised p-4">
+      {/* The evidence sheet's own header, on paper only (task 14). */}
+      <SheetHeader name={answer.plot.name} at={answer.at}>
+        <OutlineSketch polygons={answer.plot.polygons} />
+      </SheetHeader>
       <p className="text-sm text-muted">
         {answer.plot.name ? `${answer.plot.name}. ` : ""}
         {plotSize(answer.plot.hectares)}
@@ -110,6 +119,8 @@ export function PlotResult({ answer, place }: { answer: PlotAnswer; place: Place
       </div>
 
       <SatellitePictures place={place} />
+      <PrintSheet target={sheet} />
+      <SheetFooter />
     </section>
   );
 }
@@ -198,6 +209,7 @@ export function PlotLookup() {
       {choices && (
         <section data-choices className="flex flex-col gap-2 rounded-md border border-line bg-raised p-4">
           <p>{ONE_PLOT_PER_LOOKUP}</p>
+          <p data-whole-file-pointer className="text-sm text-muted">{WHOLE_FILE_POINTER}</p>
           <ul className="flex flex-col gap-2">
             {choices.map((choice, i) => (
               <li key={i}>

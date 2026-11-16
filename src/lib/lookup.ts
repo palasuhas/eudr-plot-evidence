@@ -13,6 +13,8 @@
  *   - A file with several plots comes back as the list to pick from; one plot per lookup.
  *   - A spot (a point with no radius) answers as before, and its request may be at most 1 KB.
  *   - Returns a status and a body, so the route only has to send them.
+ *   - Stamps each answer with the server's own time, so an evidence sheet's date does not depend
+ *     on the clock of the person's computer (review RV4-10).
  *   - Stores nothing and caches nothing about the place.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -51,7 +53,7 @@ import { EVIDENCE_LABEL, NOT_AVAILABLE, mapUnreachable } from './wording'
 export const MAP_UNREACHABLE = mapUnreachable("JRC's forest map")
 
 /* What the browser receives for a good spot lookup. PointLookup.tsx imports it as a type only. */
-export type LookupAnswer = { point: Point; value: Gfc2020Value; source: Gfc2020Source }
+export type LookupAnswer = { point: Point; value: Gfc2020Value; source: Gfc2020Source; at: string }
 
 /* One line of a plot's result: one map, its answer or Not available, and its label. */
 type Line<Value, Source> = {
@@ -62,7 +64,10 @@ type Line<Value, Source> = {
   source: Source
 }
 export type PlotAnswer = {
-  plot: { name: string | null; hectares: number }
+  /* When the server read the maps, as an ISO date and time. */
+  at: string
+  /* The outline comes back so the evidence sheet can draw it without asking again (plan 4, task 14). */
+  plot: { name: string | null; hectares: number; polygons: Polygon[] }
   gfc2020: Line<Gfc2020Shares, Gfc2020Source>
   hansen: Line<HansenLoss, typeof HANSEN_SOURCE>
 }
@@ -100,7 +105,7 @@ export async function lookup(request: Request, readRange: ReadRange = liveReadRa
     const { latitude, longitude } = parsed.point
     try {
       const { value, source } = await readGfc2020(latitude, longitude, readRange)
-      const answer: LookupAnswer = { point: parsed.point, value, source }
+      const answer: LookupAnswer = { point: parsed.point, value, source, at: new Date().toISOString() }
       return { status: 200, body: answer }
     } catch (error) {
       console.error('forest map read failed', error)
@@ -125,7 +130,8 @@ export async function lookup(request: Request, readRange: ReadRange = liveReadRa
     line('Hansen', HANSEN_SOURCE, () => readHansenOutline(outline, readFile)),
   ])
   const answer: PlotAnswer = {
-    plot: { name: outline.name, hectares: outline.hectares },
+    at: new Date().toISOString(),
+    plot: { name: outline.name, hectares: outline.hectares, polygons: outline.polygons },
     gfc2020,
     hansen,
   }

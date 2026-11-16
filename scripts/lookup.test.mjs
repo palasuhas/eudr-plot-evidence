@@ -31,7 +31,9 @@ for (const spot of SPOTS) {
     const point = { latitude: spot.latitude, longitude: spot.longitude }
     const { status, body } = await lookup(post(point), replay)
     assert.equal(status, 200)
-    assert.deepEqual(body, { point, value: spot.expect, source: GFC2020_SOURCE })
+    const { at, ...rest } = body
+    assert.deepEqual(rest, { point, value: spot.expect, source: GFC2020_SOURCE })
+    assert.ok(Math.abs(Date.now() - Date.parse(at)) < 60_000, `the answer carries the server's time, saw ${at}`)
   })
 }
 

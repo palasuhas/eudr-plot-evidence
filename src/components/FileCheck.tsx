@@ -1,0 +1,363 @@
+"use client";
+
+/**
+ * PURPOSE
+ *
+ *   Where a person checks a plot file against the EU's own file rules before sending it. They
+ *   paste or choose the file and see every rule each plot breaks, where, and the EU page that
+ *   states it. A file that breaks none is said to break no rule on the named page, never to be
+ *   valid or accepted.
+ *
+ * SUMMARY
+ *
+ *   - One file in, by paste or by choosing it; the server checks it and sends back faults by plot.
+ *   - Each fault shows its fixed sentence, the corner or property it concerns, and its source.
+ *   - Plots without a ProducerCountry are counted in a sentence of their own, not as faults.
+ *   - Faults with one right fix are offered as changes to tick, and a corrected copy downloads
+ *     with only the ticked ones made, in the browser (task 12).
+ *   - A CSV spreadsheet gets its columns described; the person picks which is which, and the
+ *     plot file built from them is checked like any other, each row left out named, and can be
+ *     downloaded (task 13).
+ *   - A file of several plots, pasted, chosen or built from a CSV, can have every plot looked up
+ *     in one go (task 15, ./PlotQueue.tsx).
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   FileCheck
+ *     The check is the server's. The corrector and the plot list for the whole-file lookup run
+ *     here, on the person's own file. Every sentence comes from lib/eu-file-rules.ts or
+ *     lib/wording.ts; every count is the server's.
+ *   tooLarge
+ *     Vercel turns away a request over 4.5 MB before S3's code runs, so the size is checked here
+ *     first, against the server's own limit, and the same sentence shown (review RV4-3).
+ *   isGeoJson
+ *     Text starting with a brace or bracket goes to the file check; anything else is read as CSV.
+ *
+ * → ../lib/file-check.ts, ../app/api/file-check/route.ts, ../lib/eu-file-rules.ts, ../lib/file-correct.ts,
+ *   ../lib/spreadsheet.ts, ../app/api/spreadsheet/route.ts
+ */
+import { useMemo, useState } from "react";
+import { Busy, useWaiting } from "@/components/Waiting";
+import { GEOMETRY_TYPES, type FileCheck as Result } from "@/lib/file-check";
+import { MAX_BODY_BYTES, featuresOf } from "@/lib/geometry";
+import { decodeText } from "@/lib/file-text";
+import { PlotQueue } from "@/components/PlotQueue";
+import { EU_FILE_RULES, EU_PAGES, TYPE_II_COUNTRY, type EuRuleCode, type EuSource } from "@/lib/eu-file-rules";
+import { send } from "@/lib/send";
+import { applyCorrections, corrections } from "@/lib/file-correct";
+import type { Column, RowProblem } from "@/lib/spreadsheet";
+import {
+  BUILD_PLOTS,
+  COLUMN_ROLES,
+  COLUMNS_HINT,
+  columnSentence,
+  plotsBuilt,
+  rowProblem,
+  CHECK_FILE,
+  CORRECTIONS_HEADING,
+  CORRECTIONS_HINT,
+  CROSSINGS_UNCHECKED,
+  DOWNLOAD_BUILT,
+  DOWNLOAD_CORRECTED,
+  FILE_TOO_LARGE,
+  NEEDS_YOU,
+  faultWhere,
+  noRuleBroken,
+  othersBrokeNone,
+  plotLabel,
+  plotsChecked,
+} from "@/lib/wording";
+
+const FIELD = "w-full rounded-md border border-line bg-raised px-3 py-2";
+const BUTTON = "rounded-md bg-overlay px-4 py-2 font-medium";
+
+/* An EU sentence's source line: each page it rests on, by name and section. */
+function Sources({ sources }: { sources: readonly EuSource[] }) {
+  return (
+      <p className="text-sm">
+        Source:{" "}
+        {sources.map(({ page, section }, i) => (
+          <span key={i}>
+            {i > 0 && "; "}
+            <a href={EU_PAGES[page].url} className="underline" target="_blank" rel="noreferrer">
+              {EU_PAGES[page].title}
+            </a>
+            , {section}
+          </span>
+        ))}
+        .
+      </p>
+  );
+}
+
+function Rule({ code, where }: { code: EuRuleCode; where?: string }) {
+  const { sentence, sources } = EU_FILE_RULES[code];
+  return (
+    <li data-fault={code} className="flex flex-col gap-1">
+      <p>{sentence}</p>
+      {where && <p className="text-sm text-muted">{where}</p>}
+      <Sources sources={sources} />
+    </li>
+  );
+}
+
+function Report({ result }: { result: Result }) {
+  if ("fileFault" in result) {
+    return (
+      <ul className="flex flex-col gap-3">
+        <Rule code={result.fileFault} />
+      </ul>
+    );
+  }
+  const broken = result.plots.map((plot, i) => ({ plot, i })).filter(({ plot }) => plot.faults.length || plot.crossingsUnchecked);
+  const clean = result.plots.length - broken.length;
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted">{plotsChecked(result.plots.length)}</p>
+      {broken.map(({ plot, i }) => (
+        <section key={i} data-plot-check className="flex flex-col gap-2">
+          <h3 className="font-semibold">{plotLabel(plot.name, i)}</h3>
+          <ul className="flex flex-col gap-3">
+            {plot.faults.map((fault) => (
+              <Rule key={fault.code} code={fault.code} where={faultWhere(fault.where, fault.count)} />
+            ))}
+          </ul>
+          {plot.crossingsUnchecked && <p className="text-sm">{CROSSINGS_UNCHECKED}</p>}
+        </section>
+      ))}
+      {broken.length === 0 ? (
+        <p data-no-rule-broken className="font-medium">{noRuleBroken(EU_PAGES.geojson)}</p>
+      ) : (
+        clean > 0 && <p>{othersBrokeNone(clean)}</p>
+      )}
+      {result.withoutCountry > 0 && (
+        <div data-type-ii className="flex flex-col gap-1">
+          <p className="text-sm">{TYPE_II_COUNTRY.sentence(result.withoutCountry)}</p>
+          <Sources sources={TYPE_II_COUNTRY.sources} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* The person's own file, parsed here in the browser for the corrector only; the check is the server's. */
+function parsed(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/* The request is the file wrapped in JSON, so it is measured as it will be sent. */
+const tooLarge = (request: unknown) => new Blob([JSON.stringify(request)]).size > MAX_BODY_BYTES;
+
+/* A plot file made here in the browser, handed to the person. Nothing is sent. */
+function download(file: unknown, name: string) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/geo+json" }));
+  link.download = name;
+  link.click();
+  /* Later, not at once: some browsers drop a download whose address is withdrawn as it starts (P4R-12). */
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
+
+function Corrections({ file, result }: { file: unknown; result: Extract<Result, { plots: unknown }> }) {
+  const list = useMemo(() => corrections(file), [file]);
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  /* Fault by fault, not by totals: the corrector may offer a fix for a fault the check never got to
+   * (P4R-4). Counted, since a plot can break one rule twice with only one of the two fixable (review RV4-7). */
+  const fixes = new Map<string, number>();
+  for (const c of list) fixes.set(`${c.plot}:${c.code}`, (fixes.get(`${c.plot}:${c.code}`) ?? 0) + 1);
+  const needsYou = result.plots.some((p, i) => p.crossingsUnchecked || p.faults.some((f) => (fixes.get(`${i}:${f.code}`) ?? 0) < f.count));
+  if (list.length === 0) return needsYou ? <p className="text-sm">{NEEDS_YOU}</p> : null;
+
+  return (
+    <section data-corrections className="flex flex-col gap-3 border-t border-line pt-4">
+      <h3 className="font-semibold">{CORRECTIONS_HEADING}</h3>
+      <p className="text-sm">{CORRECTIONS_HINT}</p>
+      <ul className="flex flex-col gap-2">
+        {list.map((c) => (
+          <li key={c.id}>
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                data-correction={c.id}
+                checked={ticked.has(c.id)}
+                onChange={(e) => {
+                  const next = new Set(ticked);
+                  if (e.target.checked) next.add(c.id);
+                  else next.delete(c.id);
+                  setTicked(next);
+                }}
+                className="mt-1"
+              />
+              <span>
+                {plotLabel(result.plots[c.plot]?.name ?? null, c.plot)}: {c.change}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <button type="button" onClick={() => download(applyCorrections(file, ticked), "corrected.geojson")} disabled={ticked.size === 0} className={`${BUTTON} self-start`}>
+        {DOWNLOAD_CORRECTED}
+      </button>
+      {needsYou && <p className="text-sm">{NEEDS_YOU}</p>}
+    </section>
+  );
+}
+
+type Built = { file: unknown; problems: RowProblem[]; check: Result };
+type Role = keyof typeof COLUMN_ROLES;
+type Picked = Record<Role, number | null>;
+
+/* A CSV's columns, described by code, and the person's pick of which is which (task 13). */
+function ColumnPicker({ columns, since, onBuild }: { columns: Column[]; since: number | null; onBuild: (choice: Picked) => void }) {
+  const [choice, setChoice] = useState<Picked>({ latitude: null, longitude: null, area: null, name: null });
+  const heading = (c: Column, i: number) => c.heading || `Column ${i + 1}`;
+  return (
+    <section data-columns className="flex flex-col gap-3 rounded-md border border-line bg-raised p-4">
+      <p className="text-sm">{COLUMNS_HINT}</p>
+      <table className="w-full text-sm">
+        <tbody>
+          {columns.map((c, i) => (
+            <tr key={i} data-column={i} className="border-t border-line">
+              <th className="py-1 pr-3 text-left align-top font-medium">{heading(c, i)}</th>
+              <td className="py-1">{columnSentence(c)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(Object.keys(COLUMN_ROLES) as Role[]).map((role) => (
+          <label key={role} className="flex flex-col gap-1">
+            <span className="text-sm text-muted">{COLUMN_ROLES[role]}</span>
+            <select
+              name={`column-${role}`}
+              value={choice[role] ?? ""}
+              onChange={(e) => setChoice({ ...choice, [role]: e.target.value === "" ? null : Number(e.target.value) })}
+              className={FIELD}
+            >
+              <option value="">None</option>
+              {columns.map((c, i) => (
+                <option key={i} value={i}>
+                  {heading(c, i)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+      <button
+        type="button"
+        disabled={since !== null || choice.latitude === null || choice.longitude === null}
+        onClick={() => onBuild(choice)}
+        className={`${BUTTON} self-start`}
+      >
+        <Busy since={since} idle={BUILD_PLOTS} busy="Building…" />
+      </button>
+    </section>
+  );
+}
+
+const isGeoJson = (text: string) => /^\s*[{[]/.test(text);
+
+export function FileCheck() {
+  const { since, run } = useWaiting();
+  const [text, setText] = useState("");
+  /* The file is parsed once per check, so ticking a box never re-reads a large file. */
+  const [result, setResult] = useState<{ check: Result; file: unknown; text: string; problems?: RowProblem[] } | null>(null);
+  const [sheet, setSheet] = useState<{ columns: Column[]; csv: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function check() {
+    setError(null);
+    setResult(null);
+    setSheet(null);
+    if (tooLarge(isGeoJson(text) ? { geojson: text } : { csv: text })) return setError(FILE_TOO_LARGE);
+    await run(async () => {
+      if (!isGeoJson(text)) {
+        const sent = await send<{ columns: Column[] }>("/api/spreadsheet", { csv: text });
+        setSheet("answer" in sent ? { columns: sent.answer.columns, csv: text } : null);
+        setError("error" in sent ? sent.error : null);
+        return;
+      }
+      const sent = await send<Result>("/api/file-check", { geojson: text });
+      setResult("answer" in sent ? { check: sent.answer, file: parsed(text), text } : null);
+      setError("error" in sent ? sent.error : null);
+    });
+  }
+
+  async function build(csv: string, choice: Picked) {
+    setError(null);
+    await run(async () => {
+      const sent = await send<Built>("/api/spreadsheet", { csv, choice });
+      if ("answer" in sent) {
+        const { file, problems, check } = sent.answer;
+        setResult({ check, file, text: JSON.stringify(file), problems });
+      }
+      setError("error" in sent ? sent.error : null);
+    });
+  }
+
+  return (
+    <div className="mt-6 flex flex-col gap-4">
+      <form action={check} className="flex flex-col gap-3">
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-muted">Paste a GeoJSON plot file or a spreadsheet saved as CSV, or choose one</span>
+          <textarea
+            name="file-check"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={4}
+            spellCheck={false}
+            placeholder='{"type": "FeatureCollection", "features": [...]}'
+            className={`${FIELD} font-mono text-sm`}
+          />
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="file"
+            aria-label="Choose a GeoJSON plot file or a CSV spreadsheet to check"
+            accept=".geojson,.json,.csv,application/geo+json,application/json,text/csv"
+            onChange={async (e) => setText(decodeText((await e.target.files?.[0]?.arrayBuffer()) ?? new ArrayBuffer(0)))}
+            className="text-sm"
+          />
+          <button type="submit" disabled={since !== null || !text.trim()} className={BUTTON}>
+            <Busy since={since} idle={CHECK_FILE} busy="Checking…" />
+          </button>
+        </div>
+      </form>
+      {error && (
+        <p role="alert" className="rounded-md border border-line bg-raised px-3 py-2">
+          {error}
+        </p>
+      )}
+      {sheet && <ColumnPicker key={sheet.csv} columns={sheet.columns} since={since} onBuild={(choice) => build(sheet.csv, choice)} />}
+      {result && (
+        <section aria-live="polite" data-file-check className="flex flex-col gap-4 rounded-md border border-line bg-raised p-4">
+          {result.problems && (
+            <div data-row-problems className="flex flex-col gap-1">
+              {"plots" in result.check && <p className="font-medium">{plotsBuilt(result.check.plots.length)}</p>}
+              {"plots" in result.check && (
+                <button type="button" data-download-built onClick={() => download(result.file, "plots.geojson")} className={`${BUTTON} self-start`}>
+                  {DOWNLOAD_BUILT}
+                </button>
+              )}
+              {result.problems.map((p) => (
+                <p key={p.row} className="text-sm">
+                  {rowProblem(p)}
+                </p>
+              ))}
+            </div>
+          )}
+          <Report result={result.check} />
+          {"plots" in result.check && (
+            <Corrections key={result.text} file={result.file} result={result.check} />
+          )}
+          {"plots" in result.check && <PlotQueue key={`queue:${result.text}`} plots={featuresOf(result.file, GEOMETRY_TYPES) ?? []} />}
+        </section>
+      )}
+    </div>
+  );
+}

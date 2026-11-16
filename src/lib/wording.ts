@@ -19,6 +19,7 @@
  * → ../../docs/decisions/code.md#a-value-the-source-does-not-have-is-not-a-value
  */
 import type { Gfc2020Value } from './sources/gfc2020'
+import { EU_MAX_FILE_MB } from './eu-file-rules'
 
 export const NOT_AVAILABLE = 'Not available'
 
@@ -56,6 +57,8 @@ export const COUNTRY_NOT_IN_DATASET = 'this dataset has no figures for the count
 
 /* Satellite pictures: loaded only on request, each said with its date and Copernicus's own cloud figure. */
 export const ONE_PLOT_PER_LOOKUP = 'This file holds several plots. Pick one: a lookup covers one plot at a time.'
+/* Under the plot card's pick-one list: the whole-file lookup lives in the file check card (owner, 2026-11-16, Q8). */
+export const WHOLE_FILE_POINTER = 'To look up every plot at once, paste the same file into "Check a plot file" below.'
 export const SHOW_PICTURES = 'Show satellite pictures'
 export const PICTURES_BUSY = 'Asking Copernicus…'
 export const BEFORE_PICTURE = 'Late 2020'
@@ -93,3 +96,100 @@ export const EDIT_SHAPE = 'Move or reshape'
 export const CLEAR_SHAPE = 'Clear'
 export const LOOK_UP_PLOT = 'Look up this plot'
 export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can still be looked up.'
+
+/* The EU file check (plan 4, task 11). The rules' own sentences live beside their sources in
+ * eu-file-rules.ts; these are the card's words around them. None calls a file valid or accepted. */
+export const CHECK_FILE = 'Check file'
+/* "Too large", not "over 4 MB": the limit counts the request, which is a little larger than the file
+ * (wrap-up, P4R-5). 4 MB is geometry.ts's MAX_BODY_BYTES; scripts/file-check.test.mjs fails if the
+ * two drift apart. */
+export const FILE_TOO_LARGE =
+  `That file is too large to check at once: S3 takes files of up to about 4 MB. The EU's own limit is ${EU_MAX_FILE_MB} MB of plot files per due diligence statement, so S3's limit is not the EU's.`
+export const noRuleBroken = (page: { title: string; updated: string }) =>
+  `No rule on the EU's page "${page.title}" (updated ${page.updated}) or its Validation Rules was found broken in this file. S3 checks only the rules those pages state.`
+export const othersBrokeNone = (plots: number) =>
+  `${plots === 1 ? 'The other plot breaks' : `The other ${plots.toLocaleString('en')} plots break`} none of those rules.`
+export const plotsChecked = (plots: number) => `${plots === 1 ? 'One plot' : `${plots.toLocaleString('en')} plots`} checked.`
+export const plotLabel = (name: string | null, i: number) => name ?? `Plot ${i + 1}`
+export const faultWhere = (where: string | null, count: number) =>
+  [where, count > 1 ? `${(count - 1).toLocaleString('en')} more like it in this plot` : null].filter(Boolean).join('; ')
+export const FILE_NOT_CHECKED = 'That file could not be checked. Please make sure it is a GeoJSON plot file or a CSV spreadsheet, and try again.'
+export const tooManyPlots = (plots: number, most: number) =>
+  `That file holds ${plots.toLocaleString('en')} plots. S3 checks up to ${most.toLocaleString('en')} in one file; please split it.`
+export const CROSSINGS_UNCHECKED =
+  'This file holds more outline than S3 can test for crossings in time, so whether this outline crosses itself was not checked. Every other rule was.'
+
+/* The corrected file (plan 4, task 12). Nothing changes without a tick. */
+export const CORRECTIONS_HEADING = 'Changes S3 can make for you'
+export const CORRECTIONS_HINT =
+  'Each of these faults has one right fix. Tick the ones you want: S3 makes only those, in a copy of your file, here in your browser. Nothing is sent.'
+export const DOWNLOAD_CORRECTED = 'Download a corrected file'
+export const NEEDS_YOU =
+  'The other faults listed above need you: S3 cannot fix them without guessing what the plot should be.'
+
+/* The spreadsheet reader (plan 4, task 13). Code describes each column; the person picks. */
+export const BUILD_PLOTS = 'Build the plot file'
+export const CSV_UNREADABLE = 'The spreadsheet could not be read. Please save it as CSV and try again.'
+export const CSV_UNCLOSED_QUOTE =
+  'A quotation mark in the spreadsheet is never closed, so its rows cannot be told apart. Please close it and try again.'
+export const DOWNLOAD_BUILT = 'Download the plot file'
+export const CSV_EMPTY = 'That spreadsheet has no rows under its headings.'
+export const CSV_PICK_BOTH = 'Pick the column that holds latitudes and the one that holds longitudes.'
+export const CSV_SAME_COLUMN = 'Latitude and longitude must come from two different columns.'
+export const csvTooBig = (columns: number, rows: number) =>
+  `That spreadsheet is too large to read at once. S3 reads up to ${columns} columns and ${rows.toLocaleString('en')} rows; please split it.`
+export const COLUMNS_HINT =
+  "Here is what S3 found in each column. Say which holds each plot's latitude and longitude, and if there are any, its area in hectares and its name."
+export const COLUMN_ROLES = { latitude: 'Latitude', longitude: 'Longitude', area: 'Area, hectares (optional)', name: 'Plot name (optional)' } as const
+const KIND_WORDS = { latitude: 'latitudes', longitude: 'longitudes', hectares: 'areas in hectares' } as const
+const list = (words: string[]) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} or ${words.at(-1)}`)
+export function columnSentence({ looksLike, blank, range }: { looksLike: string[]; blank: number; range: { min: number; max: number } | null }) {
+  const kinds = looksLike.filter((k): k is keyof typeof KIND_WORDS => k in KIND_WORDS).map((k) => KIND_WORDS[k])
+  const what = range === null
+    ? 'Text.'
+    : `Numbers from ${range.min.toLocaleString('en')} to ${range.max.toLocaleString('en')}. ${kinds.length ? `Could be ${list(kinds)}.` : 'Too large for a latitude or longitude.'}`
+  return blank > 0 ? `${what} ${blank === 1 ? 'One row has' : `${blank.toLocaleString('en')} rows have`} nothing here.` : what
+}
+const PROBLEM_WORDS = {
+  blank: 'is blank',
+  latitude: 'has no latitude from -90 to 90',
+  longitude: 'has no longitude from -180 to 180',
+  area: 'has an area that is not a number of hectares above zero',
+} as const
+export const rowProblem = ({ row, reason }: { row: number; reason: keyof typeof PROBLEM_WORDS }) =>
+  `Row ${row} ${PROBLEM_WORDS[reason]}, so no plot was built from it.`
+export const plotsBuilt = (plots: number) => `${plots === 1 ? 'One plot' : `${plots.toLocaleString('en')} plots`} built from the spreadsheet.`
+
+/* The evidence sheet (plan 4, task 14): a print layout of a result the page already holds. */
+export const PRINT_SHEET = 'Print evidence sheet'
+export const SHEET_TITLE = 'Evidence sheet: what public maps show for this plot'
+/* `at` is the server's stamp on the answer, shown in the reader's own time zone, which timeStyle long names. */
+export const lookedUpAt = (at: string) =>
+  `Looked up ${new Date(at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'long' })}.`
+export const SHEET_NOTE =
+  'Each line says what its named map shows for this plot, with its source. S3 draws no conclusion from them.'
+export const SHEET_METHOD = 'How each map was read, and what it can and cannot show:'
+export const OUTLINE_LABEL = 'The plot outline, north up, not to a fixed scale.'
+
+/* Every plot in a file, looked up in one go (plan 4, task 15). */
+export const LOOK_UP_EVERY_PLOT = 'Look up every plot'
+export const STOP = 'Stop'
+export const TRY_AGAIN = 'Try again'
+export const OPEN_RESULT = 'Open'
+export const PRINT_ALL_SHEETS = 'Print all evidence sheets'
+export const NOT_LOOKED_UP = 'Not looked up'
+export const NOT_SENT = 'Not sent: S3 looks up outlines and single points'
+export const WAITING = 'Waiting'
+export const POINT_NOT_HANSEN = 'Not read for a point'
+export const QUEUE_PACE =
+  'Plots are looked up one at a time, about one every two seconds, to stay within the lookup limit everyone shares.'
+export const tooManyForQueue = (plots: number, most: number) =>
+  `This file holds ${plots.toLocaleString('en')} plots. S3 looks up at most ${most} in one go, so look these up one by one.`
+export const queueCount = (done: number, plots: number) => `${done.toLocaleString('en')} of ${plots.toLocaleString('en')} plots looked up.`
+/* A row's two lines, short. Each says how much of the plot its map does not cover, as the full result
+ * does, and small losses keep their digits rather than reading as 0 (wrap-up, P4R-1). */
+const uncovered = (share: number) => (share > 0 ? `; the map does not cover ${percent(share)}` : '')
+export const queueForest = ({ forest, notCovered }: { forest: number; notCovered: number }) =>
+  `${percent(forest)} Forest at the end of 2020${uncovered(notCovered)}`
+export const queueLoss = (hectares: number, notCovered: number) =>
+  `${hectares.toLocaleString('en', { maximumSignificantDigits: hectares > 0 && hectares < 1 ? 2 : undefined, maximumFractionDigits: hectares >= 1 ? 2 : undefined })} ha lost since 2021${uncovered(notCovered)}`

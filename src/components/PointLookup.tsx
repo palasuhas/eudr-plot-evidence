@@ -23,7 +23,8 @@
  * → ../lib/lookup.ts, ../lib/wording.ts, ./Waiting.tsx
  * → ../../scripts/lookup-browser.mjs
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
 import { Busy, useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import type { LookupAnswer } from "@/lib/lookup";
@@ -71,30 +72,45 @@ export function PointLookup() {
         </p>
       )}
 
-      {answer && (
-        <section aria-live="polite" data-answer className="flex flex-col gap-2 rounded-md border border-line bg-raised p-4">
-          <p className="text-sm text-muted">
-            At latitude {answer.point.latitude}, longitude {answer.point.longitude}
-          </p>
-          <p className="text-lg font-medium">
-            {answer.value === NOT_AVAILABLE ? (
-              <>
-                <NotAvailable />: the map has no value for this spot.
-              </>
-            ) : (
-              GFC2020_WORDS[answer.value]
-            )}
-          </p>
-          <p data-source className="text-sm">
-            Source:{" "}
-            <a href={answer.source.link} className="underline" target="_blank" rel="noreferrer">
-              {answer.source.name}
-            </a>
-            , version {answer.source.version}, map year {answer.source.date}. © European Union, CC BY 4.0.
-          </p>
-          <p className="text-sm text-muted">{ONE_SPOT_ONLY}</p>
-        </section>
-      )}
+      {answer && <SpotResult answer={answer} />}
     </div>
+  );
+}
+
+/* One spot's answer. Also shown for a point plot in a whole-file lookup (task 15), where it is given
+ * the plot's name and prints as an evidence sheet like an outline's (review RV4-2). */
+export function SpotResult({ answer, sheetName }: { answer: LookupAnswer; sheetName?: string | null }) {
+  const sheet = useRef<HTMLElement>(null);
+  const asSheet = sheetName !== undefined;
+  return (
+    <section ref={sheet} aria-live="polite" data-answer className="flex flex-col gap-2 rounded-md border border-line bg-raised p-4">
+      {asSheet && <SheetHeader name={sheetName} at={answer.at} />}
+      <p className="text-sm text-muted">
+        At latitude {answer.point.latitude}, longitude {answer.point.longitude}
+      </p>
+      <p className="text-lg font-medium">
+        {answer.value === NOT_AVAILABLE ? (
+          <>
+            <NotAvailable />: the map has no value for this spot.
+          </>
+        ) : (
+          GFC2020_WORDS[answer.value]
+        )}
+      </p>
+      <p data-source className="text-sm">
+        Source:{" "}
+        <a href={answer.source.link} className="underline" target="_blank" rel="noreferrer">
+          {answer.source.name}
+        </a>
+        , version {answer.source.version}, map year {answer.source.date}. © European Union, CC BY 4.0.
+      </p>
+      <p className="text-sm text-muted">{ONE_SPOT_ONLY}</p>
+      {asSheet && (
+        <>
+          <PrintSheet target={sheet} />
+          <SheetFooter />
+        </>
+      )}
+    </section>
   );
 }
