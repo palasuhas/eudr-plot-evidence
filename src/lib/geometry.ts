@@ -165,7 +165,7 @@ export function hectares(polygons: Polygon[]): number {
 
 /* Whether segment ab and segment cd touch or cross. Flat geometry on degrees, which is exact
  * enough at plot scale. */
-function segmentsMeet(a: Position, b: Position, c: Position, d: Position): boolean {
+export function segmentsMeet(a: Position, b: Position, c: Position, d: Position): boolean {
   const turn = (p: Position, q: Position, r: Position) =>
     Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]))
   const within = (p: Position, q: Position, r: Position) =>
@@ -292,7 +292,7 @@ function geometry(value: unknown, name: string | null): { outline: Outline } | {
 }
 
 /* The EU file's place name first, then a plain name, then the producer. */
-function plotName(properties: unknown): string | null {
+export function plotName(properties: unknown): string | null {
   const p = (properties && typeof properties === 'object' ? properties : {}) as Record<string, unknown>
   const name = [p.ProductionPlace, p.name, p.ProducerName].find((v) => typeof v === 'string' && v.trim())
   return typeof name === 'string' ? name.trim().slice(0, 120) : null
@@ -312,6 +312,18 @@ function cornersIn(items: unknown[]): number {
   return total
 }
 
+/* A GeoJSON value's plots, each as { geometry, properties }: a FeatureCollection's features, one
+ * Feature, or a bare geometry of one of the types given. Anything else is not GeoJSON: null. The
+ * lookup and the EU file check both read a file through here (plan 4, task 11). */
+export function featuresOf(value: unknown, geometryTypes: readonly string[]): unknown[] | null {
+  const { type, features, geometry: shape, properties } =
+    (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
+  if (type === 'FeatureCollection') return Array.isArray(features) ? features : null
+  if (type === 'Feature') return [{ geometry: shape, properties }]
+  if (typeof type === 'string' && geometryTypes.includes(type)) return [{ geometry: value }]
+  return null
+}
+
 /* Pasted text, an uploaded file's text, or a drawn outline: all arrive as GeoJSON. */
 export function parseGeoJson(input: unknown): Place {
   let value = input
@@ -322,14 +334,7 @@ export function parseGeoJson(input: unknown): Place {
       return fail(NOT_GEOJSON)
     }
   }
-  const { type, features, geometry: shape, properties } =
-    (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
-
-  const items =
-    type === 'FeatureCollection' && Array.isArray(features) ? features
-    : type === 'Feature' ? [{ geometry: shape, properties }]
-    : type === 'Polygon' || type === 'MultiPolygon' ? [{ geometry: value }]
-    : null
+  const items = featuresOf(value, ['Polygon', 'MultiPolygon'])
   if (!items) return fail(NOT_GEOJSON)
   if (cornersIn(items) > MAX_FILE_CORNERS) {
     return fail(`That file has too many corners to check. The limit is ${count(MAX_FILE_CORNERS)} in one file.`)

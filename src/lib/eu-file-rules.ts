@@ -176,13 +176,19 @@ export const EU_FILE_RULES = {
     sentence: 'This plot\'s ProducerCountry is not a two-letter ISO country code, such as BR or CI.',
     sources: [geojson('Definitions'), geojson('Common GeoJSON file errors, 12'), validation('Production country')],
   },
-  'producer-country-missing': {
-    sentence: 'This plot has no ProducerCountry. The EU\'s page requires it on every plot of a file imported at commodity level (Type II), and the EU\'s system needs a country for every production place.',
-    sources: [geojson('File Variants Description, Type II'), validation('Production country')],
-  },
 } as const satisfies Record<string, EuRule>
 
 export type EuRuleCode = keyof typeof EU_FILE_RULES
+
+/* Not a fault: the EU needs ProducerCountry on every plot only when a file is imported at
+ * commodity level (Type II), and a file does not say how it will be imported. The EU's own
+ * point-and-outline example has none. So plots without one are counted and said, never listed as
+ * breaking a rule (finish-questions.md, Q5). */
+export const TYPE_II_COUNTRY = {
+  sentence: (plots: number) =>
+    `${plots === 1 ? 'One plot in this file has' : `${plots.toLocaleString('en')} plots in this file have`} no ProducerCountry. The EU's page requires it on every plot of a file imported at commodity level (Type II). A file imported for one producer (Type I) may leave it out.`,
+  sources: [geojson('File Variants Description, Type II'), validation('Production country')],
+} as const
 
 /* NOT ADOPTED. Rules other tools check that the EU's pages do not state, or that a file cannot show.
  * Compared on 16 November 2026 with Polygon One's list in docs/1_Idea and Research/s3-competing-tools.md.

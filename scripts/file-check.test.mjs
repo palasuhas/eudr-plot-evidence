@@ -1,0 +1,167 @@
+/**
+ * PURPOSE
+ *
+ *   The file check tells a person what the EU's system would turn away in their file, so a fault
+ *   it misses, or one it invents, sends them the wrong way. This runs the EU's own example files,
+ *   which should show no fault, beside broken copies that should show exactly the faults planted
+ *   in them, and checks that nothing the check says reads as a verdict.
+ *
+ * SUMMARY
+ *
+ *   - Three EU examples show no fault; the fourth shows only the slip the EU made in it.
+ *   - A broken copy of each shows exactly its planted faults, plot by plot, never stopping at
+ *     the first.
+ *   - Every other rule is planted once, each beside the same file without it.
+ *   - Over 4 MB is turned away naming the EU's 25 MB, beside a small file that is checked.
+ *   - No sentence the check can show holds "valid", "compliant", "accepted", "pass" or "fail".
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   codes
+ *     Each plot's fault codes, sorted, so a test states the whole set it expects.
+ *   The crossing budget test builds a ring whose every edge spans the same width, the one shape
+ *   the sweep cannot skip, and runs for about three seconds.
+ *
+ * → ../src/lib/file-check.ts
+ * → ../src/app/api/file-check/route.ts
+ * → fixtures/eu/README.md
+ */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { checkFile, isIso2, MAX_EDGE_PAIRS } from '@/lib/file-check'
+import { EU_FILE_RULES, TYPE_II_COUNTRY } from '@/lib/eu-file-rules'
+import { MAX_BODY_BYTES } from '@/lib/geometry'
+import * as wording from '@/lib/wording'
+import { POST } from '@/app/api/file-check/route'
+
+const eu = (name) => JSON.parse(readFileSync(new URL(`fixtures/eu/${name}.geojson`, import.meta.url), 'utf8'))
+const codes = (result) => {
+  assert.ok('plots' in result, `file fault: ${result.fileFault}`)
+  return result.plots.map((p) => p.faults.map((f) => f.code).sort())
+}
+const feature = (geometry, properties = { ProducerCountry: 'BR' }) => ({ type: 'Feature', properties, geometry })
+const SQUARE = [[-63, -9.9], [-62.99, -9.9], [-62.99, -9.91], [-63, -9.91], [-63, -9.9]]
+const square = () => ({ type: 'Polygon', coordinates: [SQUARE.map((c) => [...c])] })
+const one = (geometry, properties) => codes(checkFile(feature(geometry, properties)))[0]
+
+test("the EU's examples show no fault, and its single point only its own slip", () => {
+  for (const name of ['point-and-outline', 'one-producer', 'many-producers']) {
+    assert.ok(codes(checkFile(eu(name))).every((c) => c.length === 0), name)
+  }
+  assert.deepEqual(codes(checkFile(eu('single-point'))), [['position-not-numbers']])
+  assert.deepEqual(codes(checkFile(JSON.stringify(eu('one-producer')))), [[], []], 'text and parsed JSON read the same')
+})
+
+test('a broken copy of each EU example shows exactly the faults planted in it', () => {
+  const single = eu('single-point')
+  single.properties = { geometry: 1, Area: 0.00001 }
+  assert.deepEqual(codes(checkFile(single)), [['point-area-too-small', 'position-not-numbers', 'property-named-geometry']])
+
+  const both = eu('point-and-outline')
+  both.features[0].properties.Area = 5
+  both.features[1].geometry.type = 'LineString'
+  assert.deepEqual(codes(checkFile(both)), [['point-area-over-4ha'], ['line-geometry']])
+
+  const farms = eu('one-producer')
+  farms.features[0].geometry.coordinates[0].at(-1)[0] += 0.001 // the outline no longer closes
+  farms.features[1].properties = { productionplace: 'FAZENDA TABOAO II', Area: '2.39', ProducerCountry: 'BR' }
+  assert.deepEqual(codes(checkFile(farms)), [['polygon-not-closed'], ['area-not-number', 'property-name-case']])
+
+  const cocoa = eu('many-producers')
+  cocoa.features[0].properties.ProducerCountry = 'AGO'
+  cocoa.features[1].geometry.coordinates[0][2][1] = 112
+  cocoa.features[2].geometry.coordinates.push([[12.07, 4.78], [12.08, 4.78], [12.08, 4.79], [12.07, 4.78]])
+  const ring = cocoa.features[3].geometry.coordinates[0]
+  ;[ring[1], ring[2]] = [ring[2], ring[1]] // a figure eight
+  assert.deepEqual(codes(checkFile(cocoa)), [
+    ['producer-country-not-iso2'],
+    ['coordinate-out-of-range'],
+    ['polygon-has-hole'],
+    ['polygon-crosses-itself'],
+  ])
+})
+
+test('every other rule is found, each beside the same plot without it', () => {
+  assert.deepEqual(one(square()), [], 'the control square')
+
+  const dup = square()
+  dup.coordinates[0].splice(1, 0, [-63.0000004, -9.9]) // the same as -63 once cut to six decimals
+  assert.deepEqual(one(dup), ['duplicate-after-truncation'])
+
+  const fold = square()
+  fold.coordinates[0].splice(2, 0, [-62.995, -9.9]) // runs back along the side it came from
+  /* A fold's tip lies on the side it ran back along, so the next edge touches that side too. */
+  assert.deepEqual(one(fold), ['polygon-crosses-itself', 'polygon-overlapping-sides'])
+
+  assert.deepEqual(one({ type: 'Polygon', coordinates: [[[-63, -9.9], [-62.99, -9.9], [-62.98, -9.9], [-63, -9.9]]] }), ['polygon-straight-line'])
+  assert.deepEqual(one({ type: 'Polygon', coordinates: [[[-63, -9.9], [-62.99, -9.9], [-63, -9.9]]] }), ['polygon-too-few-corners'])
+  assert.deepEqual(one({ type: 'point', coordinates: [-63, -9.9] }), ['unknown-geometry-type'])
+  assert.deepEqual(one({ type: 'Polygon' }), ['missing-coordinates'])
+  assert.deepEqual(one(null), ['missing-geometry'])
+  assert.deepEqual(one({ type: 'MultiPolygon', coordinates: [square().coordinates] }), ['too-few-members'])
+  assert.deepEqual(one({ type: 'MultiPolygon', coordinates: [square().coordinates, square().coordinates] }), [])
+  assert.deepEqual(one({ type: 'Point', coordinates: [-63, -9.9] }, { Area: 4 }), [], 'exactly 4 ha is within the limit')
+
+  assert.deepEqual(checkFile('{"type": "FeatureCollection", "features": ['), { fileFault: 'not-json' })
+  assert.deepEqual(checkFile({ type: 'Topology' }), { fileFault: 'not-geojson' })
+  assert.deepEqual(checkFile({ type: 'FeatureCollection', features: [] }), { fileFault: 'no-features' })
+})
+
+test('ISO codes: real two-letter codes pass, reserved and three-letter ones do not', () => {
+  for (const code of ['BR', 'CI', 'AO', 'CM', 'GB']) assert.ok(isIso2(code), code)
+  for (const code of ['BRA', 'br', 'UK', 'EU', 'XX', 'ZZ', 'QM', '']) assert.ok(!isIso2(code), code)
+})
+
+test('plots without a ProducerCountry are counted, not called faults', () => {
+  const result = checkFile({ type: 'FeatureCollection', features: [feature(square(), {}), feature(square())] })
+  assert.deepEqual(codes(result), [[], []])
+  assert.equal(result.withoutCountry, 1)
+})
+
+test('crossings past the file budget are left unchecked and said so, beside a small ring that is checked', () => {
+  const eight = square()
+  ;[eight.coordinates[0][1], eight.coordinates[0][2]] = [eight.coordinates[0][2], eight.coordinates[0][1]]
+  const small = checkFile(feature(eight)).plots[0]
+  assert.equal(small.crossingsUnchecked, false)
+  assert.deepEqual(small.faults.map((f) => f.code), ['polygon-crosses-itself'])
+
+  const n = Math.ceil(Math.sqrt(2 * MAX_EDGE_PAIRS)) + 200
+  const zigzag = Array.from({ length: n }, (_, i) => [i % 2 ? -62.99 : -63, -9.9 - i * 0.000001])
+  zigzag.push([-62.98, -9.95], zigzag[0])
+  assert.equal(checkFile({ type: 'Polygon', coordinates: [zigzag] }).plots[0].crossingsUnchecked, true)
+})
+
+test("over 4 MB is turned away naming the EU's 25 MB, beside a small file that is checked", async () => {
+  const post = (body) => POST(new Request('http://s3.test/api/file-check', { method: 'POST', body }))
+  const small = await post(JSON.stringify({ geojson: JSON.stringify(eu('one-producer')) }))
+  assert.equal(small.status, 200)
+  assert.equal((await small.json()).plots.length, 2)
+
+  const big = await post(JSON.stringify({ geojson: 'x'.repeat(MAX_BODY_BYTES) }))
+  assert.equal(big.status, 413)
+  const { error } = await big.json()
+  assert.equal(error, wording.FILE_TOO_LARGE)
+  assert.match(error, /25 MB/)
+  assert.match(error, new RegExp(`over ${MAX_BODY_BYTES / 1048576} MB`), "the sentence's 4 MB is geometry.ts's limit")
+})
+
+test('nothing the check can show reads as a verdict', () => {
+  /* Whole words, so the EU's own page name, Validation Rules, is not taken for a verdict. */
+  const VERDICT = /\b((in)?valid|accept(s|ed)?|compliant|pass(es|ed)?|fail(s|ed)?)\b/i
+  const shown = [
+    ...Object.values(EU_FILE_RULES).map((r) => r.sentence),
+    TYPE_II_COUNTRY.sentence(1),
+    TYPE_II_COUNTRY.sentence(3),
+    wording.FILE_TOO_LARGE,
+    wording.noRuleBroken({ title: 'EUDR GeoJSON File Description', updated: '17 August 2026' }),
+    wording.othersBrokeNone(1),
+    wording.othersBrokeNone(2),
+    wording.plotsChecked(4),
+    wording.CROSSINGS_UNCHECKED,
+    wording.CHECK_FILE,
+  ]
+  assert.match('This file is valid.', VERDICT)
+  assert.match('The file passes.', VERDICT)
+  for (const sentence of shown) assert.doesNotMatch(sentence, VERDICT, sentence)
+})

@@ -66,3 +66,31 @@ error "with its fixed sentence from `src/lib/wording.ts`".
 **Selected:** keep them in `eu-file-rules.ts`. **Why:** a rule, its source and its sentence change
 together when the EU's page changes. Task 11 imports them from there, so no sentence is written
 twice.
+
+## Q5. Task 11: a plot without a ProducerCountry
+
+The EU's page requires ProducerCountry on every plot of a file imported at commodity level (Type II),
+but not for one producer's file (Type I), and a file does not say which way it will be imported. The
+EU's own point-and-outline example has none, and task 11 says the EU's examples find no errors.
+
+- **Count such plots and say so in one sentence naming both import types, never as a broken rule**
+  *(Recommended)*. Nothing is guessed, and the EU's examples still show no fault.
+- **List it as a fault on every such plot.** Would call the EU's own example faulty, and every Type I
+  file without the property.
+- **Say nothing.** A Type II file would go to the EU without the warning.
+
+**Selected:** count and say it. **Why:** it tells a Type II sender what they need without claiming a
+fault the file may not have. Task 1's `producer-country-missing` rule became this sentence, so the
+rules list holds 24 rules, not 25.
+
+## Q6. Task 11: where the file check's card sits
+
+The plan calls it "a third card" on the entry page, but the page already had three: plot, spot and
+country.
+
+- **Second, straight under the plot lookup** *(Recommended)*. The file check and the plot lookup
+  both take a plot file, so they sit together.
+- **Last, after the country card.**
+
+**Selected:** second. **Why:** a person with a plot file finds both things they can do with it in one
+place. Moving it is one block in `src/app/page.tsx`.
