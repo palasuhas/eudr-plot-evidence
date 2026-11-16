@@ -241,8 +241,8 @@ are left for the owner, each with a recommendation. Identifiers are P5R-1 to P5R
 |---|---|---|
 | P5R-1 | A sheet printed from the phone's result sheet was held to 83% of the page height in a fixed box. | Fixed: print now frees it. A real phone's print was not tried. |
 | P5R-2 | A sheet printed on a desktop was only the pane's 400 pixels wide. | Fixed, and the evidence-sheet check now fails if the sheet is under 90% of the page. |
-| P5R-3 | A result arriving during the pane's short close can be closed with it. | Quick fix: reset the closing state when the pane changes hands. |
-| P5R-4 | A typing field shows keyboard focus only by a faint edge colour. | Quick fix: let the app's focus ring show on fields too. |
+| P5R-3 | A result arriving during the pane's short close can be closed with it. | Fixed on 2026-11-16 at the owner's request: a close belongs to the turn it was pressed in, and every new result is a new turn. |
+| P5R-4 | A typing field shows keyboard focus only by a faint edge colour. | Fixed on 2026-11-16 at the owner's request: fields show the app's focus ring from the keyboard. |
 | P5R-5 | Choosing one plot of a many-plot file shows no wait or error while Spot or Country is chosen. | Optional: show the plot lookup's status while its result is in the pane. |
 | P5R-6 | The fault count counts rules broken, while the list says how many places break each. | Owner's call: what the chip counts, then reword it to match. |
 | P5R-7 | The result-colour check does not follow the shared class names into results. | Optional: make it read them; no verdict colour is on a result today. |
@@ -253,12 +253,12 @@ are left for the owner, each with a recommendation. Identifiers are P5R-1 to P5R
 | P5R-12 | The drawing hint is behind an info button, not on screen. | Owner's call; recommended: a short visible hint until the first shape is drawn. |
 | P5R-13 | Closing the desktop pane drops keyboard focus to the page. | Optional: return focus to Look up. |
 | P5R-14 | A screen reader may not read a result arriving in a freshly opened pane. | Optional, needs a screen reader: one always-present announcer. |
-| P5R-15 | Unused: two class strings, three theme icons, and two colours used only by the tests. | Quick fix: delete them or name the task that uses them. |
+| P5R-15 | Unused: two class strings, three theme icons, and two colours used only by the tests. | Fixed on 2026-11-16 at the owner's request: the two strings and three icons deleted; the two colours say they are first needed by task 6. |
 | P5R-16 | The pane's close row and scroll body are written twice, desktop and phone. | Optional: share one piece. |
-| P5R-17 | `GREY_SM` is made by a text replace that fails silently. | Quick fix: write it out. |
-| P5R-18 | `STRIP` and `STATUS` live outside `ui.ts`. | Quick fix: move them. |
-| P5R-19 | Two stale sentences: the layout header's "until task 7" and the check page's "GeoJSON" only. | Quick fix: reword; the page sentence is the owner's to read. |
-| P5R-20 | The fifth-length check stops reading the stylesheet at the reduced-motion block. | Quick fix: remove only that block before scanning. |
+| P5R-17 | `GREY_SM` is made by a text replace that fails silently. | Fixed on 2026-11-16 at the owner's request: written out. |
+| P5R-18 | `STRIP` and `STATUS` live outside `ui.ts`. | Fixed on 2026-11-16 at the owner's request: moved to `ui.ts`. |
+| P5R-19 | Two stale sentences: the layout header's "until task 7" and the check page's "GeoJSON" only. | Fixed on 2026-11-16 at the owner's request; the check page now says "a GeoJSON plot file or a CSV spreadsheet", for the owner to read. |
+| P5R-20 | The fifth-length check stops reading the stylesheet at the reduced-motion block. | Fixed on 2026-11-16 at the owner's request, and seen failing on a length planted after that block. |
 | P5R-21 | On a slow first visit the slide can play before the new page arrives. | Checked, no action: cosmetic, and capped at one second by design. |
 
 - **P5R-1, P5R-2.** `src/app/globals.css`, the print block: ancestors of the printed result now
@@ -271,6 +271,8 @@ are left for the owner, each with a recommendation. Identifiers are P5R-1 to P5R
 - **Security.** `tc-nextjs-security-scanner` and `tc-vercel-security-scanner` on the 53 changed
   files: nothing in scope. Seen, out of scope: `src/components/PlotQueue.tsx:66` calls
   `fetch("/api/lookup")` directly instead of `send.ts`, already on `main` before this plan.
+
+The quick fixes (P5R-3, 4, 15, 17, 18, 19 and 20) landed the same day through `task/interface/10-quick-fixes`, asked for by the owner. After them `npm test` 154 of 154, lint and typecheck pass, and the shell, result-text, phone, motion, file-check, evidence-sheet, map, plot-queue, lookup and plot checks pass on a local production build. The phone and evidence-sheet checks each timed out once on a live map lookup and passed on a rerun; the phone check now waits for the sheet's slide to end before measuring it.
 
 Not verified: a real phone printing a sheet; P5R-13 and P5R-14 with a screen reader; the review
 read code and ran nothing itself, and only P5R-1, P5R-2, P5R-8 and P5R-9 were checked by this run.
