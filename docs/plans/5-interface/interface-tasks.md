@@ -38,10 +38,10 @@ keyboard-only focus script, and the two checks (`scripts/contrast.test.mjs`,
 | 3 | The frame and the shared controls | done, not merged into main (on `plan/interface`); the question dialog waits for task 6 | 2026-11-16 | Q7 to Q9 answered without the owner: Saved plots and the account are not in the rail yet, and the question dialog is not built, so that part of the "done when" is not true. `scripts/shell-browser.mjs` passes in a sealed headless Chrome on a local production build: the frame on /, /check and /method, the current page marked in ink, the window still at 1440 by 900, at most one filled button a page, the rail by Tab, a glyph's name on keyboard focus, the note opening inside the window and closing on Escape. The file check moved to `/check` so the rail has its page; its two browser checks now open it there and pass, as do the CSP, map, lookup and evidence-sheet checks. A glyph's name shows above it, not below as Odyss has it, so a hidden one cannot make the window scroll. The note is placed by a few lines of script, not CSS anchor positioning. Screenshots: [home light](screenshots/task-3-home-light-1440.png), [home dark](screenshots/task-3-home-dark-1440.png), [check](screenshots/task-3-check-light-1440.png), [method](screenshots/task-3-method-light-1440.png). Not tried: a person using it, a screen reader, the rail at phone width beyond "no sideways scroll", a press outside the note. |
 | 4 | The lookup workspace | done, not merged into main (on `plan/interface`); the page's words wait for the owner (Q10) | 2026-11-16 | The title, sentence and labels were written without the owner (Q10). `scripts/result-text-browser.mjs` looked up a circle, a spot and a country before and after the change: every letter of each result matches, it failed on a planted changed word, and it shows that nothing above a result moved, the pane scrolls by itself, and closing it widened the map from 816 to 1216 pixels. The map, plot, lookup, evidence-sheet, file-check, plot-queue, CSP and shell checks pass in a sealed headless Chrome on a local production build; the plot check now runs to its end. Screenshots: before, [light](screenshots/task-3-home-light-1440.png) and [dark](screenshots/task-3-home-dark-1440.png); after, [light](screenshots/task-4-home-light-1440.png) and [dark](screenshots/task-4-home-dark-1440.png). Not tried: a person drawing a plot by hand; a circle given by numbers is still not drawn on the map, as before; the pane at widths between 768 and 1280; a screen reader on the way choice. |
 | 5 | The file check page | done, not merged into main (on `plan/interface`); its words wait for the owner (Q11) | 2026-11-16 | Q11 answered without the owner. `scripts/file-check-browser.mjs` passes in a sealed headless Chrome on a local production build: two sections split by a 1-pixel hairline 16 pixels from each, the chip reading 0 faults and then 30 faults in view, and a 30-plot list scrolling in its own frame that Tab reaches; `plot-queue-browser.mjs` passes. Screenshots: [no fault](screenshots/task-5-no-fault-light-1440.png), [thirty faults](screenshots/task-5-thirty-faults-light-1440.png). Not tried: the whole-file table's pinned header with enough rows to scroll (the check has four), the corrections list long enough to scroll, scrolling a frame with the arrow keys by hand, dark mode. |
-| 6 | Saved plots, sign-in and the reading pages | blocked by 3 and plan 4's tasks 7 to 9 | — | — |
+| 6 | Saved plots, sign-in and the reading pages | blocked: plan 4's tasks 7 to 9 not started (checked 2026-11-16) | — | — |
 | 7 | The phone layout | done, not merged into main (on `plan/interface`) | 2026-11-16 | `scripts/phone-browser.mjs` passes in a sealed headless Chrome started 390 wide, with no phone emulation, on a local production build: no page scrolls sideways at 390, 768, 900 or 1440; the drawer opens from the menu button and closes on Escape and on choosing a page; the menu button is 36 and the main button 40 tall; no button spans the width; a spot's result opens as a sheet on the bottom edge and closes by Escape, its button and a tap above it. The shell, map, result-text, lookup, plot, file-check, plot-queue, evidence-sheet and CSP checks still pass. The sheet is modal, so the map cannot be moved while it is open. Screenshots: [drawer](screenshots/task-7-drawer-light-390.png), [sheet](screenshots/task-7-sheet-light-390.png), [check page](screenshots/task-7-check-light-390.png). Not tried: 44-pixel touch targets (buttons are 40 tall, glyphs 36), a real phone, the widths between 391 and 767, a touch gesture, printing an evidence sheet from the phone's sheet, dark mode at 390. |
 | 8 | Motion | done, not merged into main (on `plan/interface`) | 2026-11-16 | Q12 answered without the owner. **No move was watched by a person**; every one was measured by machine. `scripts/motion-browser.mjs` passes in a sealed headless Chrome on a local production build: a page change down the rail slides in from the right and up it from the left, the old page fading over 160 and the new arriving over 240 while the rail's images do not move; the theme crossfades over 480; a note arrives over 240 and leaves over 160; the phone drawer slides over 480 with no fade; a hover takes 120; with reduced motion no page transition starts and lengths are 0.01 ms. `scripts/motion.test.mjs` passes, failed on a planted fifth length in task 2, and now also fails if a view transition starts outside `src/lib/transition.ts`. The result pane closes by running the one entrance backwards (`animate-sink`), the same keyframe. The tooltip fades over 240 and 160 as this task says, where Odyss used 120 both ways. Not measured by a check: the dialog's 98% growth and its backdrop's fade, the sheet's slide, the pane's opening; the browser's back and forward buttons do not slide. |
-| 9 | The review of the interface | blocked by 6, 7, 8 and plan 4's task 19 | — | — |
+| 9 | The review of the interface | blocked: task 6 and plan 4's task 19 not done (checked 2026-11-16) | — | — |
 
 ## Tasks
 
@@ -226,3 +226,51 @@ the live preview.
 **Blocked by** 6, 7, 8, and plan 4's task 19.
 
 **The last look is the owner's.**
+
+## The wrap-up review, 2026-11-16
+
+**Purpose.** What the diff review and the two security scanners found on `plan/interface` at the end
+of the unattended run, and what was done about each, for the owner to rule on the rest.
+
+**Summary.** The two security scanners found nothing in scope: plan 5 changes no route, header,
+config or secret. The diff review found no Critical issue and two High ones, both about printing an
+evidence sheet; both are fixed and the desktop one is now held by a check. The Medium and Low items
+are left for the owner, each with a recommendation. Identifiers are P5R-1 to P5R-21.
+
+| ID | What's wrong | What to do |
+|---|---|---|
+| P5R-1 | A sheet printed from the phone's result sheet was held to 83% of the page height in a fixed box. | Fixed: print now frees it. A real phone's print was not tried. |
+| P5R-2 | A sheet printed on a desktop was only the pane's 400 pixels wide. | Fixed, and the evidence-sheet check now fails if the sheet is under 90% of the page. |
+| P5R-3 | A result arriving during the pane's short close can be closed with it. | Quick fix: reset the closing state when the pane changes hands. |
+| P5R-4 | A typing field shows keyboard focus only by a faint edge colour. | Quick fix: let the app's focus ring show on fields too. |
+| P5R-5 | Choosing one plot of a many-plot file shows no wait or error while Spot or Country is chosen. | Optional: show the plot lookup's status while its result is in the pane. |
+| P5R-6 | The fault count counts rules broken, while the list says how many places break each. | Owner's call: what the chip counts, then reword it to match. |
+| P5R-7 | The result-colour check does not follow the shared class names into results. | Optional: make it read them; no verdict colour is on a result today. |
+| P5R-8 | One evidence-sheet assertion looked for a heading that no longer exists. | Fixed: it now checks the lookup forms do not print. |
+| P5R-9 | The words-unchanged copy was taken after tasks 1 to 3. | Checked, no action: those tasks changed no result wording or result file but class names. |
+| P5R-10 | Moving a drawn shape redraws the lookup on every mouse move. | Optional: report the shape only when finished or cleared. |
+| P5R-11 | The theme switch exists twice, rail and phone menu, each with its own state. | Optional: keep the theme in one place both read. |
+| P5R-12 | The drawing hint is behind an info button, not on screen. | Owner's call; recommended: a short visible hint until the first shape is drawn. |
+| P5R-13 | Closing the desktop pane drops keyboard focus to the page. | Optional: return focus to Look up. |
+| P5R-14 | A screen reader may not read a result arriving in a freshly opened pane. | Optional, needs a screen reader: one always-present announcer. |
+| P5R-15 | Unused: two class strings, three theme icons, and two colours used only by the tests. | Quick fix: delete them or name the task that uses them. |
+| P5R-16 | The pane's close row and scroll body are written twice, desktop and phone. | Optional: share one piece. |
+| P5R-17 | `GREY_SM` is made by a text replace that fails silently. | Quick fix: write it out. |
+| P5R-18 | `STRIP` and `STATUS` live outside `ui.ts`. | Quick fix: move them. |
+| P5R-19 | Two stale sentences: the layout header's "until task 7" and the check page's "GeoJSON" only. | Quick fix: reword; the page sentence is the owner's to read. |
+| P5R-20 | The fifth-length check stops reading the stylesheet at the reduced-motion block. | Quick fix: remove only that block before scanning. |
+| P5R-21 | On a slow first visit the slide can play before the new page arrives. | Checked, no action: cosmetic, and capped at one second by design. |
+
+- **P5R-1, P5R-2.** `src/app/globals.css`, the print block: ancestors of the printed result now
+  reset `width`, `max-height`, `position`, `transform` and `animation`, and `::backdrop` is hidden.
+  Measured in a sealed headless Chrome under print media: the sheet went from 400 to 1440 pixels
+  wide at desktop; at 390 wide the dialog lost its height cap and fixed position.
+- **P5R-8.** `scripts/evidence-sheet-browser.mjs`, the printed-page assertions.
+- **P5R-9.** `git diff` from `main` to task 3's merge shows no change to `src/lib/wording.ts` and no
+  change to the result components but class names.
+- **Security.** `tc-nextjs-security-scanner` and `tc-vercel-security-scanner` on the 53 changed
+  files: nothing in scope. Seen, out of scope: `src/components/PlotQueue.tsx:66` calls
+  `fetch("/api/lookup")` directly instead of `send.ts`, already on `main` before this plan.
+
+Not verified: a real phone printing a sheet; P5R-13 and P5R-14 with a screen reader; the review
+read code and ran nothing itself, and only P5R-1, P5R-2, P5R-8 and P5R-9 were checked by this run.
