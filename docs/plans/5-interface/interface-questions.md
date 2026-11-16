@@ -123,3 +123,20 @@ says so.
 **Selected: across the top for now.** The note reads: "What public forest maps say about a farm
 plot since the end of 2020, with every source named. It shows what each map says; the conclusion is
 yours." It is new wording the owner has not read.
+
+## Q10. Task 4: the lookup page's new words
+
+The plan says the page title, its one sentence and the button labels are written in task 4 and
+read by the owner. The owner is away.
+
+- **Write them now, plainly, and mark them for the owner's reading** *(Recommended)*. Title "Look
+  up a plot", the rail's name for the page. Sentence: "Give a plot, a spot or a country, and see what
+  each named public forest map shows there since the end of 2020. Nothing you send is stored." Ways:
+  Draw, Circle, File, Spot, Country. One button, "Look up", replacing "Look up this plot", "Look up
+  circle" and "Look up file". The drawing hint moved behind an info button, "How to draw", with its
+  words unchanged.
+- **Keep the old title and the three sections' sentences.** They describe three cards that no longer
+  exist.
+
+**Selected: the new words, for the owner to read.** No sentence a result shows changed;
+`scripts/result-text-browser.mjs` compares them letter by letter with a copy taken before the task.
