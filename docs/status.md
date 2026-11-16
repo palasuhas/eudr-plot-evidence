@@ -208,8 +208,8 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   approved the palette and the new words in chat on 2026-11-16 (Q1 to Q12), and every review point
   P5R-1 to P5R-21 is fixed or closed.** [PR #5](https://github.com/palasuhas/eudr-plot-evidence/pull/5)
   was reviewed the same day (P5D, CR5, P5S, DEP5; every finding fixed, or left for later by the
-  owner, as plan 5's task list records) and squash-merged at `27c2bb3`. Tasks 6 and 9 wait for plan
-  4's sign-in, saved plots and preview. No package was added. A ChatGPT brief for a brand kit and
+  owner, as plan 5's task list records) and squash-merged at `27c2bb3`. Task 6 waits for plan
+  4's sign-in and saved plots. No package was added. A ChatGPT brief for a brand kit and
   page mockups, with ten screenshots of the branch at `a9ec3d5`, is in
   [`plans/5-interface/chatgpt-design-brief/`](plans/5-interface/chatgpt-design-brief/). ChatGPT's 40
   mockups came back the same day, and [plan 6](plans/6-redesign/redesign.md) was written from the

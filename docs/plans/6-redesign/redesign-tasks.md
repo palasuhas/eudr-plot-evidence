@@ -229,6 +229,7 @@ nowhere does the old name show to a visitor.
 **Done when** every page is shot before and after at 1440 and 390 in both themes, `axe-core`
 has run on each in a sealed headless Chrome with its findings fixed or listed, the five-second
 test has been answered for each screen, and the owner has looked at the app on a real screen and
-a real phone.
+a real phone. Every line of [plan 5's task 9](../5-interface/interface-tasks.md#9-the-review-of-the-interface),
+which was plan 4's task 20, is true as well.
 
 **Blocked by** 4 to 9. It replaces plan 5's task 9 (P6D-16).

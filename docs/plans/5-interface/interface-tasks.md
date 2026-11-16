@@ -9,8 +9,8 @@ its own, checked on a phone, by keyboard and for contrast.
 **Summary.** Tasks 1 to 5, 7 and 8 were built by an unattended run on 2026-11-16, with the
 wrap-up review's and the PR review's fixes after them, and merged into `main` through PR #5 at
 `27c2bb3` the same day; the owner approved the palette and the new
-words in chat the same day (Q1 to Q12). Task 6 waits for plan 4's sign-in and saved plots. Task 9
-takes over plan 4's task 20. The owner has not approved the plan as a whole. The values each task builds to are in
+words in chat the same day (Q1 to Q12). Task 6 waits for plan 4's sign-in and saved plots. Task 9,
+which took over plan 4's task 20, was struck on 2026-11-16: plan 6's task 16 is the one review. The owner has not approved the plan as a whole. The values each task builds to are in
 [`odyss-design.md`](odyss-design.md), and each library verdict is in [`libraries.md`](libraries.md).
 
 **Branches.** `plan/interface` off `main`. Each task is `task/interface/<n>-<slug>` off the plan
@@ -208,6 +208,9 @@ says which moves were watched in a browser by a person and which were not.
 **Blocked by** 4, 5.
 
 ### 9. The review of the interface
+
+**Struck on 2026-11-16 by the owner (P6D-16).** [Plan 6](../6-redesign/redesign-tasks.md)'s task 16
+is the one review, done after the redesign, and it takes over every line below.
 
 This is plan 4's task 20, done on the new screens. **Done when**:
 
