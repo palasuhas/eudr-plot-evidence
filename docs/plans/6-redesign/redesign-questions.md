@@ -1,0 +1,113 @@
+# Plan 6: questions answered without the owner
+
+*Written 2026-11-16 during the unattended run of [plan 6](redesign.md). Tasks:
+[`redesign-tasks.md`](redesign-tasks.md).*
+
+**Purpose.** These questions were asked and answered during an unattended run, while the owner was
+away, so the run could carry on. Each took Claude's recommended option. None is the owner's
+decision: each is here for the owner to review, and any can be overruled by reverting the task that
+built it.
+
+**Summary.**
+
+- Every answer is the option that breaks no rule, can be undone by reverting its task, does what
+  the plan says and nothing past it, and keeps every guard as strict as it was.
+- The biggest change from what the owner picked is Q2: dark mode's top layer is `#383836`, not the
+  drawn `#3B3B39`, because the drawn one made four kinds of text too faint.
+- Task 1's own "done when" ends in the owner looking at the colours on a real screen. Q7 records
+  that the run built on them without that look.
+
+## Q1. Task 1: which aubergine is the accent?
+
+The accent colours links, the focus ring and the plot's outline (P6D-13, P6D-14). The plan asks for
+the aubergine that reaches 4.5 to 1 as link text on every layer, lifted in dark mode.
+
+- **A mid aubergine, `#6A3A75` in light and `#C9A2D6` in dark** *(Recommended)*: at least 6.4 to 1
+  on every light layer and 5.1 to 1 on every dark one, and far enough from the near-black ink that a
+  link still looks like a link.
+- **The brand kit's `#4A2A55` in light**: over 9 to 1, but so close to the ink that links would read
+  as plain words with an underline.
+
+**Selected: the mid aubergine.** Both pass the floor; this one keeps links visible. The owner
+approves the shade on a real screen (open question 1).
+
+## Q2. Task 1: dark mode's top layer misses a floor. Which value stands in?
+
+The owner chose `#3B3B39` for dark mode's overlay from a drawn swatch sheet (P6D-12). On it, the
+faint words, the error and confirm words, and a field's outline fall just under their floors (4.34,
+4.38, 4.38 and 2.90). The task says the nearest neutral that passes is proposed to the owner.
+
+- **`#383836`, the nearest neutral that passes** *(Recommended)*: one step darker, every pair clears
+  its floor, and it still sits clearly above the raised layer.
+- **Keep `#3B3B39` and lighten the four text colours**: changes four colours the owner did not ask
+  to change.
+- **Block the task**: everything after it waits.
+
+**Selected: `#383836`.** It is the remedy the task itself names. A comment in the stylesheet says
+why, and the owner can put `#3B3B39` back once the text colours are settled.
+
+## Q3. Task 1: which green and red mean "what a map shows"?
+
+The task wants a result green and a result red, each 4.5 to 1 as text on every layer, and the red
+not the error red. No label uses them yet: the rule and words for a plot's label are still open
+(open question 2).
+
+- **Green `#2F6A2A` / `#6FBF6A` and a brick red `#A8321E` / `#F08A6E`, as tokens only**
+  *(Recommended)*: each clears 4.5 on every layer in its theme; the red leans orange, apart from the
+  crimson error red; a check fails if the two ever share a value.
+- **Reuse the confirm green and the error red**: two meanings on one colour, which the plan rules
+  out for the red.
+
+**Selected: the new pair, as tokens only.** No label is drawn until the owner approves its rule
+and words.
+
+## Q4. Task 1: does the main button keep plan 5's 11% split?
+
+Plan 5 set the gradient's midpoint at 11%, measured from the photographs (plan 5, Q3). P6D-3
+reverses that gradient's colours.
+
+- **An even blend, aubergine into berry** *(Recommended)*: the mockups draw it even, and the 11%
+  belonged to the plum-into-brown blend P6D-3 replaced.
+- **Keep the 11% split**: the berry would fill nearly the whole button.
+
+**Selected: an even blend.** The white words clear 4.5 on both ends either way (12.0 and 5.8).
+
+## Q5. Task 1: what fill sits inside the second-choice button's gradient edge?
+
+Odyss's way draws the edge as two backgrounds, so the button needs a solid fill of the layer it sits
+on. Here it sits on the page's surface and in the result pane, which is a layer up.
+
+- **A `--fill` the container sets, the page's surface by default, with the hover laid on as a
+  wash** *(Recommended)*: the result pane and the phone's sheet set their own layer, so the button
+  never shows a lighter box; the check holds both edge colours at 3 to 1 on every layer, hovered or
+  not.
+- **A fixed surface fill**: the button would show as a pale box inside the result pane.
+
+**Selected: a `--fill` the container sets.** It is Odyss's mechanism with one more line.
+
+## Q6. Task 1: do links inside a result take the accent too?
+
+P6D-14 says text links take the accent. The source links under each figure sit inside results,
+where the result-colour check allowed only greys.
+
+- **Yes: one `LINK` style everywhere, let through by the check as furniture** *(Recommended)*:
+  a link points somewhere and reads no verdict, as the download button already does. Underlined
+  buttons that act as links (the plot queue's "Show" and "Look up") take it too.
+- **Only links outside results**: two looks for one thing, which the project's "one way to do each
+  thing" rule rules out.
+
+**Selected: one `LINK` style everywhere.** The result-colour check still fails on any other colour
+in a result.
+
+## Q7. Task 1: merge before the owner has looked at the colours?
+
+The task's "done when" ends with the owner approving the accent, the four layers and the two result
+colours on a real screen. The owner is away, and every later task builds on these colours.
+
+- **Merge into the plan branch, approval outstanding** *(Recommended)*: the plan branch is not
+  `main`; the owner sees it all in the pull request and any colour is one line to change. Plan 5's
+  run did the same (plan 5, Q6).
+- **Block task 1**: tasks 2 to 9 all wait on it, so nothing would be built.
+
+**Selected: merge, approval outstanding.** Its row says so, and screenshots are filed for the
+owner's look.
