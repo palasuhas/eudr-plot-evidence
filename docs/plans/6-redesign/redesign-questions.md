@@ -243,3 +243,28 @@ The plan wants the map's own colours quieter than the plot's outline.
   owns.
 
 **Selected: the light touch.** The owner can judge it on a real screen.
+
+## Q18. Task 5: where does the country result go?
+
+The mockup the owner picked (P6D-4) shows the country result across the page where the map would
+be, with two tables side by side. The result pane is 400 pixels wide, too narrow for that.
+
+- **In the map's place, under the country form, at full width** *(Recommended)*: a country needs no
+  map, the two tables fit side by side, and the result still shows only while the country lookup
+  holds it, so two results never show at once.
+- **Keep it in the pane, tables stacked**: the done-when's "side by side at 1440" could not be met.
+
+**Selected: in the map's place.** On a phone it flows under the form rather than in a sheet.
+
+## Q19. Task 5: the country's one table becomes two. How is "the words are unchanged" checked?
+
+Plan 5 showed one table with TMF and Hansen columns year by year, and both datasets' words in one
+paragraph. Two tables, each with its own words and source line, change the order on screen.
+
+- **Put the text back into the old order from the page's own pieces, and compare that exactly with
+  the saved copy** *(Recommended)*: every word and figure must still be there, letter by letter;
+  only the order the plan asks for is allowed to change.
+- **Re-save the copy after the change**: the check would then prove nothing about this change.
+
+**Selected: the old order rebuilt and compared exactly.** It passed. The Hansen tile's own
+"Background for the country" label is new and is the only text left out of the comparison.
