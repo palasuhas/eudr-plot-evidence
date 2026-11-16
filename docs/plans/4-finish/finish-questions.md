@@ -11,6 +11,8 @@ only what the plan says. They are here for the owner to review, and any answer c
 - Each entry names its task, the question, the options, the one selected and why.
 - A task's progress row names the questions answered without the owner.
 - An answer the owner changes is redone as a fix on the plan branch.
+- **Reviewed by the owner on 2026-11-16:** all eight selected answers confirmed. For Q8 the owner
+  also chose a one-line pointer in the plot card, now added.
 
 ## Q1. Task 1: the EU's v1.5 PDF is not on an EU site
 
@@ -120,5 +122,6 @@ pick from.
   each other.
 
 **Selected:** the file check card. **Why:** it is the one card that takes all three kinds of file.
-The plot card still says to pick one plot; that sentence may want a pointer to the file check card,
-which is the owner's call.
+
+**Owner, 2026-11-16:** confirmed, and the plot card's pick-one list gains one line pointing to "Check
+a plot file" for looking up every plot at once.
