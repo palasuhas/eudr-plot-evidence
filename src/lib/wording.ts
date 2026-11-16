@@ -57,6 +57,8 @@ export const COUNTRY_NOT_IN_DATASET = 'this dataset has no figures for the count
 
 /* Satellite pictures: loaded only on request, each said with its date and Copernicus's own cloud figure. */
 export const ONE_PLOT_PER_LOOKUP = 'This file holds several plots. Pick one: a lookup covers one plot at a time.'
+/* Under the plot card's pick-one list: the whole-file lookup lives in the file check card (owner, 2026-11-16, Q8). */
+export const WHOLE_FILE_POINTER = 'To look up every plot at once, paste the same file into "Check a plot file" below.'
 export const SHOW_PICTURES = 'Show satellite pictures'
 export const PICTURES_BUSY = 'Asking Copernicus…'
 export const BEFORE_PICTURE = 'Late 2020'
