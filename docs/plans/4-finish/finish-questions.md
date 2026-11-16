@@ -94,3 +94,31 @@ country.
 
 **Selected:** second. **Why:** a person with a plot file finds both things they can do with it in one
 place. Moving it is one block in `src/app/page.tsx`.
+
+## Q7. Task 15: how a point plot is looked up in a whole-file run
+
+A spreadsheet builds point plots, and the EU's files may hold points too. The lookup reads either an
+outline or a single spot; a point says nothing of the plot's shape.
+
+- **Look up a point as a spot: what GFC2020 shows at that one place, with Hansen marked as not read
+  for a point** *(Recommended)*. S3 assumes nothing about the plot's shape.
+- **Look it up as a circle with the point's Area, or the EU's default 4 ha.** Gives both maps, but
+  reads a round plot the person never drew.
+- **Leave points out of the run.** A CSV-built file would have nothing to look up.
+
+**Selected:** a spot. **Why:** every figure stays one a map gives for the place the file names. A
+person who wants a circle can still look a point up as one in the plot card.
+
+## Q8. Task 15: where "Look up every plot" appears
+
+The plan says a file "whether uploaded, pasted or built from a CSV". The file check card takes all
+three; the plot lookup card takes uploaded and pasted files only, and already lists their plots to
+pick from.
+
+- **In the file check card, under the report** *(Recommended)*. One place covers all three ways in.
+- **In both cards.** The plot card would need the table too, and the two components would import
+  each other.
+
+**Selected:** the file check card. **Why:** it is the one card that takes all three kinds of file.
+The plot card still says to pick one plot; that sentence may want a pointer to the file check card,
+which is the owner's call.
