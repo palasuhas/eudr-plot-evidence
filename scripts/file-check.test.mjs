@@ -34,6 +34,7 @@ import { EU_FILE_RULES, TYPE_II_COUNTRY } from '@/lib/eu-file-rules'
 import { MAX_BODY_BYTES } from '@/lib/geometry'
 import * as wording from '@/lib/wording'
 import { POST } from '@/app/api/file-check/route'
+import { corrections } from '@/lib/file-correct'
 
 const eu = (name) => JSON.parse(readFileSync(new URL(`fixtures/eu/${name}.geojson`, import.meta.url), 'utf8'))
 const codes = (result) => {
@@ -184,6 +185,15 @@ test('nothing the check can show reads as a verdict', () => {
     wording.FILE_NOT_CHECKED,
     wording.tooManyPlots(10_001, 10_000),
     wording.csvTooBig(100, 10_000),
+    /* Every fixed sentence the app can show, so a new one cannot slip a verdict past this (review RV4-14). */
+    ...Object.values(wording).filter((v) => typeof v === 'string'),
+    ...corrections(JSON.parse(readFileSync(new URL('fixtures/eu/many-producers.geojson', import.meta.url), 'utf8'))).map((c) => c.change),
+    wording.rowProblem({ row: 3, reason: 'area' }),
+    wording.columnSentence({ looksLike: ['latitude'], blank: 2, range: { min: 1, max: 2 } }),
+    wording.plotsBuilt(3),
+    wording.queueCount(2, 4),
+    wording.tooManyForQueue(101, 100),
+    wording.lookedUpAt('2026-11-16T10:00:00Z'),
   ]
   assert.match('This file is valid.', VERDICT)
   assert.match('The file passes.', VERDICT)
