@@ -29,6 +29,7 @@ import assert from 'node:assert/strict'
 import { readCsv, describe, buildPlots, toNumber, MAX_CSV_COLUMNS, MAX_CSV_ROWS } from '@/lib/spreadsheet'
 import { POST } from '@/app/api/spreadsheet/route'
 import * as wording from '@/lib/wording'
+import { decodeText } from '@/lib/file-text'
 
 const CLEAN = 'name,latitude,longitude,area_ha\nFarm A,5.123456,-4.123456,2.5\nFarm B,6.2,-5.1,1\n'
 const MESSY = [
@@ -98,6 +99,16 @@ test('a sheet past the column or row cap is refused before it is described, besi
   const tooBig = { status: 413, body: { error: wording.csvTooBig(MAX_CSV_COLUMNS, MAX_CSV_ROWS) } }
   assert.deepEqual(await post({ csv: sheet(MAX_CSV_COLUMNS + 1, 2) }), tooBig)
   assert.deepEqual(await post({ csv: sheet(2, MAX_CSV_ROWS + 1) }), tooBig)
+  /* Refused while reading, never held whole (review P4S-M1), and when the reply would outgrow Vercel's limit (VDEP-L2). */
+  assert.equal(readCsv('h\n' + '\n'.repeat(2_000_000)), 'too-big')
+  assert.equal(readCsv(','.repeat(2_000_000)), 'too-big')
+  const longNames = ['name,lat,lon', ...Array(MAX_CSV_ROWS).fill(`${'n'.repeat(300)},5.1,-4.1`)].join('\n')
+  assert.deepEqual(await post({ csv: longNames, choice: { name: 0, latitude: 1, longitude: 2 } }), tooBig)
+})
+
+test('a quotation mark never closed is said, beside the same sheet with it closed', async () => {
+  assert.equal((await post({ csv: 'name,lat\n"Farm A",5\n' })).status, 200)
+  assert.deepEqual(await post({ csv: 'name,lat\n"Farm A,5\nFarm B,6\n' }), { status: 400, body: { error: wording.CSV_UNCLOSED_QUOTE } })
 })
 
 test('a number too long to hold is no number, beside a plain one', () => {
@@ -111,4 +122,11 @@ test('without a choice the route only describes, and an empty sheet is refused',
   assert.deepEqual(Object.keys(body), ['columns'])
   assert.deepEqual(await post({ csv: 'name,latitude\n' }), { status: 400, body: { error: wording.CSV_EMPTY } })
   assert.deepEqual(await post({ csv: 7 }), { status: 400, body: { error: wording.CSV_UNREADABLE } })
+})
+
+test("a CSV in Excel's own encoding keeps its umlauts, beside the same text in UTF-8", () => {
+  const text = 'Betrieb;Breitengrad\nHof Süd;5,1\n'
+  assert.equal(decodeText(new TextEncoder().encode(text)), text)
+  assert.equal(decodeText(new TextEncoder().encode('\uFEFF' + text)), text, 'a byte-order mark is dropped')
+  assert.equal(decodeText(Uint8Array.from(text, (ch) => ch.charCodeAt(0))), text, 'Windows-1252 bytes')
 })

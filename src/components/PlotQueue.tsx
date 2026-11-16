@@ -11,7 +11,7 @@
  *
  *   - "Look up every plot", for a file of 2 to 100 plots; a larger file is told to go one by one.
  *   - Each row shows what GFC2020 and Hansen say, or why the plot was not looked up, with a count
- *     and a Stop button while it runs.
+ *     of the plots that have an answer and a Stop button while it runs.
  *   - A plot not looked up has "Try again"; "Print all evidence sheets" prints one page per plot.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -21,13 +21,14 @@
  *     plot's "Try again" keeps the same two-second spacing as the run. No server route is added:
  *     each plot goes to /api/lookup as any lookup does.
  *   The print-all sheets
- *     Rendered hidden, one PlotResult or SpotResult per answered plot, each on its own page, and
- *     marked for print by the same PrintSheet button as a single sheet.
+ *     Rendered hidden by globals.css, one PlotResult or SpotResult per answered plot, each on its
+ *     own page with the sheet's title, time and method, and marked for print by the same
+ *     PrintSheet button as a single sheet.
  *
  * → ../lib/plot-queue.ts, ./PlotLookup.tsx, ./PointLookup.tsx, ./EvidenceSheet.tsx
  * → ../../scripts/plot-queue.test.mjs, ../../scripts/file-check-browser.mjs
  */
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { NotAvailable } from "@/components/NotAvailable";
 import { PlotResult } from "@/components/PlotLookup";
 import { SpotResult } from "@/components/PointLookup";
@@ -59,7 +60,7 @@ const BUTTON = "rounded-md bg-overlay px-3 py-1 font-medium";
 /* One for the page, so two tables, or a run and a retry, never send faster than the limit together (P4R-2). */
 const PAGE_PACER: Pacer = { nextStart: 0 };
 
-type Row = Outcome & { at?: Date };
+type Row = Outcome;
 
 async function lookup(request: Record<string, unknown>, signal: AbortSignal): Promise<Reply> {
   const response = await fetch("/api/lookup", {
@@ -68,7 +69,10 @@ async function lookup(request: Record<string, unknown>, signal: AbortSignal): Pr
     body: JSON.stringify(request),
     signal,
   });
-  return { status: response.status, body: await response.json().catch(() => null) };
+  /* A good status with no answer in it is no answer: the row says so and can be tried again (review CR4-5). */
+  const body = await response.json().catch(() => null);
+  const answer = !!body && typeof body === "object" && ("point" in body || "gfc2020" in body);
+  return { status: response.ok && !answer ? 502 : response.status, body };
 }
 
 const nameOf = (plot: unknown) => {
@@ -105,14 +109,15 @@ function Lines({ body }: { body: unknown }) {
   );
 }
 
-function Full({ plot, row }: { plot: unknown; row: Row & { state: "answered" } }) {
+/* Memoised: the hidden print copies would otherwise all redraw each time one more row answers (review CR4-9). */
+const Full = memo(function Full({ plot, row }: { plot: unknown; row: Row & { state: "answered" } }) {
   const request = requestFor(plot) ?? {};
   return "point" in (row.body as object) ? (
-    <SpotResult answer={row.body as LookupAnswer} />
+    <SpotResult answer={row.body as LookupAnswer} sheetName={nameOf(plot)} />
   ) : (
-    <PlotResult answer={row.body as PlotAnswer} place={request} at={row.at ?? new Date()} />
+    <PlotResult answer={row.body as PlotAnswer} place={request} />
   );
-}
+});
 
 export function PlotQueue({ plots }: { plots: unknown[] }) {
   const [rows, setRows] = useState<(Row | null)[]>([]);
@@ -137,14 +142,17 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
     await runQueue({
       plots: indexes.map((i) => plots[i]),
       send: lookup,
-      onOutcome: (k, outcome) => setRows((now) => Object.assign([...now], { [indexes[k]]: { ...outcome, at: new Date() } })),
+      /* Stop marks every plot still to go "not looked up"; a row that already holds an answer keeps it (review RV4-6). */
+      onOutcome: (k, outcome) =>
+        setRows((now) =>
+          outcome.state === "not-looked-up" && now[indexes[k]]?.state === "answered" ? now : Object.assign([...now], { [indexes[k]]: outcome }),
+        ),
       stopped: () => stop.current,
       pacer: PAGE_PACER,
     });
     setRunning(false);
   }
 
-  const done = rows.filter((r) => r && r.state !== "not-sent").length;
   const answered = rows.flatMap((r, i) => (r?.state === "answered" ? [{ row: r, i }] : []));
 
   return (
@@ -159,7 +167,7 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
             {STOP}
           </button>
         )}
-        {rows.length > 0 && <p data-queue-count className="text-sm">{queueCount(done, plots.length)}</p>}
+        {rows.length > 0 && <p data-queue-count className="text-sm">{queueCount(answered.length, plots.length)}</p>}
         {answered.length > 0 && !running && (
           <span data-print-all>
             <PrintSheet target={sheets} label={PRINT_ALL_SHEETS} />
@@ -208,7 +216,7 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
         </table>
       )}
       {open !== null && rows[open]?.state === "answered" && <Full key={open} plot={plots[open]} row={rows[open] as Row & { state: "answered" }} />}
-      <div ref={sheets} data-all-sheets className="hidden print:block">
+      <div ref={sheets} data-all-sheets>
         {answered.map(({ row, i }) => (
           <div key={i} className="break-after-page">
             <Full plot={plots[i]} row={row as Row & { state: "answered" }} />

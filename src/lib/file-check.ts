@@ -31,8 +31,9 @@
  *     same width) still costs every pair, so the whole file shares one budget of comparisons, set
  *     from task 11's timing to stay well under 10 seconds.
  *   ISO country codes
- *     The runtime's own region list, less the codes ISO leaves unassigned or reserves (EU, UN,
- *     UK, Q and X codes, ZZ). ponytail: Kosovo's XK is refused with them; add it if the EU uses it.
+ *     The 249 codes ISO 3166-1 assigns, written out. The runtime's own region list also names
+ *     retired and reserved codes (SU, YU, DD, AC), and differs between server and browser, so it
+ *     is not used (review CR4-2). ponytail: Kosovo's XK is not ISO's; add it if the EU uses it.
  *
  * → ../../scripts/file-check.test.mjs
  * → eu-file-rules.ts, geometry.ts
@@ -199,13 +200,17 @@ function members(plot: Plot, type: string, list: unknown[], where: string) {
 }
 
 const LOWER = new Map(EU_PROPERTIES.map((name) => [name.toLowerCase(), name]))
-const REGIONS = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' })
-const NOT_ASSIGNED = /^(Q[M-Z]|X[A-Z]|ZZ|EU|EZ|UN|UK)$/
+const ISO2 = new Set(
+  ('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ ' +
+    'CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR ' +
+    'GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP ' +
+    'KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT ' +
+    'MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW ' +
+    'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ ' +
+    'UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' '),
+)
 
-export function isIso2(code: unknown): boolean {
-  if (typeof code !== 'string' || !/^[A-Z]{2}$/.test(code) || NOT_ASSIGNED.test(code)) return false
-  return REGIONS.of(code) !== undefined
-}
+export const isIso2 = (code: unknown): boolean => typeof code === 'string' && ISO2.has(code)
 
 /* Returns whether the plot has a ProducerCountry. */
 function properties(plot: Plot, value: unknown, type: string | null): boolean {

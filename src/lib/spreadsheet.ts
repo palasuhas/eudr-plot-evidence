@@ -17,6 +17,9 @@
  * THE DETAIL, FOR DEVELOPERS
  *
  *   readCsv
+ *     Stops with 'too-big' the moment a cap is passed, so a file of millions of line breaks is
+ *     never held whole (review P4S-M1), and with 'unclosed-quote' when a quotation mark never
+ *     closes, since every row after it would be one cell (review RV4-9).
  *     A few lines of the project's own, not a package (plan 4, task 13). The delimiter is whichever
  *     of comma or semicolon appears more often outside quotes in the first line. A quoted field
  *     may hold either, a doubled quote, or a line break; it stays one row, so row numbers match
@@ -32,6 +35,7 @@
  * → file-check.ts, ../app/api/spreadsheet/route.ts
  * → ../../docs/plans/4-finish/finish-tasks.md#13-the-spreadsheet-reader
  */
+import 'server-only'
 import { EU_POINT_MIN_HECTARES } from './eu-file-rules'
 
 export type Kind = 'latitude' | 'longitude' | 'hectares' | 'text'
@@ -69,7 +73,7 @@ function delimiter(text: string): ',' | ';' {
   return semicolons > commas ? ';' : ','
 }
 
-export function readCsv(text: string): Sheet {
+export function readCsv(text: string): Sheet | 'too-big' | 'unclosed-quote' {
   const sep = delimiter(text)
   const records: string[][] = []
   let cells: string[] = []
@@ -91,13 +95,18 @@ export function readCsv(text: string): Sheet {
       i++
     } else if (ch === '"') quoted = !quoted
     else if (quoted) cell += ch
-    else if (ch === sep) endCell()
-    else if (ch === '\n' || ch === '\r') {
+    else if (ch === sep) {
+      endCell()
+      if (cells.length >= MAX_CSV_COLUMNS) return 'too-big' // a separator means one more cell follows
+    } else if (ch === '\n' || ch === '\r') {
       if (ch === '\r' && text[i + 1] === '\n') i++
       endRow()
+      if (records.length > MAX_CSV_ROWS + 1) return 'too-big' // the heading is a record too
     } else cell += ch
   }
+  if (quoted) return 'unclosed-quote'
   if (cell || cells.length) endRow()
+  if (records.length > MAX_CSV_ROWS + 1) return 'too-big'
   const [headings = [], ...rest] = records
   return { headings: headings.map((h) => h.trim()), rows: rest.map((cells, i) => ({ row: i + 2, cells })) }
 }

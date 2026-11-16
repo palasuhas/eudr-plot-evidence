@@ -21,6 +21,9 @@
  *     Marks <html> with data-printing and the result with data-print-target, then opens the
  *     browser's print. globals.css hides everything else in print while the mark is on, and the
  *     mark comes off on afterprint. Print-to-PDF is the browser's; no PDF library (plan 4).
+ *   SheetHeader, SheetFooter
+ *     The title, the server's time for the lookup, and the method address. Hidden on screen and
+ *     on a person's own Ctrl+P; shown only inside the marked result (review RV4-11).
  *   OutlineSketch
  *     The outline drawn flat, with longitude narrowed by the cosine of the plot's latitude so the
  *     shape is not stretched. Not a map: no scale, no background.
@@ -28,9 +31,34 @@
  * → ./PlotLookup.tsx, ../app/globals.css
  * → ../../scripts/evidence-sheet-browser.mjs
  */
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { Polygon } from "@/lib/geometry";
-import { OUTLINE_LABEL, PRINT_SHEET } from "@/lib/wording";
+import { OUTLINE_LABEL, PRINT_SHEET, SHEET_METHOD, SHEET_NOTE, SHEET_TITLE, lookedUpAt } from "@/lib/wording";
+
+/* A sheet's top and bottom, on paper only: globals.css shows them while a sheet is printing. An
+ * outline's result and a point's share them, so every sheet has its title, time and method (RV4-2). */
+export function SheetHeader({ name, at, children }: { name: string | null; at: string; children?: ReactNode }) {
+  return (
+    <header data-sheet-header className="flex-col gap-2">
+      <h2 className="text-lg font-semibold">{SHEET_TITLE}</h2>
+      {name && <p className="font-medium">{name}</p>}
+      {children}
+      <p className="text-sm">{lookedUpAt(at)}</p>
+    </header>
+  );
+}
+
+export function SheetFooter() {
+  const method = new URL("/method", window.location.origin).href;
+  return (
+    <footer data-sheet-footer className="flex-col gap-1 text-sm">
+      <p>{SHEET_NOTE}</p>
+      <p>
+        {SHEET_METHOD} <a href={method}>{method}</a>
+      </p>
+    </footer>
+  );
+}
 
 export function PrintSheet({ target, label = PRINT_SHEET }: { target: RefObject<HTMLElement | null>; label?: string }) {
   function print() {

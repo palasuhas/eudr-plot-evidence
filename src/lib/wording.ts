@@ -130,6 +130,9 @@ export const NEEDS_YOU =
 /* The spreadsheet reader (plan 4, task 13). Code describes each column; the person picks. */
 export const BUILD_PLOTS = 'Build the plot file'
 export const CSV_UNREADABLE = 'The spreadsheet could not be read. Please save it as CSV and try again.'
+export const CSV_UNCLOSED_QUOTE =
+  'A quotation mark in the spreadsheet is never closed, so its rows cannot be told apart. Please close it and try again.'
+export const DOWNLOAD_BUILT = 'Download the plot file'
 export const CSV_EMPTY = 'That spreadsheet has no rows under its headings.'
 export const CSV_PICK_BOTH = 'Pick the column that holds latitudes and the one that holds longitudes.'
 export const CSV_SAME_COLUMN = 'Latitude and longitude must come from two different columns.'
@@ -160,8 +163,9 @@ export const plotsBuilt = (plots: number) => `${plots === 1 ? 'One plot' : `${pl
 /* The evidence sheet (plan 4, task 14): a print layout of a result the page already holds. */
 export const PRINT_SHEET = 'Print evidence sheet'
 export const SHEET_TITLE = 'Evidence sheet: what public maps show for this plot'
-export const lookedUpAt = (at: Date) =>
-  `Looked up ${at.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'long' })}.`
+/* `at` is the server's stamp on the answer, shown in the reader's own time zone, which timeStyle long names. */
+export const lookedUpAt = (at: string) =>
+  `Looked up ${new Date(at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'long' })}.`
 export const SHEET_NOTE =
   'Each line says what its named map shows for this plot, with its source. S3 draws no conclusion from them.'
 export const SHEET_METHOD = 'How each map was read, and what it can and cannot show:'

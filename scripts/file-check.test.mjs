@@ -34,6 +34,7 @@ import { EU_FILE_RULES, TYPE_II_COUNTRY } from '@/lib/eu-file-rules'
 import { MAX_BODY_BYTES } from '@/lib/geometry'
 import * as wording from '@/lib/wording'
 import { POST } from '@/app/api/file-check/route'
+import { corrections } from '@/lib/file-correct'
 
 const eu = (name) => JSON.parse(readFileSync(new URL(`fixtures/eu/${name}.geojson`, import.meta.url), 'utf8'))
 const codes = (result) => {
@@ -111,6 +112,10 @@ test('every other rule is found, each beside the same plot without it', () => {
 test('ISO codes: real two-letter codes pass, reserved and three-letter ones do not', () => {
   for (const code of ['BR', 'CI', 'AO', 'CM', 'GB']) assert.ok(isIso2(code), code)
   for (const code of ['BRA', 'br', 'UK', 'EU', 'XX', 'ZZ', 'QM', '']) assert.ok(!isIso2(code), code)
+  /* Retired and reserved codes the runtime's region list still names (review CR4-2). */
+  for (const code of ['SU', 'YU', 'DD', 'AN', 'FX', 'AC', 'EA', 'XK']) assert.ok(!isIso2(code), code)
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  assert.equal([...letters].flatMap((a) => [...letters].map((b) => a + b)).filter(isIso2).length, 249, 'ISO 3166-1 assigns 249 codes')
 })
 
 test('plots without a ProducerCountry are counted, not called faults', () => {
@@ -180,6 +185,15 @@ test('nothing the check can show reads as a verdict', () => {
     wording.FILE_NOT_CHECKED,
     wording.tooManyPlots(10_001, 10_000),
     wording.csvTooBig(100, 10_000),
+    /* Every fixed sentence the app can show, so a new one cannot slip a verdict past this (review RV4-14). */
+    ...Object.values(wording).filter((v) => typeof v === 'string'),
+    ...corrections(JSON.parse(readFileSync(new URL('fixtures/eu/many-producers.geojson', import.meta.url), 'utf8'))).map((c) => c.change),
+    wording.rowProblem({ row: 3, reason: 'area' }),
+    wording.columnSentence({ looksLike: ['latitude'], blank: 2, range: { min: 1, max: 2 } }),
+    wording.plotsBuilt(3),
+    wording.queueCount(2, 4),
+    wording.tooManyForQueue(101, 100),
+    wording.lookedUpAt('2026-11-16T10:00:00Z'),
   ]
   assert.match('This file is valid.', VERDICT)
   assert.match('The file passes.', VERDICT)
