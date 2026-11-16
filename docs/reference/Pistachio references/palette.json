@@ -1,0 +1,66 @@
+{
+  "hues": {
+    "shell": 36,
+    "brown": 33,
+    "plum": 346
+  },
+  "shares": {
+    "shellFamily": 0.9336297001418024,
+    "plum": 0.0663702998581977,
+    "plumOfGradient": 0.1109955284260324
+  },
+  "greenHue": 145,
+  "light": {
+    "layers": {
+      "page": "#FCF9F5",
+      "panel": "#F5F0E8",
+      "control": "#EFE7DC",
+      "menu": "#E7DED1"
+    },
+    "text": {
+      "ink": "#2E1E22",
+      "body": "#4F3E42",
+      "muted": "#62584D",
+      "faint": "#6A6157"
+    },
+    "lines": {
+      "hairline": "#DFD7CD",
+      "outline": "#8B7B69"
+    },
+    "accent": {
+      "plum": "#8B4757",
+      "brown": "#7B5C35",
+      "error": "#BC242C",
+      "green": "#206F41"
+    }
+  },
+  "dark": {
+    "layers": {
+      "page": "#171410",
+      "panel": "#25221C",
+      "control": "#312D26",
+      "menu": "#3C372F"
+    },
+    "text": {
+      "ink": "#F0E6E8",
+      "body": "#D8CBCE",
+      "muted": "#B5AB9D",
+      "faint": "#A8A095"
+    },
+    "lines": {
+      "hairline": "#36332D",
+      "outline": "#8B8072"
+    },
+    "accent": {
+      "plum": "#D49AA7",
+      "brown": "#C29B6A",
+      "error": "#F57E83",
+      "green": "#45B674"
+    }
+  },
+  "gradient": {
+    "plum": "#9D475B",
+    "brown": "#8E683A",
+    "measuredMidpoint": 11
+  }
+}

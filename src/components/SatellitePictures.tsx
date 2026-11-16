@@ -25,6 +25,7 @@
  *
  * → ../lib/sources/sentinel2.ts, ../lib/pictures.ts, ../lib/wording.ts
  */
+import { ERROR, GREY } from "@/components/ui";
 import { useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
@@ -65,19 +66,19 @@ export function SatellitePictures({ place }: { place: PlaceSent }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" onClick={show} disabled={since !== null} className="self-start rounded-md bg-overlay px-4 py-2 font-medium">
+      <button type="button" onClick={show} disabled={since !== null} className={`${GREY} self-start`}>
         <Busy since={since} idle={SHOW_PICTURES} busy={PICTURES_BUSY} />
       </button>
 
       {error && (
-        <p role="alert" className="rounded-md border border-line bg-raised px-3 py-2">
+        <p role="alert" className={ERROR}>
           {error}
         </p>
       )}
 
       {answer && (
-        <section aria-live="polite" data-pictures className="flex flex-col gap-3 rounded-md border border-line bg-raised p-4">
-          <p className="text-sm text-muted">{PICTURE_WORDS}</p>
+        <section aria-live="polite" data-pictures className="flex flex-col gap-3 rounded-control border border-line bg-raised p-4">
+          <p className="text-13 text-muted">{PICTURE_WORDS}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             {([
               [BEFORE_PICTURE, answer.before],
@@ -92,9 +93,9 @@ export function SatellitePictures({ place }: { place: PlaceSent }) {
                 ) : (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element -- a data: URL from our own server; next/image adds nothing here */}
-                    <img src={picture.image} alt={pictureAlt(picture.date)} className="w-full rounded-md" />
-                    <p className="text-sm">{picture.date}</p>
-                    <p className="text-sm text-muted">{cloudSentence(picture.cloudCover)}</p>
+                    <img src={picture.image} alt={pictureAlt(picture.date)} className="w-full rounded-control" />
+                    <p className="text-13">{picture.date}</p>
+                    <p className="text-13 text-muted">{cloudSentence(picture.cloudCover)}</p>
                   </>
                 )}
               </figure>

@@ -94,12 +94,21 @@ export const DRAW_OUTLINE = 'Draw an outline'
 export const DRAW_CIRCLE = 'Drop a circle'
 export const EDIT_SHAPE = 'Move or reshape'
 export const CLEAR_SHAPE = 'Clear'
-export const LOOK_UP_PLOT = 'Look up this plot'
+/* The one button on the lookup page, the same words for every way in (plan 5, task 4). */
+export const LOOK_UP = 'Look up'
+export const LOOKING_UP = 'Looking up…'
+/* Heard by a screen reader when a result arrives in the pane; never shown (owner, 2026-11-16, P5R-14). */
+export const RESULT_SHOWN = 'The result is shown.'
 export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can still be looked up.'
 
 /* The EU file check (plan 4, task 11). The rules' own sentences live beside their sources in
  * eu-file-rules.ts; these are the card's words around them. None calls a file valid or accepted. */
 export const CHECK_FILE = 'Check file'
+/* The file check page's two sections and its fault count (plan 5, task 5). */
+export const FILE_SECTION = 'The file'
+export const FOUND_SECTION = 'What the check found'
+/* Every place in the file that breaks a rule, the sum of the list's own counts (owner, 2026-11-16, P5R-6). */
+export const faultCount = (places: number) => (places === 1 ? 'One place to fix' : `${places.toLocaleString('en')} places to fix`)
 /* "Too large", not "over 4 MB": the limit counts the request, which is a little larger than the file
  * (wrap-up, P4R-5). 4 MB is geometry.ts's MAX_BODY_BYTES; scripts/file-check.test.mjs fails if the
  * two drift apart. */

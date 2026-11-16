@@ -36,9 +36,10 @@
  * → ../lib/file-check.ts, ../app/api/file-check/route.ts, ../lib/eu-file-rules.ts, ../lib/file-correct.ts,
  *   ../lib/spreadsheet.ts, ../app/api/spreadsheet/route.ts
  */
+import { CHIP, ERROR, FIELD, FILLED, FRAME, GREY, OUTLINE } from "@/components/ui";
 import { useMemo, useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
-import { GEOMETRY_TYPES, type FileCheck as Result } from "@/lib/file-check";
+import { GEOMETRY_TYPES, placesToFix, type FileCheck as Result } from "@/lib/file-check";
 import { MAX_BODY_BYTES, featuresOf } from "@/lib/geometry";
 import { decodeText } from "@/lib/file-text";
 import { PlotQueue } from "@/components/PlotQueue";
@@ -54,6 +55,9 @@ import {
   plotsBuilt,
   rowProblem,
   CHECK_FILE,
+  FILE_SECTION,
+  FOUND_SECTION,
+  faultCount,
   CORRECTIONS_HEADING,
   CORRECTIONS_HINT,
   CROSSINGS_UNCHECKED,
@@ -68,13 +72,11 @@ import {
   plotsChecked,
 } from "@/lib/wording";
 
-const FIELD = "w-full rounded-md border border-line bg-raised px-3 py-2";
-const BUTTON = "rounded-md bg-overlay px-4 py-2 font-medium";
 
 /* An EU sentence's source line: each page it rests on, by name and section. */
 function Sources({ sources }: { sources: readonly EuSource[] }) {
   return (
-      <p className="text-sm">
+      <p className="text-13">
         Source:{" "}
         {sources.map(({ page, section }, i) => (
           <span key={i}>
@@ -95,7 +97,7 @@ function Rule({ code, where }: { code: EuRuleCode; where?: string }) {
   return (
     <li data-fault={code} className="flex flex-col gap-1">
       <p>{sentence}</p>
-      {where && <p className="text-sm text-muted">{where}</p>}
+      {where && <p className="text-13 text-muted">{where}</p>}
       <Sources sources={sources} />
     </li>
   );
@@ -113,7 +115,9 @@ function Report({ result }: { result: Result }) {
   const clean = result.plots.length - broken.length;
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">{plotsChecked(result.plots.length)}</p>
+      <p className="text-13 text-muted">{plotsChecked(result.plots.length)}</p>
+      {broken.length > 0 && (
+      <div tabIndex={0} role="region" aria-label="Faults by plot" data-faults className={`${FRAME} flex flex-col gap-4 py-3`}>
       {broken.map(({ plot, i }) => (
         <section key={i} data-plot-check className="flex flex-col gap-2">
           <h3 className="font-semibold">{plotLabel(plot.name, i)}</h3>
@@ -122,9 +126,11 @@ function Report({ result }: { result: Result }) {
               <Rule key={fault.code} code={fault.code} where={faultWhere(fault.where, fault.count)} />
             ))}
           </ul>
-          {plot.crossingsUnchecked && <p className="text-sm">{CROSSINGS_UNCHECKED}</p>}
+          {plot.crossingsUnchecked && <p className="text-13">{CROSSINGS_UNCHECKED}</p>}
         </section>
       ))}
+      </div>
+      )}
       {broken.length === 0 ? (
         <p data-no-rule-broken className="font-medium">{noRuleBroken(EU_PAGES.geojson)}</p>
       ) : (
@@ -132,7 +138,7 @@ function Report({ result }: { result: Result }) {
       )}
       {result.withoutCountry > 0 && (
         <div data-type-ii className="flex flex-col gap-1">
-          <p className="text-sm">{TYPE_II_COUNTRY.sentence(result.withoutCountry)}</p>
+          <p className="text-13">{TYPE_II_COUNTRY.sentence(result.withoutCountry)}</p>
           <Sources sources={TYPE_II_COUNTRY.sources} />
         </div>
       )}
@@ -170,13 +176,13 @@ function Corrections({ file, result }: { file: unknown; result: Extract<Result, 
   const fixes = new Map<string, number>();
   for (const c of list) fixes.set(`${c.plot}:${c.code}`, (fixes.get(`${c.plot}:${c.code}`) ?? 0) + 1);
   const needsYou = result.plots.some((p, i) => p.crossingsUnchecked || p.faults.some((f) => (fixes.get(`${i}:${f.code}`) ?? 0) < f.count));
-  if (list.length === 0) return needsYou ? <p className="text-sm">{NEEDS_YOU}</p> : null;
+  if (list.length === 0) return needsYou ? <p className="text-13">{NEEDS_YOU}</p> : null;
 
   return (
-    <section data-corrections className="flex flex-col gap-3 border-t border-line pt-4">
+    <section data-corrections className="flex flex-col gap-3">
       <h3 className="font-semibold">{CORRECTIONS_HEADING}</h3>
-      <p className="text-sm">{CORRECTIONS_HINT}</p>
-      <ul className="flex flex-col gap-2">
+      <p className="text-13">{CORRECTIONS_HINT}</p>
+      <ul tabIndex={0} role="region" aria-label={CORRECTIONS_HEADING} className={`${FRAME} flex flex-col gap-2 py-2`}>
         {list.map((c) => (
           <li key={c.id}>
             <label className="flex items-start gap-2">
@@ -199,10 +205,10 @@ function Corrections({ file, result }: { file: unknown; result: Extract<Result, 
           </li>
         ))}
       </ul>
-      <button type="button" onClick={() => download(applyCorrections(file, ticked), "corrected.geojson")} disabled={ticked.size === 0} className={`${BUTTON} self-start`}>
+      <button type="button" onClick={() => download(applyCorrections(file, ticked), "corrected.geojson")} disabled={ticked.size === 0} className={`${OUTLINE} self-start`}>
         {DOWNLOAD_CORRECTED}
       </button>
-      {needsYou && <p className="text-sm">{NEEDS_YOU}</p>}
+      {needsYou && <p className="text-13">{NEEDS_YOU}</p>}
     </section>
   );
 }
@@ -216,9 +222,9 @@ function ColumnPicker({ columns, since, onBuild }: { columns: Column[]; since: n
   const [choice, setChoice] = useState<Picked>({ latitude: null, longitude: null, area: null, name: null });
   const heading = (c: Column, i: number) => c.heading || `Column ${i + 1}`;
   return (
-    <section data-columns className="flex flex-col gap-3 rounded-md border border-line bg-raised p-4">
-      <p className="text-sm">{COLUMNS_HINT}</p>
-      <table className="w-full text-sm">
+    <section data-columns className="flex flex-col gap-3">
+      <p className="text-13">{COLUMNS_HINT}</p>
+      <table className="w-full text-13">
         <tbody>
           {columns.map((c, i) => (
             <tr key={i} data-column={i} className="border-t border-line">
@@ -231,7 +237,7 @@ function ColumnPicker({ columns, since, onBuild }: { columns: Column[]; since: n
       <div className="grid gap-3 sm:grid-cols-2">
         {(Object.keys(COLUMN_ROLES) as Role[]).map((role) => (
           <label key={role} className="flex flex-col gap-1">
-            <span className="text-sm text-muted">{COLUMN_ROLES[role]}</span>
+            <span className="text-13 text-muted">{COLUMN_ROLES[role]}</span>
             <select
               name={`column-${role}`}
               value={choice[role] ?? ""}
@@ -252,7 +258,7 @@ function ColumnPicker({ columns, since, onBuild }: { columns: Column[]; since: n
         type="button"
         disabled={since !== null || choice.latitude === null || choice.longitude === null}
         onClick={() => onBuild(choice)}
-        className={`${BUTTON} self-start`}
+        className={`${GREY} self-start`}
       >
         <Busy since={since} idle={BUILD_PLOTS} busy="Building…" />
       </button>
@@ -301,10 +307,12 @@ export function FileCheck() {
   }
 
   return (
-    <div className="mt-6 flex flex-col gap-4">
+    <div className="mt-6 flex flex-col">
+      <section aria-labelledby="file-section" className="flex flex-col gap-3">
+      <h2 id="file-section" className="text-17 font-semibold">{FILE_SECTION}</h2>
       <form action={check} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted">Paste a GeoJSON plot file or a spreadsheet saved as CSV, or choose one</span>
+          <span className="text-13 text-muted">Paste a GeoJSON plot file or a spreadsheet saved as CSV, or choose one</span>
           <textarea
             name="file-check"
             value={text}
@@ -312,7 +320,7 @@ export function FileCheck() {
             rows={4}
             spellCheck={false}
             placeholder='{"type": "FeatureCollection", "features": [...]}'
-            className={`${FIELD} font-mono text-sm`}
+            className={`${FIELD} font-mono text-13`}
           />
         </label>
         <div className="flex flex-wrap items-center gap-3">
@@ -321,31 +329,38 @@ export function FileCheck() {
             aria-label="Choose a GeoJSON plot file or a CSV spreadsheet to check"
             accept=".geojson,.json,.csv,application/geo+json,application/json,text/csv"
             onChange={async (e) => setText(decodeText((await e.target.files?.[0]?.arrayBuffer()) ?? new ArrayBuffer(0)))}
-            className="text-sm"
+            className="text-13"
           />
-          <button type="submit" disabled={since !== null || !text.trim()} className={BUTTON}>
+          <button type="submit" disabled={since !== null || !text.trim()} className={`${FILLED} self-start`}>
             <Busy since={since} idle={CHECK_FILE} busy="Checking…" />
           </button>
         </div>
       </form>
       {error && (
-        <p role="alert" className="rounded-md border border-line bg-raised px-3 py-2">
+        <p role="alert" className={ERROR}>
           {error}
         </p>
       )}
       {sheet && <ColumnPicker key={sheet.csv} columns={sheet.columns} since={since} onBuild={(choice) => build(sheet.csv, choice)} />}
+      </section>
       {result && (
-        <section aria-live="polite" data-file-check className="flex flex-col gap-4 rounded-md border border-line bg-raised p-4">
+        <section aria-live="polite" aria-labelledby="found-section" data-file-check className="mt-4 flex flex-col gap-4 border-t border-line pt-4">
+          <div className="flex items-center gap-2">
+            <h2 id="found-section" className="text-17 font-semibold">{FOUND_SECTION}</h2>
+            <span data-fault-count className={CHIP}>
+              {faultCount(placesToFix(result.check, result.problems?.length))}
+            </span>
+          </div>
           {result.problems && (
             <div data-row-problems className="flex flex-col gap-1">
               {"plots" in result.check && <p className="font-medium">{plotsBuilt(result.check.plots.length)}</p>}
               {"plots" in result.check && (
-                <button type="button" data-download-built onClick={() => download(result.file, "plots.geojson")} className={`${BUTTON} self-start`}>
+                <button type="button" data-download-built onClick={() => download(result.file, "plots.geojson")} className={`${OUTLINE} self-start`}>
                   {DOWNLOAD_BUILT}
                 </button>
               )}
               {result.problems.map((p) => (
-                <p key={p.row} className="text-sm">
+                <p key={p.row} className="text-13">
                   {rowProblem(p)}
                 </p>
               ))}

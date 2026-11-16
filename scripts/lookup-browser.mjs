@@ -52,7 +52,7 @@ async function drive(base) {
       assert.ok(await page.run('!!document.querySelector("input[name=latitude]")'), `no lookup form at ${base}`)
       for (const spot of SPOTS.filter((s) => s.expect in EXPECT)) {
         await page.run(`(() => {
-          document.querySelector('input[name=latitude]').value = ${JSON.stringify(String(spot.latitude))}
+          document.querySelector('input[name=way][value=spot]').click(); document.querySelector('input[name=latitude]').value = ${JSON.stringify(String(spot.latitude))}
           document.querySelector('input[name=longitude]').value = ${JSON.stringify(String(spot.longitude))}
           document.querySelector('input[name=latitude]').form.querySelector('button[type=submit]').click()
         })()`)

@@ -18,15 +18,23 @@
  *   Run `npm run build` first; withServer serves, it does not build. The textarea is React's, so
  *   its value is set through the element's own setter and an input event, as a person typing.
  *
+ *   The page's shape (plan 5, task 5)
+ *     Two headed sections split by a hairline, the fault count as a chip on the second one's
+ *     header, and the fault list in a frame that scrolls by itself, reached by keyboard, no
+ *     taller than its rows. A folder named after the script gets a screenshot of a file with no
+ *     fault and of one with thirty.
+ *
  * → ../src/components/FileCheck.tsx
  * → ./shoot.mjs
  */
 import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 
 const PORTS = { server: 3168, chrome: 9368 }
+const SHOTS = process.argv[2]
 const clean = readFileSync(new URL('fixtures/eu/many-producers.geojson', import.meta.url), 'utf8')
 const broken = JSON.parse(clean)
 broken.features[0].properties.ProducerCountry = 'ao' // fixable: written as AO
@@ -42,7 +50,7 @@ async function drive(base) {
   await withChrome(
     async (page) => {
       await page.onNewDocument(WATCH_ERRORS)
-      await page.go(base)
+      await page.go(`${base}/check`)
       await page.run(paste(JSON.stringify(broken)))
       await page.run(`document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]').click()`)
       await page.wait('document.querySelectorAll("[data-plot-check]").length === 2', { timeout: 15_000 })
@@ -81,6 +89,45 @@ async function drive(base) {
       await page.wait('!!document.querySelector("[data-no-rule-broken]")', { timeout: 15_000 })
       assert.match(await page.run('document.querySelector("[data-no-rule-broken]").innerText'), /No rule on the EU's page "EUDR GeoJSON File Description"/)
       console.log("ok   the EU's own file shows that no rule on the page was found broken")
+      const shape = () => page.run(`(() => {
+        const found = document.querySelector('[data-file-check]')
+        const frame = document.querySelector('[data-faults]')
+        return {
+          headings: [...document.querySelectorAll('main h2')].map((h) => h.innerText),
+          hairline: getComputedStyle(found).borderTopWidth,
+          gap: [getComputedStyle(found).marginTop, getComputedStyle(found).paddingTop],
+          chip: document.querySelector('[data-fault-count]')?.innerText,
+          // The list's own count of places: each fault is one, plus its "N more like it" (P5R-6).
+          places: [...document.querySelectorAll('[data-fault]')].reduce((n, li) => n + 1 + Number(/([\\d,]+) more like it/.exec(li.innerText)?.[1].replace(/,/g, '') ?? 0), 0),
+          chipInView: document.querySelector('[data-fault-count]').getBoundingClientRect().bottom <= innerHeight,
+          frame: frame && { tab: frame.tabIndex, role: frame.getAttribute('role'), label: frame.getAttribute('aria-label'), scrolls: frame.scrollHeight > frame.clientHeight + 1, overflow: getComputedStyle(frame).overflowY },
+        }
+      })()`)
+      await page.theme('light')
+      const none = await shape()
+      assert.deepEqual(none.headings, ['The file', 'What the check found'], 'the two sections')
+      assert.equal(none.hairline, '1px', 'no hairline between the sections')
+      assert.deepEqual(none.gap, ['16px', '16px'], 'the hairline is not 16 pixels from each section')
+      assert.equal(none.chip, '0 places to fix', 'the fault count chip, no fault')
+      if (SHOTS) await page.shot(path.join(SHOTS, 'task-5-no-fault-light-1440.png'))
+
+      const many = { ...broken, features: Array.from({ length: 30 }, () => broken.features[0]) }
+      await page.run(paste(JSON.stringify(many)))
+      await page.run(`document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]').click()`)
+      await page.wait('document.querySelectorAll("[data-plot-check]").length === 30', { timeout: 15_000 })
+      const thirty = await shape()
+      assert.ok(thirty.places >= 30, `only ${thirty.places} places in the list`)
+      assert.equal(thirty.chip, `${thirty.places.toLocaleString('en')} places to fix`, 'the chip does not count the places the list names')
+      assert.ok(thirty.chipInView, 'the fault count is not in view')
+      assert.deepEqual(
+        { tab: thirty.frame.tab, role: thirty.frame.role, scrolls: thirty.frame.scrolls, overflow: thirty.frame.overflow },
+        { tab: 0, role: 'region', scrolls: true, overflow: 'auto' },
+        'the fault list does not scroll in its own frame by keyboard',
+      )
+      assert.ok(thirty.frame.label, 'the fault list frame has no name')
+      assert.equal(none.frame, null, 'a file with no fault drew an empty frame')
+      if (SHOTS) await page.shot(path.join(SHOTS, 'task-5-thirty-faults-light-1440.png'))
+      console.log('ok   two sections split by a 16-pixel hairline; the count chip reads 0 places to fix, then the count of places the list names, in view; the long list scrolls in its own keyboard frame')
 
       /* Task 13: a CSV gets its columns described, the person picks, and each row left out is named. */
       await page.run(paste('Längengrad;Breitengrad;Betrieb\n-4,1;5,1;Hof Nord\n;;\n-5,3;120;Hof Ost\n-5,4;6,4;Hof West'))

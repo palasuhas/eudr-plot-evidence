@@ -24,7 +24,8 @@
  *     "00s", so the button never grows mid-wait.
  *   announcer
  *     One hidden status line, made before anything is said into it: a live region inserted with
- *     its text is not reliably read out.
+ *     its text is not reliably read out. The workspace says a result's arrival into it too
+ *     (./Workspace.tsx), so a wait clears only its own words.
  *
  * → ../lib/waiting.ts, ../../scripts/waiting.test.mjs
  */
@@ -56,7 +57,7 @@ function useElapsed(since: number | null) {
   return since === null ? null : Math.max(0, now - since);
 }
 
-function announcer() {
+export function announcer() {
   let line = document.getElementById("waits");
   if (!line) {
     line = document.createElement("p");
@@ -79,9 +80,10 @@ export function Busy({ since, idle, busy }: { since: number | null; idle: ReactN
   useEffect(() => {
     if (!long) return;
     const line = announcer();
-    line.textContent = `${busy.replace(/…$/, "")}, taking longer than usual`;
+    const said = `${busy.replace(/…$/, "")}, taking longer than usual`;
+    line.textContent = said;
     return () => {
-      line.textContent = "";
+      if (line.textContent === said) line.textContent = "";
     };
   }, [long, busy]);
   return (

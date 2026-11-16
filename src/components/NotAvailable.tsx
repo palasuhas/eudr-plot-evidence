@@ -6,7 +6,8 @@
  *
  * SUMMARY
  *
- *   - Draws the one NOT_AVAILABLE wording, never shortened.
+ *   - Draws the one NOT_AVAILABLE wording, never shortened, in the grey for a missing value:
+ *     a fact about the source, never an error colour.
  *   - Adapted from Odyss, which shortened it to "n.a."; this project's rule is the full words.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -20,5 +21,5 @@
 import { NOT_AVAILABLE } from "@/lib/wording";
 
 export function NotAvailable() {
-  return <span>{NOT_AVAILABLE}</span>;
+  return <span className="text-faint">{NOT_AVAILABLE}</span>;
 }

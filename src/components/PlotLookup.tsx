@@ -26,9 +26,13 @@
  *
  * → ../lib/lookup.ts, ../lib/wording.ts, ./SatellitePictures.tsx
  */
+import { BARE, CHOSEN, ERROR, FIELD, GREY_SM, LABEL, STATUS, STRIP } from "@/components/ui";
 import { useRef, useState } from "react";
+import { Note } from "@/components/Note";
+import { LookUp, ResultPane, useWorkspace } from "@/components/Workspace";
+import { MODES, type Drawn, type Mode } from "@/components/PlotMap";
 import dynamic from "next/dynamic";
-import { Busy, useWaiting } from "@/components/Waiting";
+import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import { SatellitePictures } from "@/components/SatellitePictures";
 import { OutlineSketch, PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
@@ -36,7 +40,10 @@ import { Label, Source } from "@/components/Source";
 import type { PlotAnswer, PlotChoices } from "@/lib/lookup";
 import { send } from "@/lib/send";
 import {
+  CLEAR_SHAPE,
   HANSEN_PLOT_WORDS,
+  LOOKING_UP,
+  MAP_HINT,
   NOT_AVAILABLE,
   NO_VALUE_FOR_PLOT,
   ONE_PLOT_PER_LOOKUP,
@@ -50,8 +57,6 @@ import {
 /* MapLibre needs `window`, so the map is never rendered on the server. */
 const PlotMap = dynamic(() => import("@/components/PlotMap"), { ssr: false });
 
-const FIELD = "w-full rounded-md border border-line bg-raised px-3 py-2";
-const BUTTON = "rounded-md bg-overlay px-4 py-2 font-medium";
 
 /* What the page sends: a drawn shape, a circle or a file, unparsed. Not geometry.ts's Place,
  * which is what the server makes of it (review RV3-3). */
@@ -69,12 +74,12 @@ export function PlotResult({ answer, place }: { answer: PlotAnswer; place: Place
   const { gfc2020, hansen } = answer;
   const sheet = useRef<HTMLElement>(null);
   return (
-    <section ref={sheet} aria-live="polite" data-plot-answer className="flex flex-col gap-4 rounded-md border border-line bg-raised p-4">
+    <section ref={sheet} data-plot-answer className="flex flex-col gap-4">
       {/* The evidence sheet's own header, on paper only (task 14). */}
       <SheetHeader name={answer.plot.name} at={answer.at}>
         <OutlineSketch polygons={answer.plot.polygons} />
       </SheetHeader>
-      <p className="text-sm text-muted">
+      <p className="text-13 text-muted">
         {answer.plot.name ? `${answer.plot.name}. ` : ""}
         {plotSize(answer.plot.hectares)}
       </p>
@@ -95,24 +100,24 @@ export function PlotResult({ answer, place }: { answer: PlotAnswer; place: Place
           <Missing unreachable={hansen.unreachable} map={hansen.source.name} />
         ) : (
           <>
-            <p className="text-sm">{HANSEN_PLOT_WORDS}</p>
-            <table className="w-full max-w-sm text-sm tabular-nums">
+            <p className="text-13">{HANSEN_PLOT_WORDS}</p>
+            <table className="w-full max-w-sm text-13 tabular-nums">
               <thead>
-                <tr className="text-left text-muted">
-                  <th className="py-1 pr-3 font-medium">Year</th>
-                  <th className="py-1 font-medium">Tree cover loss, hectares</th>
+                <tr className="text-muted">
+                  <th className="py-1 pr-3 text-left font-normal">Year</th>
+                  <th className="py-1 text-right font-normal">Tree cover loss, hectares</th>
                 </tr>
               </thead>
               <tbody>
                 {hansen.value.years.map(({ year, hectares }) => (
                   <tr key={year} className="border-t border-line">
                     <td className="py-1 pr-3">{year}</td>
-                    <td className="py-1">{hectares.toLocaleString("en")}</td>
+                    <td className="py-1 text-right">{hectares.toLocaleString("en")}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {hansen.value.notCovered > 0 && <p className="text-sm">{notCoveredSentence(hansen.value.notCovered)}</p>}
+            {hansen.value.notCovered > 0 && <p className="text-13">{notCoveredSentence(hansen.value.notCovered)}</p>}
           </>
         )}
         <Source name={hansen.source.name} link={hansen.source.link} detail={`version ${hansen.source.version}, ${hansen.source.date}`}>Credit: Hansen/UMD/Google/USGS/NASA, CC BY 4.0.</Source>
@@ -125,29 +130,64 @@ export function PlotResult({ answer, place }: { answer: PlotAnswer; place: Place
   );
 }
 
+/* A tool in use looks chosen, as every chosen thing does (review P5D-5). */
+const TOOL = `${GREY_SM} ${CHOSEN}`;
+
 export function PlotLookup() {
+  const { way, ask } = useWorkspace();
   const { since, run } = useWaiting();
   const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent } | null>(null);
   const [choices, setChoices] = useState<PlotChoices["choices"] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [mode, setMode] = useState<Mode>("polygon");
+  const [clear, setClear] = useState(0);
+  const [drawn, setDrawn] = useState<Drawn | null>(null);
+  /* Its status line shows while one of its ways is chosen. A plot picked from the list under Spot
+   * or Country says its refusal in the pane, beside the list, so two refusals never share the
+   * status line (review P5R-5, P5D-3). */
+  const mine = way === "draw" || way === "circle" || way === "file";
+  /* The drawing hint stays on the map until the first shape is finished (owner, 2026-11-16, P5R-12). */
+  const [drawnOnce, setDrawnOnce] = useState(false);
 
-  async function lookUp(place: PlaceSent) {
+  /* A failed pick keeps the list, so another plot can be picked; a failed new file clears it. */
+  async function lookUp(place: PlaceSent, pick = false) {
     setError(null);
+    const claim = ask();
     await run(async () => {
       const sent = await send<PlotAnswer | PlotChoices>("/api/lookup", place);
       const body = "answer" in sent ? sent.answer : null;
       setError("error" in sent ? sent.error : null);
-      setChoices(body && "choices" in body ? body.choices : null);
+      if (body || !pick) setChoices(body && "choices" in body ? body.choices : null);
       setAnswer(body && !("choices" in body) ? { result: body, place } : null);
+      if (body) claim("plot");
     });
   }
 
   return (
-    <div className="mt-6 flex flex-col gap-6">
-      <PlotMap file={text} since={since} onLookUp={(geojson) => lookUp({ geojson })} />
+    <div className="contents">
+      <div hidden={way !== "draw"} className={STRIP}>
+        <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Drawing tools">
+          {MODES.map(([name, label]) => (
+            <button key={name} type="button" aria-pressed={mode === name} onClick={() => setMode(name)} className={TOOL}>
+              {label}
+            </button>
+          ))}
+          <button type="button" disabled={!drawn} onClick={() => setClear((n) => n + 1)} className={BARE}>
+            {CLEAR_SHAPE}
+          </button>
+          <Note name="How to draw">{MAP_HINT}</Note>
+        </div>
+        {/* Drawn only in the shown strip, so a wait runs one timer, not three (review P5D-4). */}
+        {way === "draw" && (
+          <div className="ml-auto">
+            <LookUp since={since} disabled={!drawn} onClick={() => drawn && lookUp({ geojson: drawn })} />
+          </div>
+        )}
+      </div>
 
       <form
+        hidden={way !== "circle"}
         action={(form) =>
           lookUp({
             latitude: form.get("circle-latitude"),
@@ -155,94 +195,123 @@ export function PlotLookup() {
             radiusMetres: form.get("circle-radius"),
           })
         }
-        className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
+        className={STRIP}
       >
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted">Latitude</span>
+        <label className={LABEL}>
+          Latitude
           <input name="circle-latitude" inputMode="decimal" autoComplete="off" required placeholder="-9.9" className={FIELD} />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted">Longitude</span>
+        <label className={LABEL}>
+          Longitude
           <input name="circle-longitude" inputMode="decimal" autoComplete="off" required placeholder="-63.0" className={FIELD} />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted">Radius, metres</span>
+        <label className={LABEL}>
+          Radius, metres
           <input name="circle-radius" inputMode="decimal" autoComplete="off" required placeholder="300" className={FIELD} />
         </label>
-        <button type="submit" disabled={since !== null} className={BUTTON}>
-          <Busy since={since} idle="Look up circle" busy="Looking up…" />
-        </button>
+        {way === "circle" && (
+          <div className="ml-auto">
+            <LookUp since={since} />
+          </div>
+        )}
       </form>
 
-      <form action={() => lookUp({ geojson: text })} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted">Or paste a GeoJSON file, or choose one</span>
+      <form hidden={way !== "file"} action={() => lookUp({ geojson: text })} className={STRIP}>
+        <label className={`${LABEL} min-w-0 flex-1`}>
+          Or paste a GeoJSON file, or choose one
           <textarea
             name="geojson"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            rows={4}
+            rows={2}
             spellCheck={false}
             placeholder='{"type": "Polygon", "coordinates": [[[-63.0, -9.9], ...]]}'
-            className={`${FIELD} font-mono text-sm`}
+            className={`${FIELD} font-mono`}
           />
         </label>
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            type="file"
-            accept=".geojson,.json,application/geo+json,application/json"
-            onChange={async (e) => setText((await e.target.files?.[0]?.text()) ?? "")}
-            className="text-sm"
-          />
-          <button type="submit" disabled={since !== null || !text.trim()} className={BUTTON}>
-            <Busy since={since} idle="Look up file" busy="Looking up…" />
-          </button>
-        </div>
+        <input
+          type="file"
+          accept=".geojson,.json,application/geo+json,application/json"
+          onChange={async (e) => setText((await e.target.files?.[0]?.text()) ?? "")}
+          className="text-13"
+        />
+        {way === "file" && (
+          <div className="ml-auto">
+            <LookUp since={since} disabled={!text.trim()} />
+          </div>
+        )}
       </form>
 
-      {error && (
-        <p role="alert" className="rounded-md border border-line bg-raised px-3 py-2">
+      {mine && error && (
+        <p role="alert" className={STATUS}>
           {error}
         </p>
       )}
 
-      {choices && (
-        <section data-choices className="flex flex-col gap-2 rounded-md border border-line bg-raised p-4">
-          <p>{ONE_PLOT_PER_LOOKUP}</p>
-          <p data-whole-file-pointer className="text-sm text-muted">{WHOLE_FILE_POINTER}</p>
-          <ul className="flex flex-col gap-2">
-            {choices.map((choice, i) => (
-              <li key={i}>
-                {choice.polygons ? (
-                  <button
-                    type="button"
-                    disabled={since !== null}
-                    onClick={() =>
-                      lookUp({
-                        geojson: {
-                          type: "Feature",
-                          properties: { name: choice.name },
-                          geometry: { type: "MultiPolygon", coordinates: choice.polygons },
-                        },
-                      })
-                    }
-                    className="underline"
-                  >
-                    {choice.name ?? `Plot ${i + 1}`}: {plotSize(choice.hectares ?? 0)}
-                  </button>
-                ) : (
-                  <span>
-                    {choice.name ?? `Plot ${i + 1}`}: {choice.error}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div hidden={way === "country"} className="area-map relative min-h-80">
+        <PlotMap
+          file={text}
+          /* Only Draw draws: under any other way a click on the map starts nothing (review P5D-2). */
+          mode={way === "draw" ? mode : "static"}
+          clear={clear}
+          onDrawn={(shape) => {
+            setDrawn(shape);
+            if (shape) setDrawnOnce(true);
+          }}
+        />
+        {way === "draw" && !drawnOnce && (
+          <p data-draw-hint className="pointer-events-none absolute bottom-8 left-2 max-w-sm rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-float">
+            {MAP_HINT}
+          </p>
+        )}
+      </div>
 
-      {/* Keyed by the place, so a new plot never shows the last plot's pictures (wrap-up, P3R-2). */}
-      {answer && <PlotResult key={JSON.stringify(answer.place)} answer={answer.result} place={answer.place} />}
+      <ResultPane id="plot">
+        {choices ? (
+          <section data-choices className="flex flex-col gap-2">
+            <p>{ONE_PLOT_PER_LOOKUP}</p>
+            <p data-whole-file-pointer className="text-13 text-muted">{WHOLE_FILE_POINTER}</p>
+            {/* The strip's "Looking up…" is out of sight under Spot or Country (P5R-5). */}
+            {since !== null && <p role="status" className="text-13 text-muted">{LOOKING_UP}</p>}
+            {!mine && error && (
+              <p role="alert" className={ERROR}>
+                {error}
+              </p>
+            )}
+            <ul className="flex flex-col gap-2">
+              {choices.map((choice, i) => (
+                <li key={i}>
+                  {choice.polygons ? (
+                    <button
+                      type="button"
+                      disabled={since !== null}
+                      onClick={() =>
+                        lookUp({
+                          geojson: {
+                            type: "Feature",
+                            properties: { name: choice.name },
+                            geometry: { type: "MultiPolygon", coordinates: choice.polygons },
+                          },
+                        }, true)
+                      }
+                      className="underline"
+                    >
+                      {choice.name ?? `Plot ${i + 1}`}: {plotSize(choice.hectares ?? 0)}
+                    </button>
+                  ) : (
+                    <span>
+                      {choice.name ?? `Plot ${i + 1}`}: {choice.error}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          /* Keyed by the place, so a new plot never shows the last plot's pictures (wrap-up, P3R-2). */
+          answer && <PlotResult key={JSON.stringify(answer.place)} answer={answer.result} place={answer.place} />
+        )}
+      </ResultPane>
     </div>
   );
 }

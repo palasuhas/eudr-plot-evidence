@@ -131,7 +131,7 @@ function flat(theme, name, ground) {
 
 const resolve = (theme, ground) =>
   Array.isArray(ground)
-    ? over([...colour(theme, ground[0]).slice(0, 3), ground[1]], resolve(theme, ground[2]))
+    ? over([...colour(theme, ground[0]).slice(0, 3), ground[1] ?? colour(theme, ground[0])[3] ?? 1], resolve(theme, ground[2]))
     : flat(theme, ground);
 
 // --- the pair list, which is the actual deliverable --------------------------------------
@@ -144,34 +144,34 @@ const resolve = (theme, ground) =>
 // UI — a glyph, an icon, a control's outline.
 
 const AA = 4.5;
-const AA_LARGE = 3;
+/** A missing value, a placeholder, a glyph, and a field's outline (WCAG's 3 for a control's edge). */
+const NON_TEXT = 3;
+
+/** The four layers from the page up, each sitting on the one before. */
+const LAYERS = ["canvas", "surface", "raised", "overlay"];
+/** The text tiers and the colours that may carry words. Every one sits on every layer. */
+const TEXT = ["ink", "body", "muted", "faint", "accent", "error", "confirm"];
 
 // CONFIGURE: [foreground token, ground, floor, what it is on screen].
 // The fourth field is not decoration — it is what a failure message reads as, and it is the
-// only record of why a pair is in the list at all.
+// only record of why a pair is in the list at all. A ground written `[token, null, under]` is a
+// translucent token at its own opacity, over `under`.
 const PAIRS = [
-  ["ink", "canvas", AA, "headings and text on the page"],
-  ["ink", "surface", AA, "text in a card and the header"],
-  ["ink", "raised", AA, "a control's label"],
-  ["ink", "overlay", AA, "the chosen theme in the switch"],
-  ["muted", "canvas", AA, "quieter text on the page"],
-  ["muted", "surface", AA, "quieter text in a card"],
-  ["muted", "raised", AA, "an unchosen theme in the switch"],
-  ["muted", "overlay", AA, "quieter text on a menu"],
+  ...TEXT.flatMap((fg) => LAYERS.map((bg) => [fg, bg, AA, `${fg} words on the ${bg} layer`])),
+  ...LAYERS.map((bg) => ["ink", ["accent-soft", null, bg], AA, `words on the accent's tint over ${bg}`]),
+  ...LAYERS.map((bg) => ["ink", ["hover", null, bg], AA, `words on a hovered row over ${bg}`]),
+  ["on-accent", "accent", AA, "words on a chosen, accent-filled option"],
+  ["on-gradient", "gradient-from", AA, "white words on the main button's plum end"],
+  ["on-gradient", "gradient-to", AA, "white words on the main button's brown end"],
+  ...LAYERS.map((bg) => ["faint", bg, NON_TEXT, `a missing value or a glyph on ${bg}`]),
+  ...LAYERS.map((bg) => ["outline", bg, NON_TEXT, `a field's outline on ${bg}`]),
 ];
 
-// Two fills that sit against each other. Three different edge treatments, and they do not
-// share a number — see `docs/reference/theme-light.md` §3 and §5, which is where these floors
-// come from:
+// Two fills that sit against each other. Odyss's floors, held by plan 5:
 //
-//   nesting step   a card on the page, a raised step inside it   1.07 light / 1.15 dark
-//   interaction    a hover, a selected row, a recessed track     1.10 – 1.25, both themes
-//   hairline       the line drawn between two planes             1.14 – 1.24 on the lighter
-//
-// A nesting step is allowed to be quiet because it always has its hairline; an interaction
-// state usually has nothing but the fill, so it is the loud one. Light mode has room for
-// about two fill levels before it hits white and hands the rest to edges, which is why these
-// are three floors and not one round number.
+//   layer       a layer on the one under it                    1.05
+//   state       a hover or chosen thing on its ground           1.1, in the right direction
+//   hairline    the line drawn between two planes               1.12
 
 const NEST = 1.05;
 const STATE = 1.1;
@@ -179,14 +179,13 @@ const HAIRLINE = 1.12;
 
 // CONFIGURE: same shape as PAIRS.
 const FILLS = [
-  ["surface", "canvas", NEST, "a card or the header, held off the page"],
-  ["raised", "surface", STATE, "a control inside a card"],
-  ["overlay", "raised", STATE, "the chosen option inside a control"],
-  ["line", "surface", HAIRLINE, "a card's edge"],
+  ...LAYERS.slice(1).map((fg, i) => [fg, LAYERS[i], NEST, `the ${fg} layer held off ${LAYERS[i]}`]),
+  ...LAYERS.map((bg) => ["hover", bg, STATE, `a hover inside ${bg}`]),
+  ...LAYERS.map((bg) => ["accent-soft", bg, STATE, `the accent's tint, a chosen thing, on ${bg}`]),
+  ["line", "surface", HAIRLINE, "a panel's edge"],
+  ["line", "canvas", HAIRLINE, "a hairline on the page"],
 ];
 
-/** The layers from the page up, each sitting on the one before. */
-const LAYERS = ["canvas", "surface", "raised", "overlay"];
 
 // The pairs the app knowingly fails, each on an explicit decision — a brand colour a floor
 // would overrule, a logotype, a gradient stop. **Measured, not deleted.** The floor here is
@@ -237,6 +236,14 @@ test("each layer steps darker in light mode and lighter in dark mode", () => {
     const [under, over] = [LAYERS[i - 1], LAYERS[i]]
     if (!(luminance(colour("light", over)) < luminance(colour("light", under)))) wrong.push(`light: ${over} is not darker than ${under}`)
     if (!(luminance(colour("dark", over)) > luminance(colour("dark", under)))) wrong.push(`dark: ${over} is not lighter than ${under}`)
+  }
+  // A hover steps one further the same way, on every layer (plan 5: "in the right direction").
+  for (const layer of LAYERS) {
+    for (const theme of ["light", "dark"]) {
+      const hovered = luminance(flat(theme, "hover", layer))
+      const ground = luminance(colour(theme, layer))
+      if (theme === "light" ? !(hovered < ground) : !(hovered > ground)) wrong.push(`${theme}: a hover on ${layer} steps the wrong way`)
+    }
   }
   assert.deepEqual(wrong, [], "layers stepping the wrong way")
 })

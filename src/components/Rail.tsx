@@ -1,0 +1,126 @@
+"use client";
+/**
+ * PURPOSE
+ *
+ *   The app's one way around: a column on the left that is always in view, naming each page with
+ *   an icon, marking the one you are on, and keeping the theme switch at its foot. It never
+ *   scrolls away and never moves when a page changes.
+ *
+ * SUMMARY
+ *
+ *   - The app's name, then Look up a plot, Check a plot file, and Sources and method.
+ *   - The current page is marked as every chosen thing is, a layer up and a medium weight, never
+ *     by the accent, and says so to a screen reader.
+ *   - At its foot, a note saying what the app is, and the theme switch.
+ *   - Below 768 pixels wide it folds into a drawer behind a menu button in a slim top bar, the
+ *     browser's own pop-over, closed by Escape, a tap outside or choosing a page.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   PAGES
+ *     Saved plots joins when plan 4 builds it (plan 5, Q7), and the account with sign-in.
+ *   current
+ *     A page is current on its own address and below it, so a later /check/... stays marked.
+ *   go, arrived
+ *     A page change slides through ../lib/transition.ts: down the rail from the right, up it from
+ *     the left. The rail tells it when the new page has rendered.
+ *   Two renderings
+ *     The rail and the phone's drawer draw the same contents; only one is ever displayed, so a
+ *     screen reader meets one. A pop-over cannot also be a rail that is always shown.
+ *
+ * → ./ThemeToggle.tsx, ./Note.tsx, ./icons.tsx, ../app/layout.tsx
+ * → ../../docs/plans/5-interface/interface.md#the-shape
+ */
+import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { arrived, go } from "@/lib/transition";
+import { usePathname, useRouter } from "next/navigation";
+import type { ReactNode } from "react";
+import { BookIcon, FileCheckIcon, GlyphButton, MenuIcon, PinIcon } from "./icons";
+import { Note } from "./Note";
+import { ThemeToggle } from "./ThemeToggle";
+import { CHOSEN } from "./ui";
+
+const PAGES: { href: string; label: string; icon: ReactNode }[] = [
+  { href: "/", label: "Look up a plot", icon: <PinIcon /> },
+  { href: "/check", label: "Check a plot file", icon: <FileCheckIcon /> },
+  { href: "/method", label: "Sources and method", icon: <BookIcon /> },
+];
+
+const ROW = `flex h-control items-center gap-2.5 rounded-control px-2 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
+
+export function Rail() {
+  const path = usePathname();
+  const current = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+  const drawer = useRef<HTMLElement>(null);
+  const router = useRouter();
+  const at = PAGES.findIndex(({ href }) => current(href));
+
+  useLayoutEffect(() => {
+    arrived();
+  }, [path]);
+
+  /* Choosing a page closes the drawer, the page already shown included (review CR5-3). */
+  const close = () => {
+    if (drawer.current?.matches(":popover-open")) drawer.current.hidePopover();
+  };
+  useEffect(close, [path]);
+
+  const contents = (
+    <>
+      <Link href="/" className="px-2 py-1 text-15 font-semibold text-ink">
+        EUDR plot evidence
+      </Link>
+      <ul className="flex flex-col gap-0.5">
+        {PAGES.map(({ href, label, icon }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              aria-current={current(href) ? "page" : undefined}
+              onNavigate={(event) => {
+                if (current(href)) return close();
+                event.preventDefault();
+                go(() => router.push(href), PAGES.findIndex((p) => p.href === href) > at ? "forward" : "backward");
+              }}
+              className={ROW}
+            >
+              {icon}
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-auto flex items-center gap-1">
+        <ThemeToggle />
+        <Note name="About this app">
+          What public forest maps say about a farm plot since the end of 2020, with every source
+          named. It shows what each map says; the conclusion is yours.
+        </Note>
+      </div>
+    </>
+  );
+
+  return (
+    <>
+      <div className="flex items-center justify-between border-b border-line bg-canvas px-4 py-2 md:hidden">
+        <Link href="/" className="text-15 font-semibold text-ink">
+          EUDR plot evidence
+        </Link>
+        <GlyphButton name="Pages" icon={<MenuIcon />} popoverTarget="drawer" />
+      </div>
+      <nav
+        ref={drawer}
+        id="drawer"
+        popover="auto"
+        aria-label="Pages"
+        data-drawer
+        className="fixed inset-y-0 left-0 m-0 hidden h-dvh w-72 flex-col gap-4 bg-canvas p-3 shadow-float open:flex md:hidden"
+      >
+        {contents}
+      </nav>
+      <nav aria-label="Pages" data-rail className="hidden h-full w-56 shrink-0 flex-col gap-4 bg-canvas p-3 md:flex">
+        {contents}
+      </nav>
+    </>
+  );
+}

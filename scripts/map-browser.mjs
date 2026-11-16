@@ -12,7 +12,7 @@
  *   - Fails if the page asked any host but its own, if the map's credit line is missing, or if the
  *     page scrolls sideways at 400 px.
  *   - Pastes an outline and checks the map shows it, then draws a square by clicking its corners,
- *     presses "Look up this plot" and waits for both map lines.
+ *     presses "Look up" and waits for both map lines.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -97,6 +97,9 @@ await withServer(
         await sleep(2500)
         if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-file.png'))}`)
 
+        // The drawing hint is on the map until the first shape is finished (P5R-12).
+        assert.ok(await page.run(`!!document.querySelector('[data-draw-hint]')?.offsetParent`), 'no drawing hint before the first shape')
+
         /* Draw a square by clicking its corners, then the first corner again to close it. */
         await page.run(`document.querySelector('[data-plot-map]').scrollIntoView({ block: 'center' })`)
         await sleep(300)
@@ -112,9 +115,10 @@ await withServer(
           await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at })
           await sleep(250)
         }
-        const lookUp = `[...document.querySelectorAll('button')].find((b) => b.innerText.includes('Look up this plot'))`
+        const lookUp = `[...document.querySelectorAll('button')].find((b) => b.offsetParent && b.innerText.trim() === 'Look up')`
         await page.wait(`!${lookUp}.disabled`, { timeout: 5000 })
-        console.log('ok   a square drawn by clicking its corners')
+        assert.equal(await page.run(`document.querySelector('[data-draw-hint]')`), null, 'the drawing hint stayed after the first shape')
+        console.log('ok   a square drawn by clicking its corners; the drawing hint showed until then')
         if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-drawn.png'))}`)
 
         await page.run(`${lookUp}.click()`)
@@ -129,6 +133,15 @@ await withServer(
         assert.match(shown.gfc2020, /GFC2020/)
         assert.match(shown.hansen, /Global Forest Change/)
         console.log(`ok   the drawn plot looked up: ${shown.size}; both map lines shown`)
+
+        // A screen reader hears the arrival in the one status line (P5R-14); closing the pane
+        // puts focus back on Look up (P5R-13), beside the pane closing at all.
+        await page.wait(`document.getElementById('waits')?.textContent === 'The result is shown.'`, { timeout: 3000 })
+        await page.run(`document.querySelector('[aria-label="Close the result"]').focus()`)
+        await page.run(`document.querySelector('[aria-label="Close the result"]').click()`)
+        await page.wait(`!document.querySelector('[data-result-pane]')`, { timeout: 3000 })
+        assert.ok(await page.run(`document.activeElement === ${lookUp}`), `focus went to ${await page.run('document.activeElement.outerHTML.slice(0, 80)')}`)
+        console.log('ok   the arrival was said in the status line; closing the pane returned focus to Look up')
         if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-answer.png'))}`)
 
         const own = new URL(base).origin

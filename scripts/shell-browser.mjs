@@ -11,6 +11,10 @@
  *   - Light and dark, at 1440 and 400 pixels wide: no script error, no refused script, and no
  *     sideways scroll.
  *   - Choosing Dark in the theme switch survives a reload, applied before the page's own code.
+ *   - The frame (plan 5, task 3): every page sits beside the rail, the current page is marked
+ *     without the accent, the window does not scroll at 1440 by 900, each page shows at most one
+ *     filled button at a time, the rail is reached by Tab alone, a glyph's name shows on keyboard focus
+ *     without taking focus, and the note opens below its button and closes on Escape.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -23,6 +27,7 @@
  *     Only when a folder is given, and never into the repo by default.
  *
  * → ../src/app/layout.tsx, ../src/components/ThemeToggle.tsx, ../src/app/globals.css
+ * → ../src/components/Rail.tsx, ../src/components/Note.tsx, ../src/components/ui.ts
  * → ./shoot.mjs
  */
 import assert from 'node:assert/strict'
@@ -59,7 +64,8 @@ await withServer(
         await page.go(`${base}/`)
         await page.wait('document.querySelector("button[aria-pressed=true]")')
         await page.run('[...document.querySelectorAll("button")].find(b => b.textContent === "Dark").click()')
-        assert.equal(await page.run('document.documentElement.dataset.theme'), 'dark', 'Dark did not apply')
+        // The theme crossfades (plan 5, task 8), so it applies a frame after the press.
+        await page.wait(`document.documentElement.dataset.theme === 'dark'`, { timeout: 3000 })
         await page.onNewDocument(
           'new MutationObserver((_, o)=>{if(document.body){window.__themeBeforeBody=document.documentElement.getAttribute("data-theme")??"none";o.disconnect()}})' +
             '.observe(document,{childList:true,subtree:true})',
@@ -67,8 +73,81 @@ await withServer(
         await page.go(`${base}/`)
         assert.equal(await page.run('window.__themeBeforeBody'), 'dark', 'the chosen theme was not applied before the body')
         assert.equal(await page.run('document.querySelector("button[aria-pressed=true]")?.textContent'), 'Dark')
+        // The rail's switch and the phone drawer's switch read one theme (P5R-11).
+        assert.deepEqual(await page.run('[...document.querySelectorAll("[aria-label=Theme] button[aria-pressed=true]")].map((b) => b.textContent)'), ['Dark', 'Dark'], 'the two theme switches disagree')
         assert.deepEqual(await page.run('window.__errors'), [], 'script errors after choosing Dark')
         console.log('ok   choosing Dark survives a reload, applied before the body was drawn')
+
+        // --- the frame (plan 5, task 3) ------------------------------------------------------
+        // Back to following the computer, so the emulated theme below is the one drawn.
+        await page.run(`localStorage.removeItem('eudr:theme')`)
+        await page.theme('light')
+        await page.resize(1440, 900)
+        for (const [address, label] of [['/', 'Look up a plot'], ['/check', 'Check a plot file'], ['/method', 'Sources and method']]) {
+          await page.go(`${base}${address}`)
+          const frame = await page.run(`({
+            rail: [...document.querySelectorAll('[data-rail] a[href]')].map((a) => a.textContent.trim()),
+            current: document.querySelector('[data-rail] [aria-current=page]')?.textContent.trim(),
+            currentColour: getComputedStyle(document.querySelector('[data-rail] [aria-current=page]')).color,
+            accent: getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim(),
+            inPane: !!document.querySelector('[data-pane] main'),
+            windowScrolls: document.scrollingElement.scrollHeight > innerHeight,
+            filled: [...document.querySelectorAll('.bg-gradient-main')].filter((b) => b.offsetParent).length,
+            errors: window.__errors,
+          })`)
+          assert.deepEqual(frame.errors, [], `${address}: script errors`)
+          assert.deepEqual(frame.rail, ['EUDR plot evidence', 'Look up a plot', 'Check a plot file', 'Sources and method'], `${address}: the rail`)
+          assert.equal(frame.current, label, `${address}: the current page is not marked`)
+          assert.ok(frame.inPane, `${address}: the page is not inside the pane`)
+          assert.equal(frame.windowScrolls, false, `${address}: the window itself scrolls at 1440 by 900`)
+          assert.ok(frame.filled <= 1, `${address}: ${frame.filled} filled buttons`)
+          console.log(`ok   ${address}: in the frame, "${label}" marked in ${frame.currentColour} (accent ${frame.accent}), window still, ${frame.filled} filled button`)
+        }
+
+        await page.go(`${base}/`)
+        // Tab is sent through the DevTools protocol, as a person's key press would be.
+        const reached = []
+        for (let i = 0; i < 5; i++) {
+          await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+          await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+          reached.push(await page.run(`document.activeElement?.closest('[data-rail]') ? document.activeElement.textContent.trim() : ''`))
+        }
+        assert.deepEqual(reached.slice(0, 4), ['EUDR plot evidence', 'Look up a plot', 'Check a plot file', 'Sources and method'], 'the rail by Tab')
+        console.log('ok   the rail is reached by Tab alone, in order')
+
+        // Tab on to the note's button: its name shows, and focus stays on the button.
+        for (let i = 0; i < 6; i++) {
+          if (await page.run(`document.activeElement?.getAttribute('aria-label') === 'About this app'`)) break
+          await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+          await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+        }
+        assert.ok(await page.run(`document.activeElement?.getAttribute('aria-label') === 'About this app'`), 'Tab never reached the note button')
+        await page.wait(`getComputedStyle(document.activeElement.querySelector('[aria-hidden=true]:not(svg)')).opacity === '1'`, { timeout: 2000 })
+        console.log('ok   a glyph button names itself on keyboard focus, and the name takes no focus')
+
+        await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' })
+        await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+        await page.wait(`!!document.querySelector('[popover]:popover-open')`, { timeout: 2000 })
+        const placed = await page.run(`(() => {
+          const note = document.querySelector('[popover]:popover-open').getBoundingClientRect()
+          const button = document.activeElement.getBoundingClientRect()
+          return { inside: note.left >= 0 && note.right <= innerWidth && note.top >= 0 && note.bottom <= innerHeight, below: note.top >= button.bottom, above: note.bottom <= button.top }
+        })()`)
+        assert.ok(placed.inside, 'the note leaves the window')
+        assert.ok(placed.below || placed.above, 'the note covers its button')
+        await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+        await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+        await page.wait(`!document.querySelector('[popover]:popover-open')`, { timeout: 2000 })
+        console.log(`ok   the note opens ${placed.below ? 'below' : 'above'} its button inside the window, and Escape closes it`)
+        if (SHOTS) {
+          for (const theme of ['light', 'dark']) {
+            await page.theme(theme)
+            for (const address of ['/', '/check', '/method']) {
+              await page.go(`${base}${address}`)
+              await page.shot(path.join(SHOTS, `task-3-${address === '/' ? 'home' : address.slice(1)}-${theme}-1440.png`))
+            }
+          }
+        }
       },
       { port: PORTS.chrome },
     )

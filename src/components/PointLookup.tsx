@@ -23,23 +23,26 @@
  * → ../lib/lookup.ts, ../lib/wording.ts, ./Waiting.tsx
  * → ../../scripts/lookup-browser.mjs
  */
+import { FIELD, LABEL, STATUS, STRIP } from "@/components/ui";
+import { LookUp, ResultPane, useWorkspace } from "@/components/Workspace";
 import { useRef, useState } from "react";
 import { PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
-import { Busy, useWaiting } from "@/components/Waiting";
+import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import type { LookupAnswer } from "@/lib/lookup";
 import { send } from "@/lib/send";
 import { GFC2020_WORDS, NOT_AVAILABLE, ONE_SPOT_ONLY } from "@/lib/wording";
 
-const FIELD = "w-full rounded-md border border-line bg-raised px-3 py-2";
 
 export function PointLookup() {
+  const { way, ask } = useWorkspace();
   const { since, run } = useWaiting();
   const [answer, setAnswer] = useState<LookupAnswer | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(form: FormData) {
     setError(null);
+    const claim = ask();
     await run(async () => {
       const sent = await send<LookupAnswer>("/api/lookup", {
         latitude: form.get("latitude"),
@@ -47,32 +50,33 @@ export function PointLookup() {
       });
       setAnswer("answer" in sent ? sent.answer : null);
       setError("error" in sent ? sent.error : null);
+      if ("answer" in sent) claim("spot");
     });
   }
 
   return (
-    <div className="mt-6 flex flex-col gap-4">
-      <form action={submit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted">Latitude</span>
+    <div className="contents">
+      <form hidden={way !== "spot"} action={submit} className={STRIP}>
+        <label className={LABEL}>
+          Latitude
           <input name="latitude" inputMode="decimal" autoComplete="off" required placeholder="-4.5" className={FIELD} />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted">Longitude</span>
+        <label className={LABEL}>
+          Longitude
           <input name="longitude" inputMode="decimal" autoComplete="off" required placeholder="-64.0" className={FIELD} />
         </label>
-        <button type="submit" disabled={since !== null} className="rounded-md bg-overlay px-4 py-2 font-medium">
-          <Busy since={since} idle="Look up" busy="Looking up…" />
-        </button>
+        <div className="ml-auto">
+          <LookUp since={since} />
+        </div>
       </form>
 
-      {error && (
-        <p role="alert" className="rounded-md border border-line bg-raised px-3 py-2">
+      {way === "spot" && error && (
+        <p role="alert" className={STATUS}>
           {error}
         </p>
       )}
 
-      {answer && <SpotResult answer={answer} />}
+      <ResultPane id="spot">{answer && <SpotResult answer={answer} />}</ResultPane>
     </div>
   );
 }
@@ -83,12 +87,12 @@ export function SpotResult({ answer, sheetName }: { answer: LookupAnswer; sheetN
   const sheet = useRef<HTMLElement>(null);
   const asSheet = sheetName !== undefined;
   return (
-    <section ref={sheet} aria-live="polite" data-answer className="flex flex-col gap-2 rounded-md border border-line bg-raised p-4">
+    <section ref={sheet} data-answer className="flex flex-col gap-2">
       {asSheet && <SheetHeader name={sheetName} at={answer.at} />}
-      <p className="text-sm text-muted">
+      <p className="text-13 text-muted">
         At latitude {answer.point.latitude}, longitude {answer.point.longitude}
       </p>
-      <p className="text-lg font-medium">
+      <p className="text-17 font-medium">
         {answer.value === NOT_AVAILABLE ? (
           <>
             <NotAvailable />: the map has no value for this spot.
@@ -97,14 +101,14 @@ export function SpotResult({ answer, sheetName }: { answer: LookupAnswer; sheetN
           GFC2020_WORDS[answer.value]
         )}
       </p>
-      <p data-source className="text-sm">
+      <p data-source className="text-13">
         Source:{" "}
         <a href={answer.source.link} className="underline" target="_blank" rel="noreferrer">
           {answer.source.name}
         </a>
         , version {answer.source.version}, map year {answer.source.date}. © European Union, CC BY 4.0.
       </p>
-      <p className="text-sm text-muted">{ONE_SPOT_ONLY}</p>
+      <p className="text-13 text-muted">{ONE_SPOT_ONLY}</p>
       {asSheet && (
         <>
           <PrintSheet target={sheet} />

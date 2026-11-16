@@ -20,8 +20,10 @@
  *
  * → ../lib/countries.ts, ../lib/wording.ts, ./PointLookup.tsx
  */
+import { FIELD, LABEL, STATUS } from "@/components/ui";
+import { LookUp, ResultPane, useWorkspace } from "@/components/Workspace";
 import { useState } from "react";
-import { Busy, useWaiting } from "@/components/Waiting";
+import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import { Label, Source } from "@/components/Source";
 import type { CountryAnswer } from "@/lib/countries";
@@ -35,20 +37,22 @@ import {
   riskSentence,
 } from "@/lib/wording";
 
-const FIELD = "w-full rounded-md border border-line bg-raised px-3 py-2";
 const hectares = (n: number) => n.toLocaleString("en");
 
 export function CountryLookup() {
+  const { way, ask } = useWorkspace();
   const { since, run } = useWaiting();
   const [answer, setAnswer] = useState<CountryAnswer | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(form: FormData) {
     setError(null);
+    const claim = ask();
     await run(async () => {
       const sent = await send<CountryAnswer>("/api/country", { country: form.get("country") });
       setAnswer("answer" in sent ? sent.answer : null);
       setError("error" in sent ? sent.error : null);
+      if ("answer" in sent) claim("country");
     });
   }
 
@@ -60,26 +64,26 @@ export function CountryLookup() {
     : [];
 
   return (
-    <div className="mt-6 flex flex-col gap-4">
-      <form action={submit} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted">Country</span>
+    <div className="contents">
+      {/* A country needs no map, so its form takes the map's place (plan 5, the shape). */}
+      <form hidden={way !== "country"} action={submit} className="area-map flex flex-wrap items-end gap-3 self-start px-6 pt-2">
+        <label className={LABEL}>
+          Country
           <input name="country" autoComplete="off" required placeholder="Côte d'Ivoire" className={FIELD} />
         </label>
-        <button type="submit" disabled={since !== null} className="rounded-md bg-overlay px-4 py-2 font-medium">
-          <Busy since={since} idle="Look up" busy="Looking up…" />
-        </button>
+        <LookUp since={since} />
       </form>
 
-      {error && (
-        <p role="alert" className="rounded-md border border-line bg-raised px-3 py-2">
+      {way === "country" && error && (
+        <p role="alert" className={STATUS}>
           {error}
         </p>
       )}
 
+      <ResultPane id="country">
       {answer && (
-        <section aria-live="polite" data-country className="flex flex-col gap-4 rounded-md border border-line bg-raised p-4">
-          <h3 className="text-lg font-medium">{answer.country.name}</h3>
+        <section data-country className="flex flex-col gap-4">
+          <h3 className="text-17 font-medium">{answer.country.name}</h3>
 
           <div className="flex flex-col gap-1">
             <Label text={BACKGROUND_LABEL} />
@@ -89,18 +93,18 @@ export function CountryLookup() {
 
           <div className="flex flex-col gap-2">
             <Label text={BACKGROUND_LABEL} />
-            <p className="text-sm">
+            <p className="text-13">
               {TMF_COUNTRY_WORDS} {HANSEN_COUNTRY_WORDS}
             </p>
             {years.length > 0 && (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm tabular-nums">
+                <table className="w-full text-13 tabular-nums">
                   <thead>
-                    <tr className="text-left text-muted">
-                      <th className="py-1 pr-3 font-medium">Year</th>
-                      <th className="py-1 pr-3 font-medium">TMF deforested</th>
-                      <th className="py-1 pr-3 font-medium">TMF degraded</th>
-                      <th className="py-1 font-medium">Hansen tree cover loss</th>
+                    <tr className="text-right text-muted">
+                      <th className="py-1 pr-3 text-left font-normal">Year</th>
+                      <th className="py-1 pr-3 font-normal">TMF deforested</th>
+                      <th className="py-1 pr-3 font-normal">TMF degraded</th>
+                      <th className="py-1 font-normal">Hansen tree cover loss</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -108,8 +112,8 @@ export function CountryLookup() {
                       const tmf = answer.tmf === NOT_AVAILABLE ? undefined : answer.tmf.find((r) => r.year === year);
                       const hansen = answer.hansen === NOT_AVAILABLE ? undefined : answer.hansen.find((r) => r.year === year);
                       return (
-                        <tr key={year} className="border-t border-line">
-                          <td className="py-1 pr-3">{year}</td>
+                        <tr key={year} className="border-t border-line text-right">
+                          <td className="py-1 pr-3 text-left">{year}</td>
                           <td className="py-1 pr-3">{tmf ? hectares(tmf.deforestation) : <NotAvailable />}</td>
                           <td className="py-1 pr-3">{tmf ? hectares(tmf.degradation) : <NotAvailable />}</td>
                           <td className="py-1">{hansen ? hectares(hansen.loss) : <NotAvailable />}</td>
@@ -135,6 +139,7 @@ export function CountryLookup() {
           </div>
         </section>
       )}
+      </ResultPane>
     </div>
   );
 }

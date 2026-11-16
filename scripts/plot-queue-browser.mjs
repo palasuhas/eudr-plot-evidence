@@ -40,7 +40,7 @@ async function drive(base) {
         if (method === 'Network.requestWillBeSent' && params.request.url.endsWith('/api/lookup')) sent.push(params.timestamp * 1000)
       })
       await page.onNewDocument(WATCH_ERRORS)
-      await page.go(base)
+      await page.go(`${base}/check`)
       await page.run(`(() => {
         const box = document.querySelector('textarea[name=file-check]')
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(file)})

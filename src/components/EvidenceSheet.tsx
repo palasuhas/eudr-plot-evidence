@@ -31,6 +31,7 @@
  * → ./PlotLookup.tsx, ../app/globals.css
  * → ../../scripts/evidence-sheet-browser.mjs
  */
+import { OUTLINE } from "@/components/ui";
 import type { ReactNode, RefObject } from "react";
 import type { Polygon } from "@/lib/geometry";
 import { OUTLINE_LABEL, PRINT_SHEET, SHEET_METHOD, SHEET_NOTE, SHEET_TITLE, lookedUpAt } from "@/lib/wording";
@@ -40,10 +41,10 @@ import { OUTLINE_LABEL, PRINT_SHEET, SHEET_METHOD, SHEET_NOTE, SHEET_TITLE, look
 export function SheetHeader({ name, at, children }: { name: string | null; at: string; children?: ReactNode }) {
   return (
     <header data-sheet-header className="flex-col gap-2">
-      <h2 className="text-lg font-semibold">{SHEET_TITLE}</h2>
+      <h2 className="text-17 font-semibold">{SHEET_TITLE}</h2>
       {name && <p className="font-medium">{name}</p>}
       {children}
-      <p className="text-sm">{lookedUpAt(at)}</p>
+      <p className="text-13">{lookedUpAt(at)}</p>
     </header>
   );
 }
@@ -51,7 +52,7 @@ export function SheetHeader({ name, at, children }: { name: string | null; at: s
 export function SheetFooter() {
   const method = new URL("/method", window.location.origin).href;
   return (
-    <footer data-sheet-footer className="flex-col gap-1 text-sm">
+    <footer data-sheet-footer className="flex-col gap-1 text-13">
       <p>{SHEET_NOTE}</p>
       <p>
         {SHEET_METHOD} <a href={method}>{method}</a>
@@ -79,7 +80,7 @@ export function PrintSheet({ target, label = PRINT_SHEET }: { target: RefObject<
   }
 
   return (
-    <button type="button" data-print-sheet onClick={print} className="self-start rounded-md bg-overlay px-4 py-2 font-medium print:hidden">
+    <button type="button" data-print-sheet onClick={print} className={`${OUTLINE} self-start print:hidden`}>
       {label}
     </button>
   );
@@ -108,7 +109,7 @@ export function OutlineSketch({ polygons }: { polygons: Polygon[] }) {
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="h-36 w-auto" role="img" aria-label={OUTLINE_LABEL}>
         <path d={path} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
       </svg>
-      <figcaption className="text-xs text-muted">{OUTLINE_LABEL}</figcaption>
+      <figcaption className="text-12 text-muted">{OUTLINE_LABEL}</figcaption>
     </figure>
   );
 }

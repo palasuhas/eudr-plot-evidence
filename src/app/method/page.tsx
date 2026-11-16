@@ -30,25 +30,25 @@ export const metadata: Metadata = {
 
 export default function Method() {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
-      <section className="rounded-xl border border-line bg-surface p-6">
-        <h1 className="text-2xl font-semibold">Sources and method</h1>
+    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
+      <section>
+        <h1 className="text-24 font-semibold">Sources and method</h1>
         <p className="mt-3 text-muted">
           S3 shows what named public sources say. It draws no conclusion: each line says what one source
           shows, and the reading is yours.
         </p>
 
-        <h2 className="mt-8 text-xl font-semibold">What S3 reads</h2>
+        <h2 className="mt-8 text-17 font-semibold">What S3 reads</h2>
         <ul className="mt-4 flex flex-col gap-4">
           {SOURCES.map((source) => (
-            <li key={source.name} data-method-source className="rounded-md border border-line bg-raised p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted">{source.label}</p>
+            <li key={source.name} data-method-source className="rounded-control border border-line bg-raised p-4 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0">
+              <p className="text-12 font-medium uppercase tracking-wide text-muted">{source.label}</p>
               <h3 className="mt-1 font-medium">
                 <a href={source.link} className="underline" target="_blank" rel="noreferrer">
                   {source.name}
                 </a>
               </h3>
-              <dl className="mt-2 grid gap-1 text-sm sm:grid-cols-[8rem_1fr]">
+              <dl className="mt-2 grid gap-1 text-13 sm:grid-cols-[8rem_1fr]">
                 <dt className="text-muted">What it answers</dt>
                 <dd>{source.answers}</dd>
                 <dt className="text-muted">Version</dt>
@@ -61,9 +61,9 @@ export default function Method() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-sm">{NOT_YET_READ}</p>
+        <p className="mt-4 text-13">{NOT_YET_READ}</p>
 
-        <h2 className="mt-8 text-xl font-semibold">Who learns roughly where your plot is</h2>
+        <h2 className="mt-8 text-17 font-semibold">Who learns roughly where your plot is</h2>
         <ul className="mt-4 flex flex-col gap-3">
           {SERVICES.map((service) => (
             <li key={service.name} data-method-service>

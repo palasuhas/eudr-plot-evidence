@@ -18,14 +18,19 @@
  *     Also written in the inline script in ../app/layout.tsx, which cannot import it.
  *   system
  *     The absence of `data-theme` on <html>, so the stylesheet's media query decides.
+ *   one place
+ *     The rail and the phone's drawer each draw a switch, so neither keeps the theme itself:
+ *     both read `data-theme` on <html>, and a change to it redraws both (review P5R-11).
  *   the null first render
- *     The server has no storage, so a first client render that read it would disagree with the
- *     HTML, and React leaves that mismatch unpatched. Starting at `null` matches the server.
+ *     The server has no page to read, so its render, and the first one in the browser, show no
+ *     choice; React then reads the page.
  *
  * → ../app/layout.tsx, ../app/globals.css
  * → ../../node_modules/next/dist/docs/01-app/02-guides/preventing-flash-before-hydration.md
  */
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+import { CHOSEN, SEGMENTED } from "./ui";
+import { withTransition } from "@/lib/transition";
 
 type Theme = "light" | "system" | "dark";
 
@@ -37,13 +42,13 @@ const OPTIONS: { value: Theme; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
-function stored(): Theme {
-  try {
-    const raw = localStorage.getItem(THEME_KEY);
-    return raw === "light" || raw === "dark" ? raw : "system";
-  } catch {
-    return "system";
-  }
+/* layout.tsx's inline script sets `data-theme` from storage before paint, so the page is the record. */
+const shown = (): Theme => (document.documentElement.getAttribute("data-theme") as Theme | null) ?? "system";
+
+function watch(changed: () => void) {
+  const observer = new MutationObserver(changed);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
 }
 
 function apply(theme: Theme) {
@@ -59,27 +64,17 @@ function apply(theme: Theme) {
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme | null>(null);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTheme(stored());
-  }, []);
+  const theme = useSyncExternalStore(watch, shown, () => null);
 
   return (
-    <div role="group" aria-label="Theme" className="inline-flex gap-1 rounded-lg bg-raised p-1">
+    <div role="group" aria-label="Theme" className={SEGMENTED}>
       {OPTIONS.map(({ value, label }) => (
         <button
           key={value}
           type="button"
           aria-pressed={theme === value}
-          onClick={() => {
-            setTheme(value);
-            apply(value);
-          }}
-          className={`rounded-md px-2 py-1 text-sm ${
-            theme === value ? "bg-overlay text-ink" : "text-muted hover:text-ink"
-          }`}
+          onClick={() => withTransition(() => apply(value))}
+          className={`inline-flex h-control-xs cursor-pointer items-center rounded-tip px-2 text-12 text-muted transition hover:text-ink ${CHOSEN}`}
         >
           {label}
         </button>

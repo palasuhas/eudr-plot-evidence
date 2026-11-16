@@ -67,6 +67,14 @@ export type FileCheck =
   | { fileFault: EuRuleCode }
   | { plots: PlotCheck[]; withoutCountry: number }
 
+/* Every place the check's page asks the person to look at: each fault and its repeats, each plot
+ * whose crossings were left unchecked, and each spreadsheet row that could not become a plot
+ * (review P5D-1). Plots with no ProducerCountry are not counted: a Type I file may leave it out. */
+export const placesToFix = (check: FileCheck, unusableRows = 0): number =>
+  'fileFault' in check
+    ? 1
+    : check.plots.reduce((sum, p) => sum + Number(p.crossingsUnchecked) + p.faults.reduce((n, f) => n + f.count, 0), unusableRows)
+
 /* A coordinate as the EU stores it, in whole millionths. Rounding to nine places first absorbs
  * float noise, so 49.00683 is never cut to 49.006829. */
 export const millionths = (n: number) => Math.trunc(Math.round(n * 1e9) / 10 ** (9 - EU_DECIMALS))

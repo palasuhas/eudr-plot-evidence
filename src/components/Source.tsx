@@ -24,7 +24,7 @@ import type { ReactNode } from "react";
 
 export function Source({ name, link, detail, children }: { name: string; link: string; detail?: string; children: ReactNode }) {
   return (
-    <p data-source className="text-sm">
+    <p data-source className="text-13">
       Source:{" "}
       <a href={link} className="underline" target="_blank" rel="noreferrer">
         {name}
@@ -35,5 +35,5 @@ export function Source({ name, link, detail, children }: { name: string; link: s
 }
 
 export function Label({ text }: { text: string }) {
-  return <p className="text-xs font-medium uppercase tracking-wide text-muted">{text}</p>;
+  return <p className="text-12 font-medium uppercase tracking-wide text-muted">{text}</p>;
 }

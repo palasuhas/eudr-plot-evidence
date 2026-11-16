@@ -29,7 +29,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { checkFile, isIso2, MAX_EDGE_PAIRS, MAX_CHECK_PLOTS } from '@/lib/file-check'
+import { checkFile, isIso2, MAX_EDGE_PAIRS, MAX_CHECK_PLOTS, placesToFix } from '@/lib/file-check'
 import { EU_FILE_RULES, TYPE_II_COUNTRY } from '@/lib/eu-file-rules'
 import { MAX_BODY_BYTES } from '@/lib/geometry'
 import * as wording from '@/lib/wording'
@@ -135,6 +135,21 @@ test('crossings past the file budget are left unchecked and said so, beside a sm
   const zigzag = Array.from({ length: n }, (_, i) => [i % 2 ? -62.99 : -63, -9.9 - i * 0.000001])
   zigzag.push([-62.98, -9.95], zigzag[0])
   assert.equal(checkFile({ type: 'Polygon', coordinates: [zigzag] }).plots[0].crossingsUnchecked, true)
+})
+
+test('the places to fix count every fault, every unchecked plot and every unusable row, and nothing on a clean file', () => {
+  assert.equal(placesToFix(checkFile(eu('one-producer'))), 0, 'a clean file')
+  assert.equal(placesToFix(checkFile(eu('one-producer')), 3), 3, 'three spreadsheet rows that could not become plots')
+  assert.equal(placesToFix(checkFile({ type: 'FeatureCollection', features: [feature(square(), {})] })), 0, 'a missing ProducerCountry is not a place to fix')
+  const check = {
+    plots: [
+      { name: null, faults: [{ code: 'polygon-crosses-itself', where: null, count: 3 }], crossingsUnchecked: false },
+      { name: null, faults: [], crossingsUnchecked: true },
+    ],
+    withoutCountry: 0,
+  }
+  assert.equal(placesToFix(check, 2), 6, 'three faults, one unchecked plot, two rows')
+  assert.equal(placesToFix({ fileFault: 'not-geojson' }), 1, 'a file fault')
 })
 
 test("over 4 MB is turned away naming the EU's 25 MB, beside a small file that is checked", async () => {

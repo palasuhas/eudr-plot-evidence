@@ -1,16 +1,16 @@
 /**
  * PURPOSE
  *
- *   What every page shares: the typeface, the app's name across the top, the light or dark
- *   switch, and a chosen theme applied before anything appears, so the screen never flashes the
- *   wrong one.
+ *   What every page shares: the typeface, Public Sans, the rail on the left with every page and
+ *   the theme switch, a pane on the right that holds the page, and a chosen theme applied before
+ *   anything appears, so the screen never flashes the wrong one.
  *
  * SUMMARY
  *
  *   - Every page renders per request, so each one carries a fresh script policy.
  *   - A theme chosen on this browser is applied before the first paint; "follow my computer" is
  *     left to the stylesheet.
- *   - The header links home and to the sources and method page on every page.
+ *   - The window itself never scrolls on a desktop: the pane does, so the rail stays in view.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -23,25 +23,26 @@
  *   suppressHydrationWarning
  *     The script sets `data-theme` on <html> before React hydrates.
  *
- * → ../proxy.ts, ../components/ThemeToggle.tsx, ./globals.css
+ *   The pane
+ *     A block, not a flex column, so its pages keep their own height and nothing in it is
+ *     squeezed to fit; it scrolls instead. Below 768 wide the window scrolls, and the rail is a
+ *     drawer (../components/Rail.tsx).
+ *
+ * → ../proxy.ts, ../components/Rail.tsx, ./globals.css
  * → ../../scripts/csp-browser.mjs, ../../scripts/shell-browser.mjs
  * → ../../node_modules/next/dist/docs/01-app/02-guides/preventing-flash-before-hydration.md
  */
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { Public_Sans } from "next/font/google";
+import { Rail } from "@/components/Rail";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+/* One variable file covers the three weights the app sets: 400, 600 and 700. Next downloads it at
+ * build time and serves it from the app's own address, so no visitor's browser asks Google. */
+const publicSans = Public_Sans({
+  variable: "--font-public-sans",
+  subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
@@ -62,24 +63,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${publicSans.variable} h-full antialiased`}
     >
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="flex min-h-full flex-col font-sans">
-        <header className="flex items-center justify-between gap-4 border-b border-line bg-surface px-4 py-3">
-          <Link href="/" className="font-semibold">
-            EUDR plot evidence
-          </Link>
-          <nav className="flex items-center gap-4">
-            <Link href="/method" className="text-sm underline">
-              Sources and method
-            </Link>
-            <ThemeToggle />
-          </nav>
-        </header>
-        {children}
+      <body className="flex font-sans max-md:min-h-full max-md:flex-col md:h-dvh md:overflow-hidden">
+        <Rail />
+        <div data-pane className="min-w-0 flex-1 bg-surface md:overflow-y-auto">
+          {children}
+        </div>
       </body>
     </html>
   );

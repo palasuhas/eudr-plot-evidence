@@ -12,7 +12,8 @@
  *   - Every script tag the server sends carries that request's nonce.
  *   - The four safety headers from next.config.ts arrive on a served response.
  *   - The page loads with no policy violation, so Next's own scripts are allowed.
- *   - An inline script without the nonce is refused; the same script with it runs.
+ *   - On every page in the rail, an inline script without the nonce is refused; the same script
+ *     with it runs (review P5S-opt).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -36,6 +37,9 @@ import { createServer } from 'node:http'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 
 const PORTS = { server: 3147, relay: 3148, chrome: 9347 }
+
+/* Every page the rail links to, so a page added later is held to the policy too. */
+const PAGES = ['/', '/check', '/method']
 
 const nonceOf = (csp) => csp?.match(/'nonce-([^']+)'/)?.[1]
 
@@ -74,7 +78,7 @@ await withServer(
       delete headers['content-encoding']
       delete headers['content-length']
       let body = Buffer.from(await upstream.arrayBuffer())
-      if (request.url === '/') {
+      if (PAGES.includes(request.url)) {
         const nonce = nonceOf(headers['content-security-policy'])
         body = Buffer.from(
           body
@@ -96,15 +100,17 @@ await withServer(
       await withChrome(
         async (page) => {
           await page.onNewDocument(WATCH_ERRORS)
-          await page.go(`${base}/`)
-          assert.deepEqual(await page.run('window.__errors'), [], 'the page load broke the policy or threw')
-          console.log('ok   the page loads with no policy violation')
+          for (const address of PAGES) {
+            await page.go(`${base}${address}`)
+            assert.deepEqual(await page.run('window.__errors'), [], `${address}: the page load broke the policy or threw`)
+            console.log(`ok   ${address}: the page loads with no policy violation`)
 
-          await page.go(`http://127.0.0.1:${PORTS.relay}/`)
-          assert.equal(await page.run('window.__with === true'), true, 'the script with the nonce did not run')
-          assert.equal(await page.run('window.__without === undefined'), true, 'the script without the nonce ran')
-          assert.deepEqual(await page.run('window.__errors'), ['refused: script-src-elem'], 'not exactly one script refused')
-          console.log('ok   an inline script without the nonce is refused; the same script with it runs')
+            await page.go(`http://127.0.0.1:${PORTS.relay}${address}`)
+            assert.equal(await page.run('window.__with === true'), true, `${address}: the script with the nonce did not run`)
+            assert.equal(await page.run('window.__without === undefined'), true, `${address}: the script without the nonce ran`)
+            assert.deepEqual(await page.run('window.__errors'), ['refused: script-src-elem'], `${address}: not exactly one script refused`)
+            console.log(`ok   ${address}: an inline script without the nonce is refused; the same script with it runs`)
+          }
         },
         { port: PORTS.chrome },
       )

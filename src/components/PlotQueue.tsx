@@ -28,6 +28,7 @@
  * → ../lib/plot-queue.ts, ./PlotLookup.tsx, ./PointLookup.tsx, ./EvidenceSheet.tsx
  * → ../../scripts/plot-queue.test.mjs, ../../scripts/file-check-browser.mjs
  */
+import { FRAME, GREY_SM } from "@/components/ui";
 import { memo, useEffect, useRef, useState } from "react";
 import { NotAvailable } from "@/components/NotAvailable";
 import { PlotResult } from "@/components/PlotLookup";
@@ -55,7 +56,6 @@ import {
   tooManyForQueue,
 } from "@/lib/wording";
 
-const BUTTON = "rounded-md bg-overlay px-3 py-1 font-medium";
 
 /* One for the page, so two tables, or a run and a retry, never send faster than the limit together (P4R-2). */
 const PAGE_PACER: Pacer = { nextStart: 0 };
@@ -134,7 +134,7 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
   );
 
   if (plots.length < 2) return null;
-  if (plots.length > MAX_QUEUE_PLOTS) return <p className="text-sm">{tooManyForQueue(plots.length, MAX_QUEUE_PLOTS)}</p>;
+  if (plots.length > MAX_QUEUE_PLOTS) return <p className="text-13">{tooManyForQueue(plots.length, MAX_QUEUE_PLOTS)}</p>;
 
   async function go(indexes: number[]) {
     stop.current = false;
@@ -156,18 +156,18 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
   const answered = rows.flatMap((r, i) => (r?.state === "answered" ? [{ row: r, i }] : []));
 
   return (
-    <section data-plot-queue className="flex flex-col gap-3 border-t border-line pt-4">
-      <p className="text-sm">{QUEUE_PACE}</p>
+    <section data-plot-queue className="flex flex-col gap-3">
+      <p className="text-13">{QUEUE_PACE}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" data-queue-start disabled={running} onClick={() => go(plots.map((_, i) => i))} className={BUTTON}>
+        <button type="button" data-queue-start disabled={running} onClick={() => go(plots.map((_, i) => i))} className={GREY_SM}>
           {LOOK_UP_EVERY_PLOT}
         </button>
         {running && (
-          <button type="button" data-queue-stop onClick={() => (stop.current = true)} className={BUTTON}>
+          <button type="button" data-queue-stop onClick={() => (stop.current = true)} className={GREY_SM}>
             {STOP}
           </button>
         )}
-        {rows.length > 0 && <p data-queue-count className="text-sm">{queueCount(answered.length, plots.length)}</p>}
+        {rows.length > 0 && <p data-queue-count className="text-13">{queueCount(answered.length, plots.length)}</p>}
         {answered.length > 0 && !running && (
           <span data-print-all>
             <PrintSheet target={sheets} label={PRINT_ALL_SHEETS} />
@@ -175,13 +175,14 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
         )}
       </div>
       {rows.length > 0 && (
-        <table className="w-full text-sm">
-          <thead>
+        <div tabIndex={0} role="region" aria-label="Every plot's lookup" className={FRAME}>
+        <table className="w-full text-13">
+          <thead className="sticky top-0 bg-surface">
             <tr className="text-left text-muted">
-              <th className="py-1 pr-3 font-medium">Plot</th>
-              <th className="py-1 pr-3 font-medium">GFC2020</th>
-              <th className="py-1 pr-3 font-medium">Hansen tree cover loss</th>
-              <th className="py-1 font-medium" />
+              <th className="py-1 pr-3 font-normal">Plot</th>
+              <th className="py-1 pr-3 font-normal">GFC2020</th>
+              <th className="py-1 pr-3 font-normal">Hansen tree cover loss</th>
+              <th className="py-1 font-normal" />
             </tr>
           </thead>
           <tbody>
@@ -214,6 +215,7 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
             })}
           </tbody>
         </table>
+        </div>
       )}
       {open !== null && rows[open]?.state === "answered" && <Full key={open} plot={plots[open]} row={rows[open] as Row & { state: "answered" }} />}
       <div ref={sheets} data-all-sheets>

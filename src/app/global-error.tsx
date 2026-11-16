@@ -26,6 +26,7 @@
  */
 import { useEffect } from "react";
 import "./globals.css";
+import { GREY } from "@/components/ui";
 
 export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
@@ -37,17 +38,17 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
       <body className="grid min-h-dvh place-items-center p-6">
         <title>Something went wrong · EUDR plot evidence</title>
         <div className="flex flex-col items-center gap-3 text-center">
-          <h1 className="text-2xl font-semibold">Something went wrong</h1>
+          <h1 className="text-24 font-semibold">Something went wrong</h1>
           <p className="max-w-[34rem] text-muted">
             The app could not load. Nothing about your plot was stored, so nothing is lost.
           </p>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-            <button type="button" onClick={() => retry()} className="rounded-md bg-raised px-3 py-1.5">
+            <button type="button" onClick={() => retry()} className={GREY}>
               Try again
             </button>
             {/* A full load on purpose: the app's own frame is what broke. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/" className="rounded-md border border-line px-3 py-1.5">
+            <a href="/" className={GREY}>
               Start over
             </a>
           </div>

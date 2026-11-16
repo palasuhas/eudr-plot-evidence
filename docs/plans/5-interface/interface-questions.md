@@ -16,6 +16,28 @@ built it.
 - Task 1's own "done when" ends in the owner's approval of the palette. Q6 records that the run
   built on the palette without it.
 
+## The owner's answers, 2026-11-16
+
+The owner answered every question below in chat on 2026-11-16, each time choosing the recommended
+option, so nothing built changes. The owner chose from Claude's written description of each option;
+whether they opened the swatch page first is not recorded.
+
+| Question | The owner's answer |
+|---|---|
+| Q1, Q2, Q4, Q6 | The palette approved as built: layers darker at every step, green only to confirm an action, one error colour. |
+| Q3 | The gradient split at the measured 11%. |
+| Q5 | The measured rose-mauve accent, with the true-red error colour. |
+| Q7 | Saved plots and the account stay out of the rail until task 6. |
+| Q8 | The question dialog is built with task 6. |
+| Q9 | The "About this app" note kept as written. |
+| Q10 | The lookup page's title, sentence, ways and "Look up" kept. |
+| Q11 | The two section titles kept, and the count chip always shown. |
+| Q12 | Page changes kept as built; Back and Forward do not slide. |
+
+The same day the owner also answered two review points (P5R-6: the chip counts places to fix;
+P5R-12: the drawing hint shows on the map until the first shape) and chose the screen reader's line
+for P5R-14, "The result is shown.". They are recorded in the task list's review table.
+
 ## Q1. Task 1: light-mode layers, darker at every step or Odyss's white cards?
 
 - **Darker at every step** *(Recommended)*: the convention of 2026-11-10. Every layer on another is

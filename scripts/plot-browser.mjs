@@ -75,12 +75,15 @@ async function drive(base) {
       await page.run(`(() => {
         const set = (name, value) => (document.querySelector('input[name=' + name + ']').value = value)
         set('circle-latitude', '-9.9'); set('circle-longitude', '-63.0'); set('circle-radius', '300')
+        document.querySelector('input[name=way][value=circle]').click(); 
         document.querySelector('input[name=circle-latitude]').form.querySelector('button[type=submit]').click()
       })()`)
       await readResult(page, 'a 300 m circle in Rondônia')
       await pressForPictures(page)
 
+      /* File first: the Look up button is drawn only in the shown way's strip (review P5D-4). */
       await page.run(`(() => {
+        document.querySelector('input[name=way][value=file]').click()
         const area = document.querySelector('textarea[name=geojson]')
         const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set
         set.call(area, ${JSON.stringify(JSON.stringify(IVORY))})

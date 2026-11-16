@@ -1,67 +1,385 @@
 /*
  * PURPOSE
  *
- *   The app's colours, in one place, for light and dark. Each layer that sits on another is a
- *   visibly different shade, so a reader can always tell what is in front: darker in light mode,
- *   lighter in dark mode.
+ *   Every colour, type size, corner, control height and movement the app uses, in one place, for
+ *   light and dark. Screens are built from these names, so a value changes here once and nowhere
+ *   else, and a test can hold each one to its floor.
  *
  * SUMMARY
  *
- *   - Four layers (page, card, control, menu), a text colour, a quieter text colour and a line.
- *   - The values are placeholders until the design is chosen; the steps between them are not.
+ *   - Colours are the pistachio palette measured in plan 5, task 1: four layers, each darker than
+ *     the one under it in light mode and lighter in dark mode; four text tiers; a hairline and a
+ *     field's outline; the plum accent with its tint and the words on it; the error red; the
+ *     green that confirms an action; the main button's two gradient ends; a hover wash.
+ *   - Six type sizes, three control heights and three corners, each a step up on a phone.
+ *     Tailwind's own colours, sizes, corners, curves and animations are switched off, so a value
+ *     outside these cannot be typed.
+ *   - Four movement lengths, two curves and one entrance. Reduced motion cuts everything.
  *   - Dark mode follows the computer unless the theme switch says otherwise.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   @theme
- *     The light values, as Tailwind tokens (`bg-canvas`, `text-ink` and so on).
+ *     The light values, as Tailwind tokens (`bg-canvas`, `text-ink`, `text-13`, `h-control`,
+ *     `rounded-control`, `ease-out`, `animate-rise`). `--*: initial` removes a namespace's
+ *     defaults before the app's own are added.
  *   The dark block, written twice
  *     Once under the media query, for "follow my computer", and once under the attribute the
  *     theme switch sets. CSS cannot share one body between them; scripts/contrast.test.mjs
- *     fails if they drift apart, and holds every pair to its contrast floor and step direction.
+ *     fails if they drift apart, and holds every pair to its floor and step direction.
+ *   --duration-*
+ *     Not a Tailwind namespace: a component writes `duration-(--duration-enter)`.
+ *     scripts/motion.test.mjs allows these four and no fifth.
+ *   Sizes in px
+ *     The plan's values are pixels, and a browser's own text zoom still scales them.
  *
- * → ../../scripts/contrast.test.mjs
+ * → ../../scripts/contrast.test.mjs, ../../scripts/motion.test.mjs, ../../scripts/result-colour.test.mjs
+ * → ../../docs/reference/Pistachio references/README.md
+ * → ../../docs/plans/5-interface/odyss-design.md
  * → ../../docs/decisions/screens.md#a-layer-steps-darker-in-light-mode-and-lighter-in-dark-mode
  */
 @import "tailwindcss";
 
+/* Every way a thing says it is chosen: a pressed button, the current page, a checked radio inside
+ * a label. One variant, so a chosen thing has one look (ui.ts CHOSEN, review P5D-5). */
+@custom-variant chosen {
+  &:is([aria-pressed="true"], [aria-current="page"], :has(> input:checked)) {
+    @slot;
+  }
+}
+
 @theme {
-  --color-canvas: #fbfaf7;
-  --color-surface: #f0eee7;
-  --color-raised: #e4e1d7;
-  --color-overlay: #d8d4c8;
-  --color-ink: #1f1e1b;
-  --color-muted: #55534d;
-  --color-line: #b9b5a8;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-*: initial;
+  /* Layers, from the page up. */
+  --color-canvas: #fcf9f5;
+  --color-surface: #f5f0e8;
+  --color-raised: #efe7dc;
+  --color-overlay: #e7ded1;
+  /* Text, loudest first; every tier clears 4.5 on every layer. */
+  --color-ink: #2e1e22;
+  --color-body: #4f3e42;
+  --color-muted: #62584d;
+  --color-faint: #6a6157;
+  /* Lines. */
+  --color-line: #dfd7cd;
+  --color-outline: #8b7b69;
+  /* Meanings: press this, refused or failed, an action the person took is done. */
+  --color-accent: #8b4757;
+  /* accent-soft and confirm are not on a screen yet: the tint is for a chosen thing, and green
+   * confirms an action the person took, both first needed by task 6 (plan 5, Q2). The contrast
+   * check holds them already, so they arrive passing. */
+  --color-accent-soft: rgb(139 71 87 / 0.14);
+  --color-on-accent: #ffffff;
+  --color-error: #bc242c;
+  --color-confirm: #206f41;
+  /* A hover steps one past its container: a wash of the ink. */
+  --color-hover: rgb(46 30 34 / 0.07);
+  /* The main button's gradient, the same in both modes, with white words on both ends. */
+  --color-gradient-from: #9d475b;
+  --color-gradient-to: #8e683a;
+  --color-on-gradient: #ffffff;
+  --gradient-split: 11%;
+  /* A floating thing's rim. */
+  --color-rim: #8b7b69;
+
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-32: 32px;
+  --text-32--line-height: 1.15;
+  --text-24: 24px;
+  --text-24--line-height: 1.2;
+  --text-17: 17px;
+  --text-17--line-height: 1.3;
+  --text-15: 15px;
+  --text-15--line-height: 1.5;
+  --text-13: 13px;
+  --text-13--line-height: 1.45;
+  --text-12: 12px;
+  --text-12--line-height: 1.4;
+
+  /* Control heights, by place: a page's main action, in a card or toolbar, inline. */
+  --spacing-control: 36px;
+  --spacing-control-sm: 32px;
+  --spacing-control-xs: 28px;
+
+  /* A corner is a quarter of the control's height. */
+  --radius-*: initial;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-tip: 6px;
+
+  --shadow-*: initial;
+  --shadow-card: 0 1px 2px rgb(46 30 34 / 0.05), 0 2px 8px rgb(46 30 34 / 0.04);
+  --shadow-float: 0 0 0 1px var(--color-rim), 0 8px 24px rgb(46 30 34 / 0.12);
+
+  --default-transition-duration: var(--duration-state);
+  --default-transition-timing-function: var(--ease-out);
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-travel: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-*: initial;
+  --animate-rise: rise var(--duration-enter) var(--ease-out) both;
+  /* The same entrance run backwards, for a surface leaving: one keyframe, two directions. */
+  --animate-sink: rise var(--duration-exit) var(--ease-out) reverse both;
+}
+
+:root {
+  --duration-state: 120ms;
+  --duration-enter: 240ms;
+  --duration-exit: 160ms;
+  --duration-screen: 480ms;
+  color-scheme: light;
+}
+
+/* The one entrance. It rises 4 pixels by default; a page change sets --rise-x and --rise-y to
+ * slide 24 pixels sideways instead, and runs it backwards to fade a page out. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(var(--rise-x, 0), var(--rise-y, 4px));
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-canvas: #151513;
-    --color-surface: #20201d;
-    --color-raised: #2c2c28;
-    --color-overlay: #393934;
-    --color-ink: #f1efe8;
-    --color-muted: #b9b7ae;
-    --color-line: #55554e;
+    --color-canvas: #171410;
+    --color-surface: #25221c;
+    --color-raised: #312d26;
+    --color-overlay: #3c372f;
+    --color-ink: #f0e6e8;
+    --color-body: #d8cbce;
+    --color-muted: #b5ab9d;
+    --color-faint: #a8a095;
+    --color-line: #36332d;
+    --color-outline: #8b8072;
+    --color-accent: #d49aa7;
+    --color-accent-soft: rgb(212 154 167 / 0.14);
+    --color-on-accent: #171410;
+    --color-error: #f57e83;
+    --color-confirm: #45b674;
+    --color-hover: rgb(240 230 232 / 0.06);
+    --color-rim: #4a443b;
+    --shadow-card: none;
+    --shadow-float: 0 0 0 1px var(--color-rim);
+    color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --color-canvas: #151513;
-  --color-surface: #20201d;
-  --color-raised: #2c2c28;
-  --color-overlay: #393934;
-  --color-ink: #f1efe8;
-  --color-muted: #b9b7ae;
-  --color-line: #55554e;
+  --color-canvas: #171410;
+  --color-surface: #25221c;
+  --color-raised: #312d26;
+  --color-overlay: #3c372f;
+  --color-ink: #f0e6e8;
+  --color-body: #d8cbce;
+  --color-muted: #b5ab9d;
+  --color-faint: #a8a095;
+  --color-line: #36332d;
+  --color-outline: #8b8072;
+  --color-accent: #d49aa7;
+  --color-accent-soft: rgb(212 154 167 / 0.14);
+  --color-on-accent: #171410;
+  --color-error: #f57e83;
+  --color-confirm: #45b674;
+  --color-hover: rgb(240 230 232 / 0.06);
+  --color-rim: #4a443b;
+  --shadow-card: none;
+  --shadow-float: 0 0 0 1px var(--color-rim);
+  color-scheme: dark;
+}
+
+/* The main button's fill: plum into brown, the blend's midpoint at the share the photos
+ * measured (plan 5, Q3). A utility, so the disabled state's `bg-none` can take it away. */
+@utility bg-gradient-main {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-gradient-from),
+    var(--gradient-split),
+    var(--color-gradient-to)
+  );
+}
+
+/* The focus ring shows only while the keyboard is in use, which :focus-visible already means. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* The lookup workspace (plan 5, task 4): the title, the way in, the chosen way's fields and a
+ * status line run the full width, so nothing above a result moves when it arrives; below them
+ * the map takes the room and the result pane opens on its right. A phone stacks them in one
+ * column, and its result is a sheet over the map instead of a pane (task 7). */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "ways" "strip" "status" "map";
+}
+@media (width >= 768px) {
+  .workspace {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    grid-template-areas: "head head" "ways ways" "strip strip" "status status" "map pane";
+  }
+}
+.area-head { grid-area: head; }
+.area-ways { grid-area: ways; }
+.area-strip { grid-area: strip; }
+.area-status { grid-area: status; }
+.area-map { grid-area: map; }
+.area-pane { grid-area: pane; }
+
+/* A phone gets every size one step up. */
+@media (width < 768px) {
+  :root {
+    --text-32: 34px;
+    --text-24: 26px;
+    --text-17: 18px;
+    --text-15: 16px;
+    --text-13: 14px;
+    --text-12: 13px;
+    --spacing-control: 40px;
+    --spacing-control-sm: 36px;
+    --spacing-control-xs: 32px;
+  }
+}
+
+/* A dialog or a pop-over rises in and sinks out; a dialog also grows from 98%, and its backdrop
+ * only fades. `overlay` and allow-discrete keep it in the top layer and displayed for its whole
+ * exit. */
+dialog,
+[popover] {
+  transition-property: opacity, transform, overlay, display;
+  transition-duration: var(--duration-exit);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+  opacity: 0;
+  transform: translateY(4px);
+}
+dialog {
+  transform: translateY(4px) scale(0.98);
+}
+dialog[open],
+[popover]:popover-open {
+  transition-duration: var(--duration-enter);
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  dialog[open],
+  [popover]:popover-open {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  dialog[open] {
+    transform: translateY(4px) scale(0.98);
+  }
+}
+dialog::backdrop {
+  transition-property: opacity, overlay, display;
+  transition-duration: var(--duration-exit);
+  transition-behavior: allow-discrete;
+  opacity: 0;
+}
+dialog[open]::backdrop {
+  transition-duration: var(--duration-enter);
+  opacity: 1;
+}
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* The phone's drawer and result sheet travel their own length, with no fade. */
+[data-drawer],
+dialog[data-sheet] {
+  transition-duration: var(--duration-screen);
+  transition-timing-function: var(--ease-travel);
+  opacity: 1;
+}
+[data-drawer] {
+  transform: translateX(-100%);
+}
+dialog[data-sheet] {
+  transform: translateY(100%);
+}
+[data-drawer]:popover-open,
+dialog[data-sheet][open] {
+  transition-duration: var(--duration-screen);
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  [data-drawer]:popover-open {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  dialog[data-sheet][open] {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+}
+
+/* A page change: the rail holds still, the old page fades out over the exit length, and the new
+ * one slides 24 pixels in from the side the person went. Nothing crossfades. */
+[data-pane] {
+  view-transition-name: pane;
+}
+::view-transition-group(*) {
+  animation-duration: var(--duration-screen);
+}
+html[data-motion="forward"]::view-transition-old(pane),
+html[data-motion="backward"]::view-transition-old(pane) {
+  --rise-x: 0px;
+  --rise-y: 0px;
+  animation: rise var(--duration-exit) var(--ease-out) reverse both;
+}
+html[data-motion="forward"]::view-transition-new(pane),
+html[data-motion="backward"]::view-transition-new(pane) {
+  --rise-x: 24px;
+  --rise-y: 0px;
+  animation: rise var(--duration-enter) var(--ease-travel) both;
+}
+html[data-motion="backward"]::view-transition-new(pane) {
+  --rise-x: -24px;
+}
+html[data-motion="forward"]::view-transition-old(root),
+html[data-motion="forward"]::view-transition-new(root),
+html[data-motion="backward"]::view-transition-old(root),
+html[data-motion="backward"]::view-transition-new(root) {
+  animation: none;
+}
+/* The theme: the whole screen crossfades over the screen length. */
+html[data-motion="theme"]::view-transition-old(*),
+html[data-motion="theme"]::view-transition-new(*) {
+  animation-duration: var(--duration-screen);
+}
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
+  font-size: var(--text-15);
+  line-height: var(--text-15--line-height);
+  /* Digits line up digit under digit everywhere, set once (plan 5, task 2). */
+  font-variant-numeric: tabular-nums;
 }
 
 /* A sheet's header and footer, and the hidden sheets of a whole-file lookup, show only on a sheet
@@ -91,16 +409,33 @@ body {
     --color-raised: #ffffff;
     --color-overlay: #ffffff;
     --color-ink: #000000;
+    --color-body: #1a1a1a;
     --color-muted: #333333;
+    --color-faint: #444444;
     --color-line: #999999;
+    --color-outline: #666666;
+    --color-accent: #000000;
+    --color-hover: transparent;
   }
   @page {
     margin: 14mm;
   }
+  html[data-printing] ::backdrop {
+    display: none;
+  }
   html[data-printing] body *:not([data-print-target], [data-print-target] *, :has([data-print-target])) {
     display: none !important;
   }
+  /* The result pane (400 wide) and the phone's sheet (a fixed dialog capped in height) hold the
+   * result on screen; on paper the result takes the page (review P5R-1, P5R-2). */
   html[data-printing] body :has([data-print-target]) {
+    overflow: visible !important;
+    height: auto !important;
+    width: auto !important;
+    max-height: none !important;
+    position: static !important;
+    transform: none !important;
+    animation: none !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;

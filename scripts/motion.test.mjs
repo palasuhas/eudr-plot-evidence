@@ -21,7 +21,8 @@
  *   *.test.mjs
  *     The name a `node --test scripts/*.test.mjs` glob picks up.
  *
- * → ../../docs/decisions/code.md#one-way-to-do-each-thing
+ * → ../docs/decisions/code.md#one-way-to-do-each-thing
+ * → ../docs/plans/5-interface/odyss-design.md#motion
  */
 
 import { test } from "node:test";
@@ -31,17 +32,29 @@ import { fileURLToPath } from "node:url";
 
 // ============================ CONFIGURE ====================================================
 
-const STYLESHEET = "../../src/app/globals.css";
-const SOURCE_DIR = "../../src";
+const STYLESHEET = "../src/app/globals.css";
+const SOURCE_DIR = "../src";
 const SOURCE_EXT = /\.(tsx?|jsx?)$/;
 
 /** The motion tokens that must exist. */
-const REQUIRED_TOKENS = ["--default-transition-duration", "--duration-enter", "--ease-out"];
+const REQUIRED_TOKENS = [
+  "--default-transition-duration",
+  "--duration-state",
+  "--duration-enter",
+  "--duration-exit",
+  "--duration-screen",
+  "--ease-out",
+  "--ease-travel",
+];
 
 /** Every `--duration-*` token the stylesheet is allowed to declare, sorted. A duration that is
  *  not on this list is a decision made without a reason. (`--default-transition-duration` is
  *  a framework name and is matched apart by the regex below.) */
-const ALLOWED_DURATIONS = ["--duration-enter"];
+const ALLOWED_DURATIONS = ["--duration-enter", "--duration-exit", "--duration-screen", "--duration-state"];
+
+/** The lengths themselves, in milliseconds (plan 5): a hover or press, a small surface arriving,
+ *  the same surface leaving, anything that travels. A fifth length fails. */
+const ALLOWED_LENGTHS = { "--duration-state": "120ms", "--duration-enter": "240ms", "--duration-exit": "160ms", "--duration-screen": "480ms" };
 
 /** The keyframes the stylesheet is allowed to declare, in order, and the token that uses the
  *  first of them. One entrance shape for the whole app: a second keyframe is the point at
@@ -83,6 +96,24 @@ test("there is no duration outside the allowed set", () => {
   assert.deepEqual([...new Set(durations)].sort(), [...ALLOWED_DURATIONS].sort());
 });
 
+test("the four lengths are the plan's, and no other length is written in the stylesheet", () => {
+  for (const [token, length] of Object.entries(ALLOWED_LENGTHS)) {
+    assert.ok(CSS.includes(`${token}: ${length};`), `${token} is not ${length}`);
+  }
+  // Outside the reduced-motion floor, a length is written only as one of the four tokens. Only
+  // that block is cut out, so everything after it is still read (review P5R-20).
+  const start = CSS.lastIndexOf("@media", CSS.indexOf("prefers-reduced-motion"));
+  let end = CSS.indexOf("{", start);
+  for (let depth = 0; end < CSS.length; end++) {
+    if (CSS[end] === "{") depth++;
+    else if (CSS[end] === "}" && --depth === 0) break;
+  }
+  const outside = CSS.slice(0, start) + CSS.slice(end + 1);
+  const lengths = [...outside.matchAll(/(?<![\w-])(\d+(?:\.\d+)?)m?s\b/g)].map((m) => m[0]);
+  const allowed = Object.values(ALLOWED_LENGTHS);
+  assert.deepEqual(lengths.filter((l) => !allowed.includes(l)), [], "a fifth length");
+});
+
 // --- nothing declares motion outside the stylesheet ----------------------------------------
 
 test("no component writes a raw duration, delay or easing curve", () => {
@@ -114,6 +145,15 @@ test("the stylesheet declares only the allowed keyframes, and a token uses the f
   const names = [...CSS.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
   assert.deepEqual(names, ALLOWED_KEYFRAMES);
   assert.match(CSS, ENTRANCE_TOKEN);
+});
+
+test("every page transition starts in one file", () => {
+  // Two places starting view transitions can start two over each other; Odyss keeps one, and so
+  // does this app (plan 5, task 8).
+  const starters = sources()
+    .filter(({ text }) => /startViewTransition\s*\(/.test(text))
+    .map(({ path }) => base(path));
+  assert.deepEqual(starters, ["transition.ts"], "a view transition started outside src/lib/transition.ts");
 });
 
 // --- the two ways a CSS-only overlay animation silently does nothing -----------------------

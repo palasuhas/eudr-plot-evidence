@@ -10,9 +10,11 @@
  *
  * SUMMARY
  *
- *   - Three tools: draw an outline, drop a circle, and move or reshape what is drawn. One plot at
- *     a time: finishing a new shape replaces the old one.
- *   - "Look up this plot" sends the drawn shape through the same lookup as a pasted file.
+ *   - Three tools, chosen in the strip above the map: draw an outline, drop a circle, and move
+ *     or reshape what is drawn. One plot at a time: finishing a new shape replaces the old one.
+ *   - The drawn shape is handed to the lookup, whose one "Look up" sends it through the same door
+ *     as a pasted file.
+ *   - The plot and its handles take the accent, so the plot reads as the person's own mark.
  *   - The background map comes through S3's own server, never straight from OpenFreeMap, and
  *     carries OpenFreeMap's, OpenMapTiles' and OpenStreetMap's credit in its corner.
  *
@@ -35,6 +37,10 @@
  *     Shown read-only and parsed loosely: the server's geometry door is the one that judges the
  *     file, so a file the map cannot show may still be looked up.
  *
+ *   accent
+ *     MapLibre and Terra Draw paint with a value, not a CSS variable, so the token is read once
+ *     when the map loads; a theme change shows the other mode's accent after a reload.
+ *
  * → ./PlotLookup.tsx, ../lib/basemap.ts, ../proxy.ts
  */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -42,27 +48,17 @@ import { Map as MapLibre, NavigationControl, setWorkerUrl, type GeoJSONSource } 
 import "maplibre-gl/dist/maplibre-gl.css";
 import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
-import { Busy } from "@/components/Waiting";
-import {
-  CLEAR_SHAPE,
-  DRAW_CIRCLE,
-  DRAW_OUTLINE,
-  EDIT_SHAPE,
-  FILE_NOT_SHOWN,
-  LOOK_UP_PLOT,
-  MAP_HINT,
-  MAP_LABEL,
-} from "@/lib/wording";
+import { DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FILE_NOT_SHOWN, MAP_LABEL } from "@/lib/wording";
 
 setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
 
-const BUTTON = "rounded-md bg-overlay px-3 py-1.5 text-sm font-medium aria-pressed:outline aria-pressed:outline-2";
-const MODES = [
+export const MODES = [
   ["polygon", DRAW_OUTLINE],
   ["circle", DRAW_CIRCLE],
   ["select", EDIT_SHAPE],
 ] as const;
-type Mode = (typeof MODES)[number][0];
+export type Mode = (typeof MODES)[number][0];
+export type Drawn = { type: "Polygon"; coordinates: unknown };
 
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
@@ -85,19 +81,26 @@ const isPlot = (f: { geometry: { type: string }; properties: Record<string, unkn
 
 export default function PlotMap({
   file,
-  since,
-  onLookUp,
+  mode,
+  clear,
+  onDrawn,
 }: {
   file: string;
-  since: number | null;
-  onLookUp: (geojson: { type: "Polygon"; coordinates: unknown }) => void;
+  /** "static" draws nothing and leaves the drawn shape as it is. */
+  mode: Mode | "static";
+  /** Counts presses of Clear: each new number wipes the drawing. */
+  clear: number;
+  onDrawn: (shape: Drawn | null) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const draw = useRef<TerraDraw | null>(null);
   const [ready, setReady] = useState(false);
-  const [mode, setMode] = useState<Mode>("polygon");
-  const [drawn, setDrawn] = useState(false);
+  /* The latest callback, read by Terra Draw's listeners, which are set once. */
+  const report = useRef(onDrawn);
+  useEffect(() => {
+    report.current = onDrawn;
+  });
 
   useEffect(() => {
     const origin = window.location.origin;
@@ -111,12 +114,16 @@ export default function PlotMap({
     created.addControl(new NavigationControl({ showCompass: false }), "top-right");
     created.on("load", () => {
       created.addSource("file", { type: "geojson", data: EMPTY });
-      created.addLayer({ id: "file-line", type: "line", source: "file", paint: { "line-color": "#b4462b", "line-width": 2 } });
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() as `#${string}`;
+      const mark = { fillColor: accent, fillOpacity: 0.15, outlineColor: accent, outlineWidth: 2 };
+      created.addLayer({ id: "file-line", type: "line", source: "file", paint: { "line-color": accent, "line-width": 2 } });
       const terra = new TerraDraw({
         adapter: new TerraDrawMapLibreGLAdapter({ map: created }),
         modes: [
-          new TerraDrawPolygonMode(),
-          new TerraDrawCircleMode(),
+          new TerraDrawPolygonMode({
+            styles: { ...mark, closingPointColor: accent, closingPointOutlineColor: accent, editedPointColor: accent },
+          }),
+          new TerraDrawCircleMode({ styles: mark }),
           new TerraDrawSelectMode({
             flags: {
               polygon: { feature: { draggable: true, coordinates: { draggable: true, midpoints: true, deletable: true } } },
@@ -131,9 +138,15 @@ export default function PlotMap({
       terra.on("finish", (id) => {
         const others = terra.getSnapshot().filter((f) => f.id !== id && isPlot(f));
         if (others.length) terra.removeFeatures(others.map((f) => f.id!));
-        setDrawn(true);
+        tell();
       });
-      terra.on("change", () => setDrawn(terra.getSnapshot().some(isPlot)));
+      /* A drag ends in "finish" too, so "change" is needed only for a deleted shape; reporting
+       * every change redrew the lookup on each mouse move (review P5R-10). */
+      terra.on("change", (_ids, type) => type === "delete" && tell());
+      function tell() {
+        const shape = terra.getSnapshot().find(isPlot);
+        report.current(shape ? { type: "Polygon", coordinates: shape.geometry.coordinates } : null);
+      }
       draw.current = terra;
       setReady(true);
     });
@@ -172,54 +185,22 @@ export default function PlotMap({
     map.current!.fitBounds(box, { padding: 40, maxZoom: 16, duration: 0 });
   }, [preview, ready]);
 
-  function choose(next: Mode) {
-    draw.current?.setMode(next);
-    setMode(next);
-  }
+  useEffect(() => {
+    if (ready) draw.current?.setMode(mode);
+  }, [mode, ready]);
 
-  function lookUp() {
-    const shape = draw.current?.getSnapshot().find(isPlot);
-    if (shape) onLookUp({ type: "Polygon", coordinates: shape.geometry.coordinates });
-  }
+  useEffect(() => {
+    if (!clear) return;
+    draw.current?.clear();
+    report.current(null);
+  }, [clear]);
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted">{MAP_HINT}</p>
-      <div className="flex flex-wrap gap-2" role="toolbar" aria-label={MAP_LABEL}>
-        {MODES.map(([name, label]) => (
-          <button
-            key={name}
-            type="button"
-            disabled={!ready}
-            aria-pressed={mode === name}
-            onClick={() => choose(name)}
-            className={BUTTON}
-          >
-            {label}
-          </button>
-        ))}
-        <button
-          type="button"
-          disabled={!drawn}
-          onClick={() => {
-            draw.current?.clear();
-            setDrawn(false);
-          }}
-          className={BUTTON}
-        >
-          {CLEAR_SHAPE}
-        </button>
-      </div>
-      <div ref={container} role="region" aria-label={MAP_LABEL} data-plot-map className="h-80 w-full overflow-hidden rounded-md border border-line" />
-      {!fileShown && <p className="text-sm">{FILE_NOT_SHOWN}</p>}
-      <button
-        type="button"
-        disabled={!drawn || since !== null}
-        onClick={lookUp}
-        className="self-start rounded-md bg-overlay px-4 py-2 font-medium"
-      >
-        <Busy since={since} idle={LOOK_UP_PLOT} busy="Looking up…" />
-      </button>
+    <div className="relative h-full min-h-80">
+      <div ref={container} role="region" aria-label={MAP_LABEL} data-plot-map className="size-full min-h-80" />
+      {!fileShown && (
+        <p className="absolute top-2 left-2 rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-float">{FILE_NOT_SHOWN}</p>
+      )}
     </div>
   );
 }

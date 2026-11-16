@@ -194,18 +194,21 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   [`1_Idea and Research/s3-competing-tools.md`](1_Idea%20and%20Research/s3-competing-tools.md).
 - **Plan 5, the interface:** one workspace with a rail, the map and a reading pane, a pistachio
   palette measured from photographs, Public Sans, and Odyss's design system without its look. It is
-  in [`plans/5-interface/`](plans/5-interface/interface.md), 9 tasks, written 2026-11-16 and revised
-  the same day from two studies kept beside it: what Odyss's design teaches
-  ([`odyss-design.md`](plans/5-interface/odyss-design.md)) and the free libraries checked one by one
-  ([`libraries.md`](plans/5-interface/libraries.md)). **Not approved as a whole;** the owner asked
-  for an unattended run of what is feasible. Task 1 can start, and tasks 2 to 5 follow it now that PR #4 is merged;
-  task 6 waits for plan 4's sign-in; task 9 takes over plan 4's task 20. No package ships to a
-  visitor; `axe-core` is proposed for development only. Open: whether light-mode cards go darker
-  (the convention) or white (as in Odyss), where green may appear, the gradient's two colours.
-  Not verified: nothing in
-  Odyss was seen in a browser; four research agents read it and this session checked about fifty of
-  their cited lines; the layout study ran out of time; licences and browser support rest on one
-  day's reading; the draft colours come from no photograph.
+  in [`plans/5-interface/`](plans/5-interface/interface.md), 9 tasks, written 2026-11-16 from two
+  studies kept beside it ([`odyss-design.md`](plans/5-interface/odyss-design.md),
+  [`libraries.md`](plans/5-interface/libraries.md)). **Not approved as a whole.** **An unattended
+  run on 2026-11-16 landed tasks 1 to 5, 7 and 8 on `plan/interface`, not merged into `main`:**
+  five public-domain and CC0 pistachio photos measured by code; the tokens, Public Sans and the
+  contrast, motion and result-colour checks; the rail, pane and shared controls, with the file
+  check on its own page `/check`; the lookup as one workspace with the result in a pane; the
+  file check's two sections; the phone's drawer and bottom sheet; and motion. Every result's words
+  were checked unchanged, letter by letter. Its twelve answered questions are in
+  [`plans/5-interface/interface-questions.md`](plans/5-interface/interface-questions.md), for the
+  owner: the biggest is Q5, the photos show no violet, so the accent is a rose-mauve. **The owner
+  approved the palette and the new words in chat on 2026-11-16 (Q1 to Q12), and every review point
+  P5R-1 to P5R-21 is fixed or closed.** The plan branch waits in [PR #5](https://github.com/palasuhas/eudr-plot-evidence/pull/5),
+  opened 2026-11-16 for the owner's review. Tasks 6 and 9 wait for plan
+  4's sign-in, saved plots and preview. No package was added.
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
   it; and no result shows a verdict, risk label, grade, score, seal or badge.
@@ -276,6 +279,16 @@ Waiting on the owner, from plan 2's unattended run:
   (owner, 2026-11-13).
 
 ## Not verified
+
+**The latest run, 2026-11-16, plan 5 on `plan/interface` after the review's optional fixes, at
+`0167c8f`, on Node.js 26.13.1:** `npm test` 156 of 156 pass; `npm run lint` no problems; `npx next typegen` then `npx tsc --noEmit`
+pass; `npm run build` passes. In a sealed headless Chrome on local production builds, the shell,
+CSP, map, plot, lookup, file-check, plot-queue, evidence-sheet, font, phone, motion and
+result-text checks pass, those waiting on a live map lookup only on a rerun, as the outside maps
+were slow at the first (`plot-browser.mjs` and `lookup-browser.mjs` need
+`--import ./scripts/bundler-resolve.mjs`). Not verified: anything seen by a person, how any movement
+feels, a real phone, a screen reader, a Vercel preview of the branch; each task's row in plan 5's
+task list says the rest.
 
 **The latest run, 2026-11-16, PR #4's review fixes on `plan/finish` at `0d78e50`, just before its
 merge, on Node.js 26.13.1:** `npm test` 141 tests, 140 pass and 1 skipped as before; `npm run lint`

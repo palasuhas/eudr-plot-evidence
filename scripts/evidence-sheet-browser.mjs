@@ -49,6 +49,7 @@ async function drive(base) {
         const box = document.querySelector('textarea[name=geojson]')
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(PLOT)})
         box.dispatchEvent(new Event('input', { bubbles: true }))
+        document.querySelector('input[name=way][value=file]').click(); 
         box.form.querySelector('button[type=submit]').click()
       })()`)
       await page.wait('!!document.querySelector("[data-plot-answer] [data-print-sheet]")', { timeout: 60_000 })
@@ -68,9 +69,13 @@ async function drive(base) {
       assert.match(printed, /\/method/)
       for (const name of sources) assert.ok(printed.includes(name), `source ${name} missing from the printed page`)
       assert.doesNotMatch(printed, VERDICT)
-      assert.ok(!printed.includes('What is the background for a country?'), 'another card shows in print')
+      // The other ways in (plan 5 folded the three cards into one workspace) must not print.
+      assert.ok(!printed.includes('Look up a plot') && !printed.includes('Radius, metres') && !printed.includes('Country'), 'the lookup forms show in print')
+      // The result pane is 400 wide on screen; on paper the sheet takes the page (review P5R-2).
+      const wide = await page.run(`document.querySelector('[data-print-target]').getBoundingClientRect().width / innerWidth`)
+      assert.ok(wide > 0.9, `the printed sheet is ${Math.round(wide * 100)}% of the page wide`)
       assert.ok(!printed.includes('Show satellite pictures'), 'a button shows in print')
-      console.log(`ok   in print: title, date and time, ${sources.join(' and ')}, the method link; no verdict word, no other card`)
+      console.log(`ok   in print: title, date and time, ${sources.join(' and ')}, the method link; no verdict word, no form, the full page wide`)
 
       for (const [paper, size] of Object.entries(PAPER)) {
         /* Printing fires afterprint, which takes the mark off, as a closed print dialog would. */
