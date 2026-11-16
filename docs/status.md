@@ -484,10 +484,6 @@ Everything else the tree cannot settle:
 - Nothing checks colour contrast or motion until the two parked checks return.
 - `npm install` reported 8 moderate vulnerabilities, and npm held back the install script of
   `unrs-resolver`. Neither was looked into.
-- The shared checkout's `node_modules` was found on 2026-11-16 without the `server-only` package,
-  so nine checks fail there with "Cannot find package 'server-only'". A fresh `npm ci` in a
-  worktree passed every check. Running `npm ci` in the shared checkout fixes it; it was left for
-  the owner, as other sessions use that folder.
 - Every Neon fact in plan 1 comes from Neon's docs, read 2026-11-05. Nothing has run against Neon.
 - `docs/decisions/README.md` names `archive/decisions.md`, which exists only once a decision is
   reversed.
