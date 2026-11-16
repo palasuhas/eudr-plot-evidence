@@ -13,6 +13,8 @@
  *   - One file in, by paste or by choosing it; the server checks it and sends back faults by plot.
  *   - Each fault shows its fixed sentence, the corner or property it concerns, and its source.
  *   - Plots without a ProducerCountry are counted in a sentence of their own, not as faults.
+ *   - Faults with one right fix are offered as changes to tick, and a corrected copy downloads
+ *     with only the ticked ones made, in the browser (task 12).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -20,16 +22,21 @@
  *     The result type is imported as a type only. Every sentence comes from lib/eu-file-rules.ts
  *     or lib/wording.ts; every count is the server's.
  *
- * → ../lib/file-check.ts, ../app/api/file-check/route.ts, ../lib/eu-file-rules.ts
+ * → ../lib/file-check.ts, ../app/api/file-check/route.ts, ../lib/eu-file-rules.ts, ../lib/file-correct.ts
  */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
 import type { FileCheck as Result } from "@/lib/file-check";
 import { EU_FILE_RULES, EU_PAGES, TYPE_II_COUNTRY, type EuRuleCode } from "@/lib/eu-file-rules";
 import { send } from "@/lib/send";
+import { applyCorrections, corrections } from "@/lib/file-correct";
 import {
   CHECK_FILE,
+  CORRECTIONS_HEADING,
+  CORRECTIONS_HINT,
   CROSSINGS_UNCHECKED,
+  DOWNLOAD_CORRECTED,
+  NEEDS_YOU,
   faultWhere,
   noRuleBroken,
   othersBrokeNone,
@@ -97,17 +104,78 @@ function Report({ result }: { result: Result }) {
   );
 }
 
+/* The person's own file, parsed here in the browser for the corrector only; the check is the server's. */
+function parsed(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function Corrections({ file, result }: { file: unknown; result: Extract<Result, { plots: unknown }> }) {
+  const list = useMemo(() => corrections(file), [file]);
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const faults = result.plots.reduce((n, p) => n + p.faults.length + (p.crossingsUnchecked ? 1 : 0), 0);
+  const fixable = new Set(list.map((c) => `${c.plot}:${c.code}`)).size;
+  if (list.length === 0) return faults > 0 ? <p className="text-sm">{NEEDS_YOU}</p> : null;
+
+  function download() {
+    const blob = new Blob([JSON.stringify(applyCorrections(file, ticked))], { type: "application/geo+json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "corrected.geojson";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  return (
+    <section data-corrections className="flex flex-col gap-3 border-t border-line pt-4">
+      <h3 className="font-semibold">{CORRECTIONS_HEADING}</h3>
+      <p className="text-sm">{CORRECTIONS_HINT}</p>
+      <ul className="flex flex-col gap-2">
+        {list.map((c) => (
+          <li key={c.id}>
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                data-correction={c.id}
+                checked={ticked.has(c.id)}
+                onChange={(e) => {
+                  const next = new Set(ticked);
+                  if (e.target.checked) next.add(c.id);
+                  else next.delete(c.id);
+                  setTicked(next);
+                }}
+                className="mt-1"
+              />
+              <span>
+                {plotLabel(result.plots[c.plot]?.name ?? null, c.plot)}: {c.change}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <button type="button" onClick={download} disabled={ticked.size === 0} className={`${BUTTON} self-start`}>
+        {DOWNLOAD_CORRECTED}
+      </button>
+      {faults > fixable && <p className="text-sm">{NEEDS_YOU}</p>}
+    </section>
+  );
+}
+
 export function FileCheck() {
   const { since, run } = useWaiting();
   const [text, setText] = useState("");
-  const [result, setResult] = useState<Result | null>(null);
+  /* The file is parsed once per check, so ticking a box never re-reads a large file. */
+  const [result, setResult] = useState<{ check: Result; file: unknown; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function check() {
     setError(null);
     await run(async () => {
       const sent = await send<Result>("/api/file-check", { geojson: text });
-      setResult("answer" in sent ? sent.answer : null);
+      setResult("answer" in sent ? { check: sent.answer, file: parsed(text), text } : null);
       setError("error" in sent ? sent.error : null);
     });
   }
@@ -146,8 +214,11 @@ export function FileCheck() {
         </p>
       )}
       {result && (
-        <section aria-live="polite" data-file-check className="rounded-md border border-line bg-raised p-4">
-          <Report result={result} />
+        <section aria-live="polite" data-file-check className="flex flex-col gap-4 rounded-md border border-line bg-raised p-4">
+          <Report result={result.check} />
+          {"plots" in result.check && (
+            <Corrections key={result.text} file={result.file} result={result.check} />
+          )}
         </section>
       )}
     </div>

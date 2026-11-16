@@ -52,7 +52,7 @@ import {
  * ponytail: timed on the dev machine only; Vercel's CPU may be slower. */
 export const MAX_EDGE_PAIRS = 30_000_000
 
-const GEOMETRY_TYPES = ['Point', 'MultiPoint', 'Polygon', 'MultiPolygon', 'GeometryCollection'] as const
+export const GEOMETRY_TYPES = ['Point', 'MultiPoint', 'Polygon', 'MultiPolygon', 'GeometryCollection'] as const
 const LINE_TYPES = ['LineString', 'MultiLineString']
 
 /* One fault: its rule, where it first occurs in the plot, and how many times in all. */
@@ -64,7 +64,7 @@ export type FileCheck =
 
 /* A coordinate as the EU stores it, in whole millionths. Rounding to nine places first absorbs
  * float noise, so 49.00683 is never cut to 49.006829. */
-const millionths = (n: number) => Math.trunc(Math.round(n * 1e9) / 10 ** (9 - EU_DECIMALS))
+export const millionths = (n: number) => Math.trunc(Math.round(n * 1e9) / 10 ** (9 - EU_DECIMALS))
 
 class Plot {
   faults = new Map<EuRuleCode, Fault>()

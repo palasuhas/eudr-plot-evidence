@@ -8,6 +8,7 @@
  * SUMMARY
  *
  *   - The broken copy shows each plot's planted fault, with a source line naming the EU page.
+ *   - The one fixable fault is offered unticked, and the download holds only that change (task 12).
  *   - The EU's own file shows the sentence that no rule on the page was found broken.
  *   - No script error and no refused script.
  *
@@ -27,7 +28,7 @@ import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 const PORTS = { server: 3168, chrome: 9368 }
 const clean = readFileSync(new URL('fixtures/eu/many-producers.geojson', import.meta.url), 'utf8')
 const broken = JSON.parse(clean)
-broken.features[0].properties.ProducerCountry = 'AGO'
+broken.features[0].properties.ProducerCountry = 'ao' // fixable: written as AO
 broken.features[1].geometry.coordinates[0][2][1] = 112
 
 const paste = (text) => `(() => {
@@ -56,6 +57,23 @@ async function drive(base) {
       for (const p of plots) assert.match(p.text, /Source: EUDR GeoJSON File Description/, `${p.name}: no source line`)
       assert.match(await page.run('document.querySelector("[data-file-check]").innerText'), /The other 2 plots break none of those rules/)
       console.log('ok   the broken copy shows each planted fault by plot, with its EU source')
+
+      /* Task 12: the one fixable fault is offered unticked; the download holds only the ticked change. */
+      const offered = await page.run(`[...document.querySelectorAll('[data-correction]')].map((c) => [c.dataset.correction, c.checked])`)
+      assert.deepEqual(offered, [['0:country', false]])
+      assert.ok(await page.run(`document.querySelector('[data-corrections] button').disabled`), 'download enabled before any tick')
+      assert.match(await page.run('document.querySelector("[data-corrections]").innerText'), /need you/)
+      await page.run(`(() => {
+        URL.createObjectURL = (blob) => { window.__download = blob; return 'blob:held' }
+        URL.revokeObjectURL = () => {}
+        document.querySelector('[data-correction]').click()
+      })()`)
+      await page.wait(`!document.querySelector('[data-corrections] button').disabled`)
+      await page.run(`document.querySelector('[data-corrections] button').click()`)
+      const corrected = JSON.parse(await page.run('window.__download.text()'))
+      assert.equal(corrected.features[0].properties.ProducerCountry, 'AO')
+      assert.equal(corrected.features[1].geometry.coordinates[0][2][1], 112, 'an unfixable fault is left as it was')
+      console.log('ok   the corrected download holds the ticked change and leaves the rest alone')
 
       await page.run(paste(clean))
       await page.run(`document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]').click()`)
