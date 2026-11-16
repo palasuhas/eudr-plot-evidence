@@ -27,7 +27,7 @@ no install script, an exact version pinned in the lockfile), and each gets an en
 | # | Task | Status | Landed | Not verified |
 | --- | --- | --- | --- | --- |
 | 1 | The EU's rules, written down | done, merged into `main` through PR #4 at `b4d7b73`, 2026-11-16 | 2026-11-16: `src/lib/eu-file-rules.ts` lists 25 rules, each with a code, its EU page and section, and a fixed sentence, plus nine rules not adopted with why. Read in full: the live GeoJSON page (updated 17 Aug 2026), the Validation Rules page, and the FAQ's geolocation answer. The EU's four examples are in `scripts/fixtures/eu/` with their source. `scripts/eu-file-rules.test.mjs` checks every rule has a source and no verdict word, with the word test seen catching a planted one. Tests, typecheck, lint and build pass. | The v1.5 PDF was not read or compared: no copy is on an EU site (Q1). The EU pages disagree with each other in two places, recorded below. The sentences have not been read by the owner. Q1 to Q4 answered without you. |
-| 2 | Firewall rules and the OpenRouter key | not started | — | — |
+| 2 | Firewall rules and the OpenRouter key | started (on `task/finish/2-rate-limits`): one shared rule, the owner's steps waiting | — | — |
 | 3 | Neon projects and branches | not started | — | — |
 | 4 | First migration and roles | blocked by 3 | — | — |
 | 5 | Row rules proven through the pooler | blocked by 4 | — | — |
@@ -124,16 +124,24 @@ do not state is listed as not adopted, with why.
 
 **This one is the user's.** It is plan 3's task 8, plus the rules this plan adds.
 
-1. In Vercel's firewall, a rate-limit rule on `/api/pictures`, about 5 requests a minute per visitor.
-   Check: the rule shows as published.
-2. A rule on `/api/basemap/*`, generous enough for a map view's dozens of tiles; about 300 a minute
-   per visitor is the suggestion. Check: published.
-3. Create an OpenRouter account and key, set a monthly spending cap there, and paste the key into
-   `.env.local` and Vercel, marked Sensitive. Check: the key's name shows in Vercel's environment
-   variables for Production and Preview.
-4. A rule on the AI route, `/api/ai`, about 10 requests a minute per visitor. Check: published.
-5. Tell the session. It runs `scripts/rate-limit-check.mjs` against each route on a preview. Check:
-   each answers 429 past its limit. Plan 3's task 8 is then marked done in its own list.
+**Changed 2026-11-16.** Vercel's rate-limiting page (updated 28 Aug 2026) allows a Hobby project one
+rate-limit rule, and plan 2's lookup rule already holds it. The owner chose one shared rule over a
+paid plan: the costly routes share one count per visitor, and the map tiles (`/api/basemap/*`) stay
+unlimited, since they spend no key. Pictures cannot get a tighter limit of its own.
+
+1. In Vercel, open the project, then **Firewall** → **Configure**, and open the rule *Rate limit the
+   lookup*. Rename it *Rate limit the costly routes*. Change its **If** to *Request Path* **is any of**
+   `/api/lookup`, `/api/pictures`, `/api/file-check`, `/api/spreadsheet`, `/api/ai`. Keep **Rate
+   Limit**, Fixed Window, **60** seconds, key **IP**, then **Too Many Requests (429)**; set the
+   request limit to **40**. Save, **Review Changes**, **Publish**. Check: the rule shows as active
+   with the five paths. *Why 40:* the whole-file lookup sends up to 30 lookups a minute, so 30
+   would leave no room for its file check or a picture in the same minute.
+2. Create an OpenRouter account and key, set a monthly spending cap there, and paste the key into
+   `.env.local` and Vercel as `OPENROUTER_API_KEY`, marked Sensitive. Check: the key's name shows in
+   Vercel's environment variables for Production and Preview.
+3. Tell the session the address of a preview. It runs `scripts/rate-limit-check.mjs` there. Check:
+   every route answers the app first, then 429 past the limit. Plan 3's task 8 is then marked done
+   in its own list.
 
 **Blocked by** nothing.
 
