@@ -98,6 +98,16 @@ test('a sheet past the column or row cap is refused before it is described, besi
   const tooBig = { status: 413, body: { error: wording.csvTooBig(MAX_CSV_COLUMNS, MAX_CSV_ROWS) } }
   assert.deepEqual(await post({ csv: sheet(MAX_CSV_COLUMNS + 1, 2) }), tooBig)
   assert.deepEqual(await post({ csv: sheet(2, MAX_CSV_ROWS + 1) }), tooBig)
+  /* Refused while reading, never held whole (review P4S-M1), and when the reply would outgrow Vercel's limit (VDEP-L2). */
+  assert.equal(readCsv('h\n' + '\n'.repeat(2_000_000)), 'too-big')
+  assert.equal(readCsv(','.repeat(2_000_000)), 'too-big')
+  const longNames = ['name,lat,lon', ...Array(MAX_CSV_ROWS).fill(`${'n'.repeat(300)},5.1,-4.1`)].join('\n')
+  assert.deepEqual(await post({ csv: longNames, choice: { name: 0, latitude: 1, longitude: 2 } }), tooBig)
+})
+
+test('a quotation mark never closed is said, beside the same sheet with it closed', async () => {
+  assert.equal((await post({ csv: 'name,lat\n"Farm A",5\n' })).status, 200)
+  assert.deepEqual(await post({ csv: 'name,lat\n"Farm A,5\nFarm B,6\n' }), { status: 400, body: { error: wording.CSV_UNCLOSED_QUOTE } })
 })
 
 test('a number too long to hold is no number, beside a plain one', () => {

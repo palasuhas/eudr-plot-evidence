@@ -22,10 +22,10 @@
  * → ../../../lib/spreadsheet.ts
  * → ../../../../scripts/spreadsheet.test.mjs
  */
-import { readBody } from '@/lib/geometry'
+import { MAX_BODY_BYTES, readBody } from '@/lib/geometry'
 import { readCsv, describe, buildPlots, choiceError, MAX_CSV_COLUMNS, MAX_CSV_ROWS } from '@/lib/spreadsheet'
 import { checkFile } from '@/lib/file-check'
-import { CSV_EMPTY, CSV_PICK_BOTH, CSV_SAME_COLUMN, CSV_UNREADABLE, FILE_NOT_CHECKED, FILE_TOO_LARGE, csvTooBig } from '@/lib/wording'
+import { CSV_EMPTY, CSV_PICK_BOTH, CSV_UNCLOSED_QUOTE, CSV_SAME_COLUMN, CSV_UNREADABLE, FILE_NOT_CHECKED, FILE_TOO_LARGE, csvTooBig } from '@/lib/wording'
 
 const refuse = (error: string, status = 400) => Response.json({ error }, { status })
 
@@ -45,8 +45,9 @@ async function answer(request: Request) {
   const { csv, choice } = (read.body && typeof read.body === 'object' ? read.body : {}) as { csv?: unknown; choice?: unknown }
   if (typeof csv !== 'string') return refuse(CSV_UNREADABLE)
   const sheet = readCsv(csv)
+  if (sheet === 'too-big') return refuse(csvTooBig(MAX_CSV_COLUMNS, MAX_CSV_ROWS), 413)
+  if (sheet === 'unclosed-quote') return refuse(CSV_UNCLOSED_QUOTE)
   if (sheet.headings.length === 0 || sheet.rows.length === 0) return refuse(CSV_EMPTY)
-  if (sheet.headings.length > MAX_CSV_COLUMNS || sheet.rows.length > MAX_CSV_ROWS) return refuse(csvTooBig(MAX_CSV_COLUMNS, MAX_CSV_ROWS), 413)
 
   if (choice === undefined) return Response.json({ columns: describe(sheet) })
   const wrong = choiceError(sheet, choice)
@@ -54,5 +55,8 @@ async function answer(request: Request) {
   const { file, problems } = buildPlots(sheet, choice as Parameters<typeof buildPlots>[1])
   const check = checkFile(file)
   if ('tooMany' in check) return refuse(csvTooBig(MAX_CSV_COLUMNS, MAX_CSV_ROWS), 413) // cannot happen below the row cap
-  return Response.json({ file, problems, check })
+  /* Long names can make the reply larger than the request, and Vercel sends at most 4.5 MB (review VDEP-L2). */
+  const reply = JSON.stringify({ file, problems, check })
+  if (Buffer.byteLength(reply) > MAX_BODY_BYTES) return refuse(csvTooBig(MAX_CSV_COLUMNS, MAX_CSV_ROWS), 413)
+  return new Response(reply, { headers: { 'content-type': 'application/json' } })
 }
