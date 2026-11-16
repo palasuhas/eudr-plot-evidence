@@ -268,3 +268,53 @@ paragraph. Two tables, each with its own words and source line, change the order
 
 **Selected: the old order rebuilt and compared exactly.** It passed. The Hansen tile's own
 "Background for the country" label is new and is the only text left out of the comparison.
+
+## Q20. Task 6: what do the three summary tiles count, and in what words?
+
+The mockup's tiles count plots by kind of fault ("2 plots, ProducerCountry code issue"). The app has
+no short name for each EU rule, only its full sentence, and the plan takes no words from a mockup.
+
+- **Plots checked, plots with a place to fix, plots breaking none of those rules**
+  *(Recommended)*: three counts the server's result already holds, in short new words kept in
+  `wording.ts` ("checked against the EU pages", "with a place to fix", "breaking none of those
+  rules"), none of them a verdict on the file.
+- **Counts by kind of fault**: needs a short name for each EU rule, words nobody has approved.
+
+**Selected: the three plain counts.** Their words wait for the owner's look.
+
+## Q21. Task 6: which plot folds start open?
+
+- **The first plot's, as the mockup draws it** *(Recommended)*: one example of what a fault looks
+  like is in view, and a long file is a short list of names to open.
+- **All open**: a thirty-plot file would be as long as before.
+- **All shut**: nothing of the result shows until a click.
+
+**Selected: the first open.**
+
+## Q22. Task 6: the file-check browser check measured plan 5's layout. What replaces that part?
+
+`file-check-browser.mjs` checked two sections split by a 16-pixel hairline. The plan replaces that
+layout with folds and tiles, and asks for the same check to pass.
+
+- **Replace only the layout assertions with the new layout's, and keep every other one**
+  *(Recommended)*: the faults by plot, their sources, the corrected download, the count chip and
+  the scrolling list are checked exactly as before; the hairline check becomes "every block an even
+  16 pixels apart", "three summary tiles" and "the folds shut once a result is on screen and open
+  again". Each plot fold is opened before it is read, as a person would.
+- **Leave the old assertions**: the check would fail on the layout the plan asks for.
+
+**Selected: replace the layout part only.** The fold's keyboard, length and reduced-motion checks
+from task 3 were added here, on the real page (Q12).
+
+## Q23. Task 6: the fold kept moving under reduced motion. Fix it here?
+
+The new check found that the stylesheet's reduced-motion rule, written for every element and its
+`::before` and `::after`, does not reach a fold's body, so a fold still slid open for a person who
+asked for less motion.
+
+- **Add the fold's body to the reduced-motion rule, and hold it there in the stylesheet check**
+  *(Recommended)*: one line, inside task 6's own diff, and it makes the fold do what task 3's
+  "done when" says.
+- **Leave it for later**: the fold would break the project's motion rule.
+
+**Selected: fixed here.**
