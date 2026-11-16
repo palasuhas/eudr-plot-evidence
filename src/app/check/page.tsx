@@ -29,9 +29,9 @@ export const metadata: Metadata = {
 
 export default function Check() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-10">
+    <main className="w-full max-w-6xl px-6 pt-5 pb-10">
       <h1 className="text-24 font-semibold">Check a plot file</h1>
-      <p className="mt-3 text-muted">
+      <p className="mt-0.5 text-body">
         Paste or choose a GeoJSON plot file or a CSV spreadsheet and see every rule on the EU&apos;s
         own pages that each plot breaks, with the page that states it. Nothing you send is stored.
       </p>

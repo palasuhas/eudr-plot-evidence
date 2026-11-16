@@ -66,9 +66,11 @@ export function Rail() {
   };
   useEffect(close, [path]);
 
-  const contents = (
+  /* The drawer draws the mockup's rules under the name and over the foot (plan 6, task 9); the
+   * wide rail keeps none, as its mockup does. */
+  const contents = (drawer: boolean) => (
     <>
-      <Link href="/" className="px-2 py-1 text-15 font-semibold text-ink">
+      <Link href="/" className={`px-2 py-1 font-semibold text-ink ${drawer ? "border-b border-line pb-4 text-17" : "text-15"}`}>
         EUDR plot evidence
       </Link>
       <ul className="flex flex-col gap-0.5">
@@ -90,7 +92,7 @@ export function Rail() {
           </li>
         ))}
       </ul>
-      <div className="mt-auto flex items-center gap-1">
+      <div className={`mt-auto flex items-center gap-1 ${drawer ? "border-t border-line pt-3" : ""}`}>
         <ThemeToggle />
         <Note name="About this app">
           What public forest maps say about a farm plot since the end of 2020, with every source
@@ -116,10 +118,10 @@ export function Rail() {
         data-drawer
         className="fixed inset-y-0 left-0 m-0 hidden h-dvh w-72 flex-col gap-4 bg-canvas p-3 shadow-float open:flex md:hidden"
       >
-        {contents}
+        {contents(true)}
       </nav>
       <nav aria-label="Pages" data-rail className="hidden h-full w-56 shrink-0 flex-col gap-4 bg-canvas p-3 md:flex">
-        {contents}
+        {contents(false)}
       </nav>
     </>
   );

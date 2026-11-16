@@ -150,7 +150,9 @@ const NON_TEXT = 3;
 /** The four layers from the page up, each sitting on the one before. */
 const LAYERS = ["canvas", "surface", "raised", "overlay"];
 /** The text tiers and the colours that may carry words. Every one sits on every layer. */
-const TEXT = ["ink", "body", "muted", "faint", "accent", "error", "confirm"];
+const TEXT = ["ink", "body", "muted", "faint", "accent", "error", "confirm", "result-green", "result-red"];
+/** The second-choice button's two edge colours (plan 6, task 1). */
+const EDGE = ["edge-from", "edge-to"];
 
 // CONFIGURE: [foreground token, ground, floor, what it is on screen].
 // The fourth field is not decoration — it is what a failure message reads as, and it is the
@@ -161,8 +163,11 @@ const PAIRS = [
   ...LAYERS.map((bg) => ["ink", ["accent-soft", null, bg], AA, `words on the accent's tint over ${bg}`]),
   ...LAYERS.map((bg) => ["ink", ["hover", null, bg], AA, `words on a hovered row over ${bg}`]),
   ["on-accent", "accent", AA, "words on a chosen, accent-filled option"],
-  ["on-gradient", "gradient-from", AA, "white words on the main button's plum end"],
-  ["on-gradient", "gradient-to", AA, "white words on the main button's brown end"],
+  ["on-gradient", "gradient-from", AA, "white words on the main button's aubergine end"],
+  ["on-gradient", "gradient-to", AA, "white words on the main button's berry end"],
+  // The edge sits on whatever layer the button does, at rest and with the hover's wash over it.
+  ...EDGE.flatMap((fg) => LAYERS.map((bg) => [fg, bg, NON_TEXT, `the second-choice button's ${fg} on ${bg}`])),
+  ...EDGE.flatMap((fg) => LAYERS.map((bg) => [fg, ["hover", null, bg], NON_TEXT, `the second-choice button's ${fg}, hovered, on ${bg}`])),
   ...LAYERS.map((bg) => ["faint", bg, NON_TEXT, `a missing value or a glyph on ${bg}`]),
   ...LAYERS.map((bg) => ["outline", bg, NON_TEXT, `a field's outline on ${bg}`]),
 ];
@@ -247,6 +252,12 @@ test("each layer steps darker in light mode and lighter in dark mode", () => {
   }
   assert.deepEqual(wrong, [], "layers stepping the wrong way")
 })
+
+// The result red says what a map shows; the error red says the app refused or failed. Two
+// meanings, so never one value (plan 6, task 1).
+test("the result red is not the error red, in either theme", () => {
+  for (const theme of ["light", "dark"]) assert.notDeepEqual(colour(theme, "result-red"), colour(theme, "error"), theme);
+});
 
 // The dark theme is written twice — once under `prefers-color-scheme` and once under the
 // attribute selector — because CSS has no way to say "these two selectors, same body" without

@@ -19,6 +19,10 @@
  *   its value is set through the element's own setter and an input event, as a person typing.
  *
  *   The page's shape (plan 5, task 5)
+ *     Plan 6, task 6: "The file" and the corrections are folds, shut once a result is on screen
+ *     and opened again from their summaries; every block an even 16 pixels apart; three summary
+ *     tiles; each plot a fold; a fold opens by Enter, runs on the entrance and exit lengths and
+ *     is cut by reduced motion. Before plan 6:
  *     Two headed sections split by a hairline, the fault count as a chip on the second one's
  *     header, and the fault list in a frame that scrolls by itself, reached by keyboard, no
  *     taller than its rows. A folder named after the script gets a screenshot of a file with no
@@ -54,6 +58,9 @@ async function drive(base) {
       await page.run(paste(JSON.stringify(broken)))
       await page.run(`document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]').click()`)
       await page.wait('document.querySelectorAll("[data-plot-check]").length === 2', { timeout: 15_000 })
+      // Plan 6, task 6: each plot is a fold, the first open; open the rest to read them.
+      await page.run(`document.querySelectorAll('[data-plot-check]').forEach((d) => { d.open = true })`)
+      await page.wait(`[...document.querySelectorAll('[data-plot-check]')].every((d) => d.innerText.includes('Source:'))`)
       const plots = await page.run(`[...document.querySelectorAll('[data-plot-check]')].map((p) => ({
         name: p.querySelector('h3').innerText,
         faults: [...p.querySelectorAll('[data-fault]')].map((f) => f.dataset.fault),
@@ -66,6 +73,18 @@ async function drive(base) {
       for (const p of plots) assert.match(p.text, /Source: EUDR GeoJSON File Description/, `${p.name}: no source line`)
       assert.match(await page.run('document.querySelector("[data-file-check]").innerText'), /The other 2 plots break none of those rules/)
       console.log('ok   the broken copy shows each planted fault by plot, with its EU source')
+
+      /* Plan 6, task 6: "The file" is a fold, shut once the result is on screen. The corrections are
+       * a fold that starts open, since it shows only when a fix is on offer (owner, P6V-8). Each
+       * shuts and opens again by a click on its summary. */
+      const folds = await page.run(`({ file: document.querySelector('[data-file-section]').open, corrections: document.querySelector('[data-corrections]').open })`)
+      assert.deepEqual(folds, { file: false, corrections: true }, 'once the result is on screen, "The file" is not shut or the corrections are not open')
+      await page.run(`document.querySelector('[data-corrections] > summary').click()`)
+      assert.equal(await page.run(`document.querySelector('[data-corrections]').open`), false, 'the corrections fold does not shut')
+      await page.run(`document.querySelector('[data-corrections] > summary').click()`)
+      assert.equal(await page.run(`document.querySelector('[data-corrections]').open`), true, 'the corrections fold does not open again')
+      await page.wait(`document.querySelector('[data-corrections]').innerText.includes('need you')`)
+      console.log('ok   "The file" shuts once the result is on screen and the corrections start open; each shuts and opens again from its summary')
 
       /* Task 12: the one fixable fault is offered unticked; the download holds only the ticked change. */
       const offered = await page.run(`[...document.querySelectorAll('[data-correction]')].map((c) => [c.dataset.correction, c.checked])`)
@@ -84,6 +103,8 @@ async function drive(base) {
       assert.equal(corrected.features[1].geometry.coordinates[0][2][1], 112, 'an unfixable fault is left as it was')
       console.log('ok   the corrected download holds the ticked change and leaves the rest alone')
 
+      // The file fold is shut by now; open it again to paste the next file.
+      await page.run(`document.querySelector('[data-file-section]').open = true`)
       await page.run(paste(clean))
       await page.run(`document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]').click()`)
       await page.wait('!!document.querySelector("[data-no-rule-broken]")', { timeout: 15_000 })
@@ -92,10 +113,12 @@ async function drive(base) {
       const shape = () => page.run(`(() => {
         const found = document.querySelector('[data-file-check]')
         const frame = document.querySelector('[data-faults]')
+        // Every block in the page's column and in the result sits the same gap from the next.
+        const gaps = (el) => [...el.children].filter((c) => c.offsetParent).map((c) => c.getBoundingClientRect()).slice(1).map((b, i, all) => Math.round(b.top - (i === 0 ? [...el.children].filter((c) => c.offsetParent)[0].getBoundingClientRect().bottom : all[i - 1].bottom)))
         return {
-          headings: [...document.querySelectorAll('main h2')].map((h) => h.innerText),
-          hairline: getComputedStyle(found).borderTopWidth,
-          gap: [getComputedStyle(found).marginTop, getComputedStyle(found).paddingTop],
+          headings: [...document.querySelectorAll('main h2')].map((h) => h.textContent),
+          gaps: [...new Set([...gaps(found.parentElement), ...gaps(found)])],
+          tiles: document.querySelectorAll('[data-summary] > *').length,
           chip: document.querySelector('[data-fault-count]')?.innerText,
           // The list's own count of places: each fault is one, plus its "N more like it" (P5R-6).
           places: [...document.querySelectorAll('[data-fault]')].reduce((n, li) => n + 1 + Number(/([\\d,]+) more like it/.exec(li.innerText)?.[1].replace(/,/g, '') ?? 0), 0),
@@ -106,12 +129,13 @@ async function drive(base) {
       await page.theme('light')
       const none = await shape()
       assert.deepEqual(none.headings, ['The file', 'What the check found'], 'the two sections')
-      assert.equal(none.hairline, '1px', 'no hairline between the sections')
-      assert.deepEqual(none.gap, ['16px', '16px'], 'the hairline is not 16 pixels from each section')
+      assert.deepEqual(none.gaps, [16], 'the blocks are not an even 16 pixels apart')
+      assert.equal(none.tiles, 3, 'three summary tiles')
       assert.equal(none.chip, '0 places to fix', 'the fault count chip, no fault')
       if (SHOTS) await page.shot(path.join(SHOTS, 'task-5-no-fault-light-1440.png'))
 
       const many = { ...broken, features: Array.from({ length: 30 }, () => broken.features[0]) }
+      await page.run(`document.querySelector('[data-file-section]').open = true`)
       await page.run(paste(JSON.stringify(many)))
       await page.run(`document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]').click()`)
       await page.wait('document.querySelectorAll("[data-plot-check]").length === 30', { timeout: 15_000 })
@@ -127,9 +151,28 @@ async function drive(base) {
       assert.ok(thirty.frame.label, 'the fault list frame has no name')
       assert.equal(none.frame, null, 'a file with no fault drew an empty frame')
       if (SHOTS) await page.shot(path.join(SHOTS, 'task-5-thirty-faults-light-1440.png'))
-      console.log('ok   two sections split by a 16-pixel hairline; the count chip reads 0 places to fix, then the count of places the list names, in view; the long list scrolls in its own keyboard frame')
+      console.log('ok   every block an even 16 pixels apart, three summary tiles; the count chip reads 0 places to fix, then the count of places the list names, in view; the long list scrolls in its own keyboard frame')
+
+      /* Plan 6, task 3's fold, on the real page: Enter on a summary opens it, its height runs on the
+       * entrance length opening and the exit length shutting, and reduced motion cuts both. */
+      const fold = '[data-plot-check]:nth-of-type(2)'
+      // The height's own length: the first of the transition's lengths.
+      const length = async () => (await page.run(`getComputedStyle(document.querySelector('${fold}'), '::details-content').transitionDuration`)).split(',')[0]
+      await page.run(`document.querySelector('${fold} > summary').focus()`)
+      await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' })
+      await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+      assert.equal(await page.run(`document.querySelector('${fold}').open`), true, 'Enter on a summary does not open its fold')
+      const opening = await length()
+      await page.run(`document.querySelector('${fold}').open = false`)
+      const shutting = await length()
+      assert.deepEqual([opening, shutting], ['0.24s', '0.16s'], 'the fold does not run on the entrance and exit lengths')
+      await page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+      assert.equal(await length(), '1e-05s', 'the fold still moves under reduced motion')
+      await page.cdp('Emulation.setEmulatedMedia', { features: [] })
+      console.log('ok   a fold opens by Enter, its height runs over 240 opening and 160 shutting, and reduced motion cuts it')
 
       /* Task 13: a CSV gets its columns described, the person picks, and each row left out is named. */
+      await page.run(`document.querySelector('[data-file-section]').open = true`)
       await page.run(paste('Längengrad;Breitengrad;Betrieb\n-4,1;5,1;Hof Nord\n;;\n-5,3;120;Hof Ost\n-5,4;6,4;Hof West'))
       await page.run(`document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]').click()`)
       await page.wait('document.querySelectorAll("[data-column]").length === 3', { timeout: 15_000 })

@@ -28,7 +28,7 @@
  * → ../lib/plot-queue.ts, ./PlotLookup.tsx, ./PointLookup.tsx, ./EvidenceSheet.tsx
  * → ../../scripts/plot-queue.test.mjs, ../../scripts/file-check-browser.mjs
  */
-import { FRAME, GREY_SM } from "@/components/ui";
+import { FRAME, GREY_SM, LINK } from "@/components/ui";
 import { memo, useEffect, useRef, useState } from "react";
 import { NotAvailable } from "@/components/NotAvailable";
 import { PlotResult } from "@/components/PlotLookup";
@@ -200,12 +200,12 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
                   )}
                   <td className="py-1">
                     {row?.state === "answered" && (
-                      <button type="button" onClick={() => setOpen(i)} className="underline">
+                      <button type="button" onClick={() => setOpen(i)} className={LINK}>
                         {OPEN_RESULT}
                       </button>
                     )}
                     {row?.state === "not-looked-up" && !running && (
-                      <button type="button" onClick={() => go([i])} className="underline">
+                      <button type="button" onClick={() => go([i])} className={LINK}>
                         {TRY_AGAIN}
                       </button>
                     )}

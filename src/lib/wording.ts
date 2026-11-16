@@ -78,6 +78,9 @@ export function gfc2020PlotSentence({ forest, notForest, notCovered }: { forest:
   const covered = `The map labels ${percent(forest)} of the plot Forest and ${percent(notForest)} Non-forest, at the end of 2020.`
   return notCovered > 0 ? `${covered} It does not cover the other ${percent(notCovered)}.` : covered
 }
+/* The tag beside the plot on the map once it is looked up (plan 6, task 4): the same figure as
+ * plotSize, short enough to sit on the map. */
+export const plotArea = (hectares: number) => `About ${hectares.toLocaleString('en', { maximumFractionDigits: 1 })} hectares`
 export const HANSEN_PLOT_WORDS =
   'Tree cover the map shows lost inside the plot in each year since 2021, in hectares. It counts trees removed or dead for any reason, in plantations too, so loss is not the same as deforestation.'
 export const notCoveredSentence = (share: number) => `The map does not cover ${percent(share)} of the plot.`
@@ -97,6 +100,8 @@ export const CLEAR_SHAPE = 'Clear'
 /* The one button on the lookup page, the same words for every way in (plan 5, task 4). */
 export const LOOK_UP = 'Look up'
 export const LOOKING_UP = 'Looking up…'
+/* The phone's result sheet closes on this, back to the lookup (plan 6, task 9, the plan's words). */
+export const LOOK_UP_ANOTHER = 'Look up another'
 /* Heard by a screen reader when a result arrives in the pane; never shown (owner, 2026-11-16, P5R-14). */
 export const RESULT_SHOWN = 'The result is shown.'
 export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can still be looked up.'
@@ -120,6 +125,13 @@ export const othersBrokeNone = (plots: number) =>
   `${plots === 1 ? 'The other plot breaks' : `The other ${plots.toLocaleString('en')} plots break`} none of those rules.`
 export const plotsChecked = (plots: number) => `${plots === 1 ? 'One plot' : `${plots.toLocaleString('en')} plots`} checked.`
 export const plotLabel = (name: string | null, i: number) => name ?? `Plot ${i + 1}`
+/* The file check's three summary tiles (plan 6, task 6): a count of plots, then what they are. Each
+ * count is the server's; the words are the app's own, not the mockup's, and await the owner's look. */
+export const plotCount = (plots: number) => (plots === 1 ? '1 plot' : `${plots.toLocaleString('en')} plots`)
+export const SUMMARY_CHECKED = 'checked against the EU pages'
+export const SUMMARY_TO_FIX = 'with a place to fix'
+/* Names the rules, as no sentence above the tile does (owner, 2026-11-16, review P6V-9). */
+export const SUMMARY_NONE = "breaking none of the EU's file rules"
 export const faultWhere = (where: string | null, count: number) =>
   [where, count > 1 ? `${(count - 1).toLocaleString('en')} more like it in this plot` : null].filter(Boolean).join('; ')
 export const FILE_NOT_CHECKED = 'That file could not be checked. Please make sure it is a GeoJSON plot file or a CSV spreadsheet, and try again.'

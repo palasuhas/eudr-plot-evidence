@@ -73,7 +73,7 @@ await withServer(
         assert.equal(pick(up, '::view-transition-new(pane)')?.from, '-24px', 'up the rail is not from the left')
         console.log('ok   a page change slides in from the side the person went: old page 160, new 240, rail still')
 
-        const theme = await page.run(watch(`[...document.querySelectorAll('[data-rail] button')].find((b) => b.innerText === 'Dark').click()`))
+        const theme = await page.run(watch(`document.querySelector('[data-rail] button[aria-label=Dark]').click()`))
         assert.equal(theme.motion, 'theme')
         assert.ok(theme.animations.length && theme.animations.every((a) => a.length === 480), `the theme does not crossfade over 480: ${JSON.stringify(theme.animations)}`)
         await page.run(`localStorage.removeItem('eudr:theme')`)

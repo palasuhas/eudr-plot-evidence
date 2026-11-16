@@ -14,7 +14,11 @@
  *     or reshape what is drawn. One plot at a time: finishing a new shape replaces the old one.
  *   - The drawn shape is handed to the lookup, whose one "Look up" sends it through the same door
  *     as a pasted file.
- *   - The plot and its handles take the accent, so the plot reads as the person's own mark.
+ *   - The plot and its handles take the accent, so the plot reads as the person's own mark, drawn
+ *     thicker than any line of the background map, whose pictures are greyed down a little so the
+ *     plot is the loudest thing on it (plan 6, task 4).
+ *   - Once a plot is looked up, the map zooms to it, draws its outline and shows its area beside
+ *     it, whichever way it was given: drawn, a circle by numbers or a file (plan 6, task 4).
  *   - The background map comes through S3's own server, never straight from OpenFreeMap, and
  *     carries OpenFreeMap's, OpenMapTiles' and OpenStreetMap's credit in its corner.
  *
@@ -40,14 +44,21 @@
  *   accent
  *     MapLibre and Terra Draw paint with a value, not a CSS variable, so the token is read once
  *     when the map loads; a theme change shows the other mode's accent after a reload.
+ *   plot
+ *     The looked-up plot's polygons, from the server's answer, so what is outlined is what was
+ *     measured. Its area tag is a MapLibre marker pinned above the plot's northernmost corner.
+ *   raster-saturation
+ *     The background style's picture layers (the low-zoom relief) are greyed by half; its
+ *     vector colours are left as OpenFreeMap draws them.
  *
  * → ./PlotLookup.tsx, ../lib/basemap.ts, ../proxy.ts
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Map as MapLibre, NavigationControl, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
+import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
+import type { Polygon } from "@/lib/geometry";
 import { DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FILE_NOT_SHOWN, MAP_LABEL } from "@/lib/wording";
 
 setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
@@ -79,13 +90,27 @@ function positions(value: unknown): [number, number][] {
 const isPlot = (f: { geometry: { type: string }; properties: Record<string, unknown> }) =>
   f.geometry.type === "Polygon" && !f.properties.currentlyDrawing;
 
+/** The plot's outline, thicker than any line the background map draws. */
+const PLOT_LINE = 3;
+
+/** The box round a set of corners, as [west, south, east, north]. A reduce, not Math.min(...),
+ *  which overflows the stack on a large file. */
+const box = (corners: [number, number][]) =>
+  corners.reduce(
+    ([w, s, e, n], [x, y]) => [Math.min(w, x), Math.min(s, y), Math.max(e, x), Math.max(n, y)],
+    [Infinity, Infinity, -Infinity, -Infinity],
+  ) as [number, number, number, number];
+
 export default function PlotMap({
   file,
   mode,
   clear,
   onDrawn,
+  plot = null,
 }: {
   file: string;
+  /** The plot the last lookup measured, and its area in words, or null before one. */
+  plot?: { polygons: Polygon[]; area: string } | null;
   /** "static" draws nothing and leaves the drawn shape as it is. */
   mode: Mode | "static";
   /** Counts presses of Clear: each new number wipes the drawing. */
@@ -113,10 +138,16 @@ export default function PlotMap({
     });
     created.addControl(new NavigationControl({ showCompass: false }), "top-right");
     created.on("load", () => {
+      for (const layer of created.getStyle().layers) {
+        if (layer.type === "raster") created.setPaintProperty(layer.id, "raster-saturation", -0.5);
+      }
       created.addSource("file", { type: "geojson", data: EMPTY });
+      created.addSource("plot", { type: "geojson", data: EMPTY });
       const accent = getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() as `#${string}`;
-      const mark = { fillColor: accent, fillOpacity: 0.15, outlineColor: accent, outlineWidth: 2 };
-      created.addLayer({ id: "file-line", type: "line", source: "file", paint: { "line-color": accent, "line-width": 2 } });
+      const mark = { fillColor: accent, fillOpacity: 0.15, outlineColor: accent, outlineWidth: PLOT_LINE };
+      created.addLayer({ id: "file-line", type: "line", source: "file", paint: { "line-color": accent, "line-width": PLOT_LINE } });
+      created.addLayer({ id: "plot-fill", type: "fill", source: "plot", paint: { "fill-color": accent, "fill-opacity": 0.12 } });
+      created.addLayer({ id: "plot-line", type: "line", source: "plot", paint: { "line-color": accent, "line-width": PLOT_LINE } });
       const terra = new TerraDraw({
         adapter: new TerraDrawMapLibreGLAdapter({ map: created }),
         modes: [
@@ -177,13 +208,25 @@ export default function PlotMap({
     const { parsed, corners } = preview;
     if (!corners.length) return void source.setData(EMPTY);
     source.setData(parsed as GeoJSON.GeoJSON);
-    /* A reduce, not Math.min(...), which overflows the stack on a large file. */
-    const box = corners.reduce(
-      ([w, s, e, n], [x, y]) => [Math.min(w, x), Math.min(s, y), Math.max(e, x), Math.max(n, y)],
-      [Infinity, Infinity, -Infinity, -Infinity],
-    ) as [number, number, number, number];
-    map.current!.fitBounds(box, { padding: 40, maxZoom: 16, duration: 0 });
+    map.current!.fitBounds(box(corners), { padding: 40, maxZoom: 16, duration: 0 });
   }, [preview, ready]);
+
+  /* The looked-up plot: outlined, zoomed to, and its area pinned above its northernmost corner. */
+  useEffect(() => {
+    const source = map.current?.getSource<GeoJSONSource>("plot");
+    if (!ready || !source) return;
+    if (!plot) return void source.setData(EMPTY);
+    source.setData({ type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: plot.polygons } });
+    const corners = plot.polygons.flat(2) as [number, number][];
+    map.current!.fitBounds(box(corners), { padding: 64, maxZoom: 16, duration: 0 });
+    const top = corners.reduce((a, b) => (b[1] > a[1] ? b : a));
+    const tag = document.createElement("span");
+    tag.dataset.areaTag = "";
+    tag.className = "pointer-events-none rounded-tip bg-overlay px-2 py-1 text-12 font-medium text-ink shadow-float";
+    tag.textContent = plot.area;
+    const marker = new Marker({ element: tag, anchor: "bottom", offset: [0, -8] }).setLngLat(top).addTo(map.current!);
+    return () => void marker.remove();
+  }, [plot, ready]);
 
   useEffect(() => {
     if (ready) draw.current?.setMode(mode);

@@ -11,13 +11,19 @@
  *   - At 390: the rail is a drawer behind a menu button, opened by a tap, closed by Escape or by
  *     choosing a page; buttons are one step taller and none spans the width.
  *   - A spot's result opens as a sheet from the bottom edge, and closes by Escape, by its close
- *     button and by a tap above it.
+ *     button, by a tap above it and by its "Look up another", which is a second-choice button,
+ *     never a second filled one (plan 6, task 9).
+ *   - `--fixture` answers the spot lookups inside the sealed browser with a fixed answer, for a day
+ *     the live forest map cannot be reached; without it the lookups are live, as before.
  *   - Saves screenshots at 390 when a folder is named.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   Run `npm run build` first, then `node scripts/phone-browser.mjs [folder]`. It reads the live
- *   forest map for the three spot lookups.
+ *   Run `npm run build` first, then `node scripts/phone-browser.mjs [--fixture] [folder]`. It reads
+ *   the live forest map for the spot lookups unless `--fixture` is given.
+ *   FIXTURE
+ *     A LookupAnswer as lib/lookup.ts types it, made up for the layout: the sheet, not the map's
+ *     reading, is what this check is about. A screenshot taken with it is named `fixture`.
  *   A real width
  *     Chrome is started 390 wide and the page is laid out at that width, with no phone
  *     emulation, because of the doubt in docs/status.md about earlier phone checks drawn at 980.
@@ -30,7 +36,15 @@ import path from 'node:path'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 
 const PORTS = { server: 3161, chrome: 9361 }
-const SHOTS = process.argv[2]
+const SHOTS = process.argv.slice(2).find((a) => !a.startsWith('--'))
+const USE_FIXTURE = process.argv.includes('--fixture')
+const FIXTURE = {
+  point: { latitude: -4.5, longitude: -64 },
+  value: 'forest',
+  source: { name: 'JRC Global Forest Cover 2020 (GFC2020)', version: '4', date: '2020', link: 'https://forobs.jrc.ec.europa.eu/GFC' },
+  at: '2026-11-16T12:00:00.000Z',
+}
+const shot = (name) => (USE_FIXTURE ? name.replace('-light-390', '-fixture-light-390') : name)
 const PAGES = ['/', '/check', '/method']
 
 await withServer(
@@ -46,6 +60,18 @@ await withServer(
         }
         await page.onNewDocument(WATCH_ERRORS)
         await page.theme('light')
+        if (USE_FIXTURE) {
+          await page.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/api/lookup*', requestStage: 'Request' }] })
+          page.on((message) => {
+            if (message.method !== 'Fetch.requestPaused') return
+            page.cdp('Fetch.fulfillRequest', {
+              requestId: message.params.requestId,
+              responseCode: 200,
+              responseHeaders: [{ name: 'content-type', value: 'application/json' }],
+              body: Buffer.from(JSON.stringify(FIXTURE)).toString('base64'),
+            })
+          })
+        }
 
         for (const width of [390, 768, 900, 1440]) {
           await page.resize(width, 844)
@@ -74,14 +100,16 @@ await withServer(
         await page.run(`document.querySelector('[popovertarget=drawer]').click()`)
         await page.wait(`document.querySelector('[data-drawer]').matches(':popover-open')`)
         assert.ok(await page.run(`[...document.querySelectorAll('[data-drawer] a')].every((a) => a.offsetParent)`), 'the drawer links do not show')
-        if (SHOTS) await page.shot(path.join(SHOTS, 'task-7-drawer-light-390.png'))
+        // The drawer slides in over 480 ms; shoot it where it comes to rest.
+        await page.wait(`document.getAnimations().every((a) => a.playState !== 'running')`)
+        if (SHOTS) await page.shot(path.join(SHOTS, 'task-9-drawer-light-390.png'))
         await key('Escape', 'Escape', 27)
         await page.wait(`!document.querySelector('[data-drawer]').matches(':popover-open')`)
         await page.run(`document.querySelector('[popovertarget=drawer]').click()`)
         await page.wait(`document.querySelector('[data-drawer]').matches(':popover-open')`)
         await page.run(`[...document.querySelectorAll('[data-drawer] a')].find((a) => a.innerText.includes('Check a plot file')).click()`)
         await page.wait(`location.pathname === '/check' && !document.querySelector('[data-drawer]').matches(':popover-open')`)
-        if (SHOTS) await page.shot(path.join(SHOTS, 'task-7-check-light-390.png'))
+        if (SHOTS) await page.shot(path.join(SHOTS, 'task-9-check-light-390.png'))
         console.log('ok   the drawer opens from the menu button, closes on Escape, and closes on choosing a page')
 
         await page.go(`${base}/`)
@@ -93,7 +121,7 @@ await withServer(
         })()`
         const open = `document.querySelector('dialog[data-sheet][open] [data-answer]')`
         const shut = `!document.querySelector('dialog[data-sheet]')`
-        for (const how of ['Escape', 'its close button', 'a tap above it']) {
+        for (const how of ['Escape', 'its close button', 'a tap above it', 'Look up another']) {
           await page.run(ask)
           await page.wait(open, { timeout: 60_000 })
           // The sheet slides up over 480 ms; measure it where it comes to rest.
@@ -101,13 +129,17 @@ await withServer(
           const sheet = await page.run(`(() => { const r = document.querySelector('dialog[data-sheet]').getBoundingClientRect(); return { bottom: Math.round(r.bottom), top: Math.round(r.top), width: Math.round(r.width) } })()`)
           assert.equal(sheet.bottom, 844, `the sheet does not sit on the bottom edge (${sheet.bottom})`)
           assert.equal(sheet.width, 390, "the sheet is not the window's width")
-          if (SHOTS && how === 'Escape') await page.shot(path.join(SHOTS, 'task-7-sheet-light-390.png'))
-          if (how === 'Escape') await key('Escape', 'Escape', 27)
+          if (SHOTS && how === 'Escape') await page.shot(path.join(SHOTS, shot('task-9-sheet-light-390.png')))
+          if (how === 'Look up another') {
+            const look = await page.run(`(() => { const b = document.querySelector('dialog[data-sheet] [data-look-up-another]'); return { second: b.classList.contains('edge-gradient'), filled: b.classList.contains('bg-gradient-main'), wide: b.getBoundingClientRect().width > innerWidth - 48 } })()`)
+            assert.deepEqual(look, { second: true, filled: false, wide: false }, '"Look up another" is not a second-choice button')
+            await page.run(`document.querySelector('dialog[data-sheet] [data-look-up-another]').click()`)
+          } else if (how === 'Escape') await key('Escape', 'Escape', 27)
           else if (how === 'its close button') await page.run(`document.querySelector('dialog[data-sheet] [aria-label="Close the result"]').click()`)
           else await tap(195, Math.max(10, sheet.top - 40))
           await page.wait(shut, { timeout: 3000 })
         }
-        console.log('ok   a result rises as a sheet on the bottom edge, and Escape, its close button and a tap above it each close it')
+        console.log(`ok   a result rises as a sheet on the bottom edge, and Escape, its close button, a tap above it and its second-choice "Look up another" each close it${USE_FIXTURE ? ' (answers from the fixture)' : ''}`)
         assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
         console.log('ok   no script error and no refused script')
       },
