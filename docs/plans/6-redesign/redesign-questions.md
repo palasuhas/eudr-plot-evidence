@@ -318,3 +318,40 @@ asked for less motion.
 - **Leave it for later**: the fold would break the project's motion rule.
 
 **Selected: fixed here.**
+
+## Q24. Task 8: what goes in the method's step strip?
+
+The task says "the method is a step strip" and "every sentence is the page's present wording". The
+page has no steps of a method: after the sources it lists the services that learn roughly where a
+plot is.
+
+- **The services, numbered, in the page's own order and words** *(Recommended)*: Vercel, JRC,
+  Google, Copernicus and OpenFreeMap, each sentence unchanged, as five steps with arrows; no new
+  sentence is written.
+- **New steps such as the mockup's "Prepare, check forest, check loss, review imagery"**: new words
+  the owner has not approved.
+
+**Selected: the services.** The arrows read as "and then", which holds for a lookup's path from
+Vercel to JRC and Google, but OpenFreeMap draws the map before any lookup. If the owner wants
+true method steps, they are new words to approve.
+
+## Q25. Task 8: what stands where each source's picture goes?
+
+The three pictures are the owner's task 7, and the page has six sources.
+
+- **A tile with the glyph of what each source is, hidden on a phone** *(Recommended)*: the task
+  says an icon tile stands in until task 7 lands; the "illustration" caption (P6D-15) comes with the
+  pictures, since a glyph is not one.
+- **Leave the space empty**: the cards would not line up with the mockup.
+
+**Selected: a glyph tile.** Three of the six sources will need a picture; which three is the
+owner's choice with task 7.
+
+## Q26. Task 8: does the page take the mockup's "In brief" tile and headings?
+
+- **No: the page's own heading, sentence and section titles stay** *(Recommended)*: "In brief",
+  "Data sources" and "Method" are the mockup's words, and the plan takes none.
+- **Take them**: unapproved words.
+
+**Selected: the page's own words.** The labels "What it answers", "Version", "What it covers" and
+"Licence" are kept too.
