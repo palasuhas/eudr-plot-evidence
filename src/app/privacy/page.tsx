@@ -10,7 +10,8 @@
  *   - Without an account, nothing is kept. With one: the email address, the password's hash,
  *     sign-in records, the plots the person saves with each result, and a daily count of AI
  *     requests.
- *   - Where: Neon's database in Frankfurt, reached by S3's servers in Frankfurt on Vercel.
+ *   - Where: Neon's database and file storage in Frankfurt, reached by S3's servers in Frankfurt on
+ *     Vercel. Saved results keep their plot files (task 26).
  *   - How long: until the person deletes it, or 12 months after the account was last used; backups
  *     for up to 30 days more.
  *   - Who else: Neon, Vercel, the backup store, and the outside services the method page names.
@@ -56,22 +57,25 @@ export default function Privacy() {
         <li>Records of when you signed in, so S3 knows you are still signed in. Signing out removes them.</li>
         <li>The date your account was last used, so an unused account can be erased.</li>
         <li>Each plot you choose to save: its name, its outline and each result saved for it, with the date and the version of S3 that made it. Nothing is saved unless you press Save.</li>
+        <li>With each saved result, the plot file it was looked up from, exactly as you sent it, so the evidence shows what was checked. Only you can download it again.</li>
         <li>How many AI requests you made each day, so the daily limit can be kept.</li>
         <li>For a short while, how many sign-in attempts came from your internet address, to slow down anyone guessing passwords.</li>
       </ul>
 
       <h2 className={H2}>Where it is kept</h2>
       <p className={P}>
-        In a database run by Neon, in Frankfurt, Germany. S3&apos;s servers, run by Vercel, are in
-        Frankfurt too. A copy of the database is made each night for backups and kept in a private
+        In a database run by Neon, in Frankfurt, Germany, and the plot files in Neon&apos;s private
+        file storage in Frankfurt beside it. S3&apos;s servers, run by Vercel, are in Frankfurt too. A copy of the database is made each night for backups and kept in a private
         Cloudflare R2 storage bucket.
       </p>
 
       <h2 className={H2}>How long it is kept</h2>
       <p className={P}>
-        Until you delete it. {INACTIVE_ERASED} Each nightly backup is deleted after 30 days, so
-        something you deleted can remain in a backup for up to 30 days, and is never used again
-        unless the database has to be restored.
+        Until you delete it. {INACTIVE_ERASED} Deleting a plot or your account deletes its files
+        too. Neon&apos;s documentation does not say whether it keeps an earlier copy of a deleted
+        file in its own history for a while. Each nightly backup holds the database, not the files,
+        and is deleted after 30 days, so something you deleted can remain in a backup for up to 30
+        days, and is never used again unless the database has to be restored.
       </p>
 
       <h2 className={H2}>Who else sees it</h2>
@@ -115,7 +119,7 @@ export default function Privacy() {
       <p className={P}>
         Sign in, open <Link href="/account" className={LINK}>your account</Link>, and press
         &ldquo;Delete my account and data&rdquo;. It erases your account, your sign-in records, every
-        saved plot and result, and your AI request counts, straight away. A single plot can be
+        saved plot, result and plot file, and your AI request counts, straight away. A single plot can be
         deleted from <Link href="/plots" className={LINK}>My plots</Link>.
       </p>
     </main>

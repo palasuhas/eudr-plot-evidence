@@ -7,8 +7,9 @@
 --
 -- SUMMARY
 --
---   - One statement, run nightly by .github/workflows/backup.yml after the backup is made.
---   - Prints one number: how many accounts it erased. Nothing about who.
+--   - One statement, run nightly by ./erase-inactive.mjs, which .github/workflows/backup.yml runs
+--     after the backup is made. It returns the erased accounts' ids, so their files can be deleted
+--     in the same transaction; the job prints only how many.
 --
 -- THE DETAIL, FOR DEVELOPERS
 --
@@ -21,14 +22,12 @@
 --     tables) and its rows in app.plots, app.results and app.ai_calls (0005's foreign keys). The
 --     job runs as the owner role, the only one that may delete accounts outside Better Auth.
 --   Files (task 26)
---     Not yet: once results keep their files, this job must delete them too, explicitly.
+--     Kept in Neon Object Storage under each account's id; ./erase-inactive.mjs deletes them.
 --
+-- → ./erase-inactive.mjs
 -- → ../migrations/0006_last_seen.sql
 -- → ../../scripts/erase-inactive-check.mjs
 -- → ../../.github/workflows/backup.yml
 -- ====================================================================================================
 
-with erased as (
-  delete from auth."user" where "lastSeenAt" < now() - interval '12 months' returning 1
-)
-select count(*) as erased from erased;
+delete from auth."user" where "lastSeenAt" < now() - interval '12 months' returning id;

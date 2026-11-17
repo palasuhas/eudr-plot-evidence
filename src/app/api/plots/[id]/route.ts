@@ -1,23 +1,44 @@
 /**
  * PURPOSE
  *
- *   Where "Delete this plot" goes. It deletes one of the signed-in person's saved plots with every
- *   result saved for it, and nothing of anyone else's.
+ *   Where "Delete this plot" goes, and where a saved result's plot file is downloaded from. Each acts
+ *   only on the signed-in person's own plots, and nothing of anyone else's.
  *
  * SUMMARY
  *
- *   - DELETE only. Signed out, from another site, or a plot that is not theirs: refused in a
- *     plain sentence, and nothing is deleted.
+ *   - DELETE: the plot, every result saved for it and their files. Signed out, from another site, or
+ *     a plot that is not theirs: refused in a plain sentence, and nothing is deleted.
+ *   - GET ?result=<id>: the plot file that result was looked up from, as a download (task 26).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   The work and its checks are in lib/plots.ts's deletePlot. It reads no outside source, so it
- *   sits outside the firewall's costly-routes rule.
+ *   The work and its checks are in lib/plots.ts's deletePlot and resultFile. Neither reads an
+ *   outside map, so they sit outside the firewall's costly-routes rule. The file is sent through
+ *   the server, never by a link to the bucket (lib/storage.ts).
+ *   nosniff and attachment
+ *     The file is the person's own upload; it is handed back as a download and never shown as a page.
  *
  * → ../../../../lib/plots.ts
  * → ../../../../../scripts/saved-plots-check.mjs
  */
-import { deletePlot } from '@/lib/plots'
+import { deletePlot, resultFile } from '@/lib/plots'
+import { PLOT_NOT_SAVED, SAVE_NEEDS_ACCOUNT } from '@/lib/wording'
+
+export async function GET(request: Request, ctx: RouteContext<'/api/plots/[id]'>) {
+  const { id } = await ctx.params
+  const resultId = new URL(request.url).searchParams.get('result') ?? ''
+  const file = await resultFile(request.headers, id, resultId)
+  if (file === null) return Response.json({ error: SAVE_NEEDS_ACCOUNT }, { status: 401 })
+  if (file === 'missing') return Response.json({ error: PLOT_NOT_SAVED }, { status: 404 })
+  return new Response(file, {
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'content-disposition': `attachment; filename="plot-${resultId}.geojson"`,
+      'x-content-type-options': 'nosniff',
+      'cache-control': 'private, no-store',
+    },
+  })
+}
 
 export async function DELETE(request: Request, ctx: RouteContext<'/api/plots/[id]'>) {
   const { id } = await ctx.params

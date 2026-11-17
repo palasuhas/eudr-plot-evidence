@@ -10,6 +10,7 @@
     "test": "node --test --conditions=react-server --import ./scripts/bundler-resolve.mjs \"scripts/*.test.mjs\""
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1166.0",
     "@vercel/functions": "3.11.1",
     "better-auth": "1.7.19",
     "maplibre-gl": "6.16.0",

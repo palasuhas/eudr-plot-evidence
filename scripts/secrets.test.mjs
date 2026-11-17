@@ -54,9 +54,10 @@ const name = (...parts) => parts.join('_')
 const SECRETS = [
   { KEY: name('CDSE', 'CLIENT', 'SECRET'), READERS: ['src/lib/sources/sentinel2.ts'] },
   { KEY: name('APP', 'DATABASE', 'URL'), READERS: ['src/lib/db.ts', 'scripts/row-rules-check.mjs', 'scripts/db-timeout.test.mjs'] },
-  { KEY: name('AUTH', 'DATABASE', 'URL'), READERS: ['src/lib/auth.ts', 'scripts/row-rules-check.mjs', 'scripts/sign-in-check.mjs', 'scripts/sign-in-browser.mjs', 'scripts/saved-plots-check.mjs', 'scripts/saved-plots-browser.mjs', 'scripts/delete-account-check.mjs', 'scripts/account-browser.mjs'] },
+  { KEY: name('AUTH', 'DATABASE', 'URL'), READERS: ['src/lib/auth.ts', 'scripts/row-rules-check.mjs', 'scripts/sign-in-check.mjs', 'scripts/sign-in-browser.mjs', 'scripts/saved-plots-check.mjs', 'scripts/saved-plots-browser.mjs', 'scripts/delete-account-check.mjs', 'scripts/account-browser.mjs', 'scripts/result-file-check.mjs'] },
   { KEY: name('OWNER', 'DATABASE', 'URL'), READERS: ['scripts/migrate.mjs', 'scripts/rls.mjs', 'scripts/erase-inactive-check.mjs'] },
-  { KEY: name('BETTER', 'AUTH', 'SECRET'), READERS: ['src/lib/auth.ts', 'scripts/sign-in-check.mjs', 'scripts/sign-in-browser.mjs', 'scripts/saved-plots-check.mjs', 'scripts/saved-plots-browser.mjs', 'scripts/delete-account-check.mjs', 'scripts/account-browser.mjs'] },
+  { KEY: name('AWS', 'SECRET', 'ACCESS', 'KEY'), READERS: ['src/lib/storage.ts'] },
+  { KEY: name('BETTER', 'AUTH', 'SECRET'), READERS: ['src/lib/auth.ts', 'scripts/sign-in-check.mjs', 'scripts/sign-in-browser.mjs', 'scripts/saved-plots-check.mjs', 'scripts/saved-plots-browser.mjs', 'scripts/delete-account-check.mjs', 'scripts/account-browser.mjs', 'scripts/result-file-check.mjs'] },
 ].map((secret) => ({ ...secret, PUBLIC: name('NEXT', 'PUBLIC', secret.KEY) }))
 
 /** The key's value from .env.local, or null. Never printed. */
