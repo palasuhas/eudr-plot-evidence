@@ -243,6 +243,8 @@ export const savedCount = (results: number) => (results === 1 ? 'One saved resul
 /* A date the server writes, so in UTC with the zone named: the server cannot know the reader's zone. */
 export const utcDate = (at: string) =>
   `${new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC`
+export const DOWNLOAD_RESULT_FILE = 'Download the plot file it came from'
+export const NO_RESULT_FILE = 'Plot file: Not available, saved before files were kept.'
 export const RESULTS_HEADING = 'Saved results, newest first'
 /* The commit S3 ran on, shortened as git shows it; Not available on a machine that is not Vercel. */
 export const ranOn = (commit: string) => `S3 version (commit): ${commit === NOT_AVAILABLE ? NOT_AVAILABLE : commit.slice(0, 7)}.`

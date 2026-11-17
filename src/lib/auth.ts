@@ -41,7 +41,8 @@
  *     origin check. It deletes the sessions, the sign-in record and the account; migration 0005's
  *     foreign keys cascade to every saved plot, result and AI-call count. The account page always
  *     sends the password, which Better Auth checks; without one it would accept a session less than
- *     a day old (its freshAge), and the page never relies on that.
+ *     a day old (its freshAge), and the page never relies on that. beforeDelete deletes every file
+ *     under the account's id first (./storage.ts); if that fails, Better Auth deletes nothing.
  *   telemetry: { enabled: false }
  *     Better Auth 1.7.19's telemetry is off by default; this states it. The environment variable
  *     BETTER_AUTH_TELEMETRY could still turn it on: it is set nowhere.
@@ -69,6 +70,7 @@ import { attachDatabasePool } from '@vercel/functions'
 import pg from 'pg'
 import type { PoolClient } from 'pg'
 import { asUser, CONNECT_TIMEOUT_MS } from './db'
+import { deleteFiles } from './storage'
 
 const vercelHosts = [
   process.env.VERCEL_URL,
@@ -91,7 +93,8 @@ const makeAuth = () => betterAuth({
     ? { allowedHosts: vercelHosts, protocol: 'https' }
     : { allowedHosts: ['localhost:*', '127.0.0.1:*'], protocol: 'http' },
   emailAndPassword: { enabled: true },
-  user: { deleteUser: { enabled: true } },
+  /* The files go first: if they cannot be deleted, the account stays and the person can try again (task 26). */
+  user: { deleteUser: { enabled: true, beforeDelete: async user => void (await deleteFiles(`${user.id}/`)) } },
   rateLimit: { enabled: true, storage: 'database' },
   telemetry: { enabled: false },
 })

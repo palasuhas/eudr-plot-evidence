@@ -8,10 +8,13 @@
  *
  * SUMMARY
  *
- *   - Run: node --env-file=.env.local scripts/erase-inactive-check.mjs
+ *   - Run: node --conditions=react-server --import ./scripts/bundler-resolve.mjs
+ *     --env-file=.env.local scripts/erase-inactive-check.mjs
  *   - Inside one transaction on the branch OWNER_DATABASE_URL names, rolled back at the end, so it
- *     leaves nothing behind and changes no other account: it makes three throwaway accounts, runs
- *     db/jobs/erase-inactive.sql exactly as the job does, and reads what is left.
+ *     leaves no row behind and changes no other account: it makes three throwaway accounts, each
+ *     with a plot file in the branch's storage bucket, runs db/jobs/erase-inactive.mjs's own
+ *     eraseInactive, and reads what is left, rows and files.
+ *   - A file that cannot be deleted erases nothing (task 26).
  *   - Exits 1 on any failure.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -23,16 +26,18 @@
  *     Made idle for 13 months, then given a new session: migration 0006's trigger must move its
  *     "lastSeenAt" to now, or the job would erase someone who just signed in.
  *   Other accounts on the branch
- *     The statement may count other idle accounts too; the rollback keeps them. The check looks
- *     only at its own three.
+ *     The statement may take other idle accounts too; the rollback keeps their rows, and their
+ *     files are never touched: the check hands the job a deleteFiles that acts only on its own
+ *     three ids. Files cannot be rolled back, so the check deletes its own files at the end.
  *
- * → ../db/jobs/erase-inactive.sql
+ * → ../db/jobs/erase-inactive.mjs, ../db/jobs/erase-inactive.sql, ../src/lib/storage.ts
  * → ../db/migrations/0006_last_seen.sql
  * → ../docs/plans/4-finish/finish-tasks.md
  */
 import { randomUUID } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
 import pg from 'pg'
+import { eraseInactive } from '../db/jobs/erase-inactive.mjs'
+const { deleteFiles, putResultFile, readResultFile } = await import('@/lib/storage')
 
 const url = process.env.OWNER_DATABASE_URL
 if (!url || !URL.canParse(url)) {
@@ -47,7 +52,6 @@ const report = (ok, what) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`)
 }
 
-const sql = await readFile(new URL('../db/jobs/erase-inactive.sql', import.meta.url), 'utf8')
 const [A, B, C] = ['idle-13', 'idle-11', 'back-today'].map(name => `check-${name}-${randomUUID()}`)
 const client = new pg.Client({ connectionString: url })
 await client.connect()
@@ -63,8 +67,21 @@ try {
     `insert into auth."session" (id, "expiresAt", token, "updatedAt", "userId")
      values ($1, now() + interval '7 days', $1, now(), $2)`, [randomUUID(), C])
 
-  const { rows } = await client.query(sql)
-  report(Number(rows[0].erased) >= 1, `the job's statement ran and reports a count (${rows[0].erased})`)
+  const ours = [A, B, C]
+  for (const id of ours) await putResultFile(`${id}/plot/result.json`, `{"check":"${id}"}`)
+  const fileOf = id => readResultFile(`${id}/plot/result.json`)
+  report((await Promise.all(ours.map(fileOf))).every(Boolean), 'each throwaway account has a plot file in the bucket')
+  const ownOnly = prefix => (ours.some(id => prefix === `${id}/`) ? deleteFiles(prefix) : Promise.resolve(0))
+
+  await client.query('savepoint before_failure')
+  const failure = await eraseInactive(client, async () => { throw new Error('storage unreachable') }).then(() => null, e => e.message)
+  await client.query('rollback to savepoint before_failure')
+  const stillA = await client.query('select 1 from auth."user" where id = $1', [A])
+  report(failure === 'storage unreachable' && stillA.rowCount === 1 && Boolean(await fileOf(A)),
+    'a file that cannot be deleted stops the job, and the rollback keeps the account and its file')
+
+  const erased = await eraseInactive(client, ownOnly)
+  report(erased.includes(A) && !erased.includes(B) && !erased.includes(C), `the job ran and returned the ids it erased (${erased.length})`)
 
   const left = new Set((await client.query('select id from auth."user" where id = any($1)', [[A, B, C]])).rows.map(r => r.id))
   report(!left.has(A), 'an account unused for 13 months is erased')
@@ -72,10 +89,13 @@ try {
   report(left.has(C), 'an account idle for 13 months that signed in today is kept')
   const plots = await client.query('select count(*)::int as n from app.plots where user_id = $1', [A])
   report(plots.rows[0].n === 0, 'the erased account\'s saved plot went with it')
+  report(!(await fileOf(A)), 'the erased account has no plot file left')
+  report(Boolean(await fileOf(B)) && Boolean(await fileOf(C)), 'the kept accounts keep their files (the control)')
 } catch (error) {
   report(false, `the check stopped: ${error.message}`)
 } finally {
   await client.query('rollback').catch(() => {})
   await client.end()
+  for (const id of [A, B, C]) await deleteFiles(`${id}/`).catch(() => {})
 }
 process.exit(failed ? 1 : 0)

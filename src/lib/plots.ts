@@ -13,7 +13,8 @@
  *     saved plot up again and keeps the new result beside the old ones.
  *   - myPlots, savedPlot, deletePlot: list, open and delete, for the signed-in person only.
  *   - Nothing saves without the person's press; a signed-out request saves nothing.
- *   - Each result keeps its date, the map lines (Not available included) and the commit S3 ran on.
+ *   - Each result keeps its date, the map lines (Not available included), the commit S3 ran on, and
+ *     the plot file it was looked up from (task 26, ./storage.ts); resultFile reads it back.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -42,11 +43,15 @@
  * → ../../docs/plans/4-finish/finish-tasks.md
  */
 import 'server-only'
+import { randomUUID } from 'node:crypto'
+import type { PoolClient } from 'pg'
 import { asSignedInUser, signedInUser } from './auth'
+import { deleteFiles, putResultFile, readResultFile, resultFileKey } from './storage'
 import { readBody } from './geometry'
 import { lookupBody, type PlotAnswer } from './lookup'
 import type { PlotSummary, ResultSummary, SavedAnswer, SavedResult } from './saved'
 import {
+  DELETE_FAILED,
   NAME_NEEDED,
   NOT_AVAILABLE,
   NOT_FROM_THIS_SITE,
@@ -85,10 +90,26 @@ export function plotName(value: unknown): string | null {
 const isPlotAnswer = (body: unknown): body is PlotAnswer =>
   !!body && typeof body === 'object' && 'gfc2020' in body && 'hansen' in body
 
-const RESULT_SQL = `insert into app.results (plot_id, user_id, looked_up_at, lines, ran_on_commit)
-  values ($1, current_setting('app.user_id'), $2, $3, $4) returning id`
-const resultValues = (plotId: string, answer: PlotAnswer) =>
-  [plotId, answer.at, JSON.stringify({ gfc2020: answer.gfc2020, hansen: answer.hansen }), COMMIT]
+const userIdIn = async (client: PoolClient) =>
+  (await client.query<{ id: string }>("select current_setting('app.user_id') as id")).rows[0].id
+
+/* One result row and its file, inside the caller's transaction: if the file cannot be written, the
+ * error rolls the row back, so no result ever points at a missing file (task 26). */
+async function storeResult(client: PoolClient, plotId: string, answer: PlotAnswer, file: string): Promise<string> {
+  const resultId = randomUUID()
+  const key = resultFileKey(await userIdIn(client), plotId, resultId)
+  await client.query(
+    `insert into app.results (id, plot_id, user_id, looked_up_at, lines, ran_on_commit, file_key)
+     values ($1, $2, current_setting('app.user_id'), $3, $4, $5, $6)`,
+    [resultId, plotId, answer.at, JSON.stringify({ gfc2020: answer.gfc2020, hansen: answer.hansen }), COMMIT, key],
+  )
+  await putResultFile(key, file)
+  return resultId
+}
+
+/* The file as the person sent it: a pasted or uploaded file's own text, otherwise the JSON sent. */
+const fileOf = (place: Record<string, unknown>) =>
+  typeof place.geojson === 'string' ? place.geojson : JSON.stringify('geojson' in place ? place.geojson : place)
 
 export async function lookupOrSave(request: Request): Promise<Reply> {
   const read = await readBody(request)
@@ -126,8 +147,7 @@ async function saveNew(request: Request, body: Record<string, unknown>, bytes: n
       [name, JSON.stringify(answer.plot)],
     )
     const plotId = plot.rows[0].id
-    const result = await client.query<{ id: string }>(RESULT_SQL, resultValues(plotId, answer))
-    return { plotId, resultId: result.rows[0].id, name }
+    return { plotId, resultId: await storeResult(client, plotId, answer, fileOf(place)), name }
   })
   if (!saved) return refuse(401, SAVE_NEEDS_ACCOUNT)
   return { status: 200, body: { ...answer, saved } satisfies SavedAnswer }
@@ -143,13 +163,14 @@ async function lookUpAgain(request: Request, id: unknown): Promise<Reply> {
   if (!found) return refuse(401, SAVE_NEEDS_ACCOUNT)
   if (found === 'missing') return refuse(404, PLOT_NOT_SAVED)
 
-  const looked = await lookupBody({
+  const place = {
     geojson: {
       type: 'Feature',
       properties: { name: found.outline.name },
       geometry: { type: 'MultiPolygon', coordinates: found.outline.polygons },
     },
-  }, 0)
+  }
+  const looked = await lookupBody(place, 0)
   if (looked.status !== 200) return looked
   if (!isPlotAnswer(looked.body)) return refuse(500, SAVE_FAILED)
   const answer = looked.body
@@ -158,7 +179,7 @@ async function lookUpAgain(request: Request, id: unknown): Promise<Reply> {
   const resultId = await asSignedInUser(request.headers, async client => {
     const still = await client.query('select 1 from app.plots where id = $1', [id])
     if (still.rowCount === 0) return 'missing'
-    return (await client.query<{ id: string }>(RESULT_SQL, resultValues(id, answer))).rows[0].id
+    return storeResult(client, id, answer, fileOf(place))
   })
   if (!resultId) return refuse(401, SAVE_NEEDS_ACCOUNT)
   if (resultId === 'missing') return refuse(404, PLOT_NOT_SAVED)
@@ -186,30 +207,52 @@ export async function savedPlot(requestHeaders: Headers, id: string) {
     const plot = await client.query<{ name: string; outline: PlotAnswer['plot'] }>('select name, outline from app.plots where id = $1', [id])
     if (plot.rowCount === 0) return 'missing' as const
     const { name, outline } = plot.rows[0]
-    const results = await client.query<{ id: string; at: Date; commit: string; lines: Pick<PlotAnswer, 'gfc2020' | 'hansen'> }>(
-      'select id, looked_up_at as at, ran_on_commit as commit, lines from app.results where plot_id = $1 order by looked_up_at desc',
+    const results = await client.query<{ id: string; at: Date; commit: string; lines: Pick<PlotAnswer, 'gfc2020' | 'hansen'>; has_file: boolean }>(
+      `select id, looked_up_at as at, ran_on_commit as commit, lines, file_key is not null as has_file
+       from app.results where plot_id = $1 order by looked_up_at desc`,
       [id],
     )
     return {
       id,
       name,
-      results: results.rows.map(({ id, at, commit, lines }): SavedResult => ({
+      results: results.rows.map(({ id, at, commit, lines, has_file }): SavedResult => ({
         id,
         at: at.toISOString(),
         commit,
+        hasFile: has_file,
         answer: { at: at.toISOString(), plot: outline, ...lines },
       })),
     }
   })
 }
 
-/** Deletes one of the signed-in person's plots and, by the foreign key's cascade, its results. */
+/** The file a saved result came from; null when signed out, 'missing' when not theirs or kept no file. */
+export async function resultFile(requestHeaders: Headers, plotId: string, resultId: string) {
+  if (!UUID.test(plotId) || !UUID.test(resultId)) return 'missing' as const
+  const key = await asSignedInUser(requestHeaders, async client =>
+    (await client.query<{ file_key: string | null }>(
+      'select file_key from app.results where id = $1 and plot_id = $2', [resultId, plotId])).rows[0]?.file_key ?? null,
+  )
+  if (key === null) return (await signedInUser(requestHeaders)) ? ('missing' as const) : null
+  return (await readResultFile(key)) ?? ('missing' as const)
+}
+
+/** Deletes one of the signed-in person's plots: its results by the foreign key's cascade, then its
+ * files; if the files cannot be deleted, the rows come back and the person is told to try again. */
 export async function deletePlot(request: Request, id: string): Promise<Reply> {
   if (!sameOrigin(request)) return refuse(403, NOT_FROM_THIS_SITE)
   if (!UUID.test(id)) return refuse(404, PLOT_NOT_SAVED)
-  const deleted = await asSignedInUser(request.headers, async client =>
-    (await client.query('delete from app.plots where id = $1', [id])).rowCount,
-  )
+  let deleted: number | null
+  try {
+    deleted = await asSignedInUser(request.headers, async client => {
+      const count = (await client.query('delete from app.plots where id = $1', [id])).rowCount ?? 0
+      if (count > 0) await deleteFiles(`${await userIdIn(client)}/${id}/`)
+      return count
+    })
+  } catch (error) {
+    console.error(`deleting a plot failed: ${error instanceof Error ? error.message : String(error)}`)
+    return refuse(500, DELETE_FAILED)
+  }
   if (deleted === null) return refuse(401, SAVE_NEEDS_ACCOUNT)
   if (deleted === 0) return refuse(404, PLOT_NOT_SAVED)
   return { status: 200, body: { deleted: id } }

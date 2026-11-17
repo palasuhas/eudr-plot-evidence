@@ -11,6 +11,7 @@
  *   - The result is drawn by the same PlotResult as a fresh lookup, so a saved result reads, prints
  *     and offers satellite pictures exactly as it did on the day (its evidence sheet included).
  *   - "Look up again" asks the maps now and opens the new result; the old ones stay.
+ *   - "Download the plot file it came from" hands back the file that result was looked up from.
  *   - "Delete this plot" asks first, then deletes the plot and every result, and goes to My plots.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -30,10 +31,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { SavedAnswer, SavedResult } from "@/lib/saved";
 import { send } from "@/lib/send";
-import { BARE, CHOSEN, ERROR, GREY } from "./ui";
+import { BARE, CHOSEN, ERROR, GREY, LINK } from "./ui";
 import {
   DELETE_FAILED,
   DELETE_PLOT,
+  DOWNLOAD_RESULT_FILE,
+  NO_RESULT_FILE,
   LOOKING_UP,
   LOOK_UP_AGAIN,
   RESULTS_HEADING,
@@ -119,7 +122,14 @@ export function SavedPlot({ plot, chosen }: { plot: Plot; chosen: string | null 
           }}
           head={
             <p className="text-13 text-body" data-saved-result={result.id}>
-              {savedOn(result.at)} {ranOn(result.commit)}
+              {savedOn(result.at)} {ranOn(result.commit)}{" "}
+              {result.hasFile ? (
+                <a href={`/api/plots/${plot.id}?result=${result.id}`} download data-result-file className={`${LINK} print:hidden`}>
+                  {DOWNLOAD_RESULT_FILE}
+                </a>
+              ) : (
+                <span data-result-file="none">{NO_RESULT_FILE}</span>
+              )}
             </p>
           }
         />
