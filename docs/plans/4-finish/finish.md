@@ -126,7 +126,8 @@ takes its design whole and changes only what is stored. The reasoning lives in
 - **Three roles**: the owner role for migrations only; `app_user` for the running app, which reaches
   only the person's own rows; and `auth_service` for Better Auth, which reaches only the sign-in
   tables. Row-level security is switched on and forced on every table.
-- **Drizzle** writes each migration as a plain SQL file. Only the owner applies one to production.
+- **Each migration is a hand-written SQL file** (owner, 2026-11-17, in place of Drizzle), applied in
+  order by the project's own runner. Only the owner applies one to production.
 - **What is stored**: the sign-in tables; each saved plot's name and outline; each saved result's date,
   the map lines code produced, and the commit S3 ran on; the plot file the result came from (task 26);
   and each person's AI calls for the day. Pictures, AI text and file-check reports are not stored.
@@ -186,7 +187,7 @@ reviewed and merged, is proven on the live site, then is presented.
 8. The known plots run on the live site, then the talk, the showcase upload and the talk itself.
 
 Milestone k10 in the atlas, the file check and the evidence sheet working, is 21 November. Milestone
-k11, demo ready, is 23 November. **Twenty-six tasks in nine days does not fit comfortably**, and the
+k11, demo ready, is 23 November. **Twenty-seven tasks in nine days does not fit comfortably**, and the
 database adds the most owner steps. If time runs short, drop in this order: s13, then s12, then the
 whole-file lookup, then the corrected file. Each is the owner's choice, so dropping any is the owner's
 call. The database, sign-in, "delete my data", s11 and the evidence sheet are not on that list,
