@@ -12,7 +12,8 @@
  *     left to the stylesheet.
  *   - The window itself never scrolls on a desktop: the pane does, so the rail stays in view.
  *   - The rail is told whether the visitor is signed in, checked on the server from the session
- *     cookie (../lib/auth.ts); a signed-out visit does not reach the database.
+ *     cookie (../lib/auth.ts); a signed-out visit does not reach the database. The pages are told
+ *     too, through ../components/Account.tsx, so a result can offer "Save this plot".
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -38,6 +39,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Public_Sans } from "next/font/google";
 import { Rail } from "@/components/Rail";
+import { AccountProvider } from "@/components/Account";
 import { signedInUser } from "@/lib/auth";
 import "./globals.css";
 
@@ -82,7 +84,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex font-sans max-md:min-h-full max-md:flex-col md:h-dvh md:overflow-hidden">
         <Rail account={account && { email: account.email }} />
         <div data-pane className="min-w-0 flex-1 bg-surface md:overflow-y-auto">
-          {children}
+          <AccountProvider account={account && { email: account.email }}>{children}</AccountProvider>
         </div>
       </body>
     </html>

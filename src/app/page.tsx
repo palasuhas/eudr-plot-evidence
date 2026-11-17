@@ -33,7 +33,7 @@ export default function Home() {
           <h1 className="text-24 font-semibold">Look up a plot</h1>
           <p className="mt-0.5 text-body">
             Give a plot, a spot or a country, and see what each named public forest map shows there
-            since the end of 2020. Nothing you send is stored.
+            since the end of 2020. Nothing you send is stored unless you save the plot.
           </p>
         </>
       }

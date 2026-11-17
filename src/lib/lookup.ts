@@ -15,7 +15,7 @@
  *   - Returns a status and a body, so the route only has to send them.
  *   - Stamps each answer with the server's own time, so an evidence sheet's date does not depend
  *     on the clock of the person's computer (review RV4-10).
- *   - Stores nothing and caches nothing about the place.
+ *   - Stores nothing and caches nothing about the place; saving a plot is ./plots.ts's job.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -97,10 +97,14 @@ const isSpot = (body: unknown) =>
 export async function lookup(request: Request, readRange: ReadRange = liveReadRange, readFile: ReadFile = liveReadFile) {
   const read = await readBody(request)
   if ('error' in read) return { status: read.status, body: { error: read.error } }
+  return lookupBody(read.body, read.bytes, readRange, readFile)
+}
 
-  if (isSpot(read.body) || !read.body || typeof read.body !== 'object') {
-    if (read.bytes > POINT_BODY_BYTES) return { status: 413, body: { error: tooLarge(POINT_BODY_BYTES) } }
-    const parsed = parsePoint(read.body)
+/* The lookup of a body already read, so saving a plot (plots.ts) runs the very same lookup. */
+export async function lookupBody(body: unknown, bytes: number, readRange: ReadRange = liveReadRange, readFile: ReadFile = liveReadFile) {
+  if (isSpot(body) || !body || typeof body !== 'object') {
+    if (bytes > POINT_BODY_BYTES) return { status: 413, body: { error: tooLarge(POINT_BODY_BYTES) } }
+    const parsed = parsePoint(body)
     if ('error' in parsed) return { status: 400, body: { error: parsed.error } }
     const { latitude, longitude } = parsed.point
     try {
@@ -113,7 +117,7 @@ export async function lookup(request: Request, readRange: ReadRange = liveReadRa
     }
   }
 
-  const place = parsePlace(read.body)
+  const place = parsePlace(body)
   if ('error' in place) return { status: 400, body: { error: place.error } }
   if ('choices' in place) {
     const choices: PlotChoices = {
