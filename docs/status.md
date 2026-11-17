@@ -176,7 +176,7 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   design; three AI features through OpenRouter for signed-in people (s11, s12, s13); the evidence
   sheet (s07); then plan 3's last two tasks, an interface review, the README, a security pass, the
   reviewed pull request, known plots run on the live site, and the talk. It is in
-  [`plans/4-finish/`](plans/4-finish/finish.md), 25 tasks (26 since 2026-11-17), written 2026-11-15 and **approved by
+  [`plans/4-finish/`](plans/4-finish/finish.md), 25 tasks (27 since 2026-11-17), written 2026-11-15 and **approved by
   the owner the same day**, with its open questions settled: Neon kept (the owner asks the STL), Case
   2, 20 AI calls a day, accounts erased after 12 months unused, GDPR terms checked and stated, outline
   and slides for the talk. This closes atlas decision d07 and reverses d08, both updated in the atlas
@@ -241,7 +241,8 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   - Sign-in is Better Auth, in the app's own tables.
   - Backups go nightly to Cloudflare R2.
   - Two Neon projects keep production apart, with one shared preview branch.
-  - Drizzle is the ORM, and the AI text holds no numbers.
+  - Drizzle is the ORM (reversed 2026-11-17: plain SQL through `pg`, no ORM), and the AI text
+    holds no numbers.
   - Each user gets a daily limit on AI calls.
   - The product name is still open. Its working name is `eudr-plot-evidence` since 2026-11-13,
     the owner's choice, replacing `footprint-hotspot-finder`.
@@ -273,7 +274,13 @@ Waiting on the owner:
     `local` and `preview` from it. Plain SQL replaced `drizzle-kit` (owner), with `pg` 8.23.1, and the
     migrator writes only to a host named with `--on`. `OWNER_DATABASE_URL` (dev `main`'s owner
     string) is in `.env.local`. **Task 27 was added** (owner): the Next.js 16.4.6 security upgrade, on
-    its own. Next is task 5, the row rules proven through the pooler.
+    its own.
+  - **Task 5 is done, on `plan/finish`, not yet on `main`** (2026-11-17): `src/lib/db.ts`'s one
+    helper, `asUser`, sets the user's id per transaction over `app_user`'s pooled string
+    (`APP_DATABASE_URL`, `local`, in `.env.local`). On `local`, user B could not read, change,
+    delete or forge user A's plot, and the id never leaked into a later transaction; the same check
+    failed on a scratch branch with the rule opened, since deleted by the owner. No ORM (owner):
+    plain SQL through `pg`. Next is task 6, the three environments shown apart.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
@@ -556,7 +563,7 @@ Everything else the tree cannot settle:
 - Every Neon fact in plan 1 comes from Neon's docs, read 2026-11-05. On 2026-11-17 the two projects
   were created and Neon's docs read again by a research agent; the session re-checked four of its
   claims at the source (the CLI package, console roles getting BYPASSRLS, the `pg` driver on Vercel,
-  storage keys covering a whole branch). Nothing has run against Neon yet. Neon CLI 9.3.2 is installed
+  storage keys covering a whole branch). Since then, tasks 4 and 5 ran against `eudr-plot-dev`, recorded under their own entry above. Neon CLI 9.3.2 is installed
   globally on the owner's machine; 9.6.0 was younger than npm's seven-day `min-release-age`, and
   esbuild's install script was left blocked, so whether every CLI command works without it is untested.
 - `docs/decisions/README.md` names `archive/decisions.md`, which exists only once a decision is

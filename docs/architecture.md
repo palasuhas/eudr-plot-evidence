@@ -167,11 +167,13 @@ flowchart TB
 - **The size cap sits below Vercel's.** Vercel refuses a request over 4.5 MB before the app sees
   it, in Vercel's words. The one door refuses at 4 MB, in its own, and the lookup refuses a single
   spot over 1 KB, since a point is under 100 bytes. Too large answers 413; a bad coordinate 400.
-- **A visitor gets 30 lookups a minute.** A Vercel firewall rule answers "too many requests" past
-  that, before the app runs, so nobody can make the server hammer JRC's (plan 2, task 10). The
-  picture, file check and spreadsheet routes have no limit yet. A Vercel Hobby project gets one
-  rate-limit rule, so the owner chose one shared rule of 40 a minute over all of them (2026-11-16);
-  it waits on the owner's steps in [plan 4, task 2](plans/4-finish/finish-tasks.md).
+- **A visitor gets 40 calls a minute, shared across the costly routes.** One Vercel firewall rule
+  answers "too many requests" past that, before the app runs, over the lookup, picture, file check,
+  spreadsheet and AI routes, so nobody can make the server hammer JRC's or spend the Copernicus
+  allowance. A Vercel Hobby project gets one rate-limit rule, hence one shared count (owner,
+  2026-11-16); published by the owner and checked on the live site on 2026-11-17
+  ([plan 4, task 2](plans/4-finish/finish-tasks.md)). Map tiles and the country route stay
+  unlimited: they spend no key.
 - **Latitude runs from −90 to 90 and longitude from −180 to 180.** The EU's own rules for plot
   files, its six-decimal precision among them, are the file check's, in `src/lib/eu-file-rules.ts`
   (plan 4, task 1).
