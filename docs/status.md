@@ -304,7 +304,8 @@ Waiting on the owner, from plan 2's unattended run:
 `plan/finish`'s `scripts/rate-limit-check.mjs` passed: each of the five limited routes answered
 the app first, then 429, and Vercel refused request 41. `main`'s copy of the script is still the
 older lookup-only one. Not verified: a preview, the window's reset after 60 seconds, and the rule's
-exact condition in the dashboard, which the session did not see.
+exact condition in the dashboard, which the session did not see. The OpenRouter key in `.env.local`
+was accepted by OpenRouter's key-information route; its copy in Vercel was not seen.
 
 **The latest run, 2026-11-16, PR #6's review fixes on `plan/redesign` at `b614382`, just before
 its merge, on Node.js 26.13.1:** `npm test` 170 of 170 pass; `npm run lint` no problems; `npx next
