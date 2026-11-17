@@ -15,7 +15,8 @@ map is read, and why nothing about the spot is kept, without reading any code.
   The only thing kept in memory is the map's own header, which holds no location.
 - **Drawn from [plan 2, the scaffold](plans/2-scaffold/scaffold.md) before the code, and checked
   against the code once it was built** (2026-11-13). "The pieces" was redrawn for
-  [plan 3](plans/3-plot-lookup/plot-lookup.md) at its unattended run the same day; the step-by-step
+  [plan 3](plans/3-plot-lookup/plot-lookup.md) at its unattended run the same day, and again on
+  2026-11-17 for the three pages plans 5 and 6 made; the step-by-step
   pictures below still follow plan 2's single spot. Where the build changed the design, the text
   below says so. GitHub draws the diagrams by itself, so the project needs no extra package.
 
@@ -44,7 +45,9 @@ flowchart TB
     uptime("Uptime check<br/>Asks if the app is up")
 
     subgraph vercel["Vercel, Frankfurt: Next.js"]
-        page("Entry page<br/>Map, plot, file check, spot and country forms")
+        page("Look-up page, /<br/>Map; plot, spot and country forms")
+        checkpage("File check page, /check<br/>Plot file or CSV, then every plot looked up")
+        method("Method page, /method<br/>Sources, from the readers' own details")
         lookup("Lookup route<br/>Checks the plot, reads both maps")
         filecheck("File check route<br/>Checks a plot file against the EU's rules")
         sheet("Spreadsheet route<br/>Reads a CSV, builds a plot file")
@@ -63,9 +66,12 @@ flowchart TB
     end
 
     person --> page
+    person --> checkpage
+    person --> method
     page --> lookup
-    page --> filecheck
-    page --> sheet
+    checkpage --> filecheck
+    checkpage --> sheet
+    checkpage --> lookup
     page --> pictures
     page --> country
     page --> basemap
@@ -81,7 +87,7 @@ flowchart TB
     classDef used fill:#E1F5EE,stroke:#0F6E56,color:#085041
     classDef later fill:#FFFFFF,stroke:#888780,color:#5F5E5A,stroke-dasharray: 5 4
     class person,uptime person
-    class page,lookup,filecheck,sheet,pictures,country,basemap,health own
+    class page,checkpage,method,lookup,filecheck,sheet,pictures,country,basemap,health own
     class jrc,hansen,sentinel,ofm used
     class tmf later
     style vercel fill:#EEEDFE,stroke:#534AB7,color:#3C3489
@@ -99,8 +105,11 @@ flowchart TB
   → [`plans/3-plot-lookup/plot-lookup.md`](plans/3-plot-lookup/plot-lookup.md#settled-on-2026-11-13)
 - **The file check and spreadsheet routes call nothing outside the app** (plan 4, tasks 11 and 13).
   They read the person's file on the server, check it against the rules in `src/lib/eu-file-rules.ts`
-  and send back what they found; nothing is kept. The corrected file and the whole-file lookup run in
-  the browser, the second through the same lookup route as any plot.
+  and send back what they found; nothing is kept. Both sit on their own page, `/check`, since plan 5.
+  The corrected file and the whole-file lookup run in the browser, the second through the same
+  lookup route as any plot.
+- **The method page calls nothing.** It is built on the server from the same source details the
+  map readers use, so its versions and licences cannot drift from theirs.
 - **The health route touches nothing outside the app,** so an uptime check never wakes a map
   server or spends an allowance.
 - **The server runs in Frankfurt,** set in `vercel.json` as `fra1`, near the users in Germany.
@@ -159,7 +168,10 @@ flowchart TB
   it, in Vercel's words. The one door refuses at 4 MB, in its own, and the lookup sets 1 KB, since
   a point is under 100 bytes. Too large answers 413; a bad coordinate 400.
 - **A visitor gets 30 lookups a minute.** A Vercel firewall rule answers "too many requests" past
-  that, before the app runs, so nobody can make the server hammer JRC's (plan 2, task 10).
+  that, before the app runs, so nobody can make the server hammer JRC's (plan 2, task 10). The
+  picture, file check and spreadsheet routes have no limit yet. A Vercel Hobby project gets one
+  rate-limit rule, so the owner chose one shared rule of 40 a minute over all of them (2026-11-16);
+  it waits on the owner's steps in [plan 4, task 2](plans/4-finish/finish-tasks.md).
 - **Latitude runs from −90 to 90 and longitude from −180 to 180.** The EU's own rules for plot
   files, its six-decimal precision among them, are the file check's, in `src/lib/eu-file-rules.ts`
   (plan 4, task 1).
@@ -206,7 +218,7 @@ sequenceDiagram
     participant S as App server (back end)<br/>Next.js on Vercel
     participant J as JRC map server
     rect rgb(255, 255, 255)
-    B->>S: 1. Open the entry page
+    B->>S: 1. Open the look-up page
     S->>B: 2. Send the page, with a fresh script policy
     B->>S: 3. Look up this coordinate
     Note over S: Checks size and range, or refuses in plain words
