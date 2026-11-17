@@ -215,3 +215,36 @@ their session is renewed in place each day they use S3.
 **Selected:** set on every new or renewed session. **Why:** it is the only option that never erases
 an account in use, and the privacy page (task 9) can say "not used for 12 months" plainly.
 Migration 0006 was applied to `local` only; `preview` and `main` are the owner's.
+
+## Q14. Task 8: what exactly gets saved when a person presses "Save this plot"
+
+*Asked during the third unattended run, 2026-11-18.* The result on screen came from the server, but
+by the time the person presses Save it lives in their browser, where it could be edited before it is
+sent back. A saved result is evidence, so it should be what the maps really answered.
+
+- **The server looks the plot up once more and saves that result, through the lookup's own address**
+  *(Recommended)*. What is saved cannot have been edited. It costs one more map read per save, and
+  the saved result's time is a few seconds after the one first shown; the page then shows the kept
+  result. Going through `/api/lookup` keeps saving under the firewall's existing rate limit, so you
+  have no dashboard change to make.
+- **The same, through a new address, `/api/plots`.** Tidier to read, but that address would not be
+  rate-limited until you add it to the firewall rule by hand.
+- **Save the result the browser sends back.** No extra map read, but an edited result could be saved
+  as if the maps had said it.
+
+**Selected:** the server looks it up again, through `/api/lookup`. **Why:** it keeps the evidence
+honest and every limit as strict as before, with nothing for you to set up. "Look up again" on a
+saved plot uses the same address.
+
+## Q15. Task 8: where "My plots" appears in the rail
+
+*Asked during the third unattended run, 2026-11-18.* The rail lists the app's pages. Saved plots need
+an account.
+
+- **Only for a signed-in person, after "Check a plot file"** *(Recommended)*. Nobody sees a page they
+  cannot use; a signed-out person is offered "Sign in" under each plot result instead.
+- **Always, with a sign-in prompt on the page for anyone signed out.** Easier to discover, but adds
+  a page that does nothing for most visitors.
+
+**Selected:** signed in only. **Why:** the signed-out rail stays exactly as it was, and each result
+already tells a signed-out person that signing in lets them save it.
