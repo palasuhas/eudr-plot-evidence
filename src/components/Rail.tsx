@@ -12,8 +12,8 @@
  *     and method.
  *   - The current page is marked as every chosen thing is, a layer up and a medium weight, never
  *     by the accent, and says so to a screen reader.
- *   - At its foot, "Sign in", or the signed-in account's email address and "Sign out"; then a
- *     note saying what the app is, and the theme switch.
+ *   - At its foot, "Sign in", or the signed-in account's email address, which opens the account
+ *     page, and "Sign out"; then the theme switch, the privacy page and a note on what the app is.
  *   - Below 768 pixels wide it folds into a drawer behind a menu button in a slim top bar, the
  *     browser's own pop-over, closed by Escape, a tap outside or choosing a page.
  *
@@ -46,7 +46,7 @@ import { BookIcon, FileCheckIcon, GlyphButton, MenuIcon, OutlineIcon, PinIcon } 
 import { Note } from "./Note";
 import { ThemeToggle } from "./ThemeToggle";
 import { CHOSEN } from "./ui";
-import { MY_PLOTS } from "@/lib/wording";
+import { MY_PLOTS, PRIVACY } from "@/lib/wording";
 
 type Page = { href: string; label: string; icon: ReactNode };
 const LOOK_UP_PAGE: Page = { href: "/", label: "Look up a plot", icon: <PinIcon /> };
@@ -110,9 +110,9 @@ export function Rail({ account }: { account: { email: string } | null }) {
       <div className="mt-auto flex flex-col gap-0.5" data-account>
         {account ? (
           <>
-            <p className="truncate px-2 text-12 text-muted" title={account.email}>
-              Signed in as {account.email}
-            </p>
+            <Link href="/account" aria-current={current("/account") ? "page" : undefined} className={`${ROW} min-w-0`} title={account.email}>
+              <span className="truncate">Signed in as {account.email}</span>
+            </Link>
             <button type="button" onClick={signOut} className={`${ROW} text-left`}>
               Sign out
             </button>
@@ -125,6 +125,9 @@ export function Rail({ account }: { account: { email: string } | null }) {
       </div>
       <div className={`flex items-center gap-1 ${drawer ? "border-t border-line pt-3" : ""}`}>
         <ThemeToggle />
+        <Link href="/privacy" aria-current={current("/privacy") ? "page" : undefined} className={`${ROW} h-control-sm text-12`}>
+          {PRIVACY}
+        </Link>
         <Note name="About this app">
           What public forest maps say about a farm plot since the end of 2020, with every source
           named. It shows what each map says; the conclusion is yours.

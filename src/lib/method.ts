@@ -108,7 +108,11 @@ export const NOT_YET_READ =
 export const SERVICES = [
   {
     name: 'Vercel',
-    says: ` hosts S3. Its servers in ${SERVERS_IN} run every lookup, and it sees every request to the site, such as your address on the internet and the plot or country you sent. S3 keeps none of it after answering.`,
+    says: ` hosts S3. Its servers in ${SERVERS_IN} run every lookup, and it sees every request to the site, such as your address on the internet and the plot or country you sent. S3 keeps none of it after answering, unless you save the plot.`,
+  },
+  {
+    name: 'Neon',
+    says: ` holds S3's database, in ${SERVERS_IN}. If you have an account and save a plot, Neon stores its outline and each saved result, under your account. Nothing is stored there unless you save.`,
   },
   {
     name: 'JRC, the European Commission\'s Joint Research Centre,',
@@ -129,4 +133,4 @@ export const SERVICES = [
 ] as const
 
 export const NOTHING_KEPT =
-  'S3 stores no plot, no country and no lookup. It keeps no account, and it writes nothing about a plot to its logs.'
+  'S3 stores no plot, no country and no lookup unless you have an account and save a plot; the privacy page lists what is kept then. It writes nothing about a plot to its logs.'
