@@ -118,6 +118,32 @@ flowchart TB
 - **Every page carries a fresh script policy.** A new random code on each request lets only the
   app's own scripts run (plan 2, task 4).
 
+## The endpoints at a glance
+
+An endpoint is an address the browser, or another program, sends a request to. This table lists
+every one on `main`, so you can see at a glance which reach outside the app and which are counted by
+the firewall. **GET** only fetches; **POST** sends something in, such as a coordinate or a file.
+
+| Address | Kind | Asked by | Calls outside the app | Counted by the firewall |
+|---|---|---|---|---|
+| `/` , `/check`, `/method` | Pages | A person's browser | No | No |
+| `/api/lookup` | POST | Look-up and file check pages | JRC and Hansen maps | Yes |
+| `/api/pictures` | POST | Look-up page, on request | Copernicus, with the key | Yes |
+| `/api/file-check` | POST | File check page | No | Yes |
+| `/api/spreadsheet` | POST | File check page | No | Yes |
+| `/api/country` | POST | Look-up page | No, built-in data | No |
+| `/api/basemap/...` | GET | The map on the page | OpenFreeMap | No |
+| `/api/health` | GET | An uptime check | No | No |
+
+- **The code for each is in `src/app/api/<name>/route.ts`,** and the pages in `src/app/`.
+- **The firewall count** is the 40-a-minute rule described below, set in Vercel, not in the code.
+- **The basemap relay skips the script policy,** since it returns map tiles, not pages
+  (`src/proxy.ts`, its `matcher`).
+- **`plan/finish` adds more:** the sign-in route `/api/auth/...`, the sign-in and sign-up pages, and
+  a setup check page. They reach `main` when plan 4 merges.
+- **What a coding agent can reach,** as opposed to a visitor, is drawn in
+  [`agent-access.md`](agent-access.md).
+
 ## One lookup, from coordinate to answer
 
 This picture follows one coordinate. Every refusal ends with a plain sentence. Every answer names
@@ -346,7 +372,7 @@ sequenceDiagram
   have at most 100 columns and 10,000 rows, and the built file must fit in Vercel's reply.
 - **Fixes and the downloaded copy never leave the browser.** The server only says what is wrong.
 - **The whole-file lookup is the browser sending plots one at a time** to the same lookup route as
-  any plot. The two-second gap keeps it inside the lookup's 30 a minute. A plot refused for too many
+  any plot. The two-second gap, about 30 a minute, keeps it under the shared limit of 40. A plot refused for too many
   requests is tried once more, then marked "Not looked up" with a button to try again.
 
 ### On the look-up page
