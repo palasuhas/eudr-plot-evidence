@@ -42,6 +42,22 @@ You need Node.js 24 or later. Copy `.env.example` to `.env.local` and fill in th
 | `node --conditions=react-server --import ./scripts/bundler-resolve.mjs scripts/gfc2020-live.mjs` | Asks JRC's live server about three known spots; needs the internet |
 | `node scripts/build-countries.mjs` | Rebuilds the country data from the EU list, JRC TMF and Hansen; run when a source publishes a new edition |
 | `npm run build`, then `node scripts/plot-browser.mjs` | Looks up two plots in a sealed headless Chrome against a local build; needs the internet and spends about 4 Copernicus units |
+| `npm run build`, then `node --env-file=.env.local scripts/setup-check.mjs local` | Checks that a local build reaches the `local` database branch and no other |
+
+### Three environments, three databases
+
+Each copy of the app reaches its own Neon branch, so nothing done on a laptop or a preview can touch
+real people's data. The page `/setup-check` shows the label stored in the branch it reached.
+
+| Where the app runs | Neon project and branch | Where its database strings come from | `/setup-check` shows |
+|---|---|---|---|
+| Your machine (`npm run dev` or a local build) | `eudr-plot-dev`, branch `local` | `.env.local`: `APP_DATABASE_URL` (`app_user`, pooled), and `OWNER_DATABASE_URL` (the owner role, direct, for migrations only) | `local` |
+| A Vercel preview | `eudr-plot-dev`, branch `preview` | Vercel's Preview environment: `APP_DATABASE_URL` (`app_user`, pooled), type Secret | `preview` |
+| The live site | `eudr-plot-prod`, branch `production` | Vercel's Production environment: `APP_DATABASE_URL` (`app_user`, pooled), type Secret, set at launch | `production` |
+
+The owner role's string is never in Vercel. Each branch's label is one row in `app.setup_check`,
+written once with the owner role, for example `insert into app.setup_check (label) values ('preview');`
+on the `preview` branch.
 
 ## Sources
 

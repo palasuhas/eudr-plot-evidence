@@ -11,6 +11,10 @@
  *     the work, and commits; any error rolls everything back.
  *   - It connects as app_user, a role that cannot bypass the row rules, over Neon's pooler.
  *   - A query that does not go through asUser sees no user rows at all.
+ *   - branchLabels() reads which Neon branch the app reached, for the /setup-check page. It holds no
+ *     person's data, so it needs no user.
+ *   - A connection that cannot be made within ten seconds fails, so a request waiting on a waking
+ *     Neon gets an error instead of hanging until the function is killed.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -28,8 +32,19 @@
  *     It is exported so scripts/row-rules-check.mjs can show that a query outside asUser sees no
  *     plots (review finding PR7-8). App code goes through asUser.
  *   One pool per server instance
- *     Made on first use. Vercel's attachDatabasePool is added when the app first runs on Vercel
- *     (task 6), where it closes idle connections before a function sleeps.
+ *     Made on first use. Vercel's attachDatabasePool, which closes idle connections before a
+ *     function sleeps, needs the @vercel/functions package; the owner has not approved it yet, so
+ *     it waits (plan 4, task 6, Q9). Until then pg's own idle timeout, ten seconds by default,
+ *     closes them.
+ *   CONNECT_TIMEOUT_MS
+ *     pg waits forever for a connection by default (https://node-postgres.com/apis/pool). A Neon
+ *     compute scaled to zero wakes in a few hundred milliseconds to a few seconds; ten seconds
+ *     leaves room for that and still ends well inside Vercel's function limit (review PR7-17).
+ *     scripts/db-timeout.test.mjs checks it against a server that never answers.
+ *   branchLabels()
+ *     app.setup_check has one row per branch, written by the owner; app_user may read it
+ *     (migration 0001's setup_check_read). It returns every row, so a branch holding two labels
+ *     shows both and fails the check.
  *   The pool's error listener
  *     Neon drops idle connections (a paused compute, a restarted pooler). Without a listener the
  *     pool's 'error' event crashes the process (https://node-postgres.com/apis/pool, "error"). The
@@ -38,11 +53,14 @@
  *     Plain parameterised SQL through pg (owner, 2026-11-17; docs/decisions/code.md).
  *
  * → ../../scripts/row-rules-check.mjs
+ * → ../app/setup-check/page.tsx
  * → ../../db/migrations/0001_first.sql
  * → ../../docs/plans/4-finish/finish-tasks.md
  */
 import 'server-only'
 import pg from 'pg'
+
+export const CONNECT_TIMEOUT_MS = 10_000
 
 let pool: pg.Pool | undefined
 
@@ -50,7 +68,7 @@ export function appPool(): pg.Pool {
   if (!pool) {
     const url = process.env.APP_DATABASE_URL
     if (!url) throw new Error('APP_DATABASE_URL is not set')
-    pool = new pg.Pool({ connectionString: url })
+    pool = new pg.Pool({ connectionString: url, connectionTimeoutMillis: CONNECT_TIMEOUT_MS })
     pool.on('error', error => console.error(`database: an idle connection dropped: ${error.message}`))
   }
   return pool
@@ -73,4 +91,9 @@ export async function asUser<T>(userId: string, work: (client: pg.PoolClient) =>
   } finally {
     client.release(broken)
   }
+}
+
+export async function branchLabels(): Promise<string[]> {
+  const { rows } = await appPool().query<{ label: string }>('select label from app.setup_check order by label')
+  return rows.map(row => row.label)
 }
