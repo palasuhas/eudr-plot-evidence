@@ -241,8 +241,11 @@ used. `pg` passed plan 3's five checks, recorded below as run on 2026-11-17.
 **Why.** Neon's Vercel guide recommends a standard TCP driver with a pool on Fluid compute over its
 own serverless driver, and `pg` holds the real transaction that the row rules need. `drizzle-kit`
 pulls in `esbuild`, whose install script fails plan 3's checks; and this migration is mostly roles,
-grants and forced row-level security, which a generator would not write in full anyway. Whether
-`drizzle-orm` is still needed for queries is decided in task 5, where the first query is written.
+grants and forced row-level security, which a generator would not write in full anyway. In task 5
+the owner also chose **no ORM**: queries are short parameterised SQL through `pg`, behind
+`src/lib/db.ts`'s one helper, because S3 has a handful of them and Better Auth can use a `pg` pool
+directly. `@types/pg` 8.23.1 (MIT, DefinitelyTyped, types only, no install script, a dev dependency)
+came with it so TypeScript can check the helper.
 
 ### pg 8.23.1
 
