@@ -22,10 +22,18 @@
  *   An empty id is refused here
  *     Before the database is asked, so a caller cannot reach the '' case by mistake.
  *   APP_DATABASE_URL
- *     app_user's pooled (-pooler) string for the branch in use. Read only here.
+ *     app_user's pooled (-pooler) string for the branch in use. The app reads it only here;
+ *     scripts/row-rules-check.mjs also reads it, to print and check the host.
+ *   appPool() is for scripts, not app code
+ *     It is exported so scripts/row-rules-check.mjs can show that a query outside asUser sees no
+ *     plots (review finding PR7-8). App code goes through asUser.
  *   One pool per server instance
  *     Made on first use. Vercel's attachDatabasePool is added when the app first runs on Vercel
  *     (task 6), where it closes idle connections before a function sleeps.
+ *   The pool's error listener
+ *     Neon drops idle connections (a paused compute, a restarted pooler). Without a listener the
+ *     pool's 'error' event crashes the process (https://node-postgres.com/apis/pool, "error"). The
+ *     dropped connection is already removed; this only logs it (review finding PR7-1).
  *   No ORM
  *     Plain parameterised SQL through pg (owner, 2026-11-17; docs/decisions/code.md).
  *
@@ -43,6 +51,7 @@ export function appPool(): pg.Pool {
     const url = process.env.APP_DATABASE_URL
     if (!url) throw new Error('APP_DATABASE_URL is not set')
     pool = new pg.Pool({ connectionString: url })
+    pool.on('error', error => console.error(`database: an idle connection dropped: ${error.message}`))
   }
   return pool
 }
