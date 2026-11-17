@@ -50,6 +50,7 @@ export function appPool(): pg.Pool {
 export async function asUser<T>(userId: string, work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
   if (!userId) throw new Error('asUser needs a user id')
   const client = await appPool().connect()
+  let broken = false
   try {
     await client.query('begin')
     await client.query("select set_config('app.user_id', $1, true)", [userId])
@@ -57,9 +58,10 @@ export async function asUser<T>(userId: string, work: (client: pg.PoolClient) =>
     await client.query('commit')
     return result
   } catch (error) {
-    await client.query('rollback').catch(() => {})
+    // A connection that cannot even roll back is discarded, not handed to the next request.
+    await client.query('rollback').catch(() => { broken = true })
     throw error
   } finally {
-    client.release()
+    client.release(broken)
   }
 }
