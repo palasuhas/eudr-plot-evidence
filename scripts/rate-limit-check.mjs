@@ -9,10 +9,10 @@
  * SUMMARY
  *
  *   - Run: node scripts/rate-limit-check.mjs https://<deployment>.vercel.app [limit]
- *   - Sends one more request than the limit (40 by default), taking the limited routes in turn, each
- *     with a body the app refuses or checks on its own, so not one reaches an outside server.
- *   - Passes when every route first answers as the app (not 429), and after the limit every route
- *     answers Vercel's "too many requests" (429).
+ *   - Sends up to two more requests than the limit (40 by default), taking the limited routes in
+ *     turn, each with a body the app refuses or checks on its own, so not one reaches an outside server.
+ *   - Passes when every route first answers as the app (a 2xx, or a 4xx other than 401, 403 and
+ *     429), and after the limit every route answers Vercel's "too many requests" (429).
  *   - For a preview, set VERCEL_AUTOMATION_BYPASS_SECRET first; it is sent as a header, never printed.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -21,8 +21,9 @@
  *   A Hobby project gets one rate-limit rule, so the routes share one count (owner, 2026-11-16);
  *   that is why the requests rotate through the routes and the limit is one number. The first
  *   answer from each route is the control: it shows that route reaches the app at all, so a 429
- *   later is the limit and not a path that never worked. `/api/ai` answers 404 until plan 4's task
- *   16 builds it; the firewall still counts it. Run it once; it uses up this address's allowance
+ *   later is the limit and not a path that never worked. A redirect, 401 or 403 fails it: those
+ *   come from Vercel's deployment protection, not the app (owner, 2026-11-17, PR7-6). `/api/ai`
+ *   answers 404 until plan 4's task 16 builds it; the firewall still counts it. Run it once; it uses up this address's allowance
  *   for the window, about a minute.
  *
  * → ../docs/plans/4-finish/finish-tasks.md
@@ -59,7 +60,9 @@ for (const route of ROUTES) after[route] = await send(route)
 
 let failed = false
 for (const route of ROUTES) {
-  const ok = first[route] !== 429 && first[route] < 500 && after[route] === 429
+  const s = first[route]
+  const fromApp = (s >= 200 && s < 300) || (s >= 400 && s < 500 && ![401, 403, 429].includes(s))
+  const ok = fromApp && after[route] === 429
   if (!ok) failed = true
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${route}: first ${first[route]}, after the limit ${after[route]}`)
 }
