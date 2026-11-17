@@ -144,7 +144,9 @@ stores signed-in people's saved plots and results (owner, 2026-11-15, reversing 
   project, filled from seed data and never copied from production.
 - Every table has row-level security. The app connects with its own least-privilege roles, never the
   owner role.
-- Use plain Postgres through Drizzle. Ask before using Neon Auth, the Data API or Neon Functions.
+- Use plain Postgres through `pg`, with hand-written SQL migrations (owner, 2026-11-17, replacing
+  the brief's Drizzle). Ask before using Neon Auth, the Data API or Neon Functions. →
+  [`code.md`](docs/decisions/code.md#the-database-is-reached-with-pg-and-migrated-with-plain-sql)
 - Sign-in is Better Auth, with its data in the app's own tables.
 - Files use S3-protocol storage. Try Neon Object Storage on a development branch first; Cloudflare R2
   and Vercel Blob are the fallbacks, chosen by the owner.
