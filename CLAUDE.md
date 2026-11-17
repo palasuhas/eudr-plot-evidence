@@ -62,6 +62,10 @@ later instruction in the same session.
 - Write each finding so the owner can act on it without knowing the stack: what the part does, what
   goes wrong for a user, then the fix and a verdict. Keep its identifier, and give findings from
   several reviews identifiers that cannot clash. → [`process.md`](docs/decisions/process.md#a-finding-explains-itself-to-the-owner)
+- The owner is not a developer. A setup the owner does by hand (a dashboard, a key, a terminal
+  command) is walked through one small chunk at a time: what this chunk is for, in plain words, then
+  two or three steps and how to tell they worked. The next chunk comes once the owner says the last
+  one is done. → [`process.md`](docs/decisions/process.md#a-setup-is-walked-through-one-small-chunk-at-a-time)
 - Change the thing asked for, then stop. Name anything else that looks wrong; don't fix it.
 - Put pending decisions as questions in the question panel (`AskUserQuestion`), not as a table or
   list in chat. One point or small cluster at a time. Each question gives enough context in plain
