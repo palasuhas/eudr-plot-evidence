@@ -13,6 +13,8 @@ only what the plan says. They are here for the owner to review, and any answer c
 - An answer the owner changes is redone as a fix on the plan branch.
 - **Reviewed by the owner on 2026-11-16:** all eight selected answers confirmed. For Q8 the owner
   also chose a one-line pointer in the plot card, now added.
+- **Reviewed by the owner on 2026-11-17:** Q10 to Q13 confirmed as selected. For Q9 the owner
+  approved `@vercel/functions`, now added.
 
 ## Q1. Task 1: the EU's v1.5 PDF is not on an EU site
 
@@ -142,6 +144,9 @@ run, Better Auth, and said any other is still blocked.
 **Selected:** the timeout now, the helper waiting. **Why:** the timeout is what the review finding
 (PR7-17) asked for, and it needs no package; the helper only tidies connections, so it can follow
 once the owner approves `@vercel/functions` with its decision entry.
+
+**Owner, 2026-11-17:** approved `@vercel/functions` if it is safe. It passed plan 3's five checks
+and was added the same day, pinned at 3.11.1, with its entry in `docs/decisions/code.md`.
 
 ## Q10. Task 6: the preview branch's label
 
