@@ -120,21 +120,22 @@ Plan 1 designed this for the paused food app and met the owner's Neon rules in C
 takes its design whole and changes only what is stored. The reasoning lives in
 [plan 1](../1-foundation/foundation.md#the-shape) and is not repeated here.
 
-- **Two Neon projects in Frankfurt**: `eudr-plot-evidence-prod` for the live site, and
-  `eudr-plot-evidence-dev` with `local` and `preview` branches filled from seed data, never copied
-  from production. The Vercel functions already run in Frankfurt (`fra1`).
+- **Two Neon projects in Frankfurt**: `eudr-plot-prod` for the live site, and
+  `eudr-plot-dev` with `local` and `preview` branches filled from seed data, never copied
+  from production (names shortened by the owner, 2026-11-17). The Vercel functions already run in Frankfurt (`fra1`).
 - **Three roles**: the owner role for migrations only; `app_user` for the running app, which reaches
   only the person's own rows; and `auth_service` for Better Auth, which reaches only the sign-in
   tables. Row-level security is switched on and forced on every table.
 - **Drizzle** writes each migration as a plain SQL file. Only the owner applies one to production.
 - **What is stored**: the sign-in tables; each saved plot's name and outline; each saved result's date,
-  the map lines code produced, and the commit S3 ran on; and each person's AI calls for the day.
-  Pictures, AI text and file-check reports are not stored.
+  the map lines code produced, and the commit S3 ran on; the plot file the result came from (task 26);
+  and each person's AI calls for the day. Pictures, AI text and file-check reports are not stored.
 - **Nightly backups** of production go to the owner's Cloudflare R2 bucket, and the restore is tested
   once, into a throwaway project. The same nightly job erases accounts not signed into for 12 months.
   It runs in GitHub Actions rather than as a scheduled Vercel route, because the owner's rules keep
   every scheduled call to the app on a route that never touches the database.
-- **No file storage.** Nothing stored is a file, so plan 1's object-storage trial is not needed.
+- **The original file is kept** with each saved result, in a private Neon Object Storage bucket
+  (owner, 2026-11-17, reversing "no file storage"), so the evidence shows exactly what was checked.
 - **The health route** never touches the database, so an uptime check never wakes it.
 
 ### What the AI is sent, and why never a location
@@ -185,7 +186,7 @@ reviewed and merged, is proven on the live site, then is presented.
 8. The known plots run on the live site, then the talk, the showcase upload and the talk itself.
 
 Milestone k10 in the atlas, the file check and the evidence sheet working, is 21 November. Milestone
-k11, demo ready, is 23 November. **Twenty-five tasks in nine days does not fit comfortably**, and the
+k11, demo ready, is 23 November. **Twenty-six tasks in nine days does not fit comfortably**, and the
 database adds the most owner steps. If time runs short, drop in this order: s13, then s12, then the
 whole-file lookup, then the corrected file. Each is the owner's choice, so dropping any is the owner's
 call. The database, sign-in, "delete my data", s11 and the evidence sheet are not on that list,
@@ -196,7 +197,6 @@ because the brief's criteria or the owner's v1 scope depend on them.
 - **Region lookup** (s04). Decision d03 is open in the atlas; its recommendation is v2.
 - **Email sending**: no address check and no "forgot password" (owner, 2026-11-15). A forgotten
   password means a new account, which the sign-up page says.
-- **File storage** and plan 1's object-storage trial. Nothing stored is a file.
 - **Pictures, AI text and file-check reports in saved results.** Pictures re-load on request; AI text
   is re-asked; a file check is quick to run again.
 - **Pictures and the AI summary for a whole file.** Each picture press costs about 2 Copernicus units
@@ -242,6 +242,28 @@ because the brief's criteria or the owner's v1 scope depend on them.
 - **Neon's and Vercel's GDPR terms are checked, then stated** (owner): task 9 reads their current
   terms for free plans, and the privacy page says in plain words what they offer, including any gap.
 - **Claude prepares the talk's outline and slides** (owner).
+
+## Settled on 2026-11-17
+
+Task 3 was done today, and the owner settled what it raised. Neon's documentation was read the same
+day to check the setup; its points that change a task are written into that task.
+
+- **The STL accepts Neon** in place of Supabase (owner).
+- **Two projects, not one** (owner), after comparing with Rekha's Kitchen, which keeps a development
+  branch inside its production project. A Neon branch starts as a copy of its parent, so a dev branch
+  made from production would hold real people's accounts and plots.
+- **Each saved result keeps its original file** (owner), against Claude's first answer that nothing
+  needed storing: the course's handbook asks only for saved results, but S3 is about evidence. Task 26.
+- **The bucket is set up in Neon's console, and the app uses Amazon's S3 client** (owner, on Claude's
+  recommendation). Neon's `neon.ts` and `neon deploy` were weighed and left out: the docs do not say
+  whether `deploy` deletes what the file does not list, and it would add a package. Neon's CLI is
+  installed on the owner's machine for read-only checks, run with `--no-analytics`.
+- **The app connects with `pg`, not Neon's serverless driver**, as Neon's Vercel guide recommends for
+  Fluid compute (Claude, from the docs).
+- **The Free plan stays** (owner's brief), though Neon's production checklist asks for a paid plan.
+  What Free leaves out: a protected production branch, compute above or below its fixed 0.25 to 2 CU,
+  turning off scale-to-zero, more than 6 hours of history, scheduled snapshots and IP limits. Task 21
+  walks the checklist with the owner.
 
 ## Open questions
 

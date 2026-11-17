@@ -8,7 +8,7 @@ Neon, the three AI features and the evidence sheet, then the live site proven, d
 and presented.
 
 **Summary.** Written and approved by the owner on 2026-11-15. An unattended run started 2026-11-16; its questions are in [`finish-questions.md`](finish-questions.md). Tasks 2, 3 and 21 are
-the owner's; tasks 4, 10 and 25 have owner steps. Plan 3's tasks 8 and 11 land through tasks 2 and 19
+the owner's; tasks 4, 10, 25 and 26 have owner steps. Task 26 was added on 2026-11-17. Plan 3's tasks 8 and 11 land through tasks 2 and 19
 here; plan 3's task list names this dependency too. Plan 1's tasks 4 to 8 and 10 are taken over by
 tasks 3 to 7 and 10 here.
 
@@ -16,8 +16,10 @@ tasks 3 to 7 and 10 here.
 is merged back when its *done when* line is true. At the start of each task, `main` is merged into the
 plan branch. Owner tasks need no branch.
 
-**New packages.** Drizzle (`drizzle-orm`, `drizzle-kit`), Neon's serverless driver and Better Auth
-arrive with tasks 4 and 7. Each goes in only if it passes plan 3's five checks (an open-source licence
+**New packages.** Drizzle (`drizzle-orm`, `drizzle-kit`), the `pg` driver with `@vercel/functions`
+and Better Auth arrive with tasks 4 and 7, and Amazon's `@aws-sdk/client-s3` with task 26. Neon's
+serverless driver was the first choice; Neon's Vercel guide, read 2026-11-17, recommends `pg` with a
+pool on Vercel's Fluid compute instead, and `pg` holds the transaction that task 5's helper needs. Each goes in only if it passes plan 3's five checks (an open-source licence
 that allows this use, active maintenance by a known publisher, no high or critical `npm audit` issue,
 no install script, an exact version pinned in the lockfile), and each gets an entry in
 `docs/decisions/code.md`. One that fails blocks its task for the owner.
@@ -28,7 +30,7 @@ no install script, an exact version pinned in the lockfile), and each gets an en
 | --- | --- | --- | --- | --- |
 | 1 | The EU's rules, written down | done, merged into `main` through PR #4 at `b4d7b73`, 2026-11-16 | 2026-11-16: `src/lib/eu-file-rules.ts` lists 25 rules, each with a code, its EU page and section, and a fixed sentence, plus nine rules not adopted with why. Read in full: the live GeoJSON page (updated 17 Aug 2026), the Validation Rules page, and the FAQ's geolocation answer. The EU's four examples are in `scripts/fixtures/eu/` with their source. `scripts/eu-file-rules.test.mjs` checks every rule has a source and no verdict word, with the word test seen catching a planted one. Tests, typecheck, lint and build pass. | The v1.5 PDF was not read or compared: no copy is on an EU site (Q1). The EU pages disagree with each other in two places, recorded below. The sentences have not been read by the owner. Q1 to Q4 answered without you. |
 | 2 | Firewall rules and the OpenRouter key | **done** (2026-11-17). Step 2: the OpenRouter key comes from the owner's organisation, which sets its spending limit, and the owner pasted it into `.env.local` and Vercel the same day | 2026-11-16, session: `scripts/rate-limit-check.mjs` (on `plan/finish`, not yet on `main`) rotates through the five limited routes and passes only when each answers the app first and 429 after the limit. 2026-11-17, owner: the lookup rule renamed *Rate limit the costly routes*, widened to the five paths and set to 40, through the dashboard's rule generator, and published. 2026-11-17, session: the check passed on the live site, `eudr-plot-evidence.vercel.app`: first answers 400, 400, 200, 400 and 404 (`/api/ai` not built), then 429 on all five; Vercel refused request 41 | The check ran on the live site, not a preview; the rule covers every deployment. Its bodies are refused before any outside call, so no JRC, Copernicus or AI allowance was spent. The window's reset after 60 seconds was not timed. The rule's exact condition in the dashboard was not seen by the session, only its effect. The key: the session found it in `.env.local` and OpenRouter's key-information route accepted it, with a limit of 33, about 18.69 left, and no reset date, so it does not refill each month. Vercel's copy of the key was not seen; the Vercel CLI is not installed |
-| 3 | Neon projects and branches | not started | — | — |
+| 3 | Neon projects and branches | **done** (2026-11-17), except step 5, which the Free plan does not allow | 2026-11-17, owner, with the session filling the forms in Chrome: the STL accepts Neon in place of Supabase (step 0). Neon account already on the Free plan. `eudr-plot-prod` (`muddy-boat-01440213`) and `eudr-plot-dev` (`hidden-base-33086419`), both AWS Europe Central 1 (Frankfurt), Postgres 18, the newest offered; the owner shortened the names from `eudr-plot-evidence-*`. Prod's default branch is Neon's `production`; dev's was renamed `main` (owner), with `local` and `preview` from it, auto-delete Never (the console's default was 1 day). Object Storage switched on for dev at creation; no bucket yet in either project. The owner kept two projects after comparing with Rekha's Kitchen's one-project setup, so a dev branch never copies real people's data | Step 5: the Free plan fixes compute at 0.25 to 2 CU, and the settings page says changing it needs a paid plan; left at 2 CU, scaling to zero after 5 idle minutes. Each project's region, version and plan were read on its own Overview page by the session. Prod's `production` branch is not protected: Neon's protected branches need a paid plan |
 | 4 | First migration and roles | blocked by 3 | — | — |
 | 5 | Row rules proven through the pooler | blocked by 4 | — | — |
 | 6 | Three environments shown apart | blocked by 5 | — | — |
@@ -44,13 +46,14 @@ no install script, an exact version pinned in the lockfile), and each gets an en
 | 16 | The AI module, and AI explains the errors (s11) | blocked by 2, 7, 11 | — | — |
 | 17 | AI finds the location columns (s12) | blocked by 13, 16 | — | — |
 | 18 | AI sums up a plot (s13) | blocked by 14, 16 | — | — |
-| 19 | Everything on a preview | blocked by 9, 10, 12, 15, 17, 18 and plan 3's task 11 | — | — |
+| 19 | Everything on a preview | blocked by 9, 10, 12, 15, 17, 18, 26 and plan 3's task 11 | — | — |
 | 20 | A review of the interface | blocked by 19 | — | — |
 | 21 | Launch settings | blocked by 19 | — | — |
 | 22 | README, method and privacy pages, and docs | blocked by 19 | — | — |
 | 23 | Security scan and the reviewed pull request | blocked by 20, 21, 22 | — | — |
 | 24 | Known plots run on the live site | blocked by 23 | — | — |
 | 25 | Talk outline, showcase upload and talk | blocked by 24 | — | — |
+| 26 | Each saved result keeps its original file | blocked by 8 (added 2026-11-17) | — | — |
 
 ### Wrap-up of the unattended run, 2026-11-16
 
@@ -153,12 +156,14 @@ unlimited, since they spend no key. Pictures cannot get a tighter limit of its o
    row-level security and "delete my data" all built (owner, 2026-11-15). It blocks nothing, but an
    early "no" changes the plan. Check: the answer is in this task's row.
 1. Sign up for Neon on the free plan. Check: the console shows the Free plan.
-2. Create `eudr-plot-evidence-prod` in AWS Europe Central 1 (Frankfurt), on the newest Postgres
+2. Create `eudr-plot-prod` in AWS Europe Central 1 (Frankfurt), on the newest Postgres
    version offered. Check: the project's settings show region `aws-eu-central-1` and that version.
-3. Create `eudr-plot-evidence-dev` in the same region, on the same version. Check: same as step 2.
-4. In `eudr-plot-evidence-dev`, create branches `local` and `preview` from `main`, with no expiry.
-   Check: the Branches page lists `main`, `local` and `preview`.
-5. In both projects, set each compute's maximum size to 1 CU. Check: each shows 0.25 to 1 CU.
+3. Create `eudr-plot-dev` in the same region, on the same version. Check: same as step 2.
+4. In `eudr-plot-dev`, rename the default branch `main` (Neon names it `production`), then create
+   branches `local` and `preview` from `main`, with no expiry. Check: the Branches page lists `main`,
+   `local` and `preview`.
+5. In both projects, set each compute's maximum size to 1 CU. Check: each shows 0.25 to 1 CU. *Not
+   possible on the Free plan (2026-11-17): it stays 0.25 to 2 CU.*
 6. Give the session the two project ids. They are not secrets. Check: the session can quote them back.
 
 **Blocked by** nothing.
@@ -171,18 +176,24 @@ sets up Drizzle, and writes the first migration: the `app` and `auth` schemas; t
 grants to `app_user` and `auth_service`. It writes the role SQL with no passwords in it, and a check
 script that lists every table in both schemas and fails on any without forced row-level security.
 
+**From Neon's docs, read 2026-11-17.** Both roles are made in SQL, never in the console, CLI or API:
+Neon gives roles made those ways `neon_superuser` membership, which carries BYPASSRLS and would
+silently switch row-level security off (https://neon.com/docs/manage/roles). SQL-made roles need a
+password of at least 60 bits of entropy, which 20 random characters exceed. Migrations use the direct
+string, never the `-pooler` one.
+
 The owner's steps:
 
 1. Generate two passwords of at least 20 random characters each, in a password manager. Check:
    neither is written in any file inside the repo.
-2. Run the role SQL on `eudr-plot-evidence-dev` `main`, with the passwords filled in, in Neon's SQL
+2. Run the role SQL on `eudr-plot-dev` `main`, with the passwords filled in, in Neon's SQL
    Editor. Check: `select rolname, rolbypassrls from pg_roles where rolname in
    ('app_user','auth_service')` shows both, with `rolbypassrls` false.
-3. Put the owner's direct connection string for `eudr-plot-evidence-dev` `main` in `.env.local`. The
+3. Put the owner's direct connection string for `eudr-plot-dev` `main` in `.env.local`. The
    session applies the migration there.
 4. Reset `local` and `preview` from their parent. Check: both list the migration as applied.
 
-**Done when** the migration is applied on all three `eudr-plot-evidence-dev` branches, and the
+**Done when** the migration is applied on all three `eudr-plot-dev` branches, and the
 forced-security check passes there and has been seen failing once on a table without it. Production
 gets its migration in task 21.
 
@@ -190,7 +201,11 @@ gets its migration in task 21.
 
 ### 5. Row rules proven through the pooler
 
-It is plan 1's task 6. **Done when** the one helper that opens a user-data transaction and sets the
+It is plan 1's task 6. Neon's pooler runs PgBouncer in transaction mode: a session-wide `SET` can leak
+to another request using the same role, so the helper sets the user's id only inside the transaction,
+with `SET LOCAL` or `set_config(..., true)`, as Neon's row-level security guide does
+(https://neon.com/docs/connect/connection-pooling, https://neon.com/docs/guides/rls-query-execution).
+**Done when** the one helper that opens a user-data transaction and sets the
 user's id exists, and a check run as `app_user` over the pooled connection on `local` shows: user A
 saves a plot and reads it back (the control); user B cannot read, change or delete it; a query without
 the helper sees no rows; the id set in one transaction is empty in the next on the same pool. It has
@@ -272,7 +287,7 @@ It is plan 1's task 10.
    its row-count comparison. Check: every table's count matches. Then delete the throwaway project.
 
 **Done when** one scheduled run and one tested restore have succeeded, the throwaway project is
-deleted, the restore never touched `eudr-plot-evidence-dev`, and the 12-month erasure check passes.
+deleted, the restore never touched `eudr-plot-dev`, and the 12-month erasure check passes.
 
 **Blocked by** 6. Steps 3 and 4 wait for task 21.
 
@@ -394,7 +409,7 @@ then deletes the account and sees its plots gone. Signed out, the AI buttons say
 The safety headers and nonce still pass, every route with a limit answers 429 past it, `/api/health`
 still touches no database, and no script error shows. Atlas milestone k10 is marked reached.
 
-**Blocked by** 9, 10, 12, 15, 17, 18 and plan 3's task 11.
+**Blocked by** 9, 10, 12, 15, 17, 18, 26 and plan 3's task 11.
 
 ### 20. A review of the interface
 
@@ -410,18 +425,21 @@ this task's row.
 
 **This one is the user's.** The session writes each command and its check.
 
-1. Run the role SQL on `eudr-plot-evidence-prod` `main`, then apply every migration there with the
+1. Run the role SQL on `eudr-plot-prod` `production`, then apply every migration there with the
    command the session gives. Check: the forced-security check passes against production.
 2. In Vercel's Production environment, add the production pooled strings and Better Auth's secret,
    marked Sensitive. Check: after the merge in task 23, `/setup-check` on the live site shows
    `production`.
 3. Walk through Neon's production checklist with the session, item by item, and note which items the
    free plan leaves undone. Check: the list is in this task's row.
-4. In Copernicus, a second OAuth client for Preview, its secret in Vercel's Preview scope only. Check:
+4. In `eudr-plot-prod` `production`, create the private `uploads` bucket and a storage credential, as
+   task 26 did on dev, and add the four values to Vercel's Production scope, marked Sensitive. Check:
+   saving a result on the live site keeps its file.
+5. In Copernicus, a second OAuth client for Preview, its secret in Vercel's Preview scope only. Check:
    a preview's pictures still load, and the live site's still do.
-5. Optional: GitHub branch protection on `main`, requiring the checks to pass. Check: a pull request
+6. Optional: GitHub branch protection on `main`, requiring the checks to pass. Check: a pull request
    shows the checks as required.
-6. Optional: the email to OpenFreeMap about relaying its map (plan 3, Q8).
+7. Optional: the email to OpenFreeMap about relaying its map (plan 3, Q8).
 
 **Blocked by** 19.
 
@@ -487,3 +505,34 @@ checks the brief, uploads and presents.
 6. The owner presents: ten minutes, then five for questions. Check: done before 24 November.
 
 **Blocked by** 24.
+
+### 26. Each saved result keeps its original file
+
+Added 2026-11-17 (owner). Saving a result also keeps the plot file it came from, so the evidence shows
+exactly what was checked. It reverses the plan's "No file storage". The owner chose the console over
+Neon's `neon.ts` and `neon deploy`, because Neon's docs do not say whether `deploy` deletes what the
+file does not list, and Amazon's S3 client over the one-person `files-sdk` that Neon's guide suggests.
+
+1. **The user's:** in `eudr-plot-dev` `main`, create a private bucket named `uploads` and a storage
+   credential with read and write scopes, then reset `local` and `preview` from `main` so they inherit
+   the bucket. Put the four values (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`,
+   `AWS_REGION`) in `.env.local`, and the same for Preview in Vercel, marked Sensitive. Check: the
+   console lists the bucket as private, and each value's name shows in Vercel.
+2. **The session's:** one server-only storage module, the only code that reads those keys, using
+   `@aws-sdk/client-s3` with path-style addressing. Each file's key starts with its owner's user id
+   and is recorded on its result row, so row-level security decides who may ask for it. Files are
+   read back through the server or through a presigned link of a few minutes, never seven days, since
+   a link cannot be withdrawn. The 4 MB cap stays.
+3. **The session's:** task 9's "delete my data", task 8's plot deletion and task 10's 12-month erasure
+   also delete the person's files, explicitly: Neon does not enforce lifecycle rules.
+
+**Done when** a check on `local` saves a result with its file as user A, reads the file back
+unchanged, shows user B refused it while A is served (the control), and shows A's files gone after A's
+account is deleted while B's remain. The privacy page says files are kept and for how long.
+
+**Known gaps, from Neon's docs (2026-11-17).** A storage credential opens every bucket on its branch and
+the branch's children, not one bucket. A database restore does not roll back the bucket, and the
+nightly `pg_dump` does not include the files. Whether a deleted file stays readable from branch history
+is not documented. Production's bucket and credential are created in task 21.
+
+**Blocked by** 8.

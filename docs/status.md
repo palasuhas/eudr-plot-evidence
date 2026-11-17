@@ -176,7 +176,7 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   design; three AI features through OpenRouter for signed-in people (s11, s12, s13); the evidence
   sheet (s07); then plan 3's last two tasks, an interface review, the README, a security pass, the
   reviewed pull request, known plots run on the live site, and the talk. It is in
-  [`plans/4-finish/`](plans/4-finish/finish.md), 25 tasks, written 2026-11-15 and **approved by
+  [`plans/4-finish/`](plans/4-finish/finish.md), 25 tasks (26 since 2026-11-17), written 2026-11-15 and **approved by
   the owner the same day**, with its open questions settled: Neon kept (the owner asks the STL), Case
   2, 20 AI calls a day, accounts erased after 12 months unused, GDPR terms checked and stated, outline
   and slides for the talk. This closes atlas decision d07 and reverses d08, both updated in the atlas
@@ -188,7 +188,7 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   evidence sheet and the whole-file lookup. Vercel deployed `b4d7b73` to production. The review's
   findings and fixes are recorded in plan 4's task list. Its eight answered questions, confirmed by the owner
   the same day, are in [`plans/4-finish/finish-questions.md`](plans/4-finish/finish-questions.md).
-  Every other task waits on the owner's steps in tasks 2 and 3.
+  Tasks 2 and 3, the owner's, were done on 2026-11-17, and task 26 was added that day.
 - **Three rival tools were tried by hand on 2026-11-13** (atlas task t06, now closed): Polygon One,
   WHISP and EUDR Tools, with made-up plots only. The file check is crowded; S3's difference is named
   maps, pictures and no verdict. The record is
@@ -262,8 +262,13 @@ Waiting on the owner:
     `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` (plan 3's task 8,
     FIN-SEC-L6, P4S-M2), and the session's check passed on the live site. Steps are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
-  - **Task 3: ask the STL** (the owner plans to on 2026-11-17) whether the graders accept Neon in
-    place of Supabase, then create the two Neon projects.
+  - **Task 3 is done** (2026-11-17): the STL accepts Neon. `eudr-plot-prod` (`muddy-boat-01440213`)
+    and `eudr-plot-dev` (`hidden-base-33086419`, branches `main`, `local`, `preview`) are in
+    Frankfurt on Postgres 18, Free plan; the 1 CU cap is not possible on Free. **Task 26 was added
+    the same day** (owner): each saved result keeps its original file in a private Neon bucket, set
+    up in the console, read with Amazon's S3 client. Neon's docs were read to check the setup; what
+    they change is in plan 4's *Settled on 2026-11-17*. Next is task 4, which starts with the
+    session's migration and role SQL.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
@@ -535,7 +540,12 @@ Everything else the tree cannot settle:
 - Nothing checks colour contrast or motion until the two parked checks return.
 - `npm install` reported 8 moderate vulnerabilities, and npm held back the install script of
   `unrs-resolver`. Neither was looked into.
-- Every Neon fact in plan 1 comes from Neon's docs, read 2026-11-05. Nothing has run against Neon.
+- Every Neon fact in plan 1 comes from Neon's docs, read 2026-11-05. On 2026-11-17 the two projects
+  were created and Neon's docs read again by a research agent; the session re-checked four of its
+  claims at the source (the CLI package, console roles getting BYPASSRLS, the `pg` driver on Vercel,
+  storage keys covering a whole branch). Nothing has run against Neon yet. Neon CLI 9.3.2 is installed
+  globally on the owner's machine; 9.6.0 was younger than npm's seven-day `min-release-age`, and
+  esbuild's install script was left blocked, so whether every CLI command works without it is untested.
 - `docs/decisions/README.md` names `archive/decisions.md`, which exists only once a decision is
   reversed.
 
