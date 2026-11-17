@@ -55,7 +55,7 @@ no install script, an exact version pinned in the lockfile), and each gets an en
 | 24 | Known plots run on the live site | blocked by 23 | — | — |
 | 25 | Talk outline, showcase upload and talk | blocked by 24 | — | — |
 | 26 | Each saved result keeps its original file | blocked by 8 (added 2026-11-17) | — | — |
-| 27 | Next.js security upgrade | not started (added 2026-11-17) | — | — |
+| 27 | Next.js security upgrade | done, not merged into `main` (on `plan/finish`) | 2026-11-17, unattended run: `next` and `eslint-config-next` pinned to 16.4.6, published 2026-11-09, older than the machine's npm seven-day `min-release-age`, which was left on. The installed docs read for breaking changes: the version 16 guide adds only two experimental flags removed in 16.3 and 16.4, neither in `next.config.ts`; Proxy's docs add limits on `use cache` and `use server`, neither used there; nothing in `src` or `scripts` uses `unstable_cache` or the renamed proxy-matching test helper. `npm audit --omit=dev`: 0 vulnerabilities. Tests 173 of 173 pass (the bundle check, skipped before, now runs), lint and type check pass, and `npm run build` passes on its first try with no security reminder. In a sealed headless Chrome on a production build of this branch: the plot-pane, file-check, phone, shell, country, lookup-head and motion checks pass; result-text, against the live JRC server, failed once inside its server start-up and passed on a rerun | Not run on a Vercel preview. Nothing looked at by a person. The first result-text failure's message was cut off by the log and was not diagnosed. The advisory itself was not reproduced: S3 uses neither `use cache` nor `unstable_cache` |
 
 ### Wrap-up of the unattended run, 2026-11-16
 

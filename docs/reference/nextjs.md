@@ -1,4 +1,4 @@
-# Next.js 16.4.3 docs index, pinned
+# Next.js 16.4.6 docs index, pinned
 
 **Purpose.** Next.js changes between versions faster than most examples on the web, and code written
 from memory drifts toward older versions. This file points at the documentation that ships inside the
@@ -7,8 +7,8 @@ writing App Router code.
 
 **Summary.**
 
-- Built on 2026-11-06 from `node_modules/next/dist/docs/` of Next.js 16.4.3, the version in
-  `package.json`. Rebuild it when `next` is upgraded.
+- Built on 2026-11-06 from `node_modules/next/dist/docs/` of Next.js 16.4.3, and brought to 16.4.6,
+  the version in `package.json`, on 2026-11-17 (plan 4, task 27). Rebuild it when `next` is upgraded.
 - Find the topic below and open its page. The same page lives on nextjs.org under the path with the
   number prefixes and the `.md` removed, for example `01-app/01-getting-started/08-caching.md` is
   `https://nextjs.org/docs/app/getting-started/caching`.
@@ -226,6 +226,7 @@ them in `node_modules/next/dist/docs/02-pages/`.
 - [useReportWebVitals](../../node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-report-web-vitals.md)
 - [useRouter](../../node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-router.md)
 - [useSearchParams](../../node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-search-params.md)
+- [useServerInsertedHTML](../../node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-server-inserted-html.md)
 - [useSelectedLayoutSegment](../../node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-selected-layout-segment.md)
 - [useSelectedLayoutSegments](../../node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-selected-layout-segments.md)
 - [userAgent](../../node_modules/next/dist/docs/01-app/03-api-reference/04-functions/userAgent.md)
