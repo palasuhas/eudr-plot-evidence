@@ -125,3 +125,36 @@ pick from.
 
 **Owner, 2026-11-16:** confirmed, and the plot card's pick-one list gains one line pointing to "Check
 a plot file" for looking up every plot at once.
+
+## Q9. Task 6: Vercel's helper for closing idle database connections
+
+*Asked during the second unattended run, 2026-11-17.* Task 6's step 3 gives the database pool a
+connection timeout "with `attachDatabasePool`", a helper from Vercel's `@vercel/functions` package
+that closes idle connections before a function sleeps. The owner allowed one new package for this
+run, Better Auth, and said any other is still blocked.
+
+- **Add the timeout now, leave the Vercel helper waiting for the owner's approval of its package**
+  *(Recommended)*. A request waiting on a sleeping database fails after ten seconds instead of
+  hanging; pg's own ten-second idle timeout closes unused connections meanwhile.
+- **Add `@vercel/functions` too.** Goes past what the owner allowed for this run.
+- **Block task 6.** Holds up sign-in (task 7) for a helper the timeout does not need.
+
+**Selected:** the timeout now, the helper waiting. **Why:** the timeout is what the review finding
+(PR7-17) asked for, and it needs no package; the helper only tidies connections, so it can follow
+once the owner approves `@vercel/functions` with its decision entry.
+
+## Q10. Task 6: the preview branch's label
+
+*Asked during the second unattended run, 2026-11-17.* `/setup-check` shows the label stored in the
+branch the app reached. The run holds the owner role's string for `local` only, so it can write
+`local`'s label but not `preview`'s.
+
+- **Write `local`'s label, give the owner the one line for `preview`, and merge task 6 with the
+  preview check waiting** *(Recommended)*. The owner set this out before the run.
+- **Block task 6 until the owner writes it.** Holds up sign-in for one line of SQL.
+
+**Selected:** merge with the preview check waiting. **Why:** the owner pre-answered it. The line to
+run in Neon's SQL Editor, on `eudr-plot-dev`'s `preview` branch, as the owner role:
+`insert into app.setup_check (label) values ('preview');`. Then
+`node scripts/setup-check.mjs preview https://<the preview's address>` with
+`VERCEL_AUTOMATION_BYPASS_SECRET` set.
