@@ -191,3 +191,22 @@ has an account. Apps that send email avoid this by always saying "check your inb
 **Selected:** say it plainly. **Why:** with no email there is no way to hide it without leaving real
 people stuck, and the rate limit already caps how fast anyone could probe. Recorded in
 `docs/decisions/code.md` under the Better Auth entry's cost.
+
+## Q13. Task 10: how S3 knows when an account was last used
+
+*Asked during the second unattended run, 2026-11-17.* The nightly job erases accounts "not signed
+into for 12 months". Better Auth keeps no "last signed in" date, and its session records cannot
+stand in: signing out deletes them. A person who stays signed in is never asked to sign in again;
+their session is renewed in place each day they use S3.
+
+- **A date on each account, set by the database whenever a session is made or renewed**
+  *(Recommended)*. Counts use as well as sign-in, so nobody in steady use is erased; no app code can
+  forget to set it. Needs migration 0006.
+- **Set it only on a fresh sign-in.** Matches the words "signed into" exactly, but would erase
+  someone who stayed signed in all year.
+- **Use the account's creation date.** Needs nothing new, but erases every account after a year,
+  used or not.
+
+**Selected:** set on every new or renewed session. **Why:** it is the only option that never erases
+an account in use, and the privacy page (task 9) can say "not used for 12 months" plainly.
+Migration 0006 was applied to `local` only; `preview` and `main` are the owner's.

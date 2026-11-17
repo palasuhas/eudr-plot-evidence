@@ -55,7 +55,7 @@ const SECRETS = [
   { KEY: name('CDSE', 'CLIENT', 'SECRET'), READERS: ['src/lib/sources/sentinel2.ts'] },
   { KEY: name('APP', 'DATABASE', 'URL'), READERS: ['src/lib/db.ts', 'scripts/row-rules-check.mjs', 'scripts/db-timeout.test.mjs'] },
   { KEY: name('AUTH', 'DATABASE', 'URL'), READERS: ['src/lib/auth.ts', 'scripts/row-rules-check.mjs', 'scripts/sign-in-check.mjs', 'scripts/sign-in-browser.mjs'] },
-  { KEY: name('OWNER', 'DATABASE', 'URL'), READERS: ['scripts/migrate.mjs', 'scripts/rls.mjs'] },
+  { KEY: name('OWNER', 'DATABASE', 'URL'), READERS: ['scripts/migrate.mjs', 'scripts/rls.mjs', 'scripts/erase-inactive-check.mjs'] },
   { KEY: name('BETTER', 'AUTH', 'SECRET'), READERS: ['src/lib/auth.ts', 'scripts/sign-in-check.mjs', 'scripts/sign-in-browser.mjs'] },
 ].map((secret) => ({ ...secret, PUBLIC: name('NEXT', 'PUBLIC', secret.KEY) }))
 
