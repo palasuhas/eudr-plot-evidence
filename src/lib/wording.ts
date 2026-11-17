@@ -246,3 +246,18 @@ export const utcDate = (at: string) =>
 export const RESULTS_HEADING = 'Saved results, newest first'
 /* The commit S3 ran on, shortened as git shows it; Not available on a machine that is not Vercel. */
 export const ranOn = (commit: string) => `S3 version (commit): ${commit === NOT_AVAILABLE ? NOT_AVAILABLE : commit.slice(0, 7)}.`
+
+/* Delete my data, and the privacy page (plan 4, task 9). */
+export const ACCOUNT = 'Your account'
+export const PRIVACY = 'Privacy'
+export const DELETE_ACCOUNT = 'Delete my account and data'
+export const DELETING = 'Deleting…'
+export const DELETE_ACCOUNT_WHAT =
+  'This erases your account, every plot you saved with each of its results, and your count of AI requests. It cannot be undone.'
+export const DELETE_ACCOUNT_PASSWORD = 'Your password, to confirm'
+export const CONFIRM_DELETE_ACCOUNT = 'Delete your account and everything saved under it? This cannot be undone.'
+export const WRONG_PASSWORD = 'That password does not match this account. Nothing was deleted.'
+export const DELETE_ACCOUNT_FAILED = 'Your account could not be deleted just now. Nothing was deleted. Please try again.'
+export const INACTIVE_ERASED =
+  'An account not used for 12 months is erased, with everything saved under it, without a warning first: S3 sends no email.'
+export const SIGN_IN_FOR_ACCOUNT = 'to see or delete your account.'

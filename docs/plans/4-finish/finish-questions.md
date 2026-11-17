@@ -248,3 +248,19 @@ an account.
 
 **Selected:** signed in only. **Why:** the signed-out rail stays exactly as it was, and each result
 already tells a signed-out person that signing in lets them save it.
+
+## Q16. Task 9: where the privacy page and the account page are linked
+
+*Asked during the third unattended run, 2026-11-18.* The task says the privacy page is linked "from
+the footer and the sign-up form". S3 has no footer: since plan 6 every page sits beside the rail,
+whose foot holds the theme switch and the "About this app" note. The account page, with "Delete my
+account and data", needs a way in too.
+
+- **A "Privacy" link in the rail's foot, beside the theme switch, and the rail's "Signed in as …"
+  line opening the account page** *(Recommended)*. Every page shows the rail, so both are always one
+  click away, and no new strip is added to the layout.
+- **Add a footer to every page for Privacy.** Matches the task's word, but adds a layout piece the
+  mockups never had.
+
+**Selected:** the rail's foot. **Why:** it is where the app already keeps what a footer would hold,
+and the sign-up form links the privacy page as well, as the task asks.
