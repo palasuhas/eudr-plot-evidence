@@ -281,6 +281,8 @@ Waiting on the owner:
     delete or forge user A's plot, and the id never leaked into a later transaction; the same check
     failed on a scratch branch with the rule opened, since deleted by the owner. No ORM (owner):
     plain SQL through `pg`. Next is task 6, the three environments shown apart.
+  - **Tasks 2, 4 and 5 wait in [PR #7](https://github.com/palasuhas/eudr-plot-evidence/pull/7)**,
+    opened 2026-11-17 from `plan/finish` at `35965d0` for the owner's review; not merged.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
