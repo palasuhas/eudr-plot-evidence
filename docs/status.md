@@ -267,8 +267,13 @@ Waiting on the owner:
     Frankfurt on Postgres 18, Free plan; the 1 CU cap is not possible on Free. **Task 26 was added
     the same day** (owner): each saved result keeps its original file in a private Neon bucket, set
     up in the console, read with Amazon's S3 client. Neon's docs were read to check the setup; what
-    they change is in plan 4's *Settled on 2026-11-17*. Next is task 4, which starts with the
-    session's migration and role SQL.
+    they change is in plan 4's *Settled on 2026-11-17*.
+  - **Task 4 is done, on `plan/finish`, not yet on `main`** (2026-11-17): the owner made the two
+    roles on dev `main`, the session applied migrations 0001 to 0003 there, and the owner reset
+    `local` and `preview` from it. Plain SQL replaced `drizzle-kit` (owner), with `pg` 8.23.1, and the
+    migrator writes only to a host named with `--on`. `OWNER_DATABASE_URL` (dev `main`'s owner
+    string) is in `.env.local`. **Task 27 was added** (owner): the Next.js 16.4.6 security upgrade, on
+    its own. Next is task 5, the row rules proven through the pooler.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
@@ -303,6 +308,14 @@ Waiting on the owner, from plan 2's unattended run:
   (owner, 2026-11-13).
 
 ## Not verified
+
+**Plan 4's task 4, 2026-11-17, on `task/finish/4-migration-and-roles`, merged into `plan/finish` at
+`2e8d481`:** `npm test` 173 of 173 pass; lint, type check and build pass, the build only on a retry
+after Next.js's security reminder (task 27). On `eudr-plot-dev`, migrations 0001 to 0003 are applied
+on `main`, `local` and `preview`, each with 0 tables lacking forced row-level security, and
+`scripts/rls.mjs --show-failure` flagged exactly its probe table. Not verified: anything as `app_user`
+or through the pooler (task 5); the 0002 and 0003 rules were tried as the owner only, in rolled-back
+transactions.
 
 **The firewall check, 2026-11-17, on the live site `eudr-plot-evidence.vercel.app`:**
 `plan/finish`'s `scripts/rate-limit-check.mjs` passed: each of the five limited routes answered
