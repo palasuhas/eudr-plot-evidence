@@ -1,0 +1,669 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "control: no fault",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "polygon-not-closed",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -62.999,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "polygon-has-hole",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ],
+     [
+      [
+       -62.997,
+       -9.903
+      ],
+      [
+       -62.993,
+       -9.903
+      ],
+      [
+       -62.993,
+       -9.907
+      ],
+      [
+       -62.997,
+       -9.903
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "polygon-crosses-itself (figure eight)",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "polygon-overlapping-sides (folds back; also crosses itself)",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.995,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "polygon-too-few-corners",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "polygon-straight-line",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.98,
+       -9.9
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "duplicate-after-truncation",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -63.0000004,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "coordinate-out-of-range",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.99,
+       112
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "position-not-numbers",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       "-63",
+       "-9.9"
+      ],
+      [
+       "-62.99",
+       "-9.9"
+      ],
+      [
+       "-62.99",
+       "-9.91"
+      ],
+      [
+       "-63",
+       "-9.91"
+      ],
+      [
+       "-63",
+       "-9.9"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "line-geometry",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63,
+      -9.9
+     ],
+     [
+      -62.99,
+      -9.91
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "unknown-geometry-type (lower-case polygon)",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "missing-coordinates",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "Polygon"
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "missing-geometry",
+    "ProducerCountry": "BR"
+   },
+   "geometry": null
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "too-few-members (MultiPolygon of one)",
+    "ProducerCountry": "BR"
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -63,
+        -9.9
+       ],
+       [
+        -62.99,
+        -9.9
+       ],
+       [
+        -62.99,
+        -9.91
+       ],
+       [
+        -63,
+        -9.91
+       ],
+       [
+        -63,
+        -9.9
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "property-name-case",
+    "ProducerCountry": "BR",
+    "area": 3
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "property-named-geometry",
+    "ProducerCountry": "BR",
+    "geometry": "x"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "area-not-number",
+    "ProducerCountry": "BR",
+    "Area": "3"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "point-area-over-4ha",
+    "ProducerCountry": "BR",
+    "Area": 12
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63,
+     -9.9
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "point-area-too-small",
+    "ProducerCountry": "BR",
+    "Area": 1e-05
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63,
+     -9.9
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "producer-country-not-iso2",
+    "ProducerCountry": "Brazil"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProductionPlace": "no ProducerCountry (counted, not a fault)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.9
+      ],
+      [
+       -62.99,
+       -9.91
+      ],
+      [
+       -63,
+       -9.91
+      ],
+      [
+       -63,
+       -9.9
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

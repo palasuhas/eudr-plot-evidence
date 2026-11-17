@@ -1,0 +1,197 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "ProducerName": "Ana Souza",
+    "ProducerCountry": "BR",
+    "ProductionPlace": "Fazenda Boa Vista",
+    "Area": 14.5
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -55.4,
+       -7.097754
+      ],
+      [
+       -55.398334,
+       -7.099046
+      ],
+      [
+       -55.397844,
+       -7.101235
+      ],
+      [
+       -55.4,
+       -7.102021
+      ],
+      [
+       -55.402058,
+       -7.101179
+      ],
+      [
+       -55.401568,
+       -7.099102
+      ],
+      [
+       -55.4,
+       -7.097754
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProducerName": "Carlos Lima",
+    "ProducerCountry": "BR",
+    "ProductionPlace": "Sitio Rio Preto",
+    "Area": 14.5
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63.0,
+       -9.897754
+      ],
+      [
+       -62.998322,
+       -9.899046
+      ],
+      [
+       -62.997828,
+       -9.901235
+      ],
+      [
+       -63.0,
+       -9.902021
+      ],
+      [
+       -63.002073,
+       -9.901179
+      ],
+      [
+       -63.001579,
+       -9.899102
+      ],
+      [
+       -63.0,
+       -9.897754
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProducerName": "Kouassi Yao",
+    "ProducerCountry": "CI",
+    "ProductionPlace": "Soubre cocoa farm",
+    "Area": 14.5
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -6.6,
+       5.782246
+      ],
+      [
+       -6.598338,
+       5.780954
+      ],
+      [
+       -6.59785,
+       5.778765
+      ],
+      [
+       -6.6,
+       5.777979
+      ],
+      [
+       -6.602053,
+       5.778821
+      ],
+      [
+       -6.601564,
+       5.780898
+      ],
+      [
+       -6.6,
+       5.782246
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProducerName": "Budi Santoso",
+    "ProducerCountry": "ID",
+    "ProductionPlace": "Kebun Sawit Riau",
+    "Area": 14.5
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       101.8,
+       0.502246
+      ],
+      [
+       101.801653,
+       0.500954
+      ],
+      [
+       101.802139,
+       0.498765
+      ],
+      [
+       101.8,
+       0.497979
+      ],
+      [
+       101.797958,
+       0.498821
+      ],
+      [
+       101.798444,
+       0.500898
+      ],
+      [
+       101.8,
+       0.502246
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ProducerName": "Marie Ngono",
+    "ProducerCountry": "CM",
+    "ProductionPlace": "Mbalmayo cocoa plot",
+    "Area": 2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.5,
+     4.0
+    ]
+   }
+  }
+ ]
+}

@@ -540,6 +540,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `samples/` | Sample files to try the app by hand: a clean plot file, one plot per file-check fault, a broken file and a CSV with bad rows; each checked against the app's code, not in a browser |
 | `e40655b` | `architecture.md` brought up to date: the three pages (look-up, `/check`, `/method`), the routes still without a rate limit, and a new section on uploading a file (`2a57a24`, `e40655b`) |
 | `b4d7b73` | Plan 4's tasks 1 and 11 to 15 merged through PR #4 after a diff and security review; its fixes cap the CSV reader while it reads, check ISO codes against the written list, stamp sheets with the server's time, print point plots as full sheets, and add a built file's download |
 | `9c0a592` | `status.md`: the atlas's d07, d08, s12 and s13 updated to match plan 4; docs swept at session end in the commit after it |

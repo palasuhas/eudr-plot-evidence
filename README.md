@@ -24,6 +24,8 @@ and nothing on screen reads as a verdict.
 - Where things stand is in [`docs/status.md`](docs/status.md); the current plan is in
   [`docs/plans/4-finish/`](docs/plans/4-finish/finish.md). Every source is listed
   on the app's own sources page, `/method`.
+- Sample plot files and a spreadsheet to try the app by hand are in [`samples/`](samples/README.md),
+  each with what it should show.
 
 ## Running it
 
