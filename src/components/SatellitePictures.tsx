@@ -17,7 +17,7 @@
  * THE DETAIL, FOR DEVELOPERS
  *
  *   Picture, Pictures
- *     The answer's shape lives here, not beside the Copernicus reader: scripts/cdse-secret.test.mjs
+ *     The answer's shape lives here, not beside the Copernicus reader: scripts/secrets.test.mjs
  *     fails if a browser file imports that reader in any way, a type-only import included. The
  *     reader imports these types instead, which are erased before anything runs.
  *   Placed by PlotResult in PlotLookup.tsx, under each plot's result.

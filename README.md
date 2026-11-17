@@ -43,6 +43,7 @@ You need Node.js 24 or later. Copy `.env.example` to `.env.local` and fill in th
 | `node scripts/build-countries.mjs` | Rebuilds the country data from the EU list, JRC TMF and Hansen; run when a source publishes a new edition |
 | `npm run build`, then `node scripts/plot-browser.mjs` | Looks up two plots in a sealed headless Chrome against a local build; needs the internet and spends about 4 Copernicus units |
 | `npm run build`, then `node --env-file=.env.local scripts/setup-check.mjs local` | Checks that a local build reaches the `local` database branch and no other |
+| `npm run build`, then `node --conditions=react-server --import ./scripts/bundler-resolve.mjs --env-file=.env.local scripts/sign-in-check.mjs` | Signs a throwaway account up, out and in on `local`, and checks the sign-in tables are closed to the app's own role; `scripts/sign-in-browser.mjs` does the same through the pages in a sealed headless Chrome |
 
 ### Three environments, three databases
 
@@ -51,11 +52,12 @@ real people's data. The page `/setup-check` shows the label stored in the branch
 
 | Where the app runs | Neon project and branch | Where its database strings come from | `/setup-check` shows |
 |---|---|---|---|
-| Your machine (`npm run dev` or a local build) | `eudr-plot-dev`, branch `local` | `.env.local`: `APP_DATABASE_URL` (`app_user`, pooled), and `OWNER_DATABASE_URL` (the owner role, direct, for migrations only) | `local` |
-| A Vercel preview | `eudr-plot-dev`, branch `preview` | Vercel's Preview environment: `APP_DATABASE_URL` (`app_user`, pooled), type Secret | `preview` |
-| The live site | `eudr-plot-prod`, branch `production` | Vercel's Production environment: `APP_DATABASE_URL` (`app_user`, pooled), type Secret, set at launch | `production` |
+| Your machine (`npm run dev` or a local build) | `eudr-plot-dev`, branch `local` | `.env.local`: `APP_DATABASE_URL` (`app_user`, pooled), `AUTH_DATABASE_URL` (`auth_service`, pooled), and `OWNER_DATABASE_URL` (the owner role, direct, for migrations only) | `local` |
+| A Vercel preview | `eudr-plot-dev`, branch `preview` | Vercel's Preview environment: `APP_DATABASE_URL` (`app_user`, pooled) and `AUTH_DATABASE_URL` (`auth_service`, pooled), type Secret | `preview` |
+| The live site | `eudr-plot-prod`, branch `production` | Vercel's Production environment: `APP_DATABASE_URL` and `AUTH_DATABASE_URL`, pooled, type Secret, set at launch | `production` |
 
-The owner role's string is never in Vercel. Each branch's label is one row in `app.setup_check`,
+Each environment also has its own `BETTER_AUTH_SECRET`, which signs sign-in cookies. The owner
+role's string is never in Vercel. Each branch's label is one row in `app.setup_check`,
 written once with the owner role, for example `insert into app.setup_check (label) values ('preview');`
 on the `preview` branch.
 

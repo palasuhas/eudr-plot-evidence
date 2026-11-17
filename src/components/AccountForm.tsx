@@ -1,0 +1,106 @@
+"use client";
+/**
+ * PURPOSE
+ *
+ *   The form a person signs up or signs in with: an email address and a password. When something
+ *   is wrong, it says what in a plain sentence.
+ *
+ * SUMMARY
+ *
+ *   - Sends the two fields to Better Auth's own routes under /api/auth/, then opens the app's
+ *     first page, signed in.
+ *   - A refused attempt keeps the email and says why: wrong email or password, an address already
+ *     used, a password too short or long, too many attempts, or something else.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   fetch, not auth.api in a server action
+ *     Better Auth's rate limits and origin check run only on requests through its route handler
+ *     (../lib/auth.ts). No client library is added for two POSTs.
+ *   name: ""
+ *     Better Auth's user table requires a name; S3 asks for none, so it stores an empty one.
+ *   router.refresh()
+ *     Renders the layout again on the server, so it reads the new session cookie and the rail
+ *     shows the account.
+ *   SENTENCES
+ *     Keyed by Better Auth 1.7.19's error codes (BASE_ERROR_CODES) and the 429 status.
+ *   An address already used
+ *     Sign-up says so, which tells anyone typing an address whether it has an account. Without
+ *     email, S3 cannot answer "check your inbox" instead; the rate limits slow anyone trying many.
+ *
+ * → ../app/sign-in/page.tsx, ../app/sign-up/page.tsx
+ * → ../../scripts/sign-in-check.mjs
+ */
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { ERROR, FIELD, FILLED, LABEL } from "./ui";
+
+const SENTENCES: Record<string, string> = {
+  INVALID_EMAIL_OR_PASSWORD: "That email address and password do not match an account.",
+  USER_ALREADY_EXISTS: "An account already uses that email address. Sign in instead.",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "An account already uses that email address. Sign in instead.",
+  PASSWORD_TOO_SHORT: "The password needs at least 8 characters.",
+  PASSWORD_TOO_LONG: "The password can have at most 128 characters.",
+  INVALID_EMAIL: "That does not look like an email address.",
+  TOO_MANY: "Too many attempts from here. Wait a minute, then try again.",
+};
+const OTHERWISE = "That did not work. Try again in a moment.";
+
+export function AccountForm({ mode }: { mode: "sign-in" | "sign-up" }) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const body = { email: String(form.get("email")), password: String(form.get("password")), ...(mode === "sign-up" ? { name: "" } : {}) };
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/auth/${mode}/email`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (response.ok) {
+        router.push("/");
+        router.refresh();
+        return;
+      }
+      const answer = await response.json().catch(() => ({}));
+      setError(response.status === 429 ? SENTENCES.TOO_MANY : (SENTENCES[answer.code] ?? OTHERWISE));
+    } catch {
+      setError(OTHERWISE);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-4 flex max-w-sm flex-col gap-3" data-account-form={mode}>
+      <label className={LABEL}>
+        Email address
+        <input name="email" type="email" autoComplete="email" required className={FIELD} />
+      </label>
+      <label className={LABEL}>
+        Password
+        <input
+          name="password"
+          type="password"
+          autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
+          minLength={mode === "sign-up" ? 8 : undefined}
+          required
+          className={FIELD}
+        />
+      </label>
+      <button type="submit" disabled={busy} className={`${FILLED} self-start`}>
+        {mode === "sign-up" ? "Create account" : "Sign in"}
+      </button>
+      {error && (
+        <p role="alert" className={ERROR}>
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
