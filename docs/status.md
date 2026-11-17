@@ -269,20 +269,25 @@ Waiting on the owner:
     the same day** (owner): each saved result keeps its original file in a private Neon bucket, set
     up in the console, read with Amazon's S3 client. Neon's docs were read to check the setup; what
     they change is in plan 4's *Settled on 2026-11-17*.
-  - **Task 4 is done, on `plan/finish`, not yet on `main`** (2026-11-17): the owner made the two
+  - **Task 4 is done, on `main`** (2026-11-17, through PR #7): the owner made the two
     roles on dev `main`, the session applied migrations 0001 to 0003 there, and the owner reset
-    `local` and `preview` from it. Plain SQL replaced `drizzle-kit` (owner), with `pg` 8.23.1, and the
+    `local` and `preview` from it. PR #7's review added `0004` (a saved result cannot be edited,
+    owner), applied the same way: dev `main`, `local` and `preview` hold 0001 to 0004. Plain SQL replaced `drizzle-kit` (owner), with `pg` 8.23.1, and the
     migrator writes only to a host named with `--on`. `OWNER_DATABASE_URL` (dev `main`'s owner
     string) is in `.env.local`. **Task 27 was added** (owner): the Next.js 16.4.6 security upgrade, on
     its own.
-  - **Task 5 is done, on `plan/finish`, not yet on `main`** (2026-11-17): `src/lib/db.ts`'s one
+  - **Task 5 is done, on `main`** (2026-11-17, through PR #7): `src/lib/db.ts`'s one
     helper, `asUser`, sets the user's id per transaction over `app_user`'s pooled string
-    (`APP_DATABASE_URL`, `local`, in `.env.local`). On `local`, user B could not read, change,
-    delete or forge user A's plot, and the id never leaked into a later transaction; the same check
-    failed on a scratch branch with the rule opened, since deleted by the owner. No ORM (owner):
-    plain SQL through `pg`. Next is task 6, the three environments shown apart.
-  - **Tasks 2, 4 and 5 wait in [PR #7](https://github.com/palasuhas/eudr-plot-evidence/pull/7)**,
-    opened 2026-11-17 from `plan/finish` at `35965d0` for the owner's review; not merged.
+    (`APP_DATABASE_URL`, `local`, in `.env.local`). `scripts/row-rules-check.mjs` passes 20 of 20 on
+    `local`: B cannot read, change, delete or forge A's plot or result, nobody edits a saved result,
+    an AI-call count only goes up, an error undoes everything, and the id never leaks into a later
+    transaction. No ORM (owner): plain SQL through `pg`. Next is task 6, the three environments
+    shown apart.
+  - **[PR #7](https://github.com/palasuhas/eudr-plot-evidence/pull/7) merged into `main` at
+    `f4f50e0`** (2026-11-17), with tasks 2, 4 and 5, after a diff review and three security scans
+    (PR7-1 to PR7-20). The owner chose the fixes, which the reviewing session wrote and nobody else
+    read before the merge. Carried: PR7-17 to task 6, PR7-9 to task 7, PR7-10 to task 21; all in
+    plan 4's task list.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
@@ -318,6 +323,14 @@ Waiting on the owner, from plan 2's unattended run:
 
 ## Not verified
 
+**PR #7's review fixes, 2026-11-17, on `plan/finish` at `0546e1f`, merged into `main` at `f4f50e0`,
+on Node.js 26.13.1:** `npm test` 172 pass and 1 skipped; lint and type check pass; the build passes on
+its retry after Next.js's security reminder (task 27). `scripts/row-rules-check.mjs` 20 of 20 on
+`local` as `app_user` over the pooler, 19 of 20 before `local` took 0004 (only that line failed).
+Not verified: the dropped-connection crash the fix prevents (read in node-postgres's docs, not
+reproduced); `preview`'s list of applied migrations after its reset; the fixed firewall check was not
+re-run on the live site; and nobody but the reviewing session read its fixes before the merge.
+
 **Plan 4's task 4, 2026-11-17, on `task/finish/4-migration-and-roles`, merged into `plan/finish` at
 `2e8d481`:** `npm test` 173 of 173 pass; lint, type check and build pass, the build only on a retry
 after Next.js's security reminder (task 27). On `eudr-plot-dev`, migrations 0001 to 0003 are applied
@@ -328,8 +341,8 @@ transactions.
 
 **The firewall check, 2026-11-17, on the live site `eudr-plot-evidence.vercel.app`:**
 `plan/finish`'s `scripts/rate-limit-check.mjs` passed: each of the five limited routes answered
-the app first, then 429, and Vercel refused request 41. `main`'s copy of the script is still the
-older lookup-only one. Not verified: a preview, the window's reset after 60 seconds, and the rule's
+the app first, then 429, and Vercel refused request 41. That run predates PR #7's stricter first
+answer (PR7-6); it reached `main` with the PR. Not verified: a preview, the window's reset after 60 seconds, and the rule's
 exact condition in the dashboard, which the session did not see. The OpenRouter key in `.env.local`
 was accepted by OpenRouter's key-information route; its copy in Vercel was not seen.
 
@@ -578,6 +591,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `f4f50e0` | Plan 4's tasks 2, 4 and 5 merged through PR #7 after a diff and three security reviews; its fixes stop a dropped database connection crashing the server, hide a malformed connection string, make saved results unchangeable (migration 0004), tighten the firewall check and grow the row-rules check to 20 |
 | `4ec498d` | `samples/`: sample files to try the app by hand: a clean plot file, one plot per file-check fault, a broken file and a CSV with bad rows; each checked against the app's code, not in a browser |
 | `e40655b` | `architecture.md` brought up to date: the three pages (look-up, `/check`, `/method`), the routes still without a rate limit, and a new section on uploading a file (`2a57a24`, `e40655b`) |
 | `b4d7b73` | Plan 4's tasks 1 and 11 to 15 merged through PR #4 after a diff and security review; its fixes cap the CSV reader while it reads, check ISO codes against the written list, stamp sheets with the server's time, print point plots as full sheets, and add a built file's download |
