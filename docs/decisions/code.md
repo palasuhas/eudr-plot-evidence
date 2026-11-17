@@ -231,6 +231,33 @@ drawing and reshaping a polygon with corner handles is thousands more. Neither i
 page. MapLibre's worker needs `worker-src 'self'` in the script policy. Three packages to upgrade
 together, as the adapter follows both of the others.
 
+## The database is reached with pg, and migrated with plain SQL
+
+**Decision.** Added 2026-11-17, at the owner's word (plan 4, task 4). The app and its scripts reach
+Neon with `pg` 8.23.1 (node-postgres). Migrations are hand-written SQL files in `db/migrations/`,
+applied in order by `scripts/migrate.mjs`, a short runner of the project's own. `drizzle-kit` is not
+used. `pg` passed plan 3's five checks, recorded below as run on 2026-11-17.
+
+**Why.** Neon's Vercel guide recommends a standard TCP driver with a pool on Fluid compute over its
+own serverless driver, and `pg` holds the real transaction that the row rules need. `drizzle-kit`
+pulls in `esbuild`, whose install script fails plan 3's checks; and this migration is mostly roles,
+grants and forced row-level security, which a generator would not write in full anyway. Whether
+`drizzle-orm` is still needed for queries is decided in task 5, where the first query is written.
+
+### pg 8.23.1
+
+- **Licence:** MIT. Its 13 new dependencies are each MIT or ISC.
+- **Maintained by a known publisher:** Brian Carlson, github.com/brianc/node-postgres.
+- **npm audit:** `npm audit --omit=dev` finds one moderate issue, in Next.js 16.4.3 (GHSA-mfr8-8qww-v76h,
+  fixed in 16.4.6), there before `pg`; none in `pg` or its dependencies.
+- **No install script:** none in it or in any of its new dependencies.
+- **Pinned:** `"pg": "8.23.1"` in `package.json`, with its integrity hash in the lockfile. It was the
+  newest version older than this machine's npm seven-day `min-release-age`, which was left on.
+
+**Cost.** Table shapes live in SQL only, so any TypeScript types for them are written by hand and can
+drift; `scripts/rls.test.mjs` checks the SQL files for forced row-level security, not the types. The
+runner has no "down" migrations: a mistake is fixed by a new file.
+
 ## One shape for one idea
 
 **Decision.** One word per idea, everywhere: stored fields, types, variables and screen labels alike.
