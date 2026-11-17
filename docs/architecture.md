@@ -165,8 +165,8 @@ flowchart TB
 - **One door for every shape.** A typed point goes through the same server-side check that drawn
   and uploaded outlines will use later, so one test covers all of them (plan 2, task 7).
 - **The size cap sits below Vercel's.** Vercel refuses a request over 4.5 MB before the app sees
-  it, in Vercel's words. The one door refuses at 4 MB, in its own, and the lookup sets 1 KB, since
-  a point is under 100 bytes. Too large answers 413; a bad coordinate 400.
+  it, in Vercel's words. The one door refuses at 4 MB, in its own, and the lookup refuses a single
+  spot over 1 KB, since a point is under 100 bytes. Too large answers 413; a bad coordinate 400.
 - **A visitor gets 30 lookups a minute.** A Vercel firewall rule answers "too many requests" past
   that, before the app runs, so nobody can make the server hammer JRC's (plan 2, task 10). The
   picture, file check and spreadsheet routes have no limit yet. A Vercel Hobby project gets one
@@ -273,6 +273,85 @@ sequenceDiagram
   lookup reads its two index entries by range (Q4 in plan 2's questions).
 - **The map-reading code is marked server-only,** so a page that pulled it into the browser would
   fail the build. → [`decisions/code.md`](decisions/code.md#the-servers-own-code-is-marked-server-only)
+
+## Uploading a file
+
+There are two ways in: one plot file on the look-up page, and a whole plot file or spreadsheet on
+the file check page. Both work the same way at the start. **The browser reads the file itself and
+sends its text.** No file is stored anywhere, and the server never keeps what it was sent.
+
+### On the file check page
+
+Read from top to bottom, as the pictures above.
+
+```mermaid
+---
+config:
+  theme: base
+  fontSize: 18
+  themeVariables:
+    fontFamily: ui-sans-serif, system-ui, Segoe UI, sans-serif
+    fontSize: 18px
+    actorBkg: "#F1EFE8"
+    actorBorder: "#888780"
+    actorTextColor: "#2C2C2A"
+    actorLineColor: "#B4B2A9"
+    signalColor: "#888780"
+    signalTextColor: "#2C2C2A"
+    noteBkgColor: "#F1EFE8"
+    noteBorderColor: "#B4B2A9"
+    noteTextColor: "#2C2C2A"
+  sequence:
+    mirrorActors: false
+    actorMargin: 30
+    boxMargin: 20
+---
+sequenceDiagram
+    participant B as Browser (front end)
+    participant S as App server (back end)<br/>File check and spreadsheet routes
+    participant L as App server<br/>Lookup route
+    rect rgb(255, 255, 255)
+    Note over B: 1. Reads the chosen file as text,<br/>refuses it here if over 4 MB
+    alt A spreadsheet (CSV)
+    B->>S: 2. Here is the spreadsheet's text
+    S->>B: 3. Its columns, and what each looks like
+    Note over B: The person picks the latitude,<br/>longitude, area and name columns
+    B->>S: 4. Build a plot file from these columns
+    S->>B: 5. The built file, its check, and the rows it could not use
+    else A plot file (GeoJSON)
+    B->>S: 2. Here is the file's text
+    S->>B: 3. Every rule each plot breaks, with the EU page that states it
+    end
+    Note over B: Offers fixes to tick, and downloads<br/>a corrected copy, all in the browser
+    opt 2 to 100 plots, on request
+    B->>L: 6. One plot at a time, at least 2 s apart
+    L->>B: 7. Each plot's map lines, as for any lookup
+    end
+    Note over B,L: Nothing about the file is saved
+    end
+```
+
+- **The browser decides what kind of file it is.** Text that starts with `{` or `[` goes to the file
+  check; anything else is treated as a spreadsheet. A file that is not plain UTF-8 is read as the
+  older Windows encoding instead, so names with accents survive (`src/lib/file-text.ts`).
+- **The 4 MB limit is checked twice.** The browser refuses a larger file before sending it, so the
+  person is not kept waiting, and the server checks again because a browser can be bypassed. The
+  refusal names the EU's own 25 MB limit too, so S3's smaller limit is not mistaken for the EU's.
+- **Each route has its own limits.** The file check takes at most 10,000 plots and stops comparing
+  edges for crossings past 30 million pairs, saying which plots it did not check. A spreadsheet may
+  have at most 100 columns and 10,000 rows, and the built file must fit in Vercel's reply.
+- **Fixes and the downloaded copy never leave the browser.** The server only says what is wrong.
+- **The whole-file lookup is the browser sending plots one at a time** to the same lookup route as
+  any plot. The two-second gap keeps it inside the lookup's 30 a minute. A plot refused for too many
+  requests is tried once more, then marked "Not looked up" with a button to try again.
+
+### On the look-up page
+
+The "GeoJSON file" way in reads the file into the text box, and **Look up** sends that text to the
+lookup route. The server reads up to 4 MB, then checks the shapes: at most 20,000 corners in a file,
+5,000 in one plot, 10,000 hectares and 28 km across. A file of several plots comes back as a list to
+pick one from; the picked plot is then looked up like a drawn one.
+→ `src/lib/geometry.ts`
 
 ## How a change reaches a preview
 
