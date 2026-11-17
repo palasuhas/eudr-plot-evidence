@@ -31,11 +31,13 @@
  *   appPool() is for scripts, not app code
  *     It is exported so scripts/row-rules-check.mjs can show that a query outside asUser sees no
  *     plots (review finding PR7-8). App code goes through asUser.
- *   One pool per server instance
- *     Made on first use. Vercel's attachDatabasePool, which closes idle connections before a
- *     function sleeps, needs the @vercel/functions package; the owner has not approved it yet, so
- *     it waits (plan 4, task 6, Q9). Until then pg's own idle timeout, ten seconds by default,
- *     closes them.
+ *   One pool per server instance, handed to attachDatabasePool
+ *     Made on first use. On Vercel, a function instance can be suspended while the pool still holds
+ *     idle connections, which then linger on Neon's side. Vercel's attachDatabasePool keeps the
+ *     instance alive until pg's idle timeout (ten seconds by default) has closed them (owner
+ *     approved @vercel/functions, 2026-11-17, Q9). It recognises a pg pool by idleTimeoutMillis in
+ *     its options, which pg always sets, and does nothing off Vercel.
+ *     scripts/db-timeout.test.mjs checks the pool is attached.
  *   CONNECT_TIMEOUT_MS
  *     pg waits forever for a connection by default (https://node-postgres.com/apis/pool). A Neon
  *     compute scaled to zero wakes in a few hundred milliseconds to a few seconds; ten seconds
@@ -58,6 +60,7 @@
  * → ../../docs/plans/4-finish/finish-tasks.md
  */
 import 'server-only'
+import { attachDatabasePool } from '@vercel/functions'
 import pg from 'pg'
 
 export const CONNECT_TIMEOUT_MS = 10_000
@@ -70,6 +73,7 @@ export function appPool(): pg.Pool {
     if (!url) throw new Error('APP_DATABASE_URL is not set')
     pool = new pg.Pool({ connectionString: url, connectionTimeoutMillis: CONNECT_TIMEOUT_MS })
     pool.on('error', error => console.error(`database: an idle connection dropped: ${error.message}`))
+    attachDatabasePool(pool)
   }
   return pool
 }

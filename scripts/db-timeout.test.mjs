@@ -10,6 +10,8 @@
  *   - A silent server: asUser fails with pg's connection timeout, after about CONNECT_TIMEOUT_MS.
  *   - Beside it, a closed port fails at once with a refused connection, so it is the timeout, not
  *     some other error, that ended the first wait.
+ *   - The pool is handed to Vercel's attachDatabasePool, which listens for connections going back
+ *     into it; a pool nobody attached has no such listener (the control).
  *   - Offline: both servers are on this machine. Takes about ten seconds.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -33,7 +35,9 @@ test('a database that never answers is given up on after the connection timeout'
   // Runs even when the test times out, so a pool with no timeout fails the test instead of hanging it.
   t.after(() => { for (const socket of sockets) socket.destroy(); silent.close() })
   process.env.APP_DATABASE_URL = `postgres://nobody:nothing@127.0.0.1:${silent.address().port}/none`
-  const { asUser, CONNECT_TIMEOUT_MS } = await import('../src/lib/db.ts')
+  const { appPool, asUser, CONNECT_TIMEOUT_MS } = await import('../src/lib/db.ts')
+  assert.equal(appPool().listenerCount('release'), 1, 'the pool is attached to Vercel\'s helper')
+  assert.equal(new pg.Pool().listenerCount('release'), 0, 'a pool nobody attached has no listener')
 
   const started = Date.now()
   await assert.rejects(asUser('someone', async () => 'never'), /timeout/i)
