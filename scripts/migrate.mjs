@@ -7,8 +7,9 @@
  *
  * SUMMARY
  *
- *   - Run: node --env-file=.env.local scripts/migrate.mjs
- *   - Reads OWNER_DATABASE_URL, the owner's direct (not -pooler) connection string.
+ *   - Run: node --env-file=.env.local scripts/migrate.mjs --on <the branch's host>
+ *   - Reads OWNER_DATABASE_URL, the owner's direct (not -pooler) connection string, and refuses to
+ *     write unless --on names that string's host, so nothing is migrated that nobody named.
  *   - Applies each file in db/migrations/ not yet listed in app.migrations, each in its own
  *     transaction, so a failing file changes nothing.
  *   - Prints the branch's host, then each file applied or already there.
@@ -41,6 +42,13 @@ if (host.includes('-pooler')) {
   console.error('OWNER_DATABASE_URL is a pooled string; migrations need the direct one (no -pooler)')
   process.exit(2)
 }
+// Writes only to a database the person running it named on the command line (review finding T4-R5),
+// so a production string left in .env.local is never changed by accident.
+const named = process.argv[process.argv.indexOf('--on') + 1]
+if (!process.argv.includes('--on') || named !== host) {
+  console.error(`refusing to write: pass --on ${host} to confirm this is the database to migrate`)
+  process.exit(2)
+}
 
 const folder = new URL('../db/migrations/', import.meta.url)
 const files = (await readdir(folder)).filter(f => f.endsWith('.sql')).sort()
@@ -65,7 +73,8 @@ try {
       await client.query('commit')
       console.log(`applied  ${file}`)
     } catch (error) {
-      await client.query('rollback')
+      // A dropped connection makes the rollback throw too; report the first error, not that one.
+      await client.query('rollback').catch(() => {})
       throw new Error(`${file} failed and was rolled back: ${error.message}`)
     }
   }

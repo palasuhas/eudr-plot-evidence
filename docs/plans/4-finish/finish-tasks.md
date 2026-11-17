@@ -171,7 +171,9 @@ unlimited, since they spend no key. Pictures cannot get a tighter limit of its o
 ### 4. First migration and roles
 
 It is plan 1's task 5. The session reads Neon's docs (index at https://neon.com/docs/llms.txt) first,
-sets up Drizzle, and writes the first migration: the `app` and `auth` schemas; the `setup_check`,
+sets up Drizzle, and writes the first migration (*changed 2026-11-17, owner: plain SQL files and a
+short runner instead of `drizzle-kit`, which failed the install-script check; see
+[`code.md`](../../decisions/code.md#the-database-is-reached-with-pg-and-migrated-with-plain-sql)*): the `app` and `auth` schemas; the `setup_check`,
 `plots`, `results` and `ai_calls` tables; row-level security switched on and forced on every table;
 grants to `app_user` and `auth_service`. It writes the role SQL with no passwords in it, and a check
 script that lists every table in both schemas and fails on any without forced row-level security.
@@ -232,7 +234,10 @@ table names each branch and where each value comes from. Production's label is s
 
 ### 7. Sign-in
 
-It is plan 1's task 8. **Done when** Better Auth, with the Drizzle adapter and its tables in the `auth`
+It is plan 1's task 8. Its migration links `user_id` in `app.plots`, `app.results` and
+`app.ai_calls` to Better Auth's user table with `on delete cascade`: `app_user` holds no delete right
+on `app.ai_calls` (migration 0003), so the cascade is how "delete my data" erases the counts.
+**Done when** Better Auth, with the Drizzle adapter and its tables in the `auth`
 schema reached only through `auth_service`, lets a person sign up, sign in and sign out with email and
 password, with its rate limits stored in the database and its telemetry checked and switched off if on
 by default. The sign-up page says there is no password reset. A check on `local` signs up, in and out;
