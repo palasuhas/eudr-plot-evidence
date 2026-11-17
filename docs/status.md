@@ -158,11 +158,12 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   picked per lookup from a file. **An unattended run on 2026-11-13 landed tasks 1 to 7, 9 and 10 on
   `plan/plot-lookup`, and they reached `main` on 2026-11-14** through
   [PR #3](https://github.com/palasuhas/eudr-plot-evidence/pull/3) at `49ee0aa`, after a diff and
-  security review whose fixes went onto the branch first. The merge came **before task 8's firewall
-  rules**, which the plan had asked for first (see *Open*). A plot drawn on a map, a circle or a GeoJSON file is
+  security review whose fixes went onto the branch first. The merge came before task 8's firewall
+  rules, which the plan had asked for first; the owner published them on 2026-11-17 as plan 4's
+  shared rule. A plot drawn on a map, a circle or a GeoJSON file is
   looked up in GFC2020 and Hansen, with satellite pictures on request, a country lookup and a
   sources page. JRC TMF is read for countries only, the owner's choice after the run (Q4): its
-  download cannot be read in pieces. Task 8 is the owner's and task 11 waits on it. The
+  download cannot be read in pieces. Task 8 is done (2026-11-17); task 11 waits on plan 4. The
   nine questions the run answered are in
   [`plans/3-plot-lookup/plot-lookup-questions.md`](plans/3-plot-lookup/plot-lookup-questions.md).
   Before it was written the owner ruled on plan 2's three open recommendations: a
@@ -255,13 +256,12 @@ Waiting on the owner:
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
-  - **Task 2, urgent: widen the lookup's firewall rule** to `/api/pictures`, `/api/file-check`,
-    `/api/spreadsheet` and `/api/ai`, at 40 a minute per visitor (plan 3's task 8, FIN-SEC-L6,
-    P4S-M2). A Hobby project gets one rate-limit rule, so the owner chose one shared rule on
-    2026-11-16. Until it is published, anyone can spend the live site's Copernicus allowance
-    through `/api/pictures`, and call the two file routes without limit. Then the OpenRouter key
-    with a spending cap, then a deployment's address for the session's check, already rewritten
-    on `plan/finish`. Steps and checks are in
+  - **Task 2: the OpenRouter key,** pasted as `OPENROUTER_API_KEY` into `.env.local` and Vercel
+    (Sensitive, Production and Preview). The key comes from the owner's organisation, which sets its
+    spending limit (owner, 2026-11-17); it was not yet in `.env.local` that day. The firewall half is done: on 2026-11-17 the owner published one shared
+    rule, *Rate limit the costly routes*, 40 calls a minute per visitor on `/api/lookup`,
+    `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` (plan 3's task 8,
+    FIN-SEC-L6, P4S-M2), and the session's check passed on the live site. Steps are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
   - **Task 3: ask the STL** (the owner plans to on 2026-11-17) whether the graders accept Neon in
     place of Supabase, then create the two Neon projects.
@@ -299,6 +299,12 @@ Waiting on the owner, from plan 2's unattended run:
   (owner, 2026-11-13).
 
 ## Not verified
+
+**The firewall check, 2026-11-17, on the live site `eudr-plot-evidence.vercel.app`:**
+`plan/finish`'s `scripts/rate-limit-check.mjs` passed: each of the five limited routes answered
+the app first, then 429, and Vercel refused request 41. `main`'s copy of the script is still the
+older lookup-only one. Not verified: a preview, the window's reset after 60 seconds, and the rule's
+exact condition in the dashboard, which the session did not see.
 
 **The latest run, 2026-11-16, PR #6's review fixes on `plan/redesign` at `b614382`, just before
 its merge, on Node.js 26.13.1:** `npm test` 170 of 170 pass; `npm run lint` no problems; `npx next
