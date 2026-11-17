@@ -8,7 +8,8 @@
  *
  * SUMMARY
  *
- *   - The app's name, then Look up a plot, Check a plot file, and Sources and method.
+ *   - The app's name, then Look up a plot, Check a plot file, My plots when signed in, and Sources
+ *     and method.
  *   - The current page is marked as every chosen thing is, a layer up and a medium weight, never
  *     by the accent, and says so to a screen reader.
  *   - At its foot, "Sign in", or the signed-in account's email address and "Sign out"; then a
@@ -19,7 +20,7 @@
  * THE DETAIL, FOR DEVELOPERS
  *
  *   PAGES
- *     Saved plots joins when plan 4 builds it (plan 5, Q7).
+ *     My plots joins after Check a plot file for a signed-in visitor only (plan 4, task 8, Q15).
  *   account
  *     Read on the server by the layout, from the session cookie Better Auth checked (../lib/
  *     auth.ts); this component only shows it. Sign out posts to Better Auth's own route, then
@@ -41,16 +42,19 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { arrived, go } from "@/lib/transition";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookIcon, FileCheckIcon, GlyphButton, MenuIcon, PinIcon } from "./icons";
+import { BookIcon, FileCheckIcon, GlyphButton, MenuIcon, OutlineIcon, PinIcon } from "./icons";
 import { Note } from "./Note";
 import { ThemeToggle } from "./ThemeToggle";
 import { CHOSEN } from "./ui";
+import { MY_PLOTS } from "@/lib/wording";
 
-const PAGES: { href: string; label: string; icon: ReactNode }[] = [
-  { href: "/", label: "Look up a plot", icon: <PinIcon /> },
-  { href: "/check", label: "Check a plot file", icon: <FileCheckIcon /> },
-  { href: "/method", label: "Sources and method", icon: <BookIcon /> },
-];
+type Page = { href: string; label: string; icon: ReactNode };
+const LOOK_UP_PAGE: Page = { href: "/", label: "Look up a plot", icon: <PinIcon /> };
+const CHECK_PAGE: Page = { href: "/check", label: "Check a plot file", icon: <FileCheckIcon /> };
+const PLOTS_PAGE: Page = { href: "/plots", label: MY_PLOTS, icon: <OutlineIcon /> };
+const METHOD_PAGE: Page = { href: "/method", label: "Sources and method", icon: <BookIcon /> };
+const pagesFor = (signedIn: boolean) =>
+  signedIn ? [LOOK_UP_PAGE, CHECK_PAGE, PLOTS_PAGE, METHOD_PAGE] : [LOOK_UP_PAGE, CHECK_PAGE, METHOD_PAGE];
 
 const ROW = `flex h-control items-center gap-2.5 rounded-control px-2 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
 
@@ -59,6 +63,7 @@ export function Rail({ account }: { account: { email: string } | null }) {
   const current = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   const drawer = useRef<HTMLElement>(null);
   const router = useRouter();
+  const PAGES = pagesFor(account !== null);
   const at = PAGES.findIndex(({ href }) => current(href));
   const signOut = async () => {
     await fetch("/api/auth/sign-out", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => {});

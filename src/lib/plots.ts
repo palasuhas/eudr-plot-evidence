@@ -1,0 +1,216 @@
+/**
+ * PURPOSE
+ *
+ *   A signed-in person's saved plots: keeping a plot with a dated copy of what the maps answered,
+ *   looking it up again later so old and new results sit side by side, listing them, and deleting
+ *   one. A saved result is always the server's own lookup, never something the browser sent, so
+ *   what is kept is exactly what the maps answered.
+ *
+ * SUMMARY
+ *
+ *   - lookupOrSave: the lookup route's one entry. A plain lookup is unchanged. With `save: { name }`
+ *     it looks the plot up and keeps the plot and that result; with `again: <plot id>` it looks a
+ *     saved plot up again and keeps the new result beside the old ones.
+ *   - myPlots, savedPlot, deletePlot: list, open and delete, for the signed-in person only.
+ *   - Nothing saves without the person's press; a signed-out request saves nothing.
+ *   - Each result keeps its date, the map lines (Not available included) and the commit S3 ran on.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   Why saving goes through /api/lookup
+ *     Saving runs a lookup, which reads the maps. The Hobby plan allows one firewall rate-limit rule,
+ *     and it covers /api/lookup; a new path would need the owner to widen that rule (plan 4, Q14).
+ *   Why the server looks up again rather than storing what the page shows
+ *     An answer sent back by the browser could be edited before saving. Re-running costs one more
+ *     map read per save (Q14).
+ *   Every query runs through asSignedInUser
+ *     So the id comes from the session the server checked, and row-level security keeps each
+ *     person to their own rows (src/lib/auth.ts, migration 0001).
+ *   sameOrigin
+ *     Saving and deleting change data. Better Auth's cookie is SameSite=Lax, which already keeps it
+ *     off another site's POST; the Origin check is a second guard, so a change needs a request from
+ *     this site's own pages.
+ *   COMMIT
+ *     Vercel sets VERCEL_GIT_COMMIT_SHA on every build. Off Vercel there is none, so a result saved
+ *     on a developer's machine says Not available.
+ *   outline
+ *     The answer's plot (name, hectares, polygons) as the server parsed it, so "Look up again" sends
+ *     the same outline back through the geometry door.
+ *
+ * → ../app/api/lookup/route.ts, ../app/api/plots/[id]/route.ts, ../app/plots/page.tsx
+ * → ../../scripts/saved-plots-check.mjs
+ * → ../../docs/plans/4-finish/finish-tasks.md
+ */
+import 'server-only'
+import { asSignedInUser, signedInUser } from './auth'
+import { readBody } from './geometry'
+import { lookupBody, type PlotAnswer } from './lookup'
+import type { PlotSummary, ResultSummary, SavedAnswer, SavedResult } from './saved'
+import {
+  NAME_NEEDED,
+  NOT_AVAILABLE,
+  NOT_FROM_THIS_SITE,
+  ONLY_PLOTS_SAVED,
+  PLOT_NAME_LIMIT,
+  PLOT_NOT_SAVED,
+  SAVE_FAILED,
+  SAVE_NEEDS_ACCOUNT,
+} from './wording'
+
+const COMMIT = process.env.VERCEL_GIT_COMMIT_SHA || NOT_AVAILABLE
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+
+type Reply = { status: number; body: unknown }
+const refuse = (status: number, error: string): Reply => ({ status, body: { error } })
+
+/* A change must come from this site's own page: the browser's Origin names the host it was sent to. */
+export function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin')
+  if (!origin) return false
+  try {
+    return new URL(origin).host === request.headers.get('host')
+  } catch {
+    return false
+  }
+}
+
+/* A plot name: text, trimmed, 1 to PLOT_NAME_LIMIT characters. */
+export function plotName(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const name = value.trim()
+  return name.length > 0 && name.length <= PLOT_NAME_LIMIT ? name : null
+}
+
+const isPlotAnswer = (body: unknown): body is PlotAnswer =>
+  !!body && typeof body === 'object' && 'gfc2020' in body && 'hansen' in body
+
+const RESULT_SQL = `insert into app.results (plot_id, user_id, looked_up_at, lines, ran_on_commit)
+  values ($1, current_setting('app.user_id'), $2, $3, $4) returning id`
+const resultValues = (plotId: string, answer: PlotAnswer) =>
+  [plotId, answer.at, JSON.stringify({ gfc2020: answer.gfc2020, hansen: answer.hansen }), COMMIT]
+
+export async function lookupOrSave(request: Request): Promise<Reply> {
+  const read = await readBody(request)
+  if ('error' in read) return refuse(read.status, read.error)
+  const body = read.body && typeof read.body === 'object' && !Array.isArray(read.body) ? (read.body as Record<string, unknown>) : null
+  if (!body || !('save' in body || 'again' in body)) return lookupBody(read.body, read.bytes)
+
+  if (!sameOrigin(request)) return refuse(403, NOT_FROM_THIS_SITE)
+  try {
+    if ('again' in body) return await lookUpAgain(request, body.again)
+    return await saveNew(request, body, read.bytes)
+  } catch (error) {
+    console.error(`saving a plot failed: ${error instanceof Error ? error.message : String(error)}`)
+    return refuse(500, SAVE_FAILED)
+  }
+}
+
+async function saveNew(request: Request, body: Record<string, unknown>, bytes: number): Promise<Reply> {
+  const save = body.save && typeof body.save === 'object' ? (body.save as Record<string, unknown>) : {}
+  const name = plotName(save.name)
+  if (!name) return refuse(400, NAME_NEEDED)
+  // Signed out, refuse before any map is read.
+  if (!(await signedInUser(request.headers))) return refuse(401, SAVE_NEEDS_ACCOUNT)
+
+  const place = { ...body }
+  delete place.save
+  const looked = await lookupBody(place, bytes)
+  if (looked.status !== 200) return looked
+  if (!isPlotAnswer(looked.body)) return refuse(400, ONLY_PLOTS_SAVED)
+  const answer = looked.body
+
+  const saved = await asSignedInUser(request.headers, async client => {
+    const plot = await client.query<{ id: string }>(
+      "insert into app.plots (user_id, name, outline) values (current_setting('app.user_id'), $1, $2) returning id",
+      [name, JSON.stringify(answer.plot)],
+    )
+    const plotId = plot.rows[0].id
+    const result = await client.query<{ id: string }>(RESULT_SQL, resultValues(plotId, answer))
+    return { plotId, resultId: result.rows[0].id, name }
+  })
+  if (!saved) return refuse(401, SAVE_NEEDS_ACCOUNT)
+  return { status: 200, body: { ...answer, saved } satisfies SavedAnswer }
+}
+
+async function lookUpAgain(request: Request, id: unknown): Promise<Reply> {
+  if (typeof id !== 'string' || !UUID.test(id)) return refuse(404, PLOT_NOT_SAVED)
+  const found = await asSignedInUser(request.headers, async client =>
+  {
+    const { rows } = await client.query<{ name: string; outline: PlotAnswer['plot'] }>('select name, outline from app.plots where id = $1', [id])
+    return rows.length ? rows[0] : ('missing' as const)
+  })
+  if (!found) return refuse(401, SAVE_NEEDS_ACCOUNT)
+  if (found === 'missing') return refuse(404, PLOT_NOT_SAVED)
+
+  const looked = await lookupBody({
+    geojson: {
+      type: 'Feature',
+      properties: { name: found.outline.name },
+      geometry: { type: 'MultiPolygon', coordinates: found.outline.polygons },
+    },
+  }, 0)
+  if (looked.status !== 200) return looked
+  if (!isPlotAnswer(looked.body)) return refuse(500, SAVE_FAILED)
+  const answer = looked.body
+
+  // The plot may have been deleted since it was read: then the result's foreign key refuses it.
+  const resultId = await asSignedInUser(request.headers, async client => {
+    const still = await client.query('select 1 from app.plots where id = $1', [id])
+    if (still.rowCount === 0) return 'missing'
+    return (await client.query<{ id: string }>(RESULT_SQL, resultValues(id, answer))).rows[0].id
+  })
+  if (!resultId) return refuse(401, SAVE_NEEDS_ACCOUNT)
+  if (resultId === 'missing') return refuse(404, PLOT_NOT_SAVED)
+  return { status: 200, body: { ...answer, saved: { plotId: id, resultId, name: found.name } } satisfies SavedAnswer }
+}
+
+/** The signed-in person's plots, newest first, each with its results' dates; null when signed out. */
+export async function myPlots(requestHeaders: Headers): Promise<PlotSummary[] | null> {
+  return asSignedInUser(requestHeaders, async client => {
+    const { rows } = await client.query<{ id: string; name: string; hectares: number; results: ResultSummary[] }>(
+      `select p.id, p.name, (p.outline->>'hectares')::float8 as hectares,
+         coalesce(json_agg(json_build_object('id', r.id, 'at', r.looked_up_at, 'commit', r.ran_on_commit)
+           order by r.looked_up_at desc) filter (where r.id is not null), '[]') as results
+       from app.plots p left join app.results r on r.plot_id = p.id
+       group by p.id order by p.created_at desc`,
+    )
+    return rows
+  })
+}
+
+/** One saved plot with every result, newest first; null when signed out, 'missing' when not theirs. */
+export async function savedPlot(requestHeaders: Headers, id: string) {
+  if (!UUID.test(id)) return 'missing' as const
+  return asSignedInUser(requestHeaders, async client => {
+    const plot = await client.query<{ name: string; outline: PlotAnswer['plot'] }>('select name, outline from app.plots where id = $1', [id])
+    if (plot.rowCount === 0) return 'missing' as const
+    const { name, outline } = plot.rows[0]
+    const results = await client.query<{ id: string; at: Date; commit: string; lines: Pick<PlotAnswer, 'gfc2020' | 'hansen'> }>(
+      'select id, looked_up_at as at, ran_on_commit as commit, lines from app.results where plot_id = $1 order by looked_up_at desc',
+      [id],
+    )
+    return {
+      id,
+      name,
+      results: results.rows.map(({ id, at, commit, lines }): SavedResult => ({
+        id,
+        at: at.toISOString(),
+        commit,
+        answer: { at: at.toISOString(), plot: outline, ...lines },
+      })),
+    }
+  })
+}
+
+/** Deletes one of the signed-in person's plots and, by the foreign key's cascade, its results. */
+export async function deletePlot(request: Request, id: string): Promise<Reply> {
+  if (!sameOrigin(request)) return refuse(403, NOT_FROM_THIS_SITE)
+  if (!UUID.test(id)) return refuse(404, PLOT_NOT_SAVED)
+  const deleted = await asSignedInUser(request.headers, async client =>
+    (await client.query('delete from app.plots where id = $1', [id])).rowCount,
+  )
+  if (deleted === null) return refuse(401, SAVE_NEEDS_ACCOUNT)
+  if (deleted === 0) return refuse(404, PLOT_NOT_SAVED)
+  return { status: 200, body: { deleted: id } }
+}

@@ -1,0 +1,25 @@
+/**
+ * PURPOSE
+ *
+ *   The shape of a saved plot and its results, as the server sends them and the page shows them,
+ *   kept apart from the code that reaches the database so a page can know the shape without
+ *   reaching that code.
+ *
+ * SUMMARY
+ *
+ *   - Types only: a saved answer, a result's date and version, a plot's summary for My plots.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   plots.ts imports auth.ts, which reads a key; scripts/secrets.test.mjs fails if a browser file
+ *   imports it, even for a type. These types live here so SavePlot.tsx and SavedPlot.tsx need not.
+ *
+ * → ./plots.ts, ../components/SavePlot.tsx, ../components/SavedPlot.tsx
+ */
+import type { PlotAnswer } from './lookup'
+
+export type Saved = { plotId: string; resultId: string; name: string }
+export type SavedAnswer = PlotAnswer & { saved: Saved }
+export type ResultSummary = { id: string; at: string; commit: string }
+export type PlotSummary = { id: string; name: string; hectares: number; results: ResultSummary[] }
+export type SavedResult = ResultSummary & { answer: PlotAnswer }

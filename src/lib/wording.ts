@@ -214,3 +214,35 @@ export const queueForest = ({ forest, notCovered }: { forest: number; notCovered
   `${percent(forest)} Forest at the end of 2020${uncovered(notCovered)}`
 export const queueLoss = (hectares: number, notCovered: number) =>
   `${hectares.toLocaleString('en', { maximumSignificantDigits: hectares > 0 && hectares < 1 ? 2 : undefined, maximumFractionDigits: hectares >= 1 ? 2 : undefined })} ha lost since 2021${uncovered(notCovered)}`
+
+/* Saved plots (plan 4, task 8). */
+export const PLOT_NAME_LIMIT = 80
+export const MY_PLOTS = 'My plots'
+export const SAVE_PLOT = 'Save this plot'
+export const SAVING = 'Saving…'
+export const PLOT_NAME = 'Name for this plot'
+export const SIGN_IN_TO_SAVE = 'to save this plot and look it up again later.'
+export const SAVE_NOTE =
+  'Saving looks the plot up once more on the server and keeps that result, so what is kept is exactly what the maps answered.'
+export const savedAs = (name: string) => `Saved as "${name}". The result shown is the one kept.`
+export const NAME_NEEDED = `Give the plot a name of up to ${PLOT_NAME_LIMIT} characters.`
+export const SAVE_NEEDS_ACCOUNT = 'Saving a plot needs an account. Please sign in first.'
+export const ONLY_PLOTS_SAVED = 'Only a plot can be saved: draw an outline, drop a circle or give a file.'
+export const PLOT_NOT_SAVED = 'That plot is not among your saved plots.'
+export const NOT_FROM_THIS_SITE = 'That request did not come from this site, so nothing was changed.'
+export const SAVE_FAILED = 'The plot could not be saved just now. Please try again.'
+export const LOOK_UP_AGAIN = 'Look up again'
+export const DELETE_PLOT = 'Delete this plot'
+export const DELETE_FAILED = 'The plot could not be deleted just now. Please try again.'
+export const confirmDelete = (name: string) =>
+  `Delete "${name}" and every result saved for it? This cannot be undone.`
+export const NO_SAVED_PLOTS = 'No plots saved yet. Look up a plot, then press "Save this plot" under its result.'
+export const SIGN_IN_FOR_PLOTS = 'to see the plots you saved.'
+export const savedOn = (at: string) => `Saved result, looked up ${new Date(at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'long' })}.`
+export const savedCount = (results: number) => (results === 1 ? 'One saved result' : `${results.toLocaleString('en')} saved results`)
+/* A date the server writes, so in UTC with the zone named: the server cannot know the reader's zone. */
+export const utcDate = (at: string) =>
+  `${new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC`
+export const RESULTS_HEADING = 'Saved results, newest first'
+/* The commit S3 ran on, shortened as git shows it; Not available on a machine that is not Vercel. */
+export const ranOn = (commit: string) => `S3 version (commit): ${commit === NOT_AVAILABLE ? NOT_AVAILABLE : commit.slice(0, 7)}.`
