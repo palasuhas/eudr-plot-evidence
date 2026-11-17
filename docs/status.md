@@ -273,7 +273,13 @@ Waiting on the owner:
     `local` and `preview` from it. Plain SQL replaced `drizzle-kit` (owner), with `pg` 8.23.1, and the
     migrator writes only to a host named with `--on`. `OWNER_DATABASE_URL` (dev `main`'s owner
     string) is in `.env.local`. **Task 27 was added** (owner): the Next.js 16.4.6 security upgrade, on
-    its own. Next is task 5, the row rules proven through the pooler.
+    its own.
+  - **Task 5 is done, on `plan/finish`, not yet on `main`** (2026-11-17): `src/lib/db.ts`'s one
+    helper, `asUser`, sets the user's id per transaction over `app_user`'s pooled string
+    (`APP_DATABASE_URL`, `local`, in `.env.local`). On `local`, user B could not read, change,
+    delete or forge user A's plot, and the id never leaked into a later transaction; the same check
+    failed on a scratch branch with the rule opened, since deleted by the owner. No ORM (owner):
+    plain SQL through `pg`. Next is task 6, the three environments shown apart.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
