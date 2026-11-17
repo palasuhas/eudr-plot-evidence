@@ -3,7 +3,8 @@
  *
  *   Applies S3's database changes, in order, to one Neon branch, and remembers which it has applied,
  *   so every branch ends up with the same tables and none is changed twice. Only the owner's direct
- *   connection is used, and only on a development branch unless the owner runs it on production.
+ *   connection is used, and only on a development branch unless the owner runs it on production:
+ *   once, at launch, with production's string in .env.local for that run only (PR7-12).
  *
  * SUMMARY
  *
@@ -35,6 +36,11 @@ import pg from 'pg'
 const url = process.env.OWNER_DATABASE_URL
 if (!url) {
   console.error('OWNER_DATABASE_URL is not set: put the owner\'s direct connection string in .env.local')
+  process.exit(2)
+}
+// A malformed string would put itself, password included, in Node's error (review finding PR7-2).
+if (!URL.canParse(url)) {
+  console.error('OWNER_DATABASE_URL is not a valid connection string')
   process.exit(2)
 }
 const host = new URL(url).hostname

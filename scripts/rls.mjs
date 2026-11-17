@@ -61,8 +61,9 @@ async function check(client) {
 
 if (import.meta.filename === resolve(process.argv[1] ?? '')) {
   const url = process.env.OWNER_DATABASE_URL
-  if (!url) {
-    console.error('OWNER_DATABASE_URL is not set')
+  if (!url || !URL.canParse(url)) {
+    // A malformed string would put itself, password included, in Node's error (PR7-2).
+    console.error('OWNER_DATABASE_URL is not set, or not a valid connection string')
     process.exit(2)
   }
   const client = new pg.Client({ connectionString: url })
