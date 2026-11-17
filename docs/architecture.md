@@ -8,10 +8,11 @@ map is read, and why nothing about the spot is kept, without reading any code.
 
 - One app on Vercel, in Frankfurt, serves the page and does every map read on its own server. The
   person's browser never talks to the forest-map servers.
-- The app stores nothing yet: no page reads or writes a database, and there is no sign-in. Plan 4
-  has made the Neon tables, their row rules and the one helper that reaches them (tasks 4 and 5),
-  and adds Better Auth next, so signed-in people can save plots (owner, 2026-11-15, reversing atlas
-  decision d08 of 2026-11-13). These pictures show the app as built.
+- On `plan/finish`, a person can make an account and sign in (plan 4, task 7, Better Auth), and
+  `/setup-check` reads which database branch the app reached; nothing about a plot is saved yet
+  (task 8). The Neon tables, their row rules and the one helper that reaches them came with tasks 4
+  and 5 (owner, 2026-11-15, reversing atlas decision d08 of 2026-11-13). The pictures below do not
+  show the database or sign-in yet: task 22 adds them.
 - The forest map is read a small piece at a time, so one lookup fetches only the bytes it needs.
   The only thing kept in memory is the map's own header, which holds no location.
 - **Drawn from [plan 2, the scaffold](plans/2-scaffold/scaffold.md) before the code, and checked

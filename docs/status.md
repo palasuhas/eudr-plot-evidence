@@ -272,9 +272,11 @@ Waiting on the owner:
   - **Task 4 is done, on `main`** (2026-11-17, through PR #7): the owner made the two
     roles on dev `main`, the session applied migrations 0001 to 0003 there, and the owner reset
     `local` and `preview` from it. PR #7's review added `0004` (a saved result cannot be edited,
-    owner), applied the same way: dev `main`, `local` and `preview` hold 0001 to 0004. Plain SQL replaced `drizzle-kit` (owner), with `pg` 8.23.1, and the
-    migrator writes only to a host named with `--on`. `OWNER_DATABASE_URL` (dev `main`'s owner
-    string) is in `.env.local`. **Task 27 was added** (owner): the Next.js 16.4.6 security upgrade, on
+    owner), applied the same way: dev `main`, `local` and `preview` hold 0001 to 0004, and since the
+    second unattended run 0005 and 0006 too (`local` by the session, `main` and `preview` by the
+    owner in Neon's SQL Editor, 2026-11-17). Plain SQL replaced `drizzle-kit` (owner), with `pg` 8.23.1, and the
+    migrator writes only to a host named with `--on`. `OWNER_DATABASE_URL` in `.env.local` is now `local`'s owner
+    string; dev `main`'s is no longer there. **Task 27 was added** (owner): the Next.js 16.4.6 security upgrade, on
     its own.
   - **Task 5 is done, on `main`** (2026-11-17, through PR #7): `src/lib/db.ts`'s one
     helper, `asUser`, sets the user's id per transaction over `app_user`'s pooled string
@@ -347,10 +349,12 @@ On `local`, as the run applied 0005 and 0006 there: the row-rules check 21 of 21
 16 of 16, the erasure check 5 of 5, `scripts/rls.mjs` all protected, `/setup-check` shows `local`.
 In a sealed headless Chrome on a local production build: the sign-in, shell, motion, CSP,
 plot-pane, file-check, country, lookup-head and result-text checks pass; phone passes with its
-fixture, its live run timing out while JRC's map server did not answer. **Waiting for the owner:**
-migrations 0005 and 0006 on `eudr-plot-dev`'s `main` and `preview`; `BETTER_AUTH_SECRET` in
-`.env.local` and Vercel's Preview; `preview`'s `setup_check` label; task 10's R2 bucket and GitHub
-secrets. Each task's row in plan 4's task list says what else was not verified; the run's questions
+fixture, its live run timing out while JRC's map server did not answer. **Done by the owner the same evening:** migrations 0005 and 0006 on `eudr-plot-dev`'s `main` and
+`preview`, `BETTER_AUTH_SECRET` in `.env.local` and Vercel's Preview, and `preview`'s label. The
+preview of `plan/finish` at `b4f3a7a` then showed `preview` on `/setup-check`, and its sign-in routes
+answered: no session 200, a wrong password 401, a foreign origin 403. The owner also approved
+`@vercel/functions` (Q9), now on both pools. **Waiting for the owner:** task 10's R2 bucket and
+GitHub secrets. Each task's row in plan 4's task list says what else was not verified; the run's questions
 are Q9 to Q13 in [`finish-questions.md`](plans/4-finish/finish-questions.md).
 
 **The firewall check, 2026-11-17, on the live site `eudr-plot-evidence.vercel.app`:**
