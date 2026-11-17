@@ -15,7 +15,7 @@ nobody has checked yet. This page holds the present only.
   products, was paused by the owner on 2026-11-09 during the design brainstorm. Its idea and research
   stay in
   [`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
-- The repo holds a Next.js 16.4.3 app, with the context kit fully installed, `CLAUDE.md`
+- The repo holds a Next.js 16.4.6 app (16.4.3 until plan 4's task 27, on `plan/finish`), with the context kit fully installed, `CLAUDE.md`
   included. **Plan 2's skeleton is on `main`,** built by an unattended run on 2026-11-13 and
   merged by the owner through [PR #2](https://github.com/palasuhas/eudr-plot-evidence/pull/2) at
   `0a246a4` the same day: a JRC forest-map reader,
@@ -338,6 +338,20 @@ on `main`, `local` and `preview`, each with 0 tables lacking forced row-level se
 `scripts/rls.mjs --show-failure` flagged exactly its probe table. Not verified: anything as `app_user`
 or through the pooler (task 5); the 0002 and 0003 rules were tried as the owner only, in rolled-back
 transactions.
+
+**The second unattended run of plan 4, 2026-11-17, on `plan/finish`, on Node.js 26.13.1:** tasks 27
+(Next.js 16.4.6), 6 (`/setup-check` and the pool's connection timeout), 7 (sign-in with Better Auth,
+migration 0005) and task 10's step 2 (the nightly backup workflow and the 12-month erasure, migration
+0006) merged into `plan/finish`, not `main`. `npm test` 175 of 175; lint, type check and build pass.
+On `local`, as the run applied 0005 and 0006 there: the row-rules check 21 of 21, the sign-in check
+16 of 16, the erasure check 5 of 5, `scripts/rls.mjs` all protected, `/setup-check` shows `local`.
+In a sealed headless Chrome on a local production build: the sign-in, shell, motion, CSP,
+plot-pane, file-check, country, lookup-head and result-text checks pass; phone passes with its
+fixture, its live run timing out while JRC's map server did not answer. **Waiting for the owner:**
+migrations 0005 and 0006 on `eudr-plot-dev`'s `main` and `preview`; `BETTER_AUTH_SECRET` in
+`.env.local` and Vercel's Preview; `preview`'s `setup_check` label; task 10's R2 bucket and GitHub
+secrets. Each task's row in plan 4's task list says what else was not verified; the run's questions
+are Q9 to Q13 in [`finish-questions.md`](plans/4-finish/finish-questions.md).
 
 **The firewall check, 2026-11-17, on the live site `eudr-plot-evidence.vercel.app`:**
 `plan/finish`'s `scripts/rate-limit-check.mjs` passed: each of the five limited routes answered
