@@ -371,7 +371,7 @@ sequenceDiagram
   have at most 100 columns and 10,000 rows, and the built file must fit in Vercel's reply.
 - **Fixes and the downloaded copy never leave the browser.** The server only says what is wrong.
 - **The whole-file lookup is the browser sending plots one at a time** to the same lookup route as
-  any plot. The two-second gap keeps it inside the lookup's 30 a minute. A plot refused for too many
+  any plot. The two-second gap, about 30 a minute, keeps it under the shared limit of 40. A plot refused for too many
   requests is tried once more, then marked "Not looked up" with a button to try again.
 
 ### On the look-up page

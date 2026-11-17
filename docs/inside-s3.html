@@ -1,0 +1,316 @@
+<title>Inside S3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one narrow column of "stops", like a map legend; the app is purple, outside services green, people sand — the same colours as docs/architecture.md */
+:root{
+  --bg:#FBFAF6; --ink:#24231F; --soft:#6B6A63; --line:#E3E1D8; --card:#FFFFFF;
+  --own:#534AB7; --own-bg:#EEEDFE; --used:#0F6E56; --used-bg:#E1F5EE; --person-bg:#F1EFE8;
+  --warn:#B4541A; --warn-bg:#FCEFE4;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17161C; --ink:#EDEBE4; --soft:#A3A19A; --line:#2E2C36; --card:#201F27;
+  --own:#A9A2F2; --own-bg:#2A2747; --used:#5FD0AE; --used-bg:#173A31; --person-bg:#2B2A26;
+  --warn:#F2A06A; --warn-bg:#3A2619; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17161C; --ink:#EDEBE4; --soft:#A3A19A; --line:#2E2C36; --card:#201F27;
+  --own:#A9A2F2; --own-bg:#2A2747; --used:#5FD0AE; --used-bg:#173A31; --person-bg:#2B2A26;
+  --warn:#F2A06A; --warn-bg:#3A2619; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:48px 64px}
+main{max-width:860px;margin:0 auto;display:grid;gap:72px}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.6rem,8vw,4.4rem);line-height:.95}
+h2{font-size:clamp(1.6rem,4.5vw,2.2rem);line-height:1.05}
+p{margin:0;max-width:60ch}
+.eyebrow{font:500 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+section{display:grid;gap:20px}
+.lede{color:var(--soft);font-size:1.05rem}
+.hint{font-size:.85rem;color:var(--soft)}
+.hint b{color:var(--ink)}
+
+/* chips: anything with a tooltip */
+.chip{font:inherit;color:inherit;display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);
+  background:var(--card);border-radius:999px;padding:7px 14px;cursor:help;transition:transform .15s,box-shadow .15s,border-color .15s,opacity .15s;text-align:left}
+.chip:hover,.chip:focus-visible{transform:translateY(-2px);border-color:var(--ink);outline:none}
+.chip .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--soft)}
+.chip.own{background:var(--own-bg);border-color:transparent}.chip.own .dot{background:var(--own)}
+.chip.used{background:var(--used-bg);border-color:transparent}.chip.used .dot{background:var(--used)}
+.chip.person{background:var(--person-bg);border-color:transparent}
+.chip.locked{border-style:dashed;color:var(--soft);background:transparent}
+.chip.locked .dot{background:transparent;border:1.5px dashed var(--soft)}
+code,.mono{font:500 .82em var(--mono)}
+
+/* hero */
+.hero{display:grid;gap:18px}
+.hero h1 span{color:var(--own)}
+.trip{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.arrow{color:var(--soft);font-family:var(--mono)}
+
+/* the map of pieces */
+.map{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:14px;align-items:start}
+.col{display:grid;gap:10px;align-content:start;min-width:0}
+.col h3{margin:0 0 4px;font:500 .74rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.app{background:var(--own-bg);border-radius:22px;padding:16px;display:grid;gap:14px}
+.app h3{color:var(--own)}
+.app .row{display:flex;flex-wrap:wrap;gap:8px}
+.app .chip{background:var(--card)}
+.app .sub{font:500 .7rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:-6px}
+/* pages are little browser windows; doors stay pills */
+.app .chip.pg{border-radius:8px;border:1.5px solid var(--line);padding:12px 14px 8px;box-shadow:inset 0 4px 0 var(--own)}
+.map.focus .chip[data-id]{opacity:.28}
+.map.focus .chip.lit{opacity:1;border-color:var(--ink);transform:translateY(-2px)}
+.home{font-size:.72rem;color:var(--soft);font-family:var(--mono)}
+@media (max-width:680px){.map{grid-template-columns:1fr}}
+
+/* steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;gap:8px;align-content:start}
+.steps li::before{content:counter(s);font:800 2.4rem/1 var(--display);color:var(--own)}
+.steps .chip{width:100%;border-radius:16px;padding:12px 14px;display:block}
+.steps small{display:block;color:var(--soft);font-size:.85rem}
+.fork{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:680px){.steps{grid-template-columns:1fr 1fr}}
+
+/* rules badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.badge{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;cursor:help;text-align:left;display:grid;gap:4px;transition:border-color .15s,transform .15s}
+.badge:hover,.badge:focus-visible{border-color:var(--ink);transform:translateY(-2px);outline:none}
+.badge b{font:800 1.9rem/1 var(--display);color:var(--own)}
+.badge span{font-size:.9rem;color:var(--soft)}
+
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+
+/* agent */
+.divider{height:1.5px;background:var(--line)}
+.ring{display:flex;flex-wrap:wrap;gap:10px}
+.fences{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fence{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:10px;align-content:start}
+.fence h3{margin:0;font:800 1.35rem var(--display)}
+.fence p{font-size:.92rem;color:var(--soft)}
+.meter{display:flex;gap:4px}.meter i{height:8px;flex:1;border-radius:4px;background:var(--line)}
+.fence.promise .meter i:nth-child(-n+1){background:var(--warn)}
+.fence.gate .meter i:nth-child(-n+2){background:var(--own)}
+.fence.lock .meter i{background:var(--used)}
+.fence.lock{border-color:var(--used)}
+@media (max-width:680px){.fences{grid-template-columns:1fr}}
+
+.ops{display:grid;gap:0;border-top:1.5px solid var(--line)}
+.op{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;border-bottom:1.5px solid var(--line)}
+.op > span{min-width:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.tag{font:500 .72rem var(--mono);letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 10px;cursor:help;border:0}
+.tag.p{background:var(--warn-bg);color:var(--warn)}
+.tag.g{background:var(--own-bg);color:var(--own)}
+.tag.l{background:var(--used-bg);color:var(--used)}
+.tag.o{background:var(--person-bg);color:var(--soft)}
+
+.fixes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fix{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;text-align:left;cursor:help;display:grid;gap:6px;transition:border-color .15s,transform .15s}
+.fix:hover,.fix:focus-visible{border-color:var(--ink);transform:translateY(-2px);outline:none}
+.fix .id{font:500 .75rem var(--mono);color:var(--soft)}
+.fix b{font-family:var(--display);font-size:1.05rem;line-height:1.15}
+.fix .v{font:500 .7rem var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.fix .v.yes{color:var(--used)}.fix .v.no{color:var(--soft)}.fix .v.you{color:var(--own)}
+
+footer{font-size:.85rem;color:var(--soft);display:grid;gap:6px}
+
+/* the one tooltip */
+#tip{position:fixed;z-index:20;max-width:min(300px,calc(100vw - 32px));background:#111014;color:#F5F4EF;border:1px solid rgb(255 255 255/.14);
+  font-size:.88rem;line-height:1.4;padding:10px 12px;border-radius:12px;pointer-events:none;box-shadow:0 8px 24px rgb(0 0 0/.18)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<main>
+  <header class="hero">
+    <div class="eyebrow">S3 · EUDR plot evidence · a field guide</div>
+    <h1>Inside <span>S3</span></h1>
+    <p class="lede">You show the app a farm. It asks public forest maps what they say about that spot since 2020, and tells you in plain words.</p>
+    <div class="trip" aria-label="The whole trip">
+      <button class="chip person" data-tip="Draw a plot, upload a file, type a point, or name a country.">You draw a farm</button>
+      <span class="arrow">→</span>
+      <button class="chip own" data-tip="Runs on Vercel, in Frankfurt, close to users in Germany."><span class="dot"></span>The app checks it</button>
+      <span class="arrow">→</span>
+      <button class="chip used" data-tip="Forest maps and satellite pictures run by the EU and others."><span class="dot"></span>Maps answer</button>
+      <span class="arrow">→</span>
+      <button class="chip person" data-tip="Every answer names its map. Never 'compliant', never a score.">You read words</button>
+    </div>
+    <p class="hint"><b>Tip:</b> hover or tap anything with a border to learn more.</p>
+  </header>
+
+  <section aria-labelledby="h-pieces">
+    <div class="eyebrow">Stop 1</div>
+    <h2 id="h-pieces">Who talks to whom</h2>
+    <p class="lede">Behind its three pages, the app has seven doors, called endpoints. Hover one to see who it calls.</p>
+    <div class="map" id="map">
+      <div class="col">
+        <h3>Visitors</h3>
+        <button class="chip person" data-id="person" data-to="home check method" data-tip="A person checking a farm plot.">Person</button>
+        <button class="chip person" data-id="uptime" data-to="health" data-tip="A robot that asks 'are you awake?' now and then.">Uptime check</button>
+      </div>
+      <div class="app">
+        <h3>The app · Frankfurt</h3>
+        <span class="sub">Pages you see</span>
+        <div class="row">
+          <button class="chip pg" data-id="home" data-to="lookup pictures country basemap" data-tip="The look-up page, at /. A map plus forms for a plot, a spot or a country.">Look-up page</button>
+          <button class="chip pg" data-id="check" data-to="filecheck sheet lookup" data-tip="The file check page, at /check. Checks a whole plot file against the EU's format rules.">File check page</button>
+          <button class="chip pg" data-id="method" data-tip="The method page, at /method. Lists every source, its version and licence. Calls nobody.">Method page</button>
+        </div>
+        <span class="sub">Doors behind them · endpoints</span>
+        <div class="row">
+          <button class="chip own" data-id="lookup" data-to="jrc hansen" data-tip="/api/lookup · sends in a plot, gets back what both forest maps say."><span class="dot"></span><span class="mono">lookup</span></button>
+          <button class="chip own" data-id="pictures" data-to="sentinel" data-tip="/api/pictures · asks for two satellite pictures, only when you ask. Uses a secret key kept on the server."><span class="dot"></span><span class="mono">pictures</span></button>
+          <button class="chip own" data-id="basemap" data-to="ofm" data-tip="/api/basemap · fetches the background map tiles, so the map company never sees you."><span class="dot"></span><span class="mono">basemap</span></button>
+          <button class="chip own" data-id="filecheck" data-tip="/api/file-check · checks a plot file against the EU's rules. Stays home: calls nobody."><span class="dot"></span><span class="mono">file-check</span></button>
+          <button class="chip own" data-id="sheet" data-tip="/api/spreadsheet · turns a CSV into a plot file. Stays home: calls nobody."><span class="dot"></span><span class="mono">spreadsheet</span></button>
+          <button class="chip own" data-id="country" data-tip="/api/country · answers from data built into the app. Stays home."><span class="dot"></span><span class="mono">country</span></button>
+          <button class="chip own" data-id="health" data-tip="/api/health · says 'I'm up' without asking anyone, so it never wastes an allowance."><span class="dot"></span><span class="mono">health</span></button>
+        </div>
+        <span class="home">4 of 7 doors stay home and call nobody outside</span>
+      </div>
+      <div class="col">
+        <h3>Outside helpers</h3>
+        <button class="chip used" data-id="jrc" data-tip="JRC forest map 2020, from the EU. Read a tiny piece at a time."><span class="dot"></span>JRC forest map</button>
+        <button class="chip used" data-id="hansen" data-tip="Hansen tree-cover loss map, stored on Google. Read a tiny piece at a time."><span class="dot"></span>Hansen loss map</button>
+        <button class="chip used" data-id="sentinel" data-tip="Copernicus Sentinel-2, EU satellite pictures. Needs a key, so only the server calls it."><span class="dot"></span>Sentinel-2 pictures</button>
+        <button class="chip used" data-id="ofm" data-tip="OpenFreeMap. Draws the background map. Learns which areas are viewed, never who."><span class="dot"></span>OpenFreeMap</button>
+        <button class="chip locked" data-tip="JRC's tropical forest map for plots. Countries only for now; plots come later."><span class="dot"></span>JRC TMF · later</button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-trip">
+    <div class="eyebrow">Stop 2</div>
+    <h2 id="h-trip">One lookup, step by step</h2>
+    <ol class="steps">
+      <li><button class="chip person" data-tip="Only the coordinate or shape leaves your browser. Never your file's other content.">You send a spot<small>latitude, longitude</small></button></li>
+      <li><button class="chip own" data-tip="Too big? Out of range? Refused in a plain sentence that says what was wrong.">A bouncer checks it<small>size and range</small></button></li>
+      <li><button class="chip used" data-tip="The map is huge. The app fetches only the few bytes for your spot, like reading one page of an atlas.">Read a tiny piece<small>not the whole map</small></button></li>
+      <li><button class="chip person" data-tip="Forest, not forest, or 'Not available' if the map has no data. Never a guess, never blank.">Answer in words<small>with source and date</small></button></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-rules">
+    <div class="eyebrow">Stop 3</div>
+    <h2 id="h-rules">House rules</h2>
+    <div class="badges">
+      <button class="badge" data-tip="A shared limit per visitor on lookup, pictures, file check and spreadsheet. Vercel's firewall says 'too many' before the app even wakes."><b>40</b><span>calls a minute</span></button>
+      <button class="badge" data-tip="The app refuses files over 4 MB, in its own words, below Vercel's 4.5 MB wall. The EU's own limit is 25 MB."><b>4 MB</b><span>biggest file</span></button>
+      <button class="badge" data-tip="No plot, file or spot is saved. Signed-in saving is being built in plan 4."><b>0</b><span>things saved</span></button>
+      <button class="badge" data-tip="The satellite key lives only on the server. Your browser never talks to the map servers."><b>1</b><span>place keys live</span></button>
+      <button class="badge" data-tip="Each page gets a fresh random code, so only the app's own scripts can run on it."><b>New</b><span>lock each visit</span></button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-ship">
+    <div class="eyebrow">Stop 4</div>
+    <h2 id="h-ship">How a change goes live</h2>
+    <div class="pipe">
+      <button class="chip own" data-tip="New code is pushed to a branch on GitHub, never straight to main."><span class="dot"></span>Push a branch</button>
+      <span class="arrow">→</span>
+      <button class="chip used" data-tip="GitHub Actions runs tests, type checks, lint and a build on every pull request."><span class="dot"></span>Robot checks</button>
+      <span class="arrow">+</span>
+      <button class="chip used" data-tip="Vercel builds a private preview link at the same time. Only signed-in people can open it."><span class="dot"></span>Preview link</button>
+    </div>
+  </section>
+
+  <div class="divider" role="presentation"></div>
+
+  <section aria-labelledby="h-agent">
+    <div class="eyebrow">Stop 5 · behind the scenes</div>
+    <h2 id="h-agent">The robot helper's keyring</h2>
+    <p class="lede">Claude Code builds the app on the owner's laptop, as the owner. These are the keys it holds.</p>
+    <div class="ring">
+      <button class="chip" data-tip="It can read and change any project file. That's the job."><span class="dot"></span>Project files</button>
+      <button class="chip own" data-tip=".env.local holds every local key: satellite, sign-in, storage, AI and development database. Hidden from GitHub, not from the robot."><span class="dot"></span>.env.local keys</button>
+      <button class="chip own" data-tip="The gh tool is already signed in. It can push, open and merge pull requests."><span class="dot"></span>GitHub</button>
+      <button class="chip own" data-tip="The vercel tool is signed in as the owner. It could deploy or change settings."><span class="dot"></span>Vercel</button>
+      <button class="chip used" data-tip="A practice copy of the database. Safe to change; filled with test data only."><span class="dot"></span>Practice database</button>
+      <button class="chip locked" data-tip="No key on the laptop. The one real lock. Opened once at launch, then the key is deleted."><span class="dot"></span>Real database · no key</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-fences">
+    <div class="eyebrow">Stop 6</div>
+    <h2 id="h-fences">Three kinds of fence</h2>
+    <div class="fences">
+      <div class="fence promise"><div class="meter"><i></i><i></i><i></i></div><h3>Promise</h3><p>A rule in <code>CLAUDE.md</code>. Works while the robot reads it right.</p></div>
+      <div class="fence gate"><div class="meter"><i></i><i></i><i></i></div><h3>Gate</h3><p>The app asks you, or checks for you, before an action.</p></div>
+      <div class="fence lock"><div class="meter"><i></i><i></i><i></i></div><h3>Lock</h3><p>No key. Holds even when everyone makes a mistake.</p></div>
+    </div>
+    <div class="ops" role="list">
+      <div class="op" role="listitem"><span>Edit project files</span><span class="tags"><button class="tag o" data-tip="Nothing stops it. That's its job.">open</button></span></div>
+      <div class="op" role="listitem"><span>Read the keys</span><span class="tags"><button class="tag p" data-tip="Only the rule 'keys never go in the repo or the browser'.">promise</button></span></div>
+      <div class="op" role="listitem"><span>Push code to <code>main</code></span><span class="tags"><button class="tag p" data-tip="CLAUDE.md forbids it.">promise</button><button class="tag g" data-tip="The permission mode may ask. GitHub itself would accept it.">gate</button></span></div>
+      <div class="op" role="listitem"><span>Deploy to the live site</span><span class="tags"><button class="tag p" data-tip="Only the owner launches.">promise</button><button class="tag g" data-tip="The permission mode may ask. Vercel itself would accept it.">gate</button></span></div>
+      <div class="op" role="listitem"><span>Change the practice database</span><span class="tags"><button class="tag o" data-tip="Allowed by the rules, for migrations.">open</button></span></div>
+      <div class="op" role="listitem"><span>Change the real database</span><span class="tags"><button class="tag l" data-tip="No key on the laptop.">lock</button></span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-fix">
+    <div class="eyebrow">Stop 7</div>
+    <h2 id="h-fix">Turning promises into locks</h2>
+    <p class="lede">Ideas, not changes made. Hover for the why.</p>
+    <div class="fixes">
+      <button class="fix" data-tip="GitHub accepts pushes straight to main today. A branch rule would refuse them for everyone."><span class="id">A1</span><b>Protect main on GitHub</b><span class="v yes">Recommended</span></button>
+      <button class="fix" data-tip="Tell Claude Code to refuse production deploys and key changes in every mode."><span class="id">A2</span><b>Block live deploys</b><span class="v yes">Recommended</span></button>
+      <button class="fix" data-tip="A deny list for .env.local and pushes to main. It also stops the robot running migrations itself."><span class="id">A3</span><b>Add a deny list</b><span class="v you">Owner's call</span></button>
+      <button class="fix" data-tip="It only reaches the practice database, and migrations need it."><span class="id">A4</span><b>Keep the practice key</b><span class="v no">No action</span></button>
+      <button class="fix" data-tip="At launch the real key is pasted in once. Check it's deleted right after."><span class="id">A5</span><b>Delete the launch key</b><span class="v yes">Check later</span></button>
+    </div>
+  </section>
+
+  <footer>
+    <span>From <span class="mono">docs/architecture.md</span> and <span class="mono">docs/agent-access.md</span>, as on <span class="mono">main</span>, 18 Nov 2026.</span>
+    <span>Not checked: whether the GitHub account can merge without review, what Vercel lets its tool change, and what auto mode blocks.</span>
+  </footer>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+(() => {
+  const tip = document.getElementById('tip');
+  let cur = null;
+  function show(el){
+    cur = el; tip.textContent = el.dataset.tip; tip.hidden = false;
+    const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
+    let x = r.left + r.width/2 - t.width/2, y = r.top - t.height - 10;
+    if (y < 8) y = r.bottom + 10;
+    x = Math.max(16, Math.min(x, innerWidth - t.width - 16));
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  function hide(){ cur = null; tip.hidden = true; }
+  document.addEventListener('pointerover', e => { const el = e.target.closest('[data-tip]'); if (el && e.pointerType === 'mouse') show(el); });
+  document.addEventListener('pointerout', e => { const el = e.target.closest('[data-tip]'); if (el && e.pointerType === 'mouse' && !el.contains(e.relatedTarget)) hide(); });
+  document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) show(el); });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('click', e => { const el = e.target.closest('[data-tip]'); if (!el) hide(); else if (cur !== el) show(el); });
+  addEventListener('scroll', hide, {passive:true});
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+
+  // Map: light up whoever a piece talks to, both ways.
+  const map = document.getElementById('map');
+  const nodes = [...map.querySelectorAll('[data-id]')];
+  const links = {};
+  nodes.forEach(n => (n.dataset.to || '').split(' ').filter(Boolean).forEach(t => {
+    (links[n.dataset.id] ??= new Set()).add(t); (links[t] ??= new Set()).add(n.dataset.id);
+  }));
+  function lite(n){
+    map.classList.add('focus');
+    const set = links[n.dataset.id] || new Set();
+    nodes.forEach(m => m.classList.toggle('lit', m === n || set.has(m.dataset.id)));
+  }
+  function clear(){ map.classList.remove('focus'); nodes.forEach(m => m.classList.remove('lit')); }
+  nodes.forEach(n => { n.addEventListener('pointerenter', () => lite(n)); n.addEventListener('focus', () => lite(n)); });
+  map.addEventListener('pointerleave', clear);
+  map.addEventListener('focusout', e => { if (!map.contains(e.relatedTarget)) clear(); });
+})();
+</script>
