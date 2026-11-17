@@ -567,6 +567,22 @@ language.
 technical detail still goes under the table, so the report also grows a second layer to keep in step
 with the first.
 
+## A setup is walked through one small chunk at a time
+
+**Decision.** Added 2026-11-17, at the owner's word. The owner is not a developer. When a session
+guides the owner through a setup done by hand, such as a Neon branch, a Cloudflare bucket, a GitHub
+secret or a terminal command, it gives one small chunk at a time. Each chunk opens with what it is for
+in plain words, then two or three steps, then how to tell they worked. The session waits for the
+owner to say the chunk is done, or stuck, before giving the next.
+
+**Why.** On 2026-11-17 a session answered "what's my action point?" with four setups and two
+decisions at once, then a fourteen-step guide to backups and a second route for migrations. The
+owner had already tried one step with a placeholder left in the command, and said the amount was
+confusing: when one step goes back and forth, the steps after it get lost.
+
+**Cost.** A setup takes more turns, and the owner sees the whole list only as a short outline. A
+session has to keep track of where in the list the owner is.
+
 ## A doc says why, and opens with its purpose
 
 **Decision.** Added 2026-09-29, at the user's word. A doc explains why things are the way they are,
