@@ -296,6 +296,33 @@ Its rate limits apply only to requests through `/api/auth/*`, not to `auth.api` 
 server, so the forms post to those routes. Sign-up says when an address is already taken, which an
 app that sends no email cannot avoid.
 
+## Idle database connections are closed before Vercel suspends a function
+
+**Decision.** Added 2026-11-17, at the owner's word (plan 4, task 6, Q9). Both database pools, the
+app's and the sign-in one, are handed to `attachDatabasePool` from `@vercel/functions` 3.11.1,
+pinned exactly. It passed plan 3's five checks, recorded below as run on 2026-11-17.
+
+**Why.** On Vercel's Fluid compute a function instance can be suspended between requests while its
+pool still holds idle connections to Neon; they then linger until Neon drops them. The helper keeps
+the instance alive just long enough for `pg`'s own ten-second idle timeout to close them. Off
+Vercel it does nothing.
+
+### @vercel/functions 3.11.1
+
+- **Licence:** Apache-2.0. Its 17 new dependencies are Apache-2.0, MIT or ISC.
+- **Maintained by a known publisher:** Vercel, github.com/vercel/vercel, released by Vercel's
+  release bot.
+- **npm audit:** `npm audit --omit=dev` finds 0 vulnerabilities after the install.
+- **No install script:** none in it or in any of its new dependencies.
+- **Pinned:** `"@vercel/functions": "3.11.1"` in `package.json`, with its integrity hash in the
+  lockfile. Published 2026-11-09, older than this machine's npm seven-day `min-release-age`, which
+  was left on; 3.11.2 and 3.11.3 were too new.
+
+**Cost.** Eighteen packages for one helper, most of them pulled in by Vercel's sign-in token library
+(`@vercel/oidc`), which S3 does not use. The helper recognises a `pg` pool by `idleTimeoutMillis` in
+its options and silently does nothing for a pool it does not recognise, so
+`scripts/db-timeout.test.mjs` checks the app's pool is attached. It is marked experimental.
+
 ## One shape for one idea
 
 **Decision.** One word per idea, everywhere: stored fields, types, variables and screen labels alike.

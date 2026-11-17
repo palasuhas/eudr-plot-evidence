@@ -22,7 +22,7 @@
  *     No ORM (owner, 2026-11-17). Better Auth names its tables without a schema; migration 0005
  *     gives auth_service search_path = auth. The pool fails a connection after CONNECT_TIMEOUT_MS
  *     and logs a dropped idle connection instead of crashing the process, as the app's does
- *     (review findings PR7-1, R7-1).
+ *     (review findings PR7-1, R7-1), and is handed to Vercel's attachDatabasePool like it (db.ts).
  *   secret
  *     Read here and nowhere else in the app (scripts/secrets.test.mjs). Better Auth refuses to run
  *     in production without one, and has no fallback we rely on.
@@ -58,6 +58,7 @@
 import 'server-only'
 import { betterAuth } from 'better-auth'
 import { getSessionCookie } from 'better-auth/cookies'
+import { attachDatabasePool } from '@vercel/functions'
 import pg from 'pg'
 import type { PoolClient } from 'pg'
 import { asUser, CONNECT_TIMEOUT_MS } from './db'
@@ -71,6 +72,7 @@ const vercelHosts = [
 function authPool() {
   const pool = new pg.Pool({ connectionString: process.env.AUTH_DATABASE_URL, connectionTimeoutMillis: CONNECT_TIMEOUT_MS })
   pool.on('error', error => console.error(`sign-in database: an idle connection dropped: ${error.message}`))
+  attachDatabasePool(pool)
   return pool
 }
 
