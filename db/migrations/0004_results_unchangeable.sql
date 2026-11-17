@@ -1,0 +1,25 @@
+-- ====================================================================================================
+-- PURPOSE
+--
+--   A saved result is evidence of what the public maps showed on the day it was looked up, so once
+--   saved it can be read or deleted but never edited, not even by a bug in the app.
+--
+-- SUMMARY
+--
+--   - app_user loses the right to update app.results.
+--   - Saving a new result and deleting one ("delete my data") still work.
+--
+-- THE DETAIL, FOR DEVELOPERS
+--
+--   Why (review finding PR7-7, owner 2026-11-17)
+--     0001 granted app_user update on results, so a result's lines, its date and the commit that
+--     made it could be rewritten after the fact. A newer lookup is a new row, not an edit.
+--   Why a revoke and not a policy
+--     The row rule in 0001 covers every command; taking the right away is one line and also stops a
+--     query that the rule would have let through for the person's own rows.
+--
+-- → ../../scripts/row-rules-check.mjs
+-- → ../../docs/plans/4-finish/finish-tasks.md
+-- ====================================================================================================
+
+revoke update on app.results from app_user;
