@@ -11,14 +11,19 @@
  *   - The app's name, then Look up a plot, Check a plot file, and Sources and method.
  *   - The current page is marked as every chosen thing is, a layer up and a medium weight, never
  *     by the accent, and says so to a screen reader.
- *   - At its foot, a note saying what the app is, and the theme switch.
+ *   - At its foot, "Sign in", or the signed-in account's email address and "Sign out"; then a
+ *     note saying what the app is, and the theme switch.
  *   - Below 768 pixels wide it folds into a drawer behind a menu button in a slim top bar, the
  *     browser's own pop-over, closed by Escape, a tap outside or choosing a page.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   PAGES
- *     Saved plots joins when plan 4 builds it (plan 5, Q7), and the account with sign-in.
+ *     Saved plots joins when plan 4 builds it (plan 5, Q7).
+ *   account
+ *     Read on the server by the layout, from the session cookie Better Auth checked (../lib/
+ *     auth.ts); this component only shows it. Sign out posts to Better Auth's own route, then
+ *     refreshes, so the layout reads the cleared cookie.
  *   current
  *     A page is current on its own address and below it, so a later /check/... stays marked.
  *   go, arrived
@@ -49,12 +54,17 @@ const PAGES: { href: string; label: string; icon: ReactNode }[] = [
 
 const ROW = `flex h-control items-center gap-2.5 rounded-control px-2 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
 
-export function Rail() {
+export function Rail({ account }: { account: { email: string } | null }) {
   const path = usePathname();
   const current = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   const drawer = useRef<HTMLElement>(null);
   const router = useRouter();
   const at = PAGES.findIndex(({ href }) => current(href));
+  const signOut = async () => {
+    await fetch("/api/auth/sign-out", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => {});
+    router.push("/");
+    router.refresh();
+  };
 
   useLayoutEffect(() => {
     arrived();
@@ -92,7 +102,23 @@ export function Rail() {
           </li>
         ))}
       </ul>
-      <div className={`mt-auto flex items-center gap-1 ${drawer ? "border-t border-line pt-3" : ""}`}>
+      <div className="mt-auto flex flex-col gap-0.5" data-account>
+        {account ? (
+          <>
+            <p className="truncate px-2 text-12 text-muted" title={account.email}>
+              Signed in as {account.email}
+            </p>
+            <button type="button" onClick={signOut} className={`${ROW} text-left`}>
+              Sign out
+            </button>
+          </>
+        ) : (
+          <Link href="/sign-in" aria-current={current("/sign-in") ? "page" : undefined} className={ROW}>
+            Sign in
+          </Link>
+        )}
+      </div>
+      <div className={`flex items-center gap-1 ${drawer ? "border-t border-line pt-3" : ""}`}>
         <ThemeToggle />
         <Note name="About this app">
           What public forest maps say about a farm plot since the end of 2020, with every source

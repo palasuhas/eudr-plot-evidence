@@ -11,6 +11,8 @@
  *   - A theme chosen on this browser is applied before the first paint; "follow my computer" is
  *     left to the stylesheet.
  *   - The window itself never scrolls on a desktop: the pane does, so the rail stays in view.
+ *   - The rail is told whether the visitor is signed in, checked on the server from the session
+ *     cookie (../lib/auth.ts); a signed-out visit does not reach the database.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -36,6 +38,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Public_Sans } from "next/font/google";
 import { Rail } from "@/components/Rail";
+import { signedInUser } from "@/lib/auth";
 import "./globals.css";
 
 /* One variable file covers the three weights the app sets: 400, 600 and 700. Next downloads it at
@@ -58,7 +61,15 @@ const THEME_SCRIPT =
   'if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()';
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-nonce") ?? undefined;
+  /* A signed-out visitor has no session cookie, so Better Auth answers without asking the
+   * database. If the session cannot be read, the rail offers "Sign in" rather than the page
+   * failing, and the server log says why (review finding R7-2). */
+  const account = await signedInUser(requestHeaders).catch((error) => {
+    console.error(`layout: the session could not be read: ${error instanceof Error ? error.message : String(error)}`);
+    return null;
+  });
   return (
     <html
       lang="en"
@@ -69,7 +80,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex font-sans max-md:min-h-full max-md:flex-col md:h-dvh md:overflow-hidden">
-        <Rail />
+        <Rail account={account && { email: account.email }} />
         <div data-pane className="min-w-0 flex-1 bg-surface md:overflow-y-auto">
           {children}
         </div>

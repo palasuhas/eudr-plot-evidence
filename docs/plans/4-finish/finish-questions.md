@@ -158,3 +158,36 @@ run in Neon's SQL Editor, on `eudr-plot-dev`'s `preview` branch, as the owner ro
 `insert into app.setup_check (label) values ('preview');`. Then
 `node scripts/setup-check.mjs preview https://<the preview's address>` with
 `VERCEL_AUTOMATION_BYPASS_SECRET` set.
+
+## Q11. Task 7: no sign-in secret in `.env.local`
+
+*Asked during the second unattended run, 2026-11-17.* Better Auth signs every session cookie with a
+secret and refuses to run in production without one. `.env.local` has none, and CLAUDE.md says the
+owner creates every key.
+
+- **The sign-in checks make a random secret for their own run, in memory only, and the owner's
+  steps say to create the real one** *(Recommended)*. Nothing is stored; the checks can run; the
+  owner still makes every key the app keeps.
+- **Write a secret into `.env.local`.** Breaks the rule that the owner creates every key.
+- **Block task 7.** Holds up sign-in for a value only its checks need today.
+
+**Selected:** a secret for each check's run, in memory. **Why:** it keeps every stored key the
+owner's, and a session signed with it dies when the check ends. The owner's steps: put a
+`BETTER_AUTH_SECRET` of at least 32 random characters in `.env.local`, and a different one in
+Vercel's Preview environment, type Secret. Until then `npm run dev` cannot sign anyone in.
+
+## Q12. Task 7: sign-up says when an address already has an account
+
+*Asked during the second unattended run, 2026-11-17.* Better Auth refuses a sign-up for an address
+already used, with its own reason. Showing that reason tells anyone who types an address whether it
+has an account. Apps that send email avoid this by always saying "check your inbox"; S3 sends none.
+
+- **Say plainly that the address is taken and offer sign-in** *(Recommended)*. The person who
+  forgot they had an account learns what to do; Better Auth's rate limits slow anyone testing many
+  addresses.
+- **Say only "That did not work" for every refusal.** Hides it, but a person with an account is left
+  guessing, and the timing of the answer can still differ.
+
+**Selected:** say it plainly. **Why:** with no email there is no way to hide it without leaving real
+people stuck, and the rate limit already caps how fast anyone could probe. Recorded in
+`docs/decisions/code.md` under the Better Auth entry's cost.

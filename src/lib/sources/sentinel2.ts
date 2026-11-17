@@ -33,7 +33,7 @@
  *
  * → ../../app/api/pictures/route.ts
  * → ../../../scripts/sentinel2.test.mjs
- * → ../../../scripts/cdse-secret.test.mjs
+ * → ../../../scripts/secrets.test.mjs
  */
 import 'server-only'
 import { NOT_AVAILABLE } from '../wording'

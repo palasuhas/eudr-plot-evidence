@@ -102,7 +102,7 @@ await withServer(
             errors: window.__errors,
           })`)
           assert.deepEqual(frame.errors, [], `${address}: script errors`)
-          assert.deepEqual(frame.rail, ['EUDR plot evidence', 'Look up a plot', 'Check a plot file', 'Sources and method'], `${address}: the rail`)
+          assert.deepEqual(frame.rail, ['EUDR plot evidence', 'Look up a plot', 'Check a plot file', 'Sources and method', 'Sign in'], `${address}: the rail (signed out)`)
           assert.equal(frame.current, label, `${address}: the current page is not marked`)
           assert.ok(frame.inPane, `${address}: the page is not inside the pane`)
           assert.equal(frame.windowScrolls, false, `${address}: the window itself scrolls at 1440 by 900`)

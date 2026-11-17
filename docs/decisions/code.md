@@ -261,6 +261,41 @@ came with it so TypeScript can check the helper.
 drift; `scripts/rls.test.mjs` checks the SQL files for forced row-level security, not the types. The
 runner has no "down" migrations: a mistake is fixed by a new file.
 
+## Sign-in is Better Auth, on a pg pool
+
+**Decision.** Added 2026-11-17 by plan 4's unattended run, task 7, with the owner's go-ahead for
+this one package given before the run. S3's accounts use `better-auth` 1.7.19, pinned exactly, on a
+`pg` pool connected as `auth_service`. Its tables live in the `auth` schema (migration 0005), with
+row-level security forced like every other table. Email and password only, rate limits stored in the
+database, telemetry stated off. It passed plan 3's five checks, recorded below as run on 2026-11-17.
+
+**Why.** CLAUDE.md names Better Auth for sign-in, with its data in the app's own tables, and the
+owner's brief keeps every person's data in S3's own Neon project. Better Auth takes a `pg` pool
+directly, so no ORM came with it (owner, 2026-11-17). A few lines would not do this job: password
+hashing, session cookies, origin checks and rate limits are where a home-made sign-in goes wrong.
+
+### better-auth 1.7.19
+
+- **Licence:** MIT. Its 19 new dependencies are each MIT too: its own `@better-auth/*` packages,
+  `better-call`, `@better-fetch/fetch`, `@noble/hashes`, `@noble/ciphers`, `jose`, `kysely`,
+  `nanostores`, `defu`, `rou3`, `set-cookie-parser`, `@standard-schema/spec`.
+- **Maintained by a known publisher:** the Better Auth project, github.com/better-auth/better-auth;
+  npm lists one maintainer, `bekacru`, and 1.7.19 was published from GitHub Actions through npm's
+  trusted publishing. It released 1.7.17 to 1.7.25 between 4 and 14 November 2026.
+- **npm audit:** `npm audit --omit=dev` finds 0 vulnerabilities after the install.
+- **No install script:** none in it or in any of its new dependencies (`hasInstallScript` is unset
+  for all 20 in the lockfile).
+- **Pinned:** `"better-auth": "1.7.19"` in `package.json`, with its integrity hash in the lockfile.
+  Published 2026-11-10 00:24 UTC, it was the newest release older than this machine's npm seven-day
+  `min-release-age`, which was left on; 1.7.20 was a few minutes short of seven days.
+
+**Cost.** Its optional peer packages (Prisma, Drizzle, MongoDB and others) are listed but not
+installed. It bundles adapters S3 never loads. Its table shapes come from its own generator, so an
+upgrade that changes them needs a new migration written by hand, checked with the same generator.
+Its rate limits apply only to requests through `/api/auth/*`, not to `auth.api` calls made on the
+server, so the forms post to those routes. Sign-up says when an address is already taken, which an
+app that sends no email cannot avoid.
+
 ## One shape for one idea
 
 **Decision.** One word per idea, everywhere: stored fields, types, variables and screen labels alike.
