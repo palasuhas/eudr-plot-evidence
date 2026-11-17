@@ -2,16 +2,20 @@
  * PURPOSE
  *
  *   A colour on a map result reads as a verdict: green as "safe", red as "risky". `CLAUDE.md`
- *   forbids any result from showing one. This check fails if a result line, a number in a result
- *   or "Not available" is given any colour but the four text greys, so a later restyle cannot add
- *   one by accident.
+ *   allows exactly one kind: a label or tick that says what one named map shows, set by code from
+ *   a written rule (owner, 2026-11-16, P6D-21). This check fails if a result line, a number in a
+ *   result or "Not available" is given any colour but the four text greys, or if the result green
+ *   or red appears anywhere but on such a label, so a later restyle cannot add one by accident.
  *
  * SUMMARY
  *
  *   - Reads the source of every part that draws a map result, and every class name inside it.
  *   - A class that paints with a colour token other than ink, body, muted or faint fails, as does
  *     a colour written in an inline style. The layers and lines are neutral and allowed.
- *   - It is seen failing on a planted green line beside passing on the real source.
+ *   - The result green and red are allowed inside an element marked `data-label` and nowhere
+ *     else in the app; any other colour inside a label still fails.
+ *   - It is seen failing on a planted green line beside passing on the real source, and on a
+ *     planted third colour in a label beside the two allowed ones passing.
  *   - The file check's result is covered too: a colour there would read as a verdict on the file.
  *     Any colour for it waits for the owner's yes (owner, 2026-11-16, review P5D-8).
  *
@@ -26,11 +30,15 @@
  *     A result that takes a class string from ui.ts by name (`className={GREY}`) is checked
  *     against that string's classes too, followed through the names it uses (review P5R-7).
  *   FURNITURE
- *     Shared strings let through: OUTLINE's accent edge marks a button, not a reading, so a
- *     download or print button may sit in a result (owner, 2026-11-16, review P5D-8).
+ *     Shared strings let through: LINK's accent marks a link, not a reading, so a source link may
+ *     sit in a result (P6D-14). OUTLINE, let through in plan 5, is scanned again since plan 6: its
+ *     gradient edge is drawn by `edge-gradient`, which paints with no class token (review P5D-8).
+ *   LABEL_MARKER, LABEL_COLOURS
+ *     The attribute a label or tick carries, and the two colours it alone may use. A label's
+ *     region is checked on its own and cut out of the result around it.
  *   region
- *     Finds an element's closing tag by counting same-named tags, skipping self-closed ones. It
- *     reads source text, not a parsed tree, which is enough for this app's JSX.
+ *     An element's source from its opening tag to its closing one, from ./jsx-region.mjs, which
+ *     the shared-pieces check uses too.
  *
  * → ../src/app/globals.css
  * → ../docs/plans/5-interface/interface-tasks.md#2-tokens-typeface-and-the-two-checks
@@ -39,6 +47,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
+import { region } from './jsx-region.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const COMPONENTS = path.join(ROOT, 'src/components')
@@ -49,7 +58,7 @@ const SHARED = new Map(
   [...readFileSync(path.join(COMPONENTS, 'ui.ts'), 'utf8').matchAll(/^(?:export )?const ([A-Z][A-Z_]*) =([\s\S]*?);$/gm)].map((m) => [m[1], m[2]]),
 )
 
-const FURNITURE = new Set(['OUTLINE'])
+const FURNITURE = new Set(['LINK'])
 const SCANNED = new Map([...SHARED].filter(([name]) => !FURNITURE.has(name)))
 
 /** `text` with every shared string it names, and every one those name, appended. */
@@ -70,47 +79,36 @@ ${value}`
 }
 
 const ALLOWED = new Set(['ink', 'body', 'muted', 'faint', 'canvas', 'surface', 'raised', 'overlay', 'line', 'outline', 'hover'])
+const LABEL_MARKER = 'data-label'
+const LABEL_COLOURS = ['result-green', 'result-red']
+const ON_LABEL = new Set([...ALLOWED, ...LABEL_COLOURS])
 
 /** Every colour token the stylesheet declares, so a class is matched against real names. */
 const TOKENS = [...readFileSync(path.join(ROOT, 'src/app/globals.css'), 'utf8').matchAll(/--color-([a-z-]+):/g)].map((m) => m[1])
 const PAINT = new RegExp(`\\b(?:text|bg|border(?:-[trblxy])?|decoration|outline|ring|fill|stroke|from|via|to|shadow)-(${[...new Set(TOKENS)].sort((a, b) => b.length - a.length).join('|')})\\b`, 'g')
 
-/** The source of the element carrying `marker`, from its opening tag to its closing one. */
-export function region(source, marker) {
-  const out = []
-  let at = source.indexOf(marker)
-  while (at !== -1) {
-    const open = source.lastIndexOf('<', at)
-    const tag = /^<([A-Za-z][\w.]*)/.exec(source.slice(open))[1]
-    const tags = new RegExp(`<(/?)${tag}\\b[^>]*?(/?)>`, 'g')
-    tags.lastIndex = open
-    let depth = 0
-    let end = source.length
-    for (let m = tags.exec(source); m; m = tags.exec(source)) {
-      if (m[2]) {
-        if (depth === 0) {
-          end = tags.lastIndex
-          break
-        }
-        continue
-      }
-      depth += m[1] ? -1 : 1
-      if (depth === 0) {
-        end = tags.lastIndex
-        break
-      }
-    }
-    out.push(source.slice(open, end))
-    at = source.indexOf(marker, end)
-  }
-  return out
+
+/** `text` with every label's region cut out, and those regions apart. */
+export function splitLabels(text) {
+  const labels = region(text, LABEL_MARKER)
+  return { rest: labels.reduce((left, label) => left.replace(label, ''), text), labels }
 }
 
-/** Every colour in `text` that is not one of the neutrals, as "file: class". */
-export function colouredIn(name, text) {
-  const found = [...text.matchAll(PAINT)].filter((m) => !ALLOWED.has(m[1])).map((m) => `${name}: ${m[0]}`)
-  for (const m of text.matchAll(/\b(?:color|background(?:Color)?|borderColor)\s*:/g)) found.push(`${name}: inline ${m[0]}`)
+/** Every colour in `text` that is not one of the neutrals, as "file: class". A label inside it
+ *  is held to the neutrals and the two result colours instead. */
+export function colouredIn(name, text, allowed = ALLOWED) {
+  const { rest, labels } = allowed === ALLOWED ? splitLabels(text) : { rest: text, labels: [] }
+  const found = labels.flatMap((label) => colouredIn(`${name} [${LABEL_MARKER}]`, label, ON_LABEL))
+  found.push(...[...rest.matchAll(PAINT)].filter((m) => !allowed.has(m[1])).map((m) => `${name}: ${m[0]}`))
+  for (const m of rest.matchAll(/\b(?:color|background(?:Color)?|borderColor)\s*:/g)) found.push(`${name}: inline ${m[0]}`)
   return found
+}
+
+const RESULT_PAINT = new RegExp(`\\b[a-z-]+-(?:${LABEL_COLOURS.join('|')})\\b`, 'g')
+
+/** Every use of the result green or red in `text` outside a label's region. */
+export function resultColourOutsideLabels(name, text) {
+  return [...splitLabels(text).rest.matchAll(RESULT_PAINT)].map((m) => `${name}: ${m[0]}`)
 }
 
 function scopes() {
@@ -146,11 +144,31 @@ test('a shared class string used in a result is read, beside a neutral one passi
   assert.deepEqual(colouredIn('plain', shared(coloured.replace('WRAP', 'PLAIN'), strings)), [])
 })
 
-test("the outline button's accent edge is let through in a result, beside an accent line failing", () => {
+test("the outline button's edge is let through in a result, beside an accent line failing", () => {
   const button = '<section data-file-check><button className={OUTLINE}>x</button></section>'
   assert.deepEqual(colouredIn('outline', shared(region(button, 'data-file-check')[0], SCANNED)), [])
   const line = button.replace('className={OUTLINE}', 'className="text-accent"')
   assert.deepEqual(colouredIn('accent', shared(region(line, 'data-file-check')[0], SCANNED)), ['accent: text-accent'])
+})
+
+test('the result green and red appear on a label and nowhere else in the app', () => {
+  const files = readdirSync(COMPONENTS).filter((f) => /\.tsx?$/.test(f))
+  assert.deepEqual(files.flatMap((f) => resultColourOutsideLabels(f, readFileSync(path.join(COMPONENTS, f), 'utf8'))), [])
+})
+
+test('a label may take the result green or red, beside a planted third colour failing', () => {
+  const label = (cls) => `<section data-plot-answer><p>x</p><span data-label className="${cls}">Tree-cover loss detected</span></section>`
+  assert.deepEqual(colouredIn('red', region(label('text-result-red'), 'data-plot-answer')[0]), [])
+  assert.deepEqual(colouredIn('green', region(label('text-result-green'), 'data-plot-answer')[0]), [])
+  assert.deepEqual(colouredIn('third', region(label('text-confirm'), 'data-plot-answer')[0]), ['third [data-label]: text-confirm'])
+})
+
+test('the result red outside a label fails, beside the same inside one passing', () => {
+  const outside = '<section data-answer><p className="text-result-red">x</p></section>'
+  assert.deepEqual(colouredIn('outside', region(outside, 'data-answer')[0]), ['outside: text-result-red'])
+  assert.deepEqual(resultColourOutsideLabels('outside', outside), ['outside: text-result-red'])
+  const inside = outside.replace('<p className', '<p data-label className')
+  assert.deepEqual(resultColourOutsideLabels('inside', inside), [])
 })
 
 test('ui.ts is read: its shared strings are found by name', () => {

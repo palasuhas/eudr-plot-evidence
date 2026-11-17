@@ -19,6 +19,21 @@
  *     or the button's name carry the meaning.
  *   size
  *     16 beside words, as Odyss's 14 to 20 range; the caller does not pick one.
+ *   Lucide
+ *     Plan 6's glyphs (OutlineIcon to WrenchIcon) are Lucide's shapes, lucide-static 0.460.0. Its
+ *     licence, which asks for this notice: ISC License. Copyright (c) for portions of Lucide are
+ *     held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are
+ *     held by Lucide Contributors 2022. Permission to use, copy, modify, and/or distribute this
+ *     software for any purpose with or without fee is hereby granted, provided that the above
+ *     copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED
+ *     "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL
+ *     IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE
+ *     FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER
+ *     RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+ *     OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS
+ *     SOFTWARE.
+ *   Sun, Moon, Monitor
+ *     Odyss's own shapes, for the theme switch copied from Odyss (plan 6, task 2).
  *
  * → ./ui.ts
  * → ../../docs/plans/5-interface/odyss-design.md#icons
@@ -42,6 +57,29 @@ function Glyph({ children }: { children: ReactNode }) {
     </svg>
   );
 }
+
+/** The theme switch's three glyphs, drawn as Odyss draws them (plan 6, P6D-9). Odyss's names,
+ *  because its ThemeToggle is copied unchanged. */
+export const Sun = () => (
+  <Glyph>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" />
+  </Glyph>
+);
+
+export const Moon = () => (
+  <Glyph>
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+  </Glyph>
+);
+
+/** Follow the system: the shape every OS uses for this setting. */
+export const Monitor = () => (
+  <Glyph>
+    <rect x="3" y="5" width="18" height="11" rx="1.5" />
+    <path d="M12 16v3.5M8.5 19.5h7" />
+  </Glyph>
+);
 
 /** Look up a plot: a pin over a field's outline. */
 export const PinIcon = () => (
@@ -107,3 +145,121 @@ export function GlyphButton({
     </button>
   );
 }
+
+/* Plan 6's glyphs, copied from Lucide (lucide-static 0.460.0, read from unpkg on 2026-11-16) into
+ * this file's frame. Lucide is ISC-licensed; its notice is in this file's header. Named for what
+ * each marks in this app. */
+
+/** Draw an outline. Lucide "pentagon". */
+export const OutlineIcon = () => (
+  <Glyph>
+    <path d="M10.83 2.38a2 2 0 0 1 2.34 0l8 5.74a2 2 0 0 1 .73 2.25l-3.04 9.26a2 2 0 0 1-1.9 1.37H7.04a2 2 0 0 1-1.9-1.37L2.1 10.37a2 2 0 0 1 .73-2.25z" />
+  </Glyph>
+);
+
+/** Drop a circle. Lucide "circle". */
+export const CircleIcon = () => (
+  <Glyph>
+    <circle cx="12" cy="12" r="10" />
+  </Glyph>
+);
+
+/** Move or reshape. Lucide "mouse-pointer". */
+export const PointerIcon = () => (
+  <Glyph>
+    <path d="M12.586 12.586 19 19" />
+    <path d="M3.688 3.037a.497.497 0 0 0-.651.651l6.5 15.999a.501.501 0 0 0 .947-.062l1.569-6.083a2 2 0 0 1 1.448-1.479l6.124-1.579a.5.5 0 0 0 .063-.947z" />
+  </Glyph>
+);
+
+/** A fold's open-and-shut mark; it turns when the fold opens. Lucide "chevron-down". */
+export const ChevronIcon = () => (
+  <span data-chevron className="inline-flex">
+    <Glyph>
+      <path d="m6 9 6 6 6-6" />
+    </Glyph>
+  </span>
+);
+
+/** Places to fix in a file. Lucide "triangle-alert". */
+export const AlertIcon = () => (
+  <Glyph>
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+    <path d="M12 9v4" />
+    <path d="M12 17h.01" />
+  </Glyph>
+);
+
+/** A coordinate or a shape's extent. Lucide "scan". */
+export const ScanIcon = () => (
+  <Glyph>
+    <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+  </Glyph>
+);
+
+/** A map layer, a version or several rules at once. Lucide "layers". */
+export const LayersIcon = () => (
+  <Glyph>
+    <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+    <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+    <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+  </Glyph>
+);
+
+/** Where a source reaches. Lucide "globe". */
+export const GlobeIcon = () => (
+  <Glyph>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+    <path d="M2 12h20" />
+  </Glyph>
+);
+
+/** A licence. Lucide "scale". */
+export const ScaleIcon = () => (
+  <Glyph>
+    <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+    <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+    <path d="M7 21h10" />
+    <path d="M12 3v18" />
+    <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+  </Glyph>
+);
+
+/** The forest map. Lucide "tree-deciduous". */
+export const TreeIcon = () => (
+  <Glyph>
+    <path d="M8 19a4 4 0 0 1-2.24-7.32A3.5 3.5 0 0 1 9 6.03V6a3 3 0 1 1 6 0v.04a3.5 3.5 0 0 1 3.24 5.65A4 4 0 0 1 16 19Z" />
+    <path d="M12 19v3" />
+  </Glyph>
+);
+
+/** Tree-cover loss by year. Lucide "chart-column-increasing". */
+export const ChartIcon = () => (
+  <Glyph>
+    <path d="M13 17V9" />
+    <path d="M18 17V5" />
+    <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+    <path d="M8 17v-3" />
+  </Glyph>
+);
+
+/** A satellite picture. Lucide "image". */
+export const ImageIcon = () => (
+  <Glyph>
+    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+    <circle cx="9" cy="9" r="2" />
+    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+  </Glyph>
+);
+
+/** Changes S3 can make to a file. Lucide "wrench". */
+export const WrenchIcon = () => (
+  <Glyph>
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+  </Glyph>
+);
+

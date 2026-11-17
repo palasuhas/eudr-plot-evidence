@@ -12,6 +12,9 @@
  *   - Sends only the name typed; the server matches it and answers.
  *   - A name the server does not recognise is shown in the server's own words.
  *   - A dataset with no figures for the country reads "Not available".
+ *   - Laid out from the mockup of plan 6, task 5: the result takes the map's place at full width,
+ *     the background in its own tile, then one tile per dataset, side by side from 1024 wide,
+ *     each with its table and its source line under it.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -20,12 +23,13 @@
  *
  * → ../lib/countries.ts, ../lib/wording.ts, ./PointLookup.tsx
  */
-import { FIELD, LABEL, STATUS } from "@/components/ui";
-import { LookUp, ResultPane, useWorkspace } from "@/components/Workspace";
+import { FIELD, LABEL, STATUS, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
+import { ChartIcon, GlobeIcon, TreeIcon } from "@/components/icons";
+import { LookUp, useWorkspace } from "@/components/Workspace";
 import { useState } from "react";
 import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
-import { Label, Source } from "@/components/Source";
+import { Source, TileHead } from "@/components/Source";
 import type { CountryAnswer } from "@/lib/countries";
 import { send } from "@/lib/send";
 import {
@@ -40,7 +44,7 @@ import {
 const hectares = (n: number) => n.toLocaleString("en");
 
 export function CountryLookup() {
-  const { way, ask } = useWorkspace();
+  const { way, ask, owner } = useWorkspace();
   const { since, run } = useWaiting();
   const [answer, setAnswer] = useState<CountryAnswer | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -56,90 +60,115 @@ export function CountryLookup() {
     });
   }
 
-  const years = answer
-    ? [...new Set([
-        ...(answer.tmf === NOT_AVAILABLE ? [] : answer.tmf.map((r) => r.year)),
-        ...(answer.hansen === NOT_AVAILABLE ? [] : answer.hansen.map((r) => r.year)),
-      ])].sort()
-    : [];
 
   return (
     <div className="contents">
-      {/* A country needs no map, so its form takes the map's place (plan 5, the shape). */}
-      <form hidden={way !== "country"} action={submit} className="area-map flex flex-wrap items-end gap-3 self-start px-6 pt-2">
-        <label className={LABEL}>
-          Country
-          <input name="country" autoComplete="off" required placeholder="Côte d'Ivoire" className={FIELD} />
-        </label>
-        <LookUp since={since} />
-      </form>
+      {/* A country needs no map, so the form and its result take the map's place, at its full
+       * width, as the mockup draws it (plan 6, task 5). */}
+      <div hidden={way !== "country"} className="area-map flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pb-6">
+        <form action={submit} className="flex flex-wrap items-end gap-3 pt-2">
+          <label className={LABEL}>
+            Country
+            <input name="country" autoComplete="off" required placeholder="Côte d'Ivoire" className={FIELD} />
+          </label>
+          <LookUp since={since} />
+        </form>
+        {/* Shown while this lookup holds the result, so two results never show at once. */}
+        {answer && owner === "country" && <CountryResult answer={answer} />}
+      </div>
 
       {way === "country" && error && (
         <p role="alert" className={STATUS}>
           {error}
         </p>
       )}
-
-      <ResultPane id="country">
-      {answer && (
-        <section data-country className="flex flex-col gap-4">
-          <h3 className="text-17 font-medium">{answer.country.name}</h3>
-
-          <div className="flex flex-col gap-1">
-            <Label text={BACKGROUND_LABEL} />
-            <p data-risk>{riskSentence(answer.sources.eu.name, answer.country.name, answer.country.euName, answer.risk)}</p>
-            <Source name={answer.sources.eu.name} link={answer.sources.eu.link} detail={answer.sources.eu.date}>Read from the Official Journal.</Source>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <Label text={BACKGROUND_LABEL} />
-            <p className="text-13">
-              {TMF_COUNTRY_WORDS} {HANSEN_COUNTRY_WORDS}
-            </p>
-            {years.length > 0 && (
-              <div className="overflow-x-auto">
-                <table className="w-full text-13 tabular-nums">
-                  <thead>
-                    <tr className="text-right text-muted">
-                      <th className="py-1 pr-3 text-left font-normal">Year</th>
-                      <th className="py-1 pr-3 font-normal">TMF deforested</th>
-                      <th className="py-1 pr-3 font-normal">TMF degraded</th>
-                      <th className="py-1 font-normal">Hansen tree cover loss</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {years.map((year) => {
-                      const tmf = answer.tmf === NOT_AVAILABLE ? undefined : answer.tmf.find((r) => r.year === year);
-                      const hansen = answer.hansen === NOT_AVAILABLE ? undefined : answer.hansen.find((r) => r.year === year);
-                      return (
-                        <tr key={year} className="border-t border-line text-right">
-                          <td className="py-1 pr-3 text-left">{year}</td>
-                          <td className="py-1 pr-3">{tmf ? hectares(tmf.deforestation) : <NotAvailable />}</td>
-                          <td className="py-1 pr-3">{tmf ? hectares(tmf.degradation) : <NotAvailable />}</td>
-                          <td className="py-1">{hansen ? hectares(hansen.loss) : <NotAvailable />}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {answer.tmf === NOT_AVAILABLE && (
-              <p data-tmf>
-                JRC TMF: <NotAvailable />, {COUNTRY_NOT_IN_DATASET}
-              </p>
-            )}
-            {answer.hansen === NOT_AVAILABLE && (
-              <p data-hansen>
-                Hansen: <NotAvailable />, {COUNTRY_NOT_IN_DATASET}
-              </p>
-            )}
-            <Source name={answer.sources.tmf.name} link={answer.sources.tmf.link} detail={answer.sources.tmf.version}>Free of charge, without restriction of use.</Source>
-            <Source name={answer.sources.hansen.name} link={answer.sources.hansen.link} detail={answer.sources.hansen.version}>CC BY 4.0.</Source>
-          </div>
-        </section>
-      )}
-      </ResultPane>
     </div>
+  );
+}
+
+/* The two datasets' tables, each in its own tile with its words and its source line under it:
+ * side by side from 1024 wide, stacked below (plan 6, task 5). */
+function CountryResult({ answer }: { answer: CountryAnswer }) {
+  /* Every year either dataset has, in both tables, so a year one lacks reads Not available rather
+   * than vanishing (plan 6 wrap-up, M4: São Tomé and Príncipe has TMF for 2021 only). */
+  const tmf = answer.tmf === NOT_AVAILABLE ? [] : answer.tmf;
+  const hansen = answer.hansen === NOT_AVAILABLE ? [] : answer.hansen;
+  const years = [...new Set([...tmf.map((r) => r.year), ...hansen.map((r) => r.year)])].sort();
+  return (
+    <section data-country className={TILES}>
+      <h3 className="text-17 font-medium">{answer.country.name}</h3>
+
+      <div data-background className={TILE}>
+        <TileHead icon={<GlobeIcon />} text={BACKGROUND_LABEL} />
+        <p data-risk>{riskSentence(answer.sources.eu.name, answer.country.name, answer.country.euName, answer.risk)}</p>
+        <Source name={answer.sources.eu.name} link={answer.sources.eu.link} detail={answer.sources.eu.date}>Read from the Official Journal.</Source>
+      </div>
+
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div data-table="tmf" className={TILE}>
+          <TileHead icon={<TreeIcon />} text={BACKGROUND_LABEL} />
+          <p className="text-13">{TMF_COUNTRY_WORDS}</p>
+          {answer.tmf === NOT_AVAILABLE ? (
+            <p data-tmf>
+              JRC TMF: <NotAvailable />, {COUNTRY_NOT_IN_DATASET}
+            </p>
+          ) : (
+            <table className={TABLE}>
+              <thead>
+                <tr className={TABLE_HEAD}>
+                  <th className={`${TH} text-left`}>Year</th>
+                  <th className={`${TH} text-right`}>TMF deforested</th>
+                  <th className={`${TH} text-right`}>TMF degraded</th>
+                </tr>
+              </thead>
+              <tbody>
+                {years.map((year) => {
+                  const r = tmf.find((row) => row.year === year);
+                  return (
+                    <tr key={year} className={TABLE_ROW}>
+                      <td className={TD}>{year}</td>
+                      <td className={`${TD} text-right`}>{r ? hectares(r.deforestation) : <NotAvailable />}</td>
+                      <td className={`${TD} text-right`}>{r ? hectares(r.degradation) : <NotAvailable />}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+          <Source name={answer.sources.tmf.name} link={answer.sources.tmf.link} detail={answer.sources.tmf.version}>Free of charge, without restriction of use.</Source>
+        </div>
+
+        <div data-table="hansen" className={TILE}>
+          <TileHead icon={<ChartIcon />} text={BACKGROUND_LABEL} />
+          <p className="text-13">{HANSEN_COUNTRY_WORDS}</p>
+          {answer.hansen === NOT_AVAILABLE ? (
+            <p data-hansen>
+              Hansen: <NotAvailable />, {COUNTRY_NOT_IN_DATASET}
+            </p>
+          ) : (
+            <table className={TABLE}>
+              <thead>
+                <tr className={TABLE_HEAD}>
+                  <th className={`${TH} text-left`}>Year</th>
+                  <th className={`${TH} text-right`}>Hansen tree cover loss</th>
+                </tr>
+              </thead>
+              <tbody>
+                {years.map((year) => {
+                  const r = hansen.find((row) => row.year === year);
+                  return (
+                    <tr key={year} className={TABLE_ROW}>
+                      <td className={TD}>{year}</td>
+                      <td className={`${TD} text-right`}>{r ? hectares(r.loss) : <NotAvailable />}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+          <Source name={answer.sources.hansen.name} link={answer.sources.hansen.link} detail={answer.sources.hansen.version}>CC BY 4.0.</Source>
+        </div>
+      </div>
+    </section>
   );
 }

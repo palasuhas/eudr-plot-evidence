@@ -50,9 +50,9 @@
  */
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CloseIcon, GlyphButton } from "./icons";
-import { FILLED, SEGMENTED, SEGMENTED_OPTION } from "./ui";
+import { FILLED, OUTLINE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
 import { announcer, Busy } from "./Waiting";
-import { LOOK_UP, LOOKING_UP, RESULT_SHOWN } from "@/lib/wording";
+import { LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT_SHOWN } from "@/lib/wording";
 
 export type Way = "draw" | "circle" | "file" | "spot" | "country";
 export type Owner = "plot" | "spot" | "country";
@@ -101,8 +101,8 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
   return (
     <Context value={{ way, owner: pane.owner, turn: pane.turn, setOwner, ask }}>
       <main className="workspace">
-        <div className="area-head px-6 pt-8 pb-4">{head}</div>
-        <fieldset className="area-ways px-6 pb-3">
+        <div className="area-head px-6 pt-5 pb-3">{head}</div>
+        <fieldset className="area-ways px-6 pb-2">
           <legend className="sr-only">How to give the plot</legend>
           <div className={SEGMENTED}>
             {WAYS.map(([value, label]) => (
@@ -167,7 +167,7 @@ export function ResultPane({ id, children }: { id: Owner; children: ReactNode })
           setOwner(null);
         }
       }}
-      className={`area-pane flex min-h-0 flex-col border-line bg-raised md:w-100 md:border-l ${closing ? "animate-sink" : "animate-rise"}`}
+      className={`area-pane flex min-h-0 flex-col border-line bg-raised [--fill:var(--color-raised)] [--tile:var(--color-overlay)] md:mr-6 md:mb-6 md:w-100 md:rounded-panel md:border ${closing ? "animate-sink" : "animate-rise"}`}
     >
       <PaneBody onClose={() => setClosedTurn(turn)}>{children}</PaneBody>
     </aside>
@@ -189,9 +189,17 @@ function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode
       onClose={onClose}
       /* A tap on the backdrop lands on the dialog itself, never on its contents. */
       onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
-      className="mx-0 mt-auto mb-0 hidden max-h-5/6 open:flex w-full max-w-none flex-col rounded-t-panel bg-raised p-0 text-ink shadow-float backdrop:bg-ink/40"
+      className="mx-0 mt-auto mb-0 hidden max-h-5/6 open:flex w-full max-w-none flex-col rounded-t-panel bg-raised [--fill:var(--color-raised)] [--tile:var(--color-overlay)] p-0 text-ink shadow-float backdrop:bg-ink/40"
     >
+      {/* The mockup's handle: drawn only, since the sheet closes by its buttons, Escape or a tap above. */}
+      <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-outline" />
       <PaneBody onClose={() => dialog.current?.close()}>{children}</PaneBody>
+      {/* A second choice, never a second filled button beside the page's own (plan 6, task 9). */}
+      <div className="shrink-0 border-t border-line px-6 py-3">
+        <button type="button" data-look-up-another onClick={() => dialog.current?.close()} className={OUTLINE}>
+          {LOOK_UP_ANOTHER}
+        </button>
+      </div>
     </dialog>
   );
 }

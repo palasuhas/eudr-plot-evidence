@@ -20,6 +20,11 @@
  *     downloaded (task 13).
  *   - A file of several plots, pasted, chosen or built from a CSV, can have every plot looked up
  *     in one go (task 15, ./PlotQueue.tsx).
+ *   - Laid out from the mockup of plan 6, task 6: "The file" is a fold, open until a result is on
+ *     screen; the result opens with the count chip and three summary tiles, then one fold per plot
+ *     with a fault, each fault beside its EU source; the changes S3 can make are a fold too, open
+ *     whenever there is one to offer (owner, 2026-11-16). Every fold opens and shuts by a click or
+ *     the keyboard.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -36,10 +41,11 @@
  * → ../lib/file-check.ts, ../app/api/file-check/route.ts, ../lib/eu-file-rules.ts, ../lib/file-correct.ts,
  *   ../lib/spreadsheet.ts, ../app/api/spreadsheet/route.ts
  */
-import { CHIP, ERROR, FIELD, FILLED, FRAME, GREY, OUTLINE } from "@/components/ui";
-import { useMemo, useState } from "react";
+import { CHIP, COUNT, ERROR, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FRAME, GREY, LINK, OUTLINE, SUMMARY_TILE, TILES } from "@/components/ui";
+import { AlertIcon, ChevronIcon, LayersIcon, ScanIcon, WrenchIcon } from "@/components/icons";
+import { useMemo, useState, type ReactNode } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
-import { GEOMETRY_TYPES, placesToFix, type FileCheck as Result } from "@/lib/file-check";
+import { GEOMETRY_TYPES, placesToFix, plotPlaces, type FileCheck as Result } from "@/lib/file-check";
 import { MAX_BODY_BYTES, featuresOf } from "@/lib/geometry";
 import { decodeText } from "@/lib/file-text";
 import { PlotQueue } from "@/components/PlotQueue";
@@ -70,6 +76,10 @@ import {
   othersBrokeNone,
   plotLabel,
   plotsChecked,
+  plotCount,
+  SUMMARY_CHECKED,
+  SUMMARY_TO_FIX,
+  SUMMARY_NONE,
 } from "@/lib/wording";
 
 
@@ -81,7 +91,7 @@ function Sources({ sources }: { sources: readonly EuSource[] }) {
         {sources.map(({ page, section }, i) => (
           <span key={i}>
             {i > 0 && "; "}
-            <a href={EU_PAGES[page].url} className="underline" target="_blank" rel="noreferrer">
+            <a href={EU_PAGES[page].url} className={LINK} target="_blank" rel="noreferrer">
               {EU_PAGES[page].title}
             </a>
             , {section}
@@ -95,10 +105,14 @@ function Sources({ sources }: { sources: readonly EuSource[] }) {
 function Rule({ code, where }: { code: EuRuleCode; where?: string }) {
   const { sentence, sources } = EU_FILE_RULES[code];
   return (
-    <li data-fault={code} className="flex flex-col gap-1">
-      <p>{sentence}</p>
-      {where && <p className="text-13 text-muted">{where}</p>}
-      <Sources sources={sources} />
+    <li data-fault={code} className="grid gap-1 md:grid-cols-2 md:gap-4">
+      <div className="flex flex-col gap-1">
+        <p>{sentence}</p>
+        {where && <p className="text-13 text-muted">{where}</p>}
+      </div>
+      <div className="md:border-l md:border-line md:pl-4">
+        <Sources sources={sources} />
+      </div>
     </li>
   );
 }
@@ -114,20 +128,32 @@ function Report({ result }: { result: Result }) {
   const broken = result.plots.map((plot, i) => ({ plot, i })).filter(({ plot }) => plot.faults.length || plot.crossingsUnchecked);
   const clean = result.plots.length - broken.length;
   return (
-    <div className="flex flex-col gap-4">
+    <div className={TILES}>
       <p className="text-13 text-muted">{plotsChecked(result.plots.length)}</p>
+      <div data-summary className="grid gap-4 sm:grid-cols-3">
+        <Summary icon={<LayersIcon />} count={plotCount(result.plots.length)} label={SUMMARY_CHECKED} />
+        <Summary icon={<AlertIcon />} count={plotCount(broken.length)} label={SUMMARY_TO_FIX} />
+        <Summary icon={<ScanIcon />} count={plotCount(clean)} label={SUMMARY_NONE} />
+      </div>
       {broken.length > 0 && (
-      <div tabIndex={0} role="region" aria-label="Faults by plot" data-faults className={`${FRAME} flex flex-col gap-4 py-3`}>
-      {broken.map(({ plot, i }) => (
-        <section key={i} data-plot-check className="flex flex-col gap-2">
-          <h3 className="font-semibold">{plotLabel(plot.name, i)}</h3>
-          <ul className="flex flex-col gap-3">
-            {plot.faults.map((fault) => (
-              <Rule key={fault.code} code={fault.code} where={faultWhere(fault.where, fault.count)} />
-            ))}
-          </ul>
-          {plot.crossingsUnchecked && <p className="text-13">{CROSSINGS_UNCHECKED}</p>}
-        </section>
+      <div tabIndex={0} role="region" aria-label="Faults by plot" data-faults className={`${FRAME} flex flex-col gap-2 border-y-0`}>
+      {/* The first plot's fold starts open, as the mockup draws it; the rest wait to be opened. */}
+      {broken.map(({ plot, i }, n) => (
+        <details key={i} data-plot-check open={n === 0} className={FOLD}>
+          <summary className={FOLD_SUMMARY}>
+            <ChevronIcon />
+            <h3 className="font-semibold">{plotLabel(plot.name, i)}</h3>
+            <span className={`${CHIP} ml-auto`}>{faultCount(plotPlaces(plot))}</span>
+          </summary>
+          <div className={FOLD_BODY}>
+            <ul className="flex flex-col gap-3">
+              {plot.faults.map((fault) => (
+                <Rule key={fault.code} code={fault.code} where={faultWhere(fault.where, fault.count)} />
+              ))}
+            </ul>
+            {plot.crossingsUnchecked && <p className="text-13">{CROSSINGS_UNCHECKED}</p>}
+          </div>
+        </details>
       ))}
       </div>
       )}
@@ -142,6 +168,19 @@ function Report({ result }: { result: Result }) {
           <Sources sources={TYPE_II_COUNTRY.sources} />
         </div>
       )}
+    </div>
+  );
+}
+
+/* A summary tile: a glyph, a count of plots and what they are. Every count is the server's. */
+function Summary({ icon, count, label }: { icon: ReactNode; count: string; label: string }) {
+  return (
+    <div className={SUMMARY_TILE}>
+      <span className="text-muted">{icon}</span>
+      <div className="flex flex-col">
+        <span className={COUNT}>{count}</span>
+        <span className="text-13 text-body">{label}</span>
+      </div>
     </div>
   );
 }
@@ -179,10 +218,20 @@ function Corrections({ file, result }: { file: unknown; result: Extract<Result, 
   if (list.length === 0) return needsYou ? <p className="text-13">{NEEDS_YOU}</p> : null;
 
   return (
-    <section data-corrections className="flex flex-col gap-3">
-      <h3 className="font-semibold">{CORRECTIONS_HEADING}</h3>
+    /* Open from the start: it shows only when a fix is on offer, and a shut one was easy to miss
+     * (owner, 2026-11-16, review P6V-8). */
+    <details open data-corrections className={FOLD}>
+      <summary className={FOLD_SUMMARY}>
+        <ChevronIcon />
+        <span className="text-muted">
+          <WrenchIcon />
+        </span>
+        <h3 className="font-semibold">{CORRECTIONS_HEADING}</h3>
+      </summary>
+      <div className={FOLD_BODY}>
       <p className="text-13">{CORRECTIONS_HINT}</p>
-      <ul tabIndex={0} role="region" aria-label={CORRECTIONS_HEADING} className={`${FRAME} flex flex-col gap-2 py-2`}>
+      <div className="flex flex-col gap-3 md:flex-row md:items-end">
+      <ul tabIndex={0} role="region" aria-label={CORRECTIONS_HEADING} className={`${FRAME} flex min-w-0 flex-1 flex-col gap-2 py-2`}>
         {list.map((c) => (
           <li key={c.id}>
             <label className="flex items-start gap-2">
@@ -205,11 +254,13 @@ function Corrections({ file, result }: { file: unknown; result: Extract<Result, 
           </li>
         ))}
       </ul>
-      <button type="button" onClick={() => download(applyCorrections(file, ticked), "corrected.geojson")} disabled={ticked.size === 0} className={`${OUTLINE} self-start`}>
+      <button type="button" onClick={() => download(applyCorrections(file, ticked), "corrected.geojson")} disabled={ticked.size === 0} className={`${OUTLINE} self-start md:self-end`}>
         {DOWNLOAD_CORRECTED}
       </button>
+      </div>
       {needsYou && <p className="text-13">{NEEDS_YOU}</p>}
-    </section>
+      </div>
+    </details>
   );
 }
 
@@ -275,6 +326,8 @@ export function FileCheck() {
   const [result, setResult] = useState<{ check: Result; file: unknown; text: string; problems?: RowProblem[] } | null>(null);
   const [sheet, setSheet] = useState<{ columns: Column[]; csv: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /* "The file" is open until a result is on screen, then shut; a person can open it again. */
+  const [fileOpen, setFileOpen] = useState(true);
 
   async function check() {
     setError(null);
@@ -290,6 +343,7 @@ export function FileCheck() {
       }
       const sent = await send<Result>("/api/file-check", { geojson: text });
       setResult("answer" in sent ? { check: sent.answer, file: parsed(text), text } : null);
+      if ("answer" in sent) setFileOpen(false);
       setError("error" in sent ? sent.error : null);
     });
   }
@@ -301,15 +355,20 @@ export function FileCheck() {
       if ("answer" in sent) {
         const { file, problems, check } = sent.answer;
         setResult({ check, file, text: JSON.stringify(file), problems });
+        setFileOpen(false);
       }
       setError("error" in sent ? sent.error : null);
     });
   }
 
   return (
-    <div className="mt-6 flex flex-col">
-      <section aria-labelledby="file-section" className="flex flex-col gap-3">
-      <h2 id="file-section" className="text-17 font-semibold">{FILE_SECTION}</h2>
+    <div className={`mt-4 ${TILES}`}>
+      <details open={fileOpen} onToggle={(e) => setFileOpen(e.currentTarget.open)} data-file-section className={FOLD}>
+      <summary className={FOLD_SUMMARY}>
+        <ChevronIcon />
+        <h2 id="file-section" className="text-17 font-semibold">{FILE_SECTION}</h2>
+      </summary>
+      <div className={FOLD_BODY}>
       <form action={check} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-13 text-muted">Paste a GeoJSON plot file or a spreadsheet saved as CSV, or choose one</span>
@@ -342,12 +401,14 @@ export function FileCheck() {
         </p>
       )}
       {sheet && <ColumnPicker key={sheet.csv} columns={sheet.columns} since={since} onBuild={(choice) => build(sheet.csv, choice)} />}
-      </section>
+      </div>
+      </details>
       {result && (
-        <section aria-live="polite" aria-labelledby="found-section" data-file-check className="mt-4 flex flex-col gap-4 border-t border-line pt-4">
-          <div className="flex items-center gap-2">
+        <section aria-live="polite" aria-labelledby="found-section" data-file-check className={TILES}>
+          <div className="flex items-center gap-3">
             <h2 id="found-section" className="text-17 font-semibold">{FOUND_SECTION}</h2>
             <span data-fault-count className={CHIP}>
+              <AlertIcon />
               {faultCount(placesToFix(result.check, result.problems?.length))}
             </span>
           </div>

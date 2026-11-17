@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-16._
+_Updated 2026-11-17._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only.
@@ -158,11 +158,12 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   picked per lookup from a file. **An unattended run on 2026-11-13 landed tasks 1 to 7, 9 and 10 on
   `plan/plot-lookup`, and they reached `main` on 2026-11-14** through
   [PR #3](https://github.com/palasuhas/eudr-plot-evidence/pull/3) at `49ee0aa`, after a diff and
-  security review whose fixes went onto the branch first. The merge came **before task 8's firewall
-  rules**, which the plan had asked for first (see *Open*). A plot drawn on a map, a circle or a GeoJSON file is
+  security review whose fixes went onto the branch first. The merge came before task 8's firewall
+  rules, which the plan had asked for first; the owner published them on 2026-11-17 as plan 4's
+  shared rule. A plot drawn on a map, a circle or a GeoJSON file is
   looked up in GFC2020 and Hansen, with satellite pictures on request, a country lookup and a
   sources page. JRC TMF is read for countries only, the owner's choice after the run (Q4): its
-  download cannot be read in pieces. Task 8 is the owner's and task 11 waits on it. The
+  download cannot be read in pieces. Task 8 is done (2026-11-17); task 11 waits on plan 4. The
   nine questions the run answered are in
   [`plans/3-plot-lookup/plot-lookup-questions.md`](plans/3-plot-lookup/plot-lookup-questions.md).
   Before it was written the owner ruled on plan 2's three open recommendations: a
@@ -175,7 +176,7 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   design; three AI features through OpenRouter for signed-in people (s11, s12, s13); the evidence
   sheet (s07); then plan 3's last two tasks, an interface review, the README, a security pass, the
   reviewed pull request, known plots run on the live site, and the talk. It is in
-  [`plans/4-finish/`](plans/4-finish/finish.md), 25 tasks, written 2026-11-15 and **approved by
+  [`plans/4-finish/`](plans/4-finish/finish.md), 25 tasks (26 since 2026-11-17), written 2026-11-15 and **approved by
   the owner the same day**, with its open questions settled: Neon kept (the owner asks the STL), Case
   2, 20 AI calls a day, accounts erased after 12 months unused, GDPR terms checked and stated, outline
   and slides for the talk. This closes atlas decision d07 and reverses d08, both updated in the atlas
@@ -187,7 +188,7 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   evidence sheet and the whole-file lookup. Vercel deployed `b4d7b73` to production. The review's
   findings and fixes are recorded in plan 4's task list. Its eight answered questions, confirmed by the owner
   the same day, are in [`plans/4-finish/finish-questions.md`](plans/4-finish/finish-questions.md).
-  Every other task waits on the owner's steps in tasks 2 and 3.
+  Tasks 2 and 3, the owner's, were done on 2026-11-17, and task 26 was added that day.
 - **Three rival tools were tried by hand on 2026-11-13** (atlas task t06, now closed): Polygon One,
   WHISP and EUDR Tools, with made-up plots only. The file check is crowded; S3's difference is named
   maps, pictures and no verdict. The record is
@@ -213,10 +214,22 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   page mockups, with ten screenshots of the branch at `a9ec3d5`, is in
   [`plans/5-interface/chatgpt-design-brief/`](plans/5-interface/chatgpt-design-brief/). ChatGPT's 40
   mockups came back the same day, and [plan 6](plans/6-redesign/redesign.md) was written from the
-  owner's picks among them: not approved as a whole, not started. **The owner lifted the ban on
+  owner's picks among them: not approved as a whole. **The owner lifted the ban on
   result labels the same day** (P6D-21): a result may carry a coloured label or tick saying what a
   named map shows, never a legal conclusion. No label is built yet. Plan 5's task 9 is struck for
-  plan 6's review.
+  plan 6's review. **Plan 6's tasks 1 to 6, 8 and 9 are on `main`,** built by an unattended run on
+  2026-11-16 and squash-merged by the owner's word through
+  [PR #6](https://github.com/palasuhas/eudr-plot-evidence/pull/6) at `5f5f916` the same evening:
+  the aubergine palette, Odyss's theme switch, the shared tiles and folds, and the lookup, country,
+  file check, method and phone layouts from the mockups. Vercel reported its deployment of
+  `5f5f916` complete; nobody opened it. The run's 29 answered questions are in
+  [`plans/6-redesign/redesign-questions.md`](plans/6-redesign/redesign-questions.md), for the owner.
+  The PR review found nothing Critical or High; its fixes and the owner's three answers are listed
+  as P6V- in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16).
+  The plot, spot and country results read word for word as before the redesign, against the live
+  JRC server, and the phone check passed live. The owner approved the colours from screenshots of
+  the final build, not on the live app. Tasks 7, 10 to 16 wait on the owner or plan 4; the About
+  page's words are drafted in [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
   it; and no result shows a verdict, risk label, grade, score, seal or badge.
@@ -243,17 +256,20 @@ Waiting on the owner:
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
-  - **Task 2, urgent: the firewall rules** (plan 3's task 8, which plan 3 merged without). Until
-    they are set, anyone can spend the live site's Copernicus allowance through `/api/pictures`. Then
-    the OpenRouter key with a spending cap. Steps and checks are in
+  - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
+    sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
+    owner pasted it into `.env.local` and Vercel. The owner also published one shared rule, *Rate limit the costly routes*, 40 calls a minute per visitor on `/api/lookup`,
+    `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` (plan 3's task 8,
+    FIN-SEC-L6, P4S-M2), and the session's check passed on the live site. Steps are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
-  - **Task 3: ask the STL** whether the graders accept Neon in place of Supabase, then create the two
-    Neon projects.
+  - **Task 3 is done** (2026-11-17): the STL accepts Neon. `eudr-plot-prod` (`muddy-boat-01440213`)
+    and `eudr-plot-dev` (`hidden-base-33086419`, branches `main`, `local`, `preview`) are in
+    Frankfurt on Postgres 18, Free plan; the 1 CU cap is not possible on Free. **Task 26 was added
+    the same day** (owner): each saved result keeps its original file in a private Neon bucket, set
+    up in the console, read with Amazon's S3 client. Neon's docs were read to check the setup; what
+    they change is in plan 4's *Settled on 2026-11-17*. Next is task 4, which starts with the
+    session's migration and role SQL.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
-  - **Urgent, since PR #4 is live: add Vercel firewall rate limits for `/api/file-check` and
-    `/api/spreadsheet`**, beside task 2's (FIN-SEC-L6, P4S-M2). The owner chose on 2026-11-16 to
-    merge first and add them the same day; until then anyone can call both routes without limit.
-    They hold no key, so the cost is server time only.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
     decide the wrap-up's open items: how the whole-file lookup should share the one request helper
@@ -288,7 +304,24 @@ Waiting on the owner, from plan 2's unattended run:
 
 ## Not verified
 
-**The latest run, 2026-11-16, PR #5's review fixes on `plan/interface` at `cafe0c9`, just before
+**The firewall check, 2026-11-17, on the live site `eudr-plot-evidence.vercel.app`:**
+`plan/finish`'s `scripts/rate-limit-check.mjs` passed: each of the five limited routes answered
+the app first, then 429, and Vercel refused request 41. `main`'s copy of the script is still the
+older lookup-only one. Not verified: a preview, the window's reset after 60 seconds, and the rule's
+exact condition in the dashboard, which the session did not see. The OpenRouter key in `.env.local`
+was accepted by OpenRouter's key-information route; its copy in Vercel was not seen.
+
+**The latest run, 2026-11-16, PR #6's review fixes on `plan/redesign` at `b614382`, just before
+its merge, on Node.js 26.13.1:** `npm test` 170 of 170 pass; `npm run lint` no problems; `npx next
+typegen` then `npx tsc --noEmit` pass; `npm run build` passes. In a sealed headless Chrome on a
+local production build, the plot-pane, file-check, phone, shell, country, lookup-head, motion and
+result-text checks pass, the last two against the live JRC server; the two new plot-pane steps
+were each seen failing on a planted bug. GitHub's check passed on `b614382`, and Vercel reported
+its deployment of `5f5f916` complete; neither was opened. Not verified: the colours on the live
+app (the owner approved them from screenshots), a real phone, a screen reader, Firefox or Safari,
+including Safari's `::details-content`; each task's row in plan 6's task list says the rest.
+
+**The run before, 2026-11-16, PR #5's review fixes on `plan/interface` at `cafe0c9`, just before
 its merge, on Node.js 26.13.1:** `npm test` 158 of 158 pass; `npm run lint` no problems; `npx next
 typegen` then `npx tsc --noEmit` pass; `npm run build` passes. In a sealed headless Chrome on a
 local production build, the CSP, shell, file-check, phone, motion, result-text, font, map, lookup,
@@ -507,7 +540,12 @@ Everything else the tree cannot settle:
 - Nothing checks colour contrast or motion until the two parked checks return.
 - `npm install` reported 8 moderate vulnerabilities, and npm held back the install script of
   `unrs-resolver`. Neither was looked into.
-- Every Neon fact in plan 1 comes from Neon's docs, read 2026-11-05. Nothing has run against Neon.
+- Every Neon fact in plan 1 comes from Neon's docs, read 2026-11-05. On 2026-11-17 the two projects
+  were created and Neon's docs read again by a research agent; the session re-checked four of its
+  claims at the source (the CLI package, console roles getting BYPASSRLS, the `pg` driver on Vercel,
+  storage keys covering a whole branch). Nothing has run against Neon yet. Neon CLI 9.3.2 is installed
+  globally on the owner's machine; 9.6.0 was younger than npm's seven-day `min-release-age`, and
+  esbuild's install script was left blocked, so whether every CLI command works without it is untested.
 - `docs/decisions/README.md` names `archive/decisions.md`, which exists only once a decision is
   reversed.
 
@@ -518,6 +556,8 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `4ec498d` | `samples/`: sample files to try the app by hand: a clean plot file, one plot per file-check fault, a broken file and a CSV with bad rows; each checked against the app's code, not in a browser |
+| `e40655b` | `architecture.md` brought up to date: the three pages (look-up, `/check`, `/method`), the routes still without a rate limit, and a new section on uploading a file (`2a57a24`, `e40655b`) |
 | `b4d7b73` | Plan 4's tasks 1 and 11 to 15 merged through PR #4 after a diff and security review; its fixes cap the CSV reader while it reads, check ISO codes against the written list, stamp sheets with the server's time, print point plots as full sheets, and add a built file's download |
 | `9c0a592` | `status.md`: the atlas's d07, d08, s12 and s13 updated to match plan 4; docs swept at session end in the commit after it |
 | `caba169` | `CLAUDE.md`: the Neon design is now built by plan 4, and S3 v1 stores saved plots (owner, 2026-11-15) |

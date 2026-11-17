@@ -17,6 +17,9 @@
  *   - A map that could not be reached says so on its own line; the others still show.
  *   - "Print evidence sheet" prints the result alone, with the outline, the date and time the
  *     server stamped on the lookup, and the method page's address (task 14).
+ *   - Laid out from the mockups of plan 6, task 4: drawing tools with their glyphs, the map inset
+ *     as a panel, the looked-up plot outlined on it with its area, and the result as tiles, each
+ *     with its source line inside it.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -26,8 +29,9 @@
  *
  * → ../lib/lookup.ts, ../lib/wording.ts, ./SatellitePictures.tsx
  */
-import { BARE, CHOSEN, ERROR, FIELD, GREY_SM, LABEL, STATUS, STRIP } from "@/components/ui";
-import { useRef, useState } from "react";
+import { BARE, CHOSEN, ERROR, FIELD, GREY_SM, LABEL, LINK, STATUS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
+import { ChartIcon, CircleIcon, OutlineIcon, PointerIcon, TreeIcon } from "@/components/icons";
+import { useMemo, useRef, useState } from "react";
 import { Note } from "@/components/Note";
 import { LookUp, ResultPane, useWorkspace } from "@/components/Workspace";
 import { MODES, type Drawn, type Mode } from "@/components/PlotMap";
@@ -36,7 +40,7 @@ import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import { SatellitePictures } from "@/components/SatellitePictures";
 import { OutlineSketch, PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
-import { Label, Source } from "@/components/Source";
+import { Source, TileHead } from "@/components/Source";
 import type { PlotAnswer, PlotChoices } from "@/lib/lookup";
 import { send } from "@/lib/send";
 import {
@@ -51,6 +55,7 @@ import {
   gfc2020PlotSentence,
   mapUnreachable,
   notCoveredSentence,
+  plotArea,
   plotSize,
 } from "@/lib/wording";
 
@@ -74,7 +79,7 @@ export function PlotResult({ answer, place }: { answer: PlotAnswer; place: Place
   const { gfc2020, hansen } = answer;
   const sheet = useRef<HTMLElement>(null);
   return (
-    <section ref={sheet} data-plot-answer className="flex flex-col gap-4">
+    <section ref={sheet} data-plot-answer className={TILES}>
       {/* The evidence sheet's own header, on paper only (task 14). */}
       <SheetHeader name={answer.plot.name} at={answer.at}>
         <OutlineSketch polygons={answer.plot.polygons} />
@@ -84,8 +89,8 @@ export function PlotResult({ answer, place }: { answer: PlotAnswer; place: Place
         {plotSize(answer.plot.hectares)}
       </p>
 
-      <div data-line="gfc2020" className="flex flex-col gap-1">
-        <Label text={gfc2020.label} />
+      <div data-line="gfc2020" className={TILE}>
+        <TileHead icon={<TreeIcon />} text={gfc2020.label} />
         {gfc2020.value === NOT_AVAILABLE ? (
           <Missing unreachable={gfc2020.unreachable} map={gfc2020.source.name} />
         ) : (
@@ -94,25 +99,25 @@ export function PlotResult({ answer, place }: { answer: PlotAnswer; place: Place
         <Source name={gfc2020.source.name} link={gfc2020.source.link} detail={`version ${gfc2020.source.version}, ${gfc2020.source.date}`}>© European Union, CC BY 4.0.</Source>
       </div>
 
-      <div data-line="hansen" className="flex flex-col gap-2">
-        <Label text={hansen.label} />
+      <div data-line="hansen" className={TILE}>
+        <TileHead icon={<ChartIcon />} text={hansen.label} />
         {hansen.value === NOT_AVAILABLE ? (
           <Missing unreachable={hansen.unreachable} map={hansen.source.name} />
         ) : (
           <>
             <p className="text-13">{HANSEN_PLOT_WORDS}</p>
-            <table className="w-full max-w-sm text-13 tabular-nums">
+            <table className={TABLE}>
               <thead>
-                <tr className="text-muted">
-                  <th className="py-1 pr-3 text-left font-normal">Year</th>
-                  <th className="py-1 text-right font-normal">Tree cover loss, hectares</th>
+                <tr className={TABLE_HEAD}>
+                  <th className={`${TH} text-left`}>Year</th>
+                  <th className={`${TH} text-right`}>Tree cover loss, hectares</th>
                 </tr>
               </thead>
               <tbody>
                 {hansen.value.years.map(({ year, hectares }) => (
-                  <tr key={year} className="border-t border-line">
-                    <td className="py-1 pr-3">{year}</td>
-                    <td className="py-1 text-right">{hectares.toLocaleString("en")}</td>
+                  <tr key={year} className={TABLE_ROW}>
+                    <td className={TD}>{year}</td>
+                    <td className={`${TD} text-right`}>{hectares.toLocaleString("en")}</td>
                   </tr>
                 ))}
               </tbody>
@@ -132,9 +137,12 @@ export function PlotResult({ answer, place }: { answer: PlotAnswer; place: Place
 
 /* A tool in use looks chosen, as every chosen thing does (review P5D-5). */
 const TOOL = `${GREY_SM} ${CHOSEN}`;
+const TOOL_ICONS = { polygon: <OutlineIcon />, circle: <CircleIcon />, select: <PointerIcon /> };
+/* The mockup's thin upright rule between the tools, Clear and the note. */
+const DIVIDER = <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />;
 
 export function PlotLookup() {
-  const { way, ask } = useWorkspace();
+  const { way, ask, owner } = useWorkspace();
   const { since, run } = useWaiting();
   const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent } | null>(null);
   const [choices, setChoices] = useState<PlotChoices["choices"] | null>(null);
@@ -149,6 +157,14 @@ export function PlotLookup() {
   const mine = way === "draw" || way === "circle" || way === "file";
   /* The drawing hint stays on the map until the first shape is finished (owner, 2026-11-16, P5R-12). */
   const [drawnOnce, setDrawnOnce] = useState(false);
+
+  /* Made once per answer, so the map zooms to the plot when it arrives and not on every redraw, and
+   * drawn only while this plot's result holds the pane (wrap-up, M1). */
+  const shown = owner === "plot" ? answer : null;
+  const looked = useMemo(
+    () => (shown ? { polygons: shown.result.plot.polygons, area: plotArea(shown.result.plot.hectares) } : null),
+    [shown],
+  );
 
   /* A failed pick keeps the list, so another plot can be picked; a failed new file clears it. */
   async function lookUp(place: PlaceSent, pick = false) {
@@ -170,12 +186,15 @@ export function PlotLookup() {
         <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Drawing tools">
           {MODES.map(([name, label]) => (
             <button key={name} type="button" aria-pressed={mode === name} onClick={() => setMode(name)} className={TOOL}>
+              {TOOL_ICONS[name]}
               {label}
             </button>
           ))}
+          {DIVIDER}
           <button type="button" disabled={!drawn} onClick={() => setClear((n) => n + 1)} className={BARE}>
             {CLEAR_SHAPE}
           </button>
+          {DIVIDER}
           <Note name="How to draw">{MAP_HINT}</Note>
         </div>
         {/* Drawn only in the shown strip, so a wait runs one timer, not three (review P5D-4). */}
@@ -248,12 +267,14 @@ export function PlotLookup() {
         </p>
       )}
 
-      <div hidden={way === "country"} className="area-map relative min-h-80">
+      {/* Inset as a panel from 768 wide, as the mockups draw it; a phone gives it the full width. */}
+      <div hidden={way === "country"} className="area-map relative min-h-80 overflow-hidden border-line md:mx-6 md:mb-6 md:rounded-panel md:border">
         <PlotMap
           file={text}
           /* Only Draw draws: under any other way a click on the map starts nothing (review P5D-2). */
           mode={way === "draw" ? mode : "static"}
           clear={clear}
+          plot={looked}
           onDrawn={(shape) => {
             setDrawn(shape);
             if (shape) setDrawnOnce(true);
@@ -294,7 +315,7 @@ export function PlotLookup() {
                           },
                         }, true)
                       }
-                      className="underline"
+                      className={LINK}
                     >
                       {choice.name ?? `Plot ${i + 1}`}: {plotSize(choice.hectares ?? 0)}
                     </button>

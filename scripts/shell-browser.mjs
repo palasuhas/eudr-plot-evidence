@@ -15,6 +15,7 @@
  *     without the accent, the window does not scroll at 1440 by 900, each page shows at most one
  *     filled button at a time, the rail is reached by Tab alone, a glyph's name shows on keyboard focus
  *     without taking focus, and the note opens below its button and closes on Escape.
+ *   - The theme switch (plan 6, task 2): each of its glyphs is reached by Tab, and Enter applies one.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -63,7 +64,7 @@ await withServer(
         await page.resize(1440, 900)
         await page.go(`${base}/`)
         await page.wait('document.querySelector("button[aria-pressed=true]")')
-        await page.run('[...document.querySelectorAll("button")].find(b => b.textContent === "Dark").click()')
+        await page.run('document.querySelector("[data-rail] button[aria-label=Dark]").click()')
         // The theme crossfades (plan 5, task 8), so it applies a frame after the press.
         await page.wait(`document.documentElement.dataset.theme === 'dark'`, { timeout: 3000 })
         await page.onNewDocument(
@@ -72,11 +73,16 @@ await withServer(
         )
         await page.go(`${base}/`)
         assert.equal(await page.run('window.__themeBeforeBody'), 'dark', 'the chosen theme was not applied before the body')
-        assert.equal(await page.run('document.querySelector("button[aria-pressed=true]")?.textContent'), 'Dark')
+        assert.equal(await page.run('document.querySelector("[aria-label=Theme] button[aria-pressed=true]")?.getAttribute("aria-label")'), 'Dark')
         // The rail's switch and the phone drawer's switch read one theme (P5R-11).
-        assert.deepEqual(await page.run('[...document.querySelectorAll("[aria-label=Theme] button[aria-pressed=true]")].map((b) => b.textContent)'), ['Dark', 'Dark'], 'the two theme switches disagree')
+        assert.deepEqual(await page.run('[...document.querySelectorAll("[aria-label=Theme] button[aria-pressed=true]")].map((b) => b.getAttribute("aria-label"))'), ['Dark', 'Dark'], 'the two theme switches disagree')
+        // And at once, with no reload: a choice in the drawer's switch shows in the rail's (plan 6
+        // wrap-up, H1; Odyss's switch keeps its own state, so this failed before the fix).
+        await page.run('document.querySelector("[data-drawer] [aria-label=Theme] button[aria-label=Light]").click()')
+        await page.wait(`document.documentElement.dataset.theme === 'light'`, { timeout: 3000 })
+        await page.wait(`document.querySelector("[data-rail] [aria-label=Theme] button[aria-pressed=true]")?.getAttribute("aria-label") === "Light"`, { timeout: 3000 })
         assert.deepEqual(await page.run('window.__errors'), [], 'script errors after choosing Dark')
-        console.log('ok   choosing Dark survives a reload, applied before the body was drawn')
+        console.log('ok   choosing Dark survives a reload, applied before the body was drawn, and a choice in one switch shows in the other at once')
 
         // --- the frame (plan 5, task 3) ------------------------------------------------------
         // Back to following the computer, so the emulated theme below is the one drawn.
@@ -114,6 +120,25 @@ await withServer(
         }
         assert.deepEqual(reached.slice(0, 4), ['EUDR plot evidence', 'Look up a plot', 'Check a plot file', 'Sources and method'], 'the rail by Tab')
         console.log('ok   the rail is reached by Tab alone, in order')
+
+        // The theme switch (plan 6, task 2): Tab reaches each of its three glyphs, and Enter on
+        // one applies it. Tab on from the rail's last page until a theme glyph holds focus.
+        // Enter carries its character, as a real key press does, or the browser presses nothing.
+        const key = async (name, code, vk) => {
+          await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: vk, ...(name === 'Enter' ? { text: '\r' } : {}) })
+          await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode: vk })
+        }
+        const themes = []
+        for (let i = 0; i < 8 && themes.length < 3; i++) {
+          const label = await page.run(`document.activeElement?.closest('[data-rail] [aria-label=Theme]') ? document.activeElement.getAttribute('aria-label') : ''`)
+          if (label && !themes.includes(label)) themes.push(label)
+          if (themes.length < 3) await key('Tab', 'Tab', 9)
+        }
+        assert.deepEqual([...themes].sort(), ['Dark', 'Light', 'System'], 'the theme switch by Tab')
+        await page.run(`document.querySelector('[data-rail] button[aria-label=Light]').focus()`)
+        await key('Enter', 'Enter', 13)
+        await page.wait(`document.documentElement.dataset.theme === 'light'`, { timeout: 3000 })
+        console.log('ok   the theme switch is reached by Tab, and Enter on a glyph applies it')
 
         // Tab on to the note's button: its name shows, and focus stays on the button.
         for (let i = 0; i < 6; i++) {

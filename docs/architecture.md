@@ -15,7 +15,8 @@ map is read, and why nothing about the spot is kept, without reading any code.
   The only thing kept in memory is the map's own header, which holds no location.
 - **Drawn from [plan 2, the scaffold](plans/2-scaffold/scaffold.md) before the code, and checked
   against the code once it was built** (2026-11-13). "The pieces" was redrawn for
-  [plan 3](plans/3-plot-lookup/plot-lookup.md) at its unattended run the same day; the step-by-step
+  [plan 3](plans/3-plot-lookup/plot-lookup.md) at its unattended run the same day, and again on
+  2026-11-17 for the three pages plans 5 and 6 made; the step-by-step
   pictures below still follow plan 2's single spot. Where the build changed the design, the text
   below says so. GitHub draws the diagrams by itself, so the project needs no extra package.
 
@@ -44,7 +45,9 @@ flowchart TB
     uptime("Uptime check<br/>Asks if the app is up")
 
     subgraph vercel["Vercel, Frankfurt: Next.js"]
-        page("Entry page<br/>Map, plot, file check, spot and country forms")
+        page("Look-up page, /<br/>Map; plot, spot and country forms")
+        checkpage("File check page, /check<br/>Plot file or CSV, then every plot looked up")
+        method("Method page, /method<br/>Sources, from the readers' own details")
         lookup("Lookup route<br/>Checks the plot, reads both maps")
         filecheck("File check route<br/>Checks a plot file against the EU's rules")
         sheet("Spreadsheet route<br/>Reads a CSV, builds a plot file")
@@ -63,9 +66,12 @@ flowchart TB
     end
 
     person --> page
+    person --> checkpage
+    person --> method
     page --> lookup
-    page --> filecheck
-    page --> sheet
+    checkpage --> filecheck
+    checkpage --> sheet
+    checkpage --> lookup
     page --> pictures
     page --> country
     page --> basemap
@@ -81,7 +87,7 @@ flowchart TB
     classDef used fill:#E1F5EE,stroke:#0F6E56,color:#085041
     classDef later fill:#FFFFFF,stroke:#888780,color:#5F5E5A,stroke-dasharray: 5 4
     class person,uptime person
-    class page,lookup,filecheck,sheet,pictures,country,basemap,health own
+    class page,checkpage,method,lookup,filecheck,sheet,pictures,country,basemap,health own
     class jrc,hansen,sentinel,ofm used
     class tmf later
     style vercel fill:#EEEDFE,stroke:#534AB7,color:#3C3489
@@ -99,8 +105,11 @@ flowchart TB
   → [`plans/3-plot-lookup/plot-lookup.md`](plans/3-plot-lookup/plot-lookup.md#settled-on-2026-11-13)
 - **The file check and spreadsheet routes call nothing outside the app** (plan 4, tasks 11 and 13).
   They read the person's file on the server, check it against the rules in `src/lib/eu-file-rules.ts`
-  and send back what they found; nothing is kept. The corrected file and the whole-file lookup run in
-  the browser, the second through the same lookup route as any plot.
+  and send back what they found; nothing is kept. Both sit on their own page, `/check`, since plan 5.
+  The corrected file and the whole-file lookup run in the browser, the second through the same
+  lookup route as any plot.
+- **The method page calls nothing.** It is built on the server from the same source details the
+  map readers use, so its versions and licences cannot drift from theirs.
 - **The health route touches nothing outside the app,** so an uptime check never wakes a map
   server or spends an allowance.
 - **The server runs in Frankfurt,** set in `vercel.json` as `fra1`, near the users in Germany.
@@ -156,10 +165,13 @@ flowchart TB
 - **One door for every shape.** A typed point goes through the same server-side check that drawn
   and uploaded outlines will use later, so one test covers all of them (plan 2, task 7).
 - **The size cap sits below Vercel's.** Vercel refuses a request over 4.5 MB before the app sees
-  it, in Vercel's words. The one door refuses at 4 MB, in its own, and the lookup sets 1 KB, since
-  a point is under 100 bytes. Too large answers 413; a bad coordinate 400.
+  it, in Vercel's words. The one door refuses at 4 MB, in its own, and the lookup refuses a single
+  spot over 1 KB, since a point is under 100 bytes. Too large answers 413; a bad coordinate 400.
 - **A visitor gets 30 lookups a minute.** A Vercel firewall rule answers "too many requests" past
-  that, before the app runs, so nobody can make the server hammer JRC's (plan 2, task 10).
+  that, before the app runs, so nobody can make the server hammer JRC's (plan 2, task 10). The
+  picture, file check and spreadsheet routes have no limit yet. A Vercel Hobby project gets one
+  rate-limit rule, so the owner chose one shared rule of 40 a minute over all of them (2026-11-16);
+  it waits on the owner's steps in [plan 4, task 2](plans/4-finish/finish-tasks.md).
 - **Latitude runs from −90 to 90 and longitude from −180 to 180.** The EU's own rules for plot
   files, its six-decimal precision among them, are the file check's, in `src/lib/eu-file-rules.ts`
   (plan 4, task 1).
@@ -206,7 +218,7 @@ sequenceDiagram
     participant S as App server (back end)<br/>Next.js on Vercel
     participant J as JRC map server
     rect rgb(255, 255, 255)
-    B->>S: 1. Open the entry page
+    B->>S: 1. Open the look-up page
     S->>B: 2. Send the page, with a fresh script policy
     B->>S: 3. Look up this coordinate
     Note over S: Checks size and range, or refuses in plain words
@@ -261,6 +273,85 @@ sequenceDiagram
   lookup reads its two index entries by range (Q4 in plan 2's questions).
 - **The map-reading code is marked server-only,** so a page that pulled it into the browser would
   fail the build. → [`decisions/code.md`](decisions/code.md#the-servers-own-code-is-marked-server-only)
+
+## Uploading a file
+
+There are two ways in: one plot file on the look-up page, and a whole plot file or spreadsheet on
+the file check page. Both work the same way at the start. **The browser reads the file itself and
+sends its text.** No file is stored anywhere, and the server never keeps what it was sent.
+
+### On the file check page
+
+Read from top to bottom, as the pictures above.
+
+```mermaid
+---
+config:
+  theme: base
+  fontSize: 18
+  themeVariables:
+    fontFamily: ui-sans-serif, system-ui, Segoe UI, sans-serif
+    fontSize: 18px
+    actorBkg: "#F1EFE8"
+    actorBorder: "#888780"
+    actorTextColor: "#2C2C2A"
+    actorLineColor: "#B4B2A9"
+    signalColor: "#888780"
+    signalTextColor: "#2C2C2A"
+    noteBkgColor: "#F1EFE8"
+    noteBorderColor: "#B4B2A9"
+    noteTextColor: "#2C2C2A"
+  sequence:
+    mirrorActors: false
+    actorMargin: 30
+    boxMargin: 20
+---
+sequenceDiagram
+    participant B as Browser (front end)
+    participant S as App server (back end)<br/>File check and spreadsheet routes
+    participant L as App server<br/>Lookup route
+    rect rgb(255, 255, 255)
+    Note over B: 1. Reads the chosen file as text,<br/>refuses it here if over 4 MB
+    alt A spreadsheet (CSV)
+    B->>S: 2. Here is the spreadsheet's text
+    S->>B: 3. Its columns, and what each looks like
+    Note over B: The person picks the latitude,<br/>longitude, area and name columns
+    B->>S: 4. Build a plot file from these columns
+    S->>B: 5. The built file, its check, and the rows it could not use
+    else A plot file (GeoJSON)
+    B->>S: 2. Here is the file's text
+    S->>B: 3. Every rule each plot breaks, with the EU page that states it
+    end
+    Note over B: Offers fixes to tick, and downloads<br/>a corrected copy, all in the browser
+    opt 2 to 100 plots, on request
+    B->>L: 6. One plot at a time, at least 2 s apart
+    L->>B: 7. Each plot's map lines, as for any lookup
+    end
+    Note over B,L: Nothing about the file is saved
+    end
+```
+
+- **The browser decides what kind of file it is.** Text that starts with `{` or `[` goes to the file
+  check; anything else is treated as a spreadsheet. A file that is not plain UTF-8 is read as the
+  older Windows encoding instead, so names with accents survive (`src/lib/file-text.ts`).
+- **The 4 MB limit is checked twice.** The browser refuses a larger file before sending it, so the
+  person is not kept waiting, and the server checks again because a browser can be bypassed. The
+  refusal names the EU's own 25 MB limit too, so S3's smaller limit is not mistaken for the EU's.
+- **Each route has its own limits.** The file check takes at most 10,000 plots and stops comparing
+  edges for crossings past 30 million pairs, saying which plots it did not check. A spreadsheet may
+  have at most 100 columns and 10,000 rows, and the built file must fit in Vercel's reply.
+- **Fixes and the downloaded copy never leave the browser.** The server only says what is wrong.
+- **The whole-file lookup is the browser sending plots one at a time** to the same lookup route as
+  any plot. The two-second gap keeps it inside the lookup's 30 a minute. A plot refused for too many
+  requests is tried once more, then marked "Not looked up" with a button to try again.
+
+### On the look-up page
+
+The "GeoJSON file" way in reads the file into the text box, and **Look up** sends that text to the
+lookup route. The server reads up to 4 MB, then checks the shapes: at most 20,000 corners in a file,
+5,000 in one plot, 10,000 hectares and 28 km across. A file of several plots comes back as a list to
+pick one from; the picked plot is then looked up like a drawn one.
+→ `src/lib/geometry.ts`
 
 ## How a change reaches a preview
 

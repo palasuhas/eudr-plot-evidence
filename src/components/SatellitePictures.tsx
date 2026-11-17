@@ -25,7 +25,7 @@
  *
  * → ../lib/sources/sentinel2.ts, ../lib/pictures.ts, ../lib/wording.ts
  */
-import { ERROR, GREY } from "@/components/ui";
+import { ERROR, GREY, LINK } from "@/components/ui";
 import { useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
@@ -102,7 +102,7 @@ export function SatellitePictures({ place }: { place: PlaceSent }) {
             ))}
           </div>
           <Source name={answer.source.name} link={answer.source.link}>
-            <a href={answer.source.terms} className="underline" target="_blank" rel="noreferrer">
+            <a href={answer.source.terms} className={LINK} target="_blank" rel="noreferrer">
               {answer.source.licence}
             </a>
             .

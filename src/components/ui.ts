@@ -7,13 +7,16 @@
  *
  * SUMMARY
  *
- *   - FILLED: the one loud button on a page, with the pistachio gradient. At most one per page.
- *   - OUTLINE: a real second choice, such as save or print, with a thin accent edge.
+ *   - FILLED: the one loud button on a page, with the aubergine-into-berry gradient. At most one per page.
+ *   - OUTLINE: a real second choice, such as save or print, with a thin aubergine-into-berry edge.
  *   - GREY: a boxed choice that must be findable but is not the page's main action.
  *   - BARE: words that underline on hover, for clear, back and the like. GLYPH: a 32-pixel square
  *     around an icon, always named.
  *   - FIELD and LABEL for typing; CHIP for a fact; SEGMENTED for a choice of a few, built on radio
  *     buttons so the arrow keys work with no code.
+ *   - LINK: words that go somewhere, in the accent (plan 6, P6D-14).
+ *   - TILE, FOLD, FACTS, STEPS and SUMMARY_TILE: the five pieces every redesigned page is built
+ *     from (plan 6, task 3), each on `--tile`, the layer a step past its container.
  *   - ERROR: a refusal or failure. STRIP and STATUS: the lookup workspace's fields row and its
  *     refusal line.
  *
@@ -30,6 +33,10 @@
  *     the next layer up and a medium weight, never the accent, so colour stays off the furniture
  *     (owner, 2026-11-16, review P5D-5). The `chosen:` variant in globals.css names every way a
  *     thing says it is chosen.
+ *   OUTLINE
+ *     Drawn by `edge-gradient` in globals.css, on the fill `--fill` names: the page's surface,
+ *     unless a container on another layer sets `--fill` (the result pane does). A hover lays the
+ *     ink's wash over that fill through `--wash`, so the gradient edge stays.
  *   SEGMENTED_OPTION
  *     A <label> holding a visually hidden radio and its words.
  *
@@ -45,7 +52,7 @@ export const FILLED =
   `inline-flex h-control items-center justify-center gap-2 rounded-control bg-gradient-main px-4 text-13 font-semibold text-on-gradient shadow-card hover:brightness-105 disabled:bg-none disabled:bg-raised disabled:text-faint disabled:shadow-none disabled:brightness-100 ${PRESS}`;
 
 export const OUTLINE =
-  `inline-flex h-control items-center justify-center gap-2 rounded-control border border-accent px-4 text-13 font-medium text-ink hover:bg-hover disabled:border-line disabled:text-faint disabled:hover:bg-transparent ${PRESS}`;
+  `inline-flex h-control items-center justify-center gap-2 rounded-control border border-transparent edge-gradient px-4 text-13 font-medium text-ink hover:[--wash:var(--color-hover)] disabled:border-line disabled:bg-none disabled:text-faint disabled:hover:[--wash:transparent] ${PRESS}`;
 
 export const GREY =
   `inline-flex h-control items-center justify-center gap-2 rounded-control border border-outline px-3 text-13 font-medium text-body hover:bg-hover hover:text-ink disabled:border-line disabled:bg-raised disabled:text-faint ${PRESS}`;
@@ -80,6 +87,11 @@ export const FRAME = "max-h-80 overflow-auto border-y border-line";
 /** The fields of one way on the lookup page, shown only while it is the chosen one. */
 export const STRIP = "area-strip flex flex-wrap items-end gap-3 px-6 pb-3";
 
+/** A text link, or a button that reads as one, wherever it shows: the accent, underlined
+ *  (plan 6, P6D-14). A link in a result is furniture, not a reading, so the result-colour check
+ *  lets this one through. */
+export const LINK = "cursor-pointer text-accent underline underline-offset-2";
+
 /** A refusal or failure, wherever it shows (review P5D-6). */
 export const ERROR = "text-13 text-error";
 
@@ -90,3 +102,50 @@ export const SEGMENTED = "inline-flex flex-wrap gap-0.5 rounded-control border b
 
 export const SEGMENTED_OPTION =
   `inline-flex h-control-xs cursor-pointer items-center gap-1.5 rounded-tip px-3 text-13 text-muted transition hover:text-ink ${CHOSEN} has-focus-visible:outline-2 has-focus-visible:outline-accent`;
+
+/** The theme switch's halves, copied from Odyss's ui.ts with this app's names (plan 6, P6D-9):
+ *  `rounded-md` is `rounded-tip`, `text-caption` is `text-12`, and Odyss's `knob` is `overlay`,
+ *  the layer a step past the switch's `raised` track, as a chosen thing is everywhere here.
+ *  → ./ThemeToggle.tsx */
+export const TOGGLE_HALF = "rounded-tip text-12";
+export const TOGGLE_ON = "bg-overlay font-medium text-ink shadow-(--shadow-card)";
+export const TOGGLE_OFF = "text-muted hover:text-ink";
+
+/* The shared pieces of plan 6, task 3. The picked mockups repeat five things, built once here and
+ * used by every page after. A tile takes `--tile`, the layer a step past the one it sits on, and
+ * hands that layer to a second-choice button inside it through `--fill`. No tile sits inside a
+ * tile: scripts/shared-pieces.test.mjs fails if one does. */
+
+/** A column of tiles, an even gap apart. */
+export const TILES = "flex flex-col gap-4";
+
+/** A titled block on the next layer up. */
+export const TILE = "flex flex-col gap-2 rounded-panel bg-(--tile) p-4 [--fill:var(--tile)]";
+
+/** A tile whose body opens and shuts: put on a <details>, with FOLD_SUMMARY on its <summary> (the
+ *  chevron inside it carries `data-chevron`) and FOLD_BODY round the rest. */
+export const FOLD = "fold rounded-panel bg-(--tile) [--fill:var(--tile)]";
+export const FOLD_SUMMARY =
+  "flex min-h-11 cursor-pointer items-center gap-2 rounded-panel px-4 text-15 font-semibold text-ink hover:bg-hover";
+export const FOLD_BODY = "flex flex-col gap-2 px-4 pb-4";
+
+/** A facts row: an icon, a label and a value, three columns that line up row under row. Put on a
+ *  <dl>; each fact is a `contents` <div> of the icon, a <dt> with FACT_LABEL and a <dd>. */
+export const FACTS = "grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-13 text-body";
+export const FACT_LABEL = "font-medium text-ink";
+
+/** A step strip: a plain ordered list of tiles, side by side with arrows from 768 wide. */
+export const STEPS = "steps grid gap-3 md:auto-cols-fr md:grid-flow-col md:gap-6";
+export const STEP = "relative flex flex-col gap-1.5 rounded-panel bg-(--tile) p-4";
+
+/** A summary tile: an icon, a count and a short label, side by side. */
+export const SUMMARY_TILE = "flex items-center gap-3 rounded-panel bg-(--tile) px-4 py-3";
+export const COUNT = "text-17 font-semibold text-ink";
+
+/** A result's yearly table, the plot's and the country's alike (plan 6, tasks 4 and 5): a tinted
+ *  head row with rounded ends, hairlines between rows, figures right-aligned in tabular digits. */
+export const TABLE = "w-full text-13 tabular-nums";
+export const TABLE_HEAD = "bg-hover text-body";
+export const TH = "px-2 py-1.5 font-medium first:rounded-l-tip last:rounded-r-tip";
+export const TABLE_ROW = "border-b border-line last:border-b-0";
+export const TD = "px-2 py-1.5";

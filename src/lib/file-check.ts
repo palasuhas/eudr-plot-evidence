@@ -70,10 +70,11 @@ export type FileCheck =
 /* Every place the check's page asks the person to look at: each fault and its repeats, each plot
  * whose crossings were left unchecked, and each spreadsheet row that could not become a plot
  * (review P5D-1). Plots with no ProducerCountry are not counted: a Type I file may leave it out. */
+/* One plot's places to fix: each fault's count, and its unchecked crossings as one more. */
+export const plotPlaces = (p: PlotCheck): number => Number(p.crossingsUnchecked) + p.faults.reduce((n, f) => n + f.count, 0)
+
 export const placesToFix = (check: FileCheck, unusableRows = 0): number =>
-  'fileFault' in check
-    ? 1
-    : check.plots.reduce((sum, p) => sum + Number(p.crossingsUnchecked) + p.faults.reduce((n, f) => n + f.count, 0), unusableRows)
+  'fileFault' in check ? 1 : check.plots.reduce((sum, p) => sum + plotPlaces(p), unusableRows)
 
 /* A coordinate as the EU stores it, in whole millionths. Rounding to nine places first absorbs
  * float noise, so 49.00683 is never cut to 49.006829. */

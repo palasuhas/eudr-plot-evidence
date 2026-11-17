@@ -1,0 +1,11 @@
+farm,latitude,longitude,area_ha
+"Kumasi cocoa A",6.2,-2.0,1.5
+"Kumasi cocoa B",6.21,-2.01,3
+"Soubre plot 1",5.781234,-6.601234,2.25
+"Soubre plot 2",5.79,-6.59,0.8
+"Mbalmayo plot",4.0,11.5,4
+"Novo Progresso point",-7.1,-55.4,2
+,,,
+"Latitude out of range",120,-5.3,1
+"Area as text",6.3,-2.2,two
+"Swapped longitude",-2.0,200,1

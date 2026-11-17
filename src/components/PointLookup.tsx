@@ -23,7 +23,8 @@
  * → ../lib/lookup.ts, ../lib/wording.ts, ./Waiting.tsx
  * → ../../scripts/lookup-browser.mjs
  */
-import { FIELD, LABEL, STATUS, STRIP } from "@/components/ui";
+import { FIELD, LABEL, LINK, STATUS, STRIP, TILE, TILES } from "@/components/ui";
+import { TreeIcon } from "@/components/icons";
 import { LookUp, ResultPane, useWorkspace } from "@/components/Workspace";
 import { useRef, useState } from "react";
 import { PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
@@ -87,11 +88,16 @@ export function SpotResult({ answer, sheetName }: { answer: LookupAnswer; sheetN
   const sheet = useRef<HTMLElement>(null);
   const asSheet = sheetName !== undefined;
   return (
-    <section ref={sheet} data-answer className="flex flex-col gap-2">
+    <section ref={sheet} data-answer className={TILES}>
       {asSheet && <SheetHeader name={sheetName} at={answer.at} />}
       <p className="text-13 text-muted">
         At latitude {answer.point.latitude}, longitude {answer.point.longitude}
       </p>
+      <div data-line="gfc2020" className={`${TILE} flex-row items-start gap-3`}>
+      <span className="mt-1 text-muted">
+        <TreeIcon />
+      </span>
+      <div className="flex flex-col gap-2">
       <p className="text-17 font-medium">
         {answer.value === NOT_AVAILABLE ? (
           <>
@@ -103,11 +109,13 @@ export function SpotResult({ answer, sheetName }: { answer: LookupAnswer; sheetN
       </p>
       <p data-source className="text-13">
         Source:{" "}
-        <a href={answer.source.link} className="underline" target="_blank" rel="noreferrer">
+        <a href={answer.source.link} className={LINK} target="_blank" rel="noreferrer">
           {answer.source.name}
         </a>
         , version {answer.source.version}, map year {answer.source.date}. © European Union, CC BY 4.0.
       </p>
+      </div>
+      </div>
       <p className="text-13 text-muted">{ONE_SPOT_ONLY}</p>
       {asSheet && (
         <>
