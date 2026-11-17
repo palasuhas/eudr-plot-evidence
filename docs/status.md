@@ -256,10 +256,9 @@ Waiting on the owner:
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
-  - **Task 2: the OpenRouter key,** pasted as `OPENROUTER_API_KEY` into `.env.local` and Vercel
-    (Sensitive, Production and Preview). The key comes from the owner's organisation, which sets its
-    spending limit (owner, 2026-11-17); it was not yet in `.env.local` that day. The firewall half is done: on 2026-11-17 the owner published one shared
-    rule, *Rate limit the costly routes*, 40 calls a minute per visitor on `/api/lookup`,
+  - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
+    sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
+    owner pasted it into `.env.local` and Vercel. The owner also published one shared rule, *Rate limit the costly routes*, 40 calls a minute per visitor on `/api/lookup`,
     `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` (plan 3's task 8,
     FIN-SEC-L6, P4S-M2), and the session's check passed on the live site. Steps are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
