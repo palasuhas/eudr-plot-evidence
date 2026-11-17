@@ -14,9 +14,10 @@
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   data-labels
- *     scripts/setup-check.mjs reads this attribute, not the visible text, so wording can change
- *     without breaking the check.
+ *   data-labels, data-unreachable
+ *     scripts/setup-check.mjs reads these attributes, not the visible text, so wording can change
+ *     without breaking the check. A branch with no label gives data-labels="", which an
+ *     unreachable database must not look like, so it has an attribute of its own.
  *   connection() inside Suspense
  *     cacheComponents is on, so a request-time read must sit under a Suspense boundary; the page's
  *     shell is prerendered and the label streams in (node_modules/next/dist/docs/01-app/
@@ -61,7 +62,7 @@ async function Label() {
     labels = await branchLabels();
   } catch (error) {
     console.error(`setup-check: ${error instanceof Error ? error.message : String(error)}`);
-    return <p className="mt-1 text-body" data-labels="">The database could not be reached.</p>;
+    return <p className="mt-1 text-body" data-unreachable="">The database could not be reached.</p>;
   }
   return (
     <p className="mt-1 text-24 font-semibold" data-labels={labels.join(",")}>

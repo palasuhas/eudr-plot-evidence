@@ -19,7 +19,8 @@
  *
  *   data-labels
  *     The page puts every label it read into this attribute, comma-separated, so a branch holding
- *     a second label fails here rather than passing on the first.
+ *     a second label fails here rather than passing on the first. [""] means the branch holds no
+ *     label; data-unreachable means the app could not reach a database at all.
  *   Not in `npm test`: it needs a build or a deployment, and a database.
  *
  * → ../src/app/setup-check/page.tsx
@@ -43,7 +44,8 @@ async function check(origin) {
   const response = await fetch(new URL('/setup-check', origin), { headers, redirect: 'manual' })
   const html = await response.text()
   const found = [...html.matchAll(/data-labels="([^"]*)"/g)].map(m => m[1])
-  console.log(`${origin}/setup-check answered ${response.status}, labels: ${JSON.stringify(found)}`)
+  const unreachable = html.includes('data-unreachable')
+  console.log(`${origin}/setup-check answered ${response.status}, labels: ${JSON.stringify(found)}${unreachable ? ', the database could not be reached' : ''}`)
   if (response.status !== 200 || found.length !== 1 || found[0] !== expected) {
     console.error(`FAIL: expected exactly "${expected}"`)
     process.exitCode = 1
