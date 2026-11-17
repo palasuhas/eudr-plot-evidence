@@ -261,6 +261,96 @@ came with it so TypeScript can check the helper.
 drift; `scripts/rls.test.mjs` checks the SQL files for forced row-level security, not the types. The
 runner has no "down" migrations: a mistake is fixed by a new file.
 
+## Sign-in is Better Auth, on a pg pool
+
+**Decision.** Added 2026-11-17 by plan 4's unattended run, task 7, with the owner's go-ahead for
+this one package given before the run. S3's accounts use `better-auth` 1.7.19, pinned exactly, on a
+`pg` pool connected as `auth_service`. Its tables live in the `auth` schema (migration 0005), with
+row-level security forced like every other table. Email and password only, rate limits stored in the
+database, telemetry stated off. It passed plan 3's five checks, recorded below as run on 2026-11-17.
+
+**Why.** CLAUDE.md names Better Auth for sign-in, with its data in the app's own tables, and the
+owner's brief keeps every person's data in S3's own Neon project. Better Auth takes a `pg` pool
+directly, so no ORM came with it (owner, 2026-11-17). A few lines would not do this job: password
+hashing, session cookies, origin checks and rate limits are where a home-made sign-in goes wrong.
+
+### better-auth 1.7.19
+
+- **Licence:** MIT. Its 19 new dependencies are each MIT too: its own `@better-auth/*` packages,
+  `better-call`, `@better-fetch/fetch`, `@noble/hashes`, `@noble/ciphers`, `jose`, `kysely`,
+  `nanostores`, `defu`, `rou3`, `set-cookie-parser`, `@standard-schema/spec`.
+- **Maintained by a known publisher:** the Better Auth project, github.com/better-auth/better-auth;
+  npm lists one maintainer, `bekacru`, and 1.7.19 was published from GitHub Actions through npm's
+  trusted publishing. It released 1.7.17 to 1.7.25 between 4 and 14 November 2026.
+- **npm audit:** `npm audit --omit=dev` finds 0 vulnerabilities after the install.
+- **No install script:** none in it or in any of its new dependencies (`hasInstallScript` is unset
+  for all 20 in the lockfile).
+- **Pinned:** `"better-auth": "1.7.19"` in `package.json`, with its integrity hash in the lockfile.
+  Published 2026-11-10 00:24 UTC, it was the newest release older than this machine's npm seven-day
+  `min-release-age`, which was left on; 1.7.20 was a few minutes short of seven days.
+
+**Cost.** Its optional peer packages (Prisma, Drizzle, MongoDB and others) are listed but not
+installed. It bundles adapters S3 never loads. Its table shapes come from its own generator, so an
+upgrade that changes them needs a new migration written by hand, checked with the same generator.
+Its rate limits apply only to requests through `/api/auth/*`, not to `auth.api` calls made on the
+server, so the forms post to those routes. Sign-up says when an address is already taken, which an
+app that sends no email cannot avoid.
+
+## Idle database connections are closed before Vercel suspends a function
+
+**Decision.** Added 2026-11-17, at the owner's word (plan 4, task 6, Q9). Both database pools, the
+app's and the sign-in one, are handed to `attachDatabasePool` from `@vercel/functions` 3.11.1,
+pinned exactly. It passed plan 3's five checks, recorded below as run on 2026-11-17.
+
+**Why.** On Vercel's Fluid compute a function instance can be suspended between requests while its
+pool still holds idle connections to Neon; they then linger until Neon drops them. The helper keeps
+the instance alive just long enough for `pg`'s own ten-second idle timeout to close them. Off
+Vercel it does nothing.
+
+### @vercel/functions 3.11.1
+
+- **Licence:** Apache-2.0. Its 17 new dependencies are Apache-2.0, MIT or ISC.
+- **Maintained by a known publisher:** Vercel, github.com/vercel/vercel, released by Vercel's
+  release bot.
+- **npm audit:** `npm audit --omit=dev` finds 0 vulnerabilities after the install.
+- **No install script:** none in it or in any of its new dependencies.
+- **Pinned:** `"@vercel/functions": "3.11.1"` in `package.json`, with its integrity hash in the
+  lockfile. Published 2026-11-09, older than this machine's npm seven-day `min-release-age`, which
+  was left on; 3.11.2 and 3.11.3 were too new.
+
+**Cost.** Eighteen packages for one helper, most of them pulled in by Vercel's sign-in token library
+(`@vercel/oidc`), which S3 does not use. The helper recognises a `pg` pool by `idleTimeoutMillis` in
+its options and silently does nothing for a pool it does not recognise, so
+`scripts/db-timeout.test.mjs` checks the app's pool is attached. It is marked experimental.
+
+## Saved plot files are kept in Neon Object Storage, through Amazon's S3 client
+
+**Decision.** Added 2026-11-18, as the owner chose on 2026-11-17 (plan 4, task 26). The plot file
+each saved result came from is kept in a private `uploads` bucket in Neon Object Storage, reached
+through `@aws-sdk/client-s3` 3.1166.0, pinned exactly, from one server-only module,
+`src/lib/storage.ts`. It passed plan 3's five checks, recorded below as run on 2026-11-18.
+
+**Why.** S3 is about evidence, so a saved result should show exactly what was checked. Neon's
+storage speaks the S3 protocol, and Amazon's client is the one Neon's documentation uses; the owner
+preferred it to the one-person `files-sdk` Neon's guide suggests. Neon's documentation lists every
+operation S3 uses (put, get, list, delete one or many) as supported, path-style addressing only.
+
+### @aws-sdk/client-s3 3.1166.0
+
+- **Licence:** Apache-2.0. Its 25 new dependencies are Apache-2.0, apart from one MIT and one 0BSD.
+- **Maintained by a known publisher:** Amazon Web Services, github.com/aws/aws-sdk-js-v3, released
+  by Amazon's own accounts.
+- **npm audit:** `npm audit --omit=dev` finds 0 vulnerabilities after the install.
+- **No install script:** none in it or in any of its new dependencies (checked in a clean folder).
+- **Pinned:** `"@aws-sdk/client-s3": "3.1166.0"` in `package.json`, with its integrity hash in the
+  lockfile. Published 2026-11-10, older than this machine's npm seven-day `min-release-age`, which
+  was left on; newer releases come almost daily and were too new.
+
+**Cost.** Twenty-six packages for four operations. A storage key opens every bucket on its Neon
+branch and the branches made from it, not one bucket. Neon expires nothing by itself, so every
+deletion of a plot, an account or an unused account deletes its files in code, and a database
+restore does not bring back files, nor does the nightly backup copy them.
+
 ## One shape for one idea
 
 **Decision.** One word per idea, everywhere: stored fields, types, variables and screen labels alike.
