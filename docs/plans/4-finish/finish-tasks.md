@@ -8,7 +8,7 @@ Neon, the three AI features and the evidence sheet, then the live site proven, d
 and presented.
 
 **Summary.** Written and approved by the owner on 2026-11-15. An unattended run started 2026-11-16; its questions are in [`finish-questions.md`](finish-questions.md). Tasks 2, 3 and 21 are
-the owner's; tasks 4, 10, 25 and 26 have owner steps. Task 26 was added on 2026-11-17. Plan 3's tasks 8 and 11 land through tasks 2 and 19
+the owner's; tasks 4, 10, 25 and 26 have owner steps. Tasks 26 and 27 were added on 2026-11-17. Plan 3's tasks 8 and 11 land through tasks 2 and 19
 here; plan 3's task list names this dependency too. Plan 1's tasks 4 to 8 and 10 are taken over by
 tasks 3 to 7 and 10 here.
 
@@ -16,10 +16,11 @@ tasks 3 to 7 and 10 here.
 is merged back when its *done when* line is true. At the start of each task, `main` is merged into the
 plan branch. Owner tasks need no branch.
 
-**New packages.** Drizzle (`drizzle-orm`, `drizzle-kit`), the `pg` driver with `@vercel/functions`
-and Better Auth arrive with tasks 4 and 7, and Amazon's `@aws-sdk/client-s3` with task 26. Neon's
-serverless driver was the first choice; Neon's Vercel guide, read 2026-11-17, recommends `pg` with a
-pool on Vercel's Fluid compute instead, and `pg` holds the transaction that task 5's helper needs. Each goes in only if it passes plan 3's five checks (an open-source licence
+**New packages.** The `pg` driver arrived with task 4 (`@types/pg` with task 5), `@vercel/functions`
+comes with task 6, Better Auth with task 7, and Amazon's `@aws-sdk/client-s3` with task 26. Drizzle
+was the first choice; the owner dropped `drizzle-kit` (task 4, its install script) and the ORM (task
+5) on 2026-11-17. Neon's serverless driver was replaced by `pg`, which Neon's Vercel guide recommends
+on Vercel's Fluid compute and which holds the transaction task 5's helper needs. Each goes in only if it passes plan 3's five checks (an open-source licence
 that allows this use, active maintenance by a known publisher, no high or critical `npm audit` issue,
 no install script, an exact version pinned in the lockfile), and each gets an entry in
 `docs/decisions/code.md`. One that fails blocks its task for the owner.
@@ -238,7 +239,7 @@ table names each branch and where each value comes from. Production's label is s
 It is plan 1's task 8. Its migration links `user_id` in `app.plots`, `app.results` and
 `app.ai_calls` to Better Auth's user table with `on delete cascade`: `app_user` holds no delete right
 on `app.ai_calls` (migration 0003), so the cascade is how "delete my data" erases the counts.
-**Done when** Better Auth, with the Drizzle adapter and its tables in the `auth`
+**Done when** Better Auth, on a `pg` pool (no ORM, owner 2026-11-17) and its tables in the `auth`
 schema reached only through `auth_service`, lets a person sign up, sign in and sign out with email and
 password, with its rate limits stored in the database and its telemetry checked and switched off if on
 by default. The sign-up page says there is no password reset. A check on `local` signs up, in and out;
