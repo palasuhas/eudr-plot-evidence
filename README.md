@@ -19,8 +19,11 @@ and nothing on screen reads as a verdict.
   page. Each fault is listed by plot with the EU page that states it; faults with one right fix can
   be corrected in a downloaded copy, and every plot in a file can be looked up in one go.
 - A plot's result prints as a one-page evidence sheet, with every source and the lookup's date.
-- Nothing about a plot is stored yet. Every map read happens on the server. Plan 4 adds sign-in and
-  saved plots on Neon.
+- Nothing about a plot is stored unless a signed-in person saves it. Every map read happens on the
+  server. With an account (Better Auth, on Neon), a person can save a plot with each dated result and
+  the file it came from, look it up again, delete it or the whole account, and ask an AI, through
+  OpenRouter, to explain a file's errors, find a spreadsheet's location columns or sum up a plot;
+  every AI text is labelled AI-generated. The privacy page says what is kept.
 - Where things stand is in [`docs/status.md`](docs/status.md); the current plan is in
   [`docs/plans/4-finish/`](docs/plans/4-finish/finish.md). Every source is listed
   on the app's own sources page, `/method`.
