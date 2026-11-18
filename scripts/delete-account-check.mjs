@@ -11,6 +11,7 @@
  *     scripts/delete-account-check.mjs
  *   - Makes two throwaway accounts through /api/auth/: A with two saved plots, a result on each and
  *     an AI-call count; B with one plot and a count (the control).
+ *   - No password deletes nothing, even from a session minutes old; rapid wrong passwords meet a 429.
  *   - A wrong password deletes nothing; the right one, through Better Auth's /api/auth/delete-user,
  *     leaves no row of A's in auth."user", "session" or "account", nor in app.plots, app.results or
  *     app.ai_calls, while every row of B's remains. A's old cookie opens no session.
@@ -42,16 +43,21 @@ const report = (ok, what) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`)
 }
 
-const people = { A: { email: `delete-a-${randomUUID()}@example.invalid` }, B: { email: `delete-b-${randomUUID()}@example.invalid` } }
+// Each person writes from their own documentation-range address, so Better Auth's rate limit counts
+// them apart, as it would two real visitors (the same way as ./sign-in-check.mjs).
+const people = {
+  A: { email: `delete-a-${randomUUID()}@example.invalid`, from: '203.0.113.21' },
+  B: { email: `delete-b-${randomUUID()}@example.invalid`, from: '203.0.113.22' },
+}
 const password = randomBytes(18).toString('base64')
 const authPool = new pg.Pool({ connectionString: process.env.AUTH_DATABASE_URL })
 
 const cookieOf = response =>
   response.headers.getSetCookie().map(c => c.split(';')[0]).filter(c => !c.endsWith('=')).join('; ')
-const post = (path, body, cookie) =>
+const post = (path, body, { cookie, from }) =>
   fetch(`${ORIGIN}/api/auth/${path}`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', origin: ORIGIN, ...(cookie ? { cookie } : {}) },
+    headers: { 'content-type': 'application/json', origin: ORIGIN, 'x-forwarded-for': from, ...(cookie ? { cookie } : {}) },
     body: JSON.stringify(body),
   })
 
@@ -84,7 +90,7 @@ const none = rows => Object.values(rows).every(n => n === 0)
 await withServer(async () => {
   try {
     for (const who of ['A', 'B']) {
-      const signUp = await post('sign-up/email', { email: people[who].email, password, name: '' })
+      const signUp = await post('sign-up/email', { email: people[who].email, password, name: '' }, people[who])
       people[who].id = (await signUp.json()).user?.id
       people[who].cookie = cookieOf(signUp)
       report(signUp.status === 200 && Boolean(people[who].id), `signs up throwaway account ${who}`)
@@ -97,18 +103,30 @@ await withServer(async () => {
     report(aBefore.plots === 2 && aBefore.results === 2 && aBefore.ai_calls === 1 && aBefore.sessions >= 1 && aBefore.accounts === 1,
       `A holds rows in every table (${show(aBefore)})`)
 
-    const wrong = await post('delete-user', { password: `${password}x` }, A.cookie)
+    // A fresh session without a password: Better Auth alone would accept it; the hook must not (SA10-1).
+    const bare = await post('delete-user', {}, A)
+    const bareBody = await bare.json().catch(() => ({}))
+    const aAfterBare = await rowsOf(A.id)
+    report(bare.status === 400 && bareBody.code === 'PASSWORD_REQUIRED' && JSON.stringify(aAfterBare) === JSON.stringify(aBefore),
+      `no password deletes nothing, even from a fresh session (${bare.status} ${bareBody.code})`)
+
+    const wrong = await post('delete-user', { password: `${password}x` }, A)
     const wrongBody = await wrong.json().catch(() => ({}))
     const aAfterWrong = await rowsOf(A.id)
     report(wrong.status !== 200 && wrongBody.code === 'INVALID_PASSWORD' && JSON.stringify(aAfterWrong) === JSON.stringify(aBefore),
       `a wrong password deletes nothing (${wrong.status} ${wrongBody.code})`)
 
-    const right = await post('delete-user', { password }, A.cookie)
+    const right = await post('delete-user', { password }, A)
     const aAfter = await rowsOf(A.id)
     report(right.status === 200 && none(aAfter), `the right password erases every row of A's (${right.status}; ${show(aAfter)})`)
 
     const session = await fetch(`${ORIGIN}/api/auth/get-session`, { headers: { cookie: A.cookie } }).then(r => r.json())
     report(session === null, 'A\'s old cookie opens no session')
+
+    // Password guessing is held to sign-in's pace: four wrong tries in a row meet a 429 (SA10-2).
+    const guesses = []
+    for (let i = 0; i < 4; i++) guesses.push((await post('delete-user', { password: `${password}${i}` }, B)).status)
+    report(guesses.includes(429) && !guesses.includes(200), `rapid wrong passwords are slowed (${guesses.join(', ')})`)
 
     const bAfter = await rowsOf(B.id)
     report(JSON.stringify(bAfter) === JSON.stringify(bBefore), `every row of B's remains (the control; ${show(bAfter)})`)
@@ -126,6 +144,7 @@ try {
     else if (gone.rowCount) report(false, 'account A was still there at clean-up')
   }
 } finally {
+  await authPool.query(`delete from auth."rateLimit" where split_part("key", '|', 1) = any($1)`, [[people.A.from, people.B.from]])
   await authPool.end()
   await appPool().end()
 }
