@@ -111,7 +111,9 @@ Left for the owner, each with a recommendation:
 - **DR3-4 (fix the wording):** files are deleted before rows, so if the database step then fails,
   "Nothing was deleted" is untrue for the files, and the nightly job's header says nothing is erased
   on a failure though earlier accounts' files may be gone. Recommended: say so plainly, and keep the
-  order, which never leaves a row pointing at a file.
+  order, which never leaves a file without a row. *Corrected by PR #10's review (RV10-6): the order
+  can leave a row pointing at a file that is gone, not the other way round; such a result's download
+  now says its file is Not available instead of "not among your saved plots".*
 - **DR3-6 (decide):** "Download the plot file it came from" after "Look up again" gives S3's
   rebuilt outline, and for a circle the form's three fields. Recommended: keep a file only for a
   pasted, uploaded or drawn plot, and show Not available otherwise.
@@ -121,6 +123,48 @@ Left for the owner, each with a recommendation:
   per account does not cap total spend; the key's 18-dollar balance and OpenRouter's cap do.
 - **Optional:** DR3-10 (two shared helpers written twice, a browser and a server function with one
   name), DR3-11 (the method page pulls in the whole AI module for the model's name).
+
+### The review of pull request 10, 2026-11-18
+
+A separate session reviewed PR #10 (this run's work, `task/finish/wrap-up-3` into `plan/finish`) with
+a diff review (RV10), three security reviews (SEC10 Next.js, DEP10 Vercel and GitHub, SA10 database,
+sign-in, storage and AI) and its own code review (CR10). Each finding was checked against the code.
+Nothing was Critical or High. The owner answered the four decisions and chose every optional item;
+everything below is fixed on the branch, a check beside each behaviour change:
+
+- **SA10-1, SA10-2:** deleting an account needed no password from a session under a day old, and
+  allowed a hundred guesses in ten seconds. A Better Auth hook now refuses it without a password, and
+  `/delete-user` has sign-in's three in ten seconds. `scripts/delete-account-check.mjs` sends no
+  password and four rapid guesses beside the right password.
+- **SEC10-1, RV10-4, SA10-7 (owner: blank data-like headings):** SEC3-1's fix still sent a
+  headless sheet's text cells, such as a farm's name. The headings now go only when the top row looks
+  like headings (some column holds numbers and no top-row cell is a number or a coordinate, degrees
+  included); otherwise every heading is blank. `scripts/ai.test.mjs`, seen failing on the old code.
+- **RV10-1, DEP10-6, RV10-11:** `deleteFiles` looped for ever when storage refused a file; it now
+  stops with an error. Storage refuses to start without `AWS_ENDPOINT_URL_S3`. Its unused count is gone.
+- **RV10-2, SA10-6 (owner: hedge now, ask Neon), RV10-9:** the method page's Neon line now says what an
+  account keeps; the privacy page says Neon soft-deletes a file for an unstated time; a stale header.
+- **RV10-5 to RV10-8, CR10-1, SA10-4:** the file check's AI text resets on a new build; one outline
+  builder in `src/lib/saved.ts`; a result whose file is gone says Not available; a download reads the
+  session once (saving keeps its second read on purpose, said in its comment); the summary sends the
+  map names without digits, so a name repeated by the AI is not refused; the stray-file case is
+  explained in a comment.
+- **DEP10-2 to DEP10-5, SEC10-3, RV10-10 (owner: the `backup` environment):** the backup job's
+  actions are pinned to commits, it takes its secrets from a `backup` environment only `main` may use,
+  it deletes the dump after uploading it, and installs runtime packages only.
+  `scripts/backup-workflow.test.mjs` refuses a copy that drops each one. `.env.example` names
+  `OPENROUTER_API_KEY` and production's storage key.
+
+Left for the owner:
+
+- **DEP10-1:** `vercel env ls` on 2026-11-18 showed no `OPENROUTER_API_KEY` in any Vercel scope, so
+  every AI button fails on a preview. Add it, type Secret, a separate small-capped key for Preview.
+- **DEP10-3:** create the `backup` environment and its secrets (task 10, step 1, rewritten).
+- **SA10-3 (owner: in task 21):** the erasure's own login, task 21 step 4a.
+- **SA10-6:** ask Neon how long a soft-deleted file stays recoverable; the privacy page then says so.
+
+Not verified: nothing was run on a preview, a bucket or OpenRouter; the delete-account check's new
+lines and the backup environment have not run; the fixes were written by the reviewing session.
 
 ### The review of pull request 4, 2026-11-16
 
@@ -328,8 +372,11 @@ a data processing agreement, read at the source for this task, including any gap
 It is plan 1's task 10.
 
 1. **The user's:** create a private Cloudflare R2 bucket and an API token limited to it; set a rule
-   deleting files older than 30 days; add the token, the R2 endpoint and the production owner's direct
-   string as GitHub secrets. Check: the secrets list shows the names, and the bucket is private.
+   deleting files older than 30 days; create a GitHub environment named `backup` whose deployment
+   branches are `main` only, with no required reviewer, and add the token, the R2 endpoint and the
+   production owner's direct string as that environment's secrets, not the repository's (PR #10
+   review, DEP10-3). Check: the environment's secrets list shows the names, its branch rule shows
+   `main`, the repository's own secrets list holds none of them, and the bucket is private.
 2. **The session's:** a GitHub Actions workflow runs nightly and on demand, dumps production with a
    `pg_dump` matching its Postgres version, and uploads a dated file to R2. After the dump, it erases
    every account not signed into for 12 months, with its plots, results and AI-call counts (owner,
@@ -492,8 +539,15 @@ this task's row.
 3. Walk through Neon's production checklist with the session, item by item, and note which items the
    free plan leaves undone. Check: the list is in this task's row.
 4. In `eudr-plot-prod` `production`, create the private `uploads` bucket and a storage credential, as
-   task 26 did on dev, and add the four values to Vercel's Production scope, type Secret. Check:
-   saving a result on the live site keeps its file.
+   task 26 did on dev, and add the four values to Vercel's Production scope, type Secret, and as
+   the `backup` environment's `UPLOADS_*` secrets for the nightly erasure. Check: saving a result on
+   the live site keeps its file.
+4a. The nightly erasure's own database login (PR #10 review, SA10-3, owner 2026-11-18: here, not
+   before): the session writes a migration for a role that can only delete accounts, with its row
+   rule on `auth."user"`, proves the cascade on a dev branch, and the owner applies it and swaps
+   `BACKUP_DATABASE_URL`'s use in the erasure step for that role's string. Until then the step holds
+   the owner role, with the locked runtime packages installed without their scripts. Check: the
+   erasure check passes as the new role, and the role cannot read a plot.
 5. In Copernicus, a second OAuth client for Preview, its secret in Vercel's Preview scope only. Check:
    a preview's pictures still load, and the live site's still do.
 6. Optional: GitHub branch protection on `main`, requiring the checks to pass. Check: a pull request

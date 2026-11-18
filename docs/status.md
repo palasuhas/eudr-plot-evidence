@@ -259,7 +259,9 @@ Waiting on the owner:
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
   - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
-    owner pasted it into `.env.local` and Vercel. The owner also published one shared rule, *Rate limit the costly routes*, 40 calls a minute per visitor on `/api/lookup`,
+    owner pasted it into `.env.local`; **Vercel does not have it** (`vercel env ls`, 2026-11-18,
+    PR #10's review, DEP10-1), so every AI button fails on a preview until the owner adds it, type
+    Secret. The owner also published one shared rule, *Rate limit the costly routes*, 40 calls a minute per visitor on `/api/lookup`,
     `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` (plan 3's task 8,
     FIN-SEC-L6, P4S-M2), and the session's check passed on the live site. Steps are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
