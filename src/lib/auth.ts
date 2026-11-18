@@ -21,9 +21,10 @@
  *
  *   database: a pg pool
  *     No ORM (owner, 2026-11-17). Better Auth names its tables without a schema; migration 0005
- *     gives auth_service search_path = auth. The pool fails a connection after CONNECT_TIMEOUT_MS
- *     and logs a dropped idle connection instead of crashing the process, as the app's does
- *     (review findings PR7-1, R7-1), and is handed to Vercel's attachDatabasePool like it (db.ts).
+ *     gives auth_service search_path = auth. db.ts's makePool makes it, as it makes the app's: a
+ *     missing AUTH_DATABASE_URL stops with that name, a connection fails after ten seconds, a
+ *     dropped idle connection is logged, and the pool is handed to Vercel's attachDatabasePool
+ *     (review findings PR7-1, R7-1, RV9-1).
  *   secret
  *     Read here and nowhere else in the app (scripts/secrets.test.mjs). Better Auth refuses to run
  *     in production without one, and has no fallback we rely on.
@@ -70,10 +71,8 @@ import 'server-only'
 import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { getSessionCookie } from 'better-auth/cookies'
-import { attachDatabasePool } from '@vercel/functions'
-import pg from 'pg'
 import type { PoolClient } from 'pg'
-import { asUser, CONNECT_TIMEOUT_MS } from './db'
+import { asUser, makePool } from './db'
 import { deleteFiles } from './storage'
 
 const vercelHosts = [
@@ -82,17 +81,10 @@ const vercelHosts = [
   process.env.VERCEL_PROJECT_PRODUCTION_URL,
 ].filter((host): host is string => Boolean(host))
 
-function authPool() {
-  const pool = new pg.Pool({ connectionString: process.env.AUTH_DATABASE_URL, connectionTimeoutMillis: CONNECT_TIMEOUT_MS })
-  pool.on('error', error => console.error(`sign-in database: an idle connection dropped: ${error.message}`))
-  attachDatabasePool(pool)
-  return pool
-}
-
 const makeAuth = () => betterAuth({
   appName: 'EUDR plot evidence',
   secret: process.env.BETTER_AUTH_SECRET,
-  database: authPool(),
+  database: makePool('AUTH_DATABASE_URL', 'sign-in database'),
   baseURL: vercelHosts.length
     ? { allowedHosts: vercelHosts, protocol: 'https' }
     : { allowedHosts: ['localhost:*', '127.0.0.1:*'], protocol: 'http' },

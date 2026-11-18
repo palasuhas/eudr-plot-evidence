@@ -56,3 +56,20 @@ test('a database that never answers is given up on after the connection timeout'
   assert.ok(Date.now() - refusedStart < 2000)
   await pool.end()
 })
+
+test('both pools come from one maker: a missing string is refused by name, a given one is attached (RV9-1)', async () => {
+  const { makePool } = await import('../src/lib/db.ts')
+  const saved = process.env.AUTH_DATABASE_URL
+  try {
+    delete process.env.AUTH_DATABASE_URL
+    assert.throws(() => makePool('AUTH_DATABASE_URL', 'sign-in database'), /AUTH_DATABASE_URL is not set/)
+    // The control: with a string, the same call makes a pool handed to Vercel's helper.
+    process.env.AUTH_DATABASE_URL = 'postgres://nobody:nothing@127.0.0.1:1/none'
+    const pool = makePool('AUTH_DATABASE_URL', 'sign-in database')
+    assert.equal(pool.listenerCount('release'), 1, 'the sign-in pool is attached to Vercel\'s helper')
+    await pool.end()
+  } finally {
+    if (saved === undefined) delete process.env.AUTH_DATABASE_URL
+    else process.env.AUTH_DATABASE_URL = saved
+  }
+})

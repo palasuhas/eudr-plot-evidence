@@ -31,6 +31,9 @@
  *   appPool() is for scripts, not app code
  *     It is exported so scripts/row-rules-check.mjs can show that a query outside asUser sees no
  *     plots (review finding PR7-8). App code goes through asUser.
+ *   makePool(): one way to make a pool
+ *     The app's pool here and the sign-in pool in auth.ts are made by the same function, so both
+ *     refuse a missing connection string, time out and log a dropped connection alike (RV9-1).
  *   One pool per server instance, handed to attachDatabasePool
  *     Made on first use. On Vercel, a function instance can be suspended while the pool still holds
  *     idle connections, which then linger on Neon's side. Vercel's attachDatabasePool keeps the
@@ -65,17 +68,22 @@ import pg from 'pg'
 
 export const CONNECT_TIMEOUT_MS = 10_000
 
+/** A pool for one of the app's roles, read from the named variable. The app's and sign-in's pools
+ * are both made here, so neither can lose a guard the other has (RV9-1). */
+export function makePool(variable: 'APP_DATABASE_URL' | 'AUTH_DATABASE_URL', what: string): pg.Pool {
+  const url = process.env[variable]
+  // Without this, pg would quietly fall back to its PG* variables or this machine (SEC9-2).
+  if (!url) throw new Error(`${variable} is not set`)
+  const made = new pg.Pool({ connectionString: url, connectionTimeoutMillis: CONNECT_TIMEOUT_MS })
+  made.on('error', error => console.error(`${what}: an idle connection dropped: ${error.message}`))
+  attachDatabasePool(made)
+  return made
+}
+
 let pool: pg.Pool | undefined
 
 export function appPool(): pg.Pool {
-  if (!pool) {
-    const url = process.env.APP_DATABASE_URL
-    if (!url) throw new Error('APP_DATABASE_URL is not set')
-    pool = new pg.Pool({ connectionString: url, connectionTimeoutMillis: CONNECT_TIMEOUT_MS })
-    pool.on('error', error => console.error(`database: an idle connection dropped: ${error.message}`))
-    attachDatabasePool(pool)
-  }
-  return pool
+  return (pool ??= makePool('APP_DATABASE_URL', 'database'))
 }
 
 export async function asUser<T>(userId: string, work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
