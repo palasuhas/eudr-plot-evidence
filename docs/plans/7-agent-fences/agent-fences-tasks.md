@@ -1,0 +1,195 @@
+# Plan 7: stronger fences for the coding agent, tasks
+
+*Written 2026-11-18. Plan: [`agent-fences.md`](agent-fences.md). The argument for every choice below
+is there.*
+
+**Purpose.** These are the steps that turn the five recommendations of
+[`agent-access.md`](../../agent-access.md), A1 to A5, into fences that hold when a rule is misread.
+
+**Summary.** Nothing is started. Task 1, the trial, comes first and waits for plan 4's unattended
+runs to end. Tasks 5, 6 and 7 are the owner's. Tasks 2 to 4 and 6 each wait for an open question in
+the plan.
+
+**Branches.** `plan/agent-fences` off `main`. Each task is `task/agent-fences/<n>-<slug>` off the
+plan branch, merged back when its *done when* line is true. At the start of each task, `main` is
+merged into the plan branch.
+
+**Every refusal is shown beside the same thing succeeding.** A rule that refuses a push to `main`
+is tried next to a push to a branch that goes through. A refusal on its own could be a typo.
+
+**Nothing dangerous is run to prove a fence.** Each rule is tried in a form that does nothing if
+the fence fails, such as `git push --dry-run`, or a read-only subcommand. That form is checked in
+the tool's own help before it is typed.
+
+## Progress
+
+| # | Task | Status | Landed | Not verified |
+| --- | --- | --- | --- | --- |
+| 1 | The trial: what a rule and a hook really stop | blocked: plan 4's unattended runs are still going (checked 2026-11-18) | — | — |
+| 2 | The fence file | blocked by 1 | — | — |
+| 3 | The commit check on the laptop | blocked: open question 2 | — | — |
+| 4 | The alarm on GitHub | blocked by 3, and open question 3 | — | — |
+| 5 | GitHub's rule on `main` | not started; the owner's | — | — |
+| 6 | The agent's smaller GitHub key | blocked by 4 and 5, and open questions 4 and 8; the owner's | — | — |
+| 7 | The key box decision | blocked by 1 and plan 4's runs; the owner's | — | — |
+| 8 | The launch-key check | not started | — | — |
+| 9 | The pages corrected | blocked by 2 to 8 | — | — |
+
+## The tasks
+
+### 1. The trial: what a rule and a hook really stop
+
+The rule forms below come from Claude Code's documentation and have never been tried here. The
+trial puts them in `.claude/settings.local.json`, which git does not track, and tries each one.
+
+**Done when** `trial.md` in this folder holds one row per attempt, with the date, the Claude Code
+version and what happened, covering:
+
+- each rule form for a live deploy, a Vercel key change, a force-push and a push to `main`, in the
+  Bash tool and in the PowerShell tool, in an asking mode and in auto mode;
+- the ways round that the documentation names: flags in another order, `npx`, `sh -c`, and
+  `git -C . push`;
+- a subagent, and a session in a worktree;
+- `Read(./.env.local)` against the Read tool, `cat`, PowerShell's `Get-Content`, and a Node script
+  that opens the file itself;
+- a hook that refuses a command before it runs, in each mode;
+- for every refusal, the same kind of command going through beside it.
+
+The trial rules are removed from `.claude/settings.local.json` at the end, and the file is as it
+was.
+
+**Blocked by** [plan 4](../4-finish/finish-tasks.md)'s unattended runs. `.claude/settings.local.json`
+reaches every worktree of the repo, so a trial rule would also bind a run in progress.
+
+### 2. The fence file
+
+A checked-in `.claude/settings.json` that refuses live deploys, Vercel key changes, force-pushes
+and skipping git's hooks, in every permission mode.
+
+**Done when**
+
+- `.claude/settings.json` holds deny rules for those four, for both tools, in the forms task 1
+  found to work;
+- `scripts/agent-fences.test.mjs` fails when one of the rules is taken out of the file, and passes
+  with them in;
+- each rule is tried again in a fresh session, with its passing twin, and the rows are added to
+  `trial.md`;
+- the owner has answered open questions 5 and 6, and has read the file's diff.
+
+**Blocked by** 1.
+
+### 3. The commit check on the laptop
+
+A git hook that refuses a commit made directly on `main` when it holds anything but docs, and lets
+a squash-merge through.
+
+**Done when**
+
+- one file lists what counts as a doc, as the owner answered open question 2;
+- `scripts/commit-check.test.mjs` builds a throwaway repository and shows four things: a docs
+  commit on `main` goes through; a code commit on `main` is refused in a plain sentence; the same
+  code commit on a branch goes through; a squash-merge of that branch into `main` goes through;
+- `git config --get core.hooksPath` names the hook's folder in this clone, and a worktree of it
+  refuses the same code commit;
+- the README names the one command a fresh clone needs.
+
+**Blocked by** open question 2.
+
+### 4. The alarm on GitHub
+
+A check that runs on every push to `main` and reports code that arrived without a pull request.
+
+**Done when**
+
+- the check reads the same doc list as task 3;
+- its deciding step has a test in `scripts/` with three sample pushes: docs only, which passes;
+  code without a pull request, which is reported with its files; and a merged pull request, which
+  passes;
+- the first real docs push to `main` after it lands shows a passing run on GitHub;
+- it reports the way the owner answered open question 3.
+
+**Blocked by** 3, and open question 3. It must merge before task 6: the smaller key cannot push a
+CI file.
+
+### 5. GitHub's rule on `main`
+
+**This one is the user's.** The session writes the steps one small chunk at a time, and a check for
+each.
+
+**Done when**
+
+- `gh api repos/palasuhas/eudr-plot-evidence/rulesets` shows an active rule on `main` that blocks
+  deletion and force-pushes, with nobody allowed to bypass it;
+- the rule is proven on a throwaway branch it also covers: a force-push to that branch is refused,
+  and a force-push to a throwaway branch outside the rule goes through;
+- both throwaway branches are deleted, and the rule covers `main` only again;
+- a normal docs push to `main` still goes through.
+
+**Blocked by** nothing. Open question 1 is answered at its first step: if GitHub asks for a paid
+plan, the task stops and the owner decides.
+
+### 6. The agent's smaller GitHub key
+
+**This one is the user's.** The owner creates the token and pastes it in their own terminal. A
+session never sees it.
+
+**Done when**
+
+- `gh` and `git push` in this project use a token limited to the repositories the owner chose in
+  open question 4, with the rights to push and to work with pull requests, and without the rights
+  to change settings or CI files;
+- the owner's full login is no longer reachable from the command line, or open question 4 records
+  that the owner chose to leave it;
+- three things are refused: a harmless settings change (the repository's description), a push
+  that changes a file under `.github/workflows/`, and a force-push to `main`;
+- three things go through beside them: listing pull requests, pushing a task branch, and a docs
+  push to `main`;
+- the token's expiry date is written in `status.md`, as the owner answered open question 8.
+
+**Blocked by** 4 and 5, and open questions 4 and 8.
+
+### 7. The key box decision
+
+**This one is the user's.** P7D-3: decided after the trial.
+
+**Done when**
+
+- the owner has read `trial.md`'s rows on the key box and has ruled, and the ruling is written
+  under *What the owner decided* in the plan, with its date;
+- if the ruling is to block: the rule is in the fence file, tried with its passing twin, and
+  `agent-access.md` lists the commands the owner now runs by hand;
+- if the ruling is to leave it: `agent-access.md` says so, with the reason.
+
+**Blocked by** 1, and [plan 4](../4-finish/finish-tasks.md)'s unattended runs, which need the keys.
+
+### 8. The launch-key check
+
+A check that the real database's key is not on the laptop. [Plan 4](../4-finish/finish-tasks.md)'s
+task 21 pastes it in once and deletes it; this proves the deletion.
+
+**Done when**
+
+- a check in `scripts/` fails while `.env.local` holds the real database's owner string and passes
+  once the line is empty or holds a practice one, and its test shows both;
+- it never prints the string;
+- how it tells the real database from the practice one is agreed with the owner first;
+- plan 4's task 21 names this check as its last step.
+
+**Blocked by** nothing. It is proven for real at plan 4's task 21. Plan 4's side of this dependency
+is not written yet: on 2026-11-18 an unattended run was copying plan 4's files to `main`, so they
+were left alone and that session was asked to add the line.
+
+### 9. The pages corrected
+
+**Done when**
+
+- `agent-access.md` says the agent's GitHub login is the owner's with admin rights until task 6,
+  and its table of what holds each action back matches the fences that exist;
+- A1 to A5 each carry what was done, with the date;
+- the Inside S3 page's key rack and fence game match, in `docs/inside-s3.html` and in the
+  published artifact;
+- any rule this plan produced is in `CLAUDE.md`, approved by the owner, with its reason in
+  `docs/decisions/`;
+- `status.md` holds what is live and what was not verified.
+
+**Blocked by** 2 to 8.
