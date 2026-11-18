@@ -16,8 +16,13 @@
  *
  *   Neon Object Storage, through Amazon's S3 client (owner, 2026-11-17)
  *     Four values from .env.local or Vercel: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY,
- *     AWS_ENDPOINT_URL_S3 and AWS_REGION, which the client reads from the environment itself. Each
- *     branch has its own endpoint: `local` on a developer's machine, `preview` on Vercel previews.
+ *     AWS_ENDPOINT_URL_S3 and AWS_REGION. Each branch has its own endpoint: `local` on a
+ *     developer's machine, `preview` on Vercel previews.
+ *   credentials, handed over by name (DEP9-1)
+ *     Left to itself, the client looks for a key in several places, and Vercel may put AWS_* values
+ *     such as AWS_SESSION_TOKEN into a function unasked (vercel.com/docs, reserved environment
+ *     variables). A stray token sent beside the Neon key would spoil every request, so the client
+ *     gets exactly the two key values and nothing else. scripts/storage.test.mjs checks it.
  *   forcePathStyle
  *     Neon's endpoint takes the bucket in the path, not as a sub-domain (plan 4, task 26).
  *   BUCKET
@@ -53,8 +58,10 @@ export const BUCKET = 'uploads'
 
 let client: S3Client | undefined
 function s3() {
-  if (!process.env.AWS_ENDPOINT_URL_S3) throw new Error('AWS_ENDPOINT_URL_S3 is not set: the storage address is missing')
-  return (client ??= new S3Client({ forcePathStyle: true }))
+  const { AWS_ENDPOINT_URL_S3: endpoint, AWS_ACCESS_KEY_ID: accessKeyId, AWS_SECRET_ACCESS_KEY: secretAccessKey } = process.env
+  if (!endpoint) throw new Error('AWS_ENDPOINT_URL_S3 is not set: the storage address is missing')
+  if (!accessKeyId || !secretAccessKey) throw new Error('AWS_ACCESS_KEY_ID or AWS_SECRET_ACCESS_KEY is not set: the storage key is missing')
+  return (client ??= new S3Client({ forcePathStyle: true, credentials: { accessKeyId, secretAccessKey } }))
 }
 
 export const resultFileKey = (userId: string, plotId: string, resultId: string) => `${userId}/${plotId}/${resultId}.json`
