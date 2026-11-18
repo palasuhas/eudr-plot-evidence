@@ -15,7 +15,7 @@ nobody has checked yet. This page holds the present only.
   products, was paused by the owner on 2026-11-09 during the design brainstorm. Its idea and research
   stay in
   [`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
-- The repo holds a Next.js 16.4.3 app, with the context kit fully installed, `CLAUDE.md`
+- The repo holds a Next.js 16.4.6 app (16.4.3 until plan 4's task 27, on `plan/finish`), with the context kit fully installed, `CLAUDE.md`
   included. **Plan 2's skeleton is on `main`,** built by an unattended run on 2026-11-13 and
   merged by the owner through [PR #2](https://github.com/palasuhas/eudr-plot-evidence/pull/2) at
   `0a246a4` the same day: a JRC forest-map reader,
@@ -264,7 +264,8 @@ Waiting on the owner:
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
   - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
-    owner pasted it into `.env.local`; **Vercel does not have it** (`vercel env ls`, 2026-11-18, DEP10-1). The owner also published one shared rule, *Rate limit the lookup* (plan 4's rename was not made), 40 calls a minute per visitor on `/api/lookup`,
+    owner pasted it into `.env.local`, and on 2026-11-18 into Vercel's Preview scope (by the
+    owner's word; this machine has no Vercel login to see it). Production's comes with task 21. The owner also published one shared rule, *Rate limit the lookup* (plan 4's rename was not made), 40 calls a minute per visitor on `/api/lookup`,
     `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` (plan 3's task 8,
     FIN-SEC-L6, P4S-M2), and the session's check passed on the live site. Steps are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
@@ -277,9 +278,11 @@ Waiting on the owner:
   - **Task 4 is done, on `main`** (2026-11-17, through PR #7): the owner made the two
     roles on dev `main`, the session applied migrations 0001 to 0003 there, and the owner reset
     `local` and `preview` from it. PR #7's review added `0004` (a saved result cannot be edited,
-    owner), applied the same way: dev `main`, `local` and `preview` hold 0001 to 0004. Plain SQL replaced `drizzle-kit` (owner), with `pg` 8.23.1, and the
-    migrator writes only to a host named with `--on`. `OWNER_DATABASE_URL` (dev `main`'s owner
-    string) is in `.env.local`. **Task 27 was added** (owner): the Next.js 16.4.6 security upgrade, on
+    owner), applied the same way: dev `main`, `local` and `preview` hold 0001 to 0004, and since the
+    second unattended run 0005 and 0006 too (`local` by the session, `main` and `preview` by the
+    owner in Neon's SQL Editor, 2026-11-17). Plain SQL replaced `drizzle-kit` (owner), with `pg` 8.23.1, and the
+    migrator writes only to a host named with `--on`. `OWNER_DATABASE_URL` in `.env.local` is now `local`'s owner
+    string; dev `main`'s is no longer there. **Task 27 was added** (owner): the Next.js 16.4.6 security upgrade, on
     its own.
   - **Task 5 is done, on `main`** (2026-11-17, through PR #7): `src/lib/db.ts`'s one
     helper, `asUser`, sets the user's id per transaction over `app_user`'s pooled string
@@ -299,13 +302,27 @@ Waiting on the owner:
     `plan/finish` at `13aed75`** (2026-11-18), after a diff review, three security reviews and a
     code review (RV10, SEC10, DEP10, SA10, CR10). The owner answered four decisions and chose every
     optional item; the reviewing session wrote every fix, and nobody else has read them. Their
-    record is in plan 4's task list under *The review of pull request 10*. Still the owner's:
-    add `OPENROUTER_API_KEY` to Vercel (`vercel env ls` shows it in no scope, so every AI button
-    fails on a preview, DEP10-1); ask Neon how long a soft-deleted file stays
-    recoverable (SA10-6); migration 0007 on dev `main` and `preview`; `preview`'s setup label, very
-    likely cleared by the reset for the bucket; the AI model (Q17); and the third run's open
-    findings (SEC3-3, DR3-2, DR3-3, DR3-6). The kids'-explainer session asks for a line in task 21
-    pointing to plan 7's task 8, the launch-key check.
+    record is in plan 4's task list under *The review of pull request 10*. Still the owner's: ask
+    Neon how long a soft-deleted file stays recoverable (SA10-6), and the AI model (Q17). Done on
+    2026-11-18: migration 0007 on dev `main` and `preview` (the owner), `preview`'s setup label
+    (it reads `preview`), the third run's four findings (task 28), and task 21's line for plan 7's
+    launch-key check (step 8).
+  - **From the fourth unattended run, 2026-11-18** (tasks 28, 19, 20, 21's code parts and 22, then a
+    wrap-up review): all on `plan/finish`, recorded in plan 4's task list, with Q20 to Q25 answered
+    without the owner in [`finish-questions.md`](plans/4-finish/finish-questions.md). `plan/finish`
+    was pushed for task 19's preview and again when the session concluded, at `335da33`, so
+    **PR #9 now carries this run's work too**, which its reviews have not seen; a comment on the PR
+    lists it. Waiting on the owner:
+    - **Task 19 passes on the preview** since the owner fixed Preview's `AUTH_DATABASE_URL` the
+      same afternoon (it reached another branch than the app's, so saving and the AI failed); the
+      Côte d'Ivoire outline was pasted, not drawn. The drawn square's lookup failed to answer in 2
+      of 5 preview runs, cause unknown. The wrap-up's fixes have not been on a preview.
+    - **Q22 is settled (task 29):** the file check's 17 sentences with a number word were reworded
+      and the AI told the plain swaps; "Explain in plain words" went from 17 refusals in 72 tries
+      to none. The owner has not yet read the new sentences one by one.
+    - **Q24:** task 21's step 4a needs a database role only the owner creates, on `local` first.
+    - Mark atlas milestones k09 and k10 once task 19 passes; read the README's new sections and the
+      architecture page's database picture; add which MCP servers the sessions used, if any.
   - **[PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9)** (`plan/finish` into
     `main`, now holding PR #10 too) was reviewed on 2026-11-18 (RV9, SEC9, DEP9, SA9, CR9): `main`
     merged in, every finding fixed on `plan/finish` or answered by the owner, checks green,
@@ -358,6 +375,44 @@ Waiting on the owner, from plan 2's unattended run:
 
 ## Not verified
 
+**The fourth unattended run of plan 4, 2026-11-18, on `plan/finish`, Node.js 26.13.1:** tasks 28,
+20, 21's migration lock and 22 merged into `plan/finish`, task 19's check script and record too
+(task 19 itself blocked). `npm test` 196 of 196, lint, type check and build pass after the wrap-up's
+fixes. On `local` against that build: saved plots 23, result files 14, the migration lock 4, and in
+a sealed headless Chrome the saved-plots (9), interface (every page at three widths and by Tab
+alone), shell, AI, file-check, plot-queue, country, CSP and account checks. On the `plan/finish`
+preview at `6b22f31`: headers, nonce, health, the country, point, circle and outline lookups with
+pictures, the drawn plot, sign-up, and the six rate limits pass; after the owner fixed Preview's
+`AUTH_DATABASE_URL`, `preview-browser.mjs` passed every step, saving and the three AI jobs included.
+Not verified: the wrap-up's fixes on any preview; a screen reader, a real phone, Safari or Firefox;
+why the drawn square's lookup sometimes never answers there; every fix was written by the run, and
+no person has read them.
+
+**PR #9's review, 2026-11-18, on `plan/finish` at `8e3ae0e`, not merged into `main` (the owner chose
+to wait for task 21; task 10, step 1 was done by the owner the same day):** `npm test` 195 of 195 after a build, lint, type check and
+build pass; GitHub's checks and Vercel's preview build pass. On `local` against that build: setup
+check, row rules 21, sign-in 16, saved plots 21, delete account 10, result files 13, erasure 10, and
+the sign-in, account, saved-plots and shell browser checks. Not verified: nothing ran on a preview,
+production or a real bucket; the storage key fix (DEP9-1) is shown against a stand-in server only;
+the one session lookup per page render was not measured by counting database reads; whether the
+owner's GitHub plan allows environment rules on a private repo; the fixes were written by the
+reviewing session and nobody else has read them.
+
+**The third unattended run of plan 4, 2026-11-18, on Node.js 26.13.1:** tasks 8 (saved plots), 9
+(delete my data, the account and privacy pages) and 26 (each saved result keeps its plot file in
+Neon Object Storage, migration 0007, `@aws-sdk/client-s3` 3.1166.0) merged into `plan/finish`.
+Tasks 16, 17 and 18 (the AI module through OpenRouter with "Explain in plain words", "Find the
+location columns" and "Sum up in words") were done on stacked branches and reached `plan/finish`
+through PR #10 at `13aed75` after its review (2026-11-18). On
+`local`, where the run applied 0007 and wrote back `local`'s setup label (the owner's reset for the
+bucket had cleared it): saved plots 20 of 20, delete-account 8 of 8, result files 13 of 13, the
+erasure 9 of 9, the AI daily limit 5 of 5, sign-in and row rules pass; `npm test` passes; every
+browser check named in the task rows passes in a sealed headless Chrome on a local production
+build. Live AI requests for the run cost under a tenth of a cent in all. 0007 reached `preview` and
+`main` and `preview`'s label was seen on 2026-11-18. **Waiting for the owner:** whether the
+AI model is right (Q17: the key's guardrail blocks Anthropic's current models, so it is OpenAI's
+GPT-6 Luna). The questions are Q14 to Q19 in [`finish-questions.md`](plans/4-finish/finish-questions.md).
+
 **The Inside S3 page and plan 7, 2026-11-18:** the page was looked at in a sealed headless Chrome
 at 1280, 720 and 390 wide, in both themes, with no script error and no sideways scroll. Not
 verified: how it looks in the claude.ai viewer, its play button, and its tooltip in dark mode.
@@ -379,6 +434,22 @@ on `main`, `local` and `preview`, each with 0 tables lacking forced row-level se
 `scripts/rls.mjs --show-failure` flagged exactly its probe table. Not verified: anything as `app_user`
 or through the pooler (task 5); the 0002 and 0003 rules were tried as the owner only, in rolled-back
 transactions.
+
+**The second unattended run of plan 4, 2026-11-17, on `plan/finish`, on Node.js 26.13.1:** tasks 27
+(Next.js 16.4.6), 6 (`/setup-check` and the pool's connection timeout), 7 (sign-in with Better Auth,
+migration 0005) and task 10's step 2 (the nightly backup workflow and the 12-month erasure, migration
+0006) merged into `plan/finish`, not `main`. `npm test` 175 of 175; lint, type check and build pass.
+On `local`, as the run applied 0005 and 0006 there: the row-rules check 21 of 21, the sign-in check
+16 of 16, the erasure check 5 of 5, `scripts/rls.mjs` all protected, `/setup-check` shows `local`.
+In a sealed headless Chrome on a local production build: the sign-in, shell, motion, CSP,
+plot-pane, file-check, country, lookup-head and result-text checks pass; phone passes with its
+fixture, its live run timing out while JRC's map server did not answer. **Done by the owner the same evening:** migrations 0005 and 0006 on `eudr-plot-dev`'s `main` and
+`preview`, `BETTER_AUTH_SECRET` in `.env.local` and Vercel's Preview, and `preview`'s label. The
+preview of `plan/finish` at `b4f3a7a` then showed `preview` on `/setup-check`, and its sign-in routes
+answered: no session 200, a wrong password 401, a foreign origin 403. The owner also approved
+`@vercel/functions` (Q9), now on both pools. Task 10's R2 bucket and GitHub secrets were done by the
+owner on 2026-11-18. Each task's row in plan 4's task list says what else was not verified; the run's questions
+are Q9 to Q13 in [`finish-questions.md`](plans/4-finish/finish-questions.md).
 
 **The firewall check, 2026-11-17, on the live site `eudr-plot-evidence.vercel.app`:**
 `plan/finish`'s `scripts/rate-limit-check.mjs` passed: each of the five limited routes answered
