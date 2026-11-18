@@ -28,8 +28,10 @@
  *     names what really answered. The key's organisation blocks Anthropic's current models by a
  *     guardrail; of the models it allows, this was the cheapest current one whose live answers kept
  *     to the rules (plan 4, Q17).
- *   "the starting corner"
- *     Ordinals count as number words here, so the prompt names the usual ones' plain substitutes.
+ *   "the starting corner", "a pair of corners"
+ *     Ordinals and counts are number words here, so the prompt names their plain substitutes. The
+ *     counts were added after the model kept writing "two corners" and "remove one" on its own,
+ *     refused about one answer in five (plan 4, Q22, 2026-11-18).
  *   The daily count
  *     One upsert that adds one only while the day's count is under DAILY_LIMIT; no row back means
  *     the limit is reached. The day is the database's current_date, UTC on Neon. A request is
@@ -88,7 +90,7 @@ export function refusal(text: string): 'digit' | 'number word' | 'verdict word' 
 }
 
 const RULES =
-  'Write plain, short sentences for a farmer or exporter who is not technical. Never write a digit or a number in words, ordinals included: say "the starting corner", not "the first corner". Never write a word such as compliant, risk, safe, clean, pass, fail, approved or cleared. Never judge the plot, the file or the person; only explain. Do not add anything the text you are given does not say. Plain text only: no headings, lists or markup.'
+  'Write plain, short sentences for a farmer or exporter who is not technical. Never write a digit or a number in words, ordinals included: say "the starting corner", not "the first corner". Never count things either: say "a corner", "a pair of corners", "the duplicate", "a single part", "both" or "several", not "one", "two" or "once". Never write a word such as compliant, risk, safe, clean, pass, fail, approved or cleared. Never judge the plot, the file or the person; only explain. Do not add anything the text you are given does not say. Plain text only: no headings, lists or markup.'
 
 /* s11: the error codes code found in a file, each with code's fixed sentence, and the EU field
  * names involved. Never a coordinate, a plot name or a producer name (plan 4, Q18). */

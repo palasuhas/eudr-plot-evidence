@@ -75,7 +75,7 @@ const validation = (section: string): EuSource => ({ page: 'validation', section
 export const EU_FILE_RULES = {
   /* The file as a whole */
   'too-large': {
-    sentence: `The EU's system takes at most ${EU_MAX_FILE_MB} MB of plot files for one due diligence statement. Use fewer corners along straight edges, or a single point for plots under 4 hectares.`,
+    sentence: `The EU's system takes at most ${EU_MAX_FILE_MB} MB of plot files for each due diligence statement. Use fewer corners along straight edges, or a single point for plots under 4 hectares.`,
     sources: [geojson('Common GeoJSON file errors, 16'), validation('Geolocation data size')],
   },
   'not-json': {
@@ -87,13 +87,13 @@ export const EU_FILE_RULES = {
     sources: [geojson('Definitions'), geojson('Common GeoJSON file errors, 10')],
   },
   'no-features': {
-    sentence: 'The file holds no plots. The EU\'s page describes a FeatureCollection as holding one or more features.',
+    sentence: 'The file holds no plots. The EU\'s page describes a FeatureCollection as a list of features, and this list is empty.',
     sources: [geojson('Definitions, FeatureCollection')],
   },
 
   /* Each plot's shape */
   'missing-geometry': {
-    sentence: 'This plot has no geometry. The EU\'s page says each feature holds one geometry object.',
+    sentence: 'This plot has no geometry. The EU\'s page says each feature holds a geometry object.',
     sources: [geojson('Definitions, Feature')],
   },
   'line-geometry': {
@@ -101,53 +101,53 @@ export const EU_FILE_RULES = {
     sources: [geojson('Definitions'), geojson('Common GeoJSON file errors, 5')],
   },
   'unknown-geometry-type': {
-    sentence: 'This plot\'s geometry type is not one the EU\'s page names. Types are case-sensitive: Point, MultiPoint, Polygon, MultiPolygon or GeometryCollection.',
+    sentence: 'This plot\'s geometry type is not a type the EU\'s page names. Types are case-sensitive: Point, MultiPoint, Polygon, MultiPolygon or GeometryCollection.',
     sources: [geojson('Definitions')],
   },
   'missing-coordinates': {
-    sentence: 'This plot\'s geometry has no list of coordinates. The EU\'s page says every geometry except a GeometryCollection must have one.',
+    sentence: 'This plot\'s geometry has no list of coordinates. The EU\'s page says every geometry except a GeometryCollection must have such a list.',
     sources: [geojson('Definitions')],
   },
   'too-few-members': {
-    sentence: 'The EU\'s page describes a MultiPoint, MultiPolygon or GeometryCollection as holding two or more parts, and this one holds fewer. A single part can be written as a Point or a Polygon.',
+    sentence: 'The EU\'s page describes a MultiPoint, MultiPolygon or GeometryCollection as holding more than a single part, and this holds a single part or none. A single part can be written as a Point or a Polygon.',
     sources: [geojson('Definitions')],
   },
   'polygon-has-hole': {
-    sentence: 'This outline has a hole in it. The EU\'s page says outlines with holes will not be processed. Split it into two outlines that together go around the hole.',
+    sentence: 'This outline has a hole in it. The EU\'s page says outlines with holes will not be processed. Split it into separate outlines that together go around the hole.',
     sources: [geojson('Definitions, Important note'), geojson('Common GeoJSON file errors, 3 and 15')],
   },
   'polygon-too-few-corners': {
-    sentence: 'This outline has too few corners. The EU\'s page says an outline needs at least four pairs of coordinates, the last the same as the first.',
+    sentence: 'This outline has too few corners. The EU\'s page says an outline needs at least 4 pairs of coordinates, the closing pair the same as the starting pair.',
     sources: [geojson('Definitions, Polygon')],
   },
   'polygon-not-closed': {
-    sentence: 'This outline does not close: its last corner is not the same as its first. Repeat the first corner at the end.',
+    sentence: 'This outline does not close: its closing corner is not the same as its starting corner. Repeat the starting corner at the end.',
     sources: [geojson('Definitions'), geojson('Common GeoJSON file errors, 4')],
   },
   'polygon-crosses-itself': {
-    sentence: 'This outline crosses itself, like a figure eight. The EU\'s page says such shapes will not be processed. Redraw it so its edges do not cross.',
+    sentence: 'This outline crosses itself, like a bow tie. The EU\'s page says such shapes will not be processed. Redraw it so its edges do not cross.',
     sources: [geojson('Definitions, Important note'), geojson('Common GeoJSON file errors, 1')],
   },
   'polygon-overlapping-sides': {
-    sentence: 'Two sides of this outline run over each other, where part of it folds back on itself. The EU\'s page lists this among the errors it turns away. Redraw that stretch.',
+    sentence: 'Sides of this outline run over each other, where part of it folds back on itself. The EU\'s page lists this among the errors it turns away. Redraw that stretch.',
     sources: [geojson('Common GeoJSON file errors, 2')],
   },
   'polygon-straight-line': {
-    sentence: 'Every corner of this outline lies on one straight line, so it encloses no ground. Give it corners that go around the plot.',
+    sentence: 'Every corner of this outline lies on a single straight line, so it encloses no ground. Give it corners that go around the plot.',
     sources: [geojson('Common GeoJSON file errors, 6')],
   },
 
   /* Each corner */
   'position-not-numbers': {
-    sentence: 'A corner of this plot is not a pair of numbers. The EU\'s page says each position is a list of at least two numbers, longitude first, then latitude.',
+    sentence: 'A corner of this plot is not a pair of numbers. The EU\'s page says each position is a list of numbers holding at least a longitude and a latitude, longitude before latitude.',
     sources: [geojson('Definitions')],
   },
   'coordinate-out-of-range': {
-    sentence: 'A corner of this plot lies outside the map: latitude must be from -90 to 90 and longitude from -180 to 180. GeoJSON lists longitude first, so the two may be swapped.',
+    sentence: 'A corner of this plot lies outside the map: latitude must be from -90 to 90 and longitude from -180 to 180. GeoJSON lists longitude before latitude, so they may be swapped.',
     sources: [geojson('Common GeoJSON file errors, 11'), validation('Geolocation invalid coordinates')],
   },
   'duplicate-after-truncation': {
-    sentence: `Two corners of this plot become the same point once the EU's system cuts them to ${EU_DECIMALS} decimals. Remove one, or move them further apart.`,
+    sentence: `A pair of corners of this plot becomes the same point when the EU's system cuts them to ${EU_DECIMALS} decimals. Remove the duplicate, or move them further apart.`,
     sources: [geojson('Important notes for users of the EUDR IS'), geojson('Common GeoJSON file errors, 7')],
   },
 
@@ -161,7 +161,7 @@ export const EU_FILE_RULES = {
     sources: [geojson('Common GeoJSON file errors, 9')],
   },
   'area-not-number': {
-    sentence: 'This plot\'s Area is written as text, in quotes. The EU\'s system reads it as an area of zero. Write it as a plain number of hectares, such as 3.',
+    sentence: 'This plot\'s Area is written as text, in quotes. The EU\'s system reads that as no area at all. Write it as a plain number of hectares, such as 3.',
     sources: [geojson('Common GeoJSON file errors, 14')],
   },
   'point-area-over-4ha': {
@@ -173,7 +173,7 @@ export const EU_FILE_RULES = {
     sources: [validation('Geolocation area for point')],
   },
   'producer-country-not-iso2': {
-    sentence: 'This plot\'s ProducerCountry is not a two-letter ISO country code, such as BR or CI.',
+    sentence: 'This plot\'s ProducerCountry is not a short ISO country code in capital letters, such as BR or CI.',
     sources: [geojson('Definitions'), geojson('Common GeoJSON file errors, 12'), validation('Production country')],
   },
 } as const satisfies Record<string, EuRule>
