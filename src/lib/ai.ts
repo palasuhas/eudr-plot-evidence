@@ -49,8 +49,14 @@ import type { PoolClient } from 'pg'
 import { asSignedInUser, sameOrigin } from './auth'
 import { EU_FILE_RULES, EU_PROPERTIES, type EuRuleCode } from './eu-file-rules'
 import { readBody } from './geometry'
+import { GFC2020_SOURCE } from './sources/gfc2020'
+import { HANSEN_SOURCE } from './sources/hansen'
 import type { ColumnDescription, Kind } from './spreadsheet'
 import {
+  GFC2020_CATEGORIES,
+  HANSEN_CATEGORIES,
+  mapsDisagree,
+  type PlotCategories,
   AI_BAD_REQUEST,
   AI_FAILED,
   AI_LABEL,
@@ -167,6 +173,32 @@ export function readSuggestion(text: string, { columns }: ColumnsInput): Suggest
   return suggestion
 }
 
+/* s13: each map's name and code's category for its answer, and whether code found the maps
+ * disagreeing. Nothing else: no coordinate, area, percentage, year or country (plan 4, task 18).
+ * The browser sends only the two category keys; the server words them and works out the
+ * disagreement itself. */
+export function summaryInput(value: unknown): PlotCategories | null {
+  const v = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
+  const { gfc2020, hansen } = v
+  if (typeof gfc2020 !== 'string' || !Object.hasOwn(GFC2020_CATEGORIES, gfc2020)) return null
+  if (typeof hansen !== 'string' || !Object.hasOwn(HANSEN_CATEGORIES, hansen)) return null
+  return { gfc2020, hansen } as PlotCategories
+}
+
+export function summaryMessages(input: PlotCategories) {
+  const lines = [
+    `- ${GFC2020_SOURCE.name}: the map ${GFC2020_CATEGORIES[input.gfc2020]}.`,
+    `- ${HANSEN_SOURCE.name}: the map ${HANSEN_CATEGORIES[input.hansen]}.`,
+  ].join('\n')
+  const agreement = mapsDisagree(input)
+    ? 'An automatic rule found that these two maps disagree for this plot.'
+    : 'An automatic rule found no disagreement between these two maps for this plot.'
+  return [
+    { role: 'system', content: `You sum up, for a farmer or a buyer, what two public forest maps show for one farm plot. ${RULES} Never say what the plot is or whether it may be sold; say only what each named map shows. Write at most a few sentences.` },
+    { role: 'user', content: `${lines}\n${agreement}\nSum this up in plain words.` },
+  ]
+}
+
 type Post = (url: string, init: RequestInit) => Promise<Response>
 
 /** Asks the model; returns its text, or null when it failed, was slow or answered nothing usable. */
@@ -207,6 +239,7 @@ export async function countCall(client: PoolClient): Promise<boolean> {
  * 17 and 18. */
 const JOBS = {
   explain: { input: explainInput, messages: explainMessages, shape: (text: string) => ({ text }) },
+  summary: { input: summaryInput, messages: summaryMessages, shape: (text: string) => ({ text }) },
   columns: { input: columnsInput, messages: columnsMessages, shape: (text: string, input: ColumnsInput) => {
     const suggestion = readSuggestion(text, input)
     return suggestion && { suggestion }

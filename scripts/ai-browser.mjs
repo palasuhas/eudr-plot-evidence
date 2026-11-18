@@ -5,7 +5,8 @@
  *   out, and signed in brings back text labelled AI-generated, or a plain sentence if the AI's
  *   answer was refused, while the file check's own list stays as it was. Then that "Find the
  *   location columns" fills in a spreadsheet's column choices, labelled, and builds nothing until
- *   the person presses Build (task 17).
+ *   the person presses Build (task 17). Then that "Sum up in words" puts a plot's result into a few
+ *   labelled sentences inside the part of the page an evidence sheet prints (task 18).
  *
  * SUMMARY
  *
@@ -13,7 +14,7 @@
  *     node --conditions=react-server --import ./scripts/bundler-resolve.mjs --env-file=.env.local
  *     scripts/ai-browser.mjs
  *   - A sealed headless Chrome (scripts/shoot.mjs's withChrome) on a build it starts. Signed in, it
- *     makes two live AI requests on the OpenRouter key in .env.local, a few hundredths of a cent.
+ *     makes three live AI requests on the OpenRouter key in .env.local, a few hundredths of a cent.
  *   - Signs up a throwaway account and deletes it at the end.
  *
  * → ../src/components/AiText.tsx, ../src/lib/ai.ts, ./ai.test.mjs, ./shoot.mjs
@@ -102,6 +103,27 @@ try {
         console.log(`ok   "Find the location columns" fills in the choices (${choice}: latitude, longitude, area, name), labelled, and builds nothing yet`)
       } else {
         console.log(`ok   the AI's column suggestion was not used and the page said so: ${await page.run('document.querySelector("[data-ai=columns] [role=alert]").textContent')}`)
+      }
+      assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
+
+      /* Task 18: "Sum up in words" under a plot's result, kept inside the part that prints. */
+      await page.go(origin)
+      await page.run(`(() => {
+        const set = (name, value) => (document.querySelector('input[name=' + name + ']').value = value)
+        set('circle-latitude', '-9.9'); set('circle-longitude', '-63.0'); set('circle-radius', '300')
+        document.querySelector('input[name=way][value=circle]').click()
+        document.querySelector('input[name=circle-latitude]').form.querySelector('button[type=submit]').click()
+      })()`)
+      await page.wait('!!document.querySelector("[data-plot-answer] [data-ai=summary] button")', { timeout: 60_000 })
+      await page.run('document.querySelector("[data-plot-answer] [data-ai=summary] button").click()')
+      await page.wait('!!document.querySelector("[data-ai=summary] [data-ai-text], [data-ai=summary] [role=alert]")', { timeout: 40_000 })
+      const summary = await page.run('document.querySelector("[data-plot-answer] [data-ai=summary] [data-ai-text]")?.innerText ?? null')
+      if (summary) {
+        assert.ok(summary.startsWith('AI-generated') && !/\d/.test(summary), 'labelled, and no digit')
+        assert.ok(await page.run('getComputedStyle(document.querySelector("[data-ai=summary] [data-ai-text]")).display !== "none"'), 'shown')
+        console.log(`ok   "Sum up in words" shows under the map lines, inside the evidence sheet's part: ${summary.replace(/\s+/g, ' ')}`)
+      } else {
+        console.log(`ok   the AI's summary was not shown and the page said so: ${await page.run('document.querySelector("[data-ai=summary] [role=alert]").textContent')}`)
       }
       assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
     }, { port: PORTS.chrome })

@@ -166,3 +166,40 @@ test('a column description with anything but heading, kinds and a blank count is
   assert.equal((await aiRoute(request(leaky), { post, count: signedIn })).status, 200)
   assert.ok(!JSON.stringify(sent[0].body.messages).includes('5.123456'), 'the range, made of cell values, is not sent')
 })
+
+/* s13, task 18: code's categories and its disagreement rule, then the summary job. */
+const { plotCategories, mapsDisagree } = await import('@/lib/wording')
+const line = (value) => ({ value })
+const AGREE = { gfc2020: line({ forest: 0.62, notForest: 0.38, notCovered: 0 }), hansen: line({ years: [{ year: 2023, hectares: 1.2 }], notCovered: 0 }) }
+const DISAGREE = { gfc2020: line({ forest: 0, notForest: 1, notCovered: 0 }), hansen: line({ years: [{ year: 2022, hectares: 0.4 }], notCovered: 0 }) }
+
+test('code sorts each map\'s answer into a category and finds disagreement by its written rule', () => {
+  assert.deepEqual(plotCategories(AGREE), { gfc2020: 'forest', hansen: 'loss' })
+  assert.equal(mapsDisagree(plotCategories(AGREE)), false, 'forest then loss: the maps agree (the control)')
+  assert.deepEqual(plotCategories(DISAGREE), { gfc2020: 'no-forest', hansen: 'loss' })
+  assert.equal(mapsDisagree(plotCategories(DISAGREE)), true, 'no forest yet loss recorded: the maps disagree')
+  assert.deepEqual(plotCategories({ gfc2020: line('Not available'), hansen: line({ years: [], notCovered: 1 }) }), { gfc2020: 'not-available', hansen: 'not-covered' })
+})
+
+test('a summary request holds only the map names, code\'s categories and the agreement, nothing of the plot', async () => {
+  for (const [answer, says] of [[AGREE, 'found no disagreement'], [DISAGREE, 'found that these two maps disagree']]) {
+    const { post, sent } = recorded('The forest map shows forest on part of the plot, and the loss map records tree cover lost there since.')
+    const leaky = { job: 'summary', input: { ...plotCategories(answer), coordinates: [[-63, -9.9]], hectares: 30.2, country: 'BR', year: 2022 } }
+    const reply = await aiRoute(request(leaky), { post, count: signedIn })
+    assert.equal(reply.status, 200)
+    assert.equal(reply.body.label, 'AI-generated')
+    const text = JSON.stringify(sent[0].body.messages)
+    assert.ok(text.includes('Global Forest Cover 2020') && text.includes('Global Forest Change') && text.includes(says), says)
+    for (const leak of ['-63', '-9.9', '30.2', 'BR', '2022', '0.62', '0.4']) assert.ok(!text.includes(leak), `nothing of the plot: ${leak}`)
+  }
+})
+
+test('a summary with a verdict word is refused, beside a plain one shown', async () => {
+  const plain = recorded('The forest map shows no forest on the plot, while the loss map records tree cover lost there, so the maps disagree.')
+  assert.equal((await aiRoute(request({ job: 'summary', input: plotCategories(DISAGREE) }), { post: plain.post, count: signedIn })).status, 200)
+  const verdict = recorded('The maps disagree, but the plot looks deforestation-free.')
+  const reply = await aiRoute(request({ job: 'summary', input: plotCategories(DISAGREE) }), { post: verdict.post, count: signedIn })
+  assert.equal(reply.status, 502)
+  assert.ok(!JSON.stringify(reply.body).includes('deforestation-free'))
+  assert.equal((await aiRoute(request({ job: 'summary', input: { gfc2020: 'forest', hansen: 'made-up' } }), { post: plain.post, count: signedIn })).status, 400)
+})

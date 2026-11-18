@@ -277,3 +277,38 @@ export const EXPLAIN_ERRORS = 'Explain in plain words'
 export const FIND_COLUMNS = 'Find the location columns'
 export const COLUMNS_FILLED =
   "The choices below are filled in with the AI's suggestion. Check each one: nothing is built until you press the button."
+
+/* "Sum up in words" (s13, plan 4, task 18). Code puts each map's answer in one category, and code
+ * decides whether the maps disagree; the AI only puts these into sentences. The category words hold
+ * no digit, so the AI is never handed a number to repeat. */
+export const SUM_UP = 'Sum up in words'
+export const GFC2020_CATEGORIES = {
+  forest: 'labels some or all of the plot as forest at the end of its reference year',
+  'no-forest': 'labels none of the plot as forest at the end of its reference year',
+  'not-covered': 'does not cover the plot',
+  'not-available': 'gave no answer for the plot',
+} as const
+export const HANSEN_CATEGORIES = {
+  loss: 'records tree cover loss inside the plot in the years after that',
+  'no-loss': 'records no tree cover loss inside the plot in the years after that',
+  'not-covered': 'does not cover the plot',
+  'not-available': 'gave no answer for the plot',
+} as const
+export type PlotCategories = { gfc2020: keyof typeof GFC2020_CATEGORIES; hansen: keyof typeof HANSEN_CATEGORIES }
+
+/** Code's category for each map's answer. Typed loosely so the browser and the server share it. */
+export function plotCategories(answer: {
+  gfc2020: { value: { forest: number; notCovered: number } | typeof NOT_AVAILABLE }
+  hansen: { value: { years: { hectares: number }[]; notCovered: number } | typeof NOT_AVAILABLE }
+}): PlotCategories {
+  const g = answer.gfc2020.value
+  const h = answer.hansen.value
+  return {
+    gfc2020: g === NOT_AVAILABLE ? 'not-available' : g.notCovered >= 1 ? 'not-covered' : g.forest > 0 ? 'forest' : 'no-forest',
+    hansen: h === NOT_AVAILABLE ? 'not-available' : h.notCovered >= 1 ? 'not-covered' : h.years.some((y) => y.hectares > 0) ? 'loss' : 'no-loss',
+  }
+}
+
+/** Code's written rule: the maps disagree when the forest map shows no forest on the plot but the
+ * loss map records tree cover lost there afterwards. */
+export const mapsDisagree = ({ gfc2020, hansen }: PlotCategories) => gfc2020 === 'no-forest' && hansen === 'loss'
