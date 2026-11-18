@@ -22,8 +22,10 @@
  *   The terms were read on 2026-11-18 (plan 4, task 9's row): Neon's DPA page, updated
  *   14 October 2026; Neon's terms, updated 14 October 2026; Vercel's DPA, updated 17 March 2026;
  *   Vercel's terms, updated 19 October 2026. A change to any of them is not followed automatically.
- *   The facts about S3 itself come from the code: migrations 0001 to 0006, src/lib/auth.ts,
- *   .github/workflows/backup.yml and db/jobs/erase-inactive.sql.
+ *   The facts about S3 itself come from the code: migrations 0001 to 0007, src/lib/auth.ts,
+ *   src/lib/storage.ts, .github/workflows/backup.yml and db/jobs/erase-inactive.mjs.
+ *   Neon's "S3 compatibility" page says DeleteObject soft-deletes; how long a soft-deleted file
+ *   stays recoverable is not stated, and the owner is asking Neon (PR #10 review, SA10-6).
  *
  * → ../account/page.tsx, ../method/page.tsx, ../../lib/method.ts
  * → ../../../docs/plans/4-finish/finish-tasks.md
@@ -72,8 +74,9 @@ export default function Privacy() {
       <h2 className={H2}>How long it is kept</h2>
       <p className={P}>
         Until you delete it. {INACTIVE_ERASED} Deleting a plot or your account deletes its files
-        too. Neon&apos;s documentation does not say whether it keeps an earlier copy of a deleted
-        file in its own history for a while. Each nightly backup holds the database, not the files,
+        too, but Neon&apos;s documentation says a deleted file is first only marked as deleted, and
+        it does not say for how long such a file can still be recovered, so it may stay in
+        Neon&apos;s storage for a while after you delete it. Each nightly backup holds the database, not the files,
         and is deleted after 30 days, so something you deleted can remain in a backup for up to 30
         days, and is never used again unless the database has to be restored.
       </p>
