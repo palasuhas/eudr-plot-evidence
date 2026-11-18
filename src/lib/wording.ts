@@ -263,3 +263,14 @@ export const DELETE_ACCOUNT_FAILED = 'Your account could not be deleted just now
 export const INACTIVE_ERASED =
   'An account not used for 12 months is erased, with everything saved under it, without a warning first: S3 sends no email.'
 export const SIGN_IN_FOR_ACCOUNT = 'to see or delete your account.'
+
+/* The AI's wording (plan 4, tasks 16 to 18). Every AI text carries AI_LABEL (CLAUDE.md). */
+export const AI_LABEL = 'AI-generated'
+export const AI_ASKING = 'Asking the AI…'
+export const AI_NEEDS_ACCOUNT = 'needs an account.'
+export const AI_NEEDS_ACCOUNT_SENTENCE = 'The AI needs an account. Please sign in first.'
+export const AI_LIMIT_REACHED = "You have used all of today's AI requests. They start again tomorrow (UTC)."
+export const AI_FAILED = 'The AI could not answer just now. Everything else on this page still stands.'
+export const AI_REFUSED = "The AI's answer broke S3's rules for AI text, so it is not shown. You can ask again."
+export const AI_BAD_REQUEST = 'That request could not be read. Please try again from the page.'
+export const EXPLAIN_ERRORS = 'Explain in plain words'

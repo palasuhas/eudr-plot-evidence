@@ -85,6 +85,11 @@ export default function Privacy() {
           When you look up a plot, a few outside services learn roughly where it is, but never who
           you are. <Link href="/method#services" className={LINK}>Sources and method</Link> names each one and what it learns.
         </li>
+        <li>
+          If you press one of the AI buttons, OpenRouter and the AI model behind it receive what that
+          button sends, which never includes your email, a plot&apos;s location or its name.{" "}
+          <Link href="/method#ai" className={LINK}>Sources and method</Link> lists what each button sends.
+        </li>
         <li>Nobody else. S3 does not sell, share or show your data to anyone.</li>
       </ul>
 

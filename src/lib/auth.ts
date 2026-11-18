@@ -120,3 +120,15 @@ export async function asSignedInUser<T>(
   const user = await signedInUser(requestHeaders)
   return user ? asUser(user.id, work) : null
 }
+
+/** A change must come from this site's own page: the browser's Origin names the host it was sent
+ * to. Better Auth checks its own routes; S3's routes that change data or spend money check this. */
+export function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin')
+  if (!origin) return false
+  try {
+    return new URL(origin).host === request.headers.get('host')
+  } catch {
+    return false
+  }
+}

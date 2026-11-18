@@ -13,6 +13,8 @@
  *   - One file in, by paste or by choosing it; the server checks it and sends back faults by plot.
  *   - Each fault shows its fixed sentence, the corner or property it concerns, and its source.
  *   - Plots without a ProducerCountry are counted in a sentence of their own, not as faults.
+ *   - Signed in, "Explain in plain words" asks the AI to reword the faults found, labelled
+ *     AI-generated (task 16, ./AiText.tsx); signed out, it says it needs an account.
  *   - Faults with one right fix are offered as changes to tick, and a corrected copy downloads
  *     with only the ticked ones made, in the browser (task 12).
  *   - A CSV spreadsheet gets its columns described; the person picks which is which, and the
@@ -45,15 +47,17 @@ import { CHIP, COUNT, ERROR, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FRAME
 import { AlertIcon, ChevronIcon, LayersIcon, ScanIcon, WrenchIcon } from "@/components/icons";
 import { useMemo, useState, type ReactNode } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
-import { GEOMETRY_TYPES, placesToFix, plotPlaces, type FileCheck as Result } from "@/lib/file-check";
+import { GEOMETRY_TYPES, placesToFix, plotPlaces, type FileCheck as Result, type PlotCheck } from "@/lib/file-check";
 import { MAX_BODY_BYTES, featuresOf } from "@/lib/geometry";
 import { decodeText } from "@/lib/file-text";
 import { PlotQueue } from "@/components/PlotQueue";
-import { EU_FILE_RULES, EU_PAGES, TYPE_II_COUNTRY, type EuRuleCode, type EuSource } from "@/lib/eu-file-rules";
+import { EU_FILE_RULES, EU_PAGES, EU_PROPERTIES, TYPE_II_COUNTRY, type EuRuleCode, type EuSource } from "@/lib/eu-file-rules";
+import { AiText } from "@/components/AiText";
 import { send } from "@/lib/send";
 import { applyCorrections, corrections } from "@/lib/file-correct";
 import type { Column, RowProblem } from "@/lib/spreadsheet";
 import {
+  EXPLAIN_ERRORS,
   BUILD_PLOTS,
   COLUMN_ROLES,
   COLUMNS_HINT,
@@ -117,12 +121,24 @@ function Rule({ code, where }: { code: EuRuleCode; where?: string }) {
   );
 }
 
+/* What "Explain in plain words" sends (plan 4, task 16, Q18): each code found, once, and the EU
+ * field names a fault names. Never a corner, a coordinate or a plot's name. */
+function explainInput(plots: PlotCheck[]) {
+  const codes = [...new Set(plots.flatMap((p) => p.faults.map((f) => f.code)))];
+  const fields = [...new Set(plots.flatMap((p) => p.faults.map((f) => f.where?.replace(/^property /, "") ?? "")))]
+    .filter((f) => (EU_PROPERTIES as readonly string[]).includes(f));
+  return { codes, fields };
+}
+
 function Report({ result }: { result: Result }) {
   if ("fileFault" in result) {
     return (
-      <ul className="flex flex-col gap-3">
-        <Rule code={result.fileFault} />
-      </ul>
+      <div className={TILES}>
+        <ul className="flex flex-col gap-3">
+          <Rule code={result.fileFault} />
+        </ul>
+        <AiText job="explain" input={{ codes: [result.fileFault], fields: [] }} label={EXPLAIN_ERRORS} />
+      </div>
     );
   }
   const broken = result.plots.map((plot, i) => ({ plot, i })).filter(({ plot }) => plot.faults.length || plot.crossingsUnchecked);
@@ -157,6 +173,7 @@ function Report({ result }: { result: Result }) {
       ))}
       </div>
       )}
+      {broken.length > 0 && <AiText job="explain" input={explainInput(broken.map(({ plot }) => plot))} label={EXPLAIN_ERRORS} />}
       {broken.length === 0 ? (
         <p data-no-rule-broken className="font-medium">{noRuleBroken(EU_PAGES.geojson)}</p>
       ) : (

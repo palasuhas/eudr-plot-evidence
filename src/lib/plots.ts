@@ -45,7 +45,7 @@
 import 'server-only'
 import { randomUUID } from 'node:crypto'
 import type { PoolClient } from 'pg'
-import { asSignedInUser, signedInUser } from './auth'
+import { asSignedInUser, sameOrigin, signedInUser } from './auth'
 import { deleteFiles, putResultFile, readResultFile, resultFileKey } from './storage'
 import { readBody } from './geometry'
 import { lookupBody, type PlotAnswer } from './lookup'
@@ -68,17 +68,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 type Reply = { status: number; body: unknown }
 const refuse = (status: number, error: string): Reply => ({ status, body: { error } })
-
-/* A change must come from this site's own page: the browser's Origin names the host it was sent to. */
-export function sameOrigin(request: Request): boolean {
-  const origin = request.headers.get('origin')
-  if (!origin) return false
-  try {
-    return new URL(origin).host === request.headers.get('host')
-  } catch {
-    return false
-  }
-}
 
 /* A plot name: text, trimmed, 1 to PLOT_NAME_LIMIT characters. */
 export function plotName(value: unknown): string | null {

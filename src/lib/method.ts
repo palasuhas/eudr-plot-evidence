@@ -37,6 +37,8 @@ import { SENTINEL2_SOURCE } from './sources/sentinel2'
 import { EU_RISK_SOURCE, TMF_COUNTRY_SOURCE, HANSEN_COUNTRY_SOURCE } from './countries'
 import { EVIDENCE_LABEL, BACKGROUND_LABEL } from './wording'
 
+import { MODEL } from './ai'
+
 export const SERVERS_IN = 'Frankfurt'
 
 type Source = {
@@ -134,3 +136,16 @@ export const SERVICES = [
 
 export const NOTHING_KEPT =
   'S3 stores no plot, no country and no lookup unless you have an account and save a plot; the privacy page lists what is kept then. It writes nothing about a plot to its logs.'
+
+/* The AI (plan 4, tasks 16 to 18): who answers, and exactly what each button sends. Tasks 17 and 18
+ * add their jobs here. The model is ai.ts's own constant, so the page cannot name another. */
+export const AI_SERVICE = {
+  name: 'OpenRouter',
+  says: ` passes S3's AI requests to the model ${MODEL}, made by OpenAI, and is told to use only providers that do not keep or train on what is sent. The AI only rewords what S3's code already found; every AI text is labelled AI-generated, and S3 refuses any AI text holding a number or a verdict. It is for signed-in people only, a limited number of times a day.`,
+}
+export const AI_JOBS = [
+  {
+    button: 'Explain in plain words',
+    sends: "The error codes the file check found, each with S3's own sentence for it, and the EU field names involved. Never a coordinate, a plot name or a producer name.",
+  },
+] as const

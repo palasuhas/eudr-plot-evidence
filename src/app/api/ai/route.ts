@@ -1,0 +1,28 @@
+/**
+ * PURPOSE
+ *
+ *   Where the AI buttons send their requests. It answers only a signed-in person, within their daily
+ *   limit, with text the AI wrote from what S3's code already found, labelled AI-generated, or with
+ *   a plain sentence saying why there is none.
+ *
+ * SUMMARY
+ *
+ *   - POST { job, input }. Signed out: 401. From another site: 403. Past the day's limit: 429.
+ *     An input that does not fit its job: 400. An answer refused by the number and verdict checks,
+ *     or an AI that failed or was slow: 502, and nothing of its text.
+ *   - Rate-limited by the firewall's costly-routes rule, which names /api/ai.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   The work is in lib/ai.ts's answer(), so scripts/ai.test.mjs can run it offline with recorded
+ *   answers and a stand-in for the database count.
+ *
+ * → ../../../lib/ai.ts
+ * → ../../../../scripts/ai.test.mjs
+ */
+import { aiRoute } from '@/lib/ai'
+
+export async function POST(request: Request) {
+  const { status, body } = await aiRoute(request)
+  return Response.json(body, { status })
+}

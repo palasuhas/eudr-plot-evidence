@@ -1,0 +1,183 @@
+/**
+ * PURPOSE
+ *
+ *   S3's one door to an AI. It rewords, in plain sentences, what S3's own code has already found,
+ *   for a signed-in person, a few times a day. It never sees where a plot is, never writes a
+ *   number, and its text is refused if it tries to.
+ *
+ * SUMMARY
+ *
+ *   - Three jobs (plan 4): `explain` rewords a file's errors (s11, task 16); `columns` suggests
+ *     which spreadsheet columns hold the locations (s12, task 17); `summary` sums up a plot's map
+ *     lines (s13, task 18). Each job builds its own message from fields code checked, and nothing
+ *     else is sent.
+ *   - A signed-in person gets 20 requests a day across the three, counted in the database before
+ *     the AI is asked; signed out, nothing is asked.
+ *   - An answer holding a digit, a number word or a verdict word is refused, and then nothing of it
+ *     is shown.
+ *   - The only code that reads the OpenRouter key.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   OpenRouter, through fetch (plan 4, decision d07)
+ *     No package: one POST to /api/v1/chat/completions. provider.data_collection 'deny' routes only
+ *     to providers that do not keep or train on prompts (OpenRouter's provider-selection docs,
+ *     read 2026-11-18).
+ *   MODEL
+ *     openai/gpt-6-luna, pinned by its exact id rather than a "latest" alias, so the method page
+ *     names what really answered. The key's organisation blocks Anthropic's current models by a
+ *     guardrail; of the models it allows, this was the cheapest current one whose live answers kept
+ *     to the rules (plan 4, Q17).
+ *   "the starting corner"
+ *     Ordinals count as number words here, so the prompt names the usual ones' plain substitutes.
+ *   The daily count
+ *     One upsert that adds one only while the day's count is under DAILY_LIMIT; no row back means
+ *     the limit is reached. The day is the database's current_date, UTC on Neon. A request is
+ *     counted before the AI is asked, so a slow or failed answer still counts: the limit caps what
+ *     is spent, not what is shown. app_user may only raise a count (migration 0003).
+ *   refusal(text)
+ *     Exported so scripts/ai.test.mjs proves each rule on recorded answers.
+ *   ask(..., post)
+ *     post is fetch by default; the test passes a stand-in that answers from recordings.
+ *
+ * → ../app/api/ai/route.ts, ./auth.ts
+ * → ../../scripts/ai.test.mjs
+ * → ../../docs/plans/4-finish/finish.md#what-the-ai-is-sent-and-why-never-a-location
+ */
+import 'server-only'
+import type { PoolClient } from 'pg'
+import { asSignedInUser, sameOrigin } from './auth'
+import { EU_FILE_RULES, EU_PROPERTIES, type EuRuleCode } from './eu-file-rules'
+import { readBody } from './geometry'
+import {
+  AI_BAD_REQUEST,
+  AI_FAILED,
+  AI_LABEL,
+  AI_LIMIT_REACHED,
+  AI_NEEDS_ACCOUNT_SENTENCE,
+  AI_REFUSED,
+  NOT_FROM_THIS_SITE,
+} from './wording'
+
+export const MODEL = 'openai/gpt-6-luna'
+export const DAILY_LIMIT = 20
+const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions'
+const TIMEOUT_MS = 20_000
+
+/* Plan 4, settled 2026-11-15: CLAUDE.md's three, plus the owner's seven. Stems, so "risky" and
+ * "passed" are caught too. */
+const VERDICT = /\b(compliant|compliance|non-compliant|deforestation[- ]free|low[- ]risk|risk\w*|safe\w*|clean\w*|pass\w*|fail\w*|approv\w*|cleared)\b/i
+const NUMBER_WORDS =
+  /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|dozen|half|twice|once|first|second|third)\b/i
+const DIGIT = /\d/
+
+/** Why an answer is refused, or null when it may be shown. */
+export function refusal(text: string): 'digit' | 'number word' | 'verdict word' | 'empty' | null {
+  if (!text.trim()) return 'empty'
+  if (DIGIT.test(text)) return 'digit'
+  if (NUMBER_WORDS.test(text)) return 'number word'
+  if (VERDICT.test(text)) return 'verdict word'
+  return null
+}
+
+const RULES =
+  'Write plain, short sentences for a farmer or exporter who is not technical. Never write a digit or a number in words, ordinals included: say "the starting corner", not "the first corner". Never write a word such as compliant, risk, safe, clean, pass, fail, approved or cleared. Never judge the plot, the file or the person; only explain. Do not add anything the text you are given does not say. Plain text only: no headings, lists or markup.'
+
+/* s11: the error codes code found in a file, each with code's fixed sentence, and the EU field
+ * names involved. Never a coordinate, a plot name or a producer name (plan 4, Q18). */
+export type ExplainInput = { codes: EuRuleCode[]; fields: string[] }
+
+export function explainInput(value: unknown): ExplainInput | null {
+  const v = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
+  if (!Array.isArray(v.codes) || !Array.isArray(v.fields)) return null
+  const codes = [...new Set(v.codes)].filter((c): c is EuRuleCode => typeof c === 'string' && Object.hasOwn(EU_FILE_RULES, c))
+  const fields = [...new Set(v.fields)].filter((f): f is string => (EU_PROPERTIES as readonly unknown[]).includes(f))
+  if (codes.length === 0 || codes.length !== v.codes.length || fields.length !== new Set(v.fields).size) return null
+  return { codes, fields }
+}
+
+export function explainMessages({ codes, fields }: ExplainInput) {
+  const found = codes.map(code => `- ${code}: ${EU_FILE_RULES[code].sentence}`).join('\n')
+  return [
+    { role: 'system', content: `You explain what an automatic check found wrong in a plot file for the EU's deforestation rules. ${RULES} Write at most a short paragraph.` },
+    { role: 'user', content: `The check found these problems, each with the check's own explanation:\n${found}\nFields involved: ${fields.length ? fields.join(', ') : 'none named'}.\nExplain in plain words what they mean and what the person could change.` },
+  ]
+}
+
+type Post = (url: string, init: RequestInit) => Promise<Response>
+
+/** Asks the model; returns its text, or null when it failed, was slow or answered nothing usable. */
+export async function ask(messages: { role: string; content: string }[], post: Post = fetch): Promise<{ text: string; cost: number | null } | null> {
+  const key = process.env.OPENROUTER_API_KEY
+  if (!key) throw new Error('OPENROUTER_API_KEY is not set')
+  try {
+    const response = await post(ENDPOINT, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ model: MODEL, messages, max_tokens: 400, temperature: 0.2, provider: { data_collection: 'deny' } }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+    if (!response.ok) {
+      console.error(`ai: OpenRouter answered ${response.status}`)
+      return null
+    }
+    const body = await response.json()
+    const text = body?.choices?.[0]?.message?.content
+    return typeof text === 'string' ? { text: text.trim(), cost: typeof body?.usage?.cost === 'number' ? body.usage.cost : null } : null
+  } catch (error) {
+    console.error(`ai: the request failed: ${error instanceof Error ? error.message : String(error)}`)
+    return null
+  }
+}
+
+/** Adds one to today's count if under the limit; false when the limit is reached. Inside asSignedInUser. */
+export async function countCall(client: PoolClient): Promise<boolean> {
+  const { rowCount } = await client.query(
+    `insert into app.ai_calls (user_id, day, calls) values (current_setting('app.user_id'), current_date, 1)
+     on conflict (user_id, day) do update set calls = app.ai_calls.calls + 1 where app.ai_calls.calls < $1`,
+    [DAILY_LIMIT],
+  )
+  return rowCount === 1
+}
+
+/* Each job: how its input is checked, and the messages built from it. s12 and s13 join in tasks
+ * 17 and 18. */
+const JOBS = {
+  explain: { input: explainInput, messages: explainMessages },
+} as const
+type Job = keyof typeof JOBS
+
+/* An AI request is a few small fields; 16 KB is far more than any job needs. */
+const AI_BODY_BYTES = 16 * 1024
+
+type Reply = { status: number; body: unknown }
+const refuse = (status: number, error: string): Reply => ({ status, body: { error } })
+
+export type Deps = {
+  post?: Post
+  /** Counts one call for the signed-in person: true if under the limit, false at it, null signed out. */
+  count?: (requestHeaders: Headers) => Promise<boolean | null>
+}
+
+export async function aiRoute(request: Request, { post = fetch, count = h => asSignedInUser(h, countCall) }: Deps = {}): Promise<Reply> {
+  if (!sameOrigin(request)) return refuse(403, NOT_FROM_THIS_SITE)
+  const read = await readBody(request, AI_BODY_BYTES)
+  if ('error' in read) return refuse(read.status, read.error)
+  const body = read.body && typeof read.body === 'object' ? (read.body as Record<string, unknown>) : {}
+  const job = typeof body.job === 'string' && Object.hasOwn(JOBS, body.job) ? (body.job as Job) : null
+  const input = job && JOBS[job].input(body.input)
+  if (!job || !input) return refuse(400, AI_BAD_REQUEST)
+
+  const counted = await count(request.headers)
+  if (counted === null) return refuse(401, AI_NEEDS_ACCOUNT_SENTENCE)
+  if (!counted) return refuse(429, AI_LIMIT_REACHED)
+
+  const answered = await ask(JOBS[job].messages(input as never), post)
+  if (!answered) return refuse(502, AI_FAILED)
+  const why = refusal(answered.text)
+  if (why) {
+    console.error(`ai: ${job} answer refused (${why})`)
+    return refuse(502, AI_REFUSED)
+  }
+  return { status: 200, body: { text: answered.text, label: AI_LABEL } }
+}

@@ -26,7 +26,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { NOTHING_KEPT, NOT_YET_READ, SERVICES, SOURCES } from "@/lib/method";
+import { AI_JOBS, AI_SERVICE, NOTHING_KEPT, NOT_YET_READ, SERVICES, SOURCES } from "@/lib/method";
 import { FACT_LABEL, FACTS, LINK, STEP, STEPS, TILE, TILES } from "@/components/ui";
 import { ChartIcon, GlobeIcon, ImageIcon, LayersIcon, ScaleIcon, TreeIcon } from "@/components/icons";
 import { Label } from "@/components/Source";
@@ -101,6 +101,22 @@ export default function Method() {
           ))}
         </ol>
         <p>{NOTHING_KEPT}</p>
+      </section>
+
+      <section aria-labelledby="ai" className={`mt-8 ${TILES}`} data-method-ai>
+        <h2 id="ai" className="text-17 font-semibold">The AI, and what it is sent</h2>
+        <p className="text-13">
+          <strong className="text-ink">{AI_SERVICE.name}</strong>
+          {AI_SERVICE.says}
+        </p>
+        <ul className="flex flex-col gap-2">
+          {AI_JOBS.map((job) => (
+            <li key={job.button} className={TILE}>
+              <p className="font-medium">{job.button}</p>
+              <p className="text-13">Sends: {job.sends}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <p className="mt-8">
