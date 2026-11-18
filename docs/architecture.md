@@ -205,7 +205,7 @@ flowchart TB
   spot over 1 KB, since a point is under 100 bytes. Too large answers 413; a bad coordinate 400.
 - **A visitor gets 40 calls a minute, shared across the costly routes.** One Vercel firewall rule
   answers "too many requests" past that, before the app runs, over the lookup, picture, file check,
-  spreadsheet and AI routes, so nobody can make the server hammer JRC's or spend the Copernicus
+  spreadsheet and AI routes and the `/setup-check` page (added 2026-11-18, SEC9-1), so nobody can make the server hammer JRC's or spend the Copernicus
   allowance. A Vercel Hobby project gets one rate-limit rule, hence one shared count (owner,
   2026-11-16); published by the owner and checked on the live site on 2026-11-17
   ([plan 4, task 2](plans/4-finish/finish-tasks.md)). Map tiles and the country route stay
