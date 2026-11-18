@@ -8,7 +8,8 @@
  *
  * SUMMARY
  *
- *   - Used by "Explain in plain words" (s11, task 16), and later by s12 and s13.
+ *   - Used by "Explain in plain words" (s11, task 16), "Find the location columns" (s12, task 17,
+ *     which hands its answer back through onAnswer to fill the choices), and later s13.
  *   - The answer sits under code's own lines, never in place of them.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -25,7 +26,14 @@ import { ERROR, GREY_SM, LINK } from "./ui";
 import { send } from "@/lib/send";
 import { AI_ASKING, AI_LABEL, AI_NEEDS_ACCOUNT } from "@/lib/wording";
 
-export function AiText({ job, input, label }: { job: string; input: unknown; label: string }) {
+export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
+  job: string;
+  input: unknown;
+  label: string;
+  /* For a job whose answer fills something in, rather than being read: shown as `filled`. */
+  onAnswer?: (answer: Answer) => void;
+  filled?: string;
+}) {
   const account = useAccount();
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState<string | null>(null);
@@ -42,10 +50,11 @@ export function AiText({ job, input, label }: { job: string; input: unknown; lab
   async function askAi() {
     setBusy(true);
     setError(null);
-    const sent = await send<{ text: string }>("/api/ai", { job, input });
+    const sent = await send<Answer & { text?: string }>("/api/ai", { job, input });
     setBusy(false);
     if ("error" in sent) return setError(sent.error);
-    setText(sent.answer.text);
+    if (onAnswer) onAnswer(sent.answer);
+    setText(onAnswer ? (filled ?? "") : (sent.answer.text ?? ""));
   }
 
   return (

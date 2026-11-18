@@ -122,3 +122,47 @@ test('an AI that fails or answers nothing shows a sentence, not an error page', 
   const empty = async () => Response.json({ choices: [] })
   assert.equal((await aiRoute(request(EXPLAIN), { post: empty, count: signedIn })).status, 502)
 })
+
+/* s12, task 17: task 13's messy German CSV, described by code, with recorded suggestions. */
+const { readCsv, describe } = await import('@/lib/spreadsheet')
+const MESSY = [
+  'Längengrad;Breitengrad;Fläche (ha);Betrieb',
+  '-4,123456;5,123456;2,5;"Hof; Nord"',
+  '-5,1;6,2;1;Hof Süd',
+  ';;;',
+  '-5,4;6,4;3;"Hof ""West"""',
+].join('\n')
+const columns = describe(readCsv(MESSY))
+const COLUMNS = { job: 'columns', input: { columns } }
+
+test('a column suggestion pre-fills the choices, and the request holds no cell value', async () => {
+  const { post, sent } = recorded('{"latitude": "B", "longitude": "A", "area": "C", "name": "D"}')
+  const reply = await aiRoute(request(COLUMNS), { post, count: signedIn })
+  assert.equal(reply.status, 200)
+  assert.deepEqual(reply.body, { suggestion: { latitude: 1, longitude: 0, area: 2, name: 3 }, label: 'AI-generated' })
+  const text = JSON.stringify(sent[0].body.messages)
+  assert.ok(text.includes('Breitengrad') && text.includes('Betrieb'), 'the headings are sent')
+  for (const cell of ['4,123456', '5,123456', '2,5', 'Hof', '120', '6,2']) assert.ok(!text.includes(cell), `no cell value: ${cell}`)
+})
+
+test('a suggestion naming no column, or a column wrong for its role, is dropped; the rest stays', async () => {
+  // E names no column; D (farm names, text) cannot hold latitudes.
+  const { post } = recorded('{"latitude": "D", "longitude": "A", "area": "E", "name": "D"}')
+  const reply = await aiRoute(request(COLUMNS), { post, count: signedIn })
+  assert.equal(reply.status, 200)
+  assert.deepEqual(reply.body.suggestion, { latitude: null, longitude: 0, area: null, name: 3 })
+})
+
+test('an answer that is not the JSON asked for is refused, beside the same request accepted', async () => {
+  const { post } = recorded('The latitude is probably in column B.')
+  assert.equal((await aiRoute(request(COLUMNS), { post, count: signedIn })).status, 502)
+  const { post: good } = recorded('```json\n{"latitude": "B", "longitude": "A", "area": null, "name": null}\n```')
+  assert.equal((await aiRoute(request(COLUMNS), { post: good, count: signedIn })).status, 200)
+})
+
+test('a column description with anything but heading, kinds and a blank count is rebuilt without it', async () => {
+  const { post, sent } = recorded('{"latitude": "B", "longitude": "A", "area": null, "name": null}')
+  const leaky = { job: 'columns', input: { columns: columns.map((c) => ({ ...c, range: { min: 5.123456, max: 120 } })) } }
+  assert.equal((await aiRoute(request(leaky), { post, count: signedIn })).status, 200)
+  assert.ok(!JSON.stringify(sent[0].body.messages).includes('5.123456'), 'the range, made of cell values, is not sent')
+})

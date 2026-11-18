@@ -301,3 +301,18 @@ each code's fixed sentence, which is S3's own text, not anything from the person
 
 **Selected:** codes with their fixed sentences and the field names. **Why:** it is the only reading
 that keeps the AI to rewording, and it sends nothing of the person's.
+
+## Q19. Task 17: how the AI names a spreadsheet column
+
+*Asked during the third unattended run, 2026-11-18.* "Find the location columns" must say which
+column holds what, but AI text may hold no digit, and a column's number, or a heading such as
+"lat 2020", would put one in its answer.
+
+- **Spreadsheet letters, A, B, C and on, in a small fixed JSON answer** *(Recommended)*. No digit
+  is needed; code turns each letter back into its column, drops a letter that names no column or a
+  column whose values do not fit the role, and the refusal checks still run on the raw answer.
+- **The headings themselves.** Reads naturally, but any heading with a digit in it would get the
+  whole answer refused.
+
+**Selected:** letters in JSON. **Why:** it keeps the no-digit rule without exceptions and still
+works for any heading.

@@ -148,4 +148,8 @@ export const AI_JOBS = [
     button: 'Explain in plain words',
     sends: "The error codes the file check found, each with S3's own sentence for it, and the EU field names involved. Never a coordinate, a plot name or a producer name.",
   },
+  {
+    button: 'Find the location columns',
+    sends: "Each spreadsheet column's heading, and what S3's code says its values look like (latitudes, longitudes, areas or text) with how many cells are blank. Never a cell's value.",
+  },
 ] as const

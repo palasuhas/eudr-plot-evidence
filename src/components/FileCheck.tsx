@@ -57,7 +57,9 @@ import { send } from "@/lib/send";
 import { applyCorrections, corrections } from "@/lib/file-correct";
 import type { Column, RowProblem } from "@/lib/spreadsheet";
 import {
+  COLUMNS_FILLED,
   EXPLAIN_ERRORS,
+  FIND_COLUMNS,
   BUILD_PLOTS,
   COLUMN_ROLES,
   COLUMNS_HINT,
@@ -302,6 +304,14 @@ function ColumnPicker({ columns, since, onBuild }: { columns: Column[]; since: n
           ))}
         </tbody>
       </table>
+      <AiText<{ suggestion: Picked }>
+        job="columns"
+        /* Each column's heading and code's description, never a cell value (task 17). */
+        input={{ columns: columns.map(({ heading, looksLike, blank }) => ({ heading, looksLike, blank })) }}
+        label={FIND_COLUMNS}
+        filled={COLUMNS_FILLED}
+        onAnswer={({ suggestion }) => setChoice(suggestion)}
+      />
       <div className="grid gap-3 sm:grid-cols-2">
         {(Object.keys(COLUMN_ROLES) as Role[]).map((role) => (
           <label key={role} className="flex flex-col gap-1">

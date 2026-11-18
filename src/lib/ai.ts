@@ -49,6 +49,7 @@ import type { PoolClient } from 'pg'
 import { asSignedInUser, sameOrigin } from './auth'
 import { EU_FILE_RULES, EU_PROPERTIES, type EuRuleCode } from './eu-file-rules'
 import { readBody } from './geometry'
+import type { ColumnDescription, Kind } from './spreadsheet'
 import {
   AI_BAD_REQUEST,
   AI_FAILED,
@@ -104,6 +105,68 @@ export function explainMessages({ codes, fields }: ExplainInput) {
   ]
 }
 
+/* s12: each column's heading and code's description of it (what its values look like, and how
+ * many cells are blank), never a cell value (plan 4, task 17). The AI answers with column letters,
+ * A, B, C and on, so its answer holds no digit even when a heading does. */
+export type ColumnsInput = { columns: ColumnDescription[] }
+const KINDS: readonly Kind[] = ['latitude', 'longitude', 'hectares', 'text']
+const MAX_COLUMNS = 100
+const HEADING_LIMIT = 200
+
+export function columnsInput(value: unknown): ColumnsInput | null {
+  const v = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
+  if (!Array.isArray(v.columns) || v.columns.length === 0 || v.columns.length > MAX_COLUMNS) return null
+  const columns: ColumnDescription[] = []
+  for (const c of v.columns) {
+    const { heading, looksLike, blank } = (c && typeof c === 'object' ? c : {}) as Record<string, unknown>
+    if (typeof heading !== 'string' || heading.length > HEADING_LIMIT) return null
+    if (!Array.isArray(looksLike) || !looksLike.every(k => KINDS.includes(k))) return null
+    if (!Number.isInteger(blank) || (blank as number) < 0) return null
+    // Rebuilt field by field, so nothing else the browser put in a column is passed on.
+    columns.push({ heading, looksLike: [...new Set(looksLike as Kind[])], blank: blank as number })
+  }
+  return { columns }
+}
+
+/* Spreadsheet letters: A to Z, then AA, AB and on. */
+export const letter = (i: number): string => (i < 26 ? '' : letter(Math.floor(i / 26) - 1)) + String.fromCharCode(65 + (i % 26))
+
+export function columnsMessages({ columns }: ColumnsInput) {
+  const list = columns
+    .map((c, i) => `${letter(i)}: heading ${JSON.stringify(c.heading)}; its values look like ${c.looksLike.join(', ') || 'nothing'}; blank cells: ${c.blank}`)
+    .join('\n')
+  return [
+    { role: 'system', content: 'You read the column list of a farmer\'s spreadsheet and say which column most likely holds each plot\'s latitude, longitude, area in hectares, and name. Headings may be in any language. Answer with JSON only, exactly {"latitude": L, "longitude": L, "area": L, "name": L}, where each L is a column letter in quotes, or null when no column fits. No other words.' },
+    { role: 'user', content: list },
+  ]
+}
+
+export type Suggestion = { latitude: number | null; longitude: number | null; area: number | null; name: number | null }
+const ROLE_KIND = { latitude: 'latitude', longitude: 'longitude', area: 'hectares', name: 'text' } as const
+
+/** The AI's letters as column indexes; a letter that names no column, or a column whose values code
+ * finds wrong for that role, is dropped, leaving that choice blank. Null when the answer is not the
+ * JSON asked for. */
+export function readSuggestion(text: string, { columns }: ColumnsInput): Suggestion | null {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ''))
+  } catch {
+    return null
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+  const answer = parsed as Record<string, unknown>
+  const suggestion: Suggestion = { latitude: null, longitude: null, area: null, name: null }
+  for (const role of Object.keys(ROLE_KIND) as (keyof Suggestion)[]) {
+    const value = answer[role]
+    if (typeof value !== 'string') continue
+    const i = columns.findIndex((_, n) => letter(n) === value.trim().toUpperCase())
+    if (i >= 0 && columns[i].looksLike.includes(ROLE_KIND[role])) suggestion[role] = i
+  }
+  if (suggestion.latitude !== null && suggestion.latitude === suggestion.longitude) suggestion.longitude = null
+  return suggestion
+}
+
 type Post = (url: string, init: RequestInit) => Promise<Response>
 
 /** Asks the model; returns its text, or null when it failed, was slow or answered nothing usable. */
@@ -143,7 +206,11 @@ export async function countCall(client: PoolClient): Promise<boolean> {
 /* Each job: how its input is checked, and the messages built from it. s12 and s13 join in tasks
  * 17 and 18. */
 const JOBS = {
-  explain: { input: explainInput, messages: explainMessages },
+  explain: { input: explainInput, messages: explainMessages, shape: (text: string) => ({ text }) },
+  columns: { input: columnsInput, messages: columnsMessages, shape: (text: string, input: ColumnsInput) => {
+    const suggestion = readSuggestion(text, input)
+    return suggestion && { suggestion }
+  } },
 } as const
 type Job = keyof typeof JOBS
 
@@ -179,5 +246,10 @@ export async function aiRoute(request: Request, { post = fetch, count = h => asS
     console.error(`ai: ${job} answer refused (${why})`)
     return refuse(502, AI_REFUSED)
   }
-  return { status: 200, body: { text: answered.text, label: AI_LABEL } }
+  const shaped = JOBS[job].shape(answered.text, input as never)
+  if (!shaped) {
+    console.error(`ai: ${job} answer not in the shape asked for`)
+    return refuse(502, AI_REFUSED)
+  }
+  return { status: 200, body: { ...shaped, label: AI_LABEL } }
 }

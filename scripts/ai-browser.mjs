@@ -3,7 +3,9 @@
  *
  *   Proves, in a real browser, that "Explain in plain words" says it needs an account when signed
  *   out, and signed in brings back text labelled AI-generated, or a plain sentence if the AI's
- *   answer was refused, while the file check's own list stays as it was.
+ *   answer was refused, while the file check's own list stays as it was. Then that "Find the
+ *   location columns" fills in a spreadsheet's column choices, labelled, and builds nothing until
+ *   the person presses Build (task 17).
  *
  * SUMMARY
  *
@@ -11,7 +13,7 @@
  *     node --conditions=react-server --import ./scripts/bundler-resolve.mjs --env-file=.env.local
  *     scripts/ai-browser.mjs
  *   - A sealed headless Chrome (scripts/shoot.mjs's withChrome) on a build it starts. Signed in, it
- *     makes one live AI request on the OpenRouter key in .env.local, a few hundredths of a cent.
+ *     makes two live AI requests on the OpenRouter key in .env.local, a few hundredths of a cent.
  *   - Signs up a throwaway account and deletes it at the end.
  *
  * → ../src/components/AiText.tsx, ../src/lib/ai.ts, ./ai.test.mjs, ./shoot.mjs
@@ -38,6 +40,15 @@ const checkBroken = `(() => {
   box.dispatchEvent(new Event('input', { bubbles: true }))
   setTimeout(() => box.form.querySelector('button[type=submit]').click(), 50)
 })()`
+const MESSY = [
+  'Längengrad;Breitengrad;Fläche (ha);Betrieb',
+  '-4,123456;5,123456;2,5;"Hof; Nord"',
+  '-5,1;6,2;1;Hof Süd',
+  ';;;',
+  '-5,4;6,4;3;Hof West',
+].join('\n')
+const checkMessy = checkBroken.replace(JSON.stringify(BROKEN), JSON.stringify(MESSY))
+const picked = '["latitude","longitude","area","name"].map(r => document.querySelector("select[name=column-" + r + "]").value).join(",")'
 const faults = '[...document.querySelectorAll("[data-file-check] [data-fault]")].map(f => f.dataset.fault).join(",")'
 
 try {
@@ -76,6 +87,23 @@ try {
       assert.equal(await page.run(faults), before, 'the file check\'s own list is unchanged')
       assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
       console.log(`ok   the file check's own faults are unchanged (${before}); no script error or refused script`)
+
+      await page.run(`document.querySelector('[data-file-section]').open = true`)
+      await page.run(checkMessy)
+      await page.wait('!!document.querySelector("[data-ai=columns] button")', { timeout: 20_000 })
+      assert.equal(await page.run(picked), ',,,', 'nothing is chosen before the AI is asked')
+      await page.run('document.querySelector("[data-ai=columns] button").click()')
+      await page.wait('!!document.querySelector("[data-ai=columns] [data-ai-text], [data-ai=columns] [role=alert]")', { timeout: 40_000 })
+      const note = await page.run('document.querySelector("[data-ai=columns] [data-ai-text]")?.innerText ?? null')
+      if (note) {
+        assert.ok(note.startsWith('AI-generated'), 'the suggestion carries its label')
+        const choice = await page.run(picked)
+        assert.ok(await page.run('!document.querySelector("[data-row-problems]")'), 'nothing is built before Build is pressed')
+        console.log(`ok   "Find the location columns" fills in the choices (${choice}: latitude, longitude, area, name), labelled, and builds nothing yet`)
+      } else {
+        console.log(`ok   the AI's column suggestion was not used and the page said so: ${await page.run('document.querySelector("[data-ai=columns] [role=alert]").textContent')}`)
+      }
+      assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
     }, { port: PORTS.chrome })
   }, { port: PORTS.server })
 } finally {

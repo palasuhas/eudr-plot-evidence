@@ -274,3 +274,6 @@ export const AI_FAILED = 'The AI could not answer just now. Everything else on t
 export const AI_REFUSED = "The AI's answer broke S3's rules for AI text, so it is not shown. You can ask again."
 export const AI_BAD_REQUEST = 'That request could not be read. Please try again from the page.'
 export const EXPLAIN_ERRORS = 'Explain in plain words'
+export const FIND_COLUMNS = 'Find the location columns'
+export const COLUMNS_FILLED =
+  "The choices below are filled in with the AI's suggestion. Check each one: nothing is built until you press the button."
