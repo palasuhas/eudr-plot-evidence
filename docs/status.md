@@ -591,6 +591,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| `814d38e` | `inside-s3.html` replaced by an illustrated second version, kept as a new private [Inside S3](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) artifact: the app as a house of windows and doors, one lookup played step by step, the agent's key rack, and a game showing which fence stops which action. It loads Motion and Rough Notation from a CDN; nothing was added to the app. Looked at in a sealed headless Chrome at three widths and both themes, not in the claude.ai viewer (2026-11-18). The first version's artifact, linked in the row below, still exists |
 | `553524d` | `architecture.md` gains an endpoints table; new `agent-access.md` on what a coding agent can reach and what stops it; `inside-s3.html` draws both as one picture page, kept as the private [Inside S3](https://claude.ai/artifact/SPacviER2psNNBjEQ1V156) artifact (2026-11-18). Five ways to tighten the agent's access, A1 to A5, wait for the owner |
 | `f4f50e0` | Plan 4's tasks 2, 4 and 5 merged through PR #7 after a diff and three security reviews; its fixes stop a dropped database connection crashing the server, hide a malformed connection string, make saved results unchangeable (migration 0004), tighten the firewall check and grow the row-rules check to 20 |
 | `4ec498d` | `samples/`: sample files to try the app by hand: a clean plot file, one plot per file-check fault, a broken file and a CSV with bad rows; each checked against the app's code, not in a browser |
