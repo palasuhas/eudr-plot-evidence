@@ -216,7 +216,10 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   mockups came back the same day, and [plan 6](plans/6-redesign/redesign.md) was written from the
   owner's picks among them: not approved as a whole. **The owner lifted the ban on
   result labels the same day** (P6D-21): a result may carry a coloured label or tick saying what a
-  named map shows, never a legal conclusion. No label is built yet. Plan 5's task 9 is struck for
+  named map shows, never a legal conclusion. **The owner set every label's rule and words on
+  2026-11-18** (P6D-23 to P6D-31): a plot is red or green from the Hansen map's loss since 2021,
+  JRC's 2020 map gets a grey tag, and a country takes the same label on both pages. No label is
+  built yet; plan 6's new task 17 builds them. Plan 5's task 9 is struck for
   plan 6's review. **Plan 6's tasks 1 to 6, 8 and 9 are on `main`,** built by an unattended run on
   2026-11-16 and squash-merged by the owner's word through
   [PR #6](https://github.com/palasuhas/eudr-plot-evidence/pull/6) at `5f5f916` the same evening:
@@ -228,8 +231,10 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   as P6V- in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16).
   The plot, spot and country results read word for word as before the redesign, against the live
   JRC server, and the phone check passed live. The owner approved the colours from screenshots of
-  the final build, not on the live app. Tasks 7, 10 to 16 wait on the owner or plan 4; the About
-  page's words are drafted in [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
+  the final build, not on the live app. Tasks 7, 10 to 16 wait on the owner or plan 4. **The About
+  page's words were approved by the owner on 2026-11-18** with four changes, in
+  [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md); task 11 builds the page
+  after plan 4 merges into `main`.
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
   it; and no result shows a verdict, risk label, grade, score, seal or badge.
@@ -300,18 +305,20 @@ Waiting on the owner:
     optional item; the reviewing session wrote every fix, and nobody else has read them. Their
     record is in plan 4's task list under *The review of pull request 10*. Still the owner's:
     add `OPENROUTER_API_KEY` to Vercel (`vercel env ls` shows it in no scope, so every AI button
-    fails on a preview, DEP10-1); make the `backup` GitHub environment, limited to `main`, for the
-    nightly job's secrets (task 10, step 1, rewritten); ask Neon how long a soft-deleted file stays
+    fails on a preview, DEP10-1); ask Neon how long a soft-deleted file stays
     recoverable (SA10-6); migration 0007 on dev `main` and `preview`; `preview`'s setup label, very
     likely cleared by the reset for the bucket; the AI model (Q17); and the third run's open
     findings (SEC3-3, DR3-2, DR3-3, DR3-6). The kids'-explainer session asks for a line in task 21
     pointing to plan 7's task 8, the launch-key check.
   - **[PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9)** (`plan/finish` into
     `main`, now holding PR #10 too) was reviewed on 2026-11-18 (RV9, SEC9, DEP9, SA9, CR9): `main`
-    merged in, every finding fixed on `plan/finish` (at `20b5203`) or answered by the owner, checks
-    green, recorded in plan 4's task list on `plan/finish`. **The owner chose to wait** before
-    merging: merging puts the nightly backup on `main`, which fails every night until task 10,
-    step 1 is done, and the live site's new features need task 21's Production settings. The owner
+    merged in, every finding fixed on `plan/finish` or answered by the owner, checks green,
+    recorded in plan 4's task list on `plan/finish`. **The owner chose to wait** before merging:
+    the live site's new features need task 21's Production settings, and merging puts the nightly
+    backup on `main`. The owner did task 10, step 1 on 2026-11-18 (the R2 bucket
+    `eudr-plot-backups` in the EU with its 30-day rule, a key for it alone, and the `backup`
+    environment limited to `main` with its five secrets), so a nightly run would now make and
+    upload the backup, then fail at the erasure until task 21 migrates production. The owner
     added `/setup-check` to the firewall rule on 2026-11-18 (task 2, step 4); the rate-limit check
     passed on the `plan/finish` preview for all six paths.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and

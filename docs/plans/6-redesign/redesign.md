@@ -31,7 +31,8 @@ controls where they expect them, without the app losing a rule it already keeps.
 ## What the owner decided
 
 This section is here because every choice below was said in chat on 2026-11-16 and is written
-nowhere else. It concludes that twenty-two points are settled and five are open.
+nowhere else. It concludes that thirty-one points are settled and four are open. P6D-23 to P6D-31
+were asked on 2026-11-18 and settle what was open question 2.
 
 | Id | Decision | In the owner's words, or how it was put |
 |---|---|---|
@@ -57,6 +58,15 @@ nowhere else. It concludes that twenty-two points are settled and five are open.
 | P6D-20 | Country overview uses the red and green labels | "let's use the traffic light verdict" |
 | P6D-21 | The ban on labels is lifted on every result, not on that page alone | Picked over the recommended "Country overview only" |
 | P6D-22 | A country is red if the Hansen map records any tree-cover loss from 2021 on, and green if none | Picked in the question panel |
+| P6D-23 | On a plot, the Hansen loss line sets red or green; JRC's 2020 forest line gets a grey tag with no colour, since forest in 2020 is neither good nor bad on its own | 2026-11-18, picked in the question panel |
+| P6D-24 | A plot is red on any Hansen loss from 2021 on, with no minimum; the hectares sit beside the label | 2026-11-18, picked in the question panel |
+| P6D-25 | Green only when the whole plot was read and shows no loss. Part of the plot outside the map, or the map unreachable, gives a grey "Part of the plot not covered" or "Not available" tag instead | 2026-11-18, picked in the question panel |
+| P6D-26 | A plot's labels: red "Tree-cover loss since 2021: Hansen map", green "No tree-cover loss since 2021: Hansen map" | 2026-11-18, picked in the question panel |
+| P6D-27 | A plot's JRC tag: "Forest at the end of 2020: JRC map" when any share is forest, "No forest at the end of 2020: JRC map" when none is and the whole plot was read, otherwise "Not available" | 2026-11-18, picked in the question panel |
+| P6D-28 | A spot gets the same grey tag: "Forest at the end of 2020: JRC map" or "Not forest at the end of 2020: JRC map" | 2026-11-18, picked in the question panel |
+| P6D-29 | The country result on the lookup page carries P6D-22's label too, so it and Country overview never disagree | 2026-11-18, picked in the question panel |
+| P6D-30 | A country's labels use a plot's words (P6D-26); the source line already names Global Forest Watch's country figures. This replaces task 14's earlier "Tree-cover loss detected" | 2026-11-18, picked in the question panel |
+| P6D-31 | A plot partly outside the Hansen map with loss on the part read is red, since the map saw loss | 2026-11-18, "Yes, red" |
 
 P6D-3 reverses plan 5's Q3, plum into brown at a measured 11%. P6D-9 reverses plan 5's "adapted,
 never copied whole" for this one component. P6D-10 to P6D-13 change the palette plan 5's Q1 to Q6
@@ -193,9 +203,8 @@ the owner's answers are P6D-12 to P6D-22 above, and what they opened is below.
 
 1. **The aubergine accent's exact shade,** in each theme. Task 1 proposes it from the contrast
    check, and the owner approves it on a real screen.
-2. **The result green and red,** and the wording of each label on a plot, a spot and a country
-   result. P6D-22 gives the rule for Country overview only. A plot's rule is not written: which
-   map, which threshold, which words.
+2. ~~**The result green and red,** and the wording of each label on a plot, a spot and a country
+   result.~~ Settled by the owner on 2026-11-18, P6D-23 to P6D-31; task 17 builds it.
 3. **"Any loss since 2020" will mark nearly every forested country red.** The owner chose it
    with that said. Whether the page is still useful that way is for the owner to judge once it
    is on a screen.
