@@ -60,7 +60,7 @@ export default function Privacy() {
         <li>Records of when you signed in, so S3 knows you are still signed in. Signing out removes them.</li>
         <li>The date your account was last used, so an unused account can be erased.</li>
         <li>Each plot you choose to save: its name, its outline and each result saved for it, with the date and the version of S3 that made it. Nothing is saved unless you press Save.</li>
-        <li>When you first save a plot you drew, pasted or uploaded, the plot file it was looked up from, exactly as you sent it, so the evidence shows what was checked. Only you can download it again. A circle typed in, or a later &quot;Look up again&quot;, keeps no file.</li>
+        <li>When you first save a plot you drew, pasted or uploaded, the plot file it was looked up from, exactly as you sent it, so the evidence shows what was checked; for one plot picked from a file holding several, S3&apos;s copy of that one plot. Only you can download it again. A circle typed in, or a later &quot;Look up again&quot;, keeps no file.</li>
         <li>How many AI requests you made each day, so the daily limit can be kept.</li>
         <li>For a short while, how many sign-in attempts came from your internet address, to slow down anyone guessing passwords.</li>
       </ul>

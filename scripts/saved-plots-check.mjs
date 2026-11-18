@@ -159,10 +159,12 @@ await withServer(async () => {
       `insert into app.plots (user_id, name, outline) select $1, 'Filler ' || g, $2 from generate_series(1, $3) g`,
       [A.id, JSON.stringify(saved.plot), PLOTS_PER_ACCOUNT - 1],
     ))
-    const last = await send('/api/lookup', { body: { ...PLOT, save: { name: 'The last one allowed' } }, cookie: A.cookie })
+    // Circles, which keep no file: the clean-up below deletes rows directly and would leave one (DR4-2).
+    const CIRCLE = { latitude: -9.9, longitude: -63.0, radiusMetres: 300 }
+    const last = await send('/api/lookup', { body: { ...CIRCLE, save: { name: 'The last one allowed' } }, cookie: A.cookie })
     report(last.status === 200 && (await ownPlots('A')).length === PLOTS_PER_ACCOUNT,
       `with one short of the cap kept, a save succeeds (the control; ${last.status})`)
-    const over = await send('/api/lookup', { body: { ...PLOT, save: { name: 'One too many' } }, cookie: A.cookie })
+    const over = await send('/api/lookup', { body: { ...CIRCLE, save: { name: 'One too many' } }, cookie: A.cookie })
     report(over.status === 409 && (await over.json()).error === PLOTS_FULL && (await ownPlots('A')).length === PLOTS_PER_ACCOUNT,
       `the next save is refused in a sentence and keeps nothing (${over.status})`)
   } catch (error) {

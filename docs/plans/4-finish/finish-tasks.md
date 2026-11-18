@@ -125,6 +125,49 @@ Left for the owner, each with a recommendation:
 - **Optional:** DR3-10 (two shared helpers written twice, a browser and a server function with one
   name), DR3-11 (the method page pulls in the whole AI module for the model's name).
 
+### Wrap-up of the fourth unattended run, 2026-11-18
+
+The run's own code, from `9b10bc0` to the end of task 22, was reviewed on `task/finish/wrap-up-4` by
+a diff review (DR4) and two security scans (SEC4 Next.js, DEP4 Vercel), each a subagent with a time
+budget. Each finding was checked against the code before it was acted on. Nothing was Critical or
+High. Fixed, each with its check run again:
+
+- **SEC4-1 (Medium):** the new `scripts/migrate-lock-check.mjs` filled in `migrate.mjs`'s `--on`
+  confirmation itself, so with production's string left in `.env.local`, as task 21's launch run
+  has it, the check would have migrated and locked production. It now needs `--on <host>` typed on
+  its own command line, and refuses without it (seen refusing; 4 of 4 with it on `local`).
+- **SEC4-2:** the same script printed a malformed connection string in its error; it now has
+  `migrate.mjs`'s guard. **DR4-5:** each run it starts has a 60-second limit and a fixed folder.
+- **SEC4-3:** saves arriving together could each pass the 300-plot cap; a per-account transaction
+  lock now orders them, and the comment says so. **DR4-10:** a comment on the cap corrected.
+- **DEP4-1:** `scripts/preview-browser.mjs` sent the bypass secret to any address it was given; it
+  now refuses anything but an https `*.vercel.app` address or a build on this machine (seen
+  refusing `http://example.com`).
+- **DR4-2:** the cap check left one plot file in the dev bucket each run; its two cap saves are
+  circles now, which keep no file. **DR4-4:** a save finishing after a newer lookup put the old
+  plot's card back; it now applies only to the lookup it came from. **DR4-6:** both new browser
+  checks reported a clean-up failure when no account had been made. **DR4-8:** the method page's
+  list heading now covers the services that keep a copy, GitHub and Cloudflare among them.
+- **DR4-1 (Q25):** the privacy page now says a plot picked from a file of several keeps S3's copy of
+  that one plot, not the whole file.
+
+Tests 196 of 196, lint, type check and build pass; on `local` against that build, saved plots 23 of
+23, result files 14 of 14, the migration lock 4 of 4, and the saved-plots browser check 9 of 9.
+
+Left, each with a recommendation:
+
+- **DR4-3 (optional):** a person at the cap waits for a full map lookup before being refused.
+  Recommended: count before the lookup as well, keeping the count inside the save.
+- **DR4-7 (optional):** the skip link points nowhere on Next.js's built-in "not found" page.
+  Recommended: a small not-found page with a `main` the link can reach, with plan 6.
+- **DR4-9, SEC4-4, DEP4-2 (optional):** the Tab key press written three times in two checks; the
+  bypass secret not yet in `secrets.test.mjs`'s list; the browser checks keep the bypass header on
+  every request after the first, safe today only because the script policy allows no outside host.
+  Four older scripts share DEP4-1's unchecked address.
+
+Not verified: none of the fixes ran on the preview, where saving still fails (task 19); the fixes were
+written by the run after the reviews, and no reviewer has seen them.
+
 ### The review of pull request 9, 2026-11-18
 
 A separate session reviewed PR #9 (`plan/finish` into `main`: tasks 27, 6, 7 and 10 step 2, plus

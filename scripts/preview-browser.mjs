@@ -52,7 +52,13 @@ const { AI_LABEL, EVIDENCE_LABEL } = await import('@/lib/wording')
 
 const target = process.argv[2]?.replace(/\/$/, '')
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
-if (!target || !bypass) {
+/* The secret goes only to a Vercel preview over https, or to a build on this machine (DEP4-1). */
+const allowed = (address) => {
+  if (!address || !URL.canParse(address)) return false
+  const { protocol, hostname } = new URL(address)
+  return (protocol === 'https:' && hostname.endsWith('.vercel.app')) || (protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(hostname))
+}
+if (!allowed(target) || !bypass) {
   console.error('usage: node … scripts/preview-browser.mjs https://<preview>.vercel.app, with VERCEL_AUTOMATION_BYPASS_SECRET set')
   process.exit(1)
 }
@@ -118,6 +124,7 @@ async function headersAndHealth() {
 }
 
 let deleted = false
+let signedUp = false
 try {
   console.log(`against ${target}, with the bypass header`)
   await headersAndHealth()
@@ -161,6 +168,7 @@ try {
       f.email.value = ${JSON.stringify(email)}; f.password.value = ${JSON.stringify(password)};
       f.querySelector('button[type=submit]').click() })()`)
     await page.wait(`${railAccount}.includes(${JSON.stringify(email)})`, { timeout: 20_000 })
+    signedUp = true
     ok(`signed up a throwaway account (${email})`)
     try {
 
@@ -324,6 +332,6 @@ try {
     }
   }, { port: PORT })
 } catch (error) {
-  if (!deleted) console.error(`FAIL the throwaway account ${email} may be left on the preview's database; delete it by hand`)
+  if (signedUp && !deleted) console.error(`FAIL the throwaway account ${email} may be left on the preview's database; delete it by hand`)
   throw error
 }
