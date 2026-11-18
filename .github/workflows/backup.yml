@@ -39,6 +39,8 @@
 #   Node and npm ci
 #     The erasure step runs the app's own storage code, so it installs the locked packages, without
 #     their install scripts, before it runs.
+#   Secrets per step (wrap-up, SEC3-4)
+#     Each secret is given only to the step that uses it, so the package install sees none.
 #   permissions: contents: read
 #     The token GitHub gives the run can read the repository and nothing else.
 #   concurrency
@@ -65,13 +67,6 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      AWS_DEFAULT_REGION: auto
-      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-      R2_BUCKET: ${{ secrets.R2_BUCKET }}
     steps:
       - uses: actions/checkout@v4
 
@@ -86,6 +81,13 @@ jobs:
           /usr/lib/postgresql/18/bin/pg_dump --version
 
       - name: Dump production and upload it to R2
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: |
           set -euo pipefail
           file="eudr-plot-prod-$(date -u +%Y-%m-%d).dump"
@@ -102,6 +104,7 @@ jobs:
 
       - name: Erase accounts unused for 12 months, with their files
         env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
           AWS_ACCESS_KEY_ID: ${{ secrets.UPLOADS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.UPLOADS_SECRET_ACCESS_KEY }}
           AWS_ENDPOINT_URL_S3: ${{ secrets.UPLOADS_ENDPOINT }}

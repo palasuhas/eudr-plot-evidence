@@ -9,7 +9,8 @@
  * SUMMARY
  *
  *   - Used by "Explain in plain words" (s11, task 16), "Find the location columns" (s12, task 17,
- *     which hands its answer back through onAnswer to fill the choices), and later s13.
+ *     which hands its answer back through onAnswer to fill the choices) and "Sum up in words"
+ *     (s13, task 18).
  *   - The answer sits under code's own lines, never in place of them.
  *
  * THE DETAIL, FOR DEVELOPERS

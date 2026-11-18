@@ -137,8 +137,7 @@ export const SERVICES = [
 export const NOTHING_KEPT =
   'S3 stores no plot, no country and no lookup unless you have an account and save a plot; the privacy page lists what is kept then. It writes nothing about a plot to its logs.'
 
-/* The AI (plan 4, tasks 16 to 18): who answers, and exactly what each button sends. Tasks 17 and 18
- * add their jobs here. The model is ai.ts's own constant, so the page cannot name another. */
+/* The AI (plan 4, tasks 16 to 18): who answers, and exactly what each button sends. The model is ai.ts's own constant, so the page cannot name another. */
 export const AI_SERVICE = {
   name: 'OpenRouter',
   says: ` passes S3's AI requests to the model ${MODEL}, made by OpenAI, and is told to use only providers that do not keep or train on what is sent. The AI only rewords what S3's code already found; every AI text is labelled AI-generated, and S3 refuses any AI text holding a number or a verdict. It is for signed-in people only, a limited number of times a day.`,
@@ -154,6 +153,6 @@ export const AI_JOBS = [
   },
   {
     button: 'Find the location columns',
-    sends: "Each spreadsheet column's heading, and what S3's code says its values look like (latitudes, longitudes, areas or text) with how many cells are blank. Never a cell's value.",
+    sends: "Each spreadsheet column's heading, which is the sheet's top row (a heading that looks like a number or a coordinate is sent blank), and what S3's code says its values look like (latitudes, longitudes, areas or text) with how many cells are blank. Never a cell's value.",
   },
 ] as const

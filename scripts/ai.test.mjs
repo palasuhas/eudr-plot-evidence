@@ -203,3 +203,14 @@ test('a summary with a verdict word is refused, beside a plain one shown', async
   assert.ok(!JSON.stringify(reply.body).includes('deforestation-free'))
   assert.equal((await aiRoute(request({ job: 'summary', input: { gfc2020: 'forest', hansen: 'made-up' } }), { post: plain.post, count: signedIn })).status, 400)
 })
+
+test('a sheet with no heading row sends no number or coordinate as a heading, beside real headings kept (SEC3-1)', async () => {
+  const noHeadings = describe(readCsv(['-4.123456;5.123456;Hof Nord', '-5.1;6.2;Hof Süd'].join('\n')))
+  const { post, sent } = recorded('{"latitude": null, "longitude": null, "area": null, "name": null}')
+  assert.equal((await aiRoute(request({ job: 'columns', input: { columns: noHeadings } }), { post, count: signedIn })).status, 200)
+  const text = JSON.stringify(sent[0].body.messages)
+  assert.ok(!text.includes('4.123456') && !text.includes('5.123456'), "the top row's coordinates are not sent")
+  const kept = recorded('{"latitude": "B", "longitude": "A", "area": null, "name": null}')
+  await aiRoute(request(COLUMNS), { post: kept.post, count: signedIn })
+  assert.ok(JSON.stringify(kept.sent[0].body.messages).includes('Breitengrad'), 'real headings are still sent (the control)')
+})

@@ -175,7 +175,10 @@ function Report({ result }: { result: Result }) {
       ))}
       </div>
       )}
-      {broken.length > 0 && <AiText job="explain" input={explainInput(broken.map(({ plot }) => plot))} label={EXPLAIN_ERRORS} />}
+      {/* Only when a fault code was found: unchecked crossings alone have nothing to explain (wrap-up, DR3-8). */}
+      {broken.some(({ plot }) => plot.faults.length > 0) && (
+        <AiText job="explain" input={explainInput(broken.map(({ plot }) => plot))} label={EXPLAIN_ERRORS} />
+      )}
       {broken.length === 0 ? (
         <p data-no-rule-broken className="font-medium">{noRuleBroken(EU_PAGES.geojson)}</p>
       ) : (

@@ -244,6 +244,7 @@ export const savedCount = (results: number) => (results === 1 ? 'One saved resul
 export const utcDate = (at: string) =>
   `${new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC`
 export const DOWNLOAD_RESULT_FILE = 'Download the plot file it came from'
+export const DOWNLOAD_FAILED = 'The plot file could not be fetched just now. Please try again.'
 export const NO_RESULT_FILE = 'Plot file: Not available, saved before files were kept.'
 export const RESULTS_HEADING = 'Saved results, newest first'
 /* The commit S3 ran on, shortened as git shows it; Not available on a machine that is not Vercel. */

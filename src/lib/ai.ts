@@ -51,7 +51,7 @@ import { EU_FILE_RULES, EU_PROPERTIES, type EuRuleCode } from './eu-file-rules'
 import { readBody } from './geometry'
 import { GFC2020_SOURCE } from './sources/gfc2020'
 import { HANSEN_SOURCE } from './sources/hansen'
-import type { ColumnDescription, Kind } from './spreadsheet'
+import { toNumber, type ColumnDescription, type Kind } from './spreadsheet'
 import {
   GFC2020_CATEGORIES,
   HANSEN_CATEGORIES,
@@ -118,6 +118,8 @@ export type ColumnsInput = { columns: ColumnDescription[] }
 const KINDS: readonly Kind[] = ['latitude', 'longitude', 'hectares', 'text']
 const MAX_COLUMNS = 100
 const HEADING_LIMIT = 200
+/* A decimal with three or more places, as coordinates are written, with a point or a comma. */
+const COORDINATE_LIKE = /\d[.,]\d{3,}/
 
 export function columnsInput(value: unknown): ColumnsInput | null {
   const v = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
@@ -128,8 +130,11 @@ export function columnsInput(value: unknown): ColumnsInput | null {
     if (typeof heading !== 'string' || heading.length > HEADING_LIMIT) return null
     if (!Array.isArray(looksLike) || !looksLike.every(k => KINDS.includes(k))) return null
     if (!Number.isInteger(blank) || (blank as number) < 0) return null
-    // Rebuilt field by field, so nothing else the browser put in a column is passed on.
-    columns.push({ heading, looksLike: [...new Set(looksLike as Kind[])], blank: blank as number })
+    // Rebuilt field by field, so nothing else the browser put in a column is passed on. A file with
+    // no heading row has its first row of data read as headings, so a heading that is a number, or
+    // holds a coordinate-like decimal, is sent blank (wrap-up, SEC3-1).
+    const looksLikeData = toNumber(heading) !== null || COORDINATE_LIKE.test(heading)
+    columns.push({ heading: looksLikeData ? '' : heading, looksLike: [...new Set(looksLike as Kind[])], blank: blank as number })
   }
   return { columns }
 }
@@ -235,8 +240,8 @@ export async function countCall(client: PoolClient): Promise<boolean> {
   return rowCount === 1
 }
 
-/* Each job: how its input is checked, and the messages built from it. s12 and s13 join in tasks
- * 17 and 18. */
+/* Each job: how its input is checked, the messages built from it, and the shape its answer is
+ * handed back in (s11 task 16, s12 task 17, s13 task 18). */
 const JOBS = {
   explain: { input: explainInput, messages: explainMessages, shape: (text: string) => ({ text }) },
   summary: { input: summaryInput, messages: summaryMessages, shape: (text: string) => ({ text }) },

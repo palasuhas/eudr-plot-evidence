@@ -78,6 +78,50 @@ rule (P4R-11). Left by choice, optional: shared copies of the line types and pro
 printing on a person's own Ctrl+P (P4R-15), the two-second gap sitting on the limit (P4R-16), and
 the collinearity test past 95 degrees of span (FIN-SEC-L5).
 
+### Wrap-up of the third unattended run, 2026-11-18
+
+The run ended with a diff review (DR3) and a Next.js security scan (SEC3) of its own code, from the
+merge of `main` at `8c14dba` to task 18, on `task/finish/wrap-up-3`. Each finding was checked against
+the code before it was acted on. Nothing was Critical. Fixed there, each with a check where it
+changes behaviour:
+
+- **SEC3-1, DR3-1 (High):** a spreadsheet with no heading row sent its top row, coordinates
+  included, to the AI as headings. The server now sends a heading that reads as a number or holds a
+  coordinate-like decimal as blank, and the method page says the top row is what is sent. A check
+  in `scripts/ai.test.mjs` sends a headless sheet beside a normal one, and was seen failing without
+  the fix.
+- **SEC3-4:** the nightly backup gave its database string and R2 key to every step, the package
+  install included; each secret now reaches only the step that uses it.
+- **DR3-7:** a storage failure made the download answer with an error page saved as the plot file;
+  it now answers with a sentence.
+- **DR3-8:** "Explain in plain words" showed for a plot whose only note was unchecked crossings, and
+  failed when pressed; it now shows only when a fault code was found.
+- **DR3-9:** three stale comments. The unused AI cost is kept: `scripts/ai-live.mjs` prints it.
+
+Left for the owner, each with a recommendation:
+
+- **SEC3-3 (decide):** no cap on how many plots, with files of up to 4 MB, one account can save.
+  Recommended: a cap of a few hundred plots per account, refused in a plain sentence, before launch.
+- **DR3-2 (fix next):** "Sum up in words" calls a plot GFC2020 covers only in part "none of the plot
+  as forest" when its covered part has none. Recommended: a "partly covered" category for each map,
+  used by the disagreement rule too.
+- **DR3-3 (fix next):** looking up the same place again keeps the last result's "Saved as …" line and
+  AI summary under the new answer. Recommended: reset the result card on each new lookup, not on a
+  save.
+- **DR3-4 (fix the wording):** files are deleted before rows, so if the database step then fails,
+  "Nothing was deleted" is untrue for the files, and the nightly job's header says nothing is erased
+  on a failure though earlier accounts' files may be gone. Recommended: say so plainly, and keep the
+  order, which never leaves a row pointing at a file.
+- **DR3-6 (decide):** "Download the plot file it came from" after "Look up again" gives S3's
+  rebuilt outline, and for a circle the form's three fields. Recommended: keep a file only for a
+  pasted, uploaded or drawn plot, and show Not available otherwise.
+- **SEC3-2, DR3-5 (checked):** both reviewers read two comments as disagreeing on whether the
+  firewall covers `/api/ai`. They do not: task 2's row records the rule widened to `/api/ai` on
+  2026-11-17; `plots.ts`'s comment is about a new path. Accounts are free, so 20 AI requests a day
+  per account does not cap total spend; the key's 18-dollar balance and OpenRouter's cap do.
+- **Optional:** DR3-10 (two shared helpers written twice, a browser and a server function with one
+  name), DR3-11 (the method page pulls in the whole AI module for the model's name).
+
 ### The review of pull request 4, 2026-11-16
 
 Before the merge into `main`, the PR had a diff review (RV4), a `/code-review` (CR4), and the
