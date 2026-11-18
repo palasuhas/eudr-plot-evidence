@@ -261,7 +261,7 @@ Waiting on the owner:
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
     owner pasted it into `.env.local`; **Vercel does not have it** (`vercel env ls`, 2026-11-18,
     PR #10's review, DEP10-1), so every AI button fails on a preview until the owner adds it, type
-    Secret. The owner also published one shared rule, *Rate limit the costly routes*, 40 calls a minute per visitor on `/api/lookup`,
+    Secret. The owner also published one shared rule, *Rate limit the lookup* (plan 4's rename was not made), 40 calls a minute per visitor on `/api/lookup`,
     `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` (plan 3's task 8,
     FIN-SEC-L6, P4S-M2), and the session's check passed on the live site. Steps are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
@@ -311,8 +311,9 @@ Waiting on the owner:
     merged in, every finding fixed on `plan/finish` (at `20b5203`) or answered by the owner, checks
     green, recorded in plan 4's task list on `plan/finish`. **The owner chose to wait** before
     merging: merging puts the nightly backup on `main`, which fails every night until task 10,
-    step 1 is done, and the live site's new features need task 21's Production settings. New for the
-    owner: add `/setup-check` to the firewall rule (task 2, step 4, on `plan/finish`).
+    step 1 is done, and the live site's new features need task 21's Production settings. The owner
+    added `/setup-check` to the firewall rule on 2026-11-18 (task 2, step 4); the rate-limit check
+    passed on the `plan/finish` preview for all six paths.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
     decide the wrap-up's open items: how the whole-file lookup should share the one request helper
