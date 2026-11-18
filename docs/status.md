@@ -312,12 +312,10 @@ Waiting on the owner:
     without the owner in [`finish-questions.md`](plans/4-finish/finish-questions.md). `plan/finish`
     was pushed once, at `6b22f31`, for task 19's preview, so **PR #9 now carries this run's work
     too**, which its reviews have not seen. Waiting on the owner:
-    - **Task 19 is blocked:** on the preview, saving a plot and the AI both answer 500, while
-      reading saved plots and deleting an account work. Read the preview's function log for
-      `POST /api/lookup` around 12:50 to 13:05 UTC on 2026-11-18 (the line "saving a plot
-      failed: …"), then rerun `scripts/preview-browser.mjs`. Every other step passed there.
-    - Delete one throwaway account a stopped run left on dev `preview`: in Neon's SQL Editor,
-      `delete from auth."user" where email like 'preview-%@example.invalid';`.
+    - **Task 19 passes on the preview** since the owner fixed Preview's `AUTH_DATABASE_URL` the
+      same afternoon (it reached another branch than the app's, so saving and the AI failed); the
+      Côte d'Ivoire outline was pasted, not drawn. The drawn square's lookup failed to answer in 2
+      of 5 preview runs, cause unknown. The wrap-up's fixes have not been on a preview.
     - **Q22:** "Explain in plain words" is refused for about one fault in four, because 13 of S3's
       25 fixed sentences hold a number word the AI copies. Recommended: reword those sentences.
     - **Q24:** task 21's step 4a needs a database role only the owner creates, on `local` first.
@@ -382,9 +380,11 @@ fixes. On `local` against that build: saved plots 23, result files 14, the migra
 a sealed headless Chrome the saved-plots (9), interface (every page at three widths and by Tab
 alone), shell, AI, file-check, plot-queue, country, CSP and account checks. On the `plan/finish`
 preview at `6b22f31`: headers, nonce, health, the country, point, circle and outline lookups with
-pictures, the drawn plot, sign-up, and the six rate limits pass; saving and the AI fail (500).
+pictures, the drawn plot, sign-up, and the six rate limits pass; after the owner fixed Preview's
+`AUTH_DATABASE_URL`, `preview-browser.mjs` passed every step, saving and the three AI jobs included.
 Not verified: the wrap-up's fixes on any preview; a screen reader, a real phone, Safari or Firefox;
-the cause of the preview's 500s; every fix was written by the run, and no person has read them.
+why the drawn square's lookup sometimes never answers there; every fix was written by the run, and
+no person has read them.
 
 **PR #9's review, 2026-11-18, on `plan/finish` at `8e3ae0e`, not merged into `main` (the owner chose
 to wait for task 21; task 10, step 1 was done by the owner the same day):** `npm test` 195 of 195 after a build, lint, type check and
