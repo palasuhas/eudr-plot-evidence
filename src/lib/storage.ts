@@ -29,7 +29,12 @@
  *   deleteFiles(prefix)
  *     Neon does not enforce lifecycle rules, so every deletion is explicit: a plot's files when it
  *     is deleted, a person's when their account is (src/lib/auth.ts) or erased (task 10's job).
- *     It lists and deletes in pages of up to 1,000, the S3 limit for one delete request.
+ *     It lists and deletes in pages of up to 1,000, the S3 limit for one delete request. A delete
+ *     request can succeed while refusing some files; then it stops with an error rather than list
+ *     the same files again for ever (RV10-1).
+ *   AWS_ENDPOINT_URL_S3 is required
+ *     Without it the S3 client would quietly go to Amazon's own S3, sending the Neon key's id there
+ *     and failing with a confusing refusal. It stops with a plain error instead (DEP10-6).
  *
  * → ./plots.ts, ./auth.ts, ../../db/migrations/0007_result_file.sql
  * → ../../scripts/result-file-check.mjs
@@ -47,7 +52,10 @@ import {
 export const BUCKET = 'uploads'
 
 let client: S3Client | undefined
-const s3 = () => (client ??= new S3Client({ forcePathStyle: true }))
+function s3() {
+  if (!process.env.AWS_ENDPOINT_URL_S3) throw new Error('AWS_ENDPOINT_URL_S3 is not set: the storage address is missing')
+  return (client ??= new S3Client({ forcePathStyle: true }))
+}
 
 export const resultFileKey = (userId: string, plotId: string, resultId: string) => `${userId}/${plotId}/${resultId}.json`
 
@@ -65,15 +73,14 @@ export async function readResultFile(key: string): Promise<string | null> {
   }
 }
 
-/** Deletes every file whose name starts with `prefix` (a user id or user/plot, ending in '/'); returns how many. */
-export async function deleteFiles(prefix: string): Promise<number> {
+/** Deletes every file whose name starts with `prefix` (a user id or user/plot, ending in '/'). */
+export async function deleteFiles(prefix: string): Promise<void> {
   if (!prefix.endsWith('/') || prefix.length < 2) throw new Error('deleteFiles needs a prefix ending in /')
-  let deleted = 0
   for (;;) {
     const listed = await s3().send(new ListObjectsV2Command({ Bucket: BUCKET, Prefix: prefix, MaxKeys: 1000 }))
     const keys = (listed.Contents ?? []).flatMap(({ Key }) => (Key ? [{ Key }] : []))
-    if (keys.length === 0) return deleted
-    await s3().send(new DeleteObjectsCommand({ Bucket: BUCKET, Delete: { Objects: keys, Quiet: true } }))
-    deleted += keys.length
+    if (keys.length === 0) return
+    const answer = await s3().send(new DeleteObjectsCommand({ Bucket: BUCKET, Delete: { Objects: keys, Quiet: true } }))
+    if (answer.Errors?.length) throw new Error(`storage refused to delete ${answer.Errors.length} files: ${answer.Errors[0].Code}`)
   }
 }
