@@ -31,7 +31,7 @@ controls where they expect them, without the app losing a rule it already keeps.
 ## What the owner decided
 
 This section is here because every choice below was said in chat on 2026-11-16 and is written
-nowhere else. It concludes that thirty points are settled and four are open. P6D-23 to P6D-30
+nowhere else. It concludes that thirty-one points are settled and four are open. P6D-23 to P6D-31
 were asked on 2026-11-18 and settle what was open question 2.
 
 | Id | Decision | In the owner's words, or how it was put |
@@ -66,6 +66,7 @@ were asked on 2026-11-18 and settle what was open question 2.
 | P6D-28 | A spot gets the same grey tag: "Forest at the end of 2020: JRC map" or "Not forest at the end of 2020: JRC map" | 2026-11-18, picked in the question panel |
 | P6D-29 | The country result on the lookup page carries P6D-22's label too, so it and Country overview never disagree | 2026-11-18, picked in the question panel |
 | P6D-30 | A country's labels use a plot's words (P6D-26); the source line already names Global Forest Watch's country figures. This replaces task 14's earlier "Tree-cover loss detected" | 2026-11-18, picked in the question panel |
+| P6D-31 | A plot partly outside the Hansen map with loss on the part read is red, since the map saw loss | 2026-11-18, "Yes, red" |
 
 P6D-3 reverses plan 5's Q3, plum into brown at a measured 11%. P6D-9 reverses plan 5's "adapted,
 never copied whole" for this one component. P6D-10 to P6D-13 change the palette plan 5's Q1 to Q6

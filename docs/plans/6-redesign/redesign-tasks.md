@@ -48,7 +48,7 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 | 14 | To-do: Country overview | blocked: the page's own words; the label rule and words are the owner's (P6D-20, P6D-22) (Q32) | — | — |
 | 15 | The name and the logo | not started; the owner's first (checked 2026-11-16) | — | — |
 | 16 | The review | blocked: task 7 is the owner's, and the review needs the owner on a real screen and phone | — | — |
-| 17 | The result labels | not started; the rule and words were set by the owner on 2026-11-18 (P6D-23 to P6D-30); best after plan 4 merges | — | — |
+| 17 | The result labels | not started; the rule and words were set by the owner on 2026-11-18 (P6D-23 to P6D-31); best after plan 4 merges | — | — |
 
 ## The wrap-up review, 2026-11-16
 
@@ -293,13 +293,13 @@ which was plan 4's task 20, is true as well.
 
 ### 17. The result labels
 
-*Added 2026-11-18 from the owner's answers P6D-23 to P6D-30.*
+*Added 2026-11-18 from the owner's answers P6D-23 to P6D-31.*
 
 The rule, in [`redesign.md`](redesign.md#what-the-owner-decided):
 
 | Result | Line | Label | Colour |
 | --- | --- | --- | --- |
-| Plot | Hansen loss, whole plot read, any loss from 2021 on | Tree-cover loss since 2021: Hansen map | red |
+| Plot | Hansen loss, any loss from 2021 on, even with part of the plot not covered (P6D-31) | Tree-cover loss since 2021: Hansen map | red |
 | Plot | Hansen loss, whole plot read, none | No tree-cover loss since 2021: Hansen map | green |
 | Plot | Hansen loss, no loss on the part read, part not covered | Part of the plot not covered | grey |
 | Plot | Hansen map unreachable | Not available | grey |
@@ -315,9 +315,8 @@ returns, and each label sits on its line in the plot, spot and country results i
 colours. A check runs the function on every row of the table, and `result-colour.test.mjs` and
 `contrast.test.mjs` pass. Every result's other words are unchanged, letter by letter.
 
-**Not settled, and not asked:** a plot with loss on the part read and part not covered is read here
-as red, since the map did see loss (Claude's reading of P6D-25). Whether the printed evidence
-sheet and a saved result carry the label is the owner's.
+**Not settled, and not asked:** whether the printed evidence sheet and a saved result carry the
+label is the owner's.
 
 **Blocked by** nothing in this plan. Best built after plan 4 merges into `main`, since plan 4's
 saved results and AI summary change the same result pane (Claude's recommendation).
