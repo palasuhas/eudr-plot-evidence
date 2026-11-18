@@ -310,8 +310,9 @@ Waiting on the owner:
   - **From the fourth unattended run, 2026-11-18** (tasks 28, 19, 20, 21's code parts and 22, then a
     wrap-up review): all on `plan/finish`, recorded in plan 4's task list, with Q20 to Q25 answered
     without the owner in [`finish-questions.md`](plans/4-finish/finish-questions.md). `plan/finish`
-    was pushed once, at `6b22f31`, for task 19's preview, so **PR #9 now carries this run's work
-    too**, which its reviews have not seen. Waiting on the owner:
+    was pushed for task 19's preview and again when the session concluded, at `335da33`, so
+    **PR #9 now carries this run's work too**, which its reviews have not seen; a comment on the PR
+    lists it. Waiting on the owner:
     - **Task 19 passes on the preview** since the owner fixed Preview's `AUTH_DATABASE_URL` the
       same afternoon (it reached another branch than the app's, so saving and the AI failed); the
       Côte d'Ivoire outline was pasted, not drawn. The drawn square's lookup failed to answer in 2
