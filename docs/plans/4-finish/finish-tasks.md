@@ -167,6 +167,11 @@ on `plan/finish`, a check beside each behaviour change:
   asked again. The owner kept the plain sentence; `src/lib/auth.ts` records the choice. Anyone can
   still take an address that is not theirs, since S3 sends no email.
 
+Tests 195 of 195 (the bundle check included, after a build), lint, type check and build pass. On
+`local`, against that build: setup check, row rules 21 of 21, sign-in 16, saved plots 21, delete
+account 10, result files 13, erasure 10, and the sign-in, account, saved-plots and shell browser
+checks in a sealed headless Chrome.
+
 Checked, no action: CR9-4 (the first nightly run creates the `backup` environment with no branch
 rule; task 10, step 1's check catches it); SA9-2 (a separate erasure login would be blocked by the
 row rules: task 21, step 4a already gives it its own row rule and the erasure check as that role);
