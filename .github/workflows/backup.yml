@@ -29,6 +29,14 @@
 #       R2 key above never reaches it.
 #   pg_dump --format=custom
 #     Compressed, and pg_restore can restore it table by table (task 10, step 4).
+#   The direct string, refused if pooled (SA9-6)
+#     Neon's docs say pg_dump must not go through the pooler. The job stops before dumping if
+#     BACKUP_DATABASE_URL has -pooler in its host, so the erasure never runs on a bad night either.
+#   --exclude-table-data for sessions, verifications and sign-in attempt counts (SA9-5)
+#     Those rows hold IP addresses and browser names and are worth nothing after a restore, which
+#     only signs everyone out. The tables themselves are still dumped, empty.
+#   persist-credentials: false (DEP9-3)
+#     The checkout leaves no GitHub token on disk for the packages the erasure step runs.
 #   postgresql-client-18 from the PostgreSQL project's apt repository
 #     Ubuntu's own client is older; pg_dump refuses a server newer than itself.
 #   aws s3 cp
@@ -82,6 +90,8 @@ jobs:
     environment: backup
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Install pg_dump 18
         run: |
@@ -103,8 +113,11 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: |
           set -euo pipefail
+          case "$DATABASE_URL" in *-pooler.*) echo "BACKUP_DATABASE_URL is a pooled string; pg_dump needs the direct one" >&2; exit 1;; esac
           file="eudr-plot-prod-$(date -u +%Y-%m-%d).dump"
-          /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner --file="$file" "$DATABASE_URL"
+          /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner \
+            --exclude-table-data='auth.session' --exclude-table-data='auth.verification' \
+            --exclude-table-data='auth."rateLimit"' --file="$file" "$DATABASE_URL"
           aws s3 cp "$file" "s3://$R2_BUCKET/$file" --endpoint-url "$R2_ENDPOINT" --only-show-errors
           echo "uploaded $file ($(stat -c %s "$file") bytes)"
           rm -f "$file"
