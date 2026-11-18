@@ -217,7 +217,7 @@ export const queueLoss = (hectares: number, notCovered: number) =>
 
 /* Saved plots (plan 4, task 8). */
 export const PLOT_NAME_LIMIT = 80
-/* Plots one account may keep, each result with a file of up to 4 MB (SEC3-3, owner 2026-11-18). */
+/* Plots one account may keep, each plot's first result with a file of up to 4 MB (SEC3-3, owner 2026-11-18). */
 export const PLOTS_PER_ACCOUNT = 300
 export const PLOTS_FULL = `This account already keeps ${PLOTS_PER_ACCOUNT} plots, the most one account may. Delete one to save another.`
 export const MY_PLOTS = 'My plots'

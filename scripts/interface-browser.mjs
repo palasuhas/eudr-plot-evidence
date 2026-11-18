@@ -141,7 +141,8 @@ async function widths(page, address, errors) {
   await page.go(address.url)
 }
 
-let userId = null
+let signedUp = false
+let finished = false
 try {
   await withServer(async (origin) => {
     await withChrome(async (page) => {
@@ -160,6 +161,7 @@ try {
         f.email.value = ${JSON.stringify(email)}; f.password.value = ${JSON.stringify(password)};
         f.querySelector('button[type=submit]').click() })()`)
       await page.wait(`(document.querySelector("[data-rail] [data-account]")?.textContent ?? "").includes(${JSON.stringify(email)})`, { timeout: 20_000 })
+      signedUp = true
       // One saved plot, so My plots and a saved plot have something to show.
       await page.go(origin)
       await page.run(`(() => {
@@ -184,14 +186,16 @@ try {
         await tabThrough(page, name)
       }
       check(errors.length === 0, `no script error or refused script on any page${errors.length ? `: ${JSON.stringify(errors)}` : ''}`)
-      userId = 'signed up'
+      finished = true
     }, { port: PORTS.chrome })
   }, { port: PORTS.server })
 } finally {
-  const auth = new pg.Pool({ connectionString: process.env.AUTH_DATABASE_URL })
-  const gone = await auth.query('delete from auth."user" where email = $1', [email])
-  console.log(`${gone.rowCount === 1 ? 'ok  ' : 'FAIL'} the throwaway account is deleted (clean-up)`)
-  await auth.end()
+  if (signedUp) {
+    const auth = new pg.Pool({ connectionString: process.env.AUTH_DATABASE_URL })
+    const gone = await auth.query('delete from auth."user" where email = $1', [email])
+    console.log(`${gone.rowCount === 1 ? 'ok  ' : 'FAIL'} the throwaway account is deleted (clean-up)`)
+    await auth.end()
+  }
 }
-assert.ok(userId, 'the run did not reach the signed-in pages')
+assert.ok(finished, 'the run did not reach the end of the signed-in pages')
 assert.deepEqual(failures, [], `${failures.length} checks failed`)

@@ -358,7 +358,7 @@ export function PlotLookup() {
                   place={answer.place}
                   name={answer.result.plot.name}
                   /* The kept result replaces the first, so the screen shows what was saved (task 8). */
-                  onSaved={(result) => setAnswer({ ...answer, result })}
+                  onSaved={(result) => setAnswer((now) => (now?.n === answer.n ? { ...now, result } : now))}
                 />
               }
             />

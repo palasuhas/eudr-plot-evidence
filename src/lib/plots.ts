@@ -141,8 +141,9 @@ async function saveNew(request: Request, body: Record<string, unknown>, bytes: n
   const answer = looked.body
 
   const saved = await asSignedInUser(request.headers, async client => {
-    // ponytail: counted inside the transaction, not locked, so two saves at the same instant can
-    // pass the cap by one each; a per-user advisory lock if that ever matters.
+    // One save at a time per account, so saves arriving together cannot each pass the cap (SEC4-3).
+    // A transaction lock, released at commit, so it is safe on the pooled connection.
+    await client.query("select pg_advisory_xact_lock(hashtext(current_setting('app.user_id')))")
     const kept = await client.query<{ n: number }>('select count(*)::int as n from app.plots')
     if (kept.rows[0].n >= PLOTS_PER_ACCOUNT) return 'full' as const
     const plot = await client.query<{ id: string }>(

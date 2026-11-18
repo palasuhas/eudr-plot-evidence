@@ -264,9 +264,8 @@ Waiting on the owner:
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
   - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
-    owner pasted it into `.env.local`; **Vercel does not have it** (`vercel env ls`, 2026-11-18,
-    PR #10's review, DEP10-1), so every AI button fails on a preview until the owner adds it, type
-    Secret. The owner also published one shared rule, *Rate limit the lookup* (plan 4's rename was not made), 40 calls a minute per visitor on `/api/lookup`,
+    owner pasted it into `.env.local`, and on 2026-11-18 into Vercel's Preview scope (by the
+    owner's word; this machine has no Vercel login to see it). Production's comes with task 21. The owner also published one shared rule, *Rate limit the lookup* (plan 4's rename was not made), 40 calls a minute per visitor on `/api/lookup`,
     `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` (plan 3's task 8,
     FIN-SEC-L6, P4S-M2), and the session's check passed on the live site. Steps are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
@@ -303,13 +302,27 @@ Waiting on the owner:
     `plan/finish` at `13aed75`** (2026-11-18), after a diff review, three security reviews and a
     code review (RV10, SEC10, DEP10, SA10, CR10). The owner answered four decisions and chose every
     optional item; the reviewing session wrote every fix, and nobody else has read them. Their
-    record is in plan 4's task list under *The review of pull request 10*. Still the owner's:
-    add `OPENROUTER_API_KEY` to Vercel (`vercel env ls` shows it in no scope, so every AI button
-    fails on a preview, DEP10-1); ask Neon how long a soft-deleted file stays
-    recoverable (SA10-6); migration 0007 on dev `main` and `preview`; `preview`'s setup label, very
-    likely cleared by the reset for the bucket; the AI model (Q17); and the third run's open
-    findings (SEC3-3, DR3-2, DR3-3, DR3-6). The kids'-explainer session asks for a line in task 21
-    pointing to plan 7's task 8, the launch-key check.
+    record is in plan 4's task list under *The review of pull request 10*. Still the owner's: ask
+    Neon how long a soft-deleted file stays recoverable (SA10-6), and the AI model (Q17). Done on
+    2026-11-18: migration 0007 on dev `main` and `preview` (the owner), `preview`'s setup label
+    (it reads `preview`), the third run's four findings (task 28), and task 21's line for plan 7's
+    launch-key check (step 8).
+  - **From the fourth unattended run, 2026-11-18** (tasks 28, 19, 20, 21's code parts and 22, then a
+    wrap-up review): all on `plan/finish`, recorded in plan 4's task list, with Q20 to Q25 answered
+    without the owner in [`finish-questions.md`](plans/4-finish/finish-questions.md). `plan/finish`
+    was pushed once, at `6b22f31`, for task 19's preview, so **PR #9 now carries this run's work
+    too**, which its reviews have not seen. Waiting on the owner:
+    - **Task 19 is blocked:** on the preview, saving a plot and the AI both answer 500, while
+      reading saved plots and deleting an account work. Read the preview's function log for
+      `POST /api/lookup` around 12:50 to 13:05 UTC on 2026-11-18 (the line "saving a plot
+      failed: …"), then rerun `scripts/preview-browser.mjs`. Every other step passed there.
+    - Delete one throwaway account a stopped run left on dev `preview`: in Neon's SQL Editor,
+      `delete from auth."user" where email like 'preview-%@example.invalid';`.
+    - **Q22:** "Explain in plain words" is refused for about one fault in four, because 13 of S3's
+      25 fixed sentences hold a number word the AI copies. Recommended: reword those sentences.
+    - **Q24:** task 21's step 4a needs a database role only the owner creates, on `local` first.
+    - Mark atlas milestones k09 and k10 once task 19 passes; read the README's new sections and the
+      architecture page's database picture; add which MCP servers the sessions used, if any.
   - **[PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9)** (`plan/finish` into
     `main`, now holding PR #10 too) was reviewed on 2026-11-18 (RV9, SEC9, DEP9, SA9, CR9): `main`
     merged in, every finding fixed on `plan/finish` or answered by the owner, checks green,
@@ -362,6 +375,17 @@ Waiting on the owner, from plan 2's unattended run:
 
 ## Not verified
 
+**The fourth unattended run of plan 4, 2026-11-18, on `plan/finish`, Node.js 26.13.1:** tasks 28,
+20, 21's migration lock and 22 merged into `plan/finish`, task 19's check script and record too
+(task 19 itself blocked). `npm test` 196 of 196, lint, type check and build pass after the wrap-up's
+fixes. On `local` against that build: saved plots 23, result files 14, the migration lock 4, and in
+a sealed headless Chrome the saved-plots (9), interface (every page at three widths and by Tab
+alone), shell, AI, file-check, plot-queue, country, CSP and account checks. On the `plan/finish`
+preview at `6b22f31`: headers, nonce, health, the country, point, circle and outline lookups with
+pictures, the drawn plot, sign-up, and the six rate limits pass; saving and the AI fail (500).
+Not verified: the wrap-up's fixes on any preview; a screen reader, a real phone, Safari or Firefox;
+the cause of the preview's 500s; every fix was written by the run, and no person has read them.
+
 **PR #9's review, 2026-11-18, on `plan/finish` at `8e3ae0e`, not merged into `main` (the owner chose
 to wait for task 21; task 10, step 1 was done by the owner the same day):** `npm test` 195 of 195 after a build, lint, type check and
 build pass; GitHub's checks and Vercel's preview build pass. On `local` against that build: setup
@@ -382,9 +406,8 @@ through PR #10 at `13aed75` after its review (2026-11-18). On
 bucket had cleared it): saved plots 20 of 20, delete-account 8 of 8, result files 13 of 13, the
 erasure 9 of 9, the AI daily limit 5 of 5, sign-in and row rules pass; `npm test` passes; every
 browser check named in the task rows passes in a sealed headless Chrome on a local production
-build. Live AI requests for the run cost under a tenth of a cent in all. **Waiting for the owner:**
-migration 0007 on
-`preview` and `main`; `preview`'s setup label, very likely cleared by the same reset; whether the
+build. Live AI requests for the run cost under a tenth of a cent in all. 0007 reached `preview` and
+`main` and `preview`'s label was seen on 2026-11-18. **Waiting for the owner:** whether the
 AI model is right (Q17: the key's guardrail blocks Anthropic's current models, so it is OpenAI's
 GPT-6 Luna). The questions are Q14 to Q19 in [`finish-questions.md`](plans/4-finish/finish-questions.md).
 

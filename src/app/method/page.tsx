@@ -13,7 +13,8 @@
  *   - One card per source: what it answers, its version, what it covers, its licence and a link,
  *     and whether it is evidence for a plot or background for a country.
  *   - The one map not read for plots yet, said plainly.
- *   - The outside services that learn roughly where a plot is, and what each one learns.
+ *   - The outside services that learn roughly where a plot is, or keep a copy of what an account
+ *     saved, and what each one learns or keeps (DR4-8).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -88,7 +89,7 @@ export default function Method() {
       </section>
 
       <section aria-labelledby="services" className={`mt-8 ${TILES}`}>
-        <h2 id="services" className="text-17 font-semibold">Who learns roughly where your plot is</h2>
+        <h2 id="services" className="text-17 font-semibold">Who learns roughly where your plot is, and who keeps a copy</h2>
         <ol className={STEPS}>
           {SERVICES.map((service, i) => (
             <li key={service.name} data-method-service className={STEP}>

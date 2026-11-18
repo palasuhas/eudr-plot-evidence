@@ -8,9 +8,10 @@
  *
  * SUMMARY
  *
- *   - Run: node --env-file=.env.local scripts/migrate-lock-check.mjs
+ *   - Run: node --env-file=.env.local scripts/migrate-lock-check.mjs --on <the branch's host>
  *     against the branch in OWNER_DATABASE_URL, which must already hold every migration (`local`),
- *     so no run here applies anything.
+ *     so no run here applies anything. The host is typed, as for migrate.mjs, so a production
+ *     string left in .env.local is never migrated or locked by this check (SEC4-1).
  *   - The control: scripts/migrate.mjs runs and finds every file already applied.
  *   - With the migration lock held by another connection, it refuses and applies nothing.
  *   - With app.migrations locked by another connection, it gives up within its lock timeout.
@@ -29,7 +30,17 @@ import { readFileSync } from 'node:fs'
 import pg from 'pg'
 
 const url = process.env.OWNER_DATABASE_URL
+// A malformed string would put itself, password included, in Node's error (PR7-2, SEC4-2).
+if (!url || !URL.canParse(url)) {
+  console.error('OWNER_DATABASE_URL is not set or is not a valid connection string')
+  process.exit(2)
+}
 const host = new URL(url).hostname
+// The person running it names the database, as migrate.mjs asks; nothing is filled in (SEC4-1).
+if (!process.argv.includes('--on') || process.argv[process.argv.indexOf('--on') + 1] !== host) {
+  console.error(`refusing to run: pass --on ${host} to confirm this is the branch to check`)
+  process.exit(2)
+}
 const lock = Number(readFileSync(new URL('./migrate.mjs', import.meta.url), 'utf8').match(/const MIGRATION_LOCK = ([\d_]+)/)[1].replaceAll('_', ''))
 let failed = false
 const report = (passed, line) => {
@@ -39,7 +50,8 @@ const report = (passed, line) => {
 const migrate = () =>
   new Promise((resolve) => {
     const started = Date.now()
-    execFile(process.execPath, ['--env-file=.env.local', 'scripts/migrate.mjs', '--on', host], (error, stdout, stderr) =>
+    // A timeout and a fixed folder, so a lock that never times out fails the check, not hangs it (DR4-5).
+    execFile(process.execPath, ['--env-file=.env.local', 'scripts/migrate.mjs', '--on', host], { timeout: 60_000, cwd: new URL('..', import.meta.url) }, (error, stdout, stderr) =>
       resolve({ code: error?.code ?? 0, out: stdout + stderr, seconds: (Date.now() - started) / 1000 }))
   })
 
