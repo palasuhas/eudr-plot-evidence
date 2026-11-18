@@ -10,7 +10,8 @@
 #   - Dumps production with pg_dump 18, matching Neon's Postgres 18, and uploads one dated file.
 #   - Only after the upload succeeds, runs db/jobs/erase-inactive.mjs, which erases the accounts with
 #     their plot files and logs how many, never who.
-#   - Holds no secret in the file: each comes from the repository's GitHub secrets, set by the owner.
+#   - Holds no secret in the file: each comes from the `backup` environment's GitHub secrets, set by
+#     the owner, which only the `main` branch may use.
 #
 # THE DETAIL, FOR DEVELOPERS
 #
@@ -36,11 +37,22 @@
 #   set -euo pipefail, and no `set -x`
 #     A failed dump stops the job before anything is erased, and no command line, with its
 #     connection string, is echoed to the log.
-#   Node and npm ci
-#     The erasure step runs the app's own storage code, so it installs the locked packages, without
-#     their install scripts, before it runs.
+#   rm -f "$file" after the upload (PR #10 review, SEC10-3)
+#     The dump is the whole production database; it leaves the runner's disk before the next step
+#     runs downloaded packages.
+#   Node and npm ci --omit=dev (RV10-10)
+#     The erasure step runs the app's own storage code, so it installs the locked runtime packages
+#     only, without their install scripts, before it runs.
 #   Secrets per step (wrap-up, SEC3-4)
 #     Each secret is given only to the step that uses it, so the package install sees none.
+#   environment: backup (DEP10-3)
+#     A repository secret can be read by any workflow on any branch someone with push rights writes.
+#     The secrets live in the `backup` environment instead, whose deployment-branch rule lets only
+#     `main` use it. No required reviewer, so the nightly run still runs alone. Not `production`:
+#     Vercel's GitHub app keeps deployments under that name.
+#   Actions pinned to a full commit (DEP10-4)
+#     A tag such as v4 can be moved by whoever controls it; a commit cannot. The version is in the
+#     comment beside each.
 #   permissions: contents: read
 #     The token GitHub gives the run can read the repository and nothing else.
 #   concurrency
@@ -67,8 +79,9 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment: backup
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install pg_dump 18
         run: |
@@ -94,13 +107,14 @@ jobs:
           /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner --file="$file" "$DATABASE_URL"
           aws s3 cp "$file" "s3://$R2_BUCKET/$file" --endpoint-url "$R2_ENDPOINT" --only-show-errors
           echo "uploaded $file ($(stat -c %s "$file") bytes)"
+          rm -f "$file"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
 
-      - name: Install the locked packages
-        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install the locked runtime packages
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 
       - name: Erase accounts unused for 12 months, with their files
         env:
