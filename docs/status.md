@@ -261,6 +261,17 @@ Waiting on the owner:
   there; this file does not repeat them. The course ends 24 November.
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
+- **Task 21, launch settings, is under way with the owner (2026-11-18 evening). Resume at step 4,
+  chunk 5a:** create the private `uploads` bucket on `eudr-plot-prod` `production`; the storage
+  key's expiry is then the owner's choice (dev's 30 days would stop file saving on the live site).
+  Done: step 1 (roles, all seven migrations, row rules on all ten tables, the `production` label,
+  production's owner string back out of `.env.local`), step 2 (`APP_DATABASE_URL`,
+  `AUTH_DATABASE_URL` and a new `BETTER_AUTH_SECRET` in Vercel Production, Sensitive) and step 3
+  (Neon's checklist; restart test added to task 23, `pg_stat_statements` skipped). Left: steps 4,
+  4a (Q24), 5 and 8, with 6 and 7 optional. **Not in task 21's list but needed live:**
+  `OPENROUTER_API_KEY` in Vercel Production (only Preview has it). Recorded in plan 4's task list
+  on `plan/finish` at `b753a93`. This checkout was left on `main`; run `npm ci --ignore-scripts`
+  after switching to `plan/finish`, whose packages differ.
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
   - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
@@ -331,7 +342,8 @@ Waiting on the owner:
     backup on `main`. The owner did task 10, step 1 on 2026-11-18 (the R2 bucket
     `eudr-plot-backups` in the EU with its 30-day rule, a key for it alone, and the `backup`
     environment limited to `main` with its five secrets), so a nightly run would now make and
-    upload the backup, then fail at the erasure until task 21 migrates production. The owner
+    upload the backup, then fail at the erasure until production's `UPLOADS_*` secrets exist (task 21,
+    step 4; production was migrated on 2026-11-18 evening). The owner
     added `/setup-check` to the firewall rule on 2026-11-18 (task 2, step 4); the rate-limit check
     passed on the `plan/finish` preview for all six paths. A second review the same day, at the
     owner's choice limited to what changed since `8e3ae0e`, found one stale comment, RR9-1, fixed
