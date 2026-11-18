@@ -204,7 +204,7 @@ the owner's answers are P6D-12 to P6D-22 above, and what they opened is below.
 1. **The aubergine accent's exact shade,** in each theme. Task 1 proposes it from the contrast
    check, and the owner approves it on a real screen.
 2. ~~**The result green and red,** and the wording of each label on a plot, a spot and a country
-   result.~~ Settled by the owner on 2026-11-18, P6D-23 to P6D-30; task 17 builds it.
+   result.~~ Settled by the owner on 2026-11-18, P6D-23 to P6D-31; task 17 builds it.
 3. **"Any loss since 2020" will mark nearly every forested country red.** The owner chose it
    with that said. Whether the page is still useful that way is for the owner to judge once it
    is on a screen.
