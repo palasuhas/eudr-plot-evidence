@@ -361,7 +361,7 @@ Waiting on the owner, from plan 2's unattended run:
 ## Not verified
 
 **PR #9's review, 2026-11-18, on `plan/finish` at `8e3ae0e`, not merged into `main` (the owner chose
-to wait for task 10, step 1 and task 21):** `npm test` 195 of 195 after a build, lint, type check and
+to wait for task 21; task 10, step 1 was done by the owner the same day):** `npm test` 195 of 195 after a build, lint, type check and
 build pass; GitHub's checks and Vercel's preview build pass. On `local` against that build: setup
 check, row rules 21, sign-in 16, saved plots 21, delete account 10, result files 13, erasure 10, and
 the sign-in, account, saved-plots and shell browser checks. Not verified: nothing ran on a preview,
@@ -420,8 +420,8 @@ fixture, its live run timing out while JRC's map server did not answer. **Done b
 `preview`, `BETTER_AUTH_SECRET` in `.env.local` and Vercel's Preview, and `preview`'s label. The
 preview of `plan/finish` at `b4f3a7a` then showed `preview` on `/setup-check`, and its sign-in routes
 answered: no session 200, a wrong password 401, a foreign origin 403. The owner also approved
-`@vercel/functions` (Q9), now on both pools. **Waiting for the owner:** task 10's R2 bucket and
-GitHub secrets. Each task's row in plan 4's task list says what else was not verified; the run's questions
+`@vercel/functions` (Q9), now on both pools. Task 10's R2 bucket and GitHub secrets were done by the
+owner on 2026-11-18. Each task's row in plan 4's task list says what else was not verified; the run's questions
 are Q9 to Q13 in [`finish-questions.md`](plans/4-finish/finish-questions.md).
 
 **The firewall check, 2026-11-17, on the live site `eudr-plot-evidence.vercel.app`:**

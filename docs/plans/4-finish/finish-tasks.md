@@ -225,7 +225,8 @@ Left for the owner:
 
 - **DEP10-1:** `vercel env ls` on 2026-11-18 showed no `OPENROUTER_API_KEY` in any Vercel scope, so
   every AI button fails on a preview. Add it, type Secret, a separate small-capped key for Preview.
-- **DEP10-3:** create the `backup` environment and its secrets (task 10, step 1, rewritten).
+- **DEP10-3:** create the `backup` environment and its secrets (task 10, step 1, rewritten). Done by
+  the owner, 2026-11-18.
 - **SA10-3 (owner: in task 21):** the erasure's own login, task 21 step 4a.
 - **SA10-6:** ask Neon how long a soft-deleted file stays recoverable; the privacy page then says so.
 
