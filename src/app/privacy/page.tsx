@@ -14,7 +14,8 @@
  *     Vercel. A first save of a drawn, pasted or uploaded plot keeps its plot file (task 26, DR3-6).
  *   - How long: until the person deletes it, or 12 months after the account was last used; backups
  *     for up to 30 days more.
- *   - Who else: Neon, Vercel, the backup store, and the outside services the method page names.
+ *   - Who else: Neon, Vercel, the backup store and the job that fills it, and the outside services
+ *     the method page names.
  *   - What Neon's and Vercel's terms say for free plans, read on the dates given.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -83,7 +84,7 @@ export default function Privacy() {
 
       <h2 className={H2}>Who else sees it</h2>
       <ul className={LIST}>
-        <li>Neon stores the database. Vercel runs S3&apos;s servers and sees every request to the site. Cloudflare stores the backups.</li>
+        <li>Neon stores the database. Vercel runs S3&apos;s servers and sees every request to the site. Cloudflare stores the backups, and GitHub runs the nightly job that makes them.</li>
         <li>
           When you look up a plot, a few outside services learn roughly where it is, but never who
           you are. <Link href="/method#services" className={LINK}>Sources and method</Link> names each one and what it learns.

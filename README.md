@@ -64,6 +64,73 @@ role's string is never in Vercel. Each branch's label is one row in `app.setup_c
 written once with the owner role, for example `insert into app.setup_check (label) values ('preview');`
 on the `preview` branch.
 
+## Accounts, the database and deleting your data
+
+An account is optional: everything a visitor can look up works without one. It exists so a person
+can keep a plot's dated results as evidence and come back to them. This section says where that is
+kept and how one person is kept out of another's.
+
+- **Neon, not Supabase.** The course stack names Supabase; the owner chose Neon in a brief of
+  2026-11-05, kept in [`docs/2_Suhas's Briefs/`](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md).
+  The app talks plain Postgres through `pg`, with hand-written SQL migrations in `db/migrations/`
+  (owner, 2026-11-17, in place of Drizzle). Production and development are separate Neon projects
+  in Frankfurt, beside the Vercel functions.
+- **Sign-in** is Better Auth, with email and password, its tables in the database's own `auth`
+  schema. It reaches the database as its own role, `auth_service`, which can touch only those
+  tables.
+- **Row-level security** is forced on every table. The app's role, `app_user`, has no right to
+  bypass it: each request opens a transaction, sets the signed-in person's id from the session the
+  server checked, and every row rule compares against it. `scripts/row-rules-check.mjs` proves two
+  people cannot read, change or delete each other's plots.
+- **Saved plots** keep each dated result, the commit S3 ran on, and, for a drawn, pasted or
+  uploaded plot, the file it came from, in a private Neon storage bucket only its owner can download.
+- **Delete my data** is a button on the account page. It asks for the password, deletes the person's
+  files, then the account, and the database removes every plot, result and AI count with it. A
+  nightly job erases accounts unused for 12 months the same way, after a backup to the owner's
+  Cloudflare R2 bucket. [`/privacy`](src/app/privacy/page.tsx) says what is kept and for how long.
+- [`docs/architecture.md`](docs/architecture.md) draws all of this.
+
+## How it was built
+
+S3 is the course brief's Case 2, AI automation (owner, 2026-11-15), with one limit set by its
+`CLAUDE.md`: code finds every file error and every map reading, and the AI only rewords what code
+found, never a number. It was built by Claude Code sessions directed by the owner, who is not a
+developer. This section names the techniques the course asks for, each with where it was used here.
+
+- **`CLAUDE.md`** holds the rules every session follows; their reasons are in
+  [`docs/decisions/`](docs/decisions/README.md). [`docs/status.md`](docs/status.md) is read first
+  by every session.
+- **Plans and tasks.** Each body of work is a plan in [`docs/plans/`](docs/plans/README.md), written
+  with the `sp-write-a-plan` skill, with a task list. Each task gets its own branch, landed with
+  `sp-land-a-task`. Several plans were run unattended with `sp-autorun-a-plan` (2026-11-13, -16,
+  -17 and -18), each answering its own questions in a questions file for the owner to review, such
+  as [plan 4's](docs/plans/4-finish/finish-questions.md).
+- **Skills.** `sp-write-a-doc` shapes every doc and every code file's header;
+  `sp-update-the-docs` sweeps the docs; `sp-conclude-session` ends a session; `web-design-guidelines`
+  reviewed every page (plan 4, task 20).
+- **Subagents and slash commands.** Every plan ends with a diff review and security scans, run as
+  subagents in a fresh context: `/tc-security-scan` runs `tc-nextjs-security-scanner` and
+  `tc-vercel-security-scanner` side by side. Their findings, and each fix, are recorded with ids in
+  the plan's task list, for example plan 4's *The review of pull request 10*.
+- **Reviewed pull requests.** Each plan reaches `main` through a pull request reviewed before the
+  owner merges it, the later ones with `sp-review-and-land-a-pr` (diff, security and database
+  reviews in parallel): [#2](https://github.com/palasuhas/eudr-plot-evidence/pull/2),
+  [#3](https://github.com/palasuhas/eudr-plot-evidence/pull/3),
+  [#4](https://github.com/palasuhas/eudr-plot-evidence/pull/4),
+  [#5](https://github.com/palasuhas/eudr-plot-evidence/pull/5),
+  [#6](https://github.com/palasuhas/eudr-plot-evidence/pull/6),
+  [#7](https://github.com/palasuhas/eudr-plot-evidence/pull/7) and, into the plan branch,
+  [#10](https://github.com/palasuhas/eudr-plot-evidence/pull/10).
+  [#9](https://github.com/palasuhas/eudr-plot-evidence/pull/9) is reviewed and waits for the
+  owner's merge.
+- **MCP and the command line.** By the project's rule, a one-off step goes through a command line
+  (`gh`, `npx`, `node`), and an MCP tool is for repeated work or work that reacts to the screen.
+  Browser checks never use a browser-driving MCP tool: each script starts its own sealed headless
+  Chrome and tears it down ([`scripts/shoot.mjs`](scripts/shoot.mjs)).
+- **Every non-trivial step leaves a check** in `scripts/`: `npm test` runs the offline ones on every
+  pull request, and the `*-check.mjs` and `*-browser.mjs` scripts prove the database, sign-in and
+  pages on a real branch and build.
+
 ## Sources
 
 The forest map is JRC's Global Forest Cover 2020, version 4, © European Union, reused under

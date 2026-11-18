@@ -114,7 +114,7 @@ export const SERVICES = [
   },
   {
     name: 'Neon',
-    says: ` holds S3's database, in ${SERVERS_IN}. If you make an account, Neon stores your email address, a scrambled form of your password, your sign-ins and how many AI requests you made each day. If you save a plot, it also stores its outline and each saved result, under your account. Without an account it stores only a count of recent sign-in attempts from your address on the internet, to slow down password guessing.`,
+    says: ` holds S3's database, in ${SERVERS_IN}. If you make an account, Neon stores your email address, a scrambled form of your password, your sign-ins and how many AI requests you made each day. If you save a plot, it also stores its outline and each saved result, under your account, and, for a plot you drew, pasted or uploaded, the file it came from, in a private storage bucket. Without an account it stores only a count of recent sign-in attempts from your address on the internet, to slow down password guessing.`,
   },
   {
     name: 'JRC, the European Commission\'s Joint Research Centre,',
@@ -131,6 +131,14 @@ export const SERVICES = [
   {
     name: 'OpenFreeMap',
     says: " draws the background map. S3's server fetches the map's pieces for the area you look at, so OpenFreeMap learns which areas are viewed, but never your address.",
+  },
+  {
+    name: 'GitHub',
+    says: " runs S3's nightly job: it copies the database for a backup, then erases accounts unused for 12 months. The copy passes through GitHub's machine only while it is sent on, and is deleted there straight after.",
+  },
+  {
+    name: 'Cloudflare',
+    says: " keeps the nightly backups of the database in a private storage bucket, each for 30 days. They hold accounts and saved plots, not the plot files.",
   },
 ] as const
 
