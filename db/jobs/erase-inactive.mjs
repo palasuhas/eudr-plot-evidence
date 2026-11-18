@@ -11,8 +11,10 @@
  *   - Run nightly by .github/workflows/backup.yml after the backup is made:
  *     node --conditions=react-server --import ./scripts/bundler-resolve.mjs db/jobs/erase-inactive.mjs
  *   - In one transaction: ./erase-inactive.sql deletes the accounts and returns their ids, each
- *     account's files are deleted, then it commits. If a file cannot be deleted, nothing is erased
- *     that night and the next night tries again.
+ *     account's files are deleted, then it commits. If a file cannot be deleted, no account is
+ *     erased that night and the next night tries again; but the accounts whose files were already
+ *     deleted that night keep their rows without their files, until then (RV9-3). Their saved
+ *     results show the file as Not available, and the failed run shows red in GitHub.
  *   - Prints one number: how many accounts it erased. Nothing about who.
  *
  * THE DETAIL, FOR DEVELOPERS

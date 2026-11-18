@@ -25,6 +25,11 @@
  *   Account C
  *     Made idle for 13 months, then given a new session: migration 0006's trigger must move its
  *     "lastSeenAt" to now, or the job would erase someone who just signed in.
+ *   Account D (RV9-2, SA9-4)
+ *     Already signed in long ago and still using S3: its "lastSeenAt" is set back 13 months after
+ *     its session is made, then the session is renewed the way Better Auth renews it (an update,
+ *     about once a day of use). The trigger must move "lastSeenAt" on that update too, or a person
+ *     who simply stays signed in would be erased.
  *   Other accounts on the branch
  *     The statement may take other idle accounts too; the rollback keeps their rows, and their
  *     files are never touched: the check hands the job a deleteFiles that acts only on its own
@@ -52,12 +57,12 @@ const report = (ok, what) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`)
 }
 
-const [A, B, C] = ['idle-13', 'idle-11', 'back-today'].map(name => `check-${name}-${randomUUID()}`)
+const [A, B, C, D] = ['idle-13', 'idle-11', 'back-today', 'renewed'].map(name => `check-${name}-${randomUUID()}`)
 const client = new pg.Client({ connectionString: url })
 await client.connect()
 try {
   await client.query('begin')
-  for (const [id, months] of [[A, 13], [B, 11], [C, 13]]) {
+  for (const [id, months] of [[A, 13], [B, 11], [C, 13], [D, 13]]) {
     await client.query(
       `insert into auth."user" (id, name, email, "emailVerified", "lastSeenAt")
        values ($1, '', $1 || '@example.invalid', false, now() - make_interval(months => $2))`, [id, months])
@@ -66,12 +71,18 @@ try {
   await client.query(
     `insert into auth."session" (id, "expiresAt", token, "updatedAt", "userId")
      values ($1, now() + interval '7 days', $1, now(), $2)`, [randomUUID(), C])
+  const renewed = randomUUID()
+  await client.query(
+    `insert into auth."session" (id, "expiresAt", token, "updatedAt", "userId")
+     values ($1, now() + interval '1 day', $1, now(), $2)`, [renewed, D])
+  await client.query(`update auth."user" set "lastSeenAt" = now() - interval '13 months' where id = $1`, [D])
+  await client.query(`update auth."session" set "expiresAt" = now() + interval '7 days', "updatedAt" = now() where id = $1`, [renewed])
 
   const ours = [A, B, C]
   for (const id of ours) await putResultFile(`${id}/plot/result.json`, `{"check":"${id}"}`)
   const fileOf = id => readResultFile(`${id}/plot/result.json`)
   report((await Promise.all(ours.map(fileOf))).every(Boolean), 'each throwaway account has a plot file in the bucket')
-  const ownOnly = prefix => (ours.some(id => prefix === `${id}/`) ? deleteFiles(prefix) : Promise.resolve(0))
+  const ownOnly = prefix => (ours.some(id => prefix === `${id}/`) ? deleteFiles(prefix) : Promise.resolve())
 
   await client.query('savepoint before_failure')
   const failure = await eraseInactive(client, async () => { throw new Error('storage unreachable') }).then(() => null, e => e.message)
@@ -81,12 +92,13 @@ try {
     'a file that cannot be deleted stops the job, and the rollback keeps the account and its file')
 
   const erased = await eraseInactive(client, ownOnly)
-  report(erased.includes(A) && !erased.includes(B) && !erased.includes(C), `the job ran and returned the ids it erased (${erased.length})`)
+  report(erased.includes(A) && !erased.some(id => [B, C, D].includes(id)), `the job ran and returned the ids it erased (${erased.length})`)
 
-  const left = new Set((await client.query('select id from auth."user" where id = any($1)', [[A, B, C]])).rows.map(r => r.id))
+  const left = new Set((await client.query('select id from auth."user" where id = any($1)', [[A, B, C, D]])).rows.map(r => r.id))
   report(!left.has(A), 'an account unused for 13 months is erased')
   report(left.has(B), 'an account unused for 11 months is kept (the control)')
   report(left.has(C), 'an account idle for 13 months that signed in today is kept')
+  report(left.has(D), 'an account whose session was renewed today is kept')
   const plots = await client.query('select count(*)::int as n from app.plots where user_id = $1', [A])
   report(plots.rows[0].n === 0, 'the erased account\'s saved plot went with it')
   report(!(await fileOf(A)), 'the erased account has no plot file left')
