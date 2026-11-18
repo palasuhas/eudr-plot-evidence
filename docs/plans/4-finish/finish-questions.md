@@ -375,6 +375,12 @@ what the AI is told, which is the owner's call; the guard stays as strict as it 
 recommendation for the owner is the second option, rewording the thirteen sentences, with a check
 that no fixed sentence holds a number word.
 
+**The owner's answer, 2026-11-18:** reword the sentences. Seventeen held a number word, not thirteen
+(four were hidden behind a digit). Rewording them cut refusals only from 17 to 14 of 72, because the
+model wrote "two corners" and "remove one" itself, so the owner chose a further step from a second
+question: the AI's instructions name plain swaps ("a pair of corners", "the duplicate", "a single
+part"). Measured again: none of 72 refused. Done as task 29.
+
 ## Q23. Task 19 is blocked: should its check script and records still reach the plan branch?
 
 *Asked during the fourth unattended run, 2026-11-18.* Saving a plot and the AI fail on the

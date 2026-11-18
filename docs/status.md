@@ -316,8 +316,9 @@ Waiting on the owner:
       same afternoon (it reached another branch than the app's, so saving and the AI failed); the
       Côte d'Ivoire outline was pasted, not drawn. The drawn square's lookup failed to answer in 2
       of 5 preview runs, cause unknown. The wrap-up's fixes have not been on a preview.
-    - **Q22:** "Explain in plain words" is refused for about one fault in four, because 13 of S3's
-      25 fixed sentences hold a number word the AI copies. Recommended: reword those sentences.
+    - **Q22 is settled (task 29):** the file check's 17 sentences with a number word were reworded
+      and the AI told the plain swaps; "Explain in plain words" went from 17 refusals in 72 tries
+      to none. The owner has not yet read the new sentences one by one.
     - **Q24:** task 21's step 4a needs a database role only the owner creates, on `local` first.
     - Mark atlas milestones k09 and k10 once task 19 passes; read the README's new sections and the
       architecture page's database picture; add which MCP servers the sessions used, if any.
