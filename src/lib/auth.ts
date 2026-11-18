@@ -57,6 +57,17 @@
  *     Without a session cookie there is nothing to look up, so a signed-out visit, a build or an
  *     uptime check never wakes the database or needs the secret. The cookie's presence proves
  *     nothing: getSession checks it against the database.
+ *   lookUpSession, wrapped in React's cache (RV9-11, SEC9-3)
+ *     The layout and a page such as /account or /plots each ask who is signed in. Within one page
+ *     render, Next.js's headers() gives both the same Headers object, so cache answers the second
+ *     ask from the first instead of reading the database again (Next.js's authentication guide,
+ *     "Creating a Data Access Layer"). Outside a render, as in a route handler, it looks up each
+ *     time.
+ *   emailAndPassword, and an address already in use
+ *     Sign-up says plainly when an address already has an account. With no email sent, that cannot
+ *     be hidden for real: a hidden sign-up must sign in next, which fails only for a taken address.
+ *     The owner chose the clear sentence, accepting that anyone can test an address, three tries per
+ *     ten seconds (2026-11-18, SA9-1).
  *   asSignedInUser (review finding PR7-9)
  *     db.ts's asUser trusts any id it is given. App code reaches it only through here, where the id
  *     comes from Better Auth's session lookup of the request's cookie. scripts/secrets.test.mjs
@@ -72,6 +83,7 @@ import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { getSessionCookie } from 'better-auth/cookies'
 import type { PoolClient } from 'pg'
+import { cache } from 'react'
 import { asUser, makePool } from './db'
 import { deleteFiles } from './storage'
 
@@ -112,9 +124,14 @@ export function getAuth() {
 /** The signed-in person's id, from the session cookie the server checked; null when signed out. */
 export async function signedInUser(requestHeaders: Headers): Promise<{ id: string; email: string } | null> {
   if (!getSessionCookie(requestHeaders)) return null
+  return lookUpSession(requestHeaders)
+}
+
+/* Once per page render: the layout and the page share one lookup (RV9-11, SEC9-3). */
+const lookUpSession = cache(async (requestHeaders: Headers) => {
   const session = await getAuth().api.getSession({ headers: requestHeaders })
   return session ? { id: session.user.id, email: session.user.email } : null
-}
+})
 
 /** db.ts's asUser for the signed-in person, or null without touching app data when signed out. */
 export async function asSignedInUser<T>(

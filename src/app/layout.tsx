@@ -68,10 +68,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   /* A signed-out visitor has no session cookie, so Better Auth answers without asking the
    * database. If the session cannot be read, the rail offers "Sign in" rather than the page
    * failing, and the server log says why (review finding R7-2). */
-  const account = await signedInUser(requestHeaders).catch((error) => {
+  const user = await signedInUser(requestHeaders).catch((error) => {
     console.error(`layout: the session could not be read: ${error instanceof Error ? error.message : String(error)}`);
     return null;
   });
+  const account = user && { email: user.email };
   return (
     <html
       lang="en"
@@ -82,9 +83,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex font-sans max-md:min-h-full max-md:flex-col md:h-dvh md:overflow-hidden">
-        <Rail account={account && { email: account.email }} />
+        <Rail account={account} />
         <div data-pane className="min-w-0 flex-1 bg-surface md:overflow-y-auto">
-          <AccountProvider account={account && { email: account.email }}>{children}</AccountProvider>
+          <AccountProvider account={account}>{children}</AccountProvider>
         </div>
       </body>
     </html>

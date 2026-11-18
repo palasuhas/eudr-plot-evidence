@@ -20,11 +20,17 @@
  * THE DETAIL, FOR DEVELOPERS
  *
  *   PAGES
- *     My plots joins after Check a plot file for a signed-in visitor only (plan 4, task 8, Q15).
+ *     My plots joins after Check a plot file for a signed-in visitor only (plan 4, task 8, Q15): one
+ *     list, filtered (RV9-9).
  *   account
  *     Read on the server by the layout, from the session cookie Better Auth checked (../lib/
  *     auth.ts); this component only shows it. Sign out posts to Better Auth's own route, then
- *     refreshes, so the layout reads the cleared cookie.
+ *     refreshes, so the layout reads the cleared cookie. If
+ *     signing out fails, a sentence says so and the page stays put (RV9-10), rather than seeming
+ *     to sign out while the account stays signed in.
+ *   The drawer's line over the foot
+ *     Drawn above the account block, the top of the foot, as the mockup and the comment below
+ *     have it (RV9-12).
  *   current
  *     A page is current on its own address and below it, so a later /check/... stays marked.
  *   go, arrived
@@ -38,35 +44,38 @@
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { arrived, go } from "@/lib/transition";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { BookIcon, FileCheckIcon, GlyphButton, MenuIcon, OutlineIcon, PinIcon } from "./icons";
 import { Note } from "./Note";
 import { ThemeToggle } from "./ThemeToggle";
-import { CHOSEN } from "./ui";
+import type { Account } from "./Account";
+import { CHOSEN, ERROR } from "./ui";
 import { MY_PLOTS, PRIVACY } from "@/lib/wording";
 
-type Page = { href: string; label: string; icon: ReactNode };
-const LOOK_UP_PAGE: Page = { href: "/", label: "Look up a plot", icon: <PinIcon /> };
-const CHECK_PAGE: Page = { href: "/check", label: "Check a plot file", icon: <FileCheckIcon /> };
-const PLOTS_PAGE: Page = { href: "/plots", label: MY_PLOTS, icon: <OutlineIcon /> };
-const METHOD_PAGE: Page = { href: "/method", label: "Sources and method", icon: <BookIcon /> };
-const pagesFor = (signedIn: boolean) =>
-  signedIn ? [LOOK_UP_PAGE, CHECK_PAGE, PLOTS_PAGE, METHOD_PAGE] : [LOOK_UP_PAGE, CHECK_PAGE, METHOD_PAGE];
+const ALL_PAGES: { href: string; label: string; icon: ReactNode; signedInOnly?: true }[] = [
+  { href: "/", label: "Look up a plot", icon: <PinIcon /> },
+  { href: "/check", label: "Check a plot file", icon: <FileCheckIcon /> },
+  { href: "/plots", label: MY_PLOTS, icon: <OutlineIcon />, signedInOnly: true },
+  { href: "/method", label: "Sources and method", icon: <BookIcon /> },
+];
 
 const ROW = `flex h-control items-center gap-2.5 rounded-control px-2 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
 
-export function Rail({ account }: { account: { email: string } | null }) {
+export function Rail({ account }: { account: Account }) {
   const path = usePathname();
   const current = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   const drawer = useRef<HTMLElement>(null);
   const router = useRouter();
-  const PAGES = pagesFor(account !== null);
+  const PAGES = ALL_PAGES.filter((page) => account || !page.signedInOnly);
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const at = PAGES.findIndex(({ href }) => current(href));
   const signOut = async () => {
-    await fetch("/api/auth/sign-out", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => {});
+    const response = await fetch("/api/auth/sign-out", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => null);
+    setSignOutFailed(!response?.ok);
+    if (!response?.ok) return;
     router.push("/");
     router.refresh();
   };
@@ -107,7 +116,7 @@ export function Rail({ account }: { account: { email: string } | null }) {
           </li>
         ))}
       </ul>
-      <div className="mt-auto flex flex-col gap-0.5" data-account>
+      <div className={`mt-auto flex flex-col gap-0.5 ${drawer ? "border-t border-line pt-3" : ""}`} data-account>
         {account ? (
           <>
             <Link href="/account" aria-current={current("/account") ? "page" : undefined} className={`${ROW} min-w-0`} title={account.email}>
@@ -116,6 +125,11 @@ export function Rail({ account }: { account: { email: string } | null }) {
             <button type="button" onClick={signOut} className={`${ROW} text-left`}>
               Sign out
             </button>
+            {signOutFailed && (
+              <p role="alert" className={`${ERROR} px-2`} data-sign-out-failed>
+                Signing out did not work. Try again in a moment.
+              </p>
+            )}
           </>
         ) : (
           <Link href="/sign-in" aria-current={current("/sign-in") ? "page" : undefined} className={ROW}>
@@ -123,7 +137,7 @@ export function Rail({ account }: { account: { email: string } | null }) {
           </Link>
         )}
       </div>
-      <div className={`flex items-center gap-1 ${drawer ? "border-t border-line pt-3" : ""}`}>
+      <div className="flex items-center gap-1">
         <ThemeToggle />
         <Link href="/privacy" aria-current={current("/privacy") ? "page" : undefined} className={`${ROW} h-control-sm text-12`}>
           {PRIVACY}

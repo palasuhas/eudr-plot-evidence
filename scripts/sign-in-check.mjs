@@ -98,7 +98,8 @@ await withServer(async () => {
     cookie = cookieOf(right)
     report(right.status === 200 && (await session(cookie))?.user?.id === userId, 'the right password signs in (the control)')
 
-    // Better Auth allows a few sign-in attempts per address per ten seconds; the visitor has used two.
+    // Better Auth allows three sign-in attempts per address per ten seconds, counted per route: this
+    // address has used one on sign-in, the wrong password above; sign-up is counted apart (RV9-6).
     const statuses = []
     for (let i = 0; i < 4; i++) statuses.push((await post('sign-in/email', { email, password: `${password}x` })).status)
     const other = await post('sign-in/email', { email, password: `${password}x` }, { from: THIRD })
