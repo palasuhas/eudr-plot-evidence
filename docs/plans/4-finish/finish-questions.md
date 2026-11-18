@@ -348,3 +348,45 @@ fixes in.
 
 **Selected:** task 28, before task 19. **Why:** task 19's check then covers the fixes, and each
 change stays reviewable apart.
+
+## Q22. Task 19: "Explain in plain words" is refused for about one fault in four
+
+*Asked during the fourth unattended run, 2026-11-18.* Task 19's check found that explaining the
+broken EU example file failed: the AI wrote "two-letter ISO country code", and S3's rule that AI
+text holds no number words refused it, so the person sees no explanation. The AI is copying S3's
+own fixed sentence for that fault. Thirteen of the 25 fixed sentences hold a number word ("one or
+more", "first corner", "two sides", "like a figure eight") and six hold digits. Asked three times
+for each fault on 2026-11-18, 17 of 72 answers were refused; three faults were refused nearly
+every time: a shape that crosses itself, two corners that become the same point, and corners on
+one straight line.
+
+- **Leave the fix to the owner; task 19's check asks for the explanation on a file whose faults
+  explain reliably** *(Recommended)*. Nothing is loosened and no on-screen text changes without the
+  owner. The broken EU example still shows its errors and its corrected download.
+- **Reword the fixed sentences that hold number words** ("starting corner", "a code of letters",
+  "a loop drawn over itself"). Likely the real fix, but these sentences are shown to people too,
+  the owner has not read them yet, and the change is past task 19's text.
+- **Tell the AI the plain substitutes in its instructions.** Smaller, but past task 19's text too,
+  and the AI copies the given sentence anyway.
+- **Let the AI write number words.** Breaks CLAUDE.md's rule that AI text holds no number words.
+
+**Selected:** leave the fix to the owner. **Why:** the other fixes change what people read or
+what the AI is told, which is the owner's call; the guard stays as strict as it was. The
+recommendation for the owner is the second option, rewording the thirteen sentences, with a check
+that no fixed sentence holds a number word.
+
+## Q23. Task 19 is blocked: should its check script and records still reach the plan branch?
+
+*Asked during the fourth unattended run, 2026-11-18.* Saving a plot and the AI fail on the
+`plan/finish` preview (task 19's row), so task 19 is blocked for the owner. Its branch holds no
+change to the app: a new check script, `scripts/preview-browser.mjs`, task 19's row and Q22 to Q23.
+The run's rule for a blocked task is to merge nothing.
+
+- **Merge it into `plan/finish`, with the row saying blocked** *(Recommended)*. The tracker on
+  `main` then shows the block and its reason, and the script is there for the rerun once the owner
+  has fixed the preview. Reverting the merge undoes it all, and the app is unchanged.
+- **Leave the branch unmerged.** The run's default, but the block, its reason and Q22 would be
+  invisible on `main`, where the owner looks first.
+
+**Selected:** merge, with the row saying blocked. **Why:** nothing in the diff changes what the app
+does, and the owner needs to see the block to act on it.
