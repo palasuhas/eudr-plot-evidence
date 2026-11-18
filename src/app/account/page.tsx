@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 
 export default function AccountPage() {
   return (
-    <main className="w-full max-w-3xl px-6 pt-5 pb-10">
+    <main id="main" className="w-full max-w-3xl px-6 pt-5 pb-10">
       <h1 className="text-24 font-semibold">{ACCOUNT}</h1>
       <Suspense fallback={<p className="mt-1 text-body">Reading your account…</p>}>
         <Account />

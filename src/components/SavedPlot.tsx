@@ -82,7 +82,7 @@ export function SavedPlot({ plot, chosen }: { plot: Plot; chosen: string | null 
 
   return (
     <div className="mt-2 flex flex-col gap-4" data-saved-plot={plot.id}>
-      <h1 className="text-24 font-semibold">{plot.name}</h1>
+      <h1 className="text-24 font-semibold [overflow-wrap:anywhere]">{plot.name}</h1>
       <nav aria-label={RESULTS_HEADING} className="flex flex-col gap-1">
         <h2 className="text-13 font-medium text-muted">{RESULTS_HEADING}</h2>
         <ul className="flex flex-wrap gap-1">

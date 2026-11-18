@@ -266,6 +266,7 @@ export function PlotLookup() {
         </label>
         <input
           type="file"
+          aria-label="Choose a GeoJSON plot file to look up"
           accept=".geojson,.json,application/geo+json,application/json"
           onChange={async (e) => setText((await e.target.files?.[0]?.text()) ?? "")}
           className="text-13"

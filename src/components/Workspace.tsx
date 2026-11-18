@@ -100,7 +100,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
 
   return (
     <Context value={{ way, owner: pane.owner, turn: pane.turn, setOwner, ask }}>
-      <main className="workspace">
+      <main id="main" className="workspace">
         <div className="area-head px-6 pt-5 pb-3">{head}</div>
         <fieldset className="area-ways px-6 pb-2">
           <legend className="sr-only">How to give the plot</legend>
@@ -211,7 +211,7 @@ function PaneBody({ onClose, children }: { onClose: () => void; children: ReactN
       <div className="flex justify-end px-2 pt-2">
         <GlyphButton name="Close the result" icon={<CloseIcon />} onClick={onClose} />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
     </>
   );
 }

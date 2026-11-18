@@ -113,13 +113,14 @@ await withServer(
         await page.go(`${base}/`)
         // Tab is sent through the DevTools protocol, as a person's key press would be.
         const reached = []
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 6; i++) {
           await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
           await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
-          reached.push(await page.run(`document.activeElement?.closest('[data-rail]') ? document.activeElement.textContent.trim() : ''`))
+          reached.push(await page.run(`document.activeElement?.closest('[data-rail]') || document.activeElement?.getAttribute('href') === '#main' ? document.activeElement.textContent.trim() : ''`))
         }
-        assert.deepEqual(reached.slice(0, 4), ['EUDR plot evidence', 'Look up a plot', 'Check a plot file', 'Sources and method'], 'the rail by Tab')
-        console.log('ok   the rail is reached by Tab alone, in order')
+        // The skip link first (task 20, W20-3), then the rail.
+        assert.deepEqual(reached.slice(0, 5), ['Skip to the page', 'EUDR plot evidence', 'Look up a plot', 'Check a plot file', 'Sources and method'], 'the rail by Tab')
+        console.log('ok   the skip link, then the rail, are reached by Tab alone, in order')
 
         // The theme switch (plan 6, task 2): Tab reaches each of its three glyphs, and Enter on
         // one applies it. Tab on from the rail's last page until a theme glyph holds focus.

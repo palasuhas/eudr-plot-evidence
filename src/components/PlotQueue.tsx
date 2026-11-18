@@ -190,7 +190,7 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
               const row = rows[i];
               return (
                 <tr key={i} data-queue-row={row?.state ?? "waiting"} className="border-t border-line align-top">
-                  <th className="py-1 pr-3 text-left font-medium">{plotLabel(nameOf(plot), i)}</th>
+                  <th className="py-1 pr-3 text-left font-medium [overflow-wrap:anywhere]">{plotLabel(nameOf(plot), i)}</th>
                   {row?.state === "answered" ? (
                     <Lines body={row.body} />
                   ) : (

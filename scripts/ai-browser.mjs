@@ -81,6 +81,8 @@ try {
       if (shown) {
         assert.ok(shown.startsWith('AI-generated'), 'the AI text carries its label')
         assert.ok(!/\d/.test(shown.replace('AI-generated', '')), 'no digit in what is shown')
+        // The button is gone, so focus is on the answer, not lost (task 20, W20-2).
+        assert.ok(await page.run('document.activeElement?.matches("[data-ai=explain] [data-ai-text]")'), 'focus did not move to the answer')
         console.log(`ok   signed in, the explanation shows, labelled: ${shown.replace(/\s+/g, ' ')}`)
       } else {
         console.log(`ok   signed in, the AI's answer was not shown and the page said so: ${refused}`)

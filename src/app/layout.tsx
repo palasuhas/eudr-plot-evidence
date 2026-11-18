@@ -41,6 +41,7 @@ import { Public_Sans } from "next/font/google";
 import { Rail } from "@/components/Rail";
 import { AccountProvider } from "@/components/Account";
 import { signedInUser } from "@/lib/auth";
+import { SKIP_TO_PAGE } from "@/lib/wording";
 import "./globals.css";
 
 /* One variable file covers the three weights the app sets: 400, 600 and 700. Next downloads it at
@@ -83,6 +84,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex font-sans max-md:min-h-full max-md:flex-col md:h-dvh md:overflow-hidden">
+        {/* Hidden until focused: the first Tab stop takes a keyboard past the rail (task 20, W20-3). */}
+        <a
+          href="#main"
+          className="sr-only rounded-control bg-canvas px-3 py-2 text-13 text-ink shadow-float focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+        >
+          {SKIP_TO_PAGE}
+        </a>
         <Rail account={account} />
         <div data-pane className="min-w-0 flex-1 bg-surface md:overflow-y-auto">
           <AccountProvider account={account}>{children}</AccountProvider>

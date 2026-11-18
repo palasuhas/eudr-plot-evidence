@@ -160,7 +160,7 @@ function Report({ result }: { result: Result }) {
         <details key={i} data-plot-check open={n === 0} className={FOLD}>
           <summary className={FOLD_SUMMARY}>
             <ChevronIcon />
-            <h3 className="font-semibold">{plotLabel(plot.name, i)}</h3>
+            <h3 className="font-semibold [overflow-wrap:anywhere]">{plotLabel(plot.name, i)}</h3>
             <span className={`${CHIP} ml-auto`}>{faultCount(plotPlaces(plot))}</span>
           </summary>
           <div className={FOLD_BODY}>
@@ -253,7 +253,9 @@ function Corrections({ file, result }: { file: unknown; result: Extract<Result, 
       <div className={FOLD_BODY}>
       <p className="text-13">{CORRECTIONS_HINT}</p>
       <div className="flex flex-col gap-3 md:flex-row md:items-end">
-      <ul tabIndex={0} role="region" aria-label={CORRECTIONS_HEADING} className={`${FRAME} flex min-w-0 flex-1 flex-col gap-2 py-2`}>
+      {/* The region on a wrapper, so the list still reads as a list (task 20, W20-6). */}
+      <div tabIndex={0} role="region" aria-label={CORRECTIONS_HEADING} className={`${FRAME} min-w-0 flex-1 py-2`}>
+      <ul className="flex flex-col gap-2">
         {list.map((c) => (
           <li key={c.id}>
             <label className="flex items-start gap-2">
@@ -276,6 +278,7 @@ function Corrections({ file, result }: { file: unknown; result: Extract<Result, 
           </li>
         ))}
       </ul>
+      </div>
       <button type="button" onClick={() => download(applyCorrections(file, ticked), "corrected.geojson")} disabled={ticked.size === 0} className={`${OUTLINE} self-start md:self-end`}>
         {DOWNLOAD_CORRECTED}
       </button>

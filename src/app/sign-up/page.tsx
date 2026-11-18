@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 
 export default function SignUp() {
   return (
-    <main className="w-full max-w-6xl px-6 pt-5 pb-10">
+    <main id="main" className="w-full max-w-6xl px-6 pt-5 pb-10">
       <h1 className="text-24 font-semibold">Create an account</h1>
       <p className="mt-0.5 max-w-prose text-body">
         An account keeps the plots you save. You need only an email address and a password.
