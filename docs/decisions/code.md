@@ -321,7 +321,8 @@ Vercel it does nothing.
 **Cost.** Eighteen packages for one helper, most of them pulled in by Vercel's sign-in token library
 (`@vercel/oidc`), which S3 does not use. The helper recognises a `pg` pool by `idleTimeoutMillis` in
 its options and silently does nothing for a pool it does not recognise, so
-`scripts/db-timeout.test.mjs` checks the app's pool is attached. It is marked experimental.
+`scripts/db-timeout.test.mjs` checks that both pools, the app's and sign-in's, made by the one
+`makePool` in `src/lib/db.ts` (PR #9's review, RV9-1), are attached. It is marked experimental.
 
 ## Saved plot files are kept in Neon Object Storage, through Amazon's S3 client
 

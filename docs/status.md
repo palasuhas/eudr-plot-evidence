@@ -352,20 +352,28 @@ Waiting on the owner, from plan 2's unattended run:
 
 ## Not verified
 
+**PR #9's review, 2026-11-18, on `plan/finish` at `8e3ae0e`, not merged into `main` (the owner chose
+to wait for task 10, step 1 and task 21):** `npm test` 195 of 195 after a build, lint, type check and
+build pass; GitHub's checks and Vercel's preview build pass. On `local` against that build: setup
+check, row rules 21, sign-in 16, saved plots 21, delete account 10, result files 13, erasure 10, and
+the sign-in, account, saved-plots and shell browser checks. Not verified: nothing ran on a preview,
+production or a real bucket; the storage key fix (DEP9-1) is shown against a stand-in server only;
+the one session lookup per page render was not measured by counting database reads; whether the
+owner's GitHub plan allows environment rules on a private repo; the fixes were written by the
+reviewing session and nobody else has read them.
+
 **The third unattended run of plan 4, 2026-11-18, on Node.js 26.13.1:** tasks 8 (saved plots), 9
 (delete my data, the account and privacy pages) and 26 (each saved result keeps its plot file in
 Neon Object Storage, migration 0007, `@aws-sdk/client-s3` 3.1166.0) merged into `plan/finish`.
 Tasks 16, 17 and 18 (the AI module through OpenRouter with "Explain in plain words", "Find the
-location columns" and "Sum up in words") are done on stacked branches,
-`task/finish/16-ai-explain`, `task/finish/17-ai-columns` and `task/finish/18-ai-summary`, **not
-merged into `plan/finish`**: partway through the run that branch was checked out in another
-worktree (`pr9`, apparently the session reviewing PR #9), so the run stopped writing to it. On
+location columns" and "Sum up in words") were done on stacked branches and reached `plan/finish`
+through PR #10 at `13aed75` after its review (2026-11-18). On
 `local`, where the run applied 0007 and wrote back `local`'s setup label (the owner's reset for the
 bucket had cleared it): saved plots 20 of 20, delete-account 8 of 8, result files 13 of 13, the
 erasure 9 of 9, the AI daily limit 5 of 5, sign-in and row rules pass; `npm test` passes; every
 browser check named in the task rows passes in a sealed headless Chrome on a local production
 build. Live AI requests for the run cost under a tenth of a cent in all. **Waiting for the owner:**
-merging the three AI branches into `plan/finish` once the PR #9 review frees it; migration 0007 on
+migration 0007 on
 `preview` and `main`; `preview`'s setup label, very likely cleared by the same reset; whether the
 AI model is right (Q17: the key's guardrail blocks Anthropic's current models, so it is OpenAI's
 GPT-6 Luna). The questions are Q14 to Q19 in [`finish-questions.md`](plans/4-finish/finish-questions.md).

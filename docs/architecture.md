@@ -8,9 +8,12 @@ map is read, and why nothing about the spot is kept, without reading any code.
 
 - One app on Vercel, in Frankfurt, serves the page and does every map read on its own server. The
   person's browser never talks to the forest-map servers.
-- On `plan/finish`, a person can make an account and sign in (plan 4, task 7, Better Auth), and
-  `/setup-check` reads which database branch the app reached; nothing about a plot is saved yet
-  (task 8). The Neon tables, their row rules and the one helper that reaches them came with tasks 4
+- On `plan/finish`, a person can make an account and sign in (plan 4, task 7, Better Auth), save
+  plots and their results, each result with its plot file in Neon's storage (tasks 8 and 26),
+  delete everything saved (task 9), and ask the AI to explain, find columns or sum up (tasks 16
+  to 18); a nightly job backs up the database and erases accounts unused for 12 months (task 10).
+  `/setup-check` reads which database branch the app reached. Nothing about a plot is kept unless
+  a signed-in person saves it. The Neon tables, their row rules and the one helper that reaches them came with tasks 4
   and 5 (owner, 2026-11-15, reversing atlas decision d08 of 2026-11-13). The pictures below do not
   show the database or sign-in yet: task 22 adds them.
 - The forest map is read a small piece at a time, so one lookup fetches only the bytes it needs.
