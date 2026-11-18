@@ -264,3 +264,55 @@ account and data", needs a way in too.
 
 **Selected:** the rail's foot. **Why:** it is where the app already keeps what a footer would hold,
 and the sign-up form links the privacy page as well, as the task asks.
+
+## Q17. Task 16: which AI model answers
+
+*Asked during the third unattended run, 2026-11-18.* OpenRouter offers many models, but the key
+comes from your organisation, whose guardrail allows only 28 of them; Anthropic's current Claude
+Haiku 5.5, the first choice, is blocked (OpenRouter answered "Model blocked by guardrail"). S3's jobs
+are short rewordings, the key has about 18 dollars left with no monthly refill, and the method page
+must name the model.
+
+- **OpenAI's GPT-6 Luna, named by its exact id** *(Recommended)*. Allowed by the guardrail, among the
+  cheapest current models allowed (0.10 dollars per million tokens in, 0.50 out, read 2026-11-18),
+  and in two live tries it explained a file's errors correctly with no number and no verdict word,
+  for about 0.00013 to 0.00018 dollars each.
+- **Google's Gemini 2.5 Flash-Lite.** A third cheaper, but in both live tries it wrote "zero", so S3
+  refused its answer.
+- **Ask your organisation to allow Claude Haiku 5.5.** The first choice, at the same price as GPT-6
+  Luna; it needs a change only an administrator of the key can make.
+
+**Selected:** GPT-6 Luna by its exact id. **Why:** it works with the key as it is and keeps to the
+rules; changing the model later is one line in `src/lib/ai.ts` and one on the method page.
+OpenRouter is also told to use only providers that do not keep or train on what is sent.
+
+## Q18. Task 16: what "Explain in plain words" sends
+
+*Asked during the third unattended run, 2026-11-18.* The plan's table says the job sends "error
+codes and field names". CLAUDE.md says the AI only rewords what code found, and code's finding is
+each code's fixed sentence, which is S3's own text, not anything from the person's file.
+
+- **The codes, each with its fixed sentence, and the EU field names involved** *(Recommended)*. The AI
+  rewords code's own words, as CLAUDE.md asks; nothing from the file itself (no coordinate, plot name
+  or producer name) is sent. Some sentences hold numbers, such as the EU's 25 MB, so the AI is told to
+  write none, and any number it writes is refused.
+- **The codes and field names only.** The table's words exactly, but the AI would then explain from
+  its own knowledge of the EU's rules rather than rewording S3's, which is what CLAUDE.md forbids.
+
+**Selected:** codes with their fixed sentences and the field names. **Why:** it is the only reading
+that keeps the AI to rewording, and it sends nothing of the person's.
+
+## Q19. Task 17: how the AI names a spreadsheet column
+
+*Asked during the third unattended run, 2026-11-18.* "Find the location columns" must say which
+column holds what, but AI text may hold no digit, and a column's number, or a heading such as
+"lat 2020", would put one in its answer.
+
+- **Spreadsheet letters, A, B, C and on, in a small fixed JSON answer** *(Recommended)*. No digit
+  is needed; code turns each letter back into its column, drops a letter that names no column or a
+  column whose values do not fit the role, and the refusal checks still run on the raw answer.
+- **The headings themselves.** Reads naturally, but any heading with a digit in it would get the
+  whole answer refused.
+
+**Selected:** letters in JSON. **Why:** it keeps the no-digit rule without exceptions and still
+works for any heading.
