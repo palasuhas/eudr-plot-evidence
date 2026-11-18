@@ -390,3 +390,22 @@ The run's rule for a blocked task is to merge nothing.
 
 **Selected:** merge, with the row saying blocked. **Why:** nothing in the diff changes what the app
 does, and the owner needs to see the block to act on it.
+
+## Q24. Task 21, step 4a: the erasure's own login needs a role only the owner may create
+
+*Asked during the fourth unattended run, 2026-11-18.* Step 4a asks the session to write a migration
+for a database role that can only delete unused accounts, prove it on a development branch, and hand
+it to the owner. A migration that grants rights to a role fails wherever the role does not exist,
+and CLAUDE.md says the owner creates every role.
+
+- **Block step 4a until the owner has created the role on `local`** *(Recommended)*. Nothing changes
+  on any branch. The owner adds one line to `db/roles.sql`'s pattern on `local` (a role named, say,
+  `account_eraser`, with a login and no other rights), then a later session writes the migration and
+  proves it there.
+- **Write the migration now.** It would stop every migration run, on every branch, at that file
+  until the owner created the role there, `local` included.
+- **Create the role inside the migration.** Breaks the rule that the owner creates every role.
+
+**Selected:** block step 4a. **Why:** it is the only option that leaves every branch working and
+keeps role creation with the owner. Until then the erasure step uses the owner's string, as step 4a
+already says.
