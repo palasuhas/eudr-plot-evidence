@@ -1,14 +1,14 @@
 # Plan 7: stronger fences for the coding agent, tasks
 
-*Written 2026-11-18. Plan: [`agent-fences.md`](agent-fences.md). The argument for every choice below
-is there.*
+*Written 2026-11-18 and revised the same day with the owner's answers. Plan:
+[`agent-fences.md`](agent-fences.md). The argument for every choice below is there.*
 
 **Purpose.** These are the steps that turn the five recommendations of
 [`agent-access.md`](../../agent-access.md), A1 to A5, into fences that hold when a rule is misread.
 
-**Summary.** Nothing is started. Task 1, the trial, comes first and waits for plan 4's unattended
-runs to end. Tasks 5, 6 and 7 are the owner's. Tasks 2 to 4 and 6 each wait for an open question in
-the plan.
+**Summary.** Nothing is started. Tasks 3, 5 and 8 can begin now. Task 1, the trial, waits for plan
+4's unattended runs to end, and so do tasks 7 and 10. Tasks 5, 6, 7 and 10 are the owner's. One
+question is still open: whether the agent may read the key box (task 7).
 
 **Branches.** `plan/agent-fences` off `main`. Each task is `task/agent-fences/<n>-<slug>` off the
 plan branch, merged back when its *done when* line is true. At the start of each task, `main` is
@@ -27,13 +27,14 @@ the tool's own help before it is typed.
 | --- | --- | --- | --- | --- |
 | 1 | The trial: what a rule and a hook really stop | blocked: plan 4's unattended runs are still going (checked 2026-11-18) | — | — |
 | 2 | The fence file | blocked by 1 | — | — |
-| 3 | The commit check on the laptop | blocked: open question 2 | — | — |
-| 4 | The alarm on GitHub | blocked by 3, and open question 3 | — | — |
+| 3 | The commit check on the laptop | not started | — | — |
+| 4 | The alarm on GitHub | blocked by 3 | — | — |
 | 5 | GitHub's rule on `main` | not started; the owner's | — | — |
-| 6 | The agent's smaller GitHub key | blocked by 4 and 5, and open questions 4 and 8; the owner's | — | — |
+| 6 | The agent's smaller GitHub key | blocked by 4 and 5; the owner's | — | — |
 | 7 | The key box decision | blocked by 1 and plan 4's runs; the owner's | — | — |
 | 8 | The launch-key check | not started | — | — |
-| 9 | The pages corrected | blocked by 2 to 8 | — | — |
+| 9 | The pages corrected | blocked by 2 to 8 and 10 | — | — |
+| 10 | The `vercel` tool signed out | blocked: plan 4's unattended runs (checked 2026-11-18); the owner's | — | — |
 
 ## The tasks
 
@@ -64,17 +65,19 @@ reaches every worktree of the repo, so a trial rule would also bind a run in pro
 ### 2. The fence file
 
 A checked-in `.claude/settings.json` that refuses live deploys, Vercel key changes, force-pushes
-and skipping git's hooks, in every permission mode.
+and skipping git's hooks, in every permission mode. The Vercel rules stay after task 10, for any
+run the owner signs in for.
 
 **Done when**
 
 - `.claude/settings.json` holds deny rules for those four, for both tools, in the forms task 1
   found to work;
+- listing Vercel's key names still goes through, since the security scan reads them;
 - `scripts/agent-fences.test.mjs` fails when one of the rules is taken out of the file, and passes
-  with them in;
+  with them in (P7D-9);
 - each rule is tried again in a fresh session, with its passing twin, and the rows are added to
   `trial.md`;
-- the owner has answered open questions 5 and 6, and has read the file's diff.
+- the owner has read the file's diff.
 
 **Blocked by** 1.
 
@@ -85,7 +88,8 @@ a squash-merge through.
 
 **Done when**
 
-- one file lists what counts as a doc, as the owner answered open question 2;
+- one file lists what counts as a doc: everything under `docs/`, every `.md` file, and `samples/`
+  (P7D-4);
 - `scripts/commit-check.test.mjs` builds a throwaway repository and shows four things: a docs
   commit on `main` goes through; a code commit on `main` is refused in a plain sentence; the same
   code commit on a branch goes through; a squash-merge of that branch into `main` goes through;
@@ -93,23 +97,24 @@ a squash-merge through.
   refuses the same code commit;
 - the README names the one command a fresh clone needs.
 
-**Blocked by** open question 2.
+**Blocked by** nothing.
 
 ### 4. The alarm on GitHub
 
-A check that runs on every push to `main` and reports code that arrived without a pull request.
+A check that runs on every push to `main`, and fails when code arrived without a pull request, so
+that GitHub emails the owner (P7D-5).
 
 **Done when**
 
 - the check reads the same doc list as task 3;
 - its deciding step has a test in `scripts/` with three sample pushes: docs only, which passes;
-  code without a pull request, which is reported with its files; and a merged pull request, which
+  code without a pull request, which fails and names the files; and a merged pull request, which
   passes;
 - the first real docs push to `main` after it lands shows a passing run on GitHub;
-- it reports the way the owner answered open question 3.
+- the owner has received one real email from it, from a small session's squash-merge or from a
+  trial commit that is reverted straight after.
 
-**Blocked by** 3, and open question 3. It must merge before task 6: the smaller key cannot push a
-CI file.
+**Blocked by** 3. It must merge before task 6: the smaller key cannot push a CI file.
 
 ### 5. GitHub's rule on `main`
 
@@ -125,8 +130,8 @@ each.
 - both throwaway branches are deleted, and the rule covers `main` only again;
 - a normal docs push to `main` still goes through.
 
-**Blocked by** nothing. Open question 1 is answered at its first step: if GitHub asks for a paid
-plan, the task stops and the owner decides.
+**Blocked by** nothing. If GitHub asks for a paid plan at the first step, the session stops and
+shows the owner what it asks for (P7D-10).
 
 ### 6. The agent's smaller GitHub key
 
@@ -135,22 +140,23 @@ session never sees it.
 
 **Done when**
 
-- `gh` and `git push` in this project use a token limited to the repositories the owner chose in
-  open question 4, with the rights to push and to work with pull requests, and without the rights
-  to change settings or CI files;
-- the owner's full login is no longer reachable from the command line, or open question 4 records
-  that the owner chose to leave it;
-- three things are refused: a harmless settings change (the repository's description), a push
-  that changes a file under `.github/workflows/`, and a force-push to `main`;
+- `gh` and `git push` use one token for every repository the owner works on from this laptop, with
+  the rights to push and to work with pull requests, and without the rights to change settings or
+  CI files (P7D-2, P7D-6);
+- the owner's full login is gone from `gh` and from Git's saved logins, and the list of
+  repositories the token covers is written in `agent-access.md`;
+- three things are refused in this repository: a harmless settings change (the repository's
+  description), a push that changes a file under `.github/workflows/`, and a force-push to `main`;
 - three things go through beside them: listing pull requests, pushing a task branch, and a docs
   push to `main`;
-- the token's expiry date is written in `status.md`, as the owner answered open question 8.
+- a push still works in one of the owner's other projects;
+- the token lives 90 days, and its expiry date is in `status.md` (P7D-7).
 
-**Blocked by** 4 and 5, and open questions 4 and 8.
+**Blocked by** 4 and 5.
 
 ### 7. The key box decision
 
-**This one is the user's.** P7D-3: decided after the trial.
+**This one is the user's.** P7D-3: decided after the trial. It is the plan's one open question.
 
 **Done when**
 
@@ -183,13 +189,27 @@ were left alone and that session was asked to add the line.
 
 **Done when**
 
-- `agent-access.md` says the agent's GitHub login is the owner's with admin rights until task 6,
+- `agent-access.md` says the agent's GitHub login was the owner's with admin rights until task 6,
   and its table of what holds each action back matches the fences that exist;
 - A1 to A5 each carry what was done, with the date;
 - the Inside S3 page's key rack and fence game match, in `docs/inside-s3.html` and in the
   published artifact;
 - any rule this plan produced is in `CLAUDE.md`, approved by the owner, with its reason in
   `docs/decisions/`;
+- the Vercel security scanner's instructions say the owner signs in for its run;
 - `status.md` holds what is live and what was not verified.
 
-**Blocked by** 2 to 8.
+**Blocked by** 2 to 8 and 10.
+
+### 10. The `vercel` tool signed out
+
+**This one is the user's.** P7D-8. The session writes the steps and a check for each.
+
+**Done when**
+
+- `vercel whoami` on the laptop answers that nobody is signed in;
+- a preview still builds from a pushed branch, and a merge into `main` still goes live, both
+  without the tool;
+- `agent-access.md` says how the owner signs in for one security scan and out again.
+
+**Blocked by** [plan 4](../4-finish/finish-tasks.md)'s unattended runs, in case they use the tool.
