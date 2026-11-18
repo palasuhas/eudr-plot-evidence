@@ -20,8 +20,8 @@
  *     Its evidence sheet footer reads window.location, and its dates are in the reader's time zone,
  *     which the server does not know, so it is drawn in the browser only.
  *   place
- *     The saved outline as a GeoJSON MultiPolygon, the shape "Look up again" also sends, so the
- *     satellite pictures ask for the same plot.
+ *     The saved outline as a GeoJSON MultiPolygon, built by lib/saved.ts's outlinePlace, which
+ *     "Look up again" also uses, so the satellite pictures ask for the same plot.
  *
  * → ../app/plots/[id]/page.tsx, ./PlotLookup.tsx, ../lib/plots.ts
  */
@@ -29,7 +29,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { SavedAnswer, SavedResult } from "@/lib/saved";
+import { outlinePlace, type SavedAnswer, type SavedResult } from "@/lib/saved";
 import { send } from "@/lib/send";
 import { BARE, CHOSEN, ERROR, GREY, LINK } from "./ui";
 import {
@@ -113,13 +113,7 @@ export function SavedPlot({ plot, chosen }: { plot: Plot; chosen: string | null 
         <PlotResult
           key={result.id}
           answer={result.answer}
-          place={{
-            geojson: {
-              type: "Feature",
-              properties: { name: result.answer.plot.name },
-              geometry: { type: "MultiPolygon", coordinates: result.answer.plot.polygons },
-            },
-          }}
+          place={outlinePlace(result.answer.plot)}
           head={
             <p className="text-13 text-body" data-saved-result={result.id}>
               {savedOn(result.at)} {ranOn(result.commit)}{" "}

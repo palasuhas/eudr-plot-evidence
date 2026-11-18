@@ -246,6 +246,8 @@ export const utcDate = (at: string) =>
 export const DOWNLOAD_RESULT_FILE = 'Download the plot file it came from'
 export const DOWNLOAD_FAILED = 'The plot file could not be fetched just now. Please try again.'
 export const NO_RESULT_FILE = 'Plot file: Not available, saved before files were kept.'
+/* A result whose file storage no longer holds, after a deletion that stopped partway (RV10-6). */
+export const RESULT_FILE_GONE = 'Plot file: Not available. Storage no longer holds the file this result came from.'
 export const RESULTS_HEADING = 'Saved results, newest first'
 /* The commit S3 ran on, shortened as git shows it; Not available on a machine that is not Vercel. */
 export const ranOn = (commit: string) => `S3 version (commit): ${commit === NOT_AVAILABLE ? NOT_AVAILABLE : commit.slice(0, 7)}.`

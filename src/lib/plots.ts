@@ -49,7 +49,7 @@ import { asSignedInUser, sameOrigin, signedInUser } from './auth'
 import { deleteFiles, putResultFile, readResultFile, resultFileKey } from './storage'
 import { readBody } from './geometry'
 import { lookupBody, type PlotAnswer } from './lookup'
-import type { PlotSummary, ResultSummary, SavedAnswer, SavedResult } from './saved'
+import { outlinePlace, type PlotSummary, type ResultSummary, type SavedAnswer, type SavedResult } from './saved'
 import {
   DELETE_FAILED,
   NAME_NEEDED,
@@ -83,7 +83,9 @@ const userIdIn = async (client: PoolClient) =>
   (await client.query<{ id: string }>("select current_setting('app.user_id') as id")).rows[0].id
 
 /* One result row and its file, inside the caller's transaction: if the file cannot be written, the
- * error rolls the row back, so no result ever points at a missing file (task 26). */
+ * error rolls the row back, so no result ever points at a missing file (task 26). The other way
+ * round is accepted: if the commit fails after the file is written, the file stays with no row, but
+ * under the person's own plot folder, so deleting the plot or the account removes it (SA10-4). */
 async function storeResult(client: PoolClient, plotId: string, answer: PlotAnswer, file: string): Promise<string> {
   const resultId = randomUUID()
   const key = resultFileKey(await userIdIn(client), plotId, resultId)
@@ -120,7 +122,9 @@ async function saveNew(request: Request, body: Record<string, unknown>, bytes: n
   const save = body.save && typeof body.save === 'object' ? (body.save as Record<string, unknown>) : {}
   const name = plotName(save.name)
   if (!name) return refuse(400, NAME_NEEDED)
-  // Signed out, refuse before any map is read.
+  // Signed out, refuse before any map is read. The session is read again when saving (RV10-8 kept
+  // here on purpose): one read would mean holding a database connection open through the map
+  // lookup, or handing a user id to the database helper outside asSignedInUser (PR7-9).
   if (!(await signedInUser(request.headers))) return refuse(401, SAVE_NEEDS_ACCOUNT)
 
   const place = { ...body }
@@ -152,13 +156,7 @@ async function lookUpAgain(request: Request, id: unknown): Promise<Reply> {
   if (!found) return refuse(401, SAVE_NEEDS_ACCOUNT)
   if (found === 'missing') return refuse(404, PLOT_NOT_SAVED)
 
-  const place = {
-    geojson: {
-      type: 'Feature',
-      properties: { name: found.outline.name },
-      geometry: { type: 'MultiPolygon', coordinates: found.outline.polygons },
-    },
-  }
+  const place = outlinePlace(found.outline)
   const looked = await lookupBody(place, 0)
   if (looked.status !== 200) return looked
   if (!isPlotAnswer(looked.body)) return refuse(500, SAVE_FAILED)
@@ -215,15 +213,17 @@ export async function savedPlot(requestHeaders: Headers, id: string) {
   })
 }
 
-/** The file a saved result came from; null when signed out, 'missing' when not theirs or kept no file. */
+/** The file a saved result came from; null when signed out, 'missing' when not theirs or kept no
+ * file, 'gone' when its row names a file that storage no longer holds (RV10-6). One session read:
+ * the row's absence is answered inside the signed-in work (RV10-8). */
 export async function resultFile(requestHeaders: Headers, plotId: string, resultId: string) {
   if (!UUID.test(plotId) || !UUID.test(resultId)) return 'missing' as const
   const key = await asSignedInUser(requestHeaders, async client =>
     (await client.query<{ file_key: string | null }>(
-      'select file_key from app.results where id = $1 and plot_id = $2', [resultId, plotId])).rows[0]?.file_key ?? null,
+      'select file_key from app.results where id = $1 and plot_id = $2', [resultId, plotId])).rows[0]?.file_key ?? ('missing' as const),
   )
-  if (key === null) return (await signedInUser(requestHeaders)) ? ('missing' as const) : null
-  return (await readResultFile(key)) ?? ('missing' as const)
+  if (key === null || key === 'missing') return key
+  return (await readResultFile(key)) ?? ('gone' as const)
 }
 
 /** Deletes one of the signed-in person's plots: its results by the foreign key's cascade, then its

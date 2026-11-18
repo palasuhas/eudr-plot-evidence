@@ -457,7 +457,7 @@ export function FileCheck() {
               ))}
             </div>
           )}
-          <Report result={result.check} />
+          <Report key={`report:${result.text}`} result={result.check} />
           {"plots" in result.check && (
             <Corrections key={result.text} file={result.file} result={result.check} />
           )}

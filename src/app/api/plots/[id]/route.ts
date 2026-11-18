@@ -22,7 +22,7 @@
  * → ../../../../../scripts/saved-plots-check.mjs
  */
 import { deletePlot, resultFile } from '@/lib/plots'
-import { DOWNLOAD_FAILED, PLOT_NOT_SAVED, SAVE_NEEDS_ACCOUNT } from '@/lib/wording'
+import { DOWNLOAD_FAILED, PLOT_NOT_SAVED, RESULT_FILE_GONE, SAVE_NEEDS_ACCOUNT } from '@/lib/wording'
 
 export async function GET(request: Request, ctx: RouteContext<'/api/plots/[id]'>) {
   const { id } = await ctx.params
@@ -37,6 +37,7 @@ export async function GET(request: Request, ctx: RouteContext<'/api/plots/[id]'>
   }
   if (file === null) return Response.json({ error: SAVE_NEEDS_ACCOUNT }, { status: 401 })
   if (file === 'missing') return Response.json({ error: PLOT_NOT_SAVED }, { status: 404 })
+  if (file === 'gone') return Response.json({ error: RESULT_FILE_GONE }, { status: 404 })
   return new Response(file, {
     headers: {
       'content-type': 'application/json; charset=utf-8',
