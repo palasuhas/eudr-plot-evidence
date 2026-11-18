@@ -118,8 +118,10 @@ export type ColumnsInput = { columns: ColumnDescription[] }
 const KINDS: readonly Kind[] = ['latitude', 'longitude', 'hectares', 'text']
 const MAX_COLUMNS = 100
 const HEADING_LIMIT = 200
-/* A decimal with three or more places, as coordinates are written, with a point or a comma. */
-const COORDINATE_LIKE = /\d[.,]\d{3,}/
+/* A decimal with three or more places, as coordinates are written, with a point or a comma; or a
+ * value in degrees, such as 5°07'24"N. */
+const COORDINATE_LIKE = /\d[.,]\d{3,}|\d\s*[°º]/
+const dataLike = (heading: string) => toNumber(heading) !== null || COORDINATE_LIKE.test(heading)
 
 export function columnsInput(value: unknown): ColumnsInput | null {
   const v = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
@@ -130,13 +132,15 @@ export function columnsInput(value: unknown): ColumnsInput | null {
     if (typeof heading !== 'string' || heading.length > HEADING_LIMIT) return null
     if (!Array.isArray(looksLike) || !looksLike.every(k => KINDS.includes(k))) return null
     if (!Number.isInteger(blank) || (blank as number) < 0) return null
-    // Rebuilt field by field, so nothing else the browser put in a column is passed on. A file with
-    // no heading row has its first row of data read as headings, so a heading that is a number, or
-    // holds a coordinate-like decimal, is sent blank (wrap-up, SEC3-1).
-    const looksLikeData = toNumber(heading) !== null || COORDINATE_LIKE.test(heading)
-    columns.push({ heading: looksLikeData ? '' : heading, looksLike: [...new Set(looksLike as Kind[])], blank: blank as number })
+    // Rebuilt field by field, so nothing else the browser put in a column is passed on.
+    columns.push({ heading, looksLike: [...new Set(looksLike as Kind[])], blank: blank as number })
   }
-  return { columns }
+  // A file with no heading row has its first row of data read as headings, a farm's or producer's
+  // name among them. So the headings go only when the top row looks like headings: some column
+  // holds numbers, and no cell of the top row is a number or a coordinate. Otherwise every heading
+  // is sent blank, and the AI works from what the values look like alone (SEC3-1, SEC10-1).
+  const headed = columns.some(c => !c.looksLike.includes('text')) && !columns.some(c => dataLike(c.heading))
+  return { columns: headed ? columns : columns.map(c => ({ ...c, heading: '' })) }
 }
 
 /* Spreadsheet letters: A to Z, then AA, AB and on. */
@@ -190,10 +194,14 @@ export function summaryInput(value: unknown): PlotCategories | null {
   return { gfc2020, hansen } as PlotCategories
 }
 
+/* A map's name with its year taken out, "JRC Global Forest Cover" for "JRC Global Forest Cover 2020
+ * (GFC2020)": an answer that repeats a name it was given must not be refused for its digits (CR10-1). */
+const withoutDigits = (name: string) => name.replace(/\s*\([^)]*\d[^)]*\)|\s*\d+/g, '').trim()
+
 export function summaryMessages(input: PlotCategories) {
   const lines = [
-    `- ${GFC2020_SOURCE.name}: the map ${GFC2020_CATEGORIES[input.gfc2020]}.`,
-    `- ${HANSEN_SOURCE.name}: the map ${HANSEN_CATEGORIES[input.hansen]}.`,
+    `- ${withoutDigits(GFC2020_SOURCE.name)}: the map ${GFC2020_CATEGORIES[input.gfc2020]}.`,
+    `- ${withoutDigits(HANSEN_SOURCE.name)}: the map ${HANSEN_CATEGORIES[input.hansen]}.`,
   ].join('\n')
   const agreement = mapsDisagree(input)
     ? 'An automatic rule found that these two maps disagree for this plot.'

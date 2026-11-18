@@ -114,7 +114,7 @@ export const SERVICES = [
   },
   {
     name: 'Neon',
-    says: ` holds S3's database, in ${SERVERS_IN}. If you have an account and save a plot, Neon stores its outline and each saved result, under your account. Nothing is stored there unless you save.`,
+    says: ` holds S3's database, in ${SERVERS_IN}. If you make an account, Neon stores your email address, a scrambled form of your password, your sign-ins and how many AI requests you made each day. If you save a plot, it also stores its outline and each saved result, under your account. Without an account it stores only a count of recent sign-in attempts from your address on the internet, to slow down password guessing.`,
   },
   {
     name: 'JRC, the European Commission\'s Joint Research Centre,',
@@ -153,6 +153,6 @@ export const AI_JOBS = [
   },
   {
     button: 'Find the location columns',
-    sends: "Each spreadsheet column's heading, which is the sheet's top row (a heading that looks like a number or a coordinate is sent blank), and what S3's code says its values look like (latitudes, longitudes, areas or text) with how many cells are blank. Never a cell's value.",
+    sends: "Each spreadsheet column's heading, which is the sheet's top row, and what S3's code says its values look like (latitudes, longitudes, areas or text) with how many cells are blank. If the top row looks like data rather than headings, every heading is sent blank. Never a cell's value.",
   },
 ] as const

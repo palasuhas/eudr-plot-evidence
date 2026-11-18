@@ -189,7 +189,9 @@ test('a summary request holds only the map names, code\'s categories and the agr
     assert.equal(reply.status, 200)
     assert.equal(reply.body.label, 'AI-generated')
     const text = JSON.stringify(sent[0].body.messages)
-    assert.ok(text.includes('Global Forest Cover 2020') && text.includes('Global Forest Change') && text.includes(says), says)
+    assert.ok(text.includes('JRC Global Forest Cover') && text.includes('Global Forest Change') && text.includes(says), says)
+    // The user message names the maps without a digit, so an answer repeating a name is not refused (CR10-1).
+    assert.ok(!/\d/.test(sent[0].body.messages[1].content), 'the summary request holds no digit')
     for (const leak of ['-63', '-9.9', '30.2', 'BR', '2022', '0.62', '0.4']) assert.ok(!text.includes(leak), `nothing of the plot: ${leak}`)
   }
 })
@@ -204,12 +206,19 @@ test('a summary with a verdict word is refused, beside a plain one shown', async
   assert.equal((await aiRoute(request({ job: 'summary', input: { gfc2020: 'forest', hansen: 'made-up' } }), { post: plain.post, count: signedIn })).status, 400)
 })
 
-test('a sheet with no heading row sends no number or coordinate as a heading, beside real headings kept (SEC3-1)', async () => {
+test('a sheet with no heading row sends none of its top row, beside real headings kept (SEC3-1, SEC10-1)', async () => {
   const noHeadings = describe(readCsv(['-4.123456;5.123456;Hof Nord', '-5.1;6.2;Hof Süd'].join('\n')))
   const { post, sent } = recorded('{"latitude": null, "longitude": null, "area": null, "name": null}')
   assert.equal((await aiRoute(request({ job: 'columns', input: { columns: noHeadings } }), { post, count: signedIn })).status, 200)
   const text = JSON.stringify(sent[0].body.messages)
   assert.ok(!text.includes('4.123456') && !text.includes('5.123456'), "the top row's coordinates are not sent")
+  assert.ok(!text.includes('Hof Nord'), "the top row's plot name is not sent either (SEC10-1)")
+  // Locations written in degrees, and a sheet with no number column, send no heading either.
+  for (const rows of [['5°07\'24"N;1°15\'W;Hof Nord', '5°08\'00"N;1°16\'W;Hof Süd'], ['Hof Nord;Kumasi', 'Hof Süd;Obuasi']]) {
+    const blanked = recorded('{"latitude": null, "longitude": null, "area": null, "name": null}')
+    await aiRoute(request({ job: 'columns', input: { columns: describe(readCsv(rows.join('\n'))) } }), { post: blanked.post, count: signedIn })
+    assert.ok(!JSON.stringify(blanked.sent[0].body.messages).includes('Hof Nord'), `no top-row value sent for ${rows[0]}`)
+  }
   const kept = recorded('{"latitude": "B", "longitude": "A", "area": null, "name": null}')
   await aiRoute(request(COLUMNS), { post: kept.post, count: signedIn })
   assert.ok(JSON.stringify(kept.sent[0].body.messages).includes('Breitengrad'), 'real headings are still sent (the control)')
