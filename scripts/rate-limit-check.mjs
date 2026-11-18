@@ -2,7 +2,7 @@
  * PURPOSE
  *
  *   Anyone can call S3's costly routes, and some of them spend an outside allowance (JRC's map
- *   server, Copernicus pictures, later the AI key). One limit per visitor, set in Vercel's firewall,
+ *   server, Copernicus pictures, the AI key). One limit per visitor, set in Vercel's firewall,
  *   stops one visitor from calling them thousands of times. This proves the limit is really there
  *   on every one of those routes, without spending any outside allowance.
  *
