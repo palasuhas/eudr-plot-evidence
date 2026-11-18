@@ -168,7 +168,8 @@ test('a column description with anything but heading, kinds and a blank count is
 })
 
 /* s13, task 18: code's categories and its disagreement rule, then the summary job. */
-const { plotCategories, mapsDisagree } = await import('@/lib/wording')
+const wording = await import('@/lib/wording')
+const { plotCategories, mapsDisagree } = wording
 const line = (value) => ({ value })
 const AGREE = { gfc2020: line({ forest: 0.62, notForest: 0.38, notCovered: 0 }), hansen: line({ years: [{ year: 2023, hectares: 1.2 }], notCovered: 0 }) }
 const DISAGREE = { gfc2020: line({ forest: 0, notForest: 1, notCovered: 0 }), hansen: line({ years: [{ year: 2022, hectares: 0.4 }], notCovered: 0 }) }
@@ -179,6 +180,20 @@ test('code sorts each map\'s answer into a category and finds disagreement by it
   assert.deepEqual(plotCategories(DISAGREE), { gfc2020: 'no-forest', hansen: 'loss' })
   assert.equal(mapsDisagree(plotCategories(DISAGREE)), true, 'no forest yet loss recorded: the maps disagree')
   assert.deepEqual(plotCategories({ gfc2020: line('Not available'), hansen: line({ years: [], notCovered: 1 }) }), { gfc2020: 'not-available', hansen: 'not-covered' })
+
+})
+
+test('a map covering only part of the plot says "none" only of that part, and is no disagreement (DR3-2)', () => {
+  const PART = { gfc2020: line({ forest: 0, notForest: 0.6, notCovered: 0.4 }), hansen: line({ years: [{ year: 2022, hectares: 0.4 }], notCovered: 0 }) }
+  assert.deepEqual(plotCategories(PART), { gfc2020: 'part-no-forest', hansen: 'loss' })
+  assert.equal(mapsDisagree(plotCategories(PART)), false, 'the loss may lie in the part the forest map does not cover')
+  const partLoss = { gfc2020: line({ forest: 0.5, notForest: 0.5, notCovered: 0 }), hansen: line({ years: [{ year: 2022, hectares: 0 }], notCovered: 0.3 }) }
+  assert.deepEqual(plotCategories(partLoss), { gfc2020: 'forest', hansen: 'part-no-loss' })
+  // The controls: forest or loss seen in the covered part keeps its plain category.
+  const partForest = { gfc2020: line({ forest: 0.2, notForest: 0.4, notCovered: 0.4 }), hansen: line({ years: [{ year: 2022, hectares: 0.4 }], notCovered: 0.3 }) }
+  assert.deepEqual(plotCategories(partForest), { gfc2020: 'forest', hansen: 'loss' })
+  const { GFC2020_CATEGORIES, HANSEN_CATEGORIES } = wording
+  for (const words of [...Object.values(GFC2020_CATEGORIES), ...Object.values(HANSEN_CATEGORIES)]) assert.ok(!/\d/.test(words), words)
 })
 
 test('a summary request holds only the map names, code\'s categories and the agreement, nothing of the plot', async () => {

@@ -316,3 +316,35 @@ column holds what, but AI text may hold no digit, and a column's number, or a he
 
 **Selected:** letters in JSON. **Why:** it keeps the no-digit rule without exceptions and still
 works for any heading.
+
+## Q20. Task 28: does a forest map covering only part of a plot count as a disagreement?
+
+*Asked during the fourth unattended run, 2026-11-18.* The owner chose to fix DR3-2: "Sum up in
+words" said the forest map labels "none of the plot" as forest when it covers only part of it. The
+recommendation then said the new "partly covered" case should be "used by the disagreement rule
+too", without saying which way. The rule says the maps disagree when the forest map shows no forest
+but the loss map records loss.
+
+- **Not a disagreement** *(Recommended)*. When the forest map covers only part of the plot and
+  shows no forest there, the loss the other map records may lie in the part it does not cover, so
+  code cannot say the maps disagree. The summary says what each map covers instead.
+- **A disagreement.** Treats the partly covered case like a fully covered one. The summary could then
+  say the maps disagree when they may not.
+
+**Selected:** not a disagreement. **Why:** the rule then claims only what code can show. Plan 6's
+coloured labels (P6D-31, a part-covered plot with loss seen is red) are a separate rule, built by
+plan 6's task 17, and this does not change them.
+
+## Q21. Task 28: the four findings before task 19, as a task of their own
+
+*Asked during the fourth unattended run, 2026-11-18.* The owner chose to fix SEC3-3, DR3-2, DR3-3
+and DR3-6 in this run. Task 19 tests everything on a preview, so it should test the code with these
+fixes in.
+
+- **A new task 28, landed before task 19** *(Recommended)*. Task 19 then checks the fixed code, and
+  the four fixes are one small diff that can be reverted on their own.
+- **Inside task 19.** One branch fewer, but the preview check and four unrelated fixes would share a
+  diff.
+
+**Selected:** task 28, before task 19. **Why:** task 19's check then covers the fixes, and each
+change stays reviewable apart.

@@ -16,6 +16,8 @@
  *   - B cannot list, open, look up again or delete A's plot; A's plot is untouched afterwards.
  *   - Refused beside the same request succeeding: a save from another origin, a save signed out,
  *     a save with no name. A plain lookup still works and saves nothing.
+ *   - The cap (SEC3-3): with one short of PLOTS_PER_ACCOUNT plots kept, a save succeeds (the
+ *     control), and the next is refused in its sentence.
  *   - Deletes both accounts whatever happens; exits 1 on any failure.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -44,6 +46,7 @@ const PORT = 3174
 const ORIGIN = `http://127.0.0.1:${PORT}`
 const { myPlots, savedPlot } = await import('@/lib/plots')
 const { appPool, asUser } = await import('@/lib/db')
+const { PLOTS_FULL, PLOTS_PER_ACCOUNT } = await import('@/lib/wording')
 
 let failed = false
 const report = (ok, what) => {
@@ -149,6 +152,19 @@ await withServer(async () => {
     const leftResults = await asUser(A.id, async c => (await c.query('select count(*)::int as n from app.results where plot_id = $1', [plotId])).rows[0].n)
     report(remove.status === 200 && (await ownPlots('A')).length === 0 && leftResults === 0,
       `A deletes the plot: it and its three results are gone (${remove.status}, ${leftResults} results left)`)
+
+    // Fillers written as the app writes rows, so the row rules count them as A's; the account's
+    // deletion below removes them by the cascade.
+    await asUser(A.id, c => c.query(
+      `insert into app.plots (user_id, name, outline) select $1, 'Filler ' || g, $2 from generate_series(1, $3) g`,
+      [A.id, JSON.stringify(saved.plot), PLOTS_PER_ACCOUNT - 1],
+    ))
+    const last = await send('/api/lookup', { body: { ...PLOT, save: { name: 'The last one allowed' } }, cookie: A.cookie })
+    report(last.status === 200 && (await ownPlots('A')).length === PLOTS_PER_ACCOUNT,
+      `with one short of the cap kept, a save succeeds (the control; ${last.status})`)
+    const over = await send('/api/lookup', { body: { ...PLOT, save: { name: 'One too many' } }, cookie: A.cookie })
+    report(over.status === 409 && (await over.json()).error === PLOTS_FULL && (await ownPlots('A')).length === PLOTS_PER_ACCOUNT,
+      `the next save is refused in a sentence and keeps nothing (${over.status})`)
   } catch (error) {
     report(false, `the check stopped: ${error.message}`)
   }

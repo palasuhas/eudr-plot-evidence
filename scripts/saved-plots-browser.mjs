@@ -65,6 +65,11 @@ try {
       assert.match(link, /^\/plots\/[0-9a-f-]{36}$/, 'the saved line links to the plot')
       console.log('ok   "Save this plot" saves it under a name and links to it')
 
+      // DR3-3: the same place looked up again gets a fresh card, so the "Saved as" line is gone.
+      await page.run(lookUpCircle)
+      await page.wait('!!document.querySelector("[data-save-plot=form]") && !document.querySelector("[data-save-plot=saved]")', { timeout: 60_000 })
+      console.log('ok   the same place looked up again shows a fresh result, without the last one\'s "Saved as" line')
+
       await page.go(`${origin}/plots`)
       await page.wait('!!document.querySelector("[data-plots]")')
       assert.equal(await page.run('document.querySelector("[data-plots]").dataset.plots'), '1', 'My plots lists one plot')

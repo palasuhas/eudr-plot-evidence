@@ -12,7 +12,7 @@
  *     scripts/result-file-check.mjs
  *   - Two throwaway accounts, A and B, through /api/auth/ on a build it starts. A saves a plot from
  *     a pasted file's text; the download is that text exactly (the control). B is refused it, and
- *     so is a signed-out visitor. "Look up again" keeps a file too.
+ *     so is a signed-out visitor. "Look up again" and a circle keep no file, and say so (DR3-6).
  *   - A deletes a second plot: its file is gone. A deletes the account through Better Auth: every
  *     file under A's id is gone, while B's file remains. Then B is deleted the same way.
  *   - Exits 1 on any failure; removes any file of its own left behind.
@@ -91,7 +91,16 @@ await withServer(async () => {
 
     const again = await (await send('/api/lookup', { body: { again: first.plotId }, cookie: A.cookie })).json()
     const againFile = await fileThere('A', first.plotId, again.saved?.resultId)
-    report(Boolean(againFile) && JSON.parse(againFile).geometry?.type === 'MultiPolygon', '"Look up again" keeps the outline it sent as its file')
+    const reopened = await savedPlot(new Headers({ cookie: A.cookie, host: `127.0.0.1:${PORT}` }), first.plotId)
+    const againRow = reopened?.results?.find(r => r.id === again.saved?.resultId)
+    const againGet = await send(`/api/plots/${first.plotId}?result=${again.saved?.resultId}`, { method: 'GET', cookie: A.cookie })
+    report(Boolean(again.saved?.resultId) && againFile === null && againRow?.hasFile === false && againGet.status === 404,
+      `"Look up again" keeps no file, beside the first save's kept above, and its download is refused (${againGet.status})`)
+
+    const circle = await (await send('/api/lookup', { body: { latitude: -9.9, longitude: -63.0, radiusMetres: 300, save: { name: 'A circle' } }, cookie: A.cookie })).json()
+    const circleRow = (await savedPlot(new Headers({ cookie: A.cookie, host: `127.0.0.1:${PORT}` }), circle.saved?.plotId))?.results?.[0]
+    report(Boolean(circle.saved?.resultId) && circleRow?.hasFile === false && (await fileThere('A', circle.saved.plotId, circle.saved.resultId)) === null,
+      'a circle from the form saves with no file')
 
     const second = await save('A', 'Deleted with its file')
     const before = await fileThere('A', second.plotId, second.resultId)
