@@ -301,18 +301,20 @@ Waiting on the owner:
     optional item; the reviewing session wrote every fix, and nobody else has read them. Their
     record is in plan 4's task list under *The review of pull request 10*. Still the owner's:
     add `OPENROUTER_API_KEY` to Vercel (`vercel env ls` shows it in no scope, so every AI button
-    fails on a preview, DEP10-1); make the `backup` GitHub environment, limited to `main`, for the
-    nightly job's secrets (task 10, step 1, rewritten); ask Neon how long a soft-deleted file stays
+    fails on a preview, DEP10-1); ask Neon how long a soft-deleted file stays
     recoverable (SA10-6); migration 0007 on dev `main` and `preview`; `preview`'s setup label, very
     likely cleared by the reset for the bucket; the AI model (Q17); and the third run's open
     findings (SEC3-3, DR3-2, DR3-3, DR3-6). The kids'-explainer session asks for a line in task 21
     pointing to plan 7's task 8, the launch-key check.
   - **[PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9)** (`plan/finish` into
     `main`, now holding PR #10 too) was reviewed on 2026-11-18 (RV9, SEC9, DEP9, SA9, CR9): `main`
-    merged in, every finding fixed on `plan/finish` (at `20b5203`) or answered by the owner, checks
-    green, recorded in plan 4's task list on `plan/finish`. **The owner chose to wait** before
-    merging: merging puts the nightly backup on `main`, which fails every night until task 10,
-    step 1 is done, and the live site's new features need task 21's Production settings. The owner
+    merged in, every finding fixed on `plan/finish` or answered by the owner, checks green,
+    recorded in plan 4's task list on `plan/finish`. **The owner chose to wait** before merging:
+    the live site's new features need task 21's Production settings, and merging puts the nightly
+    backup on `main`. The owner did task 10, step 1 on 2026-11-18 (the R2 bucket
+    `eudr-plot-backups` in the EU with its 30-day rule, a key for it alone, and the `backup`
+    environment limited to `main` with its five secrets), so a nightly run would now make and
+    upload the backup, then fail at the erasure until task 21 migrates production. The owner
     added `/setup-check` to the firewall rule on 2026-11-18 (task 2, step 4); the rate-limit check
     passed on the `plan/finish` preview for all six paths.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
