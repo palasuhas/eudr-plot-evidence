@@ -216,7 +216,10 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   mockups came back the same day, and [plan 6](plans/6-redesign/redesign.md) was written from the
   owner's picks among them: not approved as a whole. **The owner lifted the ban on
   result labels the same day** (P6D-21): a result may carry a coloured label or tick saying what a
-  named map shows, never a legal conclusion. No label is built yet. Plan 5's task 9 is struck for
+  named map shows, never a legal conclusion. **The owner set every label's rule and words on
+  2026-11-18** (P6D-23 to P6D-30): a plot is red or green from the Hansen map's loss since 2021,
+  JRC's 2020 map gets a grey tag, and a country takes the same label on both pages. No label is
+  built yet; plan 6's new task 17 builds them. Plan 5's task 9 is struck for
   plan 6's review. **Plan 6's tasks 1 to 6, 8 and 9 are on `main`,** built by an unattended run on
   2026-11-16 and squash-merged by the owner's word through
   [PR #6](https://github.com/palasuhas/eudr-plot-evidence/pull/6) at `5f5f916` the same evening:

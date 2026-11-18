@@ -48,6 +48,7 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 | 14 | To-do: Country overview | blocked: the page's own words; the label rule and words are the owner's (P6D-20, P6D-22) (Q32) | — | — |
 | 15 | The name and the logo | not started; the owner's first (checked 2026-11-16) | — | — |
 | 16 | The review | blocked: task 7 is the owner's, and the review needs the owner on a real screen and phone | — | — |
+| 17 | The result labels | not started; the rule and words were set by the owner on 2026-11-18 (P6D-23 to P6D-30); best after plan 4 merges | — | — |
 
 ## The wrap-up review, 2026-11-16
 
@@ -259,10 +260,10 @@ hide a source line.
 
 Mockup: "EUDR Country Overview Dashboard".
 
-**Done when** the page lists countries with a red "Tree-cover loss detected" or a green "No
-tree-cover loss detected" label (P6D-20), set by code: red if the Hansen map records any
-tree-cover loss in the country from 2021 on, green if none (P6D-22). Each label names the Hansen
-map, every figure has its source line, and opening a row runs the country lookup. A check proves
+**Done when** the page lists countries with a red "Tree-cover loss since 2021: Hansen map" or a
+green "No tree-cover loss since 2021: Hansen map" label (P6D-20, P6D-30), set by task 17's code:
+red if the Hansen map records any tree-cover loss in the country from 2021 on, green if none
+(P6D-22). Each label names the Hansen map, every figure has its source line, and opening a row runs the country lookup. A check proves
 the rule on one country of each colour. The mockup's "EUDR-relevant" column is built only if the
 owner approves its words and its source.
 
@@ -289,3 +290,34 @@ a real phone. Every line of [plan 5's task 9](../5-interface/interface-tasks.md#
 which was plan 4's task 20, is true as well.
 
 **Blocked by** 4 to 9. It replaces plan 5's task 9 (P6D-16).
+
+### 17. The result labels
+
+*Added 2026-11-18 from the owner's answers P6D-23 to P6D-30.*
+
+The rule, in [`redesign.md`](redesign.md#what-the-owner-decided):
+
+| Result | Line | Label | Colour |
+| --- | --- | --- | --- |
+| Plot | Hansen loss, whole plot read, any loss from 2021 on | Tree-cover loss since 2021: Hansen map | red |
+| Plot | Hansen loss, whole plot read, none | No tree-cover loss since 2021: Hansen map | green |
+| Plot | Hansen loss, no loss on the part read, part not covered | Part of the plot not covered | grey |
+| Plot | Hansen map unreachable | Not available | grey |
+| Plot | JRC 2020, any share forest | Forest at the end of 2020: JRC map | grey |
+| Plot | JRC 2020, no forest, whole plot read | No forest at the end of 2020: JRC map | grey |
+| Plot | JRC 2020, otherwise | Not available | grey |
+| Spot | JRC 2020, forest / not forest | Forest at the end of 2020: JRC map / Not forest at the end of 2020: JRC map | grey |
+| Country | Hansen country figures, any loss from 2021 on / none | as a plot's red / green | red / green |
+| Country | No Hansen figures | Not available | grey |
+
+**Done when** one function sets every label from the rule above, the pages only draw what it
+returns, and each label sits on its line in the plot, spot and country results in task 1's result
+colours. A check runs the function on every row of the table, and `result-colour.test.mjs` and
+`contrast.test.mjs` pass. Every result's other words are unchanged, letter by letter.
+
+**Not settled, and not asked:** a plot with loss on the part read and part not covered is read here
+as red, since the map did see loss (Claude's reading of P6D-25). Whether the printed evidence
+sheet and a saved result carry the label is the owner's.
+
+**Blocked by** nothing in this plan. Best built after plan 4 merges into `main`, since plan 4's
+saved results and AI summary change the same result pane (Claude's recommendation).
