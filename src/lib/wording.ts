@@ -217,6 +217,9 @@ export const queueLoss = (hectares: number, notCovered: number) =>
 
 /* Saved plots (plan 4, task 8). */
 export const PLOT_NAME_LIMIT = 80
+/* Plots one account may keep, each result with a file of up to 4 MB (SEC3-3, owner 2026-11-18). */
+export const PLOTS_PER_ACCOUNT = 300
+export const PLOTS_FULL = `This account already keeps ${PLOTS_PER_ACCOUNT} plots, the most one account may. Delete one to save another.`
 export const MY_PLOTS = 'My plots'
 export const SAVE_PLOT = 'Save this plot'
 export const SAVING = 'Saving…'
@@ -245,7 +248,10 @@ export const utcDate = (at: string) =>
   `${new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC`
 export const DOWNLOAD_RESULT_FILE = 'Download the plot file it came from'
 export const DOWNLOAD_FAILED = 'The plot file could not be fetched just now. Please try again.'
-export const NO_RESULT_FILE = 'Plot file: Not available, saved before files were kept.'
+/* A file is kept only when a drawn, pasted or uploaded plot is first saved: a circle's file would be
+ * the form's three fields, and "Look up again" sends S3's own rebuilt outline (DR3-6). */
+export const NO_RESULT_FILE =
+  'Plot file: Not available. A file is kept only when a drawn, pasted or uploaded plot is first saved, not for a circle, a later lookup or an older result.'
 /* A result whose file storage no longer holds, after a deletion that stopped partway (RV10-6). */
 export const RESULT_FILE_GONE = 'Plot file: Not available. Storage no longer holds the file this result came from.'
 export const RESULTS_HEADING = 'Saved results, newest first'
@@ -288,18 +294,22 @@ export const SUM_UP = 'Sum up in words'
 export const GFC2020_CATEGORIES = {
   forest: 'labels some or all of the plot as forest at the end of its reference year',
   'no-forest': 'labels none of the plot as forest at the end of its reference year',
+  'part-no-forest': 'covers only part of the plot, and labels none of that part as forest at the end of its reference year',
   'not-covered': 'does not cover the plot',
   'not-available': 'gave no answer for the plot',
 } as const
 export const HANSEN_CATEGORIES = {
   loss: 'records tree cover loss inside the plot in the years after that',
   'no-loss': 'records no tree cover loss inside the plot in the years after that',
+  'part-no-loss': 'covers only part of the plot, and records no tree cover loss in that part in the years after that',
   'not-covered': 'does not cover the plot',
   'not-available': 'gave no answer for the plot',
 } as const
 export type PlotCategories = { gfc2020: keyof typeof GFC2020_CATEGORIES; hansen: keyof typeof HANSEN_CATEGORIES }
 
-/** Code's category for each map's answer. Typed loosely so the browser and the server share it. */
+/** Code's category for each map's answer. Typed loosely so the browser and the server share it.
+ * A map covering only part of the plot says "none" only of that part (DR3-2); forest or loss found
+ * in the part it covers is true of the plot, so those keep their plain category. */
 export function plotCategories(answer: {
   gfc2020: { value: { forest: number; notCovered: number } | typeof NOT_AVAILABLE }
   hansen: { value: { years: { hectares: number }[]; notCovered: number } | typeof NOT_AVAILABLE }
@@ -307,11 +317,12 @@ export function plotCategories(answer: {
   const g = answer.gfc2020.value
   const h = answer.hansen.value
   return {
-    gfc2020: g === NOT_AVAILABLE ? 'not-available' : g.notCovered >= 1 ? 'not-covered' : g.forest > 0 ? 'forest' : 'no-forest',
-    hansen: h === NOT_AVAILABLE ? 'not-available' : h.notCovered >= 1 ? 'not-covered' : h.years.some((y) => y.hectares > 0) ? 'loss' : 'no-loss',
+    gfc2020: g === NOT_AVAILABLE ? 'not-available' : g.notCovered >= 1 ? 'not-covered' : g.forest > 0 ? 'forest' : g.notCovered > 0 ? 'part-no-forest' : 'no-forest',
+    hansen: h === NOT_AVAILABLE ? 'not-available' : h.notCovered >= 1 ? 'not-covered' : h.years.some((y) => y.hectares > 0) ? 'loss' : h.notCovered > 0 ? 'part-no-loss' : 'no-loss',
   }
 }
 
 /** Code's written rule: the maps disagree when the forest map shows no forest on the plot but the
- * loss map records tree cover lost there afterwards. */
+ * loss map records tree cover lost there afterwards. A forest map covering only part of the plot
+ * is not a disagreement: the loss may lie in the part it does not cover (DR3-2). */
 export const mapsDisagree = ({ gfc2020, hansen }: PlotCategories) => gfc2020 === 'no-forest' && hansen === 'loss'

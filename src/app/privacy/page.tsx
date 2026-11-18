@@ -11,7 +11,7 @@
  *     sign-in records, the plots the person saves with each result, and a daily count of AI
  *     requests.
  *   - Where: Neon's database and file storage in Frankfurt, reached by S3's servers in Frankfurt on
- *     Vercel. Saved results keep their plot files (task 26).
+ *     Vercel. A first save of a drawn, pasted or uploaded plot keeps its plot file (task 26, DR3-6).
  *   - How long: until the person deletes it, or 12 months after the account was last used; backups
  *     for up to 30 days more.
  *   - Who else: Neon, Vercel, the backup store, and the outside services the method page names.
@@ -59,7 +59,7 @@ export default function Privacy() {
         <li>Records of when you signed in, so S3 knows you are still signed in. Signing out removes them.</li>
         <li>The date your account was last used, so an unused account can be erased.</li>
         <li>Each plot you choose to save: its name, its outline and each result saved for it, with the date and the version of S3 that made it. Nothing is saved unless you press Save.</li>
-        <li>With each saved result, the plot file it was looked up from, exactly as you sent it, so the evidence shows what was checked. Only you can download it again.</li>
+        <li>When you first save a plot you drew, pasted or uploaded, the plot file it was looked up from, exactly as you sent it, so the evidence shows what was checked. Only you can download it again. A circle typed in, or a later &quot;Look up again&quot;, keeps no file.</li>
         <li>How many AI requests you made each day, so the daily limit can be kept.</li>
         <li>For a short while, how many sign-in attempts came from your internet address, to slow down anyone guessing passwords.</li>
       </ul>

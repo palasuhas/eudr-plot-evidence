@@ -14,7 +14,9 @@
  *   - myPlots, savedPlot, deletePlot: list, open and delete, for the signed-in person only.
  *   - Nothing saves without the person's press; a signed-out request saves nothing.
  *   - Each result keeps its date, the map lines (Not available included), the commit S3 ran on, and
- *     the plot file it was looked up from (task 26, ./storage.ts); resultFile reads it back.
+ *     the plot file it was looked up from when that was drawn, pasted or uploaded (task 26, DR3-6,
+ *     ./storage.ts); resultFile reads it back.
+ *   - One account keeps at most PLOTS_PER_ACCOUNT plots (SEC3-3); one more is refused in a sentence.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -58,6 +60,8 @@ import {
   ONLY_PLOTS_SAVED,
   PLOT_NAME_LIMIT,
   PLOT_NOT_SAVED,
+  PLOTS_FULL,
+  PLOTS_PER_ACCOUNT,
   SAVE_FAILED,
   SAVE_NEEDS_ACCOUNT,
 } from './wording'
@@ -85,22 +89,24 @@ const userIdIn = async (client: PoolClient) =>
 /* One result row and its file, inside the caller's transaction: if the file cannot be written, the
  * error rolls the row back, so no result ever points at a missing file (task 26). The other way
  * round is accepted: if the commit fails after the file is written, the file stays with no row, but
- * under the person's own plot folder, so deleting the plot or the account removes it (SA10-4). */
-async function storeResult(client: PoolClient, plotId: string, answer: PlotAnswer, file: string): Promise<string> {
+ * under the person's own plot folder, so deleting the plot or the account removes it (SA10-4).
+ * A null file keeps none: the result says Not available (DR3-6). */
+async function storeResult(client: PoolClient, plotId: string, answer: PlotAnswer, file: string | null): Promise<string> {
   const resultId = randomUUID()
-  const key = resultFileKey(await userIdIn(client), plotId, resultId)
+  const key = file === null ? null : resultFileKey(await userIdIn(client), plotId, resultId)
   await client.query(
     `insert into app.results (id, plot_id, user_id, looked_up_at, lines, ran_on_commit, file_key)
      values ($1, $2, current_setting('app.user_id'), $3, $4, $5, $6)`,
     [resultId, plotId, answer.at, JSON.stringify({ gfc2020: answer.gfc2020, hansen: answer.hansen }), COMMIT, key],
   )
-  await putResultFile(key, file)
+  if (key !== null && file !== null) await putResultFile(key, file)
   return resultId
 }
 
-/* The file as the person sent it: a pasted or uploaded file's own text, otherwise the JSON sent. */
+/* The file as the person sent it: a pasted or uploaded file's own text, or a drawn shape's GeoJSON.
+ * A circle sent as latitude, longitude and radius has no file of its own, so none is kept (DR3-6). */
 const fileOf = (place: Record<string, unknown>) =>
-  typeof place.geojson === 'string' ? place.geojson : JSON.stringify('geojson' in place ? place.geojson : place)
+  typeof place.geojson === 'string' ? place.geojson : 'geojson' in place ? JSON.stringify(place.geojson) : null
 
 export async function lookupOrSave(request: Request): Promise<Reply> {
   const read = await readBody(request)
@@ -135,6 +141,10 @@ async function saveNew(request: Request, body: Record<string, unknown>, bytes: n
   const answer = looked.body
 
   const saved = await asSignedInUser(request.headers, async client => {
+    // ponytail: counted inside the transaction, not locked, so two saves at the same instant can
+    // pass the cap by one each; a per-user advisory lock if that ever matters.
+    const kept = await client.query<{ n: number }>('select count(*)::int as n from app.plots')
+    if (kept.rows[0].n >= PLOTS_PER_ACCOUNT) return 'full' as const
     const plot = await client.query<{ id: string }>(
       "insert into app.plots (user_id, name, outline) values (current_setting('app.user_id'), $1, $2) returning id",
       [name, JSON.stringify(answer.plot)],
@@ -143,6 +153,7 @@ async function saveNew(request: Request, body: Record<string, unknown>, bytes: n
     return { plotId, resultId: await storeResult(client, plotId, answer, fileOf(place)), name }
   })
   if (!saved) return refuse(401, SAVE_NEEDS_ACCOUNT)
+  if (saved === 'full') return refuse(409, PLOTS_FULL)
   return { status: 200, body: { ...answer, saved } satisfies SavedAnswer }
 }
 
@@ -166,7 +177,8 @@ async function lookUpAgain(request: Request, id: unknown): Promise<Reply> {
   const resultId = await asSignedInUser(request.headers, async client => {
     const still = await client.query('select 1 from app.plots where id = $1', [id])
     if (still.rowCount === 0) return 'missing'
-    return storeResult(client, id, answer, fileOf(place))
+    // S3's rebuilt outline is not a file the person gave, so none is kept (DR3-6).
+    return storeResult(client, id, answer, null)
   })
   if (!resultId) return refuse(401, SAVE_NEEDS_ACCOUNT)
   if (resultId === 'missing') return refuse(404, PLOT_NOT_SAVED)

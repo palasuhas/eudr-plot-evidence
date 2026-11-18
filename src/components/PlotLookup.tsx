@@ -157,7 +157,10 @@ const DIVIDER = <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />;
 export function PlotLookup() {
   const { way, ask, owner } = useWorkspace();
   const { since, run } = useWaiting();
-  const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent } | null>(null);
+  /* `n` counts lookups, so each new answer gets a fresh result card even for the same place, and an
+   * earlier save line or AI summary never shows under it (DR3-3); a save keeps the same `n`. */
+  const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent; n: number } | null>(null);
+  const lookups = useRef(0);
   const [choices, setChoices] = useState<PlotChoices["choices"] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState("");
@@ -188,7 +191,7 @@ export function PlotLookup() {
       const body = "answer" in sent ? sent.answer : null;
       setError("error" in sent ? sent.error : null);
       if (body || !pick) setChoices(body && "choices" in body ? body.choices : null);
-      setAnswer(body && !("choices" in body) ? { result: body, place } : null);
+      setAnswer(body && !("choices" in body) ? { result: body, place, n: ++lookups.current } : null);
       if (body) claim("plot");
     });
   }
@@ -342,10 +345,11 @@ export function PlotLookup() {
             </ul>
           </section>
         ) : (
-          /* Keyed by the place, so a new plot never shows the last plot's pictures (wrap-up, P3R-2). */
+          /* Keyed per lookup, so a new answer never shows the last one's pictures, save line or
+           * summary (wrap-up, P3R-2; DR3-3). */
           answer && (
             <PlotResult
-              key={JSON.stringify(answer.place)}
+              key={answer.n}
               answer={answer.result}
               place={answer.place}
               actions={
@@ -353,7 +357,7 @@ export function PlotLookup() {
                   place={answer.place}
                   name={answer.result.plot.name}
                   /* The kept result replaces the first, so the screen shows what was saved (task 8). */
-                  onSaved={(result) => setAnswer({ result, place: answer.place })}
+                  onSaved={(result) => setAnswer({ ...answer, result })}
                 />
               }
             />
