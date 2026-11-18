@@ -14,7 +14,7 @@
  *
  *   No password reset
  *     The owner left out email sending (plan 4, "Deliberately not in this plan"); task 7's done-when
- *     asks the page to say so. The privacy page, linked from here, comes with task 9.
+ *     asks the page to say so. The privacy page is linked here (task 9).
  *
  * → ../../components/AccountForm.tsx
  * → ../../../docs/plans/4-finish/finish-tasks.md
@@ -23,6 +23,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AccountForm } from "@/components/AccountForm";
 import { LINK } from "@/components/ui";
+import { PRIVACY } from "@/lib/wording";
 
 export const metadata: Metadata = {
   title: "Create an account · EUDR plot evidence",
@@ -39,6 +40,13 @@ export default function SignUp() {
       <p className="mt-2 max-w-prose text-body" data-no-reset>
         This app sends no email, so it cannot check your address and there is no password reset. If you
         forget your password, make a new account.
+      </p>
+      <p className="mt-2 max-w-prose text-body" data-privacy-link>
+        What is kept, where and for how long:{" "}
+        <Link href="/privacy" className={LINK}>
+          {PRIVACY}
+        </Link>
+        .
       </p>
       <AccountForm mode="sign-up" />
       <p className="mt-4 text-body">

@@ -215,3 +215,104 @@ their session is renewed in place each day they use S3.
 **Selected:** set on every new or renewed session. **Why:** it is the only option that never erases
 an account in use, and the privacy page (task 9) can say "not used for 12 months" plainly.
 Migration 0006 was applied to `local` only; `preview` and `main` are the owner's.
+
+## Q14. Task 8: what exactly gets saved when a person presses "Save this plot"
+
+*Asked during the third unattended run, 2026-11-18.* The result on screen came from the server, but
+by the time the person presses Save it lives in their browser, where it could be edited before it is
+sent back. A saved result is evidence, so it should be what the maps really answered.
+
+- **The server looks the plot up once more and saves that result, through the lookup's own address**
+  *(Recommended)*. What is saved cannot have been edited. It costs one more map read per save, and
+  the saved result's time is a few seconds after the one first shown; the page then shows the kept
+  result. Going through `/api/lookup` keeps saving under the firewall's existing rate limit, so you
+  have no dashboard change to make.
+- **The same, through a new address, `/api/plots`.** Tidier to read, but that address would not be
+  rate-limited until you add it to the firewall rule by hand.
+- **Save the result the browser sends back.** No extra map read, but an edited result could be saved
+  as if the maps had said it.
+
+**Selected:** the server looks it up again, through `/api/lookup`. **Why:** it keeps the evidence
+honest and every limit as strict as before, with nothing for you to set up. "Look up again" on a
+saved plot uses the same address.
+
+## Q15. Task 8: where "My plots" appears in the rail
+
+*Asked during the third unattended run, 2026-11-18.* The rail lists the app's pages. Saved plots need
+an account.
+
+- **Only for a signed-in person, after "Check a plot file"** *(Recommended)*. Nobody sees a page they
+  cannot use; a signed-out person is offered "Sign in" under each plot result instead.
+- **Always, with a sign-in prompt on the page for anyone signed out.** Easier to discover, but adds
+  a page that does nothing for most visitors.
+
+**Selected:** signed in only. **Why:** the signed-out rail stays exactly as it was, and each result
+already tells a signed-out person that signing in lets them save it.
+
+## Q16. Task 9: where the privacy page and the account page are linked
+
+*Asked during the third unattended run, 2026-11-18.* The task says the privacy page is linked "from
+the footer and the sign-up form". S3 has no footer: since plan 6 every page sits beside the rail,
+whose foot holds the theme switch and the "About this app" note. The account page, with "Delete my
+account and data", needs a way in too.
+
+- **A "Privacy" link in the rail's foot, beside the theme switch, and the rail's "Signed in as …"
+  line opening the account page** *(Recommended)*. Every page shows the rail, so both are always one
+  click away, and no new strip is added to the layout.
+- **Add a footer to every page for Privacy.** Matches the task's word, but adds a layout piece the
+  mockups never had.
+
+**Selected:** the rail's foot. **Why:** it is where the app already keeps what a footer would hold,
+and the sign-up form links the privacy page as well, as the task asks.
+
+## Q17. Task 16: which AI model answers
+
+*Asked during the third unattended run, 2026-11-18.* OpenRouter offers many models, but the key
+comes from your organisation, whose guardrail allows only 28 of them; Anthropic's current Claude
+Haiku 5.5, the first choice, is blocked (OpenRouter answered "Model blocked by guardrail"). S3's jobs
+are short rewordings, the key has about 18 dollars left with no monthly refill, and the method page
+must name the model.
+
+- **OpenAI's GPT-6 Luna, named by its exact id** *(Recommended)*. Allowed by the guardrail, among the
+  cheapest current models allowed (0.10 dollars per million tokens in, 0.50 out, read 2026-11-18),
+  and in two live tries it explained a file's errors correctly with no number and no verdict word,
+  for about 0.00013 to 0.00018 dollars each.
+- **Google's Gemini 2.5 Flash-Lite.** A third cheaper, but in both live tries it wrote "zero", so S3
+  refused its answer.
+- **Ask your organisation to allow Claude Haiku 5.5.** The first choice, at the same price as GPT-6
+  Luna; it needs a change only an administrator of the key can make.
+
+**Selected:** GPT-6 Luna by its exact id. **Why:** it works with the key as it is and keeps to the
+rules; changing the model later is one line in `src/lib/ai.ts` and one on the method page.
+OpenRouter is also told to use only providers that do not keep or train on what is sent.
+
+## Q18. Task 16: what "Explain in plain words" sends
+
+*Asked during the third unattended run, 2026-11-18.* The plan's table says the job sends "error
+codes and field names". CLAUDE.md says the AI only rewords what code found, and code's finding is
+each code's fixed sentence, which is S3's own text, not anything from the person's file.
+
+- **The codes, each with its fixed sentence, and the EU field names involved** *(Recommended)*. The AI
+  rewords code's own words, as CLAUDE.md asks; nothing from the file itself (no coordinate, plot name
+  or producer name) is sent. Some sentences hold numbers, such as the EU's 25 MB, so the AI is told to
+  write none, and any number it writes is refused.
+- **The codes and field names only.** The table's words exactly, but the AI would then explain from
+  its own knowledge of the EU's rules rather than rewording S3's, which is what CLAUDE.md forbids.
+
+**Selected:** codes with their fixed sentences and the field names. **Why:** it is the only reading
+that keeps the AI to rewording, and it sends nothing of the person's.
+
+## Q19. Task 17: how the AI names a spreadsheet column
+
+*Asked during the third unattended run, 2026-11-18.* "Find the location columns" must say which
+column holds what, but AI text may hold no digit, and a column's number, or a heading such as
+"lat 2020", would put one in its answer.
+
+- **Spreadsheet letters, A, B, C and on, in a small fixed JSON answer** *(Recommended)*. No digit
+  is needed; code turns each letter back into its column, drops a letter that names no column or a
+  column whose values do not fit the role, and the refusal checks still run on the raw answer.
+- **The headings themselves.** Reads naturally, but any heading with a digit in it would get the
+  whole answer refused.
+
+**Selected:** letters in JSON. **Why:** it keeps the no-digit rule without exceptions and still
+works for any heading.

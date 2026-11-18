@@ -8,6 +8,8 @@
  * SUMMARY
  *
  *   - Hands the request to the one lookup and sends back what it answers.
+ *   - A signed-in person's "Save this plot" and "Look up again" come here too, so saving shares
+ *     the lookup's rate limit (../../../lib/plots.ts).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -15,12 +17,12 @@
  *     A POST handler always runs per request. The work is in lib/lookup.ts so it can be checked
  *     offline.
  *
- * → ../../../lib/lookup.ts
+ * → ../../../lib/lookup.ts, ../../../lib/plots.ts
  * → ../../../../scripts/lookup.test.mjs
  */
-import { lookup } from '@/lib/lookup'
+import { lookupOrSave } from '@/lib/plots'
 
 export async function POST(request: Request) {
-  const { status, body } = await lookup(request)
+  const { status, body } = await lookupOrSave(request)
   return Response.json(body, { status })
 }

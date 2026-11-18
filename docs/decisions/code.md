@@ -323,6 +323,34 @@ Vercel it does nothing.
 its options and silently does nothing for a pool it does not recognise, so
 `scripts/db-timeout.test.mjs` checks the app's pool is attached. It is marked experimental.
 
+## Saved plot files are kept in Neon Object Storage, through Amazon's S3 client
+
+**Decision.** Added 2026-11-18, as the owner chose on 2026-11-17 (plan 4, task 26). The plot file
+each saved result came from is kept in a private `uploads` bucket in Neon Object Storage, reached
+through `@aws-sdk/client-s3` 3.1166.0, pinned exactly, from one server-only module,
+`src/lib/storage.ts`. It passed plan 3's five checks, recorded below as run on 2026-11-18.
+
+**Why.** S3 is about evidence, so a saved result should show exactly what was checked. Neon's
+storage speaks the S3 protocol, and Amazon's client is the one Neon's documentation uses; the owner
+preferred it to the one-person `files-sdk` Neon's guide suggests. Neon's documentation lists every
+operation S3 uses (put, get, list, delete one or many) as supported, path-style addressing only.
+
+### @aws-sdk/client-s3 3.1166.0
+
+- **Licence:** Apache-2.0. Its 25 new dependencies are Apache-2.0, apart from one MIT and one 0BSD.
+- **Maintained by a known publisher:** Amazon Web Services, github.com/aws/aws-sdk-js-v3, released
+  by Amazon's own accounts.
+- **npm audit:** `npm audit --omit=dev` finds 0 vulnerabilities after the install.
+- **No install script:** none in it or in any of its new dependencies (checked in a clean folder).
+- **Pinned:** `"@aws-sdk/client-s3": "3.1166.0"` in `package.json`, with its integrity hash in the
+  lockfile. Published 2026-11-10, older than this machine's npm seven-day `min-release-age`, which
+  was left on; newer releases come almost daily and were too new.
+
+**Cost.** Twenty-six packages for four operations. A storage key opens every bucket on its Neon
+branch and the branches made from it, not one bucket. Neon expires nothing by itself, so every
+deletion of a plot, an account or an unused account deletes its files in code, and a database
+restore does not bring back files, nor does the nightly backup copy them.
+
 ## One shape for one idea
 
 **Decision.** One word per idea, everywhere: stored fields, types, variables and screen labels alike.

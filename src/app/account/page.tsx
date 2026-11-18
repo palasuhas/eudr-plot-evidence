@@ -1,0 +1,67 @@
+/**
+ * PURPOSE
+ *
+ *   The signed-in person's account: which address they are signed in with, how long an unused
+ *   account is kept, and the one button that erases the account and everything saved under it.
+ *
+ * SUMMARY
+ *
+ *   - The account's email address, and that an account unused for 12 months is erased without a
+ *     warning first.
+ *   - "Delete my account and data", after the password and a confirmation.
+ *   - Signed out: a line saying to sign in.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   The session is read inside Suspense, as ../plots/page.tsx does (cacheComponents).
+ *
+ * → ../../components/DeleteAccount.tsx, ../privacy/page.tsx, ../../lib/auth.ts
+ */
+import type { Metadata } from "next";
+import Link from "next/link";
+import { headers } from "next/headers";
+import { Suspense } from "react";
+import { signedInUser } from "@/lib/auth";
+import { DeleteAccount } from "@/components/DeleteAccount";
+import { LINK } from "@/components/ui";
+import { ACCOUNT, DELETE_ACCOUNT, INACTIVE_ERASED, PRIVACY, SIGN_IN_FOR_ACCOUNT } from "@/lib/wording";
+
+export const metadata: Metadata = {
+  title: "Your account · EUDR plot evidence",
+  description: "Your account, and how to delete it with everything saved under it.",
+  robots: { index: false },
+};
+
+export default function AccountPage() {
+  return (
+    <main className="w-full max-w-3xl px-6 pt-5 pb-10">
+      <h1 className="text-24 font-semibold">{ACCOUNT}</h1>
+      <Suspense fallback={<p className="mt-1 text-body">Reading your account…</p>}>
+        <Account />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Account() {
+  const user = await signedInUser(await headers());
+  if (!user) {
+    return (
+      <p className="mt-1 text-body" data-account-page="signed-out">
+        <Link href="/sign-in" className={LINK}>Sign in</Link> {SIGN_IN_FOR_ACCOUNT}
+      </p>
+    );
+  }
+  return (
+    <div className="mt-2 flex flex-col gap-6" data-account-page="signed-in">
+      <p className="text-body">
+        Signed in as <span className="font-medium text-ink">{user.email}</span>. {INACTIVE_ERASED}{" "}
+        <Link href="/privacy" className={LINK}>{PRIVACY}</Link>
+      </p>
+      <section className="flex flex-col gap-2">
+        <h2 className="text-17 font-semibold">{DELETE_ACCOUNT}</h2>
+        <DeleteAccount />
+      </section>
+    </div>
+  );
+}

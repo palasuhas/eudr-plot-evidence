@@ -214,3 +214,104 @@ export const queueForest = ({ forest, notCovered }: { forest: number; notCovered
   `${percent(forest)} Forest at the end of 2020${uncovered(notCovered)}`
 export const queueLoss = (hectares: number, notCovered: number) =>
   `${hectares.toLocaleString('en', { maximumSignificantDigits: hectares > 0 && hectares < 1 ? 2 : undefined, maximumFractionDigits: hectares >= 1 ? 2 : undefined })} ha lost since 2021${uncovered(notCovered)}`
+
+/* Saved plots (plan 4, task 8). */
+export const PLOT_NAME_LIMIT = 80
+export const MY_PLOTS = 'My plots'
+export const SAVE_PLOT = 'Save this plot'
+export const SAVING = 'Saving…'
+export const PLOT_NAME = 'Name for this plot'
+export const SIGN_IN_TO_SAVE = 'to save this plot and look it up again later.'
+export const SAVE_NOTE =
+  'Saving looks the plot up once more on the server and keeps that result, so what is kept is exactly what the maps answered.'
+export const savedAs = (name: string) => `Saved as "${name}". The result shown is the one kept.`
+export const NAME_NEEDED = `Give the plot a name of up to ${PLOT_NAME_LIMIT} characters.`
+export const SAVE_NEEDS_ACCOUNT = 'Saving a plot needs an account. Please sign in first.'
+export const ONLY_PLOTS_SAVED = 'Only a plot can be saved: draw an outline, drop a circle or give a file.'
+export const PLOT_NOT_SAVED = 'That plot is not among your saved plots.'
+export const NOT_FROM_THIS_SITE = 'That request did not come from this site, so nothing was changed.'
+export const SAVE_FAILED = 'The plot could not be saved just now. Please try again.'
+export const LOOK_UP_AGAIN = 'Look up again'
+export const DELETE_PLOT = 'Delete this plot'
+export const DELETE_FAILED = 'The plot could not be deleted just now. Please try again.'
+export const confirmDelete = (name: string) =>
+  `Delete "${name}" and every result saved for it? This cannot be undone.`
+export const NO_SAVED_PLOTS = 'No plots saved yet. Look up a plot, then press "Save this plot" under its result.'
+export const SIGN_IN_FOR_PLOTS = 'to see the plots you saved.'
+export const savedOn = (at: string) => `Saved result, looked up ${new Date(at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'long' })}.`
+export const savedCount = (results: number) => (results === 1 ? 'One saved result' : `${results.toLocaleString('en')} saved results`)
+/* A date the server writes, so in UTC with the zone named: the server cannot know the reader's zone. */
+export const utcDate = (at: string) =>
+  `${new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC`
+export const DOWNLOAD_RESULT_FILE = 'Download the plot file it came from'
+export const DOWNLOAD_FAILED = 'The plot file could not be fetched just now. Please try again.'
+export const NO_RESULT_FILE = 'Plot file: Not available, saved before files were kept.'
+/* A result whose file storage no longer holds, after a deletion that stopped partway (RV10-6). */
+export const RESULT_FILE_GONE = 'Plot file: Not available. Storage no longer holds the file this result came from.'
+export const RESULTS_HEADING = 'Saved results, newest first'
+/* The commit S3 ran on, shortened as git shows it; Not available on a machine that is not Vercel. */
+export const ranOn = (commit: string) => `S3 version (commit): ${commit === NOT_AVAILABLE ? NOT_AVAILABLE : commit.slice(0, 7)}.`
+
+/* Delete my data, and the privacy page (plan 4, task 9). */
+export const ACCOUNT = 'Your account'
+export const PRIVACY = 'Privacy'
+export const DELETE_ACCOUNT = 'Delete my account and data'
+export const DELETING = 'Deleting…'
+export const DELETE_ACCOUNT_WHAT =
+  'This erases your account, every plot you saved with each of its results, and your count of AI requests. It cannot be undone.'
+export const DELETE_ACCOUNT_PASSWORD = 'Your password, to confirm'
+export const CONFIRM_DELETE_ACCOUNT = 'Delete your account and everything saved under it? This cannot be undone.'
+export const WRONG_PASSWORD = 'That password does not match this account. Nothing was deleted.'
+export const DELETE_ACCOUNT_FAILED = 'Your account could not be deleted just now. Nothing was deleted. Please try again.'
+export const INACTIVE_ERASED =
+  'An account not used for 12 months is erased, with everything saved under it, without a warning first: S3 sends no email.'
+export const SIGN_IN_FOR_ACCOUNT = 'to see or delete your account.'
+
+/* The AI's wording (plan 4, tasks 16 to 18). Every AI text carries AI_LABEL (CLAUDE.md). */
+export const AI_LABEL = 'AI-generated'
+export const AI_ASKING = 'Asking the AI…'
+export const AI_NEEDS_ACCOUNT = 'needs an account.'
+export const AI_NEEDS_ACCOUNT_SENTENCE = 'The AI needs an account. Please sign in first.'
+export const AI_LIMIT_REACHED = "You have used all of today's AI requests. They start again tomorrow (UTC)."
+export const AI_FAILED = 'The AI could not answer just now. Everything else on this page still stands.'
+export const AI_REFUSED = "The AI's answer broke S3's rules for AI text, so it is not shown. You can ask again."
+export const AI_BAD_REQUEST = 'That request could not be read. Please try again from the page.'
+export const EXPLAIN_ERRORS = 'Explain in plain words'
+export const FIND_COLUMNS = 'Find the location columns'
+export const COLUMNS_FILLED =
+  "The choices below are filled in with the AI's suggestion. Check each one: nothing is built until you press the button."
+
+/* "Sum up in words" (s13, plan 4, task 18). Code puts each map's answer in one category, and code
+ * decides whether the maps disagree; the AI only puts these into sentences. The category words hold
+ * no digit, so the AI is never handed a number to repeat. */
+export const SUM_UP = 'Sum up in words'
+export const GFC2020_CATEGORIES = {
+  forest: 'labels some or all of the plot as forest at the end of its reference year',
+  'no-forest': 'labels none of the plot as forest at the end of its reference year',
+  'not-covered': 'does not cover the plot',
+  'not-available': 'gave no answer for the plot',
+} as const
+export const HANSEN_CATEGORIES = {
+  loss: 'records tree cover loss inside the plot in the years after that',
+  'no-loss': 'records no tree cover loss inside the plot in the years after that',
+  'not-covered': 'does not cover the plot',
+  'not-available': 'gave no answer for the plot',
+} as const
+export type PlotCategories = { gfc2020: keyof typeof GFC2020_CATEGORIES; hansen: keyof typeof HANSEN_CATEGORIES }
+
+/** Code's category for each map's answer. Typed loosely so the browser and the server share it. */
+export function plotCategories(answer: {
+  gfc2020: { value: { forest: number; notCovered: number } | typeof NOT_AVAILABLE }
+  hansen: { value: { years: { hectares: number }[]; notCovered: number } | typeof NOT_AVAILABLE }
+}): PlotCategories {
+  const g = answer.gfc2020.value
+  const h = answer.hansen.value
+  return {
+    gfc2020: g === NOT_AVAILABLE ? 'not-available' : g.notCovered >= 1 ? 'not-covered' : g.forest > 0 ? 'forest' : 'no-forest',
+    hansen: h === NOT_AVAILABLE ? 'not-available' : h.notCovered >= 1 ? 'not-covered' : h.years.some((y) => y.hectares > 0) ? 'loss' : 'no-loss',
+  }
+}
+
+/** Code's written rule: the maps disagree when the forest map shows no forest on the plot but the
+ * loss map records tree cover lost there afterwards. */
+export const mapsDisagree = ({ gfc2020, hansen }: PlotCategories) => gfc2020 === 'no-forest' && hansen === 'loss'

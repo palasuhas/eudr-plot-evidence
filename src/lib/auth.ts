@@ -13,6 +13,7 @@
  *     reset; the sign-up page says so.
  *   - Repeated sign-in attempts are slowed by rate limits counted in the database, so they hold
  *     across every server instance.
+ *   - A person can delete their own account, which erases everything saved under it.
  *   - asSignedInUser hands the signed-in person's id to the database helper; signed out, it
  *     returns null and nothing is asked of the database.
  *
@@ -34,7 +35,17 @@
  *   rateLimit: storage 'database'
  *     Its own rules (a few sign-in attempts per ten seconds per address), counted in
  *     auth."rateLimit". They apply to requests through /api/auth/*, not to auth.api calls made on
- *     the server, so the forms post to those routes.
+ *     the server, so the forms post to those routes. /delete-user answers "wrong password", so it
+ *     gets sign-in's limit of three a ten seconds instead of the default hundred (SA10-2).
+ *   user.deleteUser (task 9)
+ *     Better Auth's own /api/auth/delete-user, so deleting an account gets its rate limits and
+ *     origin check. It deletes the sessions, the sign-in record and the account; migration 0005's
+ *     foreign keys cascade to every saved plot, result and AI-call count. beforeDelete deletes every
+ *     file under the account's id first (./storage.ts); if that fails, Better Auth deletes nothing.
+ *   hooks.before: no delete without the password (SA10-1)
+ *     Better Auth alone accepts a delete with no password from a session under a day old (its
+ *     freshAge). The hook refuses it, so a stolen cookie or an unlocked computer cannot erase an
+ *     account. Setting freshAge to 0 would not do this: in 1.7.19 it skips the age check instead.
  *   telemetry: { enabled: false }
  *     Better Auth 1.7.19's telemetry is off by default; this states it. The environment variable
  *     BETTER_AUTH_TELEMETRY could still turn it on: it is set nowhere.
@@ -57,11 +68,13 @@
  */
 import 'server-only'
 import { betterAuth } from 'better-auth'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { getSessionCookie } from 'better-auth/cookies'
 import { attachDatabasePool } from '@vercel/functions'
 import pg from 'pg'
 import type { PoolClient } from 'pg'
 import { asUser, CONNECT_TIMEOUT_MS } from './db'
+import { deleteFiles } from './storage'
 
 const vercelHosts = [
   process.env.VERCEL_URL,
@@ -84,7 +97,17 @@ const makeAuth = () => betterAuth({
     ? { allowedHosts: vercelHosts, protocol: 'https' }
     : { allowedHosts: ['localhost:*', '127.0.0.1:*'], protocol: 'http' },
   emailAndPassword: { enabled: true },
-  rateLimit: { enabled: true, storage: 'database' },
+  /* The files go first: if they cannot be deleted, the account stays and the person can try again (task 26). */
+  user: { deleteUser: { enabled: true, beforeDelete: user => deleteFiles(`${user.id}/`) } },
+  hooks: {
+    before: createAuthMiddleware(async ctx => {
+      const password = (ctx.body as { password?: unknown } | undefined)?.password
+      if (ctx.path === '/delete-user' && (typeof password !== 'string' || password === '')) {
+        throw new APIError('BAD_REQUEST', { code: 'PASSWORD_REQUIRED', message: 'Deleting an account needs its password.' })
+      }
+    }),
+  },
+  rateLimit: { enabled: true, storage: 'database', customRules: { '/delete-user': { window: 10, max: 3 } } },
   telemetry: { enabled: false },
 })
 
@@ -108,4 +131,16 @@ export async function asSignedInUser<T>(
 ): Promise<T | null> {
   const user = await signedInUser(requestHeaders)
   return user ? asUser(user.id, work) : null
+}
+
+/** A change must come from this site's own page: the browser's Origin names the host it was sent
+ * to. Better Auth checks its own routes; S3's routes that change data or spend money check this. */
+export function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin')
+  if (!origin) return false
+  try {
+    return new URL(origin).host === request.headers.get('host')
+  } catch {
+    return false
+  }
 }

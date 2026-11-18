@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-17._
+_Updated 2026-11-18._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only.
@@ -259,7 +259,9 @@ Waiting on the owner:
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
   - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
-    owner pasted it into `.env.local` and Vercel. The owner also published one shared rule, *Rate limit the costly routes*, 40 calls a minute per visitor on `/api/lookup`,
+    owner pasted it into `.env.local`; **Vercel does not have it** (`vercel env ls`, 2026-11-18,
+    PR #10's review, DEP10-1), so every AI button fails on a preview until the owner adds it, type
+    Secret. The owner also published one shared rule, *Rate limit the costly routes*, 40 calls a minute per visitor on `/api/lookup`,
     `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` (plan 3's task 8,
     FIN-SEC-L6, P4S-M2), and the session's check passed on the live site. Steps are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
@@ -291,6 +293,13 @@ Waiting on the owner:
     read before the merge. Carried: PR7-17 to task 6, PR7-9 to task 7, PR7-10 to task 21; all in
     plan 4's task list.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
+  - **From the third unattended run, 2026-11-18** (tasks 8, 9, 26 on `plan/finish` locally; 16, 17,
+    18 and the wrap-up on `task/finish/wrap-up-3`, offered as one pull request into `plan/finish`):
+    merge that pull request once PR #9's review frees `plan/finish`; migration 0007 on dev `main`
+    and `preview`; `preview`'s setup label, very likely cleared by the reset for the bucket; the AI
+    model (Q17); and the wrap-up's open findings (SEC3-3, DR3-2, DR3-3, DR3-4, DR3-6), each with a
+    recommendation in plan 4's task list. The kids'-explainer session asks for a line in task 21
+    pointing to plan 7's task 8, the launch-key check.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
     decide the wrap-up's open items: how the whole-file lookup should share the one request helper
@@ -322,8 +331,37 @@ Waiting on the owner, from plan 2's unattended run:
 - Before launch: a separate Copernicus client for Preview (plan 4, task 21), so a leaked preview
   cannot spend the live site's allowance. `CDSE_CLIENT_SECRET` is marked Sensitive in both scopes
   (owner, 2026-11-13).
+- Plan 7, stronger fences for the coding agent, approved 2026-11-18, nothing started. The
+  owner's tasks are 5 (GitHub's rule on `main`, which can start now) and 6, 7 and 10, which wait.
+  Its one open question is whether the agent may read the key box. Task 5 is a different rule from
+  the optional branch protection above: it blocks force-pushes and deleting `main`, not an
+  unchecked merge.
 
 ## Not verified
+
+**The third unattended run of plan 4, 2026-11-18, on Node.js 26.13.1:** tasks 8 (saved plots), 9
+(delete my data, the account and privacy pages) and 26 (each saved result keeps its plot file in
+Neon Object Storage, migration 0007, `@aws-sdk/client-s3` 3.1166.0) merged into `plan/finish`.
+Tasks 16, 17 and 18 (the AI module through OpenRouter with "Explain in plain words", "Find the
+location columns" and "Sum up in words") are done on stacked branches,
+`task/finish/16-ai-explain`, `task/finish/17-ai-columns` and `task/finish/18-ai-summary`, **not
+merged into `plan/finish`**: partway through the run that branch was checked out in another
+worktree (`pr9`, apparently the session reviewing PR #9), so the run stopped writing to it. On
+`local`, where the run applied 0007 and wrote back `local`'s setup label (the owner's reset for the
+bucket had cleared it): saved plots 20 of 20, delete-account 8 of 8, result files 13 of 13, the
+erasure 9 of 9, the AI daily limit 5 of 5, sign-in and row rules pass; `npm test` passes; every
+browser check named in the task rows passes in a sealed headless Chrome on a local production
+build. Live AI requests for the run cost under a tenth of a cent in all. **Waiting for the owner:**
+merging the three AI branches into `plan/finish` once the PR #9 review frees it; migration 0007 on
+`preview` and `main`; `preview`'s setup label, very likely cleared by the same reset; whether the
+AI model is right (Q17: the key's guardrail blocks Anthropic's current models, so it is OpenAI's
+GPT-6 Luna). The questions are Q14 to Q19 in [`finish-questions.md`](plans/4-finish/finish-questions.md).
+
+**The Inside S3 page and plan 7, 2026-11-18:** the page was looked at in a sealed headless Chrome
+at 1280, 720 and 390 wide, in both themes, with no script error and no sideways scroll. Not
+verified: how it looks in the claude.ai viewer, its play button, and its tooltip in dark mode.
+Plan 7's rule forms come from Claude Code's documentation and were never tried here, and that a
+merge into `main` goes live rests on this file's own record of `b4d7b73`.
 
 **PR #7's review fixes, 2026-11-17, on `plan/finish` at `0546e1f`, merged into `main` at `f4f50e0`,
 on Node.js 26.13.1:** `npm test` 172 pass and 1 skipped; lint and type check pass; the build passes on
@@ -609,6 +647,9 @@ index.
 
 | Commit | What |
 | --- | --- |
+| plan 7 | [Plan 7, stronger fences for the coding agent](plans/7-agent-fences/agent-fences.md), written from A1 to A5 with the owner's ten choices (P7D-1 to P7D-10): `main` keeps docs and small merges and loses force-pushes and deletion; code that reaches `main` without a pull request fails a check and emails the owner; the agent gets one smaller GitHub key for every project on the laptop, renewed every 90 days; the `vercel` tool is signed out after plan 4's runs; the key box is measured before it is decided. Found while planning: the agent's GitHub login is the owner's, with admin rights, not a collaborator's as `agent-access.md` says. Approved by the owner 2026-11-18, nothing started, 10 tasks, one open question |
+| `814d38e` | `inside-s3.html` replaced by an illustrated second version, kept as a new private [Inside S3](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) artifact: the app as a house of windows and doors, one lookup played step by step, the agent's key rack, and a game showing which fence stops which action. It loads Motion and Rough Notation from a CDN; nothing was added to the app. Looked at in a sealed headless Chrome at three widths and both themes, not in the claude.ai viewer (2026-11-18). The first version's artifact, linked in the row below, still exists |
+| `553524d` | `architecture.md` gains an endpoints table; new `agent-access.md` on what a coding agent can reach and what stops it; `inside-s3.html` draws both as one picture page, kept as the private [Inside S3](https://claude.ai/artifact/SPacviER2psNNBjEQ1V156) artifact (2026-11-18). Five ways to tighten the agent's access, A1 to A5, wait for the owner |
 | `f4f50e0` | Plan 4's tasks 2, 4 and 5 merged through PR #7 after a diff and three security reviews; its fixes stop a dropped database connection crashing the server, hide a malformed connection string, make saved results unchangeable (migration 0004), tighten the firewall check and grow the row-rules check to 20 |
 | `4ec498d` | `samples/`: sample files to try the app by hand: a clean plot file, one plot per file-check fault, a broken file and a CSV with bad rows; each checked against the app's code, not in a browser |
 | `e40655b` | `architecture.md` brought up to date: the three pages (look-up, `/check`, `/method`), the routes still without a rate limit, and a new section on uploading a file (`2a57a24`, `e40655b`) |

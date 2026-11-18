@@ -37,6 +37,8 @@ import { SENTINEL2_SOURCE } from './sources/sentinel2'
 import { EU_RISK_SOURCE, TMF_COUNTRY_SOURCE, HANSEN_COUNTRY_SOURCE } from './countries'
 import { EVIDENCE_LABEL, BACKGROUND_LABEL } from './wording'
 
+import { MODEL } from './ai'
+
 export const SERVERS_IN = 'Frankfurt'
 
 type Source = {
@@ -108,7 +110,11 @@ export const NOT_YET_READ =
 export const SERVICES = [
   {
     name: 'Vercel',
-    says: ` hosts S3. Its servers in ${SERVERS_IN} run every lookup, and it sees every request to the site, such as your address on the internet and the plot or country you sent. S3 keeps none of it after answering.`,
+    says: ` hosts S3. Its servers in ${SERVERS_IN} run every lookup, and it sees every request to the site, such as your address on the internet and the plot or country you sent. S3 keeps none of it after answering, unless you save the plot.`,
+  },
+  {
+    name: 'Neon',
+    says: ` holds S3's database, in ${SERVERS_IN}. If you make an account, Neon stores your email address, a scrambled form of your password, your sign-ins and how many AI requests you made each day. If you save a plot, it also stores its outline and each saved result, under your account. Without an account it stores only a count of recent sign-in attempts from your address on the internet, to slow down password guessing.`,
   },
   {
     name: 'JRC, the European Commission\'s Joint Research Centre,',
@@ -129,4 +135,24 @@ export const SERVICES = [
 ] as const
 
 export const NOTHING_KEPT =
-  'S3 stores no plot, no country and no lookup. It keeps no account, and it writes nothing about a plot to its logs.'
+  'S3 stores no plot, no country and no lookup unless you have an account and save a plot; the privacy page lists what is kept then. It writes nothing about a plot to its logs.'
+
+/* The AI (plan 4, tasks 16 to 18): who answers, and exactly what each button sends. The model is ai.ts's own constant, so the page cannot name another. */
+export const AI_SERVICE = {
+  name: 'OpenRouter',
+  says: ` passes S3's AI requests to the model ${MODEL}, made by OpenAI, and is told to use only providers that do not keep or train on what is sent. The AI only rewords what S3's code already found; every AI text is labelled AI-generated, and S3 refuses any AI text holding a number or a verdict. It is for signed-in people only, a limited number of times a day.`,
+}
+export const AI_JOBS = [
+  {
+    button: 'Explain in plain words',
+    sends: "The error codes the file check found, each with S3's own sentence for it, and the EU field names involved. Never a coordinate, a plot name or a producer name.",
+  },
+  {
+    button: 'Sum up in words',
+    sends: "Each map's name and S3's one-line category for its answer, such as \"labels some or all of the plot as forest\", and whether S3's rule found the two maps disagreeing. Never a coordinate, an area, a percentage, a year or the country.",
+  },
+  {
+    button: 'Find the location columns',
+    sends: "Each spreadsheet column's heading, which is the sheet's top row, and what S3's code says its values look like (latitudes, longitudes, areas or text) with how many cells are blank. If the top row looks like data rather than headings, every heading is sent blank. Never a cell's value.",
+  },
+] as const

@@ -8,9 +8,10 @@
 #
 #   - Runs at 02:30 UTC every night, and on demand from the Actions tab.
 #   - Dumps production with pg_dump 18, matching Neon's Postgres 18, and uploads one dated file.
-#   - Only after the upload succeeds, runs db/jobs/erase-inactive.sql and logs how many accounts it
-#     erased, never who.
-#   - Holds no secret in the file: each comes from the repository's GitHub secrets, set by the owner.
+#   - Only after the upload succeeds, runs db/jobs/erase-inactive.mjs, which erases the accounts with
+#     their plot files and logs how many, never who.
+#   - Holds no secret in the file: each comes from the `backup` environment's GitHub secrets, set by
+#     the owner, which only the `main` branch may use.
 #
 # THE DETAIL, FOR DEVELOPERS
 #
@@ -22,6 +23,10 @@
 #       erasure need it. R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY: an R2 API token limited to the
 #       bucket. R2_ENDPOINT: https://<account id>.r2.cloudflarestorage.com. R2_BUCKET: its name.
 #     The bucket deletes files older than 30 days by its own rule, so this job never deletes one.
+#     UPLOADS_ACCESS_KEY_ID, UPLOADS_SECRET_ACCESS_KEY, UPLOADS_ENDPOINT, UPLOADS_REGION: a Neon
+#       storage key and address for production's `uploads` bucket (plan 4, task 26; made in task
+#       21). Given to the erasure step only, as the AWS_* names src/lib/storage.ts reads, so the
+#       R2 key above never reaches it.
 #   pg_dump --format=custom
 #     Compressed, and pg_restore can restore it table by table (task 10, step 4).
 #   postgresql-client-18 from the PostgreSQL project's apt repository
@@ -32,12 +37,28 @@
 #   set -euo pipefail, and no `set -x`
 #     A failed dump stops the job before anything is erased, and no command line, with its
 #     connection string, is echoed to the log.
+#   rm -f "$file" after the upload (PR #10 review, SEC10-3)
+#     The dump is the whole production database; it leaves the runner's disk before the next step
+#     runs downloaded packages.
+#   Node and npm ci --omit=dev (RV10-10)
+#     The erasure step runs the app's own storage code, so it installs the locked runtime packages
+#     only, without their install scripts, before it runs.
+#   Secrets per step (wrap-up, SEC3-4)
+#     Each secret is given only to the step that uses it, so the package install sees none.
+#   environment: backup (DEP10-3)
+#     A repository secret can be read by any workflow on any branch someone with push rights writes.
+#     The secrets live in the `backup` environment instead, whose deployment-branch rule lets only
+#     `main` use it. No required reviewer, so the nightly run still runs alone. Not `production`:
+#     Vercel's GitHub app keeps deployments under that name.
+#   Actions pinned to a full commit (DEP10-4)
+#     A tag such as v4 can be moved by whoever controls it; a commit cannot. The version is in the
+#     comment beside each.
 #   permissions: contents: read
 #     The token GitHub gives the run can read the repository and nothing else.
 #   concurrency
 #     Two runs at once (a manual run during the nightly one) would dump twice and erase twice.
 #
-# → ../../db/jobs/erase-inactive.sql
+# → ../../db/jobs/erase-inactive.mjs, ../../db/jobs/erase-inactive.sql
 # → ../../scripts/erase-inactive-check.mjs
 # → ../../docs/plans/4-finish/finish-tasks.md
 name: backup
@@ -58,15 +79,9 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      AWS_DEFAULT_REGION: auto
-      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    environment: backup
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install pg_dump 18
         run: |
@@ -79,15 +94,33 @@ jobs:
           /usr/lib/postgresql/18/bin/pg_dump --version
 
       - name: Dump production and upload it to R2
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: |
           set -euo pipefail
           file="eudr-plot-prod-$(date -u +%Y-%m-%d).dump"
           /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner --file="$file" "$DATABASE_URL"
           aws s3 cp "$file" "s3://$R2_BUCKET/$file" --endpoint-url "$R2_ENDPOINT" --only-show-errors
           echo "uploaded $file ($(stat -c %s "$file") bytes)"
+          rm -f "$file"
 
-      - name: Erase accounts unused for 12 months
-        run: |
-          set -euo pipefail
-          erased=$(/usr/lib/postgresql/18/bin/psql "$DATABASE_URL" --no-psqlrc --quiet --tuples-only --no-align -v ON_ERROR_STOP=1 -f db/jobs/erase-inactive.sql)
-          echo "erased $erased accounts"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Install the locked runtime packages
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
+      - name: Erase accounts unused for 12 months, with their files
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.UPLOADS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.UPLOADS_SECRET_ACCESS_KEY }}
+          AWS_ENDPOINT_URL_S3: ${{ secrets.UPLOADS_ENDPOINT }}
+          AWS_REGION: ${{ secrets.UPLOADS_REGION }}
+        run: node --conditions=react-server --import ./scripts/bundler-resolve.mjs db/jobs/erase-inactive.mjs

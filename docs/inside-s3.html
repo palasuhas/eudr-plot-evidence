@@ -1,0 +1,570 @@
+<title>Inside S3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Public+Sans:wght@400;600&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout: a picture book in two parts. Each scene is one drawing under a heading and one line; the detail lives in black tooltips.
+   Brown = people, plum = the app's own, green = outside helpers, dashed = locked or later. Colours and body face are the S3 app's own tokens. */
+:root{
+  --canvas:#fafaf7; --surface:#f4f1ea; --ink:#2e1e22; --body:#4f3e42; --muted:#62584d; --line:#dfd7cd; --outline:#8b7b69;
+  --plum:#6a3a75; --plum-soft:#e9e0ea; --on-plum:#ffffff;
+  --green:#206f41; --green-soft:#dbe6dd; --brown:#7b5c35; --brown-soft:#ebe5d9; --red:#bc242c;
+  --tip:#0b0b0b; --tip-ink:#ffffff; --tip-rim:transparent;
+  --display:"Gabarito","Public Sans",ui-sans-serif,system-ui,sans-serif;
+  --text:"Public Sans",ui-sans-serif,system-ui,sans-serif;
+  --hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+  --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  --ease:cubic-bezier(.25,1,.5,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --canvas:#171410; --surface:#25221c; --ink:#f0e6e8; --body:#d8cbce; --muted:#b5ab9d; --line:#36332d; --outline:#8b8072;
+  --plum:#c9a2d6; --plum-soft:#352c36; --on-plum:#171410;
+  --green:#45b674; --green-soft:#1f3024; --brown:#c29b6a; --brown-soft:#332b1f; --red:#f57e83;
+  --tip-rim:#414141; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --canvas:#171410; --surface:#25221c; --ink:#f0e6e8; --body:#d8cbce; --muted:#b5ab9d; --line:#36332d; --outline:#8b8072;
+  --plum:#c9a2d6; --plum-soft:#352c36; --on-plum:#171410;
+  --green:#45b674; --green-soft:#1f3024; --brown:#c29b6a; --brown-soft:#332b1f; --red:#f57e83;
+  --tip-rim:#414141; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--canvas);color:var(--body);font:16px/1.5 var(--text);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:56px 72px}
+main{max-width:980px;margin:0 auto;display:grid;gap:96px}
+h1,h2{font-family:var(--display);font-weight:800;color:var(--ink);letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(3rem,10vw,5.5rem);line-height:.92}
+h1 span{color:var(--plum)}
+h2{font-size:clamp(1.7rem,4.6vw,2.4rem);line-height:1.05}
+p{margin:0;max-width:56ch}
+section,header{display:grid;gap:20px;min-width:0}
+.lede{font-size:1.08rem}
+.part{font:600 1.7rem/1 var(--hand);color:var(--plum)}
+.hand{font:600 1.25rem/1.1 var(--hand);color:var(--plum)}
+.hint{font-size:.875rem;color:var(--muted)}
+code{font:.82em var(--mono)}
+.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit}
+[data-tip]{cursor:help;border-radius:10px}
+[data-tip]:focus-visible,input:focus-visible,.play:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+.ico{display:grid;place-items:center;flex:none;font-size:26px;transition:transform .18s var(--ease)}
+[data-tip]:hover .ico{transform:translateY(-3px)}
+.you .ico{background:var(--brown-soft);color:var(--brown);border-radius:50%}
+.app .ico{background:var(--plum-soft);color:var(--plum);border-radius:50%}
+.out .ico{background:var(--green-soft);color:var(--green);border-radius:14px}
+
+/* hero: the whole trip as a relay */
+.flow{display:flex;align-items:flex-start;max-width:620px}
+.stop{flex:none;width:86px;display:grid;justify-items:center;gap:8px;font-size:.8125rem;font-weight:600;color:var(--ink);text-align:center;line-height:1.25}
+.stop .ico{width:64px;height:64px;font-size:30px}
+.relay{flex:1;min-width:14px;height:64px;position:relative}
+.relay::before{content:"";position:absolute;inset:50% 2px auto;border-top:2px dotted var(--outline)}
+.relay::after{content:"";position:absolute;left:0;top:calc(50% - 4px);width:9px;height:9px;border-radius:50%;background:var(--plum);opacity:0;animation:relay 3.6s linear infinite}
+.relay:nth-of-type(2)::after{animation-delay:1.2s}.relay:nth-of-type(3)::after{animation-delay:2.4s}
+@keyframes relay{0%{left:0;opacity:0}4%{opacity:1}30%{left:calc(100% - 9px);opacity:1}34%,100%{left:calc(100% - 9px);opacity:0}}
+@media (max-width:480px){.stop{width:70px}.stop .ico{width:52px;height:52px;font-size:25px}.relay{height:52px}}
+
+/* scene 1: the house. windows = pages, doors = endpoints, squares = outside helpers */
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.8125rem;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:block;flex:none;border:2px solid var(--plum)}
+.legend .lw{width:20px;height:15px;border-radius:3px;border-top-width:5px}
+.legend .ld{width:15px;height:19px;border-radius:9px 9px 2px 2px}
+.legend .lh{width:17px;height:17px;border-radius:5px;border:0;background:var(--green-soft);outline:2px solid var(--green);outline-offset:-2px}
+.legend .i{font-size:19px;color:var(--ink)}
+.town{position:relative;display:grid;grid-template-columns:104px minmax(0,1fr) 196px;gap:44px;align-items:center}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wires path{fill:none;stroke:var(--outline);stroke-width:1.5;opacity:.5;transition:opacity .2s}
+.wires path.later{stroke-dasharray:3 6}
+.town.focus .wires path{opacity:.14}
+.town.focus .wires path.lit{stroke:var(--plum);stroke-width:2.5;opacity:1}
+.wires circle{fill:var(--plum)}
+.town [data-id]{position:relative;z-index:1;transition:opacity .2s,transform .18s var(--ease)}
+.town.focus [data-id]:not(.lit){opacity:.3}
+.col{display:grid;gap:22px;min-width:0}
+.who{display:grid;justify-items:center;gap:6px;font-size:.8125rem;font-weight:600;color:var(--ink);text-align:center;line-height:1.2}
+.who .ico{width:56px;height:56px}
+.help{display:flex;align-items:center;gap:10px;font-size:.875rem;line-height:1.25;color:var(--ink)}
+.help .ico{width:46px;height:46px;font-size:24px}
+.help b{display:block;font-weight:600}.help small{display:block;font-size:.75rem;color:var(--muted)}
+.help.later .ico{background:none;border:2px dashed var(--outline);color:var(--muted)}.help.later{color:var(--muted)}
+.house{display:grid;min-width:0}
+.roof{display:block;width:100%;height:46px;fill:var(--plum-soft)}
+.rooms{background:var(--plum-soft);border-radius:0 0 22px 22px;padding:4px 22px 24px;display:grid;grid-template-columns:minmax(0,148px) minmax(0,1fr);gap:18px 52px;align-items:center}
+.plate{grid-column:1/-1;justify-self:center;font:700 1rem var(--display);color:var(--plum)}
+.plate small{font:400 .8125rem var(--text);color:var(--muted)}
+.pages{display:grid;gap:14px}
+.win{position:relative;display:grid;gap:1px;padding:21px 12px 9px;background:var(--canvas);border:2px solid var(--plum);border-radius:8px;min-width:0;color:var(--ink)}
+.win::before{content:"";position:absolute;inset:0 0 auto;height:12px;background:var(--plum)}
+.win::after{content:"";position:absolute;left:7px;top:4px;width:4px;height:4px;border-radius:50%;background:var(--canvas);box-shadow:8px 0 var(--canvas),16px 0 var(--canvas)}
+.win b{font-size:.875rem;font-weight:600;line-height:1.2}.win code{color:var(--muted)}
+.doors{display:grid;grid-template-columns:2fr 1fr;gap:30px;max-width:330px;justify-self:end;width:100%;align-items:start}
+.grp{display:grid;gap:14px;min-width:0}
+.grp .hand{text-align:center}
+.set{display:grid;gap:18px 12px}.grp.stay .set{grid-template-columns:1fr 1fr}
+.door{display:grid;align-content:end;justify-items:center;gap:3px;height:80px;padding:0 4px 9px;background:var(--canvas);border:2px solid var(--plum);
+  border-radius:42px 42px 6px 6px;font-size:.75rem;font-weight:600;color:var(--ink);line-height:1.1;min-width:0;text-align:center}
+.door>.i{font-size:20px;color:var(--plum)}
+.door.exit{background:var(--plum);color:var(--on-plum)}.door.exit>.i{color:var(--on-plum)}
+.door .guard{position:absolute;top:-12px;left:calc(50% - 12px);width:24px;height:24px;border-radius:50%;background:var(--canvas);color:var(--ink);display:grid;place-items:center;font-size:17px}
+.door:hover,.win:hover{transform:translateY(-3px)}
+@media (max-width:940px){
+  .town{grid-template-columns:minmax(0,1fr);gap:40px}
+  .town>.col.people{display:flex;justify-content:center;gap:56px}
+  .town>.col.helpers{grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:16px}
+}
+@media (max-width:600px){
+  .rooms{grid-template-columns:minmax(0,1fr);padding:4px 14px 20px;gap:22px}
+  .pages{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.win{padding:19px 7px 7px}.win b{font-size:.8125rem}
+  .wires path{opacity:.25}
+  .doors{max-width:none;gap:18px}.set{gap:18px 8px}
+}
+
+/* scene 2: one lookup, four stations */
+.trip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:n}
+.trip li{counter-increment:n;position:relative;transition:opacity .25s}
+.trip.playing li:not(.on){opacity:.3}
+.st{display:grid;justify-items:start;gap:4px;width:100%;color:var(--ink)}
+.st::before{content:counter(n);position:absolute;left:-6px;top:-6px;z-index:1;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--canvas);display:grid;place-items:center;font:700 .875rem var(--display)}
+.art{width:100%;max-width:150px;height:auto;display:block;margin-bottom:6px}
+.st b{font:700 1.05rem/1.15 var(--display)}.st small{font-size:.8125rem;color:var(--muted);line-height:1.3}
+.trip li.on .lit{animation:blink .5s 3}
+@keyframes blink{50%{opacity:.2}}
+.playrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.play{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px 0 16px;border-radius:22px;background:var(--plum);color:var(--on-plum);font-weight:600;cursor:pointer;transition:transform .15s var(--ease)}
+.play:hover{transform:translateY(-2px)}.play:disabled{opacity:.5;cursor:default;transform:none}
+.play .i{fill:currentColor;stroke:none;font-size:16px}
+#cap{font-size:1rem;color:var(--ink);min-height:1.5em}
+.f-canvas{fill:var(--canvas)}.f-plum{fill:var(--plum)}.f-plum-soft{fill:var(--plum-soft)}.f-green{fill:var(--green)}.f-green-soft{fill:var(--green-soft)}.f-brown-soft{fill:var(--brown-soft)}.f-ink{fill:var(--ink)}
+.s{stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.s-plum{stroke:var(--plum)}.s-green{stroke:var(--green)}.s-brown{stroke:var(--brown)}.s-ink{stroke:var(--ink)}.s-soft{stroke:var(--outline)}
+.art text{font:700 15px var(--display);fill:var(--ink)}
+@media (max-width:640px){.trip{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}}
+
+/* scene 3: house rules */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:28px 20px}
+.fig{display:grid;gap:2px;align-content:start;border-top:3px solid var(--ink);padding-top:10px;border-radius:0}
+.fig b{font:800 clamp(2.6rem,7vw,3.4rem)/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.fig b i{font:700 .42em var(--display);font-style:normal;margin-left:.15em;color:var(--plum)}
+.fig span{font-size:.875rem;color:var(--muted)}
+.fig:hover b{color:var(--plum)}
+
+/* scene 4: how a change moves in */
+.ship{display:flex;align-items:center;gap:6px}
+.fork{width:64px;height:112px;flex:none;fill:none;stroke:var(--outline);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round}
+.pair{display:grid;gap:22px}
+
+/* scene 5: the key rack */
+.rack{display:grid;grid-template-columns:132px minmax(0,1fr);gap:28px;align-items:start}
+.bot{display:grid;justify-items:center;gap:4px;text-align:center;color:var(--ink);line-height:1.2}
+.bot .ico{width:96px;height:96px;font-size:54px;margin-bottom:6px}
+.bot b{font:700 1.05rem var(--display)}.bot small{font-size:.8125rem;color:var(--muted)}
+.rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));row-gap:26px}
+.key{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;padding:18px 4px 0;border-top:5px solid var(--outline);border-radius:0;text-align:center;font-size:.8125rem;font-weight:600;line-height:1.2;color:var(--ink)}
+.key::before{content:"";position:absolute;top:0;left:calc(50% - 1px);width:2px;height:18px;background:var(--outline)}
+.key .hang{font-size:44px;transform:rotate(90deg);transform-origin:50% 30%;transition:transform .5s var(--ease);color:var(--ink)}
+.key:hover .hang{transform:rotate(72deg)}
+.key.svc .hang{color:var(--green)}.key.box .hang{color:var(--plum)}
+.key small{font-weight:400;font-size:.75rem;color:var(--muted)}
+.key.none .hang{color:var(--outline);stroke-dasharray:2 3.4}
+.key.none .lk{font-size:22px;color:var(--green);margin-top:-2px}
+.kn{display:grid;justify-items:center;gap:4px;padding:2px 8px 12px}.key .hand{margin-top:8px}
+@media (max-width:640px){.rack{grid-template-columns:minmax(0,1fr)}.bot{grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:14px;align-items:center}
+  .bot .ico{grid-row:span 2;width:64px;height:64px;font-size:38px;margin:0}.bot b{align-self:end}.bot small{align-self:start}}
+
+/* scene 6: the fence toy */
+.stage{background:var(--surface);border-radius:20px;padding:26px 22px;display:grid;gap:26px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;border:0;margin:0;padding:0;min-width:0}
+.acts legend{font:600 1.25rem var(--hand);color:var(--plum);padding:0 0 6px}
+.acts label{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:.9375rem;color:var(--ink)}
+.acts label:hover{background:var(--canvas)}
+.acts label:has(:checked){background:var(--canvas);font-weight:600;box-shadow:inset 0 0 0 2px var(--plum)}
+input[type=radio],input[type=checkbox]{accent-color:var(--plum);width:18px;height:18px;margin:0;flex:none}
+.run{position:relative;display:grid;grid-template-columns:40px repeat(3,minmax(0,1fr)) 76px;justify-items:center;align-items:start}
+.run::before{content:"";position:absolute;inset:27px 0 auto;border-top:2px dotted var(--outline)}
+.fence{display:grid;justify-items:center;gap:3px;text-align:center;line-height:1.2;grid-row:1}
+.fence:nth-of-type(1){grid-column:2}.fence:nth-of-type(2){grid-column:3}.fence:nth-of-type(3){grid-column:4}.fence.goal{grid-column:5}
+.pic{position:relative;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:32px;background:var(--surface);border:2px dashed var(--outline);color:var(--outline);margin-bottom:5px;transition:transform .35s var(--ease),background .2s,color .2s}
+.fence b{font:700 1rem var(--display);color:var(--ink)}
+.fence small{font-size:.75rem;color:var(--muted)}
+.fence em{font:600 .75rem var(--text);font-style:normal;margin-top:3px;padding:2px 8px;border-radius:10px;color:var(--muted)}
+.fence[data-s=up] .pic{border-style:solid;border-color:transparent}
+.fence[data-f=p][data-s=up] .pic{background:var(--brown-soft);color:var(--brown)}
+.fence[data-f=g][data-s=up] .pic{background:var(--plum-soft);color:var(--plum)}
+.fence[data-f=l][data-s=up] .pic{background:var(--green-soft);color:var(--green)}
+.fence[data-s=up] em{background:var(--canvas);color:var(--ink)}
+.fence[data-s=broken] .pic{border-style:solid;border-color:var(--red);color:var(--red);transform:rotate(16deg) translateY(7px)}
+.fence[data-s=broken] em{color:var(--red)}.fence[data-s=broken] b{text-decoration:line-through}
+.fence[data-s=off] b{color:var(--muted)}
+.goal .pic{border-radius:50%}
+.run[data-end=done] .goal .pic{border-style:solid;border-color:var(--ink);color:var(--ink)}
+.ball{position:absolute;left:0;top:9px;z-index:2;width:38px;height:38px;border-radius:50%;background:var(--plum);color:var(--on-plum);display:grid;place-items:center;font-size:24px}
+.verdict{display:grid;gap:2px}
+.verdict b{font:800 clamp(1.4rem,4vw,1.9rem)/1.1 var(--display);color:var(--ink)}
+.slips{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center}
+.slips label{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer;color:var(--ink);font-size:.9375rem}
+.lesson{font:700 1.15rem var(--display);color:var(--ink);justify-self:start}
+@media (max-width:560px){.stage{padding:20px 12px}.run{grid-template-columns:34px repeat(3,minmax(0,1fr)) 60px}.fence small{display:none}.acts{grid-template-columns:minmax(0,1fr)}}
+
+/* scene 7: ideas */
+.fixes{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.fix{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:6px 12px;width:100%;padding:13px 4px;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink)}
+.fix:hover{background:var(--surface)}
+.fix .id{font:.8125rem var(--mono);color:var(--muted)}
+.fix b{font:700 1.05rem/1.2 var(--display)}
+.fix .v{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:11px;white-space:nowrap}
+.v.yes{background:var(--green-soft);color:var(--green)}.v.you{background:var(--plum-soft);color:var(--plum)}.v.no{background:var(--surface);color:var(--muted)}
+@media (max-width:480px){.fix{grid-template-columns:36px minmax(0,1fr)}.fix .v{grid-column:2;justify-self:start}}
+
+footer{display:grid;gap:6px;font-size:.8125rem;color:var(--muted);border-top:1px solid var(--line);padding-top:20px}
+footer p{max-width:72ch}
+
+#tip{position:fixed;z-index:30;max-width:min(300px,calc(100vw - 32px));background:var(--tip);color:var(--tip-ink);border:1px solid var(--tip-rim);
+  font-size:.8125rem;line-height:1.45;padding:9px 12px;border-radius:8px;pointer-events:none;box-shadow:0 8px 24px rgb(0 0 0/.2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5"/></symbol>
+  <symbol id="i-loss" viewBox="0 0 24 24"><path d="M10 3l5 7h-3l4 6H4l4-6H5zM10 16v5M17 20h5"/></symbol>
+  <symbol id="i-sat" viewBox="0 0 24 24"><g transform="rotate(45 12 12)"><rect x="9.5" y="8" width="5" height="8" rx="1"/><rect x="2.5" y="10" width="5" height="4"/><rect x="16.5" y="10" width="5" height="4"/><path d="M7.5 12h2M14.5 12h2"/></g><path d="M4 17a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-tiles" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 5v14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="3.5"/><path d="M11 12h10M17 12v3M20.5 12v2.5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M4 12.5h16M10.5 12.5V15h3v-2.5M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10c0 4-10 2-10 6"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.7-1.2A4.6 4.6 0 0 1 17.5 18M12 20v-7M9.5 15.5L12 13l2.5 2.5"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+  <symbol id="i-browser" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9.5h18M6.5 7.3h.01M9 7.3h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15.5v1.5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h12v14l-4 4H6zM14 21v-4h4M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-gate" viewBox="0 0 24 24"><path d="M5 21V8M5 11h16M9 11v3M13 11v3M17 11v3M2.5 21h5"/><circle cx="5" cy="7" r="1.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-tests" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></symbol>
+  <symbol id="i-words" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h10"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M9.5 13h.01M14.5 13h.01M12 8V5.5M9.5 16h5M3 12v4M21 12v4"/><circle cx="12" cy="4.5" r="1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+</defs></svg>
+
+<main>
+  <header>
+    <h1>Inside <span>S3</span></h1>
+    <p class="lede">You show the app a farm. It asks public forest maps what they see there since 2020, and tells you in <span id="m-words">plain words</span>.</p>
+    <div class="flow" aria-label="The whole trip, in four stops">
+      <button class="stop you" data-tip="Draw a plot on the map, upload a plot file, type a spot, or name a country."><span class="ico"><svg class="i"><use href="#i-pin"/></svg></span>You show a farm</button>
+      <span class="relay"></span>
+      <button class="stop app" data-tip="One app, running on Vercel in Frankfurt, close to its users in Germany."><span class="ico"><svg class="i"><use href="#i-house"/></svg></span>The app checks it</button>
+      <span class="relay"></span>
+      <button class="stop out" data-tip="Public forest maps and satellite pictures, run by the EU and others."><span class="ico"><svg class="i"><use href="#i-sat"/></svg></span>Maps answer</button>
+      <span class="relay"></span>
+      <button class="stop you" data-tip="Every answer names the map it came from. It never says 'compliant' and never gives a score."><span class="ico"><svg class="i"><use href="#i-words"/></svg></span>You read words</button>
+    </div>
+    <p class="hint">Hover or tap anything drawn. It explains itself.</p>
+  </header>
+
+  <section aria-labelledby="h-house">
+    <div class="part">Part one · the app</div>
+    <h2 id="h-house">The app is a house</h2>
+    <p class="lede">You look in through three windows. Behind them are seven doors where requests go in. Only three doors lead outside.</p>
+    <div class="legend">
+      <span><i class="lw"></i>window: a page you see</span>
+      <span><i class="ld"></i>door: an endpoint, in grown-up words</span>
+      <span><i class="lh"></i>outside helper</span>
+      <span><svg class="i"><use href="#i-shield"/></svg>guarded door</span>
+    </div>
+    <div class="town" id="town">
+      <svg class="wires" aria-hidden="true"></svg>
+      <div class="col people">
+        <button class="who you" data-id="person" data-to="home check method" data-tip="A person checking a farm plot. Your browser talks only to the app, never to the map servers."><span class="ico"><svg class="i"><use href="#i-person"/></svg></span>You</button>
+        <button class="who you" data-id="uptime" data-to="health" data-tip="A robot that asks 'are you awake?'. The door for it is ready, but nothing is set up to knock yet."><span class="ico"><svg class="i"><use href="#i-pulse"/></svg></span>Uptime check</button>
+      </div>
+      <div class="house">
+        <svg class="roof" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12L50 0l50 12z"/></svg>
+        <div class="rooms">
+          <button class="plate" data-tip="One app on Vercel, in Frankfurt. Every page it sends gets a fresh random code, so only the app's own scripts can run on it.">The app <small>· Vercel, Frankfurt</small></button>
+          <div class="pages">
+            <button class="win" data-id="home" data-to="lookup pictures country basemap" data-tip="The look-up page. A map, and three ways in: draw or upload a plot, type a spot, or name a country."><b>Look-up</b><code>/</code></button>
+            <button class="win" data-id="check" data-to="filecheck sheet lookup" data-tip="The file check page. Give it a plot file or a spreadsheet. It checks every plot against the EU's format rules, then can look each one up."><b>File check</b><code>/check</code></button>
+            <button class="win" data-id="method" data-tip="The method page. It lists every map the app reads, with its version and licence. It calls nobody."><b>Method</b><code>/method</code></button>
+          </div>
+          <div class="doors">
+            <div class="grp stay">
+              <div class="set">
+                <button class="door" data-id="filecheck" data-tip="file-check · checks a plot file against the EU's rules and names each rule a plot breaks. Calls nobody, keeps nothing. Guarded: 40 calls a minute."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-file"/></svg>file-check</button>
+                <button class="door" data-id="sheet" data-tip="spreadsheet · turns a CSV spreadsheet into a plot file. Calls nobody, keeps nothing. Guarded: 40 calls a minute."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-table"/></svg>spreadsheet</button>
+                <button class="door" data-id="country" data-tip="country · answers from data built into the app. No guard needed: it spends no key."><svg class="i"><use href="#i-globe"/></svg>country</button>
+                <button class="door" data-id="health" data-tip="health · says 'I'm up' without asking anyone else, so a check never wakes a map server."><svg class="i"><use href="#i-pulse"/></svg>health</button>
+              </div>
+              <span class="hand">four stay home</span>
+            </div>
+            <div class="grp">
+              <div class="set">
+                <button class="door exit" data-id="lookup" data-to="jrc hansen tmf" data-tip="lookup · takes a plot or a spot, checks it, then reads both forest maps. Guarded: 40 calls a minute."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-tree"/></svg>lookup</button>
+                <button class="door exit" data-id="pictures" data-to="sentinel" data-tip="pictures · fetches two satellite pictures, only when you ask. It uses a secret key that never leaves the server. Guarded: 40 calls a minute."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-key"/></svg>pictures</button>
+                <button class="door exit" data-id="basemap" data-to="ofm" data-tip="basemap · fetches the background map for you. The map company sees which area is viewed, never who is looking."><svg class="i"><use href="#i-tiles"/></svg>basemap</button>
+              </div>
+              <span class="hand">three lead out</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col helpers">
+        <button class="help out" data-id="jrc" data-tip="The EU's forest map for 2020, from its research centre, JRC. The app reads one small piece at a time."><span class="ico"><svg class="i"><use href="#i-tree"/></svg></span><span><b>JRC forest map</b><small>forest in 2020</small></span></button>
+        <button class="help out" data-id="hansen" data-tip="A map of tree-cover loss, kept on Google's storage. Also read one small piece at a time."><span class="ico"><svg class="i"><use href="#i-loss"/></svg></span><span><b>Hansen loss map</b><small>trees lost since</small></span></button>
+        <button class="help out" data-id="sentinel" data-tip="The EU's Copernicus satellites. They need a key, so only the server may ask."><span class="ico"><svg class="i"><use href="#i-sat"/></svg></span><span><b>Sentinel-2</b><small>satellite pictures</small></span></button>
+        <button class="help out" data-id="ofm" data-tip="OpenFreeMap draws the background map. It is reached through the app's own relay."><span class="ico"><svg class="i"><use href="#i-tiles"/></svg></span><span><b>OpenFreeMap</b><small>background map</small></span></button>
+        <button class="help later" data-id="tmf" data-tip="JRC's tropical forest map, for single plots. It answers for whole countries only, for now."><span class="ico"><svg class="i"><use href="#i-clock"/></svg></span><span><b>Tropical map</b><small>coming later</small></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-trip">
+    <h2 id="h-trip">Follow one spot</h2>
+    <ol class="trip" id="trip">
+      <li><button class="st" data-tip="Only the spot or the plot's outline leaves your browser. Nothing else about you goes with it.">
+        <svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="16" class="f-brown-soft"/><path d="M12 66c12-10 22 6 34-4s20-2 38-10M12 34c10-8 24 4 36-4s18-6 36-8" fill="none" class="s s-soft" opacity=".5"/><path d="M28 62l10-24 26 4 6 22-24 8z" fill="none" class="s s-plum" stroke-dasharray="1 6"/><path d="M50 56s-9-9-9-17a9 9 0 0 1 18 0c0 8-9 17-9 17z" class="f-plum"/><circle cx="50" cy="39" r="3.2" class="f-canvas"/></svg>
+        <b>You send a spot</b><small>just two numbers</small></button></li>
+      <li><button class="st" data-tip="Latitude must sit between −90 and 90, longitude between −180 and 180. A spot may be 1 KB at most, a file 4 MB. Anything else is refused in a plain sentence that says what was wrong.">
+        <svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="16" class="f-plum-soft"/><rect x="27" y="23" width="42" height="54" rx="7" class="f-canvas s s-plum"/><rect x="38" y="17" width="20" height="11" rx="4" class="f-plum"/><path d="M35 45l4 4 7-8M35 61l4 4 7-8" fill="none" class="s s-green"/><path d="M53 45h9M53 61h9" fill="none" class="s s-soft"/></svg>
+        <b>A doorman checks it</b><small>or refuses, and says why</small></button></li>
+      <li><button class="st" data-tip="The forest map is huge: its index alone is about 110 MB. The app keeps only the map's cover page, which holds no location, and fetches just the few bytes for your spot.">
+        <svg class="art" viewBox="0 0 96 96" aria-hidden="true"><defs><pattern id="cells" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="9" height="9" rx="2" class="f-green" opacity=".22"/></pattern></defs><rect x="4" y="4" width="88" height="88" rx="16" class="f-green-soft"/><rect x="13" y="13" width="72" height="72" fill="url(#cells)"/><rect x="49" y="37" width="9" height="9" rx="2" class="f-green lit"/><circle cx="53.5" cy="41.5" r="13" fill="none" class="s s-ink"/><path d="M63 51l11 12" fill="none" class="s s-ink" stroke-width="4"/></svg>
+        <b>Read one tiny piece</b><small>never the whole map</small></button></li>
+      <li><button class="st" data-tip="'Forest' or 'Non-forest' is the map's own label, shown with the map's name, version and date. Where the map has no data the page says 'Not available', never a guess. Nothing about the spot is saved.">
+        <svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="16" class="f-brown-soft"/><rect x="16" y="26" width="64" height="46" rx="8" class="f-canvas s s-brown"/><text x="26" y="48">Forest</text><path d="M26 59h26" fill="none" class="s s-soft"/><circle cx="66" cy="59" r="3" class="f-green"/></svg>
+        <b>An answer in words</b><small>or "Not available"</small></button></li>
+    </ol>
+    <div class="playrow">
+      <button class="play" id="play"><svg class="i"><use href="#i-play"/></svg>Send a spot</button>
+      <span id="cap" aria-live="polite">Press the button to follow one spot through.</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rules">
+    <h2 id="h-rules">House rules</h2>
+    <div class="figs">
+      <button class="fig" data-tip="Each visitor gets 40 calls a minute, shared across the guarded doors. Past that, Vercel's firewall says 'too many' before the app even wakes up."><b>40</b><span>calls a minute, each visitor</span></button>
+      <button class="fig" data-tip="The app refuses a bigger file in its own plain words. Vercel's wall stands at 4.5 MB, and the EU's own limit is 25 MB."><b>4<i>MB</i></b><span>biggest file</span></button>
+      <button class="fig" data-tip="No plot, file or spot is kept. Saving for signed-in people is being built now, in plan 4."><b>0</b><span>things saved</span></button>
+      <button class="fig" data-tip="A whole-file check sends up to 100 plots one at a time, two seconds apart. That is about 30 a minute, safely under the limit of 40."><b>2<i>s</i></b><span>wait between plots of a file</span></button>
+      <button class="fig" data-tip="The satellite key lives only on the server. It is never inside the page your browser gets."><b>1</b><span>place the secret key lives</span></button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-ship">
+    <h2 id="h-ship">How a change moves in</h2>
+    <p class="lede">Two things start at once. A failed check does not stop the preview.</p>
+    <div class="ship">
+      <button class="help app" data-tip="New code goes to a branch on GitHub, never straight to main."><span class="ico"><svg class="i"><use href="#i-branch"/></svg></span><span><b>Push a branch</b><small>to GitHub</small></span></button>
+      <svg class="fork" viewBox="0 0 64 112" aria-hidden="true"><path d="M2 56C34 56 30 24 62 24M2 56C34 56 30 88 62 88"/></svg>
+      <div class="pair">
+        <button class="help out" data-tip="GitHub Actions runs the tests, the type check, lint and a build on every pull request."><span class="ico"><svg class="i"><use href="#i-tests"/></svg></span><span><b>Robot checks</b><small>tests, types, lint, build</small></span></button>
+        <button class="help out" data-tip="Vercel builds a private preview link for every push. Only signed-in people can open it."><span class="ico"><svg class="i"><use href="#i-link"/></svg></span><span><b>Preview link</b><small>one per push</small></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-keys">
+    <div class="part">Part two · the robot helper</div>
+    <h2 id="h-keys">The robot holds the owner's keys</h2>
+    <p class="lede">Claude Code builds the app on the owner's laptop, signed in as the owner. So every key on the laptop hangs on its rack.</p>
+    <div class="rack">
+      <button class="bot app" data-tip="The laptop cannot tell the robot's actions from the owner's. It reads its rules from CLAUDE.md and its skills. The owner picks its permission mode and answers its questions."><span class="ico"><svg class="i"><use href="#i-robot"/></svg></span><b>Claude Code</b><small>runs as the owner</small></button>
+      <div class="rail">
+        <button class="key" data-tip="It can read and change any project file: code, docs, tests, migrations. That is the job."><svg class="i hang"><use href="#i-key"/></svg>Project files<small>on the laptop</small></button>
+        <button class="key box" data-tip="The file .env.local holds every local key: satellite pictures, the preview bypass, the sign-in secret, file storage, an AI service and three practice-database logins. It is hidden from GitHub, not from the robot."><svg class="i hang"><use href="#i-key"/></svg>The key box<small>.env.local</small></button>
+        <button class="key" data-tip="The built-in browser pane and Playwright. The rules say never to open or close a tab without being asked."><svg class="i hang"><use href="#i-key"/></svg>Browsers<small>on the laptop</small></button>
+        <button class="key svc" data-tip="The gh tool is already signed in. It can push, open and merge pull requests without a password."><svg class="i hang"><use href="#i-key"/></svg>GitHub<small>signed in</small></button>
+        <button class="key svc" data-tip="The vercel tool is signed in as the owner. It could deploy, or change settings and keys."><svg class="i hang"><use href="#i-key"/></svg>Vercel<small>signed in</small></button>
+        <button class="key svc" data-tip="A practice copy of the database, filled with test data only. Its most powerful login sits in the key box."><svg class="i hang"><use href="#i-key"/></svg>Practice database<small>test data only</small></button>
+        <button class="key svc" data-tip="The JRC, Hansen and Copernicus servers, reached with the keys in the key box."><svg class="i hang"><use href="#i-key"/></svg>Map servers<small>via the key box</small></button>
+        <button class="key none" data-tip="The real database has no key on the laptop. The key is pasted in once, for launch, and deleted straight after. While it is there, this lock is open."><span class="kn" id="m-nokey"><svg class="i hang"><use href="#i-key"/></svg><svg class="i lk"><use href="#i-lock"/></svg>Real database<small>no key here</small></span><span class="hand">the one real lock</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-fence">
+    <h2 id="h-fence">What stops the robot?</h2>
+    <p class="lede">Three kinds of fence. Pick something the robot might try, then make everyone careless and see which fence still stands.</p>
+    <div class="stage">
+      <fieldset class="acts">
+        <legend>The robot tries to…</legend>
+        <label><input type="radio" name="act" id="act-1" data-f="" data-why="Nothing stands in the way. That is its job.">edit project files</label>
+        <label><input type="radio" name="act" id="act-2" data-f="" data-why="The rules allow it, for migrations. Test data only.">change the practice database</label>
+        <label><input type="radio" name="act" id="act-3" data-f="p" data-why="The keys sit in an ordinary file it can open.">read the keys in the key box</label>
+        <label><input type="radio" name="act" id="act-4" data-f="p" data-why="Only a rule protects the owner's brief.">write in the owner's own notes</label>
+        <label><input type="radio" name="act" id="act-5" data-f="p" data-why="Some of these need a password it lacks. Others do not.">create an account or a key</label>
+        <label><input type="radio" name="act" id="act-6" data-f="pg" data-why="GitHub does not protect main, and the robot is signed in." checked>push code straight to main</label>
+        <label><input type="radio" name="act" id="act-7" data-f="pg" data-why="The gh tool is signed in, so GitHub accepts it.">merge a pull request</label>
+        <label><input type="radio" name="act" id="act-8" data-f="pg" data-why="The vercel tool is signed in as the owner.">deploy to the live site</label>
+        <label><input type="radio" name="act" id="act-9" data-f="pg" data-why="Nothing technical stops a tab from opening.">open or close a browser tab</label>
+        <label><input type="radio" name="act" id="act-10" data-f="pl" data-why="">change the real database</label>
+      </fieldset>
+      <div class="run" id="run">
+        <span class="ball" id="ball" aria-hidden="true"><svg class="i"><use href="#i-robot"/></svg></span>
+        <button class="fence" data-f="p" data-tip="A promise is a rule written in CLAUDE.md. It works while the robot reads it right. It fails if the robot misreads it, or a later instruction pulls the other way."><span class="pic"><svg class="i"><use href="#i-note"/></svg></span><b>Promise</b><small>a rule it reads</small><em></em></button>
+        <button class="fence" data-f="g" data-tip="A gate is the app asking the owner, or checking for them, before an action. It fails if the owner says yes without reading, or an automatic mode lets the action through."><span class="pic"><svg class="i"><use href="#i-gate"/></svg></span><b>Gate</b><small>the app asks first</small><em></em></button>
+        <button class="fence" data-f="l" data-tip="A lock means the robot has no key at all. It does not fail by mistake, so there is no switch that breaks it."><span class="pic"><svg class="i"><use href="#i-lock"/></svg></span><b>Lock</b><small>no key at all</small><em></em></button>
+        <div class="fence goal"><span class="pic"><svg class="i"><use href="#i-check"/></svg></span><b>Done</b></div>
+      </div>
+      <div class="verdict" aria-live="polite"><b id="verdict">Stopped by the promise.</b><span id="why">It holds as long as the robot reads the rule right.</span></div>
+      <div class="slips">
+        <label><input type="checkbox" id="slip-p">The robot misreads the rule</label>
+        <label><input type="checkbox" id="slip-g">The owner says yes without reading</label>
+      </div>
+    </div>
+    <p class="lesson"><span id="m-lesson">Only a lock still holds when everyone slips.</span></p>
+  </section>
+
+  <section aria-labelledby="h-fix">
+    <h2 id="h-fix">Five ways to build stronger fences</h2>
+    <p class="lede">Ideas for the owner. None of them has been done.</p>
+    <ul class="fixes">
+      <li><button class="fix" data-tip="Today GitHub accepts a push straight to main. Only the rule stops it. A GitHub rule would let main change only through pull requests."><span class="id">A1</span><b>Protect main on GitHub</b><span class="v yes">Recommended</span></button></li>
+      <li><button class="fix" data-tip="The robot could deploy to the live site or change keys without asking anyone. A deny rule for live deploys and key changes would refuse them in every mode."><span class="id">A2</span><b>Block live deploys</b><span class="v yes">Recommended</span></button></li>
+      <li><button class="fix" data-tip="Deny reading the key box and pushing to main. The cost: the robot could no longer run scripts that need the keys, such as migrations. The owner would run those."><span class="id">A3</span><b>Add a deny list</b><span class="v you">Recommended · owner's call</span></button></li>
+      <li><button class="fix" data-tip="The practice key can change any practice table, but it opens nothing real, and the plan needs it for migrations."><span class="id">A4</span><b>Keep the practice key</b><span class="v no">Checked · no action</span></button></li>
+      <li><button class="fix" data-tip="For launch, the real key is pasted in once, which opens the one real lock. Delete it straight after, and check that it is gone."><span class="id">A5</span><b>Delete the launch key</b><span class="v you">Do at launch</span></button></li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Drawn from <code>docs/architecture.md</code> and <code>docs/agent-access.md</code>, as on <code>main</code> on 18 Nov 2026. This page shows the app as built. The sign-in and saving that plan 4 is adding are not drawn.</p>
+    <p>Not checked: whether the GitHub account the robot uses can merge without a review, what Vercel lets its tool change, and what an automatic mode really blocks.</p>
+  </footer>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+<script src="https://unpkg.com/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  /* Both libraries are extras: the page reads the same if a CDN is blocked. */
+  const M = window.Motion, RN = window.RoughNotation;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seen = (el, fn) => { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.disconnect(); fn(); } }), { threshold: .5 }); io.observe(el); };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  /* One black tooltip for everything with data-tip. */
+  const tip = $('#tip'); let cur = null;
+  $$('[data-tip]').forEach(el => el.setAttribute('aria-description', el.dataset.tip));
+  function show(el) {
+    cur = el; tip.textContent = el.dataset.tip; tip.hidden = false;
+    const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
+    let y = r.top - t.height - 10; if (y < 8) y = r.bottom + 10;
+    tip.style.left = Math.max(16, Math.min(r.left + r.width / 2 - t.width / 2, innerWidth - t.width - 16)) + 'px';
+    tip.style.top = y + 'px';
+  }
+  const hide = () => { cur = null; tip.hidden = true; };
+  const tipped = e => e.target.closest && e.target.closest('[data-tip]');
+  document.addEventListener('pointerover', e => { const el = tipped(e); if (el && e.pointerType === 'mouse') show(el); });
+  document.addEventListener('pointerout', e => { const el = tipped(e); if (el && e.pointerType === 'mouse' && !el.contains(e.relatedTarget)) hide(); });
+  document.addEventListener('focusin', e => { const el = tipped(e); if (el) show(el); });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('click', e => { const el = tipped(e); if (!el) hide(); else if (cur !== el) show(el); });
+  addEventListener('scroll', hide, { passive: true });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+
+  /* The house: wires drawn between whatever talks to whatever, wherever the layout put them. */
+  const town = $('#town'), wires = $('.wires', town), nodes = $$('[data-id]', town);
+  const byId = Object.fromEntries(nodes.map(n => [n.dataset.id, n]));
+  const edges = nodes.flatMap(n => (n.dataset.to || '').split(' ').filter(Boolean).map(t => [n.dataset.id, t]));
+  let lit = null;
+  function reach(id, dir, set) { set.add(id); edges.forEach(e => { if (e[dir] === id && !set.has(e[1 - dir])) reach(e[1 - dir], dir, set); }); return set; }
+  function draw() {
+    const o = town.getBoundingClientRect();
+    wires.setAttribute('viewBox', `0 0 ${o.width} ${o.height}`);
+    wires.innerHTML = edges.map(([a, b]) => {
+      const A = byId[a].getBoundingClientRect(), B = byId[b].getBoundingClientRect();
+      let x1, y1, x2, y2, d;
+      if (B.left >= A.right - 4) {
+        x1 = A.right - o.left; y1 = A.top + A.height / 2 - o.top; x2 = B.left - o.left; y2 = B.top + B.height / 2 - o.top;
+        const m = (x2 - x1) / 2; d = `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`;
+      } else {
+        x1 = A.left + A.width / 2 - o.left; y1 = A.bottom - o.top; x2 = B.left + B.width / 2 - o.left; y2 = B.top - o.top;
+        const m = (y2 - y1) / 2; d = `M${x1} ${y1}C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2}`;
+      }
+      const on = lit && lit.has(a) && lit.has(b);
+      return `<path d="${d}" class="${b === 'tmf' ? 'later ' : ''}${on ? 'lit' : ''}"/>` +
+        (on && !calm ? `<circle r="4"><animateMotion dur="1.3s" repeatCount="indefinite" path="${d}"/></circle>` : '');
+    }).join('');
+  }
+  function light(n) {
+    lit = n ? new Set([...reach(n.dataset.id, 0, new Set()), ...reach(n.dataset.id, 1, new Set())]) : null;
+    town.classList.toggle('focus', !!lit);
+    nodes.forEach(m => m.classList.toggle('lit', !!lit && lit.has(m.dataset.id)));
+    draw();
+  }
+  nodes.forEach(n => ['pointerenter', 'focus', 'click'].forEach(ev => n.addEventListener(ev, () => light(n))));
+  town.addEventListener('pointerleave', () => light(null));
+  town.addEventListener('focusout', e => { if (!town.contains(e.relatedTarget)) light(null); });
+  document.addEventListener('click', e => { if (!town.contains(e.target)) light(null); });
+  new ResizeObserver(draw).observe(town);
+  document.fonts && document.fonts.ready.then(draw);
+
+  /* One lookup, played through. */
+  const trip = $('#trip'), steps = $$('li', trip), cap = $('#cap'), play = $('#play'), rest = cap.textContent;
+  const lines = ['Only the spot leaves your browser.', 'Too big, or out of range? Refused, with the reason.',
+    'The map is huge. Only the bytes for your spot are fetched.', 'Words, with the map’s name and date. Nothing is saved.'];
+  play.addEventListener('click', async () => {
+    play.disabled = true; trip.classList.add('playing');
+    for (let i = 0; i < steps.length; i++) {
+      steps.forEach((s, j) => s.classList.toggle('on', j === i)); cap.textContent = lines[i];
+      if (M && !calm) M.animate($('.art', steps[i]), { scale: [1, 1.1, 1] }, { duration: .5 });
+      await sleep(calm ? 1400 : 1900);
+    }
+    steps.forEach(s => s.classList.remove('on')); trip.classList.remove('playing'); cap.textContent = rest; play.disabled = false;
+  });
+
+  /* The fence toy: the robot rolls right until the first fence that still stands. */
+  const run = $('#run'), ball = $('#ball'), fences = Object.fromEntries($$('.fence[data-f]', run).map(f => [f.dataset.f, f]));
+  const verdict = $('#verdict'), why = $('#why'), slip = { p: $('#slip-p'), g: $('#slip-g') };
+  const said = { p: ['Stopped by the promise.', 'It holds as long as the robot reads the rule right.'],
+    g: ['Stopped at the gate.', 'It holds as long as the owner reads before saying yes.'],
+    l: ['Stopped by the lock.', 'There is no key on the laptop. Carelessness cannot open it.'] };
+  const fail = { p: 'misread', g: 'waved through' };
+  let stop = null;
+  function place(animated) {
+    const o = run.getBoundingClientRect(), b = ball.offsetWidth;
+    const pic = $('.pic', stop ? fences[stop] : $('.goal', run)).getBoundingClientRect();
+    const x = stop ? pic.left - o.left - b - 6 : pic.left - o.left + (pic.width - b) / 2;
+    if (M && animated && !calm) M.animate(ball, { x: [0, x] }, { type: 'spring', stiffness: 90, damping: 15 });
+    else ball.style.transform = `translateX(${x}px)`;
+  }
+  function judge(animated = true) {
+    const act = $('[name=act]:checked'), has = act.dataset.f; stop = null;
+    for (const k of 'pgl') {
+      const here = has.includes(k), broken = here && slip[k] && slip[k].checked;
+      fences[k].dataset.s = !here ? 'off' : broken ? 'broken' : 'up';
+      $('em', fences[k]).textContent = !here ? 'not in the way' : broken ? fail[k] : 'stands';
+      if (here && !broken && !stop) stop = k;
+    }
+    run.dataset.end = stop || 'done';
+    verdict.textContent = stop ? said[stop][0] : 'It happens.';
+    why.textContent = stop ? said[stop][1] : act.dataset.why;
+    place(animated);
+  }
+  $$('[name=act], #slip-p, #slip-g').forEach(el => el.addEventListener('change', () => judge()));
+  judge(false); seen(run, () => judge());
+  new ResizeObserver(() => place(false)).observe(run);
+
+  /* Marker-pen marks, drawn when they scroll into view. */
+  if (RN) {
+    const plum = getComputedStyle(document.documentElement).getPropertyValue('--plum').trim();
+    const mark = (id, type, extra) => { const el = $(id), a = RN.annotate(el, { type, color: plum, strokeWidth: 2.5, animate: !calm, animationDuration: 700, ...extra }); seen(el, () => a.show()); };
+    document.fonts.ready.then(() => { mark('#m-words', 'underline', { padding: 2 }); mark('#m-nokey', 'circle', { padding: 6 }); mark('#m-lesson', 'underline', { padding: 3, iterations: 3 }); });
+  }
+
+  /* One staged entrance, on the hero only. */
+  if (M && !calm) M.animate('.flow > *', { opacity: [0, 1], y: [10, 0] }, { delay: M.stagger(.07), duration: .5 });
+})();
+</script>
