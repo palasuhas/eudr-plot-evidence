@@ -24,7 +24,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { SOURCES, SERVICES, NOT_YET_READ, NOTHING_KEPT } from '@/lib/method'
+import { SOURCES, SERVICES, NOT_YET_READ, NOTHING_KEPT, AI_SERVICE } from '@/lib/method'
 import { GFC2020_SOURCE } from '@/lib/sources/gfc2020'
 import { HANSEN_SOURCE } from '@/lib/sources/hansen'
 import { SENTINEL2_SOURCE } from '@/lib/sources/sentinel2'
@@ -39,9 +39,11 @@ test('every source the app reads is on the page, with its own link', () => {
   }
 })
 
-test('every service that learns roughly where a plot is, is named', () => {
+test('every service that learns roughly where a plot is, or holds what a person saved, is named', () => {
   const names = SERVICES.map((s) => s.name).join(' ')
-  for (const service of ['JRC', 'Google', 'Copernicus', 'OpenFreeMap', 'Vercel']) assert.match(names, new RegExp(service))
+  // Neon, GitHub and Cloudflare hold saved data or its backups (plan 4, task 22); OpenRouter is the AI's own line.
+  for (const service of ['JRC', 'Google', 'Copernicus', 'OpenFreeMap', 'Vercel', 'Neon', 'GitHub', 'Cloudflare']) assert.match(names, new RegExp(service))
+  assert.equal(AI_SERVICE.name, 'OpenRouter')
 })
 
 test('every link is https, or the EU legal address', () => {

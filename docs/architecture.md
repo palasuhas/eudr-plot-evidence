@@ -14,8 +14,8 @@ map is read, and why nothing about the spot is kept, without reading any code.
   to 18); a nightly job backs up the database and erases accounts unused for 12 months (task 10).
   `/setup-check` reads which database branch the app reached. Nothing about a plot is kept unless
   a signed-in person saves it. The Neon tables, their row rules and the one helper that reaches them came with tasks 4
-  and 5 (owner, 2026-11-15, reversing atlas decision d08 of 2026-11-13). The pictures below do not
-  show the database or sign-in yet: task 22 adds them.
+  and 5 (owner, 2026-11-15, reversing atlas decision d08 of 2026-11-13). *Accounts, the database
+  and sign-in* below draws them (task 22).
 - The forest map is read a small piece at a time, so one lookup fetches only the bytes it needs.
   The only thing kept in memory is the map's own header, which holds no location.
 - **Drawn from [plan 2, the scaffold](plans/2-scaffold/scaffold.md) before the code, and checked
@@ -120,6 +120,97 @@ flowchart TB
 - **The server runs in Frankfurt,** set in `vercel.json` as `fra1`, near the users in Germany.
 - **Every page carries a fresh script policy.** A new random code on each request lets only the
   app's own scripts run (plan 2, task 4).
+
+## Accounts, the database and sign-in
+
+This picture answers "where does a saved plot live, and what keeps one person out of another's".
+It concludes that every database login holds the least it needs: sign-in reaches only its own
+tables, the app reaches only the signed-in person's rows, and only the nightly job and the owner's
+migrations use the owner's login. It shows `plan/finish`, which is not on the live site until the
+owner merges it after task 21's launch settings.
+
+```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: ui-sans-serif, system-ui, Segoe UI, sans-serif
+    fontSize: 14px
+    lineColor: "#888780"
+    edgeLabelBackground: "#FFFFFF"
+  flowchart:
+    curve: linear
+    nodeSpacing: 30
+    rankSpacing: 45
+    wrappingWidth: 300
+---
+flowchart TB
+    person("Signed-in person<br/>Saves, looks up again, deletes")
+    nightly("Nightly job, GitHub Actions<br/>Backup, then the 12-month erasure")
+
+    subgraph vercel["Vercel, Frankfurt: Next.js"]
+        auth("Sign-in route, /api/auth<br/>Better Auth: sign-up, sign-in, delete account")
+        save("Lookup route with save<br/>Looks up, then keeps the result")
+        plots("Plot routes and pages<br/>My plots, a saved plot, its file")
+        ai("AI route<br/>Counts the day's requests, then asks")
+        asuser("asUser, src/lib/db.ts<br/>One transaction, the person's id set in it")
+    end
+
+    subgraph neon["Neon, Frankfurt: one project per environment"]
+        authdb("auth schema<br/>Accounts, sessions, passwords hashed")
+        appdb("app schema<br/>Plots, results, AI counts; row rules forced")
+        bucket("Private storage bucket<br/>Each saved result's plot file")
+    end
+
+    openrouter("OpenRouter<br/>Model behind the three AI jobs")
+    r2("Cloudflare R2, owner's bucket<br/>Nightly backups, kept 30 days")
+
+    person --> auth
+    person --> save
+    person --> plots
+    person --> ai
+    auth -- "auth_service: its own tables only" --> authdb
+    save --> asuser
+    plots --> asuser
+    ai --> asuser
+    asuser -- "app_user: rows whose id matches" --> appdb
+    save --> bucket
+    plots --> bucket
+    auth -- "deleting an account deletes its files first" --> bucket
+    ai --> openrouter
+    nightly -- "owner's login, direct" --> authdb
+    nightly --> appdb
+    nightly --> r2
+    nightly --> bucket
+
+    classDef person fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+    classDef own fill:#FFFFFF,stroke:#B4B2A9,color:#2C2C2A
+    classDef used fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    class person,nightly person
+    class auth,save,plots,ai,asuser own
+    class authdb,appdb,bucket,openrouter,r2 used
+    style vercel fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    style neon fill:#E1F5EE,stroke:#0F6E56,color:#085041
+```
+
+- **Three logins, each with the least it needs.** `auth_service` (sign-in) can reach only the
+  `auth` tables; `app_user` (everything else) cannot bypass the row rules; the owner's login is
+  used only by migrations and the nightly job, never by the running app. The owner made the two
+  app roles by hand (`db/roles.sql`).
+  → [`decisions/code.md`](decisions/code.md#the-database-is-reached-with-pg-and-migrated-with-plain-sql)
+- **The person's id comes from the session the server checked,** never from the browser.
+  `asUser` sets it inside each transaction, so a pooled connection never carries it into the next
+  request. `scripts/row-rules-check.mjs` shows one person unable to read, change or delete
+  another's rows.
+- **Deleting an account deletes its files first, then its row,** and the database's foreign keys
+  remove every plot, result and AI count with it. If storage refuses partway, the account stays
+  and the person is told to try again; files deleted before the refusal stay gone, and the result
+  that pointed at one says its file is Not available (plan 4, tasks 9 and 26, DR3-4).
+- **Each environment has its own database.** A laptop reaches the dev project's `local` branch, a
+  preview its `preview` branch, the live site the production project; `/setup-check` shows which
+  (the README's *Three environments, three databases*).
+- **An uptime check still touches no database:** `/api/health` reads nothing, so a scheduled call
+  never wakes Neon.
 
 ## The endpoints at a glance
 
