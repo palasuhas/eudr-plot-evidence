@@ -1,6 +1,6 @@
 # Plan 7: stronger fences for the coding agent
 
-*Written 2026-11-18 and revised the same day with the owner's answers. Not approved as a whole.
+*Written 2026-11-18 and revised the same day with the owner's answers. Approved by the owner on 2026-11-18.
 Tasks: [`agent-fences-tasks.md`](agent-fences-tasks.md). Nothing here is repeated there.*
 
 **Purpose.** A coding agent works on this project from the owner's laptop, signed in as the owner.

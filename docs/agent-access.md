@@ -83,8 +83,9 @@ flowchart TB
   GitHub, but the agent can read it like any other. It holds the Copernicus key, the Vercel preview
   bypass secret, the sign-in secret, the file-storage keys, an AI service key and three
   development database logins, one of them the owner role.
-- **GitHub and Vercel are signed in already.** The `gh` tool is signed in as a collaborator on the
-  repository, and the `vercel` tool as the owner. Anything those tools can do, the agent can do
+- **GitHub and Vercel are signed in already.** The `gh` tool is signed in as the owner, with admin
+  rights on the repository (checked 2026-11-18; this page first said "a collaborator"), and the
+  `vercel` tool as the owner too. Anything those tools can do, the agent can do
   without a password.
 - **The production database is the one real lock.** Its connection string is not on the laptop.
   `.env.example` says it is pasted in once, for the launch migration, and deleted straight after
@@ -154,6 +155,8 @@ when an automatic mode lets the action through. A lock does not fail by mistake.
 ## Ways to tighten it
 
 These are options, not changes made. Each turns a promise into a gate or a lock.
+[Plan 7](plans/7-agent-fences/agent-fences.md) builds them; the owner approved it on 2026-11-18 and
+nothing is started.
 
 | Item | What's wrong | What to do |
 |---|---|---|
@@ -168,12 +171,13 @@ These are options, not changes made. Each turns a promise into a gate or a lock.
 - A2: `vercel whoami` answered with the owner's account; `.vercel/project.json` links
   `eudr-plot-evidence`.
 - A3: deny rules go in `.claude/settings.json` under `permissions.deny`, for example
-  `"Read(./.env.local)"` and `"Bash(git push origin main*)"`. A deny on reading `.env.local` also
-  stops the agent running scripts that need it, such as `scripts/migrate.mjs`, unless the owner runs
-  them.
+  `"Read(./.env.local)"` and `"Bash(git push origin main*)"`. Claude Code's documentation says
+  a deny on reading does not stop a script that opens the file itself, such as
+  `scripts/migrate.mjs`, so the keys would stay reachable that way. Not tried here: plan 7's task 1
+  does.
 - A5: [`.env.example`](../.env.example), `OWNER_DATABASE_URL`.
 
-**What is not verified:** whether the collaborator account `gh` uses can merge without a review;
-what Vercel's own team settings allow that CLI to change; and what the auto-mode checker actually
+**What is not verified:** what Vercel's own team settings allow that CLI to change; and what the auto-mode checker actually
 blocks, which was not tested. The app's own AI feature on `plan/finish` is a different thing from a
-coding agent and is not covered here.
+coding agent and is not covered here. Checked since: `gh` can merge without a review, because it is
+the owner's login and `main` has no rule (2026-11-18).

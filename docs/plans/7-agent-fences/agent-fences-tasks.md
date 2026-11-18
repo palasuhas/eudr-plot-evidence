@@ -6,7 +6,7 @@
 **Purpose.** These are the steps that turn the five recommendations of
 [`agent-access.md`](../../agent-access.md), A1 to A5, into fences that hold when a rule is misread.
 
-**Summary.** Nothing is started. Tasks 3, 5 and 8 can begin now. Task 1, the trial, waits for plan
+**Summary.** The owner approved the plan on 2026-11-18. Nothing is started. Tasks 3, 5 and 8 can begin now. Task 1, the trial, waits for plan
 4's unattended runs to end, and so do tasks 7 and 10. Tasks 5, 6, 7 and 10 are the owner's. One
 question is still open: whether the agent may read the key box (task 7).
 

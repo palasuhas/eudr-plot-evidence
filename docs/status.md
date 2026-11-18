@@ -320,8 +320,19 @@ Waiting on the owner, from plan 2's unattended run:
 - Before launch: a separate Copernicus client for Preview (plan 4, task 21), so a leaked preview
   cannot spend the live site's allowance. `CDSE_CLIENT_SECRET` is marked Sensitive in both scopes
   (owner, 2026-11-13).
+- Plan 7, stronger fences for the coding agent, approved 2026-11-18, nothing started. The
+  owner's tasks are 5 (GitHub's rule on `main`, which can start now) and 6, 7 and 10, which wait.
+  Its one open question is whether the agent may read the key box. Task 5 is a different rule from
+  the optional branch protection above: it blocks force-pushes and deleting `main`, not an
+  unchecked merge.
 
 ## Not verified
+
+**The Inside S3 page and plan 7, 2026-11-18:** the page was looked at in a sealed headless Chrome
+at 1280, 720 and 390 wide, in both themes, with no script error and no sideways scroll. Not
+verified: how it looks in the claude.ai viewer, its play button, and its tooltip in dark mode.
+Plan 7's rule forms come from Claude Code's documentation and were never tried here, and that a
+merge into `main` goes live rests on this file's own record of `b4d7b73`.
 
 **PR #7's review fixes, 2026-11-17, on `plan/finish` at `0546e1f`, merged into `main` at `f4f50e0`,
 on Node.js 26.13.1:** `npm test` 172 pass and 1 skipped; lint and type check pass; the build passes on
@@ -591,7 +602,7 @@ index.
 
 | Commit | What |
 | --- | --- |
-| plan 7 | [Plan 7, stronger fences for the coding agent](plans/7-agent-fences/agent-fences.md), written from A1 to A5 with the owner's ten choices (P7D-1 to P7D-10): `main` keeps docs and small merges and loses force-pushes and deletion; code that reaches `main` without a pull request fails a check and emails the owner; the agent gets one smaller GitHub key for every project on the laptop, renewed every 90 days; the `vercel` tool is signed out after plan 4's runs; the key box is measured before it is decided. Found while planning: the agent's GitHub login is the owner's, with admin rights, not a collaborator's as `agent-access.md` says. Not approved as a whole, nothing started, 10 tasks, one open question (2026-11-18) |
+| plan 7 | [Plan 7, stronger fences for the coding agent](plans/7-agent-fences/agent-fences.md), written from A1 to A5 with the owner's ten choices (P7D-1 to P7D-10): `main` keeps docs and small merges and loses force-pushes and deletion; code that reaches `main` without a pull request fails a check and emails the owner; the agent gets one smaller GitHub key for every project on the laptop, renewed every 90 days; the `vercel` tool is signed out after plan 4's runs; the key box is measured before it is decided. Found while planning: the agent's GitHub login is the owner's, with admin rights, not a collaborator's as `agent-access.md` says. Approved by the owner 2026-11-18, nothing started, 10 tasks, one open question |
 | `814d38e` | `inside-s3.html` replaced by an illustrated second version, kept as a new private [Inside S3](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) artifact: the app as a house of windows and doors, one lookup played step by step, the agent's key rack, and a game showing which fence stops which action. It loads Motion and Rough Notation from a CDN; nothing was added to the app. Looked at in a sealed headless Chrome at three widths and both themes, not in the claude.ai viewer (2026-11-18). The first version's artifact, linked in the row below, still exists |
 | `553524d` | `architecture.md` gains an endpoints table; new `agent-access.md` on what a coding agent can reach and what stops it; `inside-s3.html` draws both as one picture page, kept as the private [Inside S3](https://claude.ai/artifact/SPacviER2psNNBjEQ1V156) artifact (2026-11-18). Five ways to tighten the agent's access, A1 to A5, wait for the owner |
 | `f4f50e0` | Plan 4's tasks 2, 4 and 5 merged through PR #7 after a diff and three security reviews; its fixes stop a dropped database connection crashing the server, hide a malformed connection string, make saved results unchangeable (migration 0004), tighten the firewall check and grow the row-rules check to 20 |
