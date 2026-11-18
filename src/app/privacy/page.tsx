@@ -46,7 +46,7 @@ const LIST = "mt-2 flex max-w-prose list-disc flex-col gap-1 pl-5 text-body";
 
 export default function Privacy() {
   return (
-    <main className="w-full max-w-6xl px-6 pt-5 pb-10" data-privacy>
+    <main id="main" className="w-full max-w-6xl px-6 pt-5 pb-10" data-privacy>
       <h1 className="text-24 font-semibold">{PRIVACY}</h1>
       <p className={P}>
         You can look up plots, check files and read the maps without an account. Then S3 keeps

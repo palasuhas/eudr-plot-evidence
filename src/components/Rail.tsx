@@ -164,7 +164,7 @@ export function Rail({ account }: { account: Account }) {
         popover="auto"
         aria-label="Pages"
         data-drawer
-        className="fixed inset-y-0 left-0 m-0 hidden h-dvh w-72 flex-col gap-4 bg-canvas p-3 shadow-float open:flex md:hidden"
+        className="fixed inset-y-0 left-0 m-0 hidden h-dvh w-72 flex-col gap-4 overscroll-contain bg-canvas p-3 shadow-float open:flex md:hidden"
       >
         {contents(true)}
       </nav>

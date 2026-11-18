@@ -80,7 +80,7 @@ export function AccountForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     <form onSubmit={submit} className="mt-4 flex max-w-sm flex-col gap-3" data-account-form={mode}>
       <label className={LABEL}>
         Email address
-        <input name="email" type="email" autoComplete="email" required className={FIELD} />
+        <input name="email" type="email" autoComplete="email" spellCheck={false} required className={FIELD} />
       </label>
       <label className={LABEL}>
         Password

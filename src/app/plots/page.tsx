@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function MyPlots() {
   return (
-    <main className="w-full max-w-6xl px-6 pt-5 pb-10">
+    <main id="main" className="w-full max-w-6xl px-6 pt-5 pb-10">
       <h1 className="text-24 font-semibold">{MY_PLOTS}</h1>
       <Suspense fallback={<p className="mt-1 text-body">Reading your plots…</p>}>
         <List />
@@ -62,7 +62,7 @@ async function List() {
     <ul className={`mt-4 max-w-3xl ${TILES}`} data-plots={plots.length}>
       {plots.map((plot) => (
         <li key={plot.id} className={TILE} data-plot={plot.id}>
-          <h2 className="text-15 font-semibold">
+          <h2 className="text-15 font-semibold [overflow-wrap:anywhere]">
             <Link href={`/plots/${plot.id}`} className={LINK}>{plot.name}</Link>
           </h2>
           <p className="text-13 text-muted">

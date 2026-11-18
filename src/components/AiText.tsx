@@ -21,7 +21,7 @@
  * → ../lib/ai.ts, ../app/api/ai/route.ts, ./Account.tsx
  */
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAccount } from "./Account";
 import { ERROR, GREY_SM, LINK } from "./ui";
 import { send } from "@/lib/send";
@@ -39,6 +39,12 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /* The button goes once the answer is in, so focus moves to the answer rather than being lost
+   * (task 20, W20-2). */
+  const shown = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (text !== null) shown.current?.focus();
+  }, [text]);
 
   if (!account) {
     return (
@@ -66,7 +72,7 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
         </button>
       )}
       {text !== null && (
-        <div data-ai-text className="flex flex-col gap-1 rounded-control border border-line p-3">
+        <div data-ai-text ref={shown} tabIndex={-1} className="flex flex-col gap-1 rounded-control border border-line p-3">
           <p className="text-12 font-medium text-muted">{AI_LABEL}</p>
           <p className="text-13 text-body">{text}</p>
         </div>

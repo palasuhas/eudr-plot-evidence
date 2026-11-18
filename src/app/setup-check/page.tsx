@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 
 export default function SetupCheck() {
   return (
-    <main className="w-full max-w-6xl px-6 pt-5 pb-10">
+    <main id="main" className="w-full max-w-6xl px-6 pt-5 pb-10">
       <h1 className="text-24 font-semibold">Setup check</h1>
       <p className="mt-0.5 text-body">The database branch this copy of the app reached:</p>
       <Suspense fallback={<p className="mt-1 text-body">Asking the database…</p>}>

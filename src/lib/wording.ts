@@ -326,3 +326,6 @@ export function plotCategories(answer: {
  * loss map records tree cover lost there afterwards. A forest map covering only part of the plot
  * is not a disagreement: the loss may lie in the part it does not cover (DR3-2). */
 export const mapsDisagree = ({ gfc2020, hansen }: PlotCategories) => gfc2020 === 'no-forest' && hansen === 'loss'
+
+/* The first Tab stop on every page: past the rail to the page itself (task 20, W20-3). */
+export const SKIP_TO_PAGE = 'Skip to the page'

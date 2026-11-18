@@ -22,7 +22,7 @@
  * → ../lib/plots.ts, ./PlotLookup.tsx, ./Account.tsx
  */
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAccount } from "./Account";
 import { ERROR, FIELD, LABEL, LINK, OUTLINE } from "./ui";
 import { send } from "@/lib/send";
@@ -34,6 +34,11 @@ export function SavePlot({ place, name, onSaved }: { place: Record<string, unkno
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedAnswer["saved"] | null>(null);
+  /* The form goes once the plot is saved, so focus moves to the line that replaces it (task 20, W20-2). */
+  const savedLine = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (saved) savedLine.current?.focus();
+  }, [saved]);
 
   if (!account) {
     return (
@@ -44,7 +49,7 @@ export function SavePlot({ place, name, onSaved }: { place: Record<string, unkno
   }
   if (saved) {
     return (
-      <p data-save-plot="saved" role="status" className="text-13 text-body print:hidden">
+      <p data-save-plot="saved" role="status" ref={savedLine} tabIndex={-1} className="text-13 text-body print:hidden">
         {savedAs(saved.name)}{" "}
         <Link href={`/plots/${saved.plotId}`} className={LINK}>{MY_PLOTS}</Link>
       </p>

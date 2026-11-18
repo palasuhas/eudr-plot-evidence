@@ -53,7 +53,7 @@ function Fact({ icon, label, children }: { icon: ReactNode; label: string; child
 
 export default function Method() {
   return (
-    <main className="w-full max-w-6xl flex-1 px-6 pt-5 pb-10">
+    <main id="main" className="w-full max-w-6xl flex-1 px-6 pt-5 pb-10">
       <h1 className="text-24 font-semibold">Sources and method</h1>
       <p className="mt-0.5 text-body">
         S3 shows what named public sources say. It draws no conclusion: each line says what one source

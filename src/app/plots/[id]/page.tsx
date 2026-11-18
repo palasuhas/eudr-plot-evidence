@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function SavedPlotPage({ params, searchParams }: PageProps<"/plots/[id]">) {
   return (
-    <main className="w-full max-w-3xl px-6 pt-5 pb-10">
+    <main id="main" className="w-full max-w-3xl px-6 pt-5 pb-10">
       <p className="text-13">
         <Link href="/plots" className={LINK}>{MY_PLOTS}</Link>
       </p>
