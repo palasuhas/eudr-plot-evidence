@@ -259,7 +259,7 @@ Waiting on the owner:
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
   - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
-    owner pasted it into `.env.local` and Vercel. The owner also published one shared rule, *Rate limit the costly routes*, 40 calls a minute per visitor on `/api/lookup`,
+    owner pasted it into `.env.local`; **Vercel does not have it** (`vercel env ls`, 2026-11-18, DEP10-1). The owner also published one shared rule, *Rate limit the costly routes*, 40 calls a minute per visitor on `/api/lookup`,
     `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` (plan 3's task 8,
     FIN-SEC-L6, P4S-M2), and the session's check passed on the live site. Steps are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
@@ -289,13 +289,22 @@ Waiting on the owner:
     read before the merge. Carried: PR7-17 to task 6, PR7-9 to task 7, PR7-10 to task 21; all in
     plan 4's task list.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
-  - **From the third unattended run, 2026-11-18** (tasks 8, 9, 26 on `plan/finish` locally; 16, 17,
-    18 and the wrap-up on `task/finish/wrap-up-3`, offered as one pull request into `plan/finish`):
-    merge that pull request once PR #9's review frees `plan/finish`; migration 0007 on dev `main`
-    and `preview`; `preview`'s setup label, very likely cleared by the reset for the bucket; the AI
-    model (Q17); and the wrap-up's open findings (SEC3-3, DR3-2, DR3-3, DR3-4, DR3-6), each with a
-    recommendation in plan 4's task list. The kids'-explainer session asks for a line in task 21
+  - **From the third unattended run, 2026-11-18** (tasks 8, 9, 26, 16, 17, 18 and the wrap-up):
+    **[PR #10](https://github.com/palasuhas/eudr-plot-evidence/pull/10) is merged into
+    `plan/finish` at `13aed75`** (2026-11-18), after a diff review, three security reviews and a
+    code review (RV10, SEC10, DEP10, SA10, CR10). The owner answered four decisions and chose every
+    optional item; the reviewing session wrote every fix, and nobody else has read them. Their
+    record is in plan 4's task list under *The review of pull request 10*. Still the owner's:
+    add `OPENROUTER_API_KEY` to Vercel (`vercel env ls` shows it in no scope, so every AI button
+    fails on a preview, DEP10-1); make the `backup` GitHub environment, limited to `main`, for the
+    nightly job's secrets (task 10, step 1, rewritten); ask Neon how long a soft-deleted file stays
+    recoverable (SA10-6); migration 0007 on dev `main` and `preview`; `preview`'s setup label, very
+    likely cleared by the reset for the bucket; the AI model (Q17); and the third run's open
+    findings (SEC3-3, DR3-2, DR3-3, DR3-6). The kids'-explainer session asks for a line in task 21
     pointing to plan 7's task 8, the launch-key check.
+  - **[PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9)** (`plan/finish` into
+    `main`, now holding PR #10 too) is being reviewed in its own session, started 2026-11-18. GitHub
+    reports it conflicting with `main`, from doc commits on both sides. The owner decides the merge.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
     decide the wrap-up's open items: how the whole-file lookup should share the one request helper
