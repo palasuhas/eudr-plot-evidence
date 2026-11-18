@@ -320,7 +320,9 @@ Waiting on the owner:
     environment limited to `main` with its five secrets), so a nightly run would now make and
     upload the backup, then fail at the erasure until task 21 migrates production. The owner
     added `/setup-check` to the firewall rule on 2026-11-18 (task 2, step 4); the rate-limit check
-    passed on the `plan/finish` preview for all six paths.
+    passed on the `plan/finish` preview for all six paths. A second review the same day, at the
+    owner's choice limited to what changed since `8e3ae0e` (the rate-limit check's Origin header and
+    doc edits), found one stale comment, RR9-1, fixed; the PR still waits on the owner's merge.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
     decide the wrap-up's open items: how the whole-file lookup should share the one request helper
