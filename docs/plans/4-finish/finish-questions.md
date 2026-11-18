@@ -409,3 +409,21 @@ and CLAUDE.md says the owner creates every role.
 **Selected:** block step 4a. **Why:** it is the only option that leaves every branch working and
 keeps role creation with the owner. Until then the erasure step uses the owner's string, as step 4a
 already says.
+
+## Q25. Wrap-up: a plot picked from a file of several keeps S3's copy, not the person's file
+
+*Asked during the fourth unattended run, 2026-11-18.* The wrap-up's diff review (DR4-1) found that
+when a person picks one plot from a file holding several and saves it, the file kept is S3's rebuilt
+copy of that one plot, while the privacy page said the file is kept "exactly as you sent it".
+
+- **Say so on the privacy page** *(Recommended)*. The line now adds that for one plot picked from a
+  file of several, S3 keeps its copy of that one plot. Nothing the app does changes, and the page
+  is true.
+- **Keep no file for a picked plot.** The privacy line would then be true as it was, but the saved
+  evidence would lose the one outline it was looked up from.
+- **Keep the whole file the person gave.** Closest to "as you sent it", but saves every other
+  plot in the file under this one, which the privacy page does not promise either.
+
+**Selected:** say so on the privacy page. **Why:** it changes words only, keeps the evidence, and
+can be undone by reverting the wrap-up; the owner's DR3-6 answer named drawn, pasted and uploaded
+plots, and a picked plot is one of those.
