@@ -289,6 +289,13 @@ Waiting on the owner:
     read before the merge. Carried: PR7-17 to task 6, PR7-9 to task 7, PR7-10 to task 21; all in
     plan 4's task list.
   - The date of the owner's talk, which sets the deadline for tasks 24 and 25.
+  - **From the third unattended run, 2026-11-18** (tasks 8, 9, 26 on `plan/finish` locally; 16, 17,
+    18 and the wrap-up on `task/finish/wrap-up-3`, offered as one pull request into `plan/finish`):
+    merge that pull request once PR #9's review frees `plan/finish`; migration 0007 on dev `main`
+    and `preview`; `preview`'s setup label, very likely cleared by the reset for the bucket; the AI
+    model (Q17); and the wrap-up's open findings (SEC3-3, DR3-2, DR3-3, DR3-4, DR3-6), each with a
+    recommendation in plan 4's task list. The kids'-explainer session asks for a line in task 21
+    pointing to plan 7's task 8, the launch-key check.
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
     decide the wrap-up's open items: how the whole-file lookup should share the one request helper
