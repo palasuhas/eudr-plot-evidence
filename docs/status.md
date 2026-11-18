@@ -308,11 +308,11 @@ Waiting on the owner:
     pointing to plan 7's task 8, the launch-key check.
   - **[PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9)** (`plan/finish` into
     `main`, now holding PR #10 too) was reviewed on 2026-11-18 (RV9, SEC9, DEP9, SA9, CR9): `main`
-    merged in, every finding fixed on `plan/finish` or answered by the owner, recorded in plan 4's
-    task list under *The review of pull request 9*. The owner decides the merge. Merging puts the
-    nightly backup on `main`, which fails every night until task 10, step 1 (the R2 bucket and the
-    `backup` environment's secrets) is done. New for the owner: add `/setup-check` to the firewall
-    rule (task 2, step 4).
+    merged in, every finding fixed on `plan/finish` (at `20b5203`) or answered by the owner, checks
+    green, recorded in plan 4's task list on `plan/finish`. **The owner chose to wait** before
+    merging: merging puts the nightly backup on `main`, which fails every night until task 10,
+    step 1 is done, and the live site's new features need task 21's Production settings. New for the
+    owner: add `/setup-check` to the firewall rule (task 2, step 4, on `plan/finish`).
   - **From the unattended run of 2026-11-16** (its eight answered questions were reviewed and
     confirmed by the owner the same day, with Q8's pointer added):
     decide the wrap-up's open items: how the whole-file lookup should share the one request helper
