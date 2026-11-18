@@ -25,11 +25,13 @@
  *   later is the limit and not a path that never worked. A redirect, 401 or 403 fails it: those
  *   come from Vercel's deployment protection, not the app (owner, 2026-11-17, PR7-6). `/api/ai`
  *   answers 404 until plan 4's task 16 builds it; the firewall still counts it. Run it once; it
- *   uses up this address's allowance for the window, about a minute.
+ *   uses up this address's allowance for the window, about a minute. `/setup-check` is a page, not
+ *   a route, but it asks the database on every visit, so the rule covers it too (PR #9's review,
+ *   SEC9-1); the app answers a POST to it with 405 (seen on a local build), which counts as the app.
  *
  * → ../docs/plans/4-finish/finish-tasks.md
  */
-const ROUTES = ['/api/lookup', '/api/pictures', '/api/file-check', '/api/spreadsheet', '/api/ai']
+const ROUTES = ['/api/lookup', '/api/pictures', '/api/file-check', '/api/spreadsheet', '/api/ai', '/setup-check']
 
 const [base, limitArg] = process.argv.slice(2)
 if (!base) {

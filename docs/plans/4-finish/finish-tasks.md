@@ -124,6 +124,67 @@ Left for the owner, each with a recommendation:
 - **Optional:** DR3-10 (two shared helpers written twice, a browser and a server function with one
   name), DR3-11 (the method page pulls in the whole AI module for the model's name).
 
+### The review of pull request 9, 2026-11-18
+
+A separate session reviewed PR #9 (`plan/finish` into `main`: tasks 27, 6, 7 and 10 step 2, plus
+PR #10's work, which had its own review the same day and got a lighter pass) after merging `main`
+into `plan/finish`. A diff review (RV9), three security reviews (SEC9 Next.js and Better Auth, DEP9
+Vercel and GitHub Actions, SA9 database and sign-in) and the session's own code review (CR9) ran
+in parallel; each finding was checked against the code before the report. Nothing was Critical or
+High. The owner answered three decisions and chose every optional item. Everything below is fixed
+on `plan/finish`, a check beside each behaviour change:
+
+- **RV9-1, SEC9-2, SA9-7, CR9-2:** the sign-in pool was a hand copy of the app's and lacked its
+  guard, so a missing `AUTH_DATABASE_URL` (production's case today) quietly tried a database on the
+  same machine. One `makePool` in `src/lib/db.ts` now makes both pools and refuses a missing string
+  by name; `scripts/db-timeout.test.mjs` shows the refusal beside a pool made and attached, seen
+  failing without the guard.
+- **DEP9-1:** the storage client found its own key, and Vercel may put stray `AWS_*` values such as
+  `AWS_SESSION_TOKEN` into a function. It now gets exactly the two key values.
+  `scripts/storage.test.mjs`, against a stand-in server on this machine, shows no stray token sent
+  beside the unaided client sending it; seen failing without the fix.
+- **RV9-2, SA9-4:** nothing checked that a renewed session keeps an account from erasure, only a new
+  one. `scripts/erase-inactive-check.mjs` adds an account idle 13 months whose session is renewed;
+  10 of 10 on `local`, and seen failing with the trigger changed to fire on insert only (inside the
+  rolled-back transaction; the trigger on `local` read back unchanged).
+- **RV9-3, SA9-3, CR9-3, RV9-8:** the erasure's header now says that when storage refuses a file,
+  the accounts handled earlier that night keep their rows without their files until the next night;
+  the check's leftover count is gone.
+- **DEP9-3, SA9-6, SA9-5, RV9-4, DEP9-4 (owner chose SA9-5 and the checks):** the backup's checkout
+  leaves no GitHub token on disk; the job stops if `BACKUP_DATABASE_URL` is a pooled string; the
+  dump leaves out the rows of `auth.session`, `auth.verification` and `auth."rateLimit"` (IP
+  addresses; a restore just signs everyone out), tried with pg_dump 18 on `local`, data only;
+  `scripts/backup-workflow.test.mjs` also refuses a token that may write, a `${{ }}` inside a shell
+  script, and the dump deleted after the package install.
+- **RV9-5, RV9-6, RV9-7:** the key-leak check reads `db/` too; a comment in the sign-in check counts
+  attempts right; `.env.example` names who reads the sign-in values.
+- **RV9-9, RV9-10, RV9-11, SEC9-3, RV9-12 (owner chose all):** one session lookup per page render
+  (React's `cache`, as Next.js's authentication guide shows); the rail's pages are one filtered list;
+  a failed sign-out says so; the drawer's line sits over the whole foot again, as the mockup has it.
+- **SA9-1, SEC9-4, CR9-1 (owner: keep the clear sentence):** sign-up says when an address already
+  has an account. The session first recommended hiding it, then found that without email it cannot
+  be hidden for real (a hidden sign-up must sign in next, which fails only for a taken address) and
+  asked again. The owner kept the plain sentence; `src/lib/auth.ts` records the choice. Anyone can
+  still take an address that is not theirs, since S3 sends no email.
+
+Checked, no action: CR9-4 (the first nightly run creates the `backup` environment with no branch
+rule; task 10, step 1's check catches it); SA9-2 (a separate erasure login would be blocked by the
+row rules: task 21, step 4a already gives it its own row rule and the erasure check as that role);
+task 27 clears GHSA-mfr8-8qww-v76h (first patched in 16.4.5) and GHSA-vc7v-qv4w-wrv8; R7-5 and R7-6
+now confirmed in Better Auth 1.7.19's code, already recorded in task 7's row.
+
+Left for the owner:
+
+- **SEC9-1 (owner: firewall):** `/setup-check` wakes the database on every visit. Task 2, step 4.
+- **DEP9-2 (owner: plan 7):** `main` has no rule, so a changed backup job could be pushed straight
+  to it and run with production's key. Noted in plan 7's task 5.
+
+Not verified: nothing ran on a preview, production or a real bucket; the storage fix is shown
+against a stand-in server only, since storage has never run on a preview; the one-lookup-per-render
+change was checked by type check, build and the browser checks, not by counting database reads;
+whether the owner's GitHub plan allows environment rules on a private repo; the fixes were written
+by the reviewing session and nobody else has read them.
+
 ### The review of pull request 10, 2026-11-18
 
 A separate session reviewed PR #10 (this run's work, `task/finish/wrap-up-3` into `plan/finish`) with
@@ -235,6 +296,11 @@ unlimited, since they spend no key. Pictures cannot get a tighter limit of its o
 3. Tell the session the address of a preview. It runs `scripts/rate-limit-check.mjs` there. Check:
    every route answers the app first, then 429 past the limit. Plan 3's task 8 is then marked done
    in its own list.
+4. **Added by PR #9's review (SEC9-1, owner 2026-11-18).** `/setup-check` asks the database on
+   every visit, so anyone reloading it uses up Neon's free compute. In the same rule, *Rate limit the
+   costly routes*, add `/setup-check` to **is any of**, then Save, **Review Changes**, **Publish**.
+   Check: the rule shows six paths, and `scripts/rate-limit-check.mjs`, which now includes
+   `/setup-check`, passes on a preview.
 
 **Blocked by** nothing.
 

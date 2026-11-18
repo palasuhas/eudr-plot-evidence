@@ -130,6 +130,11 @@ each.
 - both throwaway branches are deleted, and the rule covers `main` only again;
 - a normal docs push to `main` still goes through.
 
+**Also to decide here (PR #9's review, DEP9-2, owner 2026-11-18):** whether the same rule also
+needs a pull request for changes under `.github/workflows/`. With `main` unprotected, a changed
+nightly backup job could be pushed straight to `main` and run with production's database key; the
+`backup` environment stops only other branches. Docs would still go straight to `main`.
+
 **Blocked by** nothing. If GitHub asks for a paid plan at the first step, the session stops and
 shows the owner what it asks for (P7D-10).
 
