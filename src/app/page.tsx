@@ -31,10 +31,16 @@ export default function Home() {
     <Workspace
       head={
         <>
-          <h1 className={styles.title}>Look up a plot</h1>
+          <h1 className={styles.title}>
+            <span className="md:hidden">Plot lookup</span>
+            <span className="hidden md:inline">Look up a plot</span>
+          </h1>
           <p className={styles.description}>
-            Give a plot, a spot or a country, and see what each named public forest map shows there
-            since the end of 2020. Nothing you send is stored unless you save the plot.
+            <span className="md:hidden">Explore forest maps since 2020.</span>
+            <span className="hidden md:inline">
+              Give a plot, a spot or a country, and see what each named public forest map shows there
+              since the end of 2020. Nothing you send is stored unless you save the plot.
+            </span>
           </p>
         </>
       }

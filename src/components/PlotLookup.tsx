@@ -299,7 +299,6 @@ export function PlotLookup() {
         </p>
       )}
 
-      {/* Inset as a panel from 768 wide, as the mockups draw it; a phone gives it the full width. */}
       <div hidden={way === "country"} className={`area-map relative min-h-80 overflow-hidden ${styles.map}`}>
         <PlotMap
           file={text}
@@ -314,7 +313,8 @@ export function PlotLookup() {
         />
         {way === "draw" && !drawnOnce && (
           <p data-draw-hint className={styles.hint}>
-            {MAP_HINT}
+            <span className="md:hidden">{mode === "polygon" ? "Tap each corner. Tap the first to finish." : mode === "circle" ? "Tap the centre, then the edge." : "Tap a shape to edit it."}</span>
+            <span className="hidden md:inline">{MAP_HINT}</span>
           </p>
         )}
       </div>

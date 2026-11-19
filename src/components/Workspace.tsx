@@ -49,7 +49,7 @@
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { CloseIcon, GlyphButton } from "./icons";
+import { CircleIcon, CloseIcon, FileCheckIcon, GlobeIcon, GlyphButton, OutlineIcon, PinIcon } from "./icons";
 import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
 import { announcer, Busy } from "./Waiting";
 import { CLOSE_RESULT, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN } from "@/lib/wording";
@@ -65,6 +65,8 @@ const WAYS: [Way, string][] = [
   ["spot", "Spot"],
   ["country", "Country"],
 ];
+
+const WAY_ICONS = { draw: <OutlineIcon />, circle: <CircleIcon />, file: <FileCheckIcon />, spot: <PinIcon />, country: <GlobeIcon /> };
 
 const Context = createContext<{
   way: Way;
@@ -116,6 +118,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
                   onChange={() => setWay(value)}
                   className="sr-only"
                 />
+                <span className="md:hidden" aria-hidden="true">{WAY_ICONS[value]}</span>
                 {label}
               </label>
             ))}
