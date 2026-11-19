@@ -219,8 +219,9 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   result labels the same day** (P6D-21): a result may carry a coloured label or tick saying what a
   named map shows, never a legal conclusion. **The owner set every label's rule and words on
   2026-11-18** (P6D-23 to P6D-31): a plot is red or green from the Hansen map's loss since 2021,
-  JRC's 2020 map gets a grey tag, and a country takes the same label on both pages. No label is
-  built yet; plan 6's new task 17 builds them. Plan 5's task 9 is struck for
+  JRC's 2020 map gets a grey tag, and a country takes the same label on both pages. **Task 17 built
+  them on 2026-11-19,** on `plan/redesign`, not merged into `main`: shown on screen, on saved results and on
+  the printed sheet (owner, 2026-11-19); only a red label was seen in a browser. Plan 5's task 9 is struck for
   plan 6's review. **Plan 6's tasks 1 to 6, 8 and 9 are on `main`,** built by an unattended run on
   2026-11-16 and squash-merged by the owner's word through
   [PR #6](https://github.com/palasuhas/eudr-plot-evidence/pull/6) at `5f5f916` the same evening:
@@ -232,7 +233,7 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   as P6V- in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16).
   The plot, spot and country results read word for word as before the redesign, against the live
   JRC server, and the phone check passed live. The owner approved the colours from screenshots of
-  the final build, not on the live app. Tasks 7, 12 to 16 wait on the owner; tasks 10, 11 and 17
+  the final build, not on the live app. Tasks 7, 12 to 16 wait on the owner; tasks 10 and 11
   can be built now that plan 4 is on `main`. **The About page's words were approved by the owner
   on 2026-11-18** with four changes, in
   [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).

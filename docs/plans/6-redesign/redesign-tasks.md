@@ -48,7 +48,24 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 | 14 | To-do: Country overview | blocked: the page's own words (Q32) and open question 3; the label rule and words are set (P6D-20, P6D-22, P6D-30) | — | — |
 | 15 | The name and the logo | not started; the owner's first (checked 2026-11-16) | — | — |
 | 16 | The review | blocked: task 7 is the owner's, and the review needs the owner on a real screen and phone | — | — |
-| 17 | The result labels | not started; the rule and words were set by the owner on 2026-11-18 (P6D-23 to P6D-31); unblocked: plan 4 merged into `main` by PR #9 at `4201094` (2026-11-19) | — | — |
+| 17 | The result labels | done, not merged into main (on `plan/redesign`) | 2026-11-19 | a green label, a real screen, a person; see *Progress notes* |
+
+## Progress notes
+
+### Task 17: The result labels
+
+Landed on `plan/redesign` on 2026-11-19, built on `task/redesign/17-result-labels` from `main` at `ab55319`.
+
+- **What was built.** `src/lib/labels.ts` holds `resultLabels`, the one function that sets every label from the table above. A plot's two labels reuse `plotCategories` from `wording.ts`, the rule the AI summary is already given, so the label and the summary cannot disagree. `src/components/ResultLabel.tsx` only draws what it returns. The words are in `wording.ts`. Each label sits under its tile's heading: both tiles of a plot, the spot's tile, and the country's Hansen tile.
+- **The owner's call on the open point (2026-11-19, question panel):** the label shows everywhere, on screen, on a saved result and on the printed evidence sheet. All three are drawn by the same `PlotResult`, so nothing extra was built for it.
+- **Two readings made without asking, for the owner to confirm.** A red label carries the hectares beside it (P6D-24): the yearly figures as the table shows them, summed. The country's red label carries them too, since P6D-30 says a country uses a plot's label. A country with Hansen figures but none from 2021 on would read Not available rather than green; no country in the data is like that (223 countries, all 2021 to 2025).
+- **A ceiling.** A loss smaller than 0.01 hectares rounds to 0 in the plot's table and so reads green, as the table does.
+- **Checks.** `scripts/labels.test.mjs` (new) runs every row of the table, each red case beside the same input with no loss turning green, and fails on a legal conclusion's word. `result-colour.test.mjs` and `contrast.test.mjs` pass. `npm test` 208 pass, 0 fail; `npm run lint` clean; `npx next typegen` then `npx tsc --noEmit` pass; `npm run build` passes.
+- **In a sealed headless Chrome on a local production build:** `plot-pane-browser.mjs`, `country-browser.mjs`, `phone-browser.mjs --fixture` and `evidence-sheet-browser.mjs` pass. `result-text-browser.mjs` now leaves the labels out of its reading, so it still holds every other word. With the live maps the spot and the country match the saved copy letter by letter. The plot matches too, except for two lines plan 4 added after the copy was saved ("Sum up in words: needs an account. Sign in" and "Sign in to save this plot and look it up again later."), so the full run still fails until the copy is saved again; that is not this task's.
+- **Fixed in passing, to run the check.** `result-text-browser.mjs` looked for the country's name in an `h3`; plan 4's task 20 (`1075211`) made it an `h2`. One word in the check.
+- **Seen and changed.** The long red label wrapped onto two lines at 390 and a fully rounded pill became an oval, so it takes the buttons' corner instead.
+- **Screenshots** (made-up plot figures, live country): [plot light](screenshots/task-17-plot-fixture-light-1440.png), [plot dark at 390](screenshots/task-17-plot-fixture-dark-390.png), [country dark](screenshots/task-17-country-dark-1440.png), [country light at 390](screenshots/task-17-country-light-390.png). Before: task 4's and task 5's screenshots.
+- **Not verified:** a green or grey Hansen label in a browser (only red was drawn; the rule for each is held by the check); a printed sheet seen on paper; a saved result with a label; a screen reader; a real screen or phone; a person looking.
 
 ## The wrap-up review, 2026-11-16
 
