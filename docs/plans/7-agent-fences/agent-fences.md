@@ -1,6 +1,6 @@
 # Plan 7: stronger fences for the coding agent
 
-*Written 2026-11-18 and revised the same day with the owner's answers. Approved by the owner on 2026-11-18.
+*Written 2026-11-18 and revised the same day with the owner's answers. Approved by the owner on 2026-11-18. Task 11 was added on 2026-11-19 (P7D-11).
 Tasks: [`agent-fences-tasks.md`](agent-fences-tasks.md). Nothing here is repeated there.*
 
 **Purpose.** A coding agent works on this project from the owner's laptop, signed in as the owner.
@@ -24,11 +24,14 @@ A1 to A5, so that a misread rule or a careless yes can no longer reach the live 
 - **The key box is measured first** (owner, P7D-3). Whether the agent may read `.env.local` is the
   one question still open.
 - **A4 needs nothing, and A5 is plan 4's.** This plan adds only a check that the launch key is gone.
+- **The Neon tool must stop reaching the live database** (owner, P7D-11, 2026-11-19). It was signed
+  in for launch, after this plan was approved, and it opened the one lock the project had.
 
 ## What the owner decided
 
 This section records the ten choices the owner made in the question panel on 2026-11-18: three
-before the plan was written and seven straight after. Everything else in the plan is a proposal.
+before the plan was written and seven straight after. An eleventh followed on 2026-11-19, after a
+new finding. Everything else in the plan is a proposal.
 
 | Id | Question | The owner's choice |
 | --- | --- | --- |
@@ -42,6 +45,7 @@ before the plan was written and seven straight after. Everything else in the pla
 | P7D-8 | Should the `vercel` tool stay signed in on the laptop? | No. It is signed out after plan 4's unattended runs. For a security scan the owner signs in for that run, or reads the dashboard. |
 | P7D-9 | Should the agent be forbidden to edit the fence file at all? | No. A change goes through a branch, the owner reads it, a test fails if a rule is removed, and the alarm reports one that arrives without a pull request. |
 | P7D-10 | What if GitHub asks for a paid plan before it allows a rule on a private repository? | The session stops at that step and shows the owner what GitHub asks for. |
+| P7D-11 | Found on 2026-11-19: the Neon tool on the laptop is signed in as the owner and can see the live database. Add it to the plan? | Yes (2026-11-19). The tool must stop reaching the live database when it is not needed. How is open question 9. |
 
 - Not taken in P7D-1: pull requests for everything, docs included.
 - Not taken in P7D-3: block the key box after plan 4, or leave it out.
@@ -79,6 +83,20 @@ Two more facts shape the order. In auto mode, Claude Code's own checker allows a
 branch, the default one included, and blocks production deploys and force-pushes by default. And a
 deny rule in the project's settings file beats an allow rule anywhere else.
 
+## Found after approval, 2026-11-19
+
+This section is here because one fact changed after the owner approved the plan, and the plan as
+approved did not cover it. It concludes that the real database is no longer behind a lock, and
+that task 11 puts the lock back.
+
+- **The Neon tool is signed in as the owner.** `neon me` answers with the owner's account, and
+  `neon projects list` shows `eudr-plot-prod` beside `eudr-plot-dev`. The tool has a command that
+  prints a connection string. It was not run against production.
+- **The launch key itself is gone.** `.env.local` holds no `OWNER_DATABASE_URL` (key names read on
+  2026-11-19, values not), as [plan 4](../4-finish/finish-tasks.md) records.
+- **So "Write to the real database: Lock" in the table below was true when written and is not
+  true today.** Today a promise and a gate hold it back, like most other things.
+
 ## The shape
 
 This section says what gets built and why the pieces fit. It concludes that each forbidden action
@@ -95,7 +113,7 @@ The three kinds of fence are `agent-access.md`'s: a **promise** is a rule the ag
 | Deploy with the `vercel` tool, change Vercel's keys | Promise and gate | Lock: the tool is signed out. Deny rules cover the time before, and any run the owner signs in for |
 | Commit code directly on `main`, which also puts it live | Promise and gate | Gate: a commit check on the laptop. Alarm: GitHub fails and emails the owner |
 | Read the key box | Promise | Measured, then the owner's decision (P7D-3) |
-| Write to the real database | Lock | Lock, with a check that the launch key is gone |
+| Write to the real database | Lock when this was written; a promise and a gate since 2026-11-19 | Lock again: the Neon tool no longer reaches it (task 11), with a check that the launch key is gone |
 
 - **The laptop's fences live in one checked-in file,** `.claude/settings.json`. Every session and
   every worktree of the repo reads it, and a change to it shows in a diff. The owner's own settings
@@ -128,7 +146,8 @@ then GitHub, then what waits for plan 4.
 3. **The alarm lands before the smaller key.** The key cannot push a CI file, so after the swap
    only the owner could add the alarm.
 4. **GitHub's rule and the key are the owner's,** each walked through in small chunks.
-5. **The key box and the `vercel` sign-out wait** for plan 4's runs, which may need both.
+5. **The key box, the `vercel` sign-out and the Neon tool wait** for plan 4's work, which may need
+   all three.
 6. **The pages are corrected last,** once the fences are real.
 
 ## Deliberately not in this plan
@@ -151,7 +170,7 @@ This section lists what was left out, so nobody assumes it is coming.
 
 ## Open questions
 
-This section holds what is unsettled. One question is left; the other seven were answered by the
+This section holds what is unsettled. Two questions are left; seven were answered by the
 owner on 2026-11-18 and are kept here so the numbering in older notes still means something.
 
 1. Does GitHub offer the rule on this private repository without a paid plan? **Still not checked;
@@ -164,6 +183,9 @@ owner on 2026-11-18 and are kept here so the numbering in older notes still mean
 7. **May the agent read the key box?** Open. P7D-3 says to decide after the trial and after plan
    4's runs. (Task 7.)
 8. How long does the smaller key live? **Answered: P7D-7.**
+9. **How does the Neon tool stop reaching the live database?** Open. Either the owner signs it
+   out and signs in for the one run that needs it, or the owner's login is replaced by a key
+   limited to the practice database, if Neon offers one on the free plan. Not checked. (Task 11.)
 
 ## Not read, not verified
 
@@ -174,6 +196,8 @@ owner on 2026-11-18 and are kept here so the numbering in older notes still mean
   about deny rules, scripts and hooks were found on the permissions page itself.
 - **Not confirmed in the documentation:** whether a deny rule or a hook holds in the mode that
   skips all prompts, and whether a Bash rule also covers the PowerShell tool.
+- **Whether the Neon tool would hand out a working connection string to the live database.** It
+  was not tried.
 - **Which login `git push` uses.** The credential helper is Git Credential Manager; the account it
   stores was not read.
 - **That a merge into `main` goes live** rests on one line of `status.md`. It was not checked in

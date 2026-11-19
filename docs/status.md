@@ -219,8 +219,9 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   result labels the same day** (P6D-21): a result may carry a coloured label or tick saying what a
   named map shows, never a legal conclusion. **The owner set every label's rule and words on
   2026-11-18** (P6D-23 to P6D-31): a plot is red or green from the Hansen map's loss since 2021,
-  JRC's 2020 map gets a grey tag, and a country takes the same label on both pages. No label is
-  built yet; plan 6's new task 17 builds them. Plan 5's task 9 is struck for
+  JRC's 2020 map gets a grey tag, and a country takes the same label on both pages. **Task 17 built
+  them on 2026-11-19,** on `plan/redesign`, not merged into `main`: shown on screen, on saved results and on
+  the printed sheet (owner, 2026-11-19); only a red label was seen in a browser. Plan 5's task 9 is struck for
   plan 6's review. **Plan 6's tasks 1 to 6, 8 and 9 are on `main`,** built by an unattended run on
   2026-11-16 and squash-merged by the owner's word through
   [PR #6](https://github.com/palasuhas/eudr-plot-evidence/pull/6) at `5f5f916` the same evening:
@@ -232,7 +233,7 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   as P6V- in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16).
   The plot, spot and country results read word for word as before the redesign, against the live
   JRC server, and the phone check passed live. The owner approved the colours from screenshots of
-  the final build, not on the live app. Tasks 7, 12 to 16 wait on the owner; tasks 10, 11 and 17
+  the final build, not on the live app. Tasks 7, 12 to 16 wait on the owner; tasks 10 and 11
   can be built now that plan 4 is on `main`. **The About page's words were approved by the owner
   on 2026-11-18** with four changes, in
   [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
@@ -277,8 +278,8 @@ Waiting on the owner:
   pinned-actions rule is on); task 10's backup ran on demand and its test restore matched (its first scheduled run is
   tonight); task 24 is done on `plan/finish` (2026-11-19): ten made-up plots looked up on the live site agree with
   the JRC and Hansen viewers' own layers on all ten, with the EU files, the AI three times, row security
-  and delete my data, in [`evaluation.md`](evaluation.md); then Bot Protection goes to Challenge, the owner
-  hand-checks three plots, and task 25 (the talk), before 24 November. Task 21's step 8 waits on plan 7's task 8. `.env.local` holds only dev owner
+  and delete my data, in [`evaluation.md`](evaluation.md); the owner switched Bot Protection to Challenge the same day
+  (scripted requests now meet a challenge), and added a firewall rule, *Let health checks through*, that bypasses it for `/api/health` only, so an uptime monitor still reaches that route (seen: a script gets 200 there and 429 `challenge` on `/` and `/api/lookup`); then the owner hand-checks three plots, and task 25 (the talk), before 24 November. Task 21's step 8 waits on plan 7's task 8. `.env.local` holds only dev owner
   strings (`DEV_LOCAL_`, `DEV_MAIN_`, `DEV_PREVIEW_OWNER_URL`), so no script has a default
   database. This machine has the Vercel, Neon and GitHub CLIs signed in; older notes below that
   say otherwise are out of date. Not verified: the AI's live answers were read only by a session,
@@ -391,8 +392,9 @@ Waiting on the owner, from plan 2's unattended run:
   cannot spend the live site's allowance. `CDSE_CLIENT_SECRET` is marked Sensitive in both scopes
   (owner, 2026-11-13).
 - Plan 7, stronger fences for the coding agent, approved 2026-11-18, nothing started. The
-  owner's tasks are 5 (GitHub's rule on `main`, which can start now) and 6, 7 and 10, which wait.
-  Its one open question is whether the agent may read the key box. Task 5 is a different rule from
+  owner's tasks are 5 (GitHub's rule on `main`, which can start now) and 6, 7, 10 and 11, which wait.
+  Its open questions are whether the agent may read the key box, and how the Neon tool stops
+  reaching the live database (task 11, added 2026-11-19, P7D-11). Task 5 is a different rule from
   the optional branch protection above: it blocks force-pushes and deleting `main`, not an
   unchecked merge.
 
@@ -726,6 +728,7 @@ index.
 
 | Commit | What |
 | --- | --- |
+| inside-s3 | `inside-s3.html` and its private [Inside S3](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) artifact brought up to the live app and reworded for any non-technical audience (2026-11-19): a second drawing for sign-in, saving and the nightly backup, the AI's three rules, six limits in numbers, the road from a branch to the live site, and plan 7 drawn as today's fences beside the planned ones. **Found while checking: the Neon tool on this laptop is signed in as the owner and lists `eudr-plot-prod`, so the live database is no longer behind a lock.** `agent-access.md` says so since the same day, and plan 7 gained task 11 for it (owner, P7D-11). Not tried: whether the tool would hand out a working key. The page was looked at in a sealed headless Chrome at three widths and both themes, not in the claude.ai viewer |
 | plan 7 | [Plan 7, stronger fences for the coding agent](plans/7-agent-fences/agent-fences.md), written from A1 to A5 with the owner's ten choices (P7D-1 to P7D-10): `main` keeps docs and small merges and loses force-pushes and deletion; code that reaches `main` without a pull request fails a check and emails the owner; the agent gets one smaller GitHub key for every project on the laptop, renewed every 90 days; the `vercel` tool is signed out after plan 4's runs; the key box is measured before it is decided. Found while planning: the agent's GitHub login is the owner's, with admin rights, not a collaborator's as `agent-access.md` says. Approved by the owner 2026-11-18, nothing started, 10 tasks, one open question |
 | `814d38e` | `inside-s3.html` replaced by an illustrated second version, kept as a new private [Inside S3](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) artifact: the app as a house of windows and doors, one lookup played step by step, the agent's key rack, and a game showing which fence stops which action. It loads Motion and Rough Notation from a CDN; nothing was added to the app. Looked at in a sealed headless Chrome at three widths and both themes, not in the claude.ai viewer (2026-11-18). The first version's artifact, linked in the row below, still exists |
 | `553524d` | `architecture.md` gains an endpoints table; new `agent-access.md` on what a coding agent can reach and what stops it; `inside-s3.html` draws both as one picture page, kept as the private [Inside S3](https://claude.ai/artifact/SPacviER2psNNBjEQ1V156) artifact (2026-11-18). Five ways to tighten the agent's access, A1 to A5, wait for the owner |

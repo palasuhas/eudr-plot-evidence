@@ -1,14 +1,15 @@
 # Plan 7: stronger fences for the coding agent, tasks
 
-*Written 2026-11-18 and revised the same day with the owner's answers. Plan:
+*Written 2026-11-18 and revised the same day with the owner's answers; task 11 added on 2026-11-19. Plan:
 [`agent-fences.md`](agent-fences.md). The argument for every choice below is there.*
 
 **Purpose.** These are the steps that turn the five recommendations of
 [`agent-access.md`](../../agent-access.md), A1 to A5, into fences that hold when a rule is misread.
 
 **Summary.** The owner approved the plan on 2026-11-18. Nothing is started. Tasks 3, 5 and 8 can begin now. Task 1, the trial, waits for plan
-4's unattended runs to end, and so do tasks 7 and 10. Tasks 5, 6, 7 and 10 are the owner's. One
-question is still open: whether the agent may read the key box (task 7).
+4's unattended runs to end, and so do tasks 7 and 10. Tasks 5, 6, 7, 10 and 11 are the owner's. Two
+questions are open: whether the agent may read the key box (task 7), and how the Neon tool stops
+reaching the live database (task 11).
 
 **Branches.** `plan/agent-fences` off `main`. Each task is `task/agent-fences/<n>-<slug>` off the
 plan branch, merged back when its *done when* line is true. At the start of each task, `main` is
@@ -23,18 +24,19 @@ the tool's own help before it is typed.
 
 ## Progress
 
-| # | Task | Status | Landed | Not verified |
-| --- | --- | --- | --- | --- |
-| 1 | The trial: what a rule and a hook really stop | blocked: plan 4's unattended runs are still going (checked 2026-11-18) | — | — |
-| 2 | The fence file | blocked by 1 | — | — |
-| 3 | The commit check on the laptop | not started | — | — |
-| 4 | The alarm on GitHub | blocked by 3 | — | — |
-| 5 | GitHub's rule on `main` | not started; the owner's | — | — |
-| 6 | The agent's smaller GitHub key | blocked by 4 and 5; the owner's | — | — |
-| 7 | The key box decision | blocked by 1 and plan 4's runs; the owner's | — | — |
-| 8 | The launch-key check | not started | — | — |
-| 9 | The pages corrected | blocked by 2 to 8 and 10 | — | — |
-| 10 | The `vercel` tool signed out | blocked: plan 4's unattended runs (checked 2026-11-18); the owner's | — | — |
+| # | Task | Status | Not verified |
+| --- | --- | --- | --- |
+| 1 | The trial: what a rule and a hook really stop | blocked: plan 4's unattended runs are still going (checked 2026-11-18) | — |
+| 2 | The fence file | blocked by 1 | — |
+| 3 | The commit check on the laptop | not started | — |
+| 4 | The alarm on GitHub | blocked by 3 | — |
+| 5 | GitHub's rule on `main` | not started; the owner's | — |
+| 6 | The agent's smaller GitHub key | blocked by 4 and 5; the owner's | — |
+| 7 | The key box decision | blocked by 1 and plan 4's runs; the owner's | — |
+| 8 | The launch-key check | not started | — |
+| 9 | The pages corrected | blocked by 2 to 8, 10 and 11 | — |
+| 10 | The `vercel` tool signed out | blocked: plan 4's unattended runs (checked 2026-11-18); the owner's | — |
+| 11 | The Neon tool no longer reaches the live database | blocked: open question 9; the owner's | — |
 
 ## The tasks
 
@@ -204,7 +206,7 @@ were left alone and that session was asked to add the line.
 - the Vercel security scanner's instructions say the owner signs in for its run;
 - `status.md` holds what is live and what was not verified.
 
-**Blocked by** 2 to 8 and 10.
+**Blocked by** 2 to 8, 10 and 11.
 
 ### 10. The `vercel` tool signed out
 
@@ -218,3 +220,24 @@ were left alone and that session was asked to add the line.
 - `agent-access.md` says how the owner signs in for one security scan and out again.
 
 **Blocked by** [plan 4](../4-finish/finish-tasks.md)'s unattended runs, in case they use the tool.
+
+### 11. The Neon tool no longer reaches the live database
+
+**This one is the user's.** P7D-11. The session writes the steps and a check for each.
+
+Found on 2026-11-19: the `neon` tool on the laptop is signed in as the owner and lists
+`eudr-plot-prod`. No connection string to it is on the laptop, but the tool could print one.
+
+**Done when**
+
+- `neon projects list` on the laptop no longer shows `eudr-plot-prod`, or answers that nobody is
+  signed in;
+- beside that, the practice database still works for a session: a migration still applies to a
+  development branch;
+- `agent-access.md` says how the owner reaches the live database for one run, and how that reach
+  is taken away again afterwards;
+- the choice between signing out and a smaller key is written under *What the owner decided* in
+  the plan, with its date (open question 9).
+
+**Blocked by** open question 9. Before starting, check that no plan 4 task still in progress needs
+the tool.

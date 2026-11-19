@@ -50,7 +50,7 @@ Every choice with a cost has a decisions entry. The files in [`decisions/`](deci
 | What the code may look like, and how a check proves anything | [`decisions/code.md`](decisions/code.md) |
 | How the app's parts fit together, in diagrams | [`architecture.md`](architecture.md), drawn from plan 2, checked against the built code, and redrawn on 2026-11-17 for the three pages and file upload, and on 2026-11-18 for accounts, the database and sign-in (plan 4, task 22) |
 | What a coding agent can reach, and what stops it | [`agent-access.md`](agent-access.md), checked on `main` on 2026-11-18 |
-| Both of the above as one picture page, for a non-technical reader | [`inside-s3.html`](inside-s3.html), a copy of the private [Inside S3](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) page, redrawn on 2026-11-18 as a house, a key rack and a fence game; open it in a browser |
+| Both of the above as one picture page, for a non-technical reader | [`inside-s3.html`](inside-s3.html), a copy of the private [Inside S3](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) page, redrawn on 2026-11-18 as a house, a key rack and a fence game, and brought up to the live app for any non-technical audience on 2026-11-19; open it in a browser |
 | Where this project changed the kit's rules, and why | [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md) |
 
 ## "What was this work supposed to be?"

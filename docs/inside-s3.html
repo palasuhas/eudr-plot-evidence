@@ -8,7 +8,7 @@
 :root{
   --canvas:#fafaf7; --surface:#f4f1ea; --ink:#2e1e22; --body:#4f3e42; --muted:#62584d; --line:#dfd7cd; --outline:#8b7b69;
   --plum:#6a3a75; --plum-soft:#e9e0ea; --on-plum:#ffffff;
-  --green:#206f41; --green-soft:#dbe6dd; --brown:#7b5c35; --brown-soft:#ebe5d9; --red:#bc242c;
+  --green:#206f41; --green-soft:#dbe6dd; --brown:#7b5c35; --brown-soft:#ebe5d9; --red:#bc242c; --red-soft:#f4dfdd;
   --tip:#0b0b0b; --tip-ink:#ffffff; --tip-rim:transparent;
   --display:"Gabarito","Public Sans",ui-sans-serif,system-ui,sans-serif;
   --text:"Public Sans",ui-sans-serif,system-ui,sans-serif;
@@ -19,12 +19,12 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --canvas:#171410; --surface:#25221c; --ink:#f0e6e8; --body:#d8cbce; --muted:#b5ab9d; --line:#36332d; --outline:#8b8072;
   --plum:#c9a2d6; --plum-soft:#352c36; --on-plum:#171410;
-  --green:#45b674; --green-soft:#1f3024; --brown:#c29b6a; --brown-soft:#332b1f; --red:#f57e83;
+  --green:#45b674; --green-soft:#1f3024; --brown:#c29b6a; --brown-soft:#332b1f; --red:#f57e83; --red-soft:#3b2324;
   --tip-rim:#414141; color-scheme:dark}}
 :root[data-theme="dark"]{
   --canvas:#171410; --surface:#25221c; --ink:#f0e6e8; --body:#d8cbce; --muted:#b5ab9d; --line:#36332d; --outline:#8b8072;
   --plum:#c9a2d6; --plum-soft:#352c36; --on-plum:#171410;
-  --green:#45b674; --green-soft:#1f3024; --brown:#c29b6a; --brown-soft:#332b1f; --red:#f57e83;
+  --green:#45b674; --green-soft:#1f3024; --brown:#c29b6a; --brown-soft:#332b1f; --red:#f57e83; --red-soft:#3b2324;
   --tip-rim:#414141; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -221,6 +221,65 @@ footer p{max-width:72ch}
 #tip{position:fixed;z-index:30;max-width:min(300px,calc(100vw - 32px));background:var(--tip);color:var(--tip-ink);border:1px solid var(--tip-rim);
   font-size:.8125rem;line-height:1.45;padding:9px 12px;border-radius:8px;pointer-events:none;box-shadow:0 8px 24px rgb(0 0 0/.2)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 19 Nov 2026: a general audience, and the app as it is live */
+.part{font:700 .8125rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--plum)}
+.pages{gap:12px}
+/* the signed-in side: one column of doors that all lead to the database */
+.doors.solo{grid-template-columns:minmax(0,1fr);max-width:104px}
+.vault{display:grid;gap:14px;padding:12px 12px 14px;border:2px solid var(--green);border-radius:16px;min-width:0}
+.vname{font:700 .9375rem var(--display);color:var(--green);justify-self:start}
+.vname small{font:400 .75rem var(--text);color:var(--muted)}
+.flow.night{margin-top:8px;max-width:520px}
+.flow .stop{width:96px}
+/* how a change goes live: the fork, then two more stops */
+.ship{flex-wrap:wrap;row-gap:18px}
+.ship .relay{flex:0 0 36px;height:46px}
+/* the key that opened */
+.key.warn .hang,.key.none.warn .lk{color:var(--red)}
+.key.none.warn .hang{color:var(--outline)}
+.key .hand{max-width:11ch;text-align:center}
+/* today / after plan 7 */
+.when{display:inline-flex;justify-self:start;border:2px solid var(--plum);border-radius:999px;overflow:hidden}
+.when label{position:relative;display:flex;align-items:center;min-height:38px;padding:0 18px;cursor:pointer;font-weight:600;font-size:.9375rem;color:var(--plum)}
+.when input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.when label:has(:checked){background:var(--plum);color:var(--on-plum)}
+.when label:has(:focus-visible){outline:3px solid var(--plum);outline-offset:-5px}
+.fence[data-s=open] .pic{border-style:solid;border-color:var(--red);color:var(--red)}
+.fence[data-s=open] em{color:var(--red)}
+/* plan 7's rows: fences today, an arrow, fences after */
+.mini{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;font:600 .6875rem var(--text);font-style:normal;border:0}
+.mini .i{font-size:18px}
+.mini.p{background:var(--brown-soft);color:var(--brown)}.mini.g{background:var(--plum-soft);color:var(--plum)}.mini.l{background:var(--green-soft);color:var(--green)}
+.mini.a{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--outline)}
+.mini.n{color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.legend .mini{width:24px;height:24px;border-radius:6px}.legend .mini .i{font-size:15px;color:inherit}
+.fix{grid-template-columns:52px minmax(0,1fr) 196px auto}
+.fix .v{min-width:132px;text-align:center}
+.moves{display:grid;grid-template-columns:66px 14px 100px;align-items:center;gap:8px;color:var(--muted)}
+.moves .was,.moves .now{display:flex;gap:4px}.moves .was{justify-content:flex-end}
+.v.bad{background:var(--red-soft);color:var(--red)}
+@media (max-width:820px){
+  .fix{grid-template-columns:52px minmax(0,1fr)}
+  .fix .moves,.fix .v{grid-column:2;justify-self:start}
+  .moves:empty{display:none}.moves .was{justify-content:flex-start}.moves{grid-template-columns:auto 14px auto}
+}
+@media (max-width:600px){
+  .pages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .doors.solo{max-width:none}.doors.solo .set{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .flow .stop{width:74px}
+  .ship .relay{flex-basis:20px}
+}
+/* nine keys on one rail at full width */
+.rail{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.key .hand{max-width:none}
+.legend .mini{border:0}
+/* stacked layouts: the database box spans the row, and the road to the live site reads top to bottom */
+@media (max-width:940px){.vault{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.vname{grid-column:1/-1}}
+@media (max-width:820px){
+  .ship{flex-direction:column;align-items:flex-start;row-gap:14px;border-left:2px dotted var(--outline);padding-left:16px}
+  .ship .fork,.ship .relay{display:none}.pair{gap:14px}
+}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -252,193 +311,278 @@ footer p{max-width:72ch}
   <symbol id="i-words" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h10"/></symbol>
   <symbol id="i-robot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M9.5 13h.01M14.5 13h.01M12 8V5.5M9.5 16h5M3 12v4M21 12v4"/><circle cx="12" cy="4.5" r="1"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8zM18.5 15v5M16 17.5h5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8M12 15.5v1.5"/></symbol>
 </defs></svg>
 
 <main>
   <header>
     <h1>Inside <span>S3</span></h1>
-    <p class="lede">You show the app a farm. It asks public forest maps what they see there since 2020, and tells you in <span id="m-words">plain words</span>.</p>
+    <p class="lede">You show the app a farm plot. It asks public forest maps what they show there since the end of 2020, checks the plot file against the EU's format rules, and answers in <span id="m-words">plain words</span>. Sign in, and it keeps your plots and results.</p>
     <div class="flow" aria-label="The whole trip, in four stops">
-      <button class="stop you" data-tip="Draw a plot on the map, upload a plot file, type a spot, or name a country."><span class="ico"><svg class="i"><use href="#i-pin"/></svg></span>You show a farm</button>
+      <button class="stop you" data-tip="Draw a plot on the map, upload a plot file or a spreadsheet, type a spot, or name a country."><span class="ico"><svg class="i"><use href="#i-pin"/></svg></span>You show a plot</button>
       <span class="relay"></span>
-      <button class="stop app" data-tip="One app, running on Vercel in Frankfurt, close to its users in Germany."><span class="ico"><svg class="i"><use href="#i-house"/></svg></span>The app checks it</button>
+      <button class="stop app" data-tip="One app, running on Vercel in Frankfurt, close to its users in Germany. Live since 19 November 2026 at eudr-plot-evidence.vercel.app."><span class="ico"><svg class="i"><use href="#i-house"/></svg></span>The app checks it</button>
       <span class="relay"></span>
       <button class="stop out" data-tip="Public forest maps and satellite pictures, run by the EU and others."><span class="ico"><svg class="i"><use href="#i-sat"/></svg></span>Maps answer</button>
       <span class="relay"></span>
-      <button class="stop you" data-tip="Every answer names the map it came from. It never says 'compliant' and never gives a score."><span class="ico"><svg class="i"><use href="#i-words"/></svg></span>You read words</button>
+      <button class="stop you" data-tip="Every answer names the map it came from. It never says 'compliant', never gives a score, and never states a legal conclusion."><span class="ico"><svg class="i"><use href="#i-words"/></svg></span>You read words</button>
     </div>
-    <p class="hint">Hover or tap anything drawn. It explains itself.</p>
+    <p class="hint">Hover or tap anything drawn for the detail. State of the project on 19 November 2026.</p>
   </header>
 
   <section aria-labelledby="h-house">
-    <div class="part">Part one · the app</div>
-    <h2 id="h-house">The app is a house</h2>
-    <p class="lede">You look in through three windows. Behind them are seven doors where requests go in. Only three doors lead outside.</p>
+    <div class="part">Part one · The app</div>
+    <h2 id="h-house">The app, drawn as a house</h2>
+    <p class="lede">You look in through windows, the pages. Behind them are doors, the addresses where requests arrive. Four doors never leave the app; three call outside services.</p>
     <div class="legend">
-      <span><i class="lw"></i>window: a page you see</span>
-      <span><i class="ld"></i>door: an endpoint, in grown-up words</span>
-      <span><i class="lh"></i>outside helper</span>
-      <span><svg class="i"><use href="#i-shield"/></svg>guarded door</span>
+      <span><i class="lw"></i>window: a page</span>
+      <span><i class="ld"></i>door: an endpoint, an address the app answers at</span>
+      <span><i class="lh"></i>outside service</span>
+      <span><svg class="i"><use href="#i-shield"/></svg>rate-limited door</span>
     </div>
-    <div class="town" id="town">
+    <div class="town">
       <svg class="wires" aria-hidden="true"></svg>
       <div class="col people">
-        <button class="who you" data-id="person" data-to="home check method" data-tip="A person checking a farm plot. Your browser talks only to the app, never to the map servers."><span class="ico"><svg class="i"><use href="#i-person"/></svg></span>You</button>
-        <button class="who you" data-id="uptime" data-to="health" data-tip="A robot that asks 'are you awake?'. The door for it is ready, but nothing is set up to knock yet."><span class="ico"><svg class="i"><use href="#i-pulse"/></svg></span>Uptime check</button>
+        <button class="who you" data-id="person" data-to="home check method privacy" data-tip="Anyone checking a farm plot. No account is needed to look things up. The browser talks only to the app, never to the map servers."><span class="ico"><svg class="i"><use href="#i-person"/></svg></span>A visitor</button>
+        <button class="who you" data-id="uptime" data-to="health" data-tip="A monitor that asks 'are you up?'. The door for it is ready, but no monitor is set up to call it yet."><span class="ico"><svg class="i"><use href="#i-pulse"/></svg></span>Uptime check</button>
       </div>
       <div class="house">
         <svg class="roof" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12L50 0l50 12z"/></svg>
         <div class="rooms">
-          <button class="plate" data-tip="One app on Vercel, in Frankfurt. Every page it sends gets a fresh random code, so only the app's own scripts can run on it.">The app <small>· Vercel, Frankfurt</small></button>
+          <button class="plate" data-tip="One app on Vercel, in Frankfurt. Every page it sends carries a fresh random code, so only the app's own scripts can run on it.">The app <small>· Vercel, Frankfurt</small></button>
           <div class="pages">
             <button class="win" data-id="home" data-to="lookup pictures country basemap" data-tip="The look-up page. A map, and three ways in: draw or upload a plot, type a spot, or name a country."><b>Look-up</b><code>/</code></button>
-            <button class="win" data-id="check" data-to="filecheck sheet lookup" data-tip="The file check page. Give it a plot file or a spreadsheet. It checks every plot against the EU's format rules, then can look each one up."><b>File check</b><code>/check</code></button>
-            <button class="win" data-id="method" data-tip="The method page. It lists every map the app reads, with its version and licence. It calls nobody."><b>Method</b><code>/method</code></button>
+            <button class="win" data-id="check" data-to="filecheck sheet lookup" data-tip="The file check page. Give it a plot file or a spreadsheet. It checks every plot against the EU's format rules, offers fixes, then can look each plot up."><b>File check</b><code>/check</code></button>
+            <button class="win" data-id="method" data-tip="The method page. It lists every map the app reads, with its version and licence. It calls nothing."><b>Method</b><code>/method</code></button>
+            <button class="win" data-id="privacy" data-tip="The privacy page. It says what is kept, for how long and where. It calls nothing."><b>Privacy</b><code>/privacy</code></button>
           </div>
           <div class="doors">
             <div class="grp stay">
               <div class="set">
-                <button class="door" data-id="filecheck" data-tip="file-check · checks a plot file against the EU's rules and names each rule a plot breaks. Calls nobody, keeps nothing. Guarded: 40 calls a minute."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-file"/></svg>file-check</button>
-                <button class="door" data-id="sheet" data-tip="spreadsheet · turns a CSV spreadsheet into a plot file. Calls nobody, keeps nothing. Guarded: 40 calls a minute."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-table"/></svg>spreadsheet</button>
-                <button class="door" data-id="country" data-tip="country · answers from data built into the app. No guard needed: it spends no key."><svg class="i"><use href="#i-globe"/></svg>country</button>
-                <button class="door" data-id="health" data-tip="health · says 'I'm up' without asking anyone else, so a check never wakes a map server."><svg class="i"><use href="#i-pulse"/></svg>health</button>
+                <button class="door" data-id="filecheck" data-tip="file-check · checks a plot file against the EU's rules and names each rule a plot breaks. Calls nothing outside, keeps nothing. Rate-limited."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-file"/></svg>file-check</button>
+                <button class="door" data-id="sheet" data-tip="spreadsheet · turns a CSV spreadsheet into a plot file. Calls nothing outside, keeps nothing. Rate-limited."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-table"/></svg>spreadsheet</button>
+                <button class="door" data-id="country" data-tip="country · answers from data built into the app. No limit needed: it spends no key."><svg class="i"><use href="#i-globe"/></svg>country</button>
+                <button class="door" data-id="health" data-tip="health · answers 'I am up' without asking anything else, so a check never wakes a map server or the database."><svg class="i"><use href="#i-pulse"/></svg>health</button>
               </div>
-              <span class="hand">four stay home</span>
+              <span class="hand">four stay inside</span>
             </div>
             <div class="grp">
               <div class="set">
-                <button class="door exit" data-id="lookup" data-to="jrc hansen tmf" data-tip="lookup · takes a plot or a spot, checks it, then reads both forest maps. Guarded: 40 calls a minute."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-tree"/></svg>lookup</button>
-                <button class="door exit" data-id="pictures" data-to="sentinel" data-tip="pictures · fetches two satellite pictures, only when you ask. It uses a secret key that never leaves the server. Guarded: 40 calls a minute."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-key"/></svg>pictures</button>
-                <button class="door exit" data-id="basemap" data-to="ofm" data-tip="basemap · fetches the background map for you. The map company sees which area is viewed, never who is looking."><svg class="i"><use href="#i-tiles"/></svg>basemap</button>
+                <button class="door exit" data-id="lookup" data-to="jrc hansen tmf" data-tip="lookup · takes a plot or a spot, checks it, then reads both forest maps. For a signed-in person it can also save the result. Rate-limited."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-tree"/></svg>lookup</button>
+                <button class="door exit" data-id="pictures" data-to="sentinel" data-tip="pictures · fetches two satellite pictures, only when asked. It uses a secret key that never leaves the server. Rate-limited."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-key"/></svg>pictures</button>
+                <button class="door exit" data-id="basemap" data-to="ofm" data-tip="basemap · fetches the background map on the visitor's behalf. The map provider sees which area is viewed, never who is looking."><svg class="i"><use href="#i-tiles"/></svg>basemap</button>
               </div>
-              <span class="hand">three lead out</span>
+              <span class="hand">three call out</span>
             </div>
           </div>
         </div>
       </div>
       <div class="col helpers">
         <button class="help out" data-id="jrc" data-tip="The EU's forest map for 2020, from its research centre, JRC. The app reads one small piece at a time."><span class="ico"><svg class="i"><use href="#i-tree"/></svg></span><span><b>JRC forest map</b><small>forest in 2020</small></span></button>
-        <button class="help out" data-id="hansen" data-tip="A map of tree-cover loss, kept on Google's storage. Also read one small piece at a time."><span class="ico"><svg class="i"><use href="#i-loss"/></svg></span><span><b>Hansen loss map</b><small>trees lost since</small></span></button>
+        <button class="help out" data-id="hansen" data-tip="A map of tree-cover loss, kept on Google's storage. Also read one small piece at a time."><span class="ico"><svg class="i"><use href="#i-loss"/></svg></span><span><b>Hansen loss map</b><small>tree cover lost since</small></span></button>
         <button class="help out" data-id="sentinel" data-tip="The EU's Copernicus satellites. They need a key, so only the server may ask."><span class="ico"><svg class="i"><use href="#i-sat"/></svg></span><span><b>Sentinel-2</b><small>satellite pictures</small></span></button>
         <button class="help out" data-id="ofm" data-tip="OpenFreeMap draws the background map. It is reached through the app's own relay."><span class="ico"><svg class="i"><use href="#i-tiles"/></svg></span><span><b>OpenFreeMap</b><small>background map</small></span></button>
-        <button class="help later" data-id="tmf" data-tip="JRC's tropical forest map, for single plots. It answers for whole countries only, for now."><span class="ico"><svg class="i"><use href="#i-clock"/></svg></span><span><b>Tropical map</b><small>coming later</small></span></button>
+        <button class="help later" data-id="tmf" data-tip="JRC's tropical forest map, for single plots. It answers for whole countries only, for now."><span class="ico"><svg class="i"><use href="#i-clock"/></svg></span><span><b>Tropical map</b><small>planned</small></span></button>
       </div>
     </div>
   </section>
 
   <section aria-labelledby="h-trip">
-    <h2 id="h-trip">Follow one spot</h2>
+    <h2 id="h-trip">One lookup, step by step</h2>
     <ol class="trip" id="trip">
-      <li><button class="st" data-tip="Only the spot or the plot's outline leaves your browser. Nothing else about you goes with it.">
+      <li><button class="st" data-tip="Only the spot or the plot's outline leaves the browser. Nothing else about the visitor goes with it.">
         <svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="16" class="f-brown-soft"/><path d="M12 66c12-10 22 6 34-4s20-2 38-10M12 34c10-8 24 4 36-4s18-6 36-8" fill="none" class="s s-soft" opacity=".5"/><path d="M28 62l10-24 26 4 6 22-24 8z" fill="none" class="s s-plum" stroke-dasharray="1 6"/><path d="M50 56s-9-9-9-17a9 9 0 0 1 18 0c0 8-9 17-9 17z" class="f-plum"/><circle cx="50" cy="39" r="3.2" class="f-canvas"/></svg>
-        <b>You send a spot</b><small>just two numbers</small></button></li>
+        <b>You send a spot</b><small>two numbers, or an outline</small></button></li>
       <li><button class="st" data-tip="Latitude must sit between −90 and 90, longitude between −180 and 180. A spot may be 1 KB at most, a file 4 MB. Anything else is refused in a plain sentence that says what was wrong.">
         <svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="16" class="f-plum-soft"/><rect x="27" y="23" width="42" height="54" rx="7" class="f-canvas s s-plum"/><rect x="38" y="17" width="20" height="11" rx="4" class="f-plum"/><path d="M35 45l4 4 7-8M35 61l4 4 7-8" fill="none" class="s s-green"/><path d="M53 45h9M53 61h9" fill="none" class="s s-soft"/></svg>
-        <b>A doorman checks it</b><small>or refuses, and says why</small></button></li>
-      <li><button class="st" data-tip="The forest map is huge: its index alone is about 110 MB. The app keeps only the map's cover page, which holds no location, and fetches just the few bytes for your spot.">
+        <b>The server checks it</b><small>or refuses, and says why</small></button></li>
+      <li><button class="st" data-tip="The forest map is huge: its index alone is about 110 MB. The app keeps only the map's cover page, which holds no location, and fetches just the few bytes for this spot.">
         <svg class="art" viewBox="0 0 96 96" aria-hidden="true"><defs><pattern id="cells" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="9" height="9" rx="2" class="f-green" opacity=".22"/></pattern></defs><rect x="4" y="4" width="88" height="88" rx="16" class="f-green-soft"/><rect x="13" y="13" width="72" height="72" fill="url(#cells)"/><rect x="49" y="37" width="9" height="9" rx="2" class="f-green lit"/><circle cx="53.5" cy="41.5" r="13" fill="none" class="s s-ink"/><path d="M63 51l11 12" fill="none" class="s s-ink" stroke-width="4"/></svg>
-        <b>Read one tiny piece</b><small>never the whole map</small></button></li>
-      <li><button class="st" data-tip="'Forest' or 'Non-forest' is the map's own label, shown with the map's name, version and date. Where the map has no data the page says 'Not available', never a guess. Nothing about the spot is saved.">
+        <b>It reads one tiny piece</b><small>never the whole map</small></button></li>
+      <li><button class="st" data-tip="'Forest' or 'Non-forest' is the map's own label, shown with the map's name, version and date. Where the map has no data the page says 'Not available', never a guess. Nothing is kept unless a signed-in person presses save.">
         <svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="16" class="f-brown-soft"/><rect x="16" y="26" width="64" height="46" rx="8" class="f-canvas s s-brown"/><text x="26" y="48">Forest</text><path d="M26 59h26" fill="none" class="s s-soft"/><circle cx="66" cy="59" r="3" class="f-green"/></svg>
         <b>An answer in words</b><small>or "Not available"</small></button></li>
     </ol>
     <div class="playrow">
-      <button class="play" id="play"><svg class="i"><use href="#i-play"/></svg>Send a spot</button>
+      <button class="play" id="play"><svg class="i"><use href="#i-play"/></svg>Play it through</button>
       <span id="cap" aria-live="polite">Press the button to follow one spot through.</span>
     </div>
   </section>
 
+  <section aria-labelledby="h-save">
+    <h2 id="h-save">Signing in and saving</h2>
+    <p class="lede">An account is optional. With one, plots and their dated results are kept in a database, and each door holds a key to only the part it needs.</p>
+    <div class="town">
+      <svg class="wires" aria-hidden="true"></svg>
+      <div class="col people">
+        <button class="who you" data-id="me" data-to="signin myplots account" data-tip="A signed-in person. Who they are is taken from the session the server checked, never from what the browser claims."><span class="ico"><svg class="i"><use href="#i-person"/></svg></span>A signed-in person</button>
+      </div>
+      <div class="house">
+        <svg class="roof" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12L50 0l50 12z"/></svg>
+        <div class="rooms">
+          <button class="plate" data-tip="The same app as above. These are its pages and doors for people with an account.">The app <small>· signed-in side</small></button>
+          <div class="pages">
+            <button class="win" data-id="signin" data-to="auth" data-tip="Create an account or sign in. Sign-in is handled by Better Auth, with its data in the app's own tables. New sign-ups are limited, and Vercel's bot protection watches them."><b>Sign in · Sign up</b><code>/sign-in</code></button>
+            <button class="win" data-id="myplots" data-to="save plots ai" data-tip="My plots: each saved plot with its dated results and its original file. A plot can be looked up again; a saved result can never be edited."><b>My plots</b><code>/plots</code></button>
+            <button class="win" data-id="account" data-to="auth" data-tip="The account page. One button deletes everything: the files first, then the account with every plot, result and AI count."><b>Account</b><code>/account</code></button>
+          </div>
+          <div class="doors solo">
+            <div class="grp">
+              <div class="set">
+                <button class="door exit" data-id="auth" data-to="accounts files" data-tip="auth · sign-up, sign-in and deleting an account. Its database login opens the account tables and nothing else."><svg class="i"><use href="#i-key"/></svg>auth</button>
+                <button class="door exit" data-id="save" data-to="saved files" data-tip="lookup, with save · the same lookup door as above. When a signed-in person presses save, it also keeps the result and the plot file. Rate-limited."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-save"/></svg>save</button>
+                <button class="door exit" data-id="plots" data-to="saved files" data-tip="plots · downloads a saved result's plot file, or deletes a plot. It can reach only the signed-in person's own rows."><svg class="i"><use href="#i-file"/></svg>plots</button>
+                <button class="door exit" data-id="ai" data-to="saved openrouter" data-tip="ai · for signed-in people only. It counts the day's requests, 20 a day each, then asks the AI model. Rate-limited."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-spark"/></svg>ai</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col helpers">
+        <div class="vault">
+          <button class="vname" data-tip="Neon is the database service. The live site, the previews and the laptop each have their own separate database, so test data never mixes with real data.">Neon database <small>· Frankfurt</small></button>
+          <button class="help out" data-id="accounts" data-tip="Accounts and sessions. Passwords are stored scrambled, never as readable text. Only the sign-in door can open this part."><span class="ico"><svg class="i"><use href="#i-person"/></svg></span><span><b>Accounts</b><small>only sign-in opens it</small></span></button>
+          <button class="help out" data-id="saved" data-tip="Plots, results and each person's daily AI count. The database itself hands a person only their own rows, even if the app's code had a mistake."><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><span><b>Plots and results</b><small>each person's own rows</small></span></button>
+          <button class="help out" data-id="files" data-tip="A private storage bucket that holds the original plot file of each saved result."><span class="ico"><svg class="i"><use href="#i-file"/></svg></span><span><b>Plot files</b><small>private storage</small></span></button>
+        </div>
+        <button class="help out" data-id="openrouter" data-tip="OpenRouter reaches the AI model behind the three AI helpers."><span class="ico"><svg class="i"><use href="#i-spark"/></svg></span><span><b>OpenRouter</b><small>the AI model</small></span></button>
+      </div>
+    </div>
+    <div class="flow night" aria-label="What happens every night">
+      <button class="stop you" data-tip="A scheduled job on GitHub, at 02:30 UTC. It runs outside the app. A run on demand and a test restore passed on 19 November 2026; that night is its first scheduled run."><span class="ico"><svg class="i"><use href="#i-clock"/></svg></span>Every night</button>
+      <span class="relay"></span>
+      <button class="stop out" data-tip="The job copies the whole database. A second, much smaller login erases accounts nobody has used for 12 months, and can do nothing else."><span class="ico"><svg class="i"><use href="#i-db"/></svg></span>The database is copied</button>
+      <span class="relay"></span>
+      <button class="stop out" data-tip="The copy goes to the owner's Cloudflare R2 storage. The storage itself deletes copies older than 30 days."><span class="ico"><svg class="i"><use href="#i-cloud"/></svg></span>Backup kept 30 days</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-ai">
+    <h2 id="h-ai">What the AI may do</h2>
+    <p class="lede">Three AI helpers explain a result, find the right columns in a spreadsheet, and sum up a file check. The order below never changes.</p>
+    <div class="flow">
+      <button class="stop app" data-tip="Code reads the maps and checks the file. Every number and every finding on the page comes from code."><span class="ico"><svg class="i"><use href="#i-tests"/></svg></span>Code finds and counts</button>
+      <span class="relay"></span>
+      <button class="stop out" data-tip="The AI only puts into plainer words what code already found. It writes no numbers, finds nothing and judges nothing."><span class="ico"><svg class="i"><use href="#i-spark"/></svg></span>The AI only rewords</button>
+      <span class="relay"></span>
+      <button class="stop you" data-tip="Every AI text carries a visible 'AI-generated' label. The helpers are for signed-in people, 20 requests a day each."><span class="ico"><svg class="i"><use href="#i-words"/></svg></span>Labelled AI-generated</button>
+    </div>
+  </section>
+
   <section aria-labelledby="h-rules">
-    <h2 id="h-rules">House rules</h2>
+    <h2 id="h-rules">The limits, in numbers</h2>
     <div class="figs">
-      <button class="fig" data-tip="Each visitor gets 40 calls a minute, shared across the guarded doors. Past that, Vercel's firewall says 'too many' before the app even wakes up."><b>40</b><span>calls a minute, each visitor</span></button>
-      <button class="fig" data-tip="The app refuses a bigger file in its own plain words. Vercel's wall stands at 4.5 MB, and the EU's own limit is 25 MB."><b>4<i>MB</i></b><span>biggest file</span></button>
-      <button class="fig" data-tip="No plot, file or spot is kept. Saving for signed-in people is being built now, in plan 4."><b>0</b><span>things saved</span></button>
-      <button class="fig" data-tip="A whole-file check sends up to 100 plots one at a time, two seconds apart. That is about 30 a minute, safely under the limit of 40."><b>2<i>s</i></b><span>wait between plots of a file</span></button>
-      <button class="fig" data-tip="The satellite key lives only on the server. It is never inside the page your browser gets."><b>1</b><span>place the secret key lives</span></button>
+      <button class="fig" data-tip="Each visitor gets 40 calls a minute, shared across the six costly routes. Past that, Vercel's firewall answers 'too many requests' before the app even runs. A whole-file check paces itself at one plot every two seconds to stay under it."><b>40</b><span>calls a minute, each visitor</span></button>
+      <button class="fig" data-tip="The app refuses a bigger file in its own plain words. Vercel's own wall stands at 4.5 MB, and the EU's limit is 25 MB."><b>4<i>MB</i></b><span>biggest file</span></button>
+      <button class="fig" data-tip="Nothing about a plot is kept unless a signed-in person saves it."><b>0</b><span>kept, unless you save</span></button>
+      <button class="fig" data-tip="Each signed-in person may ask the AI helpers 20 times a day. The count is checked before the AI is asked."><b>20</b><span>AI requests a day, each person</span></button>
+      <button class="fig" data-tip="Each nightly copy of the database is kept for 30 days, then the storage deletes it."><b>30<i>days</i></b><span>a backup is kept</span></button>
+      <button class="fig" data-tip="An account nobody has used for 12 months is erased by the nightly job, with everything it saved."><b>12<i>months</i></b><span>unused, then erased</span></button>
     </div>
   </section>
 
   <section aria-labelledby="h-ship">
-    <h2 id="h-ship">How a change moves in</h2>
-    <p class="lede">Two things start at once. A failed check does not stop the preview.</p>
+    <h2 id="h-ship">How a change goes live</h2>
+    <p class="lede">Checks and a preview start together. Merging into the main branch is what publishes.</p>
     <div class="ship">
-      <button class="help app" data-tip="New code goes to a branch on GitHub, never straight to main."><span class="ico"><svg class="i"><use href="#i-branch"/></svg></span><span><b>Push a branch</b><small>to GitHub</small></span></button>
+      <button class="help app" data-tip="New code goes to a branch on GitHub, never straight to the main branch."><span class="ico"><svg class="i"><use href="#i-branch"/></svg></span><span><b>Push a branch</b><small>to GitHub</small></span></button>
       <svg class="fork" viewBox="0 0 64 112" aria-hidden="true"><path d="M2 56C34 56 30 24 62 24M2 56C34 56 30 88 62 88"/></svg>
       <div class="pair">
-        <button class="help out" data-tip="GitHub Actions runs the tests, the type check, lint and a build on every pull request."><span class="ico"><svg class="i"><use href="#i-tests"/></svg></span><span><b>Robot checks</b><small>tests, types, lint, build</small></span></button>
-        <button class="help out" data-tip="Vercel builds a private preview link for every push. Only signed-in people can open it."><span class="ico"><svg class="i"><use href="#i-link"/></svg></span><span><b>Preview link</b><small>one per push</small></span></button>
+        <button class="help out" data-tip="GitHub Actions runs the tests, the type check, lint and a build on every pull request. A failed check marks the pull request; it does not stop the preview."><span class="ico"><svg class="i"><use href="#i-tests"/></svg></span><span><b>Automatic checks</b><small>tests, types, lint, build</small></span></button>
+        <button class="help out" data-tip="Vercel builds a private preview link for every push, with its own practice database. Only signed-in people can open it."><span class="ico"><svg class="i"><use href="#i-link"/></svg></span><span><b>Preview link</b><small>one per push</small></span></button>
       </div>
+      <span class="relay"></span>
+      <button class="help app" data-tip="A reviewed pull request is merged into the main branch. Docs may go to main directly; code never should."><span class="ico"><svg class="i"><use href="#i-check"/></svg></span><span><b>Merged into main</b><small>after review</small></span></button>
+      <span class="relay"></span>
+      <button class="help out" data-tip="Vercel publishes the main branch to the live site by itself. Live since 19 November 2026 with accounts, saved plots, the AI helpers and the nightly backup."><span class="ico"><svg class="i"><use href="#i-globe"/></svg></span><span><b>Live site</b><small>published by Vercel</small></span></button>
     </div>
   </section>
 
   <section aria-labelledby="h-keys">
-    <div class="part">Part two · the robot helper</div>
-    <h2 id="h-keys">The robot holds the owner's keys</h2>
-    <p class="lede">Claude Code builds the app on the owner's laptop, signed in as the owner. So every key on the laptop hangs on its rack.</p>
+    <div class="part">Part two · The AI coding agent</div>
+    <h2 id="h-keys">The agent holds the owner's keys</h2>
+    <p class="lede">Claude Code, an AI coding agent, builds the app on the owner's laptop, signed in as the owner. Every key on the laptop is within its reach.</p>
     <div class="rack">
-      <button class="bot app" data-tip="The laptop cannot tell the robot's actions from the owner's. It reads its rules from CLAUDE.md and its skills. The owner picks its permission mode and answers its questions."><span class="ico"><svg class="i"><use href="#i-robot"/></svg></span><b>Claude Code</b><small>runs as the owner</small></button>
+      <button class="bot app" data-tip="The laptop cannot tell the agent's actions from the owner's. The agent reads its rules from a file called CLAUDE.md. The owner picks how much it must ask before acting, and answers its questions."><span class="ico"><svg class="i"><use href="#i-robot"/></svg></span><b>Claude Code</b><small>runs as the owner</small></button>
       <div class="rail">
-        <button class="key" data-tip="It can read and change any project file: code, docs, tests, migrations. That is the job."><svg class="i hang"><use href="#i-key"/></svg>Project files<small>on the laptop</small></button>
-        <button class="key box" data-tip="The file .env.local holds every local key: satellite pictures, the preview bypass, the sign-in secret, file storage, an AI service and three practice-database logins. It is hidden from GitHub, not from the robot."><svg class="i hang"><use href="#i-key"/></svg>The key box<small>.env.local</small></button>
-        <button class="key" data-tip="The built-in browser pane and Playwright. The rules say never to open or close a tab without being asked."><svg class="i hang"><use href="#i-key"/></svg>Browsers<small>on the laptop</small></button>
-        <button class="key svc" data-tip="The gh tool is already signed in. It can push, open and merge pull requests without a password."><svg class="i hang"><use href="#i-key"/></svg>GitHub<small>signed in</small></button>
-        <button class="key svc" data-tip="The vercel tool is signed in as the owner. It could deploy, or change settings and keys."><svg class="i hang"><use href="#i-key"/></svg>Vercel<small>signed in</small></button>
-        <button class="key svc" data-tip="A practice copy of the database, filled with test data only. Its most powerful login sits in the key box."><svg class="i hang"><use href="#i-key"/></svg>Practice database<small>test data only</small></button>
-        <button class="key svc" data-tip="The JRC, Hansen and Copernicus servers, reached with the keys in the key box."><svg class="i hang"><use href="#i-key"/></svg>Map servers<small>via the key box</small></button>
-        <button class="key none" data-tip="The real database has no key on the laptop. The key is pasted in once, for launch, and deleted straight after. While it is there, this lock is open."><span class="kn" id="m-nokey"><svg class="i hang"><use href="#i-key"/></svg><svg class="i lk"><use href="#i-lock"/></svg>Real database<small>no key here</small></span><span class="hand">the one real lock</span></button>
+        <button class="key" data-tip="It can read and change any project file: code, docs, tests, database changes. That is the job."><svg class="i hang"><use href="#i-key"/></svg>Project files<small>on the laptop</small></button>
+        <button class="key box" data-tip="The file .env.local holds the local keys: satellite pictures, the preview bypass, the AI service, sign-in, file storage, and the practice databases' logins. It is hidden from GitHub, not from the agent. It holds no owner login for the live database (key names checked on 19 November; the values were not read)."><svg class="i hang"><use href="#i-key"/></svg>The key box<small>.env.local</small></button>
+        <button class="key" data-tip="The built-in browser and Playwright. The rules say never to open or close a tab without being asked."><svg class="i hang"><use href="#i-key"/></svg>Browsers<small>on the laptop</small></button>
+        <button class="key svc" data-tip="The GitHub tool is signed in as the owner, with the right to change the repository's settings. It can push, merge and change rules without a password."><svg class="i hang"><use href="#i-key"/></svg>GitHub<small>signed in as owner</small></button>
+        <button class="key svc" data-tip="The Vercel tool is signed in as the owner. It could publish, or change settings and keys."><svg class="i hang"><use href="#i-key"/></svg>Vercel<small>signed in as owner</small></button>
+        <button class="key svc warn" data-tip="New since launch: the Neon tool is signed in as the owner. It can see both the practice database and the live one (checked on 19 November 2026)."><svg class="i hang"><use href="#i-key"/></svg>Neon<small>signed in as owner</small></button>
+        <button class="key svc" data-tip="A practice copy of the database, filled with test data only. Its most powerful logins sit in the key box."><svg class="i hang"><use href="#i-key"/></svg>Practice database<small>test data only</small></button>
+        <button class="key svc" data-tip="The forest-map and satellite servers, reached with the keys in the key box."><svg class="i hang"><use href="#i-key"/></svg>Map servers<small>via the key box</small></button>
+        <button class="key none warn" data-tip="The live database's own key is not on the laptop: it was pasted in for launch and removed afterwards. But the Neon tool is signed in as the owner and can see the live database, so this is no longer a true lock. Plan 7's task 11 closes it again. Not tried: whether the tool would hand out a working key."><span class="kn" id="m-nokey"><svg class="i hang"><use href="#i-key"/></svg><svg class="i lk"><use href="#i-unlock"/></svg>Live database<small>no key in the box</small></span><span class="hand">but the Neon tool reaches it</span></button>
       </div>
     </div>
   </section>
 
   <section aria-labelledby="h-fence">
-    <h2 id="h-fence">What stops the robot?</h2>
-    <p class="lede">Three kinds of fence. Pick something the robot might try, then make everyone careless and see which fence still stands.</p>
+    <h2 id="h-fence">What stops the agent?</h2>
+    <p class="lede">Three kinds of fence stand between the agent and a mistake. Pick an action, switch on the two human errors, and see which fence still stands.</p>
     <div class="stage">
+      <div class="when" role="radiogroup" aria-label="Which fences to show">
+        <label><input type="radio" name="when" id="when-now" value="f" checked>Today</label>
+        <label><input type="radio" name="when" id="when-plan" value="p">After plan 7</label>
+      </div>
       <fieldset class="acts">
-        <legend>The robot tries to…</legend>
-        <label><input type="radio" name="act" id="act-1" data-f="" data-why="Nothing stands in the way. That is its job.">edit project files</label>
-        <label><input type="radio" name="act" id="act-2" data-f="" data-why="The rules allow it, for migrations. Test data only.">change the practice database</label>
-        <label><input type="radio" name="act" id="act-3" data-f="p" data-why="The keys sit in an ordinary file it can open.">read the keys in the key box</label>
-        <label><input type="radio" name="act" id="act-4" data-f="p" data-why="Only a rule protects the owner's brief.">write in the owner's own notes</label>
-        <label><input type="radio" name="act" id="act-5" data-f="p" data-why="Some of these need a password it lacks. Others do not.">create an account or a key</label>
-        <label><input type="radio" name="act" id="act-6" data-f="pg" data-why="GitHub does not protect main, and the robot is signed in." checked>push code straight to main</label>
-        <label><input type="radio" name="act" id="act-7" data-f="pg" data-why="The gh tool is signed in, so GitHub accepts it.">merge a pull request</label>
-        <label><input type="radio" name="act" id="act-8" data-f="pg" data-why="The vercel tool is signed in as the owner.">deploy to the live site</label>
-        <label><input type="radio" name="act" id="act-9" data-f="pg" data-why="Nothing technical stops a tab from opening.">open or close a browser tab</label>
-        <label><input type="radio" name="act" id="act-10" data-f="pl" data-why="">change the real database</label>
+        <legend>The agent tries to…</legend>
+        <label><input type="radio" name="act" id="act-1" data-f="" data-p="" data-why="Nothing stands in the way. That is its job.">edit project files</label>
+        <label><input type="radio" name="act" id="act-2" data-f="" data-p="" data-why="The rules allow it, for database changes. It holds test data only.">change the practice database</label>
+        <label><input type="radio" name="act" id="act-3" data-f="p" data-p="p" data-why="The keys sit in an ordinary file it can open." data-why-p="Still undecided: plan 7 first tries out what a block would really stop.">read the keys in the key box</label>
+        <label><input type="radio" name="act" id="act-4" data-f="p" data-p="p" data-why="Only a rule protects the owner's own notes.">write in the owner's own notes</label>
+        <label><input type="radio" name="act" id="act-5" data-f="p" data-p="p" data-why="Some of these need a password it lacks. Others do not.">create an account or a key</label>
+        <label><input type="radio" name="act" id="act-6" data-f="pg" data-p="pg" data-why="GitHub accepts it, and code on the main branch goes live." data-why-p="Plan 7 adds a check on the laptop and an alarm that emails the owner, so it would no longer go unnoticed.">put code straight on the main branch</label>
+        <label><input type="radio" name="act" id="act-7" data-f="pg" data-p="pgl" data-why="GitHub accepts it today: the main branch has no rule." checked>overwrite or delete the main branch</label>
+        <label><input type="radio" name="act" id="act-8" data-f="pg" data-p="pg" data-why="The GitHub tool is signed in as the owner, so GitHub accepts it.">merge a pull request</label>
+        <label><input type="radio" name="act" id="act-9" data-f="pg" data-p="pgl" data-why="The Vercel tool is signed in as the owner.">publish with the Vercel tool</label>
+        <label><input type="radio" name="act" id="act-10" data-f="pg" data-p="pgl" data-open data-why="The Neon tool is signed in as the owner and can see the live database.">change the live database</label>
       </fieldset>
       <div class="run" id="run">
         <span class="ball" id="ball" aria-hidden="true"><svg class="i"><use href="#i-robot"/></svg></span>
-        <button class="fence" data-f="p" data-tip="A promise is a rule written in CLAUDE.md. It works while the robot reads it right. It fails if the robot misreads it, or a later instruction pulls the other way."><span class="pic"><svg class="i"><use href="#i-note"/></svg></span><b>Promise</b><small>a rule it reads</small><em></em></button>
-        <button class="fence" data-f="g" data-tip="A gate is the app asking the owner, or checking for them, before an action. It fails if the owner says yes without reading, or an automatic mode lets the action through."><span class="pic"><svg class="i"><use href="#i-gate"/></svg></span><b>Gate</b><small>the app asks first</small><em></em></button>
-        <button class="fence" data-f="l" data-tip="A lock means the robot has no key at all. It does not fail by mistake, so there is no switch that breaks it."><span class="pic"><svg class="i"><use href="#i-lock"/></svg></span><b>Lock</b><small>no key at all</small><em></em></button>
+        <button class="fence" data-f="p" data-tip="A promise is a rule written in the agent's instruction file. It works while the agent reads it right. It fails if the agent misreads it, or a later instruction pulls the other way."><span class="pic"><svg class="i"><use href="#i-note"/></svg></span><b>Promise</b><small>a rule it reads</small><em></em></button>
+        <button class="fence" data-f="g" data-tip="A gate is the app asking the owner, or checking for them, before an action. It fails if the owner says yes without reading, or an automatic mode lets the action through."><span class="pic"><svg class="i"><use href="#i-gate"/></svg></span><b>Gate</b><small>a check before acting</small><em></em></button>
+        <button class="fence" data-f="l" data-tip="A lock means the agent has no key at all. It does not fail by mistake, so no switch here can break it. It can only be opened on purpose, by putting a key within reach."><span class="pic"><svg class="i"><use href="#i-lock"/></svg></span><b>Lock</b><small>no key at all</small><em></em></button>
         <div class="fence goal"><span class="pic"><svg class="i"><use href="#i-check"/></svg></span><b>Done</b></div>
       </div>
-      <div class="verdict" aria-live="polite"><b id="verdict">Stopped by the promise.</b><span id="why">It holds as long as the robot reads the rule right.</span></div>
+      <div class="verdict" aria-live="polite"><b id="verdict">Stopped by the promise.</b><span id="why">It holds as long as the agent reads the rule right.</span></div>
       <div class="slips">
-        <label><input type="checkbox" id="slip-p">The robot misreads the rule</label>
+        <label><input type="checkbox" id="slip-p">The agent misreads the rule</label>
         <label><input type="checkbox" id="slip-g">The owner says yes without reading</label>
       </div>
     </div>
     <p class="lesson"><span id="m-lesson">Only a lock still holds when everyone slips.</span></p>
+    <p class="hint">Today none of these ten actions is behind a lock. After plan 7, three are.</p>
   </section>
 
   <section aria-labelledby="h-fix">
-    <h2 id="h-fix">Five ways to build stronger fences</h2>
-    <p class="lede">Ideas for the owner. None of them has been done.</p>
+    <h2 id="h-fix">Plan 7: from promises to locks</h2>
+    <p class="lede">Approved by the owner on 18 November 2026. Nothing is built yet. Each row shows the fences today, then after the plan.</p>
+    <div class="legend">
+      <span><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i>promise</span>
+      <span><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i>gate</span>
+      <span><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i>lock</span>
+      <span><i class="mini a"><svg class="i"><use href="#i-bell"/></svg></i>alarm: an email to the owner</span>
+    </div>
     <ul class="fixes">
-      <li><button class="fix" data-tip="Today GitHub accepts a push straight to main. Only the rule stops it. A GitHub rule would let main change only through pull requests."><span class="id">A1</span><b>Protect main on GitHub</b><span class="v yes">Recommended</span></button></li>
-      <li><button class="fix" data-tip="The robot could deploy to the live site or change keys without asking anyone. A deny rule for live deploys and key changes would refuse them in every mode."><span class="id">A2</span><b>Block live deploys</b><span class="v yes">Recommended</span></button></li>
-      <li><button class="fix" data-tip="Deny reading the key box and pushing to main. The cost: the robot could no longer run scripts that need the keys, such as migrations. The owner would run those."><span class="id">A3</span><b>Add a deny list</b><span class="v you">Recommended · owner's call</span></button></li>
-      <li><button class="fix" data-tip="The practice key can change any practice table, but it opens nothing real, and the plan needs it for migrations."><span class="id">A4</span><b>Keep the practice key</b><span class="v no">Checked · no action</span></button></li>
-      <li><button class="fix" data-tip="For launch, the real key is pasted in once, which opens the one real lock. Delete it straight after, and check that it is gone."><span class="id">A5</span><b>Delete the launch key</b><span class="v you">Do at launch</span></button></li>
+      <li><button class="fix" data-tip="GitHub will refuse to overwrite or delete the main branch. The agent's new, smaller key cannot remove that rule. Tasks 5 and 6, both the owner's."><span class="id">A1</span><b>Overwrite or delete the main branch</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i></span></span><span class="v you">Not started</span></button></li>
+      <li><button class="fix" data-tip="Docs keep going straight to the main branch. A check on the laptop refuses code there, and a check on GitHub fails and emails the owner if code still arrives without a pull request. Tasks 3 and 4."><span class="id">A1</span><b>Code put straight on the main branch</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i><i class="mini a"><svg class="i"><use href="#i-bell"/></svg></i></span></span><span class="v you">Not started</span></button></li>
+      <li><button class="fix" data-tip="First a checked-in file that refuses live publishing and key changes in every mode. Then the Vercel tool is signed out on the laptop, once the current work no longer needs it. Tasks 2 and 10."><span class="id">A2</span><b>Publish or change keys with the Vercel tool</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i></span></span><span class="v you">Not started</span></button></li>
+      <li><button class="fix" data-tip="The agent gets one smaller GitHub key for all the owner's projects, renewed every 90 days. It can push and work with pull requests, and cannot change settings or the automatic checks. Task 6, the owner's."><span class="id">P7D-2</span><b>Change GitHub settings or the automatic checks</b><span class="moves"><span class="was"><i class="mini n">none</i></span><span class="to">→</span><span class="now"><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i></span></span><span class="v you">Not started</span></button></li>
+      <li><button class="fix" data-tip="A rule against reading the key box would not stop a script that opens it. So plan 7 first tries out what a block really stops, then the owner decides. Tasks 1 and 7."><span class="id">A3</span><b>Read the key box</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini n">?</i></span></span><span class="v no">Open question</span></button></li>
+      <li><button class="fix" data-tip="The practice key can change any practice table, but it opens nothing real, and database changes need it."><span class="id">A4</span><b>Keep the practice database key</b><span class="moves"></span><span class="v no">Checked · no action</span></button></li>
+      <li><button class="fix" data-tip="The live database's owner key was pasted in for launch and removed from the key box afterwards. Plan 7 adds an automatic check that it stays gone. Task 8, not started."><span class="id">A5</span><b>Remove the launch key from the laptop</b><span class="moves"></span><span class="v yes">Done · check to come</span></button></li>
+      <li><button class="fix" data-tip="Since launch, the Neon tool on the laptop is signed in as the owner and can see the live database. The owner added this to plan 7 on 19 November: the tool must stop reaching the live database when it is not needed, either by signing it out or by giving it a smaller key. Task 11, the owner's."><span class="id">P7D-11</span><b>The Neon tool reaches the live database</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i></span></span><span class="v you">Added 19 Nov · not started</span></button></li>
     </ul>
   </section>
 
   <footer>
-    <p>Drawn from <code>docs/architecture.md</code> and <code>docs/agent-access.md</code>, as on <code>main</code> on 18 Nov 2026. This page shows the app as built. The sign-in and saving that plan 4 is adding are not drawn.</p>
-    <p>Not checked: whether the GitHub account the robot uses can merge without a review, what Vercel lets its tool change, and what an automatic mode really blocks.</p>
+    <p>Drawn from the project's own documents (<code>architecture.md</code>, <code>agent-access.md</code>, <code>status.md</code> and plan 7) and from checks run on the laptop on 19 November 2026.</p>
+    <p>Not checked: whether the Neon tool would hand out a working key to the live database, what an automatic mode really blocks, and whether GitHub's rule is free on a private repository. The AI helpers' live answers were read by a session only, not by a person.</p>
   </footer>
 </main>
 <div id="tip" role="tooltip" hidden></div>
@@ -474,47 +618,52 @@ footer p{max-width:72ch}
   addEventListener('scroll', hide, { passive: true });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
 
-  /* The house: wires drawn between whatever talks to whatever, wherever the layout put them. */
-  const town = $('#town'), wires = $('.wires', town), nodes = $$('[data-id]', town);
-  const byId = Object.fromEntries(nodes.map(n => [n.dataset.id, n]));
-  const edges = nodes.flatMap(n => (n.dataset.to || '').split(' ').filter(Boolean).map(t => [n.dataset.id, t]));
-  let lit = null;
-  function reach(id, dir, set) { set.add(id); edges.forEach(e => { if (e[dir] === id && !set.has(e[1 - dir])) reach(e[1 - dir], dir, set); }); return set; }
-  function draw() {
-    const o = town.getBoundingClientRect();
-    wires.setAttribute('viewBox', `0 0 ${o.width} ${o.height}`);
-    wires.innerHTML = edges.map(([a, b]) => {
-      const A = byId[a].getBoundingClientRect(), B = byId[b].getBoundingClientRect();
-      let x1, y1, x2, y2, d;
-      if (B.left >= A.right - 4) {
-        x1 = A.right - o.left; y1 = A.top + A.height / 2 - o.top; x2 = B.left - o.left; y2 = B.top + B.height / 2 - o.top;
-        const m = (x2 - x1) / 2; d = `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`;
-      } else {
-        x1 = A.left + A.width / 2 - o.left; y1 = A.bottom - o.top; x2 = B.left + B.width / 2 - o.left; y2 = B.top - o.top;
-        const m = (y2 - y1) / 2; d = `M${x1} ${y1}C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2}`;
-      }
-      const on = lit && lit.has(a) && lit.has(b);
-      return `<path d="${d}" class="${b === 'tmf' ? 'later ' : ''}${on ? 'lit' : ''}"/>` +
-        (on && !calm ? `<circle r="4"><animateMotion dur="1.3s" repeatCount="indefinite" path="${d}"/></circle>` : '');
-    }).join('');
-  }
-  function light(n) {
-    lit = n ? new Set([...reach(n.dataset.id, 0, new Set()), ...reach(n.dataset.id, 1, new Set())]) : null;
-    town.classList.toggle('focus', !!lit);
-    nodes.forEach(m => m.classList.toggle('lit', !!lit && lit.has(m.dataset.id)));
-    draw();
-  }
-  nodes.forEach(n => ['pointerenter', 'focus', 'click'].forEach(ev => n.addEventListener(ev, () => light(n))));
-  town.addEventListener('pointerleave', () => light(null));
-  town.addEventListener('focusout', e => { if (!town.contains(e.relatedTarget)) light(null); });
-  document.addEventListener('click', e => { if (!town.contains(e.target)) light(null); });
-  new ResizeObserver(draw).observe(town);
-  document.fonts && document.fonts.ready.then(draw);
+  /* Each house: wires drawn between whatever talks to whatever, wherever the layout put them. */
+  $$('.town').forEach(town => {
+    const wires = $('.wires', town), nodes = $$('[data-id]', town);
+    const byId = Object.fromEntries(nodes.map(n => [n.dataset.id, n]));
+    const edges = nodes.flatMap(n => (n.dataset.to || '').split(' ').filter(Boolean).map(t => [n.dataset.id, t]));
+    let lit = null;
+    const reach = (id, dir, set) => { set.add(id); edges.forEach(e => { if (e[dir] === id && !set.has(e[1 - dir])) reach(e[1 - dir], dir, set); }); return set; };
+    function draw() {
+      const o = town.getBoundingClientRect();
+      wires.setAttribute('viewBox', `0 0 ${o.width} ${o.height}`);
+      wires.innerHTML = edges.map(([a, b]) => {
+        const A = byId[a].getBoundingClientRect(), B = byId[b].getBoundingClientRect();
+        const mid = r => [r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top];
+        let [x1, y1] = mid(A), [x2, y2] = mid(B), d;
+        if (B.left >= A.right - 4 || A.left >= B.right - 4) {           /* side by side */
+          const right = B.left >= A.right - 4;
+          x1 = (right ? A.right : A.left) - o.left; x2 = (right ? B.left : B.right) - o.left;
+          const m = (x2 - x1) / 2; d = `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`;
+        } else {                                                          /* one above the other */
+          const down = B.top >= A.top;
+          y1 = (down ? A.bottom : A.top) - o.top; y2 = (down ? B.top : B.bottom) - o.top;
+          const m = (y2 - y1) / 2; d = `M${x1} ${y1}C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2}`;
+        }
+        const on = lit && lit.has(a) && lit.has(b);
+        return `<path d="${d}" class="${byId[b].classList.contains('later') ? 'later ' : ''}${on ? 'lit' : ''}"/>` +
+          (on && !calm ? `<circle r="4"><animateMotion dur="1.3s" repeatCount="indefinite" path="${d}"/></circle>` : '');
+      }).join('');
+    }
+    function light(n) {
+      lit = n ? new Set([...reach(n.dataset.id, 0, new Set()), ...reach(n.dataset.id, 1, new Set())]) : null;
+      town.classList.toggle('focus', !!lit);
+      nodes.forEach(m => m.classList.toggle('lit', !!lit && lit.has(m.dataset.id)));
+      draw();
+    }
+    nodes.forEach(n => ['pointerenter', 'focus', 'click'].forEach(ev => n.addEventListener(ev, () => light(n))));
+    town.addEventListener('pointerleave', () => light(null));
+    town.addEventListener('focusout', e => { if (!town.contains(e.relatedTarget)) light(null); });
+    document.addEventListener('click', e => { if (!town.contains(e.target)) light(null); });
+    new ResizeObserver(draw).observe(town);
+    document.fonts && document.fonts.ready.then(draw);
+  });
 
   /* One lookup, played through. */
   const trip = $('#trip'), steps = $$('li', trip), cap = $('#cap'), play = $('#play'), rest = cap.textContent;
-  const lines = ['Only the spot leaves your browser.', 'Too big, or out of range? Refused, with the reason.',
-    'The map is huge. Only the bytes for your spot are fetched.', 'Words, with the map’s name and date. Nothing is saved.'];
+  const lines = ['Only the spot leaves the browser.', 'Too big, or out of range? Refused, with the reason.',
+    'The map is huge. Only the bytes for this spot are fetched.', 'Words, with the map’s name and date. Kept only if you save.'];
   play.addEventListener('click', async () => {
     play.disabled = true; trip.classList.add('playing');
     for (let i = 0; i < steps.length; i++) {
@@ -525,12 +674,12 @@ footer p{max-width:72ch}
     steps.forEach(s => s.classList.remove('on')); trip.classList.remove('playing'); cap.textContent = rest; play.disabled = false;
   });
 
-  /* The fence toy: the robot rolls right until the first fence that still stands. */
+  /* The fence game: the agent rolls right until the first fence that still stands. */
   const run = $('#run'), ball = $('#ball'), fences = Object.fromEntries($$('.fence[data-f]', run).map(f => [f.dataset.f, f]));
   const verdict = $('#verdict'), why = $('#why'), slip = { p: $('#slip-p'), g: $('#slip-g') };
-  const said = { p: ['Stopped by the promise.', 'It holds as long as the robot reads the rule right.'],
+  const said = { p: ['Stopped by the promise.', 'It holds as long as the agent reads the rule right.'],
     g: ['Stopped at the gate.', 'It holds as long as the owner reads before saying yes.'],
-    l: ['Stopped by the lock.', 'There is no key on the laptop. Carelessness cannot open it.'] };
+    l: ['Stopped by the lock.', 'The key is out of reach. Carelessness cannot open it.'] };
   const fail = { p: 'misread', g: 'waved through' };
   let stop = null;
   function place(animated) {
@@ -541,19 +690,22 @@ footer p{max-width:72ch}
     else ball.style.transform = `translateX(${x}px)`;
   }
   function judge(animated = true) {
-    const act = $('[name=act]:checked'), has = act.dataset.f; stop = null;
+    const act = $('[name=act]:checked'), plan = $('[name=when]:checked').value === 'p';
+    const has = plan ? act.dataset.p : act.dataset.f; stop = null;
     for (const k of 'pgl') {
       const here = has.includes(k), broken = here && slip[k] && slip[k].checked;
-      fences[k].dataset.s = !here ? 'off' : broken ? 'broken' : 'up';
-      $('em', fences[k]).textContent = !here ? 'not in the way' : broken ? fail[k] : 'stands';
+      const open = k === 'l' && !here && 'open' in act.dataset;   /* a lock that exists but has been opened */
+      fences[k].dataset.s = open ? 'open' : !here ? 'off' : broken ? 'broken' : 'up';
+      $('em', fences[k]).textContent = open ? 'open today' : !here ? 'not in the way' : broken ? fail[k] : 'stands';
+      if (k === 'l') $('use', fences[k]).setAttribute('href', open ? '#i-unlock' : '#i-lock');
       if (here && !broken && !stop) stop = k;
     }
     run.dataset.end = stop || 'done';
     verdict.textContent = stop ? said[stop][0] : 'It happens.';
-    why.textContent = stop ? said[stop][1] : act.dataset.why;
+    why.textContent = stop ? said[stop][1] : (plan && act.dataset.whyP) || act.dataset.why;
     place(animated);
   }
-  $$('[name=act], #slip-p, #slip-g').forEach(el => el.addEventListener('change', () => judge()));
+  $$('[name=act], [name=when], #slip-p, #slip-g').forEach(el => el.addEventListener('change', () => judge()));
   judge(false); seen(run, () => judge());
   new ResizeObserver(() => place(false)).observe(run);
 
@@ -565,6 +717,6 @@ footer p{max-width:72ch}
   }
 
   /* One staged entrance, on the hero only. */
-  if (M && !calm) M.animate('.flow > *', { opacity: [0, 1], y: [10, 0] }, { delay: M.stagger(.07), duration: .5 });
+  if (M && !calm) M.animate('header .flow > *', { opacity: [0, 1], y: [10, 0] }, { delay: M.stagger(.07), duration: .5 });
 })();
 </script>
