@@ -33,8 +33,8 @@ is in [`archive/status.md`](archive/status.md).
   plot evidence" across the repo. "S3" left in the repo means Amazon's S3 storage protocol only. The
   owner bought `deforestlens.eu`; it is not yet connected to Vercel, so the live address is still
   the `eudr-plot-evidence` one, and the GitHub repo and Vercel project keep their old names. The
-  slides on `task/finish/25-presentation`, the private "Inside S3" artifact and the atlas's project
-  section still say S3.
+  slides on `task/finish/25-presentation` were renamed the same day; the private "Inside S3"
+  artifact and the atlas's project section still say S3.
 - **Live:** Vercel reported its deployment of `e5a995d` (PR #14, after PR #13 at `5476923`)
   complete on 2026-11-19; nobody has opened it, and its bot challenge answers scripted requests with
   429, so whether production now runs it is not verified. Before that, production ran `4201094`'s app code, and the commits
