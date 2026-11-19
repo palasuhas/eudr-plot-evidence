@@ -231,14 +231,14 @@ link and redirect audit, which the owner asked for. Ids are PR12-.
 | PR12-D8 | `TIP_END` was made by text-replacing `TIP`. | Fixed: both share one look. |
 | PR12-CR1 | A saved plot's page read the plot only after the list. | Fixed: both reads start together. |
 | PR12-A2 | No check pressed Escape in the delete dialog. | Fixed: `account-browser.mjs` does. |
-| PR12-N2 | Signing in always lands on the lookup page. | Fixed on `fix/pr12-open-items`: sign-in returns to the page it came from; the server accepts only this site's own paths (`src/lib/sign-in-path.ts`, `sign-in-path.test.mjs`). |
-| PR12-N3 | An empty sign-in form for someone signed in. | Fixed on `fix/pr12-open-items`, the owner's sentence: "You are already signed in as {email}. To use another account, sign out first." |
-| PR12-S1 | A saved plot sends all its results to the browser. | Fixed on `fix/pr12-open-items`: only the shown result goes, the others as dates (`shownPlot`, `saved-page.test.mjs`). |
+| PR12-N2 | Signing in always lands on the lookup page. | Fixed on `fix/pr12-open-items`, merged through PR #14 at `e5a995d`: sign-in returns to the page it came from; the server accepts only this site's own paths (`src/lib/sign-in-path.ts`, `sign-in-path.test.mjs`). |
+| PR12-N3 | An empty sign-in form for someone signed in. | Fixed on `fix/pr12-open-items`, merged through PR #14 at `e5a995d`, the owner's sentence: "You are already signed in as {email}. To use another account, sign out first." |
+| PR12-S1 | A saved plot sends all its results to the browser. | Fixed on `fix/pr12-open-items`, merged through PR #14 at `e5a995d`: only the shown result goes, the others as dates (`shownPlot`, `saved-page.test.mjs`). |
 | PR12-S2 | Back after sign-out may show cached plots. | Tested, does not reproduce, no fix: `sign-out-back-browser.mjs` on a local production build, Back within the app and across page loads both show the signed-out sentence (2026-11-19). |
 | PR12-A1, CR2 | Account Cancel untested; a second confirm could hang. | Wrong: `saved-plots-browser.mjs` tests Cancel, and the open dialog blocks a second submit. |
 | PR12-N5, D9, D10, A3 | An unknown plot answers 200; About's icons by position; the label rule's overloads; sign-up names a taken email. | No action: deliberate, or the owner's earlier choice. |
 
-The four open items were closed after the merge, on `fix/pr12-open-items` (2026-11-19). Checked
+The four open items were closed after the merge, on `fix/pr12-open-items` (2026-11-19), merged into `main` through PR #14 at `e5a995d`. Checked
 there: lint, the type check, 224 tests, the build, and `sign-out-back-browser.mjs` (S2, N2 and N3)
 in a sealed headless Chrome on a local production build against the `local` database branch. Not
 verified there: a cached list showing for under a second and a half before Back's page settles; Safari

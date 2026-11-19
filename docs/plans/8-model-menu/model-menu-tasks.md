@@ -6,8 +6,9 @@ there.*
 **Purpose.** These are the steps that let a person pick which cheap AI model answers Deforest Lens's three AI
 helpers.
 
-**Summary.** Written and approved by the owner on 2026-11-19; task 1 handed to its own session the same day. It is meant to land before the
-presentation (plan 4, task 25). Task 2 is the owner's.
+**Summary.** Written and approved by the owner on 2026-11-19, and shipped the same day: all five
+tasks built, reviewed in PR #13, and squash-merged into `main` at `5476923`, before the
+presentation (plan 4, task 25).
 
 **Branches.** `plan/model-menu` off `main`. Each task is `task/model-menu/<n>-<slug>` off the plan
 branch, merged back when its *done when* line is true. At the start of each task, `main` is merged
@@ -17,11 +18,11 @@ into the plan branch.
 
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
-| 1 | The trial: which cheap models keep the rules | done, not merged into main (on plan/model-menu) | whether passing answers are correct, not just rule-keeping |
-| 2 | The owner picks the menu | done, not merged into main (on plan/model-menu) | the number of tries for a model added later |
-| 3 | The list and the route | done, not merged into main (on plan/model-menu) | a live answer from Gemma 4 through the route |
-| 4 | The menu, the label, the sheet and the method page | done, not merged into main (on plan/model-menu) | a real refusal and a real print, in a browser |
-| 5 | Checks on a preview and the pull request | done, not merged into main (pull request open from plan/model-menu) | the screen on the preview; wording quality of each answer |
+| 1 | The trial: which cheap models keep the rules | done, merged into main (PR #13) | whether passing answers are correct, not just rule-keeping |
+| 2 | The owner picks the menu | done, merged into main (PR #13) | the number of tries for a model added later |
+| 3 | The list and the route | done, merged into main (PR #13) | a live answer from Gemma 4 through the route |
+| 4 | The menu, the label, the sheet and the method page | done, merged into main (PR #13) | a real refusal and a real print, in a browser |
+| 5 | Checks on a preview and the pull request | done, merged into main (PR #13) | the screen on the preview; wording quality of each answer |
 
 ## Progress notes
 

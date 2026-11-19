@@ -134,7 +134,7 @@ All from `docs/evaluation.md`, run on the live site on 2026-11-19.
   instructions named plain substitutes. Source: `src/lib/ai.ts`, plan 4, Q22.
 - **Choosing a model with an organisation's key.** The organisation's key blocks the first choice,
   Claude Haiku, so models were tried live. On 2026-11-19, 3 of 17 cheap models kept every rule.
-  Source: `docs/plans/8-model-menu/trial.md`, on `plan/model-menu`, not yet on `main`.
+  Source: `docs/plans/8-model-menu/trial.md`.
 - **Neon in place of Supabase.** The course stack names Supabase; the owner chose Neon, so sign-in
   (Better Auth) and row-level security were built by hand. Source: README.
 - **Saying what a map shows without saying what the law decides.** Every label names its map, and
@@ -154,6 +154,6 @@ All from `docs/evaluation.md`, run on the live site on 2026-11-19.
 
 - The EUDR's application date is not in the outline: no doc here records it.
 - The brief's own page has not been re-read since the handbook was made (step 1).
-- The plan 8 figures come from a branch that isn't merged yet. If the menu changes before the
-  presentation, slide 8 changes with it.
+- The model menu (plan 8) went live on 2026-11-19 (PR #13), after this outline listed it under
+  "What's next"; slide 9 has not been changed for it.
 - Slide timings are estimates, not yet rehearsed.

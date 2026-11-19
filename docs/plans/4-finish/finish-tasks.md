@@ -316,6 +316,16 @@ The full record of each task, moved here word for word from the table on 2026-11
 
 **Not verified (step 2 draft).** Step 1, the owner re-reading the brief's own page, has not happened; the outline is built on this plan's table of the brief's asks, which came from the handbook. The SMART goal is a proposal the owner hasn't approved. The EUDR's application date is left out because no doc here records it. Plan 8's trial figures are on `plan/model-menu`, not yet on `main`. Steps 3 to 6 (slides, revoking the preview bypass secret, the showcase upload, presenting) have not started.
 
+### Task 25: Presentation outline, showcase upload and presentation
+
+**Started 2026-11-19**, on `task/finish/25-presentation`, at the owner's word ("let's start the presentation outline"). Step 2 is drafted: [`docs/presentation.md`](../../presentation.md), nine slides in SCR order for ten minutes, with a proposed SMART goal and a demo path. Every figure on it is taken from `docs/evaluation.md`, the README, `src/lib/ai.ts` or plan 8's `trial.md`, and each one names its source.
+
+**Steps 1 to 3, 2026-11-19.** The owner re-read the brief's page and found no changes (step 1). The owner kept the proposed SMART goal and said to go ahead with the outline (step 2). The owner chose Slidev for the slides, with a Hyperframes "brag video" to follow (step 3): the deck is `presentation/slides.md`, eleven slides from the outline (a cover, the nine, a thank-you), in S3's light palette and Public Sans, with presenter notes naming each figure's source and a ten-minute countdown. Its packages live in `presentation/` only (decision: [`code.md`](../../decisions/code.md#the-presentations-slides-are-slidev-in-a-folder-of-their-own)). `npm run build` in `presentation/` passes, and slides 1, 4, 5, 8 and 9 were looked at in a sealed headless Chrome.
+
+**Still to do.** The owner runs through the slides once in ten minutes; the brag video; revoking the preview bypass secret; the showcase upload; presenting.
+
+**Not verified (step 2 draft).** Step 1, the owner re-reading the brief's own page, has not happened; the outline is built on this plan's table of the brief's asks, which came from the handbook. The SMART goal is a proposal the owner hasn't approved. The EUDR's application date is left out because no doc here records it. Plan 8's trial figures are on `plan/model-menu`, not yet on `main`. Steps 3 to 6 (slides, revoking the preview bypass secret, the showcase upload, presenting) have not started.
+
 ### Task 26: Each saved result keeps its original file
 
 **Status.** done, merged into `main` through PR #9 at `4201094`, 2026-11-19
@@ -366,7 +376,7 @@ its source (P4R-8); the download link withdrawn at once (P4R-12); and a number t
 
 Left for the owner: firewall rate limits on `/api/file-check` and `/api/spreadsheet` (FIN-SEC-L6);
 how the queue should use the shared request helper (P4R-6); whether to drop the unused `too-large`
-rule (P4R-11). Both done on `fix/pr12-open-items`, 2026-11-19: the queue sends through `send.ts`'s
+rule (P4R-11). Both done on `fix/pr12-open-items`, 2026-11-19, merged through PR #14 at `e5a995d`: the queue sends through `send.ts`'s
 `post`, the helper `send` is built on (`send.test.mjs`); the `too-large` rule is dropped, since Deforest Lens
 refuses a file over about 4 MB before the EU's 25 MB could apply, and a check now fails on any rule
 the file check never reports (`eu-file-rules.test.mjs`). Left by choice, optional: shared copies of the line types and property names

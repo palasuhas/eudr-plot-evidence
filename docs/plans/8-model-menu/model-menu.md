@@ -1,6 +1,6 @@
 # Plan 8: a menu of AI models
 
-*Written 2026-11-19 from the owner's answers in the question panel. Approved by the owner on 2026-11-19.
+*Written 2026-11-19 from the owner's answers in the question panel. Approved by the owner on 2026-11-19. **Shipped** the same day: squash-merged into `main` through PR #13 at `5476923`.
 Tasks: [`model-menu-tasks.md`](model-menu-tasks.md). Nothing here is repeated there.*
 
 **Purpose.** Deforest Lens's three AI helpers (explain a file's errors, suggest a spreadsheet's location
