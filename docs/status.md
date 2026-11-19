@@ -138,13 +138,13 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 |---|---|---|
 | 1 | The presentation (plan 4, task 25) | Graded, with a hard deadline; everything else feeds it. |
 | 2 | A quick look at the live site | Done: the owner checked it, 2026-11-19. |
-| 3 | Ask the course about the repo's home and Vercel's free plan (plan 1) | The answer may change where Deforest Lens is submitted, and replies take days. |
+| 3 | Ask the course about the repo's home and Vercel's free plan (plan 1) | Answered by the owner, 2026-11-19: Vercel's free plan is fine; the owner has a submission repo and gives its link once the other tasks are done, then the code is pushed there. |
 | 4 | The name and the logo (plan 6, task 15) | They go on the slides, the showcase page and the app. |
 | 5 | The model menu (plan 8) | Done: merged through PR #13, 2026-11-19. |
 | 6 | A saved plot's page sends all its results to the browser (PR #12, S1) | Done: merged through PR #14, 2026-11-19. |
 | 7 | Back after signing out may show the plot list (PR #12, S2) | Done: tested, does not reproduce, no fix (PR #14). |
 | 8 | Sign-in returns to the page it came from; no empty sign-in form when signed in (PR #12, N2 and N3) | Done: merged through PR #14, sign-up too. |
-| 9 | The owner reads the README and the architecture page (plan 4, task 22) | Graders read the README. |
+| 9 | The owner reads the README and the architecture page (plan 4, task 22) | Graders read the README. The owner reads both before the push to the submission repo (owner, 2026-11-19). |
 | 10 | GitHub's rule on `main` (plan 7, task 5) | Ten minutes; stops anyone deleting or overwriting `main`'s history. |
 | 11 | The three source pictures, then the review on a real screen and phone (plan 6, tasks 7 and 16) | The review needs the pictures first. |
 | 12 | The Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14) | The biggest new work; each needs the owner's words, and Settings needs a plan of its own. |
@@ -164,8 +164,9 @@ Waiting on the owner:
   the README and the architecture page (task 22). The wrap-up's P4R-6 and P4R-11 shipped in PR #14.
 - Optional: GitHub branch protection so a failing check blocks a merge (plan 4, task 21, step 6);
   email info@openfreemap.org about relaying its map (plan 3, Q8).
-- Still open from plan 1: Vercel Hobby being non-commercial; when the repo moves to the course's
-  GitHub organisation (it sits on the owner's account, with the third-party PDFs and handbooks in it).
+- From plan 1, settled by the owner on 2026-11-19: Vercel's free plan is fine, and the code goes to
+  the owner's submission repo, link to come, once the other tasks are done. Still open: whether
+  the third-party PDFs and handbooks go there too.
 - Left from PR #14's review: the rail's Sign in link returns to a saved plot's newest result, not the
   one open (CR14-1); three places still send JSON by hand rather than through `post` (PR14-6).
 - Plan 3's PR review left optional tidy-ups (RV3-4, 7, 8, 10, 12, 14, CR-6), listed in its task list.
