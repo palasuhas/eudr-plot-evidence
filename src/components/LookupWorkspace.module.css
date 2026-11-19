@@ -16,11 +16,12 @@
   --action: var(--control-primary);
   --inset: clamp(1.25rem, 2.2vw, 2.5rem);
   --map-inset: clamp(1rem, 1.5vw, 1.75rem);
-  background: var(--color-canvas);
+  background: var(--color-surface);
   align-content: start;
 }
 
 .head {
+  text-align: center;
   padding: clamp(1.25rem, 2vw, 2rem) var(--inset) 0;
 }
 
@@ -36,6 +37,8 @@
 .ways { min-width: 0; padding: 1rem var(--inset) .75rem; container: ways / inline-size; }
 
 .switcher {
+  justify-content: center;
+  margin-inline: auto;
   display: flex;
   flex-wrap: wrap;
   gap: .375rem;
@@ -54,7 +57,7 @@
   font-size: .8125rem;
 }
 
-.switcher label:has(:checked) { font-weight: 650; border-color: var(--color-accent); background: var(--color-raised); }
+.switcher label:has(:checked) { font-weight: 650; border-color: var(--color-outline); background: var(--color-raised); }
 .workspace :global(.area-strip) { padding: 0 var(--inset); align-items: end; }
 .workspace :global(.area-strip) [role="toolbar"] { align-self: center; gap: .375rem; }
 .workspace [role="toolbar"] button[aria-pressed] {
@@ -125,9 +128,16 @@
   --fill: var(--color-surface);
 }
 .resultPane > div:last-child { padding-inline: 1rem; }
-.closePane { animation: close-pane var(--duration-exit) var(--ease-out) both; }
-@keyframes close-pane {
-  to { opacity: 0; transform: translateY(4px); }
+.resultPane {
+  transition: opacity var(--duration-enter) var(--ease-out), translate var(--duration-enter) var(--ease-out);
+}
+.resultPane[data-closing] {
+  transition-duration: var(--duration-exit);
+  opacity: 0;
+  translate: 0 4px;
+}
+@starting-style {
+  .resultPane { opacity: 0; translate: 0 4px; }
 }
 .workspace:has(.resultPane) .map { margin-right: .75rem; }
 .plotResult { gap: .8rem; }

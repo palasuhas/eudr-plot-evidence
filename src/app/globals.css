@@ -53,20 +53,20 @@
   --brand-signature: url("/brand/pine-rose.svg");
   --color-*: initial;
   /* Layers, from the page up. */
-  /* Canvas and surface are the mockups' warm ivory (plan 6, P6D-10); the two upper layers are
-   * neutral greys (P6D-11, P6D-12), so the warmth stays on the page and off the controls. */
-  --color-canvas: #fafaf7;
-  --color-surface: #f4f1ea;
-  --color-raised: #ebebe9;
-  --color-overlay: #e0e0de;
+  /* White cards, an off-white page and a quieter grey navigation rail. */
+  --color-rail: #ecedea;
+  --color-canvas: #ffffff;
+  --color-surface: #f5f6f3;
+  --color-raised: #ecedea;
+  --color-overlay: #dedfdd;
   /* Text, loudest first; every tier clears 4.5 on every layer. */
-  --color-ink: #2e1e22;
-  --color-body: #4f3e42;
-  --color-muted: #62584d;
-  --color-faint: #6a6157;
+  --color-ink: #252624;
+  --color-body: #424440;
+  --color-muted: #555753;
+  --color-faint: #60625e;
   /* Lines. */
-  --color-line: #dfd7cd;
-  --color-outline: #8b7b69;
+  --color-line: #d7d8d5;
+  --color-outline: #777975;
   /* Meanings: press this, refused or failed, an action the person took is done. */
   /* The accent is an aubergine (plan 6, P6D-13): links, the focus ring and the plot's outline. */
   --color-accent: #6a3a75;
@@ -78,7 +78,7 @@
   --color-error: #bc242c;
   --color-confirm: #206f41;
   /* A hover steps one past its container: a wash of the ink. */
-  --color-hover: rgb(46 30 34 / 0.07);
+  --color-hover: rgb(37 38 36 / 0.07);
   /* What a map shows, on a label or a tick only, and only where code sets it from a written rule
    * naming its map (plan 6, P6D-21). Not the error red, which means the app refused or failed. */
   --color-result-green: #2f6a2a;
@@ -94,7 +94,7 @@
   --color-edge-from: #4a2a55;
   --color-edge-to: #a44562;
   /* A floating thing's rim. */
-  --color-rim: #8b7b69;
+  --color-rim: #777975;
 
   --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
 
@@ -134,8 +134,6 @@
   --ease-travel: cubic-bezier(0.32, 0.72, 0, 1);
   --animate-*: initial;
   --animate-rise: rise var(--duration-enter) var(--ease-out) both;
-  /* The same entrance run backwards, for a surface leaving: one keyframe, two directions. */
-  --animate-sink: rise var(--duration-exit) var(--ease-out) reverse both;
 }
 
 :root {
@@ -160,25 +158,26 @@
   }
 }
 
-/* Dark overlay is #383836, not the owner's drawn #3b3b39: that missed the floor for faint, error and
+/* Dark overlay is #373837, not the owner's drawn #3b3b39: that missed the floor for faint, error and
  * confirm words and a field's outline, so the nearest neutral that passes stands in, for the owner to
  * approve (plan 6, task 1; redesign-questions.md Q2). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --brand-signature: url("/brand/night-moss.svg");
-    --color-canvas: #171410;
-    --color-surface: #25221c;
-    --color-raised: #2f2f2d;
-    --color-overlay: #383836;
-    --color-ink: #f0e6e8;
-    --color-body: #d8cbce;
-    --color-muted: #b5ab9d;
-    --color-faint: #a8a095;
-    --color-line: #36332d;
-    --color-outline: #8b8072;
+    --color-rail: #131413;
+    --color-canvas: #171817;
+    --color-surface: #202120;
+    --color-raised: #2c2d2c;
+    --color-overlay: #373837;
+    --color-ink: #f1f2f0;
+    --color-body: #d6d7d5;
+    --color-muted: #b1b3af;
+    --color-faint: #a5a7a3;
+    --color-line: #424440;
+    --color-outline: #898b87;
     --color-accent: #c9a2d6;
     --color-accent-soft: rgb(201 162 214 / 0.14);
-    --color-on-accent: #171410;
+    --color-on-accent: #171817;
     --color-error: #f57e83;
     --color-confirm: #45b674;
     --color-result-green: #6fbf6a;
@@ -189,8 +188,8 @@
     --color-edge-to: #88acc9;
     --background-image-action: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-gradient-from), var(--color-gradient-to));
     --background-image-action-edge: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-edge-from), var(--color-edge-to));
-    --color-hover: rgb(240 230 232 / 0.06);
-    --color-rim: #4a443b;
+    --color-hover: rgb(241 242 240 / 0.06);
+    --color-rim: #484a46;
     --shadow-card: none;
     --shadow-float: 0 0 0 1px var(--color-rim);
     color-scheme: dark;
@@ -199,19 +198,20 @@
 
 :root[data-theme="dark"] {
   --brand-signature: url("/brand/night-moss.svg");
-  --color-canvas: #171410;
-  --color-surface: #25221c;
-  --color-raised: #2f2f2d;
-  --color-overlay: #383836;
-  --color-ink: #f0e6e8;
-  --color-body: #d8cbce;
-  --color-muted: #b5ab9d;
-  --color-faint: #a8a095;
-  --color-line: #36332d;
-  --color-outline: #8b8072;
+  --color-rail: #131413;
+  --color-canvas: #171817;
+  --color-surface: #202120;
+  --color-raised: #2c2d2c;
+  --color-overlay: #373837;
+  --color-ink: #f1f2f0;
+  --color-body: #d6d7d5;
+  --color-muted: #b1b3af;
+  --color-faint: #a5a7a3;
+  --color-line: #424440;
+  --color-outline: #898b87;
   --color-accent: #c9a2d6;
   --color-accent-soft: rgb(201 162 214 / 0.14);
-  --color-on-accent: #171410;
+  --color-on-accent: #171817;
   --color-error: #f57e83;
   --color-confirm: #45b674;
   --color-result-green: #6fbf6a;
@@ -222,8 +222,8 @@
   --color-edge-to: #88acc9;
   --background-image-action: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-gradient-from), var(--color-gradient-to));
   --background-image-action-edge: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-edge-from), var(--color-edge-to));
-  --color-hover: rgb(240 230 232 / 0.06);
-  --color-rim: #4a443b;
+  --color-hover: rgb(241 242 240 / 0.06);
+  --color-rim: #484a46;
   --shadow-card: none;
   --shadow-float: 0 0 0 1px var(--color-rim);
   color-scheme: dark;
@@ -340,7 +340,7 @@ details.fold[open] > summary [data-chevron] {
  * only fades. `overlay` and allow-discrete keep it in the top layer and displayed for its whole
  * exit. */
 dialog,
-[popover]:not([role="tooltip"]) {
+[popover]:where(:not([role="tooltip"], [data-drawer])) {
   transition-property: opacity, transform, overlay, display;
   transition-duration: var(--duration-exit);
   transition-timing-function: var(--ease-out);
@@ -352,14 +352,14 @@ dialog {
   transform: translateY(4px) scale(0.98);
 }
 dialog[open],
-[popover]:not([role="tooltip"]):popover-open {
+[popover]:where(:not([role="tooltip"], [data-drawer])):popover-open {
   transition-duration: var(--duration-enter);
   opacity: 1;
   transform: none;
 }
 @starting-style {
   dialog[open],
-  [popover]:not([role="tooltip"]):popover-open {
+  [popover]:where(:not([role="tooltip"], [data-drawer])):popover-open {
     opacity: 0;
     transform: translateY(4px);
   }
@@ -391,6 +391,8 @@ dialog[data-sheet] {
   opacity: 1;
 }
 [data-drawer] {
+  transition-property: transform, overlay, display;
+  transition-behavior: allow-discrete;
   transform: translateX(-100%);
 }
 dialog[data-sheet] {
@@ -455,6 +457,13 @@ html[data-motion="theme"]::view-transition-new(*) {
   *,
   *::before,
   *::after,
+  *::backdrop {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
@@ -593,6 +602,7 @@ body {
   background: var(--brand-signature) left center / contain no-repeat;
 }
 
+.rail-shell, .app-mobile-nav { background-color: var(--color-rail); }
 .rail-shell {
   padding: 1.1rem .75rem max(1rem, env(safe-area-inset-bottom));
 }
@@ -680,5 +690,5 @@ body {
 @media (width >= 768px) {
   [data-pane] main > h1:first-child,
   [data-pane] main > header:first-child h1,
-  [data-pane] .area-head h1 { padding-inline-end: 5.5rem; }
+  [data-pane] .area-head h1 { padding-inline: 5.5rem; }
 }

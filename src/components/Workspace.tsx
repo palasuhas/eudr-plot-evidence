@@ -178,18 +178,26 @@ export function ResultPane({ id, children }: { id: Owner; children: ReactNode })
   const narrow = useNarrow();
   const [closedTurn, setClosedTurn] = useState(-1);
   const closing = closedTurn === turn;
+  const aside = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!closing || owner !== id || narrow || !aside.current) return;
+    let current = true;
+    const animations = aside.current.getAnimations();
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (current) setOwner(null);
+    });
+    return () => { current = false; };
+  }, [closing, id, narrow, owner, setOwner]);
   if (owner !== id || !children) return null;
-  if (narrow) return <Sheet pane="result" onClose={() => setOwner(null)} name={RESULT} closeName={CLOSE_RESULT} another={LOOK_UP_ANOTHER}>{children}</Sheet>;
+  if (narrow) return <Sheet key={turn} pane="result" onClose={() => setOwner(null)} name={RESULT} closeName={CLOSE_RESULT} another={LOOK_UP_ANOTHER}>{children}</Sheet>;
   return (
     <aside
       aria-label={RESULT}
       data-result-pane
-      onAnimationEnd={(event) => {
-        if (closing && event.target === event.currentTarget) {
-          setOwner(null);
-        }
-      }}
-      className={`area-pane ${PANE} ${styles.resultPane} ${closing ? styles.closePane : "animate-rise"}`}
+      ref={aside}
+      inert={closing}
+      data-closing={closing || undefined}
+      className={`area-pane ${PANE} ${styles.resultPane}`}
     >
       <PaneBody onClose={() => setClosedTurn(turn)} closeName={CLOSE_RESULT}>{children}</PaneBody>
     </aside>
@@ -214,7 +222,12 @@ export function Sheet({ pane, onClose, name, closeName, another, children }: { p
       data-sheet
       /* React passes a dialog's close up through its parents, so a dialog inside the sheet (a
        * delete's confirmation) would close the sheet too: only the sheet's own close counts (T10R-2). */
-      onClose={(event) => event.target === event.currentTarget && onClose()}
+      onClose={async (event) => {
+        const element = event.currentTarget;
+        if (event.target !== element) return;
+        await Promise.allSettled(element.getAnimations().map((animation) => animation.finished));
+        if (element.isConnected && !element.open) onClose();
+      }}
       /* A tap on the backdrop lands on the dialog itself, never on its contents. */
       onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
       className="mx-0 mt-auto mb-0 hidden max-h-5/6 open:flex w-full max-w-none flex-col rounded-t-panel bg-raised [--fill:var(--color-raised)] [--tile:var(--color-overlay)] p-0 text-ink shadow-float backdrop:bg-ink/40"

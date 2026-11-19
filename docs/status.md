@@ -8,9 +8,11 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **In review on `codex/neutral-interface-motion`.** The interface change at `f7caa9d` gives the page and sidebar neutral surfaces in both themes. Page introductions are shorter and centered. Rapid navigation, result dismissal, dialog exits and reduced motion are covered by the browser checks.
+
 - **Guided lookup is live.** [PR #18](https://github.com/palasuhas/eudr-plot-evidence/pull/18) merged into [PR #17](https://github.com/palasuhas/eudr-plot-evidence/pull/17), which shipped at `91cefa9`. Vercel completed the [production deployment](https://vercel.com/suhas-1596/eudr-plot-evidence/DtkUfA95LPzWDZfbLpymTpsbsPGX), and the public health endpoint returned HTTP 200 with `{"ok":true}`. [Browser verification](plans/6-redesign/redesign-tasks.md#guided-workspace-19-november-2026).
 
-- **Phone lookup.** The approved layout uses a shorter heading and introduction and gives the map a 12 px inset. In the local production build of `45a977f` at 390 × 844, the map started 240 px from the top in Draw mode, 309 px in Circle and Spot, and 451 px in File. The desktop Draw measurement was 251 px at 1440 × 900, above the lookup check’s default 210 px budget.
+- **Phone lookup.** The previous phone layout used a shorter heading and introduction and gave the map a 12 px inset. In the local production build of `45a977f` at 390 × 844, the map started 240 px from the top in Draw mode, 309 px in Circle and Spot, and 451 px in File. The desktop Draw measurement was 251 px at 1440 × 900, above the lookup check’s default 210 px budget.
 
 - **Interface update ([PR #15](https://github.com/palasuhas/eudr-plot-evidence/pull/15)).** The app includes the selected brand kit, illustrated source cards, a searchable country overview and the Next steps guide. The local review includes compact drawing tools and a split account popup. Sign-up, saving a plot and finding its result after signing back in were verified on the local development database. See [the review record](plans/6-redesign/redesign-tasks.md#interface-autorun-19-november-2026) for checks and outstanding owner decisions.
 

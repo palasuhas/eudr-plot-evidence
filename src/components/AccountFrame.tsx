@@ -30,7 +30,12 @@ export function AccountFrame({ children, title, intercepted }: {
     return () => element.close();
   }, []);
 
-  function dismiss() {
+  async function dismiss() {
+    const element = dialog.current;
+    if (!element?.open) return;
+    element.close();
+    await Promise.allSettled(element.getAnimations().map((animation) => animation.finished));
+    if (!element.isConnected || element.open) return;
     if (intercepted) router.back();
     else router.replace("/");
   }

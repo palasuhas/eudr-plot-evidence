@@ -24,7 +24,7 @@ export default function NextSteps() {
     <main id="main" className={styles.page}>
       <header className={styles.heading}>
         <h1>Next steps</h1>
-        <p>Use a plot result to review the location, investigate changes and keep a record.</p>
+        <p>Review the location, investigate changes and save your findings.</p>
       </header>
       <section aria-labelledby="workflow">
         <h2 id="workflow" className={styles.subhead}>Review workflow</h2>

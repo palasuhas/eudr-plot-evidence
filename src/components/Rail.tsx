@@ -91,7 +91,7 @@ export function Rail({ account }: { account: Account }) {
   };
 
   useLayoutEffect(() => {
-    arrived();
+    arrived(path);
   }, [path]);
 
   /* Choosing a page closes the drawer, the page already shown included (review CR5-3). The
@@ -102,7 +102,7 @@ export function Rail({ account }: { account: Account }) {
   };
   useEffect(close, [path]);
 
-  const pageList = (title: string, items: Page[], compact: boolean) => (
+  const pageList = (title: string, items: Page[], compact: boolean, inDrawer: boolean) => (
     <div>
       <p aria-hidden="true" hidden={compact} className="mb-1.5 px-2.5 text-12 font-medium tracking-[0.08em] text-muted uppercase">{title}</p>
       <ul aria-label={title} className="flex flex-col gap-0.5">
@@ -114,9 +114,10 @@ export function Rail({ account }: { account: Account }) {
                 aria-label={label}
                 aria-current={current(href) ? "page" : undefined}
                 onNavigate={(event) => {
-                  if (current(href)) return close();
+                  close();
+                  if (current(href) || inDrawer) return;
                   event.preventDefault();
-                  go(() => router.push(href), pages.findIndex((p) => p.href === href) > at ? "forward" : "backward");
+                  go(() => router.push(href), pages.findIndex((p) => p.href === href) > at ? "forward" : "backward", href);
                 }}
                 className={ROW}
               >
@@ -152,8 +153,8 @@ export function Rail({ account }: { account: Account }) {
           )}
         </div>
         <div id={inDrawer ? undefined : "desktop-pages"} className="rail-pages flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-1 py-5">
-          {pageList("Workspace", tools, compact)}
-          {pageList("Reference", REFERENCE, compact)}
+          {pageList("Workspace", tools, compact, inDrawer)}
+          {pageList("Reference", REFERENCE, compact, inDrawer)}
         </div>
         <div className="mx-1 flex shrink-0 flex-col gap-0.5 border-t border-line pt-2" data-account>
           <Tooltip text={compact || account ? accountLabel : ""} side="right" className="block">

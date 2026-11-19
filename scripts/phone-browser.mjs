@@ -86,6 +86,7 @@ await withServer(
         await page.resize(390, 844)
         await page.go(`${base}/`)
         const phone = await page.run(`({
+          coarse: matchMedia('(pointer: coarse)').matches,
           rail: !!document.querySelector('[data-rail]').offsetParent,
           menu: document.querySelector('[aria-label="Pages"][popovertarget]')?.getBoundingClientRect().width,
           filled: [...document.querySelectorAll('.bg-gradient-main')].find((b) => b.offsetParent).getBoundingClientRect().height,
@@ -93,9 +94,9 @@ await withServer(
         })`)
         assert.equal(phone.rail, false, 'the rail shows on a phone')
         assert.equal(phone.menu, 36, `the menu button is ${phone.menu} wide, not 36`)
-        assert.equal(phone.filled, 40, `the main button is ${phone.filled} tall, not 40`)
+        assert.equal(phone.filled, phone.coarse ? 44 : 36, 'primary action height for the active pointer')
         assert.deepEqual(phone.wide, [], 'a button spans the width')
-        console.log('ok   at 390 the rail is folded away, the menu button is 36, the main button 40 tall, no button spans the width')
+        console.log('ok   at 390 the rail is folded away, the menu button is 36, the main action uses the pointer-specific height, no button spans the width')
 
         await page.run(`document.querySelector('[popovertarget=drawer]').click()`)
         await page.wait(`document.querySelector('[data-drawer]').matches(':popover-open')`)
@@ -140,6 +141,16 @@ await withServer(
           await page.wait(shut, { timeout: 3000 })
         }
         console.log(`ok   a result rises as a sheet on the bottom edge, and Escape, its close button, a tap above it and its second-choice "Look up another" each close it${USE_FIXTURE ? ' (answers from the fixture)' : ''}`)
+        await page.resize(1440, 900)
+        for (const preference of ['no-preference', 'reduce']) {
+          await page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: preference }] })
+          await page.run(ask)
+          await page.wait("document.querySelector('aside[data-result-pane] [data-answer]')")
+          await page.wait("document.querySelector('aside[data-result-pane]').getAnimations().length === 0")
+          await page.run(`document.querySelector('aside[data-result-pane] [aria-label="Close the result"]').click()`)
+          await page.wait("!document.querySelector('aside[data-result-pane]')")
+          assert.ok(await page.run("document.activeElement.matches('[data-look-up]')"), 'closing the result returns focus')
+        }
         assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
         console.log('ok   no script error and no refused script')
       },

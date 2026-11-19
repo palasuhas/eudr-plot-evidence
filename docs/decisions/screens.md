@@ -16,6 +16,21 @@ belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Conventions*.
 
 ---
 
+## Neutral page and sidebar
+
+**Decision.** The page is off-white and the sidebar grey in light mode, and both are charcoal in
+dark mode, after Odyss’s neutral surfaces. A filled accent marks the primary action and an accent
+edge a secondary one. Navigation and pickers show their selection in neutral shades. Focus, errors
+and evidence labels keep their own colours. Standalone headings and short introductions are
+centred; form labels, tables and detailed evidence stay left-aligned for scanning.
+
+**Why.** The owner chose this on 2026-11-19 and confirmed it on 2026-11-20 (PR #22). Neutral
+surfaces leave colour to the things that carry meaning: the action to press, a focus ring, an error,
+a map's label.
+
+**What it cost.** The warm ivory page of plan 6 (P6D-10) is gone, and links on the reference pages
+are body-coloured and underlined rather than accent-coloured.
+
 ## A layer steps darker in light mode and lighter in dark mode
 
 **Decision.** Whenever one part of a screen sits on top of another, the part on top is a visibly

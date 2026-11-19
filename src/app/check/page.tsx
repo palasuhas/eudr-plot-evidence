@@ -33,8 +33,7 @@ export default function Check() {
     <main id="main" className={styles.page}>
       <h1 className="text-24 font-semibold">Check a plot file</h1>
       <p className="mt-2 text-body">
-        Paste or choose a GeoJSON plot file or a CSV spreadsheet and see every rule on the EU&apos;s
-        own pages that each plot breaks, with the page that states it. Nothing you send is stored.
+        Check a GeoJSON or CSV file against EU plot rules. Your file is never stored.
       </p>
       <FileCheck />
     </main>

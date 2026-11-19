@@ -73,6 +73,11 @@ await withServer(
         assert.equal(pick(up, '::view-transition-new(pane)')?.from, '-24px', 'up the rail is not from the left')
         console.log('ok   a page change slides in from the side the person went: old page 160, new 240, rail still')
 
+        // Two forward navigations can overlap before either snapshot has finished.
+        await page.run(`${rail('Check a plot file')}; ${rail('Country overview')}`)
+        await page.wait(`location.pathname === '/countries' && !document.documentElement.dataset.motion`)
+        assert.equal(await page.run("document.querySelector('main h1').textContent"), 'Country overview')
+
         const theme = await page.run(watch(`document.querySelector('[data-theme-corner] button[aria-label=Dark]').click()`))
         assert.equal(theme.motion, 'theme')
         assert.ok(theme.animations.length && theme.animations.every((a) => a.length === 480), `the theme does not crossfade over 480: ${JSON.stringify(theme.animations)}`)

@@ -33,42 +33,51 @@ export type Motion = "forward" | "backward" | "theme";
 /* The longest a page change waits for the new page before letting the transition finish. */
 const ARRIVAL_CAP = 1000;
 
-let arrive: (() => void) | null = null;
+let pending: { path: string; finish: () => void } | null = null;
+let active: ViewTransition | undefined;
 
 const still = () =>
-  !("startViewTransition" in document) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  typeof document.startViewTransition !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function begin(update: () => void | Promise<void>, motion: Motion) {
+  active?.skipTransition();
+  pending?.finish();
   const root = document.documentElement;
   root.dataset.motion = motion;
   const transition = document.startViewTransition(update);
-  void transition.finished.finally(() => {
-    if (root.dataset.motion === motion) delete root.dataset.motion;
-  });
+  active = transition;
+  function finish() {
+    if (active !== transition) return;
+    active = undefined;
+    delete root.dataset.motion;
+  }
+  void transition.finished.then(finish, finish);
 }
 
-/** A change to the whole screen, such as the theme, crossfaded. */
+/** Crossfade a theme change. */
 export function withTransition(change: () => void) {
   if (still()) return change();
   begin(change, "theme");
 }
 
-/** A page change: `navigate` is the router's push, held until the new page has arrived. */
-export function go(navigate: () => void, motion: Exclude<Motion, "theme">) {
+/** Finish the snapshot when the requested route commits, or release it on timeout. */
+export function go(navigate: () => void, motion: Exclude<Motion, "theme">, path: string) {
   if (still()) return navigate();
-  begin(
-    () =>
-      new Promise<void>((resolve) => {
-        arrive = resolve;
-        navigate();
-        setTimeout(resolve, ARRIVAL_CAP);
-      }),
-    motion,
-  );
+  begin(() => {
+    pending?.finish();
+    return new Promise<void>((resolve) => {
+      const timer = setTimeout(finish, ARRIVAL_CAP);
+      function finish() {
+        clearTimeout(timer);
+        if (pending?.finish === finish) pending = null;
+        resolve();
+      }
+      pending = { path, finish };
+      navigate();
+    });
+  }, motion);
 }
 
-/** Called once the new page has rendered. */
-export function arrived() {
-  arrive?.();
-  arrive = null;
+export function arrived(path: string) {
+  if (pending?.path === path) pending.finish();
 }
