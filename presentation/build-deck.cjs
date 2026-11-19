@@ -5,15 +5,14 @@
  * SUMMARY
  * Running `npm run build` in this folder writes deforest-lens.pptx: eleven slides made from
  * docs/presentation.md, the approved outline. Every figure on a slide is in that outline first,
- * with its source. Dark slides open, mark the goal and the demo, and close; light slides carry the
- * content. The colours, logos and icons come from the owner-approved brand kit (Pine & rose on
- * light, Night moss on dark), and the font is Public Sans, which must be installed on the computer
+ * with its source. Every slide is light (owner, 2026-11-19). The colours, logos and icons come from the
+ * owner-approved brand kit's Pine & rose on light, and the font is Public Sans, which must be installed on the computer
  * that shows the deck.
  *
  * THE DETAIL, FOR DEVELOPERS
- * pptxgenjs, LAYOUT_WIDE (13.33 x 7.5 in). Two layouts (LIGHT, DARK) carry the background, footer,
+ * pptxgenjs, LAYOUT_WIDE (13.33 x 7.5 in). One layout (LIGHT) carries the background, footer,
  * slide number and the kicker and title placeholders, so titles sit in one place on every slide.
- * Colours are the kit's tokens.json values, held once in L and D below. Icons are the kit's Lucide
+ * Colours are the kit's tokens.json light values, held once in L below. Icons are the kit's Lucide
  * SVGs, recoloured by replacing currentColor and embedded as SVG. The parcel motif is the polygon
  * cut out of the logo mark, drawn as custom geometry. Speaker notes name each figure's source.
  */
@@ -26,11 +25,7 @@ const BRAND = path.join(__dirname, 'brand');
 // tokens.json, base (light) and darkOverrides; accentSoft is accent at 14% over canvas.
 const L = {
   canvas: 'FAFAF7', surface: 'F4F1EA', raised: 'EBEBE9', ink: '2E1E22', body: '4F3E42',
-  muted: '62584D', line: 'DFD7CD', accent: '6A3A75', accentSoft: 'E6DFE5', red: 'A8321E',
-};
-const D = {
-  canvas: '171410', surface: '25221C', raised: '2F2F2D', ink: 'F0E6E8', body: 'D8CBCE',
-  muted: 'B5AB9D', line: '36332D', accent: 'C9A2D6', moss: '859164', sage: '91BAA1', pine: '376951',
+  muted: '62584D', line: 'DFD7CD', accent: '6A3A75', accentSoft: 'E6DFE5', red: 'A8321E', pine: '495F57',
 };
 
 const pres = new pptxgen();
@@ -49,7 +44,7 @@ const icon = (name, color) => {
   return 'image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
 };
 
-for (const [name, c, mark] of [['LIGHT', L, 'mark-light.png'], ['DARK', D, 'mark-dark.png']]) {
+for (const [name, c, mark] of [['LIGHT', L, 'mark-light.png']]) {
   pres.defineSlideMaster({
     title: name,
     background: { color: c.canvas },
@@ -73,13 +68,13 @@ function parcel(slide, x, y, h, line, fill, transparency, width = 3) {
 }
 
 function iconTile(slide, name, x, y, c, size = 0.62) {
-  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: size, h: size, rectRadius: 0.1, fill: { color: c === L ? L.accentSoft : D.raised }, line: { type: 'none' }, objectName: name + ' tile' });
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: size, h: size, rectRadius: 0.1, fill: { color: L.accentSoft }, line: { type: 'none' }, objectName: name + ' tile' });
   const pad = size * 0.22;
   slide.addImage({ data: icon(name, c.accent), x: x + pad, y: y + pad, w: size - 2 * pad, h: size - 2 * pad, altText: '' });
 }
 
 function card(slide, x, y, w, h, c) {
-  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.12, fill: { color: c === L ? L.surface : D.surface }, line: { color: c.line, width: 1 }, objectName: 'Card' });
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.12, fill: { color: L.surface }, line: { color: c.line, width: 1 }, objectName: 'Card' });
 }
 
 function text(slide, t, opts) {
@@ -94,15 +89,15 @@ function heads(slide, kicker, title) {
 // 1. Cover
 pres.addSection({ title: 'Opening' });
 {
-  const s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Opening' });
-  s.addImage({ data: png('horizontal-dark.png'), x: 0.8, y: 0.75, w: 3.4, h: 3.4 * (178 / 1024), altText: 'Deforest Lens' });
-  text(s, 'What public forest maps say about a farm plot', { x: 0.8, y: 2.0, w: 7.6, h: 2.0, fontSize: 44, bold: true, color: D.ink });
-  text(s, 'and whether its file meets the EU’s rules', { x: 0.8, y: 4.15, w: 7.6, h: 0.6, fontSize: 22, color: D.body });
+  const s = pres.addSlide({ masterName: 'LIGHT', sectionTitle: 'Opening' });
+  s.addImage({ data: png('horizontal-light.png'), x: 0.8, y: 0.75, w: 3.4, h: 3.4 * (178 / 1024), altText: 'Deforest Lens' });
+  text(s, 'What public forest maps say about a farm plot', { x: 0.8, y: 2.0, w: 7.6, h: 2.0, fontSize: 44, bold: true, color: L.ink });
+  text(s, 'and whether its file meets the EU’s rules', { x: 0.8, y: 4.15, w: 7.6, h: 0.6, fontSize: 22, color: L.body });
   text(s, [
-    { text: 'Turing College capstone · Case 2, AI automation', options: { color: D.muted, breakLine: true } },
-    { text: 'eudr-plot-evidence.vercel.app', options: { color: D.accent } },
+    { text: 'Turing College capstone · Case 2, AI automation', options: { color: L.muted, breakLine: true } },
+    { text: 'eudr-plot-evidence.vercel.app', options: { color: L.accent } },
   ], { x: 0.8, y: 5.45, w: 7.6, h: 0.8, fontSize: 15, paraSpaceAfter: 4 });
-  parcel(s, 8.9, 1.1, 4.9, D.sage, D.pine, 55, 4);
+  parcel(s, 8.9, 1.1, 4.9, L.pine, L.pine, 88, 4);
   s.addNotes('Ten minutes, then five for questions. Order: Situation, Complication, Resolution.');
 }
 
@@ -153,16 +148,16 @@ pres.addSection({ title: 'Complication' });
 // 4. The goal
 pres.addSection({ title: 'Resolution' });
 {
-  const s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Resolution' });
+  const s = pres.addSlide({ masterName: 'LIGHT', sectionTitle: 'Resolution' });
   heads(s, 'THE GOAL', 'One visit, two named maps, every error found');
-  const b = { bold: true, color: D.ink };
+  const b = { bold: true, color: L.ink };
   text(s, [
     { text: 'By ' }, { text: '24 November 2026', options: b }, { text: ', a person with ' }, { text: 'no mapping skills', options: b },
     { text: ' can draw or upload a farm plot on a live website and, in ' }, { text: 'one visit', options: b },
     { text: ', see what ' }, { text: 'two named public forest maps', options: b },
     { text: ' say about it since 2020, with every figure traceable to its source, and get a list of ' },
     { text: 'every EU format error', options: b }, { text: ' in their plot file.' },
-  ], { x: M, y: 1.95, w: W - 2 * M, h: 1.9, fontSize: 21, color: D.body, lineSpacingMultiple: 1.15 });
+  ], { x: M, y: 1.95, w: W - 2 * M, h: 1.9, fontSize: 21, color: L.body, lineSpacingMultiple: 1.15 });
   const smart = [
     ['S', 'Specific', 'One plot, two named maps, one file check'],
     ['M', 'Measurable', 'Ten known plots and the EU’s four example files'],
@@ -173,10 +168,10 @@ pres.addSection({ title: 'Resolution' });
   const tw = (W - 2 * M - 4 * 0.25) / 5;
   smart.forEach(([l, h, t], i) => {
     const x = M + i * (tw + 0.25);
-    card(s, x, 4.2, tw, 2.25, D);
-    text(s, l, { x: x + 0.25, y: 4.35, w: 1, h: 0.6, fontSize: 30, bold: true, color: D.moss });
-    text(s, h, { x: x + 0.25, y: 4.95, w: tw - 0.5, h: 0.35, fontSize: 15, bold: true, color: D.ink });
-    text(s, t, { x: x + 0.25, y: 5.35, w: tw - 0.45, h: 1.0, fontSize: 14, color: D.body });
+    card(s, x, 4.2, tw, 2.25, L);
+    text(s, l, { x: x + 0.25, y: 4.35, w: 1, h: 0.6, fontSize: 30, bold: true, color: L.accent });
+    text(s, h, { x: x + 0.25, y: 4.95, w: tw - 0.5, h: 0.35, fontSize: 15, bold: true, color: L.ink });
+    text(s, t, { x: x + 0.25, y: 5.35, w: tw - 0.45, h: 1.0, fontSize: 14, color: L.body });
   });
   s.addNotes('Specific: one plot, two named maps, one file check.\nMeasurable: the ten known plots and the EU’s four example files (the trust slide).\nAchievable: free public data, free plans. Relevant: the EUDR’s two asks. Time-bound: live before 24 November.');
 }
@@ -211,7 +206,7 @@ pres.addSection({ title: 'Resolution' });
 
 // 6. Live demo
 {
-  const s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Resolution' });
+  const s = pres.addSlide({ masterName: 'LIGHT', sectionTitle: 'Resolution' });
   heads(s, 'LIVE DEMO · ABOUT THREE MINUTES', 'Four steps on the live site');
   const steps = [
     ['Draw a plot over a cleared patch of the Amazon', 'The red label and the year of loss'],
@@ -222,13 +217,13 @@ pres.addSection({ title: 'Resolution' });
   const sw = (W - 2 * M - 3 * 0.3) / 4;
   steps.forEach(([h, b], i) => {
     const x = M + i * (sw + 0.3);
-    card(s, x, 2.05, sw, 3.3, D);
-    s.addShape(pres.shapes.OVAL, { x: x + 0.3, y: 2.35, w: 0.7, h: 0.7, fill: { color: D.pine }, line: { type: 'none' }, objectName: 'Step ' + (i + 1) });
-    text(s, String(i + 1), { x: x + 0.3, y: 2.35, w: 0.7, h: 0.7, fontSize: 22, bold: true, color: D.ink, align: 'center', valign: 'middle' });
-    text(s, h, { x: x + 0.3, y: 3.35, w: sw - 0.6, h: 1.4, fontSize: 19, bold: true, color: D.ink });
-    text(s, b, { x: x + 0.3, y: 4.5, w: sw - 0.6, h: 0.7, fontSize: 15, color: D.body });
+    card(s, x, 2.05, sw, 3.3, L);
+    s.addShape(pres.shapes.OVAL, { x: x + 0.3, y: 2.35, w: 0.7, h: 0.7, fill: { color: L.accent }, line: { type: 'none' }, objectName: 'Step ' + (i + 1) });
+    text(s, String(i + 1), { x: x + 0.3, y: 2.35, w: 0.7, h: 0.7, fontSize: 22, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
+    text(s, h, { x: x + 0.3, y: 3.35, w: sw - 0.6, h: 1.4, fontSize: 19, bold: true, color: L.ink });
+    text(s, b, { x: x + 0.3, y: 4.5, w: sw - 0.6, h: 0.7, fontSize: 15, color: L.body });
   });
-  text(s, 'If the network fails: screenshots of the same four steps', { x: M, y: 5.65, w: 8, h: 0.35, fontSize: 13, color: D.muted, italic: true });
+  text(s, 'If the network fails: screenshots of the same four steps', { x: M, y: 5.65, w: 8, h: 0.35, fontSize: 13, color: L.muted, italic: true });
   s.addNotes('Plot: KP03 in docs/evaluation.md, centre -7.57488, -63.04779.\nFallback if the network fails: screenshots of the same four steps.');
 }
 
@@ -326,12 +321,12 @@ pres.addSection({ title: 'Close' });
 
 // 11. Thank you
 {
-  const s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Close' });
-  s.addImage({ data: png('mark-dark.png'), x: 0.8, y: 1.6, w: 1.3, h: 1.3, altText: 'Deforest Lens mark' });
-  text(s, 'Thank you', { x: 0.8, y: 3.2, w: 7.5, h: 1.1, fontSize: 54, bold: true, color: D.ink });
-  text(s, 'Questions?', { x: 0.8, y: 4.3, w: 7.5, h: 0.6, fontSize: 24, color: D.body });
-  text(s, 'eudr-plot-evidence.vercel.app', { x: 0.8, y: 5.3, w: 7.5, h: 0.45, fontSize: 17, color: D.accent });
-  parcel(s, 8.9, 1.1, 4.9, D.sage, D.pine, 55, 4);
+  const s = pres.addSlide({ masterName: 'LIGHT', sectionTitle: 'Close' });
+  s.addImage({ data: png('mark-light.png'), x: 0.8, y: 1.6, w: 1.3, h: 1.3, altText: 'Deforest Lens mark' });
+  text(s, 'Thank you', { x: 0.8, y: 3.2, w: 7.5, h: 1.1, fontSize: 54, bold: true, color: L.ink });
+  text(s, 'Questions?', { x: 0.8, y: 4.3, w: 7.5, h: 0.6, fontSize: 24, color: L.body });
+  text(s, 'eudr-plot-evidence.vercel.app', { x: 0.8, y: 5.3, w: 7.5, h: 0.45, fontSize: 17, color: L.accent });
+  parcel(s, 8.9, 1.1, 4.9, L.pine, L.pine, 88, 4);
 }
 
 // pptxgenjs writes folder entries into the zip, which cloud services such as OneDrive refuse to
