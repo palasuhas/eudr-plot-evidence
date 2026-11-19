@@ -18,7 +18,7 @@
  *     Better Auth's rate limits and origin check run only on requests through its route handler
  *     (../lib/auth.ts). No client library is added for two POSTs.
  *   name: ""
- *     Better Auth's user table requires a name; S3 asks for none, so it stores an empty one.
+ *     Better Auth's user table requires a name; Deforest Lens asks for none, so it stores an empty one.
  *   router.refresh()
  *     Renders the layout again on the server, so it reads the new session cookie and the rail
  *     shows the account.
@@ -26,7 +26,7 @@
  *     Keyed by Better Auth 1.7.19's error codes (BASE_ERROR_CODES) and the 429 status.
  *   An address already used
  *     Sign-up says so, which tells anyone typing an address whether it has an account. Without
- *     email, S3 cannot answer "check your inbox" instead; the rate limits slow anyone trying many.
+ *     email, Deforest Lens cannot answer "check your inbox" instead; the rate limits slow anyone trying many.
  *
  * → ../app/sign-in/page.tsx, ../app/sign-up/page.tsx
  * → ../../scripts/sign-in-check.mjs

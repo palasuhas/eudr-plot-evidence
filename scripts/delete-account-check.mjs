@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Proves "Delete my account and data" erases everything S3 holds about a person, in every table,
+ *   Proves "Delete my account and data" erases everything Deforest Lens holds about a person, in every table,
  *   and nothing of anyone else's, on a real database branch and a production build.
  *
  * SUMMARY

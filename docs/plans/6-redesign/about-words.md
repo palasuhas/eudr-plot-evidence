@@ -1,7 +1,7 @@
 # Plan 6: the About page's words
 
 *Drafted 2026-11-16 by Claude during the unattended run of [plan 6](redesign.md), for
-[task 11](redesign-tasks.md#11-to-do-about-s3). **Approved by the owner on 2026-11-18**, with the
+[task 11](redesign-tasks.md#11-to-do-about-deforest-lens). **Approved by the owner on 2026-11-18**, with the
 four changes listed below.*
 
 **Purpose.** The About page is built only once its words are approved (P6D-17). This file is
@@ -9,7 +9,7 @@ those words, as the owner approved them, so task 11 builds the page to them and 
 
 **Summary.**
 
-- The sections follow the mockup "About S3_ EUDR Evidence Guide": a line in brief, what the app
+- The sections follow the mockup "About Deforest Lens_ EUDR Evidence Guide": a line in brief, what the app
   does, who it is for, and how it works.
 - Every sentence is something the app does once plan 4 is on `main`. The mockup's own claims are
   left out: the app is not an EU service, does not follow or check "the EUDR requirements", and
@@ -25,7 +25,7 @@ Asked in the question panel; each answer was the recommended option.
 | Id | Point | Owner's answer |
 | --- | --- | --- |
 | P6A-1 | "Nothing kept" stops being true once plan 4 saves plots and their files. | Say what plan 4 does: kept only when a signed-in person saves. |
-| P6A-2 | The title said "About S3", a name the rest of the app never shows. | "About" plus the on-screen name, so task 15's new name is one change. |
+| P6A-2 | The title said "About Deforest Lens", a name the rest of the app never shows. | "About" plus the on-screen name, so task 15's new name is one change. |
 | P6A-3 | "Get in touch" had no address to give. | Leave the section out until there is one. |
 | P6A-4 | The draft said nothing about plan 4's AI text. | Add one line: the AI only rewords, and its text is labelled. |
 
@@ -36,12 +36,12 @@ a copy" included.
 
 ### Title and line under it
 
-- **About EUDR plot evidence**
+- **About Deforest Lens**
 - What this app is, what it does with a plot, and what it does not do.
 
 ### In brief
 
-EUDR plot evidence shows what named public forest maps and satellite pictures say about a farm
+Deforest Lens shows what named public forest maps and satellite pictures say about a farm
 plot since the end of 2020, and checks a plot file against the rules on the EU's own pages. It
 draws no conclusion: each line says what one source shows, and the reading is yours.
 

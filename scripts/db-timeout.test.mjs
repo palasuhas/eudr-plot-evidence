@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   A database that never answers must not hold a person's request forever. This checks that S3's
+ *   A database that never answers must not hold a person's request forever. This checks that Deforest Lens's
  *   database pool gives up after its set wait, against a stand-in server that accepts the
  *   connection and then says nothing, as a waking or stuck Neon compute could.
  *

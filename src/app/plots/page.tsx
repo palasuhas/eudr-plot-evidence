@@ -25,7 +25,7 @@ import { PANE } from "@/components/ui";
 import { PICK_A_PLOT, SAVED_PLOT } from "@/lib/wording";
 
 export const metadata: Metadata = {
-  title: "My plots · EUDR plot evidence",
+  title: "My plots · Deforest Lens",
   description: "The plots you saved, with the date of each saved result.",
   robots: { index: false },
 };

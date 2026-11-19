@@ -1,8 +1,8 @@
 /**
  * PURPOSE
  *
- *   Where a person makes an S3 account, so they can save plots and come back to them. It says
- *   before they start that S3 sends no email, so a forgotten password cannot be reset.
+ *   Where a person makes a Deforest Lens account, so they can save plots and come back to them. It says
+ *   before they start that Deforest Lens sends no email, so a forgotten password cannot be reset.
  *
  * SUMMARY
  *
@@ -26,7 +26,7 @@ import { LINK, TILE } from "@/components/ui";
 import { PRIVACY } from "@/lib/wording";
 
 export const metadata: Metadata = {
-  title: "Create an account · EUDR plot evidence",
+  title: "Create an account · Deforest Lens",
   description: "An account keeps the plots you save.",
 };
 

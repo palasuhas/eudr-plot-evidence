@@ -40,7 +40,7 @@ were asked on 2026-11-18 and settle what was open question 2.
 | P6D-2 | The accent is for the main button and the second-choice button only | "the accent color should be used only to draw attention of the user for primary button or the gradient border button as secondary" |
 | P6D-3 | The main gradient is aubergine into berry | "The primary accent gradient should be aubergine to berry as shown in the mock ups": the brand kit's option F, `#4A2A55` into `#A44562` |
 | P6D-4 | Country result: option C, mockup "EUDR Evidence Lookup for Côte d’Ivoire" | Picked from a sheet of three |
-| P6D-5 | File check result: option C, mockup "EUDR Plot Check Results Dashboard-2", with "The file" and "Changes S3 can make for you" collapsed | "Keep appropriate spacing around the tiles" |
+| P6D-5 | File check result: option C, mockup "EUDR Plot Check Results Dashboard-2", with "The file" and "Changes Deforest Lens can make for you" collapsed | "Keep appropriate spacing around the tiles" |
 | P6D-6 | Sources and method: option B, the cards with photographs, mockup "EUDR Plot Evidence Sources and Method-1" | "add prompts in the folder to generate pictures" |
 | P6D-7 | The four invented pages are built, as to-dos | "we'll build those so add them as to-do's" |
 | P6D-8 | A prompt for app names and a prompt for a logo kit go in the brief's folder | Asked for with P6D-7 |
@@ -52,7 +52,7 @@ were asked on 2026-11-18 and settle what was open question 2.
 | P6D-14 | Text links take the accent colour | Picked over the recommended neutral. It widens P6D-2 |
 | P6D-15 | Each generated source picture carries a caption saying it is an illustration | Picked in the question panel |
 | P6D-16 | Plan 5's task 9 is struck; this plan's last task is the one review | Picked in the question panel |
-| P6D-17 | About S3: Claude drafts the words, the owner approves them | Picked in the question panel |
+| P6D-17 | About Deforest Lens: Claude drafts the words, the owner approves them | Picked in the question panel |
 | P6D-18 | Next steps gives advice, with a line that it does not replace the reader's own legal responsibility | Picked over the recommended "how to use the app only" |
 | P6D-19 | Settings is the mockup's list: which checks run, data versions, the analysis area, result toggles and a language | Picked over the recommended "only what exists" |
 | P6D-20 | Country overview uses the red and green labels | "let's use the traffic light verdict" |

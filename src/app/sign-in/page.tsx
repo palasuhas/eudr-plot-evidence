@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Where a person with an S3 account signs in, so the plots they saved are theirs to see again.
+ *   Where a person with a Deforest Lens account signs in, so the plots they saved are theirs to see again.
  *
  * SUMMARY
  *
@@ -17,7 +17,7 @@ import { AccountForm } from "@/components/AccountForm";
 import { LINK, TILE } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Sign in · EUDR plot evidence",
+  title: "Sign in · Deforest Lens",
   description: "Sign in to see the plots you saved.",
 };
 

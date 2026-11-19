@@ -1,8 +1,8 @@
 /**
  * PURPOSE
  *
- *   Sends one real request to the AI, as one of S3's AI buttons would, and prints its answer,
- *   whether S3 would show it, and what it cost. It is how a person sees the AI actually behave, for
+ *   Sends one real request to the AI, as one of Deforest Lens's AI buttons would, and prints its answer,
+ *   whether Deforest Lens would show it, and what it cost. It is how a person sees the AI actually behave, for
  *   a few hundredths of a cent, without a browser.
  *
  * SUMMARY
@@ -33,6 +33,6 @@ if (!answered) {
 console.log(`model: ${MODEL}`)
 console.log(`answer: ${answered.text}`)
 const why = refusal(answered.text)
-console.log(`S3 would ${why ? `refuse it (${why})` : 'show it'}`)
+console.log(`Deforest Lens would ${why ? `refuse it (${why})` : 'show it'}`)
 if (job === 'columns' && !why) console.log(`read as columns: ${JSON.stringify(readSuggestion(answered.text, columnsInput))}`)
 console.log(`cost: ${answered.cost ?? 'Not available'} dollars`)

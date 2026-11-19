@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Anyone can call S3's costly routes, and some of them spend an outside allowance (JRC's map
+ *   Anyone can call Deforest Lens's costly routes, and some of them spend an outside allowance (JRC's map
  *   server, Copernicus pictures, the AI key). One limit per visitor, set in Vercel's firewall,
  *   stops one visitor from calling them thousands of times. This proves the limit is really there
  *   on every one of those routes, without spending any outside allowance.
@@ -43,7 +43,7 @@ if (!base) {
 const limit = Number(limitArg ?? 40)
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
 
-/* The site's own address as the Origin, as S3's page sends it: the AI and plots routes refuse a
+/* The site's own address as the Origin, as Deforest Lens's page sends it: the AI and plots routes refuse a
  * request without it with their own 403, which would read as deployment protection. */
 const headers = { 'content-type': 'application/json', origin: new URL(base).origin }
 if (bypass) headers['x-vercel-protection-bypass'] = bypass

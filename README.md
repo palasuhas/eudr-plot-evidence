@@ -1,4 +1,4 @@
-# EUDR plot evidence
+# Deforest Lens
 
 **Purpose.** The EU's deforestation regulation (EUDR) asks anyone selling cocoa, coffee, soy, palm
 oil, cattle, rubber or wood in the EU to show where it was grown, and that the land was not forest
@@ -84,7 +84,7 @@ kept and how one person is kept out of another's.
   bypass it: each request opens a transaction, sets the signed-in person's id from the session the
   server checked, and every row rule compares against it. `scripts/row-rules-check.mjs` proves two
   people cannot read, change or delete each other's plots.
-- **Saved plots** keep each dated result, the commit S3 ran on, and, for a drawn, pasted or
+- **Saved plots** keep each dated result, the commit Deforest Lens ran on, and, for a drawn, pasted or
   uploaded plot, the file it came from, in a private Neon storage bucket only its owner can download.
 - **Delete my data** is a button on the account page. It asks for the password, deletes the person's
   files, then the account, and the database removes every plot, result and AI count with it. A
@@ -94,7 +94,7 @@ kept and how one person is kept out of another's.
 
 ## How it was built
 
-S3 is the course brief's Case 2, AI automation (owner, 2026-11-15), with one limit set by its
+Deforest Lens is the course brief's Case 2, AI automation (owner, 2026-11-15), with one limit set by its
 `CLAUDE.md`: code finds every file error and every map reading, and the AI only rewords what code
 found, never a number. It was built by Claude Code sessions directed by the owner, who is not a
 developer. This section names the techniques the course asks for, each with where it was used here.

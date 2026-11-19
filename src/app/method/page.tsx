@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   The method page: where a person checks what every figure in S3 rests on, and who learns
+ *   The method page: where a person checks what every figure in Deforest Lens rests on, and who learns
  *   roughly where their plot is. A result is only as useful as its sources are clear.
  *
  * SUMMARY
@@ -33,8 +33,8 @@ import { ChartIcon, GlobeIcon, ImageIcon, LayersIcon, ScaleIcon, TreeIcon } from
 import { Label } from "@/components/Source";
 
 export const metadata: Metadata = {
-  title: "Sources and method · EUDR plot evidence",
-  description: "Every map, picture and list S3 reads, and every outside service that learns roughly where a plot is.",
+  title: "Sources and method · Deforest Lens",
+  description: "Every map, picture and list Deforest Lens reads, and every outside service that learns roughly where a plot is.",
 };
 
 /* What stands where each source's picture goes until the owner's three pictures land (plan 6,
@@ -57,12 +57,12 @@ export default function Method() {
     <main id="main" className={`w-full max-w-6xl flex-1 px-6 pt-5 pb-10 ${READING}`}>
       <h1 className="text-24 font-semibold">Sources and method</h1>
       <p className="mt-0.5 text-body">
-        S3 shows what named public sources say. It draws no conclusion: each line says what one source
+        Deforest Lens shows what named public sources say. It draws no conclusion: each line says what one source
         shows, and the reading is yours.
       </p>
 
       <section aria-labelledby="sources" className={`mt-6 ${TILES}`}>
-        <h2 id="sources" className="text-17 font-semibold">What S3 reads</h2>
+        <h2 id="sources" className="text-17 font-semibold">What Deforest Lens reads</h2>
         {SOURCES.map((source, i) => (
           <article key={source.name} data-method-source className={`${TILE} md:grid md:grid-cols-[6rem_minmax(0,1fr)_minmax(0,24rem)] md:items-start md:gap-5`}>
             <div aria-hidden="true" data-stand-in className="grid size-24 place-items-center rounded-control bg-hover text-muted max-md:hidden">

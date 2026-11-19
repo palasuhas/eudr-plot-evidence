@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Proves that one copy of S3 talks to its own database branch and no other: a local build to
+ *   Proves that one copy of Deforest Lens talks to its own database branch and no other: a local build to
  *   `local`, a preview to `preview`, the live site to `production`. If a preview ever reached
  *   production's data, this is the check that would say so.
  *

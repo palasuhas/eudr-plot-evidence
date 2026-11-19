@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Proves S3's AI door keeps its promises without spending anything: it sends only what each job
+ *   Proves Deforest Lens's AI door keeps its promises without spending anything: it sends only what each job
  *   allows and never a coordinate, it refuses an answer with a digit, a number word or a verdict
  *   word, it answers only a signed-in person within the daily limit, and every answer it shows is
  *   labelled AI-generated.

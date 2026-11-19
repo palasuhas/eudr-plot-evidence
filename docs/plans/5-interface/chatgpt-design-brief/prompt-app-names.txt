@@ -4,7 +4,7 @@ You are a brand strategist who names software products. Suggest names for my web
 1. WHAT THE APP IS
 =====================================================================
 
-Working name: "EUDR plot evidence". Internally it is called "S3", which cannot be the public name: it collides with a well-known cloud storage product.
+Working name: "EUDR plot evidence". Internally it is called "Deforest Lens", which cannot be the public name: it collides with a well-known cloud storage product.
 
 The EU Deforestation Regulation (EUDR) asks companies that sell cocoa, coffee, soy, palm oil, cattle, rubber and wood in the EU to show where each farm plot is. A person gives a farm plot (draws it, uploads a file, names a spot or a country). The app shows what named public forest maps and satellite pictures say about that place since the end of 2020, with the source of every number. A second page checks a plot file against the EU's own format rules and lists each fault.
 

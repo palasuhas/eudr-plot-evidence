@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Every fault S3 reports in a plot file must point back to the EU page that states the rule,
+ *   Every fault Deforest Lens reports in a plot file must point back to the EU page that states the rule,
  *   and must never read as a verdict on the file. This check holds the rules list to both, and
  *   keeps the EU's example files readable for the file check that tests against them.
  *
@@ -12,7 +12,7 @@
  *   - No sentence holds a verdict word such as "valid", "accepted", "pass" or "fail", and the
  *     word test is shown catching a planted one, so a test that caught nothing would fail.
  *   - No sentence holds a number word, such as "two" or "first": "Explain in plain words" hands
- *     these sentences to the AI, which copies such words, and S3 then refuses its answer (plan 4,
+ *     these sentences to the AI, which copies such words, and Deforest Lens then refuses its answer (plan 4,
  *     Q22). Digits stay where the EU's own limit needs them.
  *   - The EU's four example files are present and read as JSON.
  *

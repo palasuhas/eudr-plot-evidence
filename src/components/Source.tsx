@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Every figure S3 shows names the map it came from, and says whether it is evidence for the
+ *   Every figure Deforest Lens shows names the map it came from, and says whether it is evidence for the
  *   plot or background for the country. These two small lines look the same under every result,
  *   so they are written once here.
  *

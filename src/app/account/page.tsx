@@ -27,7 +27,7 @@ import { LINK, READING } from "@/components/ui";
 import { ACCOUNT, ACCOUNT_UNREACHABLE, DELETE_ACCOUNT, INACTIVE_ERASED, PRIVACY, SIGN_IN_FOR_ACCOUNT } from "@/lib/wording";
 
 export const metadata: Metadata = {
-  title: "Your account · EUDR plot evidence",
+  title: "Your account · Deforest Lens",
   description: "Your account, and how to delete it with everything saved under it.",
   robots: { index: false },
 };

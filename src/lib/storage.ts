@@ -10,7 +10,7 @@
  *     every file under a person's or a plot's name.
  *   - Every file's name starts with its owner's user id, and is recorded on its result row, so the
  *     database's row rules decide who may ask for it (migration 0007).
- *   - Files are only ever read back through S3's own server, never by a link that could be passed on.
+ *   - Files are only ever read back through Deforest Lens's own server, never by a link that could be passed on.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -34,7 +34,7 @@
  *   deleteFiles(prefix)
  *     Neon does not enforce lifecycle rules, so every deletion is explicit: a plot's files when it
  *     is deleted, a person's when their account is (src/lib/auth.ts) or erased (task 10's job).
- *     It lists and deletes in pages of up to 1,000, the S3 limit for one delete request. A delete
+ *     It lists and deletes in pages of up to 1,000, the Deforest Lens limit for one delete request. A delete
  *     request can succeed while refusing some files; then it stops with an error rather than list
  *     the same files again for ever (RV10-1).
  *   AWS_ENDPOINT_URL_S3 is required

@@ -9,11 +9,11 @@ nobody has checked yet. This page holds the present only.
 
 **Summary.**
 
-- **The capstone is S3, EUDR plot evidence,** chosen by the owner on 2026-11-12. It shows what
+- **The capstone is Deforest Lens, EUDR plot evidence,** chosen by the owner on 2026-11-12. It shows what
   public maps and satellite pictures say about a farm plot's forest since 2020, and checks the EU
   plot file. The GFW Data API is parked to keep dependencies simple: v1 uses the JRC forest maps,
-  Hansen tree-cover-loss tiles downloaded directly, and Sentinel-2. S3's plan, tasks and decisions
-  live in the atlas's *S3 project* section. The first idea, a footprint hotspot finder for food
+  Hansen tree-cover-loss tiles downloaded directly, and Sentinel-2. Deforest Lens's plan, tasks and decisions
+  live in the atlas's *Deforest Lens project* section. The first idea, a footprint hotspot finder for food
   products, was paused by the owner on 2026-11-09 during the design brainstorm. Its idea and research
   stay in
   [`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
@@ -42,12 +42,12 @@ nobody has checked yet. This page holds the present only.
   so that each of the eight data areas has some, every idea gained a list of features it could
   have, what AI would do in it and how that helps, and the kind of project in Turing College's
   brief it matches. Five of the new ideas had their competing tools checked on the web. None of
-  the five overtakes D1 or S3. The check also found three free tools that compete with S3, now
+  the five overtakes D1 or Deforest Lens. The check also found three free tools that compete with Deforest Lens, now
   listed in the atlas. In the comparison, the two idea menus stay in view and show each idea's
   coloured verdict label. The first ten ideas and `data.js` are unchanged. The
   [earlier dashboard](https://claude.ai/artifact/B5hHXEyir3cGwiEpTPp9H4) still exists and is no
   longer kept up. Two ideas are recommended: **D1, a VS answer kit for small suppliers**, and
-  **S3, EUDR plot evidence**. The owner chose S3 on 2026-11-12.
+  **Deforest Lens, EUDR plot evidence**. The owner chose Deforest Lens on 2026-11-12.
 - **A footprint round on 2026-11-10 added a ninth data area, Product footprints,** at the owner's
   request, because footprints are the owner's own field and the first research had no area for
   them. Only the food app is parked; footprints of other products are not. The atlas now holds 273
@@ -55,28 +55,28 @@ nobody has checked yet. This page holds the present only.
   is **PF-1, a parts-list footprint matcher**, ranked Workable: a count of its main open dataset,
   France's Base Carbone, found 552 current figures for goods outside food and farming, with only
   13 for metals and 16 for plastics and rubber. None of the seven is recommended.
-- **The two checks before building S3 ran on 2026-11-12,** at the owner's request, and are in
+- **The two checks before building Deforest Lens ran on 2026-11-12,** at the owner's request, and are in
   the atlas (version 14, rows K41 to K44). The JRC 2020 forest map can be read one small piece at
   a time over the web: one spot took about 0.7 seconds and under 25 KB, with no extra code
   library. WRI's terms for the GFW Data API leave commercial use unsettled: they ask for credit
   when the API is used in your own products, but say the services are offered for WRI's
   charitable mission and that users agree to use them for it. Later that day the owner parked the
-  GFW API, so those questions no longer hold up S3.
-- **S3 is managed from the atlas** (version 16, 2026-11-12), at the owner's request, and the atlas
-  now opens there. The *S3 project* section, first in the sidebar, had five pages, with Links added
+  GFW API, so those questions no longer hold up Deforest Lens.
+- **Deforest Lens is managed from the atlas** (version 16, 2026-11-12), at the owner's request, and the atlas
+  now opens there. The *Deforest Lens project* section, first in the sidebar, had five pages, with Links added
   as a sixth in version 17: Home (days
   left, what to do next, decisions to make, the v1 checklist and risks), Tasks, Decisions, Sources,
   and a Board with a milestone timeline over a kanban of tasks. The owner ticks, drags and edits on
   the page; changes are saved with the page and Claude can read them. This file links there
-  instead of repeating S3's tasks. Scope as agreed: v1 is the plot lookup at several levels of land
+  instead of repeating Deforest Lens's tasks. Scope as agreed: v1 is the plot lookup at several levels of land
   detail plus the EU file check; the other features go to v2. The milestone dates on the board are
   Claude's suggestions, labelled as such.
-- **The S3 section has a Links page** (version 17, 2026-11-13), at the owner's request: 19 pages
-  worth opening while building S3, grouped as the EU's plot-file rules, forest maps, satellite
+- **The Deforest Lens section has a Links page** (version 17, 2026-11-13), at the owner's request: 19 pages
+  worth opening while building Deforest Lens, grouped as the EU's plot-file rules, forest maps, satellite
   pictures, the country risk list and tools. Each says in plain words what the page is and how it
-  helps the project. The links live in the page's database, like the other S3 lists, so the owner
+  helps the project. The links live in the page's database, like the other Deforest Lens lists, so the owner
   can add or change them there. Only https addresses become clickable.
-- **The S3 section shows each row's code** (version 18, 2026-11-13), at the owner's request, so
+- **The Deforest Lens section shows each row's code** (version 18, 2026-11-13), at the owner's request, so
   codes said in chat (t06, d09, s06) can be found on the page: before each title on Home and the
   Board, and as a first column, "Code", on Tasks, Decisions, Sources and Links. Tested on a local
   copy with stand-in rows in a sealed headless Chrome; the live page with real rows was not opened.
@@ -113,7 +113,7 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   headless Chrome on `CLAUDE.md`'s four conditions (`778d396`), and lets a task push its own
   `task/` and `plan/` branches and open a pull request into the plan branch (`08c2e0f`). `main`
   stays out of its reach. Its wrap-up scan now exists: Odyss's `tc-security-scan` commands and its
-  Next.js and Vercel scanners were copied from GitHub and fitted to S3 (`a313557`); the Supabase
+  Next.js and Vercel scanners were copied from GitHub and fitted to Deforest Lens (`a313557`); the Supabase
   scanner stayed behind.
 - **The GitHub repositories are the source for reuse.** At the owner's request, Odyss and
   rekhas-kitchen are read from their private repositories on GitHub, not from
@@ -133,12 +133,12 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   `.claude/settings.local.json`, which git ignores. Its three hooks run its program at session start,
   after each file edit and at session end, in every session in this folder. The project has no
   `PRODUCT.md`, so the plugin's step that proposes design directions refuses to run. One can now
-  be written for S3.
+  be written for Deforest Lens.
 - **Plan 1, the foundation:** two Neon projects, database roles and row rules, sign-in, storage and
   backups. It is in [`plans/1-foundation/`](plans/1-foundation/foundation.md), written for the food
-  app and **superseded on 2026-11-15 by plan 4**, which builds its design for S3.
+  app and **superseded on 2026-11-15 by plan 4**, which builds its design for Deforest Lens.
   The kit parts of its task 2 are done early.
-- **Plan 2, the scaffold:** S3's skeleton, from the repo and Vercel project to a point lookup that
+- **Plan 2, the scaffold:** Deforest Lens's skeleton, from the repo and Vercel project to a point lookup that
   reads the JRC forest map on a preview. No database or sign-in: plan 1 waits. Odyss's headers,
   script policy, secret check and theme toggle are adapted. It is in
   [`plans/2-scaffold/`](plans/2-scaffold/scaffold.md), written 2026-11-13 from a `tc-ai-architect`
@@ -154,7 +154,7 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   and Sentinel-2 pictures, each line labelled evidence or background. It is in
   [`plans/3-plot-lookup/`](plans/3-plot-lookup/plot-lookup.md), written 2026-11-13. **The owner
   approved it the same day** and settled its open questions: the three map packages go in only if
-  each passes five safety checks; the basemap's tiles come through S3's own server, so OpenFreeMap
+  each passes five safety checks; the basemap's tiles come through Deforest Lens's own server, so OpenFreeMap
   never sees the visitor; the country lookup uses JRC TMF and Hansen's country file, if its terms
   allow; an own LZW decoder if Hansen needs one; an outline size cap measured in task 1; one plot
   picked per lookup from a file. **An unattended run on 2026-11-13 landed tasks 1 to 7, 9 and 10 on
@@ -173,7 +173,7 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   drawable map from the start (MapLibre, Terra Draw, OpenFreeMap); JRC, Copernicus and the Hansen
   tile host may learn roughly where a plot is, Element 84 never; satellite pictures only on click,
   behind a rate limit with no bot check. Its first task is atlas task t13.
-- **Plan 4, finishing S3 v1:** every requirement of the course's brief, mapped task by task: the EU
+- **Plan 4, finishing Deforest Lens v1:** every requirement of the course's brief, mapped task by task: the EU
   plot-file check (s06) with a corrected download, a CSV reader and whole-file lookup; accounts and
   saved plots on Neon with Better Auth, row-level security and "delete my data", folding in plan 1's
   design; three AI features through OpenRouter for signed-in people (s11, s12, s13); the evidence
@@ -193,9 +193,9 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   the same day, are in [`plans/4-finish/finish-questions.md`](plans/4-finish/finish-questions.md).
   Tasks 2 and 3, the owner's, were done on 2026-11-17, and task 26 was added that day.
 - **Three rival tools were tried by hand on 2026-11-13** (atlas task t06, now closed): Polygon One,
-  WHISP and EUDR Tools, with made-up plots only. The file check is crowded; S3's difference is named
+  WHISP and EUDR Tools, with made-up plots only. The file check is crowded; Deforest Lens's difference is named
   maps, pictures and no verdict. The record is
-  [`1_Idea and Research/s3-competing-tools.md`](1_Idea%20and%20Research/s3-competing-tools.md).
+  [`1_Idea and Research/deforest-lens-competing-tools.md`](1_Idea%20and%20Research/deforest-lens-competing-tools.md).
 - **Plan 5, the interface:** one workspace with a rail, the map and a reading pane, a pistachio
   palette measured from photographs, Public Sans, and Odyss's design system without its look. It is
   in [`plans/5-interface/`](plans/5-interface/interface.md), 9 tasks, written 2026-11-16 from two
@@ -239,10 +239,10 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   can be built now that plan 4 is on `main`. **The About page's words were approved by the owner
   on 2026-11-18** with four changes, in
   [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
-- **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
+- **`CLAUDE.md`'s two food-app rules were rewritten for Deforest Lens** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
   it; and no result shows a verdict, risk label, grade, score, seal or badge.
-- **S3 v1 gets a database and sign-in after all** (owner, 2026-11-15), reversing atlas decision d08
+- **Deforest Lens v1 gets a database and sign-in after all** (owner, 2026-11-15), reversing atlas decision d08
   of 2026-11-13, so that it meets the course's brief: a signed-in person saves plots and their dated
   results. Plan 4 builds it to plan 1's design, and plan 1 is superseded. The atlas's d08 says so.
 - **Decisions made with the owner on 2026-11-05, recorded in plan 1:**
@@ -260,8 +260,8 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
 
 Waiting on the owner:
 
-- S3's own tasks, decisions and risks are in the atlas's
-  [S3 project section](https://claude.ai/artifact/1eFrp3jjs4V3zcmPf2mYXx). Read them
+- Deforest Lens's own tasks, decisions and risks are in the atlas's
+  [Deforest Lens project section](https://claude.ai/artifact/1eFrp3jjs4V3zcmPf2mYXx). Read them
   there; this file does not repeat them. The course ends 24 November.
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
@@ -440,7 +440,7 @@ build. Live AI requests for the run cost under a tenth of a cent in all. 0007 re
 AI model is right (Q17: the key's guardrail blocks Anthropic's current models, so it is OpenAI's
 GPT-6 Luna). The questions are Q14 to Q19 in [`finish-questions.md`](plans/4-finish/finish-questions.md).
 
-**The Inside S3 page and plan 7, 2026-11-18:** the page was looked at in a sealed headless Chrome
+**The Inside Deforest Lens page and plan 7, 2026-11-18:** the page was looked at in a sealed headless Chrome
 at 1280, 720 and 390 wide, in both themes, with no script error and no sideways scroll. Not
 verified: how it looks in the claude.ai viewer, its play button, and its tooltip in dark mode.
 Plan 7's rule forms come from Claude Code's documentation and were never tried here, and that a
@@ -655,7 +655,7 @@ on task 8's Vercel preview at `6b3b230`. After the merge, the same checks passed
 - The dark-mode menu keeps a drop shadow, which `reference/theme-dark.md` advises against. It was
   left as it was.
 
-**The two S3 checks, 2026-11-12:**
+**The two Deforest Lens checks, 2026-11-12:**
 
 - The forest map was read by a Python script with only the standard library. On 2026-11-13 a
   throwaway Node.js script, kept outside the repo, read JRC's single 38 GB file
@@ -674,10 +674,10 @@ on task 8's Vercel preview at `6b3b230`. After the merge, the same checks passed
 - The steps for requesting a GFW key come from the API's own description file, not from a key
   actually requested.
 - Atlas version 14 was rendered as a local copy in a sealed headless Chrome at its default size,
-  in light mode only. It loaded with no script error and showed the new Summary line and S3 text.
+  in light mode only. It loaded with no script error and showed the new Summary line and Deforest Lens text.
   Phone width, dark mode and the published page itself were not tried.
 
-**The S3 Links page, version 17, 2026-11-13:**
+**The Deforest Lens Links page, version 17, 2026-11-13:**
 
 - Tested as a local copy in a sealed headless Chrome with a stand-in for the page's database: 15
   scripted checks passed at 1440 wide in light and dark and at 400 wide, covering every row
@@ -689,7 +689,7 @@ on task 8's Vercel preview at `6b3b230`. After the merge, the same checks passed
   read: only the title page of the EU's v1.5 PDF, and the EU Forest Observatory showed no map viewer
   in its page text.
 
-**The Project: S3 tracker, 2026-11-12:**
+**The Project: Deforest Lens tracker, 2026-11-12:**
 
 - Version 15 was tested as a local copy in a sealed headless Chrome, at its default size in light
   mode, with a stand-in for the page's database. A scripted pass of 20 steps passed: the section
@@ -701,8 +701,8 @@ on task 8's Vercel preview at `6b3b230`. After the merge, the same checks passed
   screen reader were not tried with the new forms.
 - The starting entries restate this chat and the atlas. The AI features and region-level lookup
   are marked Undecided, because the owner has not ruled on them.
-- Version 16, the simpler S3 section, was tested the same way with a stand-in database: 27 scripted
-  steps passed, covering the page opening on S3, ticking tasks and features from Home and the
+- Version 16, the simpler Deforest Lens section, was tested the same way with a stand-in database: 27 scripted
+  steps passed, covering the page opening on Deforest Lens, ticking tasks and features from Home and the
   Tasks table, editing a risk and a milestone, moving a card by arrow key and by drag and drop,
   adding a task, search, and the competing-tools link. The published page was not opened, and
   phone width, dark mode and a screen reader were not tried. Claude removed the GFW-only entries
@@ -730,53 +730,53 @@ index.
 
 | Commit | What |
 | --- | --- |
-| inside-s3 | `inside-s3.html` and its private [Inside S3](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) artifact brought up to the live app and reworded for any non-technical audience (2026-11-19): a second drawing for sign-in, saving and the nightly backup, the AI's three rules, six limits in numbers, the road from a branch to the live site, and plan 7 drawn as today's fences beside the planned ones. **Found while checking: the Neon tool on this laptop is signed in as the owner and lists `eudr-plot-prod`, so the live database is no longer behind a lock.** `agent-access.md` says so since the same day, and plan 7 gained task 11 for it (owner, P7D-11). Not tried: whether the tool would hand out a working key. The page was looked at in a sealed headless Chrome at three widths and both themes, not in the claude.ai viewer |
+| inside-deforest-lens | `inside-deforest-lens.html` and its private [Inside Deforest Lens](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) artifact brought up to the live app and reworded for any non-technical audience (2026-11-19): a second drawing for sign-in, saving and the nightly backup, the AI's three rules, six limits in numbers, the road from a branch to the live site, and plan 7 drawn as today's fences beside the planned ones. **Found while checking: the Neon tool on this laptop is signed in as the owner and lists `eudr-plot-prod`, so the live database is no longer behind a lock.** `agent-access.md` says so since the same day, and plan 7 gained task 11 for it (owner, P7D-11). Not tried: whether the tool would hand out a working key. The page was looked at in a sealed headless Chrome at three widths and both themes, not in the claude.ai viewer |
 | plan 7 | [Plan 7, stronger fences for the coding agent](plans/7-agent-fences/agent-fences.md), written from A1 to A5 with the owner's ten choices (P7D-1 to P7D-10): `main` keeps docs and small merges and loses force-pushes and deletion; code that reaches `main` without a pull request fails a check and emails the owner; the agent gets one smaller GitHub key for every project on the laptop, renewed every 90 days; the `vercel` tool is signed out after plan 4's runs; the key box is measured before it is decided. Found while planning: the agent's GitHub login is the owner's, with admin rights, not a collaborator's as `agent-access.md` says. Approved by the owner 2026-11-18, nothing started, 10 tasks, one open question |
-| `814d38e` | `inside-s3.html` replaced by an illustrated second version, kept as a new private [Inside S3](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) artifact: the app as a house of windows and doors, one lookup played step by step, the agent's key rack, and a game showing which fence stops which action. It loads Motion and Rough Notation from a CDN; nothing was added to the app. Looked at in a sealed headless Chrome at three widths and both themes, not in the claude.ai viewer (2026-11-18). The first version's artifact, linked in the row below, still exists |
-| `553524d` | `architecture.md` gains an endpoints table; new `agent-access.md` on what a coding agent can reach and what stops it; `inside-s3.html` draws both as one picture page, kept as the private [Inside S3](https://claude.ai/artifact/SPacviER2psNNBjEQ1V156) artifact (2026-11-18). Five ways to tighten the agent's access, A1 to A5, wait for the owner |
+| `814d38e` | `inside-deforest-lens.html` replaced by an illustrated second version, kept as a new private [Inside Deforest Lens](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) artifact: the app as a house of windows and doors, one lookup played step by step, the agent's key rack, and a game showing which fence stops which action. It loads Motion and Rough Notation from a CDN; nothing was added to the app. Looked at in a sealed headless Chrome at three widths and both themes, not in the claude.ai viewer (2026-11-18). The first version's artifact, linked in the row below, still exists |
+| `553524d` | `architecture.md` gains an endpoints table; new `agent-access.md` on what a coding agent can reach and what stops it; `inside-deforest-lens.html` draws both as one picture page, kept as the private [Inside Deforest Lens](https://claude.ai/artifact/SPacviER2psNNBjEQ1V156) artifact (2026-11-18). Five ways to tighten the agent's access, A1 to A5, wait for the owner |
 | `f4f50e0` | Plan 4's tasks 2, 4 and 5 merged through PR #7 after a diff and three security reviews; its fixes stop a dropped database connection crashing the server, hide a malformed connection string, make saved results unchangeable (migration 0004), tighten the firewall check and grow the row-rules check to 20 |
 | `4ec498d` | `samples/`: sample files to try the app by hand: a clean plot file, one plot per file-check fault, a broken file and a CSV with bad rows; each checked against the app's code, not in a browser |
 | `e40655b` | `architecture.md` brought up to date: the three pages (look-up, `/check`, `/method`), the routes still without a rate limit, and a new section on uploading a file (`2a57a24`, `e40655b`) |
 | `b4d7b73` | Plan 4's tasks 1 and 11 to 15 merged through PR #4 after a diff and security review; its fixes cap the CSV reader while it reads, check ISO codes against the written list, stamp sheets with the server's time, print point plots as full sheets, and add a built file's download |
 | `9c0a592` | `status.md`: the atlas's d07, d08, s12 and s13 updated to match plan 4; docs swept at session end in the commit after it |
-| `caba169` | `CLAUDE.md`: the Neon design is now built by plan 4, and S3 v1 stores saved plots (owner, 2026-11-15) |
-| `bac9bb3` | Plan 4, finishing S3 v1, written and approved: every requirement of the course brief mapped to a task; Neon and sign-in from plan 1's design, which it supersedes; atlas d08 reversed |
+| `caba169` | `CLAUDE.md`: the Neon design is now built by plan 4, and Deforest Lens v1 stores saved plots (owner, 2026-11-15) |
+| `bac9bb3` | Plan 4, finishing Deforest Lens v1, written and approved: every requirement of the course brief mapped to a task; Neon and sign-in from plan 1's design, which it supersedes; atlas d08 reversed |
 | `49ee0aa` | Plan 3, the plot lookup, merged through PR #3 after a diff and security review; its fixes are one shared `send` and `Source` for the lookups, a guard on map-file grid sizes, and basemap tiles skipping the proxy |
 | `0088f37` | `CLAUDE.md`: a named source's own classification may be quoted (plan 3, Q3); the owner's rulings copied |
 | `4ddbf6e` | Plan 3's task list and questions copied from `plan/plot-lookup` after each task (`4ddbf6e` to `741bf3a`, six commits) |
 | `44b5cfc` | `status.md`: garbled characters from `880aaf6` undone |
 | `f58e83f` | Plan 3 approved by the owner, its open questions settled |
 | `9ceadd0` | Plan 3, the plot lookup, written from the owner's answers; docs swept at session end |
-| `4138783` | `CLAUDE.md`: the two food-app rules rewritten for S3 (atlas t11) |
-| `70c79b8` | Three rival EUDR tools tried by hand, recorded in `1_Idea and Research/s3-competing-tools.md` |
+| `4138783` | `CLAUDE.md`: the two food-app rules rewritten for Deforest Lens (atlas t11) |
+| `70c79b8` | Three rival EUDR tools tried by hand, recorded in `1_Idea and Research/deforest-lens-competing-tools.md` |
 | `738efad` | Plan 2's task list copied from `plan/scaffold` after each task (`5d93fe9` to `738efad`, nine commits) |
 | `98a2486` | `CLAUDE.md`: a finding explains itself to the owner |
 | `e24da7c` | Docs swept at session end |
 | `f66476b` | Plan 2, task 2: "Not available" tested outside the map, not over the sea |
 | `52bd3eb` | Plan 2: progress rows for tasks 1, 2 and 9, and the reuse table R1 to R11 |
-| `a313557` | Odyss's security scan commands and its Next.js and Vercel scanners, fitted to S3 |
+| `a313557` | Odyss's security scan commands and its Next.js and Vercel scanners, fitted to Deforest Lens |
 | `08ce531` | `eudr-plot-evidence` recorded as the working name |
 | `08c2e0f` | `sp-autorun-a-plan` lets a task push its own task and plan branches |
 | `25ed6ed` | `status.md`: the GitHub repo, the Vercel project, `palasuhas` as author; first Ready deployment |
-| `eabbd11` | `architecture.md`: four diagrams of S3's design, from plan 2, in rekhas-kitchen's layout |
+| `eabbd11` | `architecture.md`: four diagrams of Deforest Lens's design, from plan 2, in rekhas-kitchen's layout |
 | `778d396` | `sp-autorun-a-plan` allows a sealed headless Chrome |
 | `0f46e05` | The free UI tools guide (PDF, 3 Oct 2026) filed in `docs/4_Tool Guides/`, with a README |
 | `6b8e2c0` | `status.md` pointed at `aa3a1d1` |
 | `aa3a1d1` | Plan 2 approved by the owner; docs swept at session end (plan 1 waits for saved plots) |
 | `949883e` | `status.md` pointed at `6658e64` |
-| `6658e64` | The atlas's S3 Links page recorded (version 17) |
+| `6658e64` | The atlas's Deforest Lens Links page recorded (version 17) |
 | `2c63aa9` | `status.md` pointed at `0324e61` |
-| `0324e61` | The owner's stateless S3 v1 recorded (atlas d08); plan 1 waits |
+| `0324e61` | The owner's stateless Deforest Lens v1 recorded (atlas d08); plan 1 waits |
 | `a843ddc` | `status.md` pointed at `da49c8b` |
-| `da49c8b` | Plan 2, the S3 scaffold, written from a `tc-ai-architect` review; plan 1 cross-referenced |
+| `da49c8b` | Plan 2, the Deforest Lens scaffold, written from a `tc-ai-architect` review; plan 1 cross-referenced |
 | `bf5f815` | `status.md` pointed at the session-end commit |
-| `5ec14f3` | Docs swept at session end for S3: `CLAUDE.md`'s project text, plan 1's hold, the decisions index, the glossary |
+| `5ec14f3` | Docs swept at session end for Deforest Lens: `CLAUDE.md`'s project text, plan 1's hold, the decisions index, the glossary |
 | `d025720` | `status.md` pointed at `27cf77c` |
-| `27cf77c` | S3 recorded as the capstone, the GFW API parked, and the atlas's simpler S3 section (version 16) |
+| `27cf77c` | Deforest Lens recorded as the capstone, the GFW API parked, and the atlas's simpler Deforest Lens section (version 16) |
 | `c4f7ffb` | `status.md` pointed at `845c2f3` |
-| `845c2f3` | The atlas's Project: S3 tracker recorded (version 15); S3's tasks now live there |
+| `845c2f3` | The atlas's Project: Deforest Lens tracker recorded (version 15); Deforest Lens's tasks now live there |
 | `a34f9a9` | `status.md` pointed at `72d6b1c` |
-| `72d6b1c` | The two S3 checks recorded (atlas version 14): the forest map reads over the web; GFW's terms leave commercial use unsettled |
+| `72d6b1c` | The two Deforest Lens checks recorded (atlas version 14): the forest map reads over the web; GFW's terms leave commercial use unsettled |
 | `860be8f` | `status.md` pointed at `157a0f0` |
 | `157a0f0` | The owner's "not yet" on a footprint idea joining the shortlist recorded, at session end |
 | `09bbb60` | `status.md` pointed at `d7cbbfe` |

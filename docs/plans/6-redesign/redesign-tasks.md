@@ -42,7 +42,7 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 | 8 | Sources and method | done, merged into main (PR #6); pictures wait for task 7 | widths 768 to 1024; a screen reader |
 | 9 | The phone | done, merged into main (PR #6) | a real phone; dark mode at 390 |
 | 10 | Saved plots and sign-in | done, merged (PR #12, `9c269b4`); closes plan 5's task 6 too; reviewed | new words not yet approved; 768 to 1023 wide; see *Progress notes* |
-| 11 | To-do: About S3 | done, merged (PR #12, `9c269b4`) | a person reading it; a screen reader; see *Progress notes* |
+| 11 | To-do: About Deforest Lens | done, merged (PR #12, `9c269b4`) | a person reading it; a screen reader; see *Progress notes* |
 | 12 | To-do: Next steps | blocked: its words, advice the owner approves (Q31) | — |
 | 13 | To-do: Settings | blocked: a plan of its own, and open question 4 | — |
 | 14 | To-do: Country overview | blocked: its words (Q32) and open question 3 | — |
@@ -127,11 +127,11 @@ Landed on `plan/redesign` on 2026-11-19, built on `task/redesign/10-saved-plots-
   - **T10R-4, noted, not fixed:** a plot opened at its own address on a phone is drawn in the wide pane first, then moves into the sheet and is drawn again. **T10R-5, not done:** a plot's page reads the list, then the plot, one after the other. **T10R-7, checked, no action:** the plot page's signed-out line stays as a guard.
 - **Not verified:** a person using it; 768 to 1023 wide, where the table is squeezed beside the pane and scrolls sideways inside its frame; a screen reader on the table, the pane and the dialog; a real phone; a person with many saved plots.
 
-### Task 11: To-do: About S3
+### Task 11: To-do: About Deforest Lens
 
 Landed on `plan/redesign` on 2026-11-19, built on `task/redesign/11-about`, and merged into `main` through PR #12 at `9c269b4` the same day.
 
-- **What was built.** `/about`, in the rail after Sources and method as "About" with the info glyph. Laid out from the mockup "About S3_ EUDR Evidence Guide": an "In brief" tile, "What it does" and "Who it is for" side by side from 1024 wide, and "How it works" as four columns from 1280. No word, tick or contact button is taken from the mockup; there is no "Get in touch" (P6A-3). The owner chose this task before task 10 in the question panel on 2026-11-19.
+- **What was built.** `/about`, in the rail after Sources and method as "About" with the info glyph. Laid out from the mockup "About Deforest Lens_ EUDR Evidence Guide": an "In brief" tile, "What it does" and "Who it is for" side by side from 1024 wide, and "How it works" as four columns from 1280. No word, tick or contact button is taken from the mockup; there is no "Get in touch" (P6A-3). The owner chose this task before task 10 in the question panel on 2026-11-19.
 - **The words** are in `src/lib/about.ts`. `scripts/about.test.mjs` (new) reads [`about-words.md`](about-words.md)'s *The words* and fails on any difference, letter by letter; it fails on a planted changed word beside the real ones passing, and allows a legal conclusion's words only in the sentence that denies them.
 - **One link, no word changed.** "Sources and method" in "The Sources and method page lists them all" links to that page. Without it the page had nothing to Tab to, and `interface-browser.mjs` failed its check that the next Tab after "Skip to the page" lands inside the page.
 - **The words file's two open points, checked against the app.** The storage line holds: the privacy page says nothing is kept signed out, and `db/jobs/erase-inactive.sql` erases accounts not seen for 12 months. The lookup's File tab takes a pasted file ("Or paste a GeoJSON file, or choose one").
@@ -197,7 +197,7 @@ with P6R-6 to P6R-11 as written. Ids are P6V-.
 | P6V-5 | Two headers still named the old palette. | Fixed. |
 | P6V-6 | The light edge colours repeat the main button's. | No action: two roles, each held to its own floor by the contrast check. |
 | P6V-7 | A fixed answer written twice in two checks. | Already P6R-11. |
-| P6V-8 | "Changes S3 can make" always started shut. | Owner: open whenever a fix is on offer. Done; `file-check-browser.mjs` checks it. |
+| P6V-8 | "Changes Deforest Lens can make" always started shut. | Owner: open whenever a fix is on offer. Done; `file-check-browser.mjs` checks it. |
 | P6V-9 | The summary tile "breaking none of those rules" pointed at no rules. | Owner: "breaking none of the EU's file rules". Done. |
 | P6V-10 | The two theme switches keep separate open orders. | Optional, no action: the rail and the drawer never show together. |
 | P6V-11 | The area tag would fail on a plot with no corners. | No action: the server refuses an outline under three corners (`geometry.ts`). |
@@ -364,9 +364,9 @@ search field, a table-shaped list, and the result in the reading pane.
 reached `main` by PR #9 at `4201094` on 2026-11-19. Plan 5's task 6 covers the same screens;
 whichever lands second builds on the first.
 
-### 11. To-do: About S3
+### 11. To-do: About Deforest Lens
 
-Mockups: "About S3_ Transparent EUDR Evidence", "About S3_ EUDR Evidence Guide".
+Mockups: "About Deforest Lens_ Transparent EUDR Evidence", "About Deforest Lens_ EUDR Evidence Guide".
 
 **Done when** Claude has drafted the page's words in a file from what the app does (P6D-17),
 the owner has approved them, the page is built from the shared pieces with those words, and it is

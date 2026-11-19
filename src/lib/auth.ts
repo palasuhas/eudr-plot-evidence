@@ -1,8 +1,8 @@
 /**
  * PURPOSE
  *
- *   Accounts for S3: a person signs up with an email address and a password, signs in and signs
- *   out, so their saved plots are theirs alone. It is also the only way S3's code learns who is
+ *   Accounts for Deforest Lens: a person signs up with an email address and a password, signs in and signs
+ *   out, so their saved plots are theirs alone. It is also the only way Deforest Lens's code learns who is
  *   asking, from the sign-in the server itself checked, never from anything the browser claims.
  *
  * SUMMARY
@@ -94,7 +94,7 @@ const vercelHosts = [
 ].filter((host): host is string => Boolean(host))
 
 const makeAuth = () => betterAuth({
-  appName: 'EUDR plot evidence',
+  appName: 'Deforest Lens',
   secret: process.env.BETTER_AUTH_SECRET,
   database: makePool('AUTH_DATABASE_URL', 'sign-in database'),
   baseURL: vercelHosts.length
@@ -167,7 +167,7 @@ export async function asSignedInUser<T>(
 }
 
 /** A change must come from this site's own page: the browser's Origin names the host it was sent
- * to. Better Auth checks its own routes; S3's routes that change data or spend money check this. */
+ * to. Better Auth checks its own routes; Deforest Lens's routes that change data or spend money check this. */
 export function sameOrigin(request: Request): boolean {
   const origin = request.headers.get('origin')
   if (!origin) return false

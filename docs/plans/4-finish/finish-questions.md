@@ -105,7 +105,7 @@ A spreadsheet builds point plots, and the EU's files may hold points too. The lo
 outline or a single spot; a point says nothing of the plot's shape.
 
 - **Look up a point as a spot: what GFC2020 shows at that one place, with Hansen marked as not read
-  for a point** *(Recommended)*. S3 assumes nothing about the plot's shape.
+  for a point** *(Recommended)*. Deforest Lens assumes nothing about the plot's shape.
 - **Look it up as a circle with the point's Area, or the EU's default 4 ha.** Gives both maps, but
   reads a round plot the person never drew.
 - **Leave points out of the run.** A CSV-built file would have nothing to look up.
@@ -185,7 +185,7 @@ Vercel's Preview environment, type Secret. Until then `npm run dev` cannot sign 
 
 *Asked during the second unattended run, 2026-11-17.* Better Auth refuses a sign-up for an address
 already used, with its own reason. Showing that reason tells anyone who types an address whether it
-has an account. Apps that send email avoid this by always saying "check your inbox"; S3 sends none.
+has an account. Apps that send email avoid this by always saying "check your inbox"; Deforest Lens sends none.
 
 - **Say plainly that the address is taken and offer sign-in** *(Recommended)*. The person who
   forgot they had an account learns what to do; Better Auth's rate limits slow anyone testing many
@@ -197,12 +197,12 @@ has an account. Apps that send email avoid this by always saying "check your inb
 people stuck, and the rate limit already caps how fast anyone could probe. Recorded in
 `docs/decisions/code.md` under the Better Auth entry's cost.
 
-## Q13. Task 10: how S3 knows when an account was last used
+## Q13. Task 10: how Deforest Lens knows when an account was last used
 
 *Asked during the second unattended run, 2026-11-17.* The nightly job erases accounts "not signed
 into for 12 months". Better Auth keeps no "last signed in" date, and its session records cannot
 stand in: signing out deletes them. A person who stays signed in is never asked to sign in again;
-their session is renewed in place each day they use S3.
+their session is renewed in place each day they use Deforest Lens.
 
 - **A date on each account, set by the database whenever a session is made or renewed**
   *(Recommended)*. Counts use as well as sign-in, so nobody in steady use is erased; no app code can
@@ -252,7 +252,7 @@ already tells a signed-out person that signing in lets them save it.
 ## Q16. Task 9: where the privacy page and the account page are linked
 
 *Asked during the third unattended run, 2026-11-18.* The task says the privacy page is linked "from
-the footer and the sign-up form". S3 has no footer: since plan 6 every page sits beside the rail,
+the footer and the sign-up form". Deforest Lens has no footer: since plan 6 every page sits beside the rail,
 whose foot holds the theme switch and the "About this app" note. The account page, with "Delete my
 account and data", needs a way in too.
 
@@ -269,7 +269,7 @@ and the sign-up form links the privacy page as well, as the task asks.
 
 *Asked during the third unattended run, 2026-11-18.* OpenRouter offers many models, but the key
 comes from your organisation, whose guardrail allows only 28 of them; Anthropic's current Claude
-Haiku 5.5, the first choice, is blocked (OpenRouter answered "Model blocked by guardrail"). S3's jobs
+Haiku 5.5, the first choice, is blocked (OpenRouter answered "Model blocked by guardrail"). Deforest Lens's jobs
 are short rewordings, the key has about 18 dollars left with no monthly refill, and the method page
 must name the model.
 
@@ -277,7 +277,7 @@ must name the model.
   cheapest current models allowed (0.10 dollars per million tokens in, 0.50 out, read 2026-11-18),
   and in two live tries it explained a file's errors correctly with no number and no verdict word,
   for about 0.00013 to 0.00018 dollars each.
-- **Google's Gemini 2.5 Flash-Lite.** A third cheaper, but in both live tries it wrote "zero", so S3
+- **Google's Gemini 2.5 Flash-Lite.** A third cheaper, but in both live tries it wrote "zero", so Deforest Lens
   refused its answer.
 - **Ask your organisation to allow Claude Haiku 5.5.** The first choice, at the same price as GPT-6
   Luna; it needs a change only an administrator of the key can make.
@@ -290,14 +290,14 @@ OpenRouter is also told to use only providers that do not keep or train on what 
 
 *Asked during the third unattended run, 2026-11-18.* The plan's table says the job sends "error
 codes and field names". CLAUDE.md says the AI only rewords what code found, and code's finding is
-each code's fixed sentence, which is S3's own text, not anything from the person's file.
+each code's fixed sentence, which is Deforest Lens's own text, not anything from the person's file.
 
 - **The codes, each with its fixed sentence, and the EU field names involved** *(Recommended)*. The AI
   rewords code's own words, as CLAUDE.md asks; nothing from the file itself (no coordinate, plot name
   or producer name) is sent. Some sentences hold numbers, such as the EU's 25 MB, so the AI is told to
   write none, and any number it writes is refused.
 - **The codes and field names only.** The table's words exactly, but the AI would then explain from
-  its own knowledge of the EU's rules rather than rewording S3's, which is what CLAUDE.md forbids.
+  its own knowledge of the EU's rules rather than rewording Deforest Lens's, which is what CLAUDE.md forbids.
 
 **Selected:** codes with their fixed sentences and the field names. **Why:** it is the only reading
 that keeps the AI to rewording, and it sends nothing of the person's.
@@ -352,8 +352,8 @@ change stays reviewable apart.
 ## Q22. Task 19: "Explain in plain words" is refused for about one fault in four
 
 *Asked during the fourth unattended run, 2026-11-18.* Task 19's check found that explaining the
-broken EU example file failed: the AI wrote "two-letter ISO country code", and S3's rule that AI
-text holds no number words refused it, so the person sees no explanation. The AI is copying S3's
+broken EU example file failed: the AI wrote "two-letter ISO country code", and Deforest Lens's rule that AI
+text holds no number words refused it, so the person sees no explanation. The AI is copying Deforest Lens's
 own fixed sentence for that fault. Thirteen of the 25 fixed sentences hold a number word ("one or
 more", "first corner", "two sides", "like a figure eight") and six hold digits. Asked three times
 for each fault on 2026-11-18, 17 of 72 answers were refused; three faults were refused nearly
@@ -416,14 +416,14 @@ and CLAUDE.md says the owner creates every role.
 keeps role creation with the owner. Until then the erasure step uses the owner's string, as step 4a
 already says.
 
-## Q25. Wrap-up: a plot picked from a file of several keeps S3's copy, not the person's file
+## Q25. Wrap-up: a plot picked from a file of several keeps Deforest Lens's copy, not the person's file
 
 *Asked during the fourth unattended run, 2026-11-18.* The wrap-up's diff review (DR4-1) found that
-when a person picks one plot from a file holding several and saves it, the file kept is S3's rebuilt
+when a person picks one plot from a file holding several and saves it, the file kept is Deforest Lens's rebuilt
 copy of that one plot, while the privacy page said the file is kept "exactly as you sent it".
 
 - **Say so on the privacy page** *(Recommended)*. The line now adds that for one plot picked from a
-  file of several, S3 keeps its copy of that one plot. Nothing the app does changes, and the page
+  file of several, Deforest Lens keeps its copy of that one plot. Nothing the app does changes, and the page
   is true.
 - **Keep no file for a picked plot.** The privacy line would then be true as it was, but the saved
   evidence would lose the one outline it was looked up from.

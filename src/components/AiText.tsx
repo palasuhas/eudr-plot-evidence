@@ -2,7 +2,7 @@
 /**
  * PURPOSE
  *
- *   One button that asks S3's AI to put something code already found into plain words, and the
+ *   One button that asks Deforest Lens's AI to put something code already found into plain words, and the
  *   place its answer appears, always labelled AI-generated. Signed out, the button says it needs an
  *   account instead. If the AI fails, only this line says so; the rest of the card stays as it was.
  *

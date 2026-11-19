@@ -5,7 +5,7 @@
  *   that nobody owns, as the privacy page promises. And when the account cannot be read, the
  *   account and plot pages say so in a sentence instead of showing an error page.
  * SUMMARY
- *   - Better Auth's delete runs S3's after-delete step, beside the before-delete one.
+ *   - Better Auth's delete runs Deforest Lens's after-delete step, beside the before-delete one.
  *   - That step clears exactly the account's own folder, and a storage failure there is logged,
  *     not thrown, because the account is already deleted.
  *   - A page's read that fails comes back as 'unreachable', beside one that works coming back as is.

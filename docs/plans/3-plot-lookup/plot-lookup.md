@@ -14,7 +14,7 @@ before it was written.*
 **Purpose.** A person sourcing cocoa, coffee or timber needs to see what public maps say about one
 farm plot since the end of 2020, not about one spot. This plan turns plan 2's single-coordinate check
 into that lookup. A person draws or uploads the plot's outline, or drops a point and sizes a circle
-around it. S3 shows how much of it the EU's forest map called forest in 2020, what two loss maps say
+around it. Deforest Lens shows how much of it the EU's forest map called forest in 2020, what two loss maps say
 has happened since, year by year, and before-and-after satellite pictures on request. A country can
 be looked up too, as background. Every line names its map, and none reads as a verdict.
 
@@ -27,7 +27,7 @@ be looked up too, as background. Every line names its map, and none reads as a v
   only if it passes five checks, or its task is blocked for the owner: an open-source licence that
   allows this use, active maintenance by a known publisher, no high or critical `npm audit` issue,
   no install script, and an exact version pinned in the lockfile (owner, 2026-11-13).
-- **The basemap's tiles come through S3's own server,** so OpenFreeMap never sees the visitor
+- **The basemap's tiles come through Deforest Lens's own server,** so OpenFreeMap never sees the visitor
   (owner, 2026-11-13).
 - **Three outside services may learn roughly where a plot is:** JRC, Copernicus and the host of the
   Hansen loss tiles. Each is named on a method page. Element 84 is never used (owner, 2026-11-13).
@@ -121,17 +121,17 @@ with the plot path.
 
 The owner answered each of the plan's open questions on 2026-11-13, when approving it.
 
-- **How large an outline S3 reads:** a cap by area, the largest that keeps a lookup under 10
+- **How large an outline Deforest Lens reads:** a cap by area, the largest that keeps a lookup under 10
   seconds, measured in task 1 and refused in plain words above it. A 100 ha plot is about ten
   thousand GFC2020 pixels, and a huge upload could mean thousands of tiles.
-- **Several plots in one file:** S3 lists them and the person picks one per lookup. A lookup of all
+- **Several plots in one file:** Deforest Lens lists them and the person picks one per lookup. A lookup of all
   of them belongs with the file check in plan 4.
 - **The country lookup's two loss sources:** JRC TMF's country statistics, and Hansen's downloadable
   country file if task 9 finds its terms allow this use. If they do not, the Hansen line says Not
   available. GFW's API stays parked (d06).
 - **Hansen's compression:** if its tiles use LZW, the project writes a short decoder of its own,
   with a check, rather than adding the `geotiff` package. Task 1 finds out whether it is needed.
-- **The basemap host:** the tiles are served through S3's own server, so OpenFreeMap learns the
+- **The basemap host:** the tiles are served through Deforest Lens's own server, so OpenFreeMap learns the
   areas viewed but never the visitor's address. This costs Vercel bandwidth on the free plan, and
   OpenFreeMap's terms for serving its tiles this way are not yet checked; task 6 checks both.
 

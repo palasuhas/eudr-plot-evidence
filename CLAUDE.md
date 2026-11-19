@@ -6,12 +6,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-S3, EUDR plot evidence, chosen by the owner on 2026-11-12. A user draws or uploads a farm plot, or
+Deforest Lens, EUDR plot evidence, chosen by the owner on 2026-11-12. A user draws or uploads a farm plot, or
 names a point or a country. Code shows what public forest maps and satellite pictures say about it
 since the end of 2020, and checks the plot file against the EU's format rules. Good means every
 number traces to a public source, and a label says only what a named map shows, never a legal
 conclusion. Its plans and task lists
-are in `docs/plans/`, its decisions in `docs/decisions/`, and its tracker in the atlas's S3 project
+are in `docs/plans/`, its decisions in `docs/decisions/`, and its tracker in the atlas's Deforest Lens project
 section, linked from `docs/status.md` (owner, 2026-11-19). The paused first idea,
 a food footprint hotspot finder, is in [`docs/1_Idea and Research/Capstone Idea and Research.md`](docs/1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
 
@@ -139,7 +139,7 @@ This project's own defect classes go here as they are found. Name any you know.
 ## Neon and Vercel
 
 These are the owner's rules from [the brief of 2026-11-05](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md). The design that meets them is
-[plan 1](docs/plans/1-foundation/foundation.md)'s, built for S3 by [plan 4](docs/plans/4-finish/finish.md): S3 v1
+[plan 1](docs/plans/1-foundation/foundation.md)'s, built for Deforest Lens by [plan 4](docs/plans/4-finish/finish.md): Deforest Lens v1
 stores signed-in people's saved plots and results (owner, 2026-11-15, reversing 2026-11-13's stateless v1).
 
 - Stay on Neon's free plan. Tell the owner before anything would need a paid plan.

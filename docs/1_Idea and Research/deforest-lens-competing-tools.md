@@ -1,14 +1,14 @@
-# S3 competing tools, tried by hand
+# Deforest Lens competing tools, tried by hand
 
-**Purpose.** S3 should only be built where it gives a farm-plot owner something the free tools do
+**Purpose.** Deforest Lens should only be built where it gives a farm-plot owner something the free tools do
 not. This record says what three free EUDR tools actually did when they were tried on 2026-11-13
-with made-up plots, so the owner can decide where S3 must match them and where it stands apart.
+with made-up plots, so the owner can decide where Deforest Lens must match them and where it stands apart.
 
 **Summary.**
 
 - **The plot-file check is crowded.** Polygon One and EUDR Tools both check and repair plot files
-  well, for free. S3 keeps its own full check anyway (decision d09), so it has to match them.
-- **Forest evidence is where S3 still stands apart.** WHISP and EUDR Tools both check plots against
+  well, for free. Deforest Lens keeps its own full check anyway (decision d09), so it has to match them.
+- **Forest evidence is where Deforest Lens still stands apart.** WHISP and EUDR Tools both check plots against
   forest maps, but both give a verdict or a risk label. Neither shows before-and-after pictures, and
   EUDR Tools names no map at all.
 - **Two of the three send plots to a server.** Only Polygon One checks the file in the browser.
@@ -28,7 +28,7 @@ what each test found and what was not checked.
 ## Polygon One
 
 Polygon One is a paid EUDR platform from Düsseldorf with a free GeoJSON checker beside it. The
-checker is the standard S3's plot-file check (feature s06) has to match.
+checker is the standard Deforest Lens's plot-file check (feature s06) has to match.
 
 - Address: https://polygon-one.com/en/eudr. It runs in the browser and its page says nothing is
   uploaded.
@@ -48,7 +48,7 @@ checker is the standard S3's plot-file check (feature s06) has to match.
 
 ## WHISP (FAO)
 
-WHISP is the closest rival to S3's forest evidence. It reads the same maps S3 plans to use, and more,
+WHISP is the closest rival to Deforest Lens's forest evidence. It reads the same maps Deforest Lens plans to use, and more,
 but answers with risk labels and raw codes.
 
 - Three made-up points were sent: Amazon, Sahara and the Côte d'Ivoire cocoa belt.
@@ -84,7 +84,7 @@ its listings say.
 - **Product scope (HS Scope Checker):** code 1801, cocoa beans, showed an "IN SCOPE" badge and
   "Verdict: Likely in scope", based on "Regulation (EU) 2023/1115 Annex I and CN 2026 index". It
   lists the evidence to request, and a "What the code cannot tell you" list of yes/no questions that
-  can change the answer, each with its legal source. That list is a good pattern for S3.
+  can change the answer, each with its legal source. That list is a good pattern for Deforest Lens.
 - **Country risk:** the official EU risk class for each production country, with its obligations.
 - It does not submit to TRACES and offers no bulk API. The footer names one person as its operator,
   so it may change fast.
@@ -92,16 +92,16 @@ its listings say.
   points; the Country Risk tool; its privacy policy; parts of the FAQ and data-sources pages, whose
   text came back cut off.
 
-## What this means for S3
+## What this means for Deforest Lens
 
 These are the conclusions the three tests support. The decisions they point to are the owner's.
 
-- **Keep the no-verdict rule.** It is what separates S3 from both WHISP and EUDR Tools.
-- **Name every map and show the pictures.** No tool tried does both. This is S3's main difference.
+- **Keep the no-verdict rule.** It is what separates Deforest Lens from both WHISP and EUDR Tools.
+- **Name every map and show the pictures.** No tool tried does both. This is Deforest Lens's main difference.
 - **Match Polygon One and EUDR Tools on the file check.** The owner chose a full, code-only check
   (d09), and AI may explain the code's findings (s11).
 - **Send as little as possible to outside services.** Supplier plot locations are commercially
-  sensitive, which is also why S3 v1 stores nothing.
+  sensitive, which is also why Deforest Lens v1 stores nothing.
 
 Not yet tried: TradeAware Lite (LiveEO) and Tracer, both listed in task t06. The results above are
 also in task t06's notes in the atlas tracker.

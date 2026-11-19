@@ -20,7 +20,7 @@
  *     Next reads the nonce off the request's policy header and stamps its own scripts; the layout
  *     stamps its own from `x-nonce`. Pages must render per request for this, so the root layout
  *     reads the request. `style-src-attr 'unsafe-inline'` because a style attribute runs no code.
- *     No map host joins: the map's background comes through S3's own /api/basemap. MapLibre's
+ *     No map host joins: the map's background comes through Deforest Lens's own /api/basemap. MapLibre's
  *     worker loads from the app's own static files, and needs `worker-src 'self'` because
  *     'strict-dynamic' makes script-src, which workers fall back to, ignore 'self'.
  *   'unsafe-eval' in development only

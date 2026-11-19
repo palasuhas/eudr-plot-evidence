@@ -2,7 +2,7 @@
 /**
  * PURPOSE
  *
- *   Shows one saved plot in the browser: the chosen result as it was saved, with its date and S3's
+ *   Shows one saved plot in the browser: the chosen result as it was saved, with its date and Deforest Lens's
  *   version, the dates of the other results to open in turn, and the plot's two actions, "Look up
  *   again" and "Delete this plot".
  *

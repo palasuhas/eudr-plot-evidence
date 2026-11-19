@@ -52,7 +52,7 @@ const publicSans = Public_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "EUDR plot evidence",
+  title: "Deforest Lens",
   description:
     "What public forest maps say about a farm plot since the end of 2020, with every source named.",
 };

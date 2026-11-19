@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   S3's one door to an AI. It rewords, in plain sentences, what S3's own code has already found,
+ *   Deforest Lens's one door to an AI. It rewords, in plain sentences, what Deforest Lens's own code has already found,
  *   for a signed-in person, a few times a day. It never sees where a plot is, never writes a
  *   number, and its text is refused if it tries to.
  *

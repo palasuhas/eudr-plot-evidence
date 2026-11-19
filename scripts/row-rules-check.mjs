@@ -3,7 +3,7 @@
  *
  *   Proves, against a real database branch, that one person can never see, change or delete another
  *   person's saved plots and results, that a saved result and an AI-call count cannot be rewritten,
- *   and that forgetting to say who is asking shows nothing at all. This is the promise S3's sign-in
+ *   and that forgetting to say who is asking shows nothing at all. This is the promise Deforest Lens's sign-in
  *   and saved plots rest on.
  *
  * SUMMARY

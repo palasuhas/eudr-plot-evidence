@@ -7,7 +7,7 @@
  *
  * SUMMARY
  *
- *   - Laid out from the mockup "About S3_ EUDR Evidence Guide" (plan 6, task 11): a tile in brief,
+ *   - Laid out from the mockup "About Deforest Lens_ EUDR Evidence Guide" (plan 6, task 11): a tile in brief,
  *     what it does and who it is for side by side, and how it works as a row of four.
  *   - No word, tick or contact button is taken from the mockup: the words are the approved ones,
  *     and there is no address to give yet (P6A-3).
@@ -19,7 +19,7 @@
  *     file; this file only lays them out with the shared tiles.
  *
  * → ../../lib/about.ts
- * → ../../../docs/plans/6-redesign/redesign-tasks.md#11-to-do-about-s3
+ * → ../../../docs/plans/6-redesign/redesign-tasks.md#11-to-do-about-deforest-lens
  */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -29,7 +29,7 @@ import { LINK, TILE, TILES } from "@/components/ui";
 import { BookIcon, FileCheckIcon, InfoIcon, LockIcon, PinIcon, PrinterIcon, ScaleIcon, UsersIcon } from "@/components/icons";
 
 export const metadata: Metadata = {
-  title: "About · EUDR plot evidence",
+  title: "About · Deforest Lens",
   description: ABOUT.line,
 };
 

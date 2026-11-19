@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Every lookup on the page sends the place to S3's server the same way and fails the same
+ *   Every lookup on the page sends the place to Deforest Lens's server the same way and fails the same
  *   way. This is that one way, so a fix to how a failure reads reaches every lookup at once.
  *
  * SUMMARY

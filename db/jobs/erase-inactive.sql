@@ -3,7 +3,7 @@
 --
 --   Erases every account nobody has signed into or used for 12 months, with all it saved: its
 --   plots, their results and its AI-call counts. The privacy page promises this limit (owner,
---   2026-11-15); no warning is sent, because S3 sends no email.
+--   2026-11-15); no warning is sent, because Deforest Lens sends no email.
 --
 -- SUMMARY
 --

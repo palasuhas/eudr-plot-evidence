@@ -1,4 +1,4 @@
-# Plan 4: finishing S3 v1
+# Plan 4: finishing Deforest Lens v1
 
 *Written 2026-11-15. Tasks: [`finish-tasks.md`](finish-tasks.md). Nothing here is repeated there.*
 
@@ -10,7 +10,7 @@ before sending whether the file will be refused, and why, in words they can act 
 supplier's spreadsheet, not a map file. Once a plot is looked up, they need to read what the maps say
 in a few plain sentences, keep one page they can hand to a buyer, and come back to the same plot later
 to see whether anything has changed. This plan builds those things, with an account to keep plots in,
-then takes S3 from a working branch to a finished capstone that meets every requirement of the
+then takes Deforest Lens from a working branch to a finished capstone that meets every requirement of the
 course's brief. The course ends on 24 November, nine days after this plan was written.
 
 **Summary.**
@@ -36,7 +36,7 @@ course's brief. The course ends on 24 November, nine days after this plan was wr
 
 The course checklist is omitted. The original project delivery choices and task numbers are retained:
 
-| How S3 meets it | Task |
+| How Deforest Lens meets it | Task |
 |---|---|
 | Already live; re-checked on the final merge | 23, 24 |
 | Plot lookup, file check, saved plots, end to end on a preview, then a review of the interface | 19, 20 |
@@ -71,7 +71,7 @@ checks and one limit.
 ### What a person sees
 
 - **A third card, "Check a plot file"**, on the entry page. The person pastes or uploads a GeoJSON
-  file, or a spreadsheet saved as CSV. S3 lists every plot in it, and under each plot every rule it
+  file, or a spreadsheet saved as CSV. Deforest Lens lists every plot in it, and under each plot every rule it
   breaks, with the field or corner it concerns. A file with no errors says that no rule on the EU's
   page was found broken, and names the page and its date. It never says the file is valid or will be
   accepted (CLAUDE.md, no verdict).
@@ -129,7 +129,7 @@ takes its design whole and changes only what is stored. The reasoning lives in
 - **Each migration is a hand-written SQL file** (owner, 2026-11-17, in place of Drizzle), applied in
   order by the project's own runner. Only the owner applies one to production.
 - **What is stored**: the sign-in tables; each saved plot's name and outline; each saved result's date,
-  the map lines code produced, and the commit S3 ran on; the plot file the result came from (task 26);
+  the map lines code produced, and the commit Deforest Lens ran on; the plot file the result came from (task 26);
   and each person's AI calls for the day. Pictures, AI text and file-check reports are not stored.
 - **Nightly backups** of production go to the owner's Cloudflare R2 bucket, and the restore is tested
   once, into a throwaway project. The same nightly job erases accounts not signed into for 12 months.
@@ -159,8 +159,8 @@ confirms, and code checks the confirmed columns before building anything (owner,
 ### Why files are checked on the server, and capped at 4 MB
 
 CLAUDE.md requires untrusted input to be checked by the parser that will use it, on the server. A
-Vercel function takes at most 4.5 MB per request, while the EU accepts 25 MB. S3 keeps the lookup's
-existing 4 MB limit for every file, and its refusal names the EU's 25 MB so nobody mistakes S3's cap
+Vercel function takes at most 4.5 MB per request, while the EU accepts 25 MB. Deforest Lens keeps the lookup's
+existing 4 MB limit for every file, and its refusal names the EU's 25 MB so nobody mistakes Deforest Lens's cap
 for the EU's. How large real exporters' files are has not been measured.
 
 ## The order
@@ -208,7 +208,7 @@ because the brief's criteria or the owner's v1 scope depend on them.
   source is chosen.
 - **A bot check** on any route. Rate limits only, as plan 3 chose.
 - **A PDF library.** The browser's print-to-PDF does it.
-- **Submitting to TRACES.** S3 checks and corrects a file; the person sends it themselves.
+- **Submitting to TRACES.** Deforest Lens checks and corrects a file; the person sends it themselves.
 
 ## Settled on 2026-11-15
 
@@ -223,7 +223,7 @@ because the brief's criteria or the owner's v1 scope depend on them.
   recommendation to keep one plot per lookup.
 - **Files are capped at 4 MB** (owner, who asked for a reasonable limit): the lookup's existing
   `MAX_BODY_BYTES`, one limit for all.
-- **S3 v1 gets a database and sign-in through Neon** (owner), so that it meets the brief's criteria.
+- **Deforest Lens v1 gets a database and sign-in through Neon** (owner), so that it meets the brief's criteria.
   This reverses decision d08. A signed-in person saves **plots and their dated results**; **saving and
   the three AI features need an account**, with a daily AI limit per person; sign-in is **email and
   password**, with no email sender; and **plan 1's design is folded into this plan**, with plan 1 kept
@@ -232,13 +232,13 @@ because the brief's criteria or the owner's v1 scope depend on them.
 - **Neon stays in place of Supabase, and the owner asks the STL** whether the graders accept it
   (owner). The README and presentation say why Neon was chosen. The question is asked early, in task 3, so an
   answer can still change course.
-- **S3 is presented as the brief's Case 2, AI automation** (owner): outside data, the forest maps and
+- **Deforest Lens is presented as the brief's Case 2, AI automation** (owner): outside data, the forest maps and
   satellite pictures, read and put into words with an AI.
 - **Each signed-in person gets 20 AI calls a day**, shared by the three AI features, with OpenRouter's
   monthly spending cap behind it (owner).
 - **An account not signed into for 12 months is erased**, with its plots and results (owner), against
   Claude's recommendation to keep plots until the person deletes them. A nightly job does it, so the
-  privacy page can state a real limit. No warning is sent first, because S3 sends no email; the privacy
+  privacy page can state a real limit. No warning is sent first, because Deforest Lens sends no email; the privacy
   page and the account page say so.
 - **Neon's and Vercel's GDPR terms are checked, then stated** (owner): task 9 reads their current
   terms for free plans, and the privacy page says in plain words what they offer, including any gap.
@@ -254,7 +254,7 @@ day to check the setup; its points that change a task are written into that task
   branch inside its production project. A Neon branch starts as a copy of its parent, so a dev branch
   made from production would hold real people's accounts and plots.
 - **Each saved result keeps its original file** (owner), against Claude's first answer that nothing
-  needed storing: the course's handbook asks only for saved results, but S3 is about evidence. Task 26.
+  needed storing: the course's handbook asks only for saved results, but Deforest Lens is about evidence. Task 26.
 - **The bucket is set up in Neon's console, and the app uses Amazon's S3 client** (owner, on Claude's
   recommendation). Neon's `neon.ts` and `neon deploy` were weighed and left out: the docs do not say
   whether `deploy` deletes what the file does not list, and it would add a package. Neon's CLI is

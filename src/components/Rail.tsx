@@ -98,7 +98,7 @@ export function Rail({ account }: { account: Account }) {
   const contents = (drawer: boolean) => (
     <>
       <Link href="/" className={`px-2 py-1 font-semibold text-ink ${drawer ? "border-b border-line pb-4 text-17" : "text-15"}`}>
-        EUDR plot evidence
+        Deforest Lens
       </Link>
       <ul className="flex flex-col gap-0.5">
         {PAGES.map(({ href, label, icon }) => (
@@ -157,7 +157,7 @@ export function Rail({ account }: { account: Account }) {
     <>
       <div className="flex items-center justify-between border-b border-line bg-canvas px-4 py-2 md:hidden">
         <Link href="/" className="text-15 font-semibold text-ink">
-          EUDR plot evidence
+          Deforest Lens
         </Link>
         <GlyphButton name="Pages" icon={<MenuIcon />} popoverTarget="drawer" />
       </div>

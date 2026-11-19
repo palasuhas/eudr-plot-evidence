@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   S3's keys pay for things or open its data: the Copernicus key spends a free allowance of
+ *   Deforest Lens's keys pay for things or open its data: the Copernicus key spends a free allowance of
  *   satellite pictures, the database strings reach people's accounts and saved plots, and the
  *   sign-in secret signs every session cookie. If one reached a visitor's browser, anyone could
  *   copy it. This check reads the code, and the built app when there is one, and fails if a key

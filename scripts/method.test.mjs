@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   The method page is where people check what S3 rests on, so it must name every source the app
+ *   The method page is where people check what Deforest Lens rests on, so it must name every source the app
  *   reads and every service that learns roughly where a plot is. This fails if a reader's source
  *   or a named service drops off the page, or if the page names a verdict.
  *

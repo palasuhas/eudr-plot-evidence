@@ -199,7 +199,7 @@ were left alone and that session was asked to add the line.
 - `agent-access.md` says the agent's GitHub login was the owner's with admin rights until task 6,
   and its table of what holds each action back matches the fences that exist;
 - A1 to A5 each carry what was done, with the date;
-- the Inside S3 page's key rack and fence game match, in `docs/inside-s3.html` and in the
+- the Inside Deforest Lens page's key rack and fence game match, in `docs/inside-deforest-lens.html` and in the
   published artifact;
 - any rule this plan produced is in `CLAUDE.md`, approved by the owner, with its reason in
   `docs/decisions/`;

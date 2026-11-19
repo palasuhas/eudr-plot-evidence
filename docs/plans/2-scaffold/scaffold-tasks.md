@@ -143,7 +143,7 @@ Also the remaining parts of plan 1's task 2.
 - The security headers and `poweredByHeader: false` from Odyss's `next.config.ts`, with its
   `scripts/headers.test.mjs` adapted.
 - `/api/health` answers without importing any code that reaches outside the app.
-- The scaffold's README is replaced by the project's own: what S3 does, the problem, how to run it.
+- The scaffold's README is replaced by the project's own: what Deforest Lens does, the problem, how to run it.
 
 **Done when** `npm test`, `npx next typegen` then `npx tsc --noEmit`, `npm run lint` and
 `npm run build` all pass on the task branch. The headers check has been seen failing once with one

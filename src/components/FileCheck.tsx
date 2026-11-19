@@ -24,7 +24,7 @@
  *     in one go (task 15, ./PlotQueue.tsx).
  *   - Laid out from the mockup of plan 6, task 6: "The file" is a fold, open until a result is on
  *     screen; the result opens with the count chip and three summary tiles, then one fold per plot
- *     with a fault, each fault beside its EU source; the changes S3 can make are a fold too, open
+ *     with a fault, each fault beside its EU source; the changes Deforest Lens can make are a fold too, open
  *     whenever there is one to offer (owner, 2026-11-16). Every fold opens and shuts by a click or
  *     the keyboard.
  *
@@ -35,7 +35,7 @@
  *     here, on the person's own file. Every sentence comes from lib/eu-file-rules.ts or
  *     lib/wording.ts; every count is the server's.
  *   tooLarge
- *     Vercel turns away a request over 4.5 MB before S3's code runs, so the size is checked here
+ *     Vercel turns away a request over 4.5 MB before Deforest Lens's code runs, so the size is checked here
  *     first, against the server's own limit, and the same sentence shown (review RV4-3).
  *   isGeoJson
  *     Text starting with a brace or bracket goes to the file check; anything else is read as CSV.

@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Applies S3's database changes, in order, to one Neon branch, and remembers which it has applied,
+ *   Applies Deforest Lens's database changes, in order, to one Neon branch, and remembers which it has applied,
  *   so every branch ends up with the same tables and none is changed twice. Only the owner's direct
  *   connection is used, and only on a development branch unless the owner runs it on production:
  *   once, at launch, with production's string in .env.local for that run only (PR7-12).

@@ -8,18 +8,18 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
-- **S3 v1 is live** at https://eudr-plot-evidence.vercel.app, from `main`: plan 4 through
+- **Deforest Lens v1 is live** at https://eudr-plot-evidence.vercel.app, from `main`: plan 4 through
   [PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9) at `4201094` and
   [PR #11](https://github.com/palasuhas/eudr-plot-evidence/pull/11) at `51a80e1` (2026-11-19),
   against production migrated through `0009`. A person can look up a point, a plot or a country,
   check and correct an EU plot file, make an account, save plots with their files, use the three
   AI helpers and print an evidence sheet. **Next is the presentation** (plan 4, task 25), before the course
   ends on 24 November.
-- **The capstone is S3, EUDR plot evidence,** chosen by the owner on 2026-11-12: what public forest
+- **The capstone is Deforest Lens, EUDR plot evidence,** chosen by the owner on 2026-11-12: what public forest
   maps and satellite pictures say about a farm plot since the end of 2020, and the EU plot file
   checked against the EU's format rules. Its plans and task lists are in [`plans/`](plans/README.md),
   its decisions in [`decisions/`](decisions/README.md), and its tracker in the atlas's
-  [S3 project section](https://claude.ai/artifact/1eFrp3jjs4V3zcmPf2mYXx).
+  [Deforest Lens project section](https://claude.ai/artifact/1eFrp3jjs4V3zcmPf2mYXx).
 - **How far the results can be trusted** is in [`evaluation.md`](evaluation.md): ten made-up plots
   on the live site agree with the JRC and Hansen maps' own layers on all ten, and the owner
   hand-checked three of them.
@@ -29,6 +29,12 @@ is in [`archive/status.md`](archive/status.md).
 
 ## Where things stand
 
+- **Name:** the app is called **Deforest Lens** (owner, 2026-11-19), renamed from "S3" and "EUDR
+  plot evidence" across the repo. "S3" left in the repo means Amazon's S3 storage protocol only. The
+  owner bought `deforestlens.eu`; it is not yet connected to Vercel, so the live address is still
+  the `eudr-plot-evidence` one, and the GitHub repo and Vercel project keep their old names. The
+  slides on `task/finish/25-presentation`, the private "Inside S3" artifact and the atlas's project
+  section still say S3.
 - **Live:** Vercel reported its deployment of `9c269b4` (PR #12) complete on 2026-11-19; nobody
   has opened it, and its bot challenge answered a scripted request with 429, so whether production
   now runs it is not verified. Before that, production ran `4201094`'s app code, and the commits
@@ -121,7 +127,7 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 |---|---|---|
 | 1 | The presentation (plan 4, task 25) | Graded, with a hard deadline; everything else feeds it. |
 | 2 | A quick look at the live site | One minute; confirms what the presentation will show. |
-| 3 | Ask the course about the repo's home and Vercel's free plan (plan 1) | The answer may change where S3 is submitted, and replies take days. |
+| 3 | Ask the course about the repo's home and Vercel's free plan (plan 1) | The answer may change where Deforest Lens is submitted, and replies take days. |
 | 4 | The name and the logo (plan 6, task 15) | They go on the slides, the showcase page and the app. |
 | 5 | The model menu (plan 8) | Under way; the owner picked the models on 2026-11-19. |
 | 6 | A saved plot's page sends all its results to the browser (PR #12, S1) | Data the page does not show still leaves the server. |

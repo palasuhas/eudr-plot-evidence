@@ -1,6 +1,6 @@
 # Evaluation
 
-**Purpose.** S3 asks people to trust what it says about a farm plot, so this page shows how far that
+**Purpose.** Deforest Lens asks people to trust what it says about a farm plot, so this page shows how far that
 trust is earned: ten made-up plots with known answers, looked up on the live site and compared with
 what the map makers' own viewers show for the same ground, plus the EU's own example files, the AI
 helpers asked the same thing three times, and the checks that one person's data stays theirs and
@@ -43,16 +43,16 @@ deployments these runs hit are named by the commit Vercel built them from, read 
 
 ## The ten known plots
 
-Each plot is a small made-up rectangle chosen so its answer is known before S3 is asked: two in
+Each plot is a small made-up rectangle chosen so its answer is known before Deforest Lens is asked: two in
 standing rainforest, three cleared in one known year since 2021, two farm fields that were never
 forest, open sea, a plot north of 80° N where neither map reaches, and one on the corner where four
-of Hansen's 10° files meet. S3 agreed with both viewers on all ten.
+of Hansen's 10° files meet. Deforest Lens agreed with both viewers on all ten.
 
 The plots are in [`scripts/fixtures/known-plots.json`](../scripts/fixtures/known-plots.json). The
 three cleared plots were found by scanning Hansen's loss-year pictures near Humaitá, Amazonas, for
-blocks of one colour, so they were picked by the viewer, not by S3.
+blocks of one colour, so they were picked by the viewer, not by Deforest Lens.
 
-| Plot | Kind | Hectares (S3) | Forest in 2020, S3 | Forest in 2020, JRC viewer | Loss since 2021, S3 | Loss since 2021, Hansen viewer (share of plot) | Headline |
+| Plot | Kind | Hectares (Deforest Lens) | Forest in 2020, Deforest Lens | Forest in 2020, JRC viewer | Loss since 2021, Deforest Lens | Loss since 2021, Hansen viewer (share of plot) | Headline |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | KP01 | standing forest, Amazonas | 19.77 | 100% | 100% | none | none | agree |
 | KP02 | standing forest, DR Congo | 19.83 | 100% | 100% | none | none | agree |
@@ -65,19 +65,19 @@ blocks of one colour, so they were picked by the viewer, not by S3.
 | KP09 | north of 80° N, Greenland | 2.59 | Not available | nothing drawn | Not available | water or no data, 100% | agree |
 | KP10 | four Hansen files' corner, 10° S 60° W | 19.53 | 30% | 30% | none | none (old loss: 2004 49%, 2005 5%, 2006 8%) | agree |
 
-S3's "not covered" share was 0% on every plot where it gave an answer.
+Deforest Lens's "not covered" share was 0% on every plot where it gave an answer.
 
-### Where S3 and the viewers differ
+### Where Deforest Lens and the viewers differ
 
 None of these changes a headline. Each is listed with a verdict, so the presentation can say plainly what
 they are.
 
 | Id | What differs | Verdict |
 | --- | --- | --- |
-| EV-1 | KP03: S3 puts all 3.98 ha in 2021; the viewer shows 6% of the plot as 2022. | Expected from the viewer's coarser pictures. Not settled without the full-resolution data. |
-| EV-2 | KP05: S3 puts 8% of the plot (0.31 ha) in 2024; the viewer shows 3%. | Same cause as EV-1, at the plot's edge. Not settled. |
-| EV-3 | KP04: S3 counts loss over the whole plot, though JRC called only 93% of it forest. | Not a fault. The two maps are made separately; S3 shows each map's own answer and never merges them. |
-| EV-4 | KP08 and KP09: the viewers draw "water or no data" or nothing, where S3 says "Not available" or 0% forest. | Agree in meaning. JRC stores sea as non-forest, so S3 says 0% (owner, 2026-11-13); north of 80° N neither map has data. |
+| EV-1 | KP03: Deforest Lens puts all 3.98 ha in 2021; the viewer shows 6% of the plot as 2022. | Expected from the viewer's coarser pictures. Not settled without the full-resolution data. |
+| EV-2 | KP05: Deforest Lens puts 8% of the plot (0.31 ha) in 2024; the viewer shows 3%. | Same cause as EV-1, at the plot's edge. Not settled. |
+| EV-3 | KP04: Deforest Lens counts loss over the whole plot, though JRC called only 93% of it forest. | Not a fault. The two maps are made separately; Deforest Lens shows each map's own answer and never merges them. |
+| EV-4 | KP08 and KP09: the viewers draw "water or no data" or nothing, where Deforest Lens says "Not available" or 0% forest. | Agree in meaning. JRC stores sea as non-forest, so Deforest Lens says 0% (owner, 2026-11-13); north of 80° N neither map has data. |
 
 - **How the viewers were read.** JRC: its GFC2020 version 4 map service (WMS layer `gfc2020_v4` at
   `ies-ows.jrc.ec.europa.eu/iforce/gfc2020/wms.py`, the service JRC's GFC page publishes), drawn
@@ -89,10 +89,10 @@ they are.
   KP09's "not covered" comes from JRC's stated extent, not the picture. Hansen's zoom-12 pictures are
   about 38 m a pixel at the equator against the data's 30 m, so shares are close, not equal.
 - **The headline rule** in the script: forest share within 10 points; loss since 2021 present or not
-  the same; the year with most loss the same. Since PR #11's review, S3's "Not available" for loss
+  the same; the year with most loss the same. Since PR #11's review, Deforest Lens's "Not available" for loss
   counts as agreeing only where the viewer shows no land in the plot (the sea, KP08). KP10's outline was answered from four Hansen files with
   nothing left uncovered.
-- **Times:** S3 read the maps for KP01 at 13:13:21 UTC and for KP10 a few seconds later; each answer
+- **Times:** Deforest Lens read the maps for KP01 at 13:13:21 UTC and for KP10 a few seconds later; each answer
   carries its own `at` time in the run's output.
 
 ### For the owner to open by hand

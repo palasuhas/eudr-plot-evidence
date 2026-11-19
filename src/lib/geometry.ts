@@ -271,7 +271,7 @@ function outline(polygons: Polygon[], name: string | null): { outline: Outline }
   }
   const area = hectares(polygons)
   if (area > MAX_HECTARES) {
-    return fail(`That plot is about ${count(area)} hectares. The largest S3 can look up at once is ${count(MAX_HECTARES)} hectares.`)
+    return fail(`That plot is about ${count(area)} hectares. The largest Deforest Lens can look up at once is ${count(MAX_HECTARES)} hectares.`)
   }
   return { outline: { name, polygons, hectares: area } }
 }
@@ -386,7 +386,7 @@ export function parsePlace(input: unknown): Place {
     return fail('The circle needs a radius in metres above zero, such as 200.')
   }
   if (radius > MAX_RADIUS_METRES) {
-    return fail(`That circle is too large. The largest radius S3 can look up is ${count(MAX_RADIUS_METRES)} metres.`)
+    return fail(`That circle is too large. The largest radius Deforest Lens can look up is ${count(MAX_RADIUS_METRES)} metres.`)
   }
   return outline([circle(parsed.point, radius)], null)
 }

@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   S3 is only worth trusting if what it says about a plot matches what the map makers' own viewers
+ *   Deforest Lens is only worth trusting if what it says about a plot matches what the map makers' own viewers
  *   show for the same ground. This looks up ten made-up plots with known answers on the live site,
  *   reads the same boxes from the layers the JRC and Hansen viewers draw, and prints both side by
  *   side, so any difference is seen rather than assumed away (plan 4, task 24).
@@ -12,7 +12,7 @@
  *   - The plots are in scripts/fixtures/known-plots.json: standing forest, plots cleared in 2021,
  *     2023 and 2025, farmland, sea, a plot north of 80° N and one on a corner where four Hansen files meet.
  *   - Each plot is sent to the live site's own lookup route, as the page sends a GeoJSON file.
- *   - Prints a markdown table for docs/evaluation.md and a JSON line per plot. Exits 1 when S3 and a
+ *   - Prints a markdown table for docs/evaluation.md and a JSON line per plot. Exits 1 when Deforest Lens and a
  *     viewer disagree on a plot's headline: forest or not in 2020 (within 10 points), loss since
  *     2021 or not, and its main year.
  *   - Not in npm test: it needs the live site, JRC's server and Google's storage.
@@ -129,12 +129,12 @@ async function hansen([w, s, e, n]) {
   return Object.fromEntries(Object.entries(counts).map(([k, v]) => [k, v / all]))
 }
 
-/* S3: the live lookup route, as the page sends an uploaded file. */
-async function s3(plot) {
+/* Deforest Lens: the live lookup route, as the page sends an uploaded file. */
+async function deforestLens(plot) {
   const [w, s, e, n] = plot.box
   const geojson = { type: 'Feature', properties: { name: plot.id }, geometry: { type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } }
   const r = await fetch(`${SITE}/api/lookup`, { method: 'POST', headers: { 'content-type': 'application/json', origin: SITE, ...(bypass ? { 'x-vercel-protection-bypass': bypass } : {}) }, body: JSON.stringify({ geojson }) })
-  if (r.status !== 200) throw new Error(`${plot.id}: S3 answered ${r.status} ${(await r.text()).slice(0, 200)}`)
+  if (r.status !== 200) throw new Error(`${plot.id}: Deforest Lens answered ${r.status} ${(await r.text()).slice(0, 200)}`)
   return r.json()
 }
 
@@ -142,7 +142,7 @@ const pct = (x) => (x === null || x === undefined ? 'Not available' : `${Math.ro
 const rows = []
 let differ = 0
 for (const plot of plots) {
-  const [answer, j, h] = await Promise.all([s3(plot), jrc(plot.box), hansen(plot.box)])
+  const [answer, j, h] = await Promise.all([deforestLens(plot), jrc(plot.box), hansen(plot.box)])
   const g = answer.gfc2020.value, l = answer.hansen.value
   const s3Forest = g === 'Not available' ? null : g.forest
   const s3Loss = l === 'Not available' ? null : l.years.filter((y) => y.hectares > 0)
@@ -153,7 +153,7 @@ for (const plot of plots) {
   const noLand = !h['no loss'] && !Object.keys(h).some((k) => +k > 0)
   const checks = {
     forest2020: outside ? s3Forest === null : s3Forest !== null && Math.abs(s3Forest - j.forest) <= 0.1,
-    // Inside the maps S3's "Not available" agrees only where the viewer shows no land at all, as at
+    // Inside the maps Deforest Lens's "Not available" agrees only where the viewer shows no land at all, as at
     // sea (KP08); over land it must give a loss answer (PR11-1).
     lossSince2021: outside ? s3Loss === null : s3Loss === null ? noLand : (s3Main !== null) === (viewerMain !== null),
     mainYear: s3Main === viewerMain,
@@ -164,10 +164,10 @@ for (const plot of plots) {
   rows.push(
     `| ${plot.id} | ${plot.kind} | ${answer.plot.hectares.toFixed(2)} | ${pct(s3Forest)} (not covered ${g === 'Not available' ? 'Not available' : pct(g.notCovered)}) | ${pct(j.forest)} | ${lossHa} | ${viewerYears.map(([y, v]) => `${y}: ${pct(v)}`).join(', ') || 'none'}${h['water or no data'] ? `; water or no data ${pct(h['water or no data'])}` : ''} | ${agree ? 'agree' : `differ (${Object.keys(checks).filter((k) => !checks[k]).join(', ')})`} |`,
   )
-  console.error(JSON.stringify({ id: plot.id, at: answer.at, s3: { gfc2020: g, hansen: l, hectares: answer.plot.hectares }, jrcViewer: j, hansenViewer: h, checks }))
+  console.error(JSON.stringify({ id: plot.id, at: answer.at, deforestLens: { gfc2020: g, hansen: l, hectares: answer.plot.hectares }, jrcViewer: j, hansenViewer: h, checks }))
 }
-console.log(`S3: ${SITE}, ${new Date().toISOString()}\n`)
-console.log('| Plot | Kind | Hectares (S3) | Forest in 2020, S3 | Forest in 2020, JRC viewer | Loss since 2021, S3 | Loss since 2021, Hansen viewer (share of plot) | Headline |')
+console.log(`Deforest Lens: ${SITE}, ${new Date().toISOString()}\n`)
+console.log('| Plot | Kind | Hectares (Deforest Lens) | Forest in 2020, Deforest Lens | Forest in 2020, JRC viewer | Loss since 2021, Deforest Lens | Loss since 2021, Hansen viewer (share of plot) | Headline |')
 console.log('| --- | --- | --- | --- | --- | --- | --- | --- |')
 console.log(rows.join('\n'))
 console.log(`\n${plots.length - differ} of ${plots.length} agree on the headline.`)

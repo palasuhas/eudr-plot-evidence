@@ -3,7 +3,7 @@
 /**
  * PURPOSE
  *
- *   Where a person gives S3 a plot, as a circle around a point or as a GeoJSON file pasted or
+ *   Where a person gives Deforest Lens a plot, as a circle around a point or as a GeoJSON file pasted or
  *   uploaded, and reads what each public map shows about it. Every line names its map and says it
  *   is evidence for this plot; nothing on it is a verdict.
  *

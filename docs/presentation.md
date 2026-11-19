@@ -14,7 +14,7 @@ uses both: SCR for the order, SMART for the goal.
   EU must show where they were grown and that the land wasn't forest cleared after 2020.
 - **Complication:** small exporters and farmer groups have the plot files but no mapping specialist,
   and the public maps are spread over several sites in formats only specialists read.
-- **Resolution:** S3, a live web app. It shows what two public forest maps and satellite pictures
+- **Resolution:** Deforest Lens, a live web app. It shows what two public forest maps and satellite pictures
   say about a plot, checks the plot file against the EU's rules, and never states a legal verdict.
 - **The evidence** that it can be trusted: ten plots with known answers, the EU's own example files,
   and the checks that one person's data stays theirs.
@@ -38,7 +38,7 @@ Ten minutes, about one minute a slide, with the live demo the longest part.
 | 1 | The problem | 1 | Situation |
 | 2 | Why it's hard for a small exporter | 1 | Complication |
 | 3 | The goal | 0.5 | Resolution |
-| 4 | What S3 does | 1 | Resolution |
+| 4 | What Deforest Lens does | 1 | Resolution |
 | 5 | Live demo | 3 | Resolution |
 | 6 | The data | 1 | Resolution |
 | 7 | How far it can be trusted | 1.5 | Resolution |
@@ -52,7 +52,7 @@ Ten minutes, about one minute a slide, with the live demo the longest part.
 - A seller must give each farm plot's location and show it wasn't forest cleared after the end of
   2020. Source: README.
 - The location goes to the EU as a GeoJSON file in a format the EU's own page sets out. Source:
-  the EU's GeoJSON page, cited on S3's `/method` page.
+  the EU's GeoJSON page, cited on Deforest Lens's `/method` page.
 
 ## 2. Why it's hard for a small exporter (Complication)
 
@@ -76,7 +76,7 @@ Ten minutes, about one minute a slide, with the live demo the longest part.
 - **Relevant:** the EUDR's two asks, the plot's location and the land's history.
 - **Time-bound:** live before the course ends on 24 November.
 
-## 4. What S3 does (Resolution)
+## 4. What Deforest Lens does (Resolution)
 
 - Look up a plot: draw it, give a point and a radius, or upload the file. You get JRC's share of
   forest in 2020 and Hansen's hectares lost each year since 2021, each line naming its map.
@@ -118,7 +118,7 @@ All from `docs/evaluation.md`, run on the live site on 2026-11-19.
 
 - **10 of 10** known plots agree with both map makers' own layers on the headline: forest in 2020,
   loss since 2021, and the year of most loss. The owner checked three of them by eye.
-- **The EU's 4 example files:** S3 found the 1 slip in the EU's own example and nothing in the
+- **The EU's 4 example files:** Deforest Lens found the 1 slip in the EU's own example and nothing in the
   other 3.
 - **The AI asked the same thing 3 times:** the column finder gave the same answer every time, and
   the writing helpers kept the same meaning with no number in any answer.

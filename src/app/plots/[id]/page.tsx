@@ -2,7 +2,7 @@
  * PURPOSE
  *
  *   One saved plot: the result the person chose, shown exactly as it was saved, with its date and
- *   the version of S3 that made it, and every other saved result's date beside it, so a change
+ *   the version of Deforest Lens that made it, and every other saved result's date beside it, so a change
  *   over time can be seen by opening one after another.
  *
  * SUMMARY
@@ -37,7 +37,7 @@ import { PlotsFrame } from "../frame";
 import { ACCOUNT_UNREACHABLE, PLOT_NOT_SAVED, READING_PLOT, SIGN_IN_FOR_PLOTS } from "@/lib/wording";
 
 export const metadata: Metadata = {
-  title: "Saved plot · EUDR plot evidence",
+  title: "Saved plot · Deforest Lens",
   description: "A plot you saved, with each saved result.",
   robots: { index: false },
 };

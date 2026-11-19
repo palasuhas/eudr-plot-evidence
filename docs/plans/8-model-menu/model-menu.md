@@ -3,10 +3,10 @@
 *Written 2026-11-19 from the owner's answers in the question panel. Approved by the owner on 2026-11-19.
 Tasks: [`model-menu-tasks.md`](model-menu-tasks.md). Nothing here is repeated there.*
 
-**Purpose.** S3's three AI helpers (explain a file's errors, suggest a spreadsheet's location
+**Purpose.** Deforest Lens's three AI helpers (explain a file's errors, suggest a spreadsheet's location
 columns, sum up a plot's map results) all answer through one model, OpenAI's GPT-6 Luna, fixed in
 the code. The owner wants a person to choose which model answers, from a short list of cheap models
-that do the job well, so S3 is not tied to one maker or one price. This plan builds that menu
+that do the job well, so Deforest Lens is not tied to one maker or one price. This plan builds that menu
 without loosening any rule the AI already keeps.
 
 **Summary.**
@@ -14,7 +14,7 @@ without loosening any rule the AI already keeps.
 - **The person picks** (owner, P8D-2). Each AI button gets a small menu of models. The answer says
   which model wrote it, on screen and on the printed evidence sheet.
 - **Cheap and good enough, not the most advanced** (owner, P8D-1). A model joins the menu only after
-  it has been tried live on all three jobs and kept to S3's rules: no digit, no number word, no
+  it has been tried live on all three jobs and kept to Deforest Lens's rules: no digit, no number word, no
   verdict word.
 - **Built before the presentation** (owner, P8D-3), on its own plan branch, merged through a pull
   request like every code change.
@@ -28,8 +28,8 @@ proposal.
 
 | Id | Question | The owner's choice |
 | --- | --- | --- |
-| P8D-1 | Which models should S3 use? | Several, always cheaper ones with good capabilities, not necessarily advanced ones. |
-| P8D-2 | How should S3 use several models: a backup list, a menu the person picks from, or one model per job? | The person picks from a menu. |
+| P8D-1 | Which models should Deforest Lens use? | Several, always cheaper ones with good capabilities, not necessarily advanced ones. |
+| P8D-2 | How should Deforest Lens use several models: a backup list, a menu the person picks from, or one model per job? | The person picks from a menu. |
 | P8D-3 | Build it before the presentation, or after the course? | Before the presentation. |
 
 ## The shape

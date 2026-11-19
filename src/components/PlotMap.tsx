@@ -19,7 +19,7 @@
  *     plot is the loudest thing on it (plan 6, task 4).
  *   - Once a plot is looked up, the map zooms to it, draws its outline and shows its area beside
  *     it, whichever way it was given: drawn, a circle by numbers or a file (plan 6, task 4).
- *   - The background map comes through S3's own server, never straight from OpenFreeMap, and
+ *   - The background map comes through Deforest Lens's own server, never straight from OpenFreeMap, and
  *     carries OpenFreeMap's, OpenMapTiles' and OpenStreetMap's credit in its corner.
  *
  * THE DETAIL, FOR DEVELOPERS

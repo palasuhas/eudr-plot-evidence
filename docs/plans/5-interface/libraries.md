@@ -222,16 +222,16 @@ Support figures are from the web-features dataset 3.46.0 (the source behind MDN'
 |---|---|---|
 | L-S1 | Wikimedia Commons | **Use, first choice.** Its licences expressly allow keeping and sharing copies. |
 | L-S2 | Unsplash | **Use, second choice.** Free, no credit required, copies may be distributed. |
-| L-S3 | Pexels | **Use if** the repository stays private, or only the measurements are kept. |
+| L-Deforest Lens | Pexels | **Use if** the repository stays private, or only the measurements are kept. |
 | L-S4 | Pixabay | **Leave.** Its licence forbids passing photos on unchanged. |
 | L-S5 | Openverse: a search engine over openly licensed pictures | **Not verified.** Its page refused the request. |
 
 - **L-S1.** `Category:Pistachio nuts` exists with 126 files and six subcategories, including "Pistachio nut textures" (26 files). Each file has its own licence; Commons says it does not guarantee any file's status, so each chosen file's page is read. Its reuse page asks a reuser to credit the creator in the way the creator specified, to name or link the licence, and under share-alike to license a modified version the same way; for public-domain files credit is recommended, not required (https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia). The page does not spell out CC BY, CC BY-SA and CC0 one by one; the README in task 1 should record, per photo: title, author, source address, licence name and link, and whether the copy was changed. Preferring CC0 and public-domain files keeps the duties smallest.
 - **L-S2.** The licence allows download and use for free, commercial or not, with no permission and optional credit; the long form grants the right to "download, copy, modify, distribute". Not allowed: selling unaltered copies, or compiling photos "to replicate a similar or competing service" (https://unsplash.com/license). Three to five reference photos in a repository are not that.
-- **L-S3.** Free to use and modify, credit not required. Not allowed: selling unaltered copies, implying endorsement, or redistributing on other stock or wallpaper platforms (https://www.pexels.com/license/). A public repository is not a stock platform, but the page does not say copies may be redistributed, so this is the greyer of the two.
+- **L-Deforest Lens.** Free to use and modify, credit not required. Not allowed: selling unaltered copies, implying endorsement, or redistributing on other stock or wallpaper platforms (https://www.pexels.com/license/). A public repository is not a stock platform, but the page does not say copies may be redistributed, so this is the greyer of the two.
 - **L-S4.** "You cannot sell or distribute Content (either in digital or physical form) on a Standalone basis", where standalone means no creative effort applied (https://pixabay.com/service/license-summary/). An unchanged photo in a public repository is that.
 - **L-S5.** https://openverse.org/about returned HTTP 403.
-- Whether this repository is public or private was not checked; it changes L-S3 and L-S4 only.
+- Whether this repository is public or private was not checked; it changes L-Deforest Lens and L-S4 only.
 
 ## Map styling
 
@@ -361,7 +361,7 @@ Control by control, plainly:
 - `react-modal-sheet` needing Motion; Motion Primitives needing Motion; Lighthouse using axe-core; Pa11y bringing Puppeteer; Heroicons having a 16-pixel set; Radix Colors' contrast guarantees. All from memory.
 - Tree-shaking of each icon package in a Turbopack build.
 - Openverse (HTTP 403). The full Pexels and Pixabay terms behind their summary pages. The licence of any single Wikimedia file.
-- Whether the repository is public, which decides L-S3 and L-S4.
+- Whether the repository is public, which decides L-Deforest Lens and L-S4.
 - The upstream licences of the OpenFreeMap styles (`LICENSE.md` not read), the style spec's licence, the number of layers in liberty, and whether the relay passes `positron`.
 - `apca-w3`'s licence text. Animate UI's licence, 21st.dev's terms.
 - `colorthief` and `node-vibrant` reporting area shares.
