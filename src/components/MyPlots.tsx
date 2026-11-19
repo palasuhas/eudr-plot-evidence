@@ -43,14 +43,14 @@ export function PlotTable({ plots }: { plots: PlotSummary[] }) {
   const path = usePathname();
   const shown = plots.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()));
   return (
-    <div className="flex min-h-0 flex-col gap-3">
-      <label className={LABEL}>
+    <div className="flex min-h-0 flex-col gap-4">
+      <label className={`${LABEL} max-w-sm`}>
         {SEARCH_PLOTS}
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} className={`${FIELD} w-full`} data-plot-search />
       </label>
-      <div tabIndex={0} role="region" aria-label={MY_PLOTS} className={`${FRAME} md:max-h-none md:min-h-0`}>
+      <div tabIndex={0} role="region" aria-label={MY_PLOTS} className={`${FRAME} rounded-panel border border-line bg-canvas md:max-h-none md:min-h-0`}>
         <table className={TABLE} data-plots={plots.length}>
-          <thead className="sticky top-0">
+          <thead className="sticky top-0 bg-raised">
             <tr className={TABLE_HEAD}>
               <th className={`${TH} text-left`}>{PLOTS_COLUMNS.plot}</th>
               <th className={`${TH} text-right`}>{PLOTS_COLUMNS.size}</th>

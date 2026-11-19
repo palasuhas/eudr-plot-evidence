@@ -59,7 +59,7 @@ export function resultLabels(result: Result): { gfc2020?: ResultLabel; hansen?: 
   }
   if ('country' in result) {
     const rows = result.country
-    if (rows === NOT_AVAILABLE || !rows.some((r) => r.year >= 2021)) return { hansen: grey(NOT_AVAILABLE) }
+    if (rows === NOT_AVAILABLE || !rows.some((r) => r.year >= 2021)) return { hansen: grey(`Hansen tree-cover loss: ${NOT_AVAILABLE}`) }
     const lost = rows.filter((r) => r.year >= 2021).reduce((sum, r) => sum + r.loss, 0)
     return { hansen: lost > 0 ? loss(lost) : NO_LOSS }
   }

@@ -19,6 +19,7 @@
  * → ../../components/FileCheck.tsx, ../../components/Rail.tsx
  * → ../../../docs/plans/5-interface/interface-tasks.md#5-the-file-check-page
  */
+import styles from "./check.module.css";
 import type { Metadata } from "next";
 import { FileCheck } from "@/components/FileCheck";
 
@@ -29,9 +30,9 @@ export const metadata: Metadata = {
 
 export default function Check() {
   return (
-    <main id="main" className="w-full max-w-6xl px-6 pt-5 pb-10">
+    <main id="main" className={styles.page}>
       <h1 className="text-24 font-semibold">Check a plot file</h1>
-      <p className="mt-0.5 text-body">
+      <p className="mt-2 text-body">
         Paste or choose a GeoJSON plot file or a CSV spreadsheet and see every rule on the EU&apos;s
         own pages that each plot breaks, with the page that states it. Nothing you send is stored.
       </p>

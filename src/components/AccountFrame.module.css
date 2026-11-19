@@ -1,0 +1,71 @@
+/* PURPOSE
+ * Keep the account form and its satellite image together in a window sized to the screen.
+ * SUMMARY
+ * The form scrolls within the dialog on short screens. The image keeps its left column as the window narrows.
+ * THE DETAIL, FOR DEVELOPERS
+ * The native dialog supplies the top layer and focus boundary. Its inner card supplies the grid.
+ */
+.dialog {
+  width: min(51rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 20px 80px rgb(20 17 17 / .28);
+}
+.dialog::backdrop {
+  background: rgb(22 24 23 / .48);
+  backdrop-filter: blur(3px);
+}
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1fr);
+}
+.landscape { background: url("/sources/sentinel2.jpg") 54% center / cover; }
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: clamp(1.5rem, 3.3vw, 3rem);
+}
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.close:hover { color: var(--color-ink); background: var(--color-surface); }
+.title {
+  border-top: 1px solid var(--color-line);
+  padding-top: 1.5rem;
+  margin-top: .75rem;
+  font-size: clamp(1.625rem, 2.4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.content input { background: var(--color-surface); }
+.content form { gap: 1rem; }
+.content button[type="submit"] { align-self: stretch; }
+.content > p { font-size: var(--text-13); line-height: 1.55; }
+/* Give the form enough room to type at phone widths while keeping the photograph on the left. */
+@media (max-width: 52rem) {
+  .card { grid-template-columns: clamp(3.25rem, calc(50vw - 7.5rem), 21.5rem) minmax(0, 1fr); }
+  .content { padding: clamp(1rem, 3.5vw, 2rem); min-width: 0; }
+  .masthead { gap: .25rem; }
+  .masthead :global(.brand-signature) { min-width: 0; max-width: 100%; }
+}
+@media (max-height: 42rem) {
+  .title { padding-top: .875rem; margin-top: 0; }
+}

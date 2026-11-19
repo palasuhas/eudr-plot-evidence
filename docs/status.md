@@ -8,6 +8,8 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **Interface update ([PR #15](https://github.com/palasuhas/eudr-plot-evidence/pull/15)).** The app includes the selected brand kit, illustrated source cards, a searchable country overview and the Next steps guide. The local review includes compact drawing tools and a split account popup. Sign-up, saving a plot and finding its result after signing back in were verified on the local development database. See [the review record](plans/6-redesign/redesign-tasks.md#interface-autorun-19-november-2026) for checks and outstanding owner decisions.
+
 - **Deforest Lens v1 is live** at https://eudr-plot-evidence.vercel.app, from `main`: plan 4 through
   [PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9) at `4201094` and
   [PR #11](https://github.com/palasuhas/eudr-plot-evidence/pull/11) at `51a80e1` (2026-11-19),
@@ -36,7 +38,7 @@ is in [`archive/status.md`](archive/status.md).
   slides on `task/finish/25-presentation` were renamed the same day; the private "Inside S3"
   artifact and the atlas's project section still say S3.
 - **Live:** Vercel reported its deployment of `e5a995d` (PR #14, after PR #13 at `5476923`)
-  complete on 2026-11-19. Production runs `0f19f6c`, today's `main` (Vercel's status on the commit,
+  complete on 2026-11-19. Before PR #15, production ran `0f19f6c` (Vercel's status on the commit,
   2026-11-19), `/api/health` answers 200, and the owner looked at the live site the same evening. Before that, production ran `4201094`'s app code, and the commits
   between changed only docs and task 24's two live check scripts. The live checks passed on 2026-11-19 (`/setup-check` shows
   `production`, task 19's full browser run, pictures, plot and spot lookups, all six rate limits, a
@@ -94,7 +96,7 @@ is in [`archive/status.md`](archive/status.md).
   as P6V- in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16).
   The plot, spot and country results read word for word as before the redesign, against the live
   JRC server, and the phone check passed live. The owner approved the colours from screenshots of
-  the final build, not on the live app. Tasks 7, 12 to 16 wait on the owner. **Tasks 11 and 10
+  the final build, not on the live app. PR #15 adds tasks 7, 12, 14 and 15 and records the browser checks for task 16. Task 13 (Settings) awaits a separate plan. **Tasks 11 and 10
   were built on 2026-11-19 and merged into `main` through [PR #12](https://github.com/palasuhas/eudr-plot-evidence/pull/12) at `9c269b4` the same day:** the About page, in the
   words the owner approved on 2026-11-18 ([`about-words.md`](plans/6-redesign/about-words.md)); and,
   with plan 5's task 6, My plots as a searchable table beside a reading pane, sign-in as a card, one
@@ -148,8 +150,8 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 | 8 | Sign-in returns to the page it came from; no empty sign-in form when signed in (PR #12, N2 and N3) | Done: merged through PR #14, sign-up too. |
 | 9 | The owner reads the README and the architecture page (plan 4, task 22) | Graders read the README. The owner reads both before the push to the submission repo (owner, 2026-11-19). |
 | 10 | GitHub's rule on `main` (plan 7, task 5) | Done: ruleset *Protect main*, proven, 2026-11-19. |
-| 11 | The three source pictures, then the review on a real screen and phone (plan 6, tasks 7 and 16) | The review needs the pictures first. |
-| 12 | The Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14) | The biggest new work; each needs the owner's words, and Settings needs a plan of its own. |
+| 11 | The three source pictures, then the review on a real screen and phone (plan 6, tasks 7 and 16) | Illustrations and automated browser checks are in PR #15. Physical-device and screen-reader review remain open. |
+| 12 | The Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14) | Next steps and Country overview are in PR #15. Their wording is available for review. Settings needs its own plan. |
 | 13 | The rest of plan 7, stronger fences for the coding agent | Eleven tasks, several the owner's. |
 | 14 | One request helper for the whole-file lookup; the unused `too-large` rule (plan 4, P4R-6 and P4R-11) | Done: merged through PR #14. |
 | 15 | Ask Neon how long a deleted file stays recoverable (plan 4, SA10-6) | One email, then one sentence on the privacy page. |

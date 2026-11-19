@@ -50,6 +50,7 @@
 }
 
 @theme {
+  --brand-signature: url("/brand/pine-rose.svg");
   --color-*: initial;
   /* Layers, from the page up. */
   /* Canvas and surface are the mockups' warm ivory (plan 6, P6D-10); the two upper layers are
@@ -82,8 +83,9 @@
    * naming its map (plan 6, P6D-21). Not the error red, which means the app refused or failed. */
   --color-result-green: #2f6a2a;
   --color-result-red: #a8321e;
-  /* The main button's gradient, aubergine into berry, the same in both modes, with white words on
-   * both ends (plan 6, P6D-3). */
+  /* Light actions use aubergine into berry. Dark actions echo the mark’s lower-left glow. */
+  --background-image-action: linear-gradient(90deg, var(--color-gradient-from), var(--color-gradient-to));
+  --background-image-action-edge: linear-gradient(90deg, var(--color-edge-from), var(--color-edge-to));
   --color-gradient-from: #4a2a55;
   --color-gradient-to: #a44562;
   --color-on-gradient: #ffffff;
@@ -163,6 +165,7 @@
  * approve (plan 6, task 1; redesign-questions.md Q2). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --brand-signature: url("/brand/night-moss.svg");
     --color-canvas: #171410;
     --color-surface: #25221c;
     --color-raised: #2f2f2d;
@@ -180,8 +183,12 @@
     --color-confirm: #45b674;
     --color-result-green: #6fbf6a;
     --color-result-red: #f08a6e;
-    --color-edge-from: #c9a2d6;
-    --color-edge-to: #e891a6;
+    --color-gradient-from: #376951;
+    --color-gradient-to: #294b6a;
+    --color-edge-from: #91baa1;
+    --color-edge-to: #88acc9;
+    --background-image-action: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-gradient-from), var(--color-gradient-to));
+    --background-image-action-edge: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-edge-from), var(--color-edge-to));
     --color-hover: rgb(240 230 232 / 0.06);
     --color-rim: #4a443b;
     --shadow-card: none;
@@ -191,6 +198,7 @@
 }
 
 :root[data-theme="dark"] {
+  --brand-signature: url("/brand/night-moss.svg");
   --color-canvas: #171410;
   --color-surface: #25221c;
   --color-raised: #2f2f2d;
@@ -208,8 +216,12 @@
   --color-confirm: #45b674;
   --color-result-green: #6fbf6a;
   --color-result-red: #f08a6e;
-  --color-edge-from: #c9a2d6;
-  --color-edge-to: #e891a6;
+  --color-gradient-from: #376951;
+  --color-gradient-to: #294b6a;
+  --color-edge-from: #91baa1;
+  --color-edge-to: #88acc9;
+  --background-image-action: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-gradient-from), var(--color-gradient-to));
+  --background-image-action-edge: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-edge-from), var(--color-edge-to));
   --color-hover: rgb(240 230 232 / 0.06);
   --color-rim: #4a443b;
   --shadow-card: none;
@@ -220,7 +232,7 @@
 /* The main button's fill: aubergine into berry, an even blend (plan 6, P6D-3, which drops plan 5's
  * measured 11% split). A utility, so the disabled state's `bg-none` can take it away. */
 @utility bg-gradient-main {
-  background-image: linear-gradient(90deg, var(--color-gradient-from), var(--color-gradient-to));
+  background-image: var(--background-image-action);
 }
 
 /* The second-choice button's gradient edge, as Odyss's `edge-gradient` draws it: the fill clipped
@@ -232,7 +244,7 @@
   background:
     linear-gradient(var(--wash, transparent), var(--wash, transparent)) padding-box,
     linear-gradient(var(--fill, var(--color-surface)), var(--fill, var(--color-surface))) padding-box,
-    linear-gradient(90deg, var(--color-edge-from), var(--color-edge-to)) border-box;
+    var(--background-image-action-edge) border-box;
 }
 
 /* The focus ring shows only while the keyboard is in use, which :focus-visible already means. */
@@ -328,7 +340,7 @@ details.fold[open] > summary [data-chevron] {
  * only fades. `overlay` and allow-discrete keep it in the top layer and displayed for its whole
  * exit. */
 dialog,
-[popover] {
+[popover]:not([role="tooltip"]) {
   transition-property: opacity, transform, overlay, display;
   transition-duration: var(--duration-exit);
   transition-timing-function: var(--ease-out);
@@ -340,14 +352,14 @@ dialog {
   transform: translateY(4px) scale(0.98);
 }
 dialog[open],
-[popover]:popover-open {
+[popover]:not([role="tooltip"]):popover-open {
   transition-duration: var(--duration-enter);
   opacity: 1;
   transform: none;
 }
 @starting-style {
   dialog[open],
-  [popover]:popover-open {
+  [popover]:not([role="tooltip"]):popover-open {
     opacity: 0;
     transform: translateY(4px);
   }
@@ -514,6 +526,7 @@ body {
   }
   /* The result pane (400 wide) and the phone's sheet (a fixed dialog capped in height) hold the
    * result on screen; on paper the result takes the page (review P5R-1, P5R-2). */
+  html[data-printing] body,
   html[data-printing] body :has([data-print-target]) {
     overflow: visible !important;
     height: auto !important;
@@ -527,10 +540,34 @@ body {
     border: 0 !important;
     max-width: none !important;
   }
+  /* The map grid reserves a row for the on-screen map. Let the evidence itself
+   * determine the paper height so that the grid cannot add an empty page. */
+  html[data-printing] main.workspace {
+    display: block;
+  }
   html[data-printing] [data-print-target] {
     border: 0;
     padding: 0;
     gap: 0.6rem;
+  }
+  /* Screen cards have room for browsing. Use report spacing when printing the same evidence. */
+  html[data-printing] [data-print-target] {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  html[data-printing] [data-print-target] [data-line] {
+    padding: 2mm 0;
+    border: 0;
+    border-top: 1px solid var(--color-line);
+    gap: 1mm;
+  }
+  html[data-printing] [data-print-target] [data-source] {
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  html[data-printing] [data-print-target] :is(td, th) {
+    padding-block: .6mm;
   }
   html[data-printing] [data-print-target] a[href^="http"]::after {
     content: " (" attr(href) ")";
@@ -546,4 +583,60 @@ body {
     max-height: 70mm;
     width: auto;
   }
+}
+
+/* Exact wordmark artwork from the two selected brand masters. */
+.brand-signature {
+  display: inline-block;
+  width: 10rem;
+  height: 1.75rem;
+  background: var(--brand-signature) left center / contain no-repeat;
+}
+
+.rail-shell {
+  padding: 1.1rem .75rem max(1rem, env(safe-area-inset-bottom));
+}
+
+[data-drawer]::backdrop {
+  background: rgb(12 15 14 / .34);
+}
+
+/* Keep the switch aligned with the heading on wide screens and the menu on phones.
+ * The footer is a sibling of the scroll pane, so it never covers the final row. */
+.app-theme-corner {
+  position: fixed;
+  z-index: 15;
+  top: max(1.25rem, env(safe-area-inset-top));
+  right: max(1.5rem, env(safe-area-inset-right));
+  display: flex;
+}
+.app-mobile-nav {
+  padding-inline: max(.75rem, env(safe-area-inset-left)) 6.5rem;
+}
+.app-mobile-nav .brand-signature { width: clamp(7rem, 36vw, 10rem); }
+.app-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 2.75rem;
+  padding: .25rem 1rem max(.25rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-canvas);
+  color: var(--color-muted);
+  font-size: var(--text-12);
+}
+.app-footer > a { display: inline-flex; align-items: center; min-height: 2rem; }
+.app-footer > span:first-child svg { width: .9rem; height: .9rem; }
+@media (width < 768px) {
+  .app-theme-corner {
+    top: max(.875rem, env(safe-area-inset-top));
+    right: max(.875rem, env(safe-area-inset-right));
+  }
+}
+@media (width >= 768px) {
+  [data-pane] main > h1:first-child,
+  [data-pane] main > header:first-child h1,
+  [data-pane] .area-head h1 { padding-inline-end: 5.5rem; }
 }

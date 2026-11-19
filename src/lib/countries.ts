@@ -30,6 +30,7 @@
  * → ../../docs/plans/3-plot-lookup/plot-lookup-tasks.md
  */
 import 'server-only'
+import { resultLabels } from './labels'
 import data from './countries-data.json' with { type: 'json' }
 import { NOT_AVAILABLE } from './wording'
 
@@ -116,4 +117,19 @@ export function lookupCountry(input: unknown): { answer: CountryAnswer } | { err
       sources: { eu: EU_RISK_SOURCE, tmf: TMF_COUNTRY_SOURCE, hansen: HANSEN_COUNTRY_SOURCE },
     },
   }
+}
+
+/** Keep aliases and annual observations on the server when listing countries. */
+export function countryDirectory(query: string) {
+  const search = normalise(query)
+  if (query.trim() && !search) return []
+  const exact = INDEX.get(search)
+  return Object.entries(COUNTRIES).flatMap(([code, country]) => {
+    const names = [code, country.name, country.euName ?? '', ...country.aliases]
+    if (!names.some(name => normalise(name).includes(search))) return []
+    const result = lookupCountry(code)
+    if ('error' in result) return []
+    const label = resultLabels({ country: result.answer.hansen }).hansen
+    return [{ code, name: country.name, risk: country.risk, label }]
+  }).sort((a, b) => Number(b.code === exact) - Number(a.code === exact) || a.name.localeCompare(b.name, 'en'))
 }

@@ -5,7 +5,7 @@
  *
  *   Odyss's private repository at commit 9711aa9 (9711aa93a5eef94aa7eacdb25278cd0968ece9c7), copied whole by the owner's
  *   decision P6D-9 ("The design and code should be exactly the same for odyss and this app").
- *   Changed: only this app's colour, size and corner names in place of Odyss's. Every
+ *   Adapted to this app's tokens and measured against the visible viewport. Every
  *   "→" path and dated note below is Odyss's and points into that repository, not this one;
  *   a pointer to its docs is written as a plain name, as this repo's link check reads them.
  *   → ../../docs/plans/6-redesign/redesign-questions.md
@@ -42,79 +42,92 @@
  * → Odyss's docs/decisions/components.md, section "an icon button's name is a tooltip of our own"
  */
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useExit } from "@/components/useExit";
 
 /** The top-layer element a control sits in, if any. `:popover-open` throws in a browser that
  *  does not know it (Safari before 17, Firefox before 125), which once broke every tooltip
  *  there, so it is asked for on its own and a bare `[popover]` stands in. */
-export function topLayer(el: Element): Element | null {
-  const dialog = el.closest("dialog[open]");
-  if (dialog) return dialog;
+function topLayer(el: Element): Element | null {
   try {
-    return el.closest("[popover]:popover-open");
+    return el.closest("dialog[open], [popover]:popover-open");
   } catch {
-    return el.closest("[popover]");
+    return el.closest("dialog[open], [popover]");
   }
 }
 
 export function Tooltip({
   text,
   className = "inline-flex",
-  side = "top",
   children,
 }: {
   text: string;
   className?: string;
-  /** `right` for the collapsed rail's icons: centred above a 56px strip at the window's left
-   *  edge, a long name ran off the screen (reported 2026-10-13). → ./Nav.tsx */
-  side?: "top" | "right";
   children: ReactNode;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [at, setAt] = useState<{ x: number; y: number; below: boolean; right: boolean; into: Element } | null>(null);
-  const show = () => {
-    const el = ref.current;
-    // Nothing to say, nothing to draw: an empty label would be a black chip.
-    if (!el || !text) return;
-    // A `contents` wrapper has no box of its own, so it is placed from what it wraps.
-    const rect = (className === "contents" ? (el.firstElementChild ?? el) : el).getBoundingClientRect();
-    const into = topLayer(el) ?? document.body;
-    // Below when there is no room above: the theme switch sits 20px from the window's top, and
-    // its tooltips were cut off there (reported 2026-10-09). 40px is a tooltip and its gap.
-    const below = rect.top < 40;
-    if (side === "right") setAt({ x: rect.right, y: rect.top + rect.height / 2, below: false, right: true, into });
-    else setAt({ x: rect.left + rect.width / 2, y: below ? rect.bottom : rect.top, below, right: false, into });
-  };
-  const hide = () => setAt(null);
+  const [host, setHost] = useState<Element | null>(null);
   const box = useRef<HTMLSpanElement>(null);
-  /** A fade, in and out, at the state length: a tooltip comes with every hover, and a rise on
-   *  every hover is motion with no news. → ./useExit.ts */
-  const tip = useExit(at);
-  // Kept 8px inside the window, before it is painted: centred on a control near the edge, a
-  // long one ran off it (reported 2026-10-14, a Place names tick). A margin, so the translate
-  // that centres it and its fade are left as they are. `text` too: a tip whose words change
-  // under the pointer (*Expand* to *Back to the column*) changes width.
+  const tip = useExit(host);
+  const show = () => {
+    if (ref.current && text) setHost(topLayer(ref.current) ?? document.body);
+  };
+  const hide = () => setHost(null);
+
   useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    el.style.marginLeft = "0px";
-    const { left, right } = el.getBoundingClientRect();
-    const over = right - (window.innerWidth - 8);
-    el.style.marginLeft = `${over > 0 ? -over : Math.max(0, 8 - left)}px`;
-  }, [tip.shown, text]);
-  // Placed once, `fixed`, so a scroll would leave it behind; it goes instead.
-  useEffect(() => {
-    if (!at) return;
+    const label = box.current;
+    const wrapper = ref.current;
+    if (!tip.shown || !label || !wrapper) return;
+    const anchor = wrapper.firstElementChild ?? wrapper;
+    // A manual popover floats above clipped panels, including when the trigger is in a dialog.
+    label.showPopover?.();
+    const viewport = window.visualViewport;
+    const inset = 8;
+    const gap = 6;
+    function place() {
+      if (!label) return;
+      const left = (viewport?.offsetLeft ?? 0) + inset;
+      const top = (viewport?.offsetTop ?? 0) + inset;
+      const right = left + (viewport?.width ?? document.documentElement.clientWidth) - 2 * inset;
+      const bottom = top + (viewport?.height ?? document.documentElement.clientHeight) - 2 * inset;
+      label.style.maxWidth = `${Math.max(1, right - left)}px`;
+      const trigger = anchor.getBoundingClientRect();
+      const { width, height } = label.getBoundingClientRect();
+      const above = trigger.top - gap - top;
+      const below = bottom - trigger.bottom - gap;
+      const y = above >= height || above >= below ? trigger.top - gap - height : trigger.bottom + gap;
+      label.style.left = `${Math.max(left, Math.min(trigger.left + (trigger.width - width) / 2, right - width))}px`;
+      label.style.top = `${Math.max(top, Math.min(y, bottom - height))}px`;
+    }
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(label);
+    observer.observe(anchor);
+    if (wrapper !== anchor) observer.observe(wrapper);
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") hide(); };
+    document.addEventListener("keydown", escape);
+    document.addEventListener("transitionend", place);
     window.addEventListener("scroll", hide, true);
-    return () => window.removeEventListener("scroll", hide, true);
-  }, [at]);
+    window.addEventListener("resize", place);
+    viewport?.addEventListener("resize", place);
+    viewport?.addEventListener("scroll", place);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("transitionend", place);
+      window.removeEventListener("scroll", hide, true);
+      window.removeEventListener("resize", place);
+      viewport?.removeEventListener("resize", place);
+      viewport?.removeEventListener("scroll", place);
+    };
+  }, [tip.shown, text]);
   return (
     <span
       ref={ref}
       className={className}
-      onPointerEnter={show}
+      onPointerEnter={(event) => { if (event.pointerType !== "touch") show(); }}
+      onPointerDown={hide}
       onPointerLeave={hide}
       // The keyboard's focus only: a tap focuses the button after its `pointerleave`, which
       // left the tooltip stuck on a phone.
@@ -126,31 +139,20 @@ export function Tooltip({
         }
       }}
       onBlur={hide}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") hide();
-      }}
     >
       {children}
       {tip.shown &&
         createPortal(
-          // `w-max`, capped at the window less its 8px margins: one line, as before, until the
-          // words are wider than the window, then they wrap (the step rail's, review of PR #63).
-          // `translate` lifts it by its own height and centres it; `rise` animates
-          // `transform`, a separate property, so the two compose. 6px from the control.
           <span
             ref={box}
+            popover="manual"
             role="tooltip"
-            style={
-              tip.shown.right
-                ? { left: tip.shown.x + 6, top: tip.shown.y }
-                : { left: tip.shown.x, top: tip.shown.below ? tip.shown.y + 6 : tip.shown.y - 6 }
-            }
             onTransitionEnd={tip.done}
-            className={`pointer-events-none fixed z-50 transition-opacity starting:opacity-0 ${tip.leaving ? "opacity-0" : ""} ${tip.shown.right ? "-translate-y-1/2" : tip.shown.below ? "-translate-x-1/2" : "-translate-x-1/2 -translate-y-full"} w-max max-w-[calc(100vw-1rem)] rounded-tip bg-ink px-2 py-1 text-12 text-canvas shadow-(--shadow-card)`}
+            className={`pointer-events-none fixed inset-auto m-0 w-max rounded-tip border-0 bg-ink px-2 py-1 text-12 text-canvas shadow-(--shadow-card) transition-opacity starting:opacity-0 [overflow-wrap:anywhere] ${tip.leaving ? "opacity-0" : ""}`}
           >
             {text}
           </span>,
-          tip.shown.into,
+          tip.shown,
         )}
     </span>
   );

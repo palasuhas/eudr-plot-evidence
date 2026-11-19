@@ -90,7 +90,7 @@ export function Busy({ since, idle, busy }: { since: number | null; idle: ReactN
     <span className="inline-grid">
       <span className={`col-start-1 row-start-1 ${working ? "invisible" : ""}`}>{idle}</span>
       <span aria-hidden={!working} className={`col-start-1 row-start-1 text-center ${working ? "" : "invisible"}`}>
-        {busy}
+        <span data-busy-word>{busy}</span>
         {long && elapsed !== null && (
           <span aria-live="off" className="tabular-nums">
             {" "}
@@ -98,7 +98,7 @@ export function Busy({ since, idle, busy }: { since: number | null; idle: ReactN
           </span>
         )}
       </span>
-      <span aria-hidden className="invisible col-start-1 row-start-1 tabular-nums">
+      <span aria-hidden data-busy-reserve className="invisible col-start-1 row-start-1 tabular-nums">
         {busy} 00s
       </span>
     </span>

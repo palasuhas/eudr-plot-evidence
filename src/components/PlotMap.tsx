@@ -47,14 +47,14 @@
  *   plot
  *     The looked-up plot's polygons, from the server's answer, so what is outlined is what was
  *     measured. Its area tag is a MapLibre marker pinned above the plot's northernmost corner.
- *   raster-saturation
- *     The background style's picture layers (the low-zoom relief) are greyed by half; its
- *     vector colours are left as OpenFreeMap draws them.
+ *   overviewStyle
+ *     Reduces relief and local labels at world scale. The plot, its handles and
+ *     the returned geometry are separate layers, added after the basemap.
  *
  * → ./PlotLookup.tsx, ../lib/basemap.ts, ../proxy.ts
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
+import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type TransformStyleFunction } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
@@ -92,6 +92,30 @@ const isPlot = (f: { geometry: { type: string }; properties: Record<string, unkn
 
 /** The plot's outline, thicker than any line the background map draws. */
 const PLOT_LINE = 3;
+
+/** Keep the original geometry, language rules and attributions. At world scale
+ * the country names and boundaries are the landmarks, as in the lookup mockup. */
+const overviewStyle: TransformStyleFunction = (_previous, style) => ({
+  ...style,
+  layers: style.layers.map((layer) => {
+    if (layer.type === "background") {
+      return { ...layer, paint: { ...layer.paint, "background-color": "#f1ece2" } };
+    }
+    if (layer.type === "fill" && layer["source-layer"] === "water") {
+      return { ...layer, paint: { ...layer.paint, "fill-color": "#b6d1dc" } };
+    }
+    if (layer.type === "raster") {
+      return { ...layer, paint: { ...layer.paint, "raster-saturation": -0.7, "raster-opacity": 0.13 } };
+    }
+    if (layer.type === "symbol" && /country/i.test(layer.id)) {
+      return { ...layer, paint: { ...layer.paint, "text-color": "#313330", "text-halo-color": "#f5f1e9", "text-halo-width": 1.1 } };
+    }
+    if (layer.type === "symbol" && (layer.minzoom ?? 0) < 3) {
+      return { ...layer, minzoom: 3 };
+    }
+    return layer;
+  }),
+});
 
 /** The box round a set of corners, as [west, south, east, north]. A reduce, not Math.min(...),
  *  which overflows the stack on a large file. */
@@ -132,15 +156,13 @@ export default function PlotMap({
     const created = new MapLibre({
       container: container.current!,
       style: `${origin}/api/basemap/styles/liberty`,
-      center: [-20, 0],
-      zoom: 1,
+      transformStyle: overviewStyle,
+      center: [5, 18],
+      zoom: Math.max(1, Math.log2(container.current!.clientWidth / 512) + 0.03),
       transformRequest: (url) => ({ url: url.startsWith("/") ? origin + url : url }),
     });
     created.addControl(new NavigationControl({ showCompass: false }), "top-right");
     created.on("load", () => {
-      for (const layer of created.getStyle().layers) {
-        if (layer.type === "raster") created.setPaintProperty(layer.id, "raster-saturation", -0.5);
-      }
       created.addSource("file", { type: "geojson", data: EMPTY });
       created.addSource("plot", { type: "geojson", data: EMPTY });
       const accent = getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() as `#${string}`;
@@ -211,15 +233,16 @@ export default function PlotMap({
     map.current!.fitBounds(box(corners), { padding: 40, maxZoom: 16, duration: 0 });
   }, [preview, ready]);
 
-  /* The looked-up plot: outlined, zoomed to, and its area pinned above its northernmost corner. */
+  /* The looked-up plot: outlined, zoomed to, and its area centred above its bounds. */
   useEffect(() => {
     const source = map.current?.getSource<GeoJSONSource>("plot");
     if (!ready || !source) return;
     if (!plot) return void source.setData(EMPTY);
     source.setData({ type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: plot.polygons } });
     const corners = plot.polygons.flat(2) as [number, number][];
-    map.current!.fitBounds(box(corners), { padding: 64, maxZoom: 16, duration: 0 });
-    const top = corners.reduce((a, b) => (b[1] > a[1] ? b : a));
+    const bounds = box(corners);
+    map.current!.fitBounds(bounds, { padding: 64, maxZoom: 16, duration: 0 });
+    const top: [number, number] = [(bounds[0] + bounds[2]) / 2, bounds[3]];
     const tag = document.createElement("span");
     tag.dataset.areaTag = "";
     tag.className = "pointer-events-none rounded-tip bg-overlay px-2 py-1 text-12 font-medium text-ink shadow-float";

@@ -1,0 +1,261 @@
+/*
+ * PURPOSE
+ * Keep the map, the way into a lookup and the returned evidence legible together.
+ *
+ * SUMMARY
+ * The picker has five equal places. On a wide screen a result shares the map's
+ * width. The country view uses the same space for its source tables.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ * The workspace keeps globals.css's named grid areas. CountryResult also appears
+ * on a reading page, so its card styles belong to the component itself.
+ */
+.workspace {
+  --inset: clamp(1.25rem, 2.2vw, 2.5rem);
+  --map-inset: clamp(1rem, 1.5vw, 1.75rem);
+  background: var(--color-canvas);
+  align-content: start;
+}
+
+.head {
+  padding: clamp(1.25rem, 2vw, 2rem) var(--inset) 0;
+}
+
+.title, .countryHead h1, .countryHead h2 {
+  color: var(--color-ink);
+  font-weight: 750;
+  letter-spacing: -.044em;
+  line-height: 1.1;
+}
+
+.title { font-size: clamp(2rem, 2.65vw, 2.65rem); }
+.description { margin-top: .55rem; font-size: var(--text-15); color: var(--color-body); }
+.ways { min-width: 0; padding: 1.3rem var(--inset) 1.15rem; }
+
+.switcher {
+  display: grid;
+  width: min(100%, 34rem);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+  background: var(--color-surface);
+}
+
+.switcher label {
+  min-width: 0;
+  min-height: 2.3rem;
+  justify-content: center;
+  padding-inline: .25rem;
+  font-size: var(--text-15);
+}
+
+.switcher label:has(:checked) { font-weight: 650; }
+.workspace :global(.area-strip) { padding: 0 var(--inset); align-items: end; }
+.workspace :global(.area-strip) [role="toolbar"] { align-self: center; gap: .6rem; }
+.workspace [role="toolbar"] button[aria-pressed] {
+  min-height: 2.35rem;
+  padding-inline: .9rem;
+  border-color: var(--color-line);
+  background-color: var(--color-surface);
+}
+.workspace [role="toolbar"] button[aria-pressed="true"] {
+  background-color: var(--color-raised);
+  border-color: var(--color-outline);
+}
+.workspace [role="toolbar"] button[aria-pressed]:hover { border-color: var(--color-outline); }
+.workspace [data-look-up] { min-width: 9.5rem; min-height: 2.6rem; font-size: var(--text-15); }
+.workspace [data-look-up]:disabled { background-color: var(--color-overlay); }
+.workspace :global(.area-status)[role="alert"] { padding-inline: var(--inset); }
+.statusSpace { min-height: 1.45rem; }
+
+.map {
+  margin: 0 var(--map-inset) var(--map-inset);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background-color: var(--color-surface);
+}
+.hint {
+  position: absolute;
+  pointer-events: none;
+  bottom: 1.1rem;
+  left: 1.1rem;
+  max-width: min(26rem, calc(100% - 2.2rem));
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  padding: .65rem .9rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-body);
+  font-size: var(--text-13);
+}
+.map :global(.maplibregl-ctrl-top-right) { top: .3rem; right: .3rem; }
+.map :global(.maplibregl-ctrl-group) { overflow: hidden; border-radius: var(--radius-control); }
+.map [data-area-tag] { padding: .45rem .75rem; font-size: var(--text-15); background-color: var(--color-surface); }
+
+.resultPane {
+  width: clamp(18rem, 34vw, 35rem);
+  margin: 0 var(--map-inset) var(--map-inset) 0;
+  border-radius: 16px;
+  background: var(--color-surface);
+  --tile: var(--color-raised);
+  --fill: var(--color-surface);
+}
+.resultPane > div:last-child { padding-inline: 1rem; }
+.workspace:has(.resultPane) .map { margin-right: .75rem; }
+.plotResult { gap: .8rem; }
+.plotSize { font-weight: 600; font-size: var(--text-15); color: var(--color-ink); }
+.plotResult [data-line], .countryResult [data-table], .countryResult [data-background] {
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  padding: clamp(.95rem, 1.4vw, 1.35rem);
+  gap: .65rem;
+}
+.plotResult [data-line="gfc2020"] > :global(.font-medium) {
+  font-size: var(--text-17);
+  line-height: 1.45;
+}
+.plotResult [data-line="gfc2020"] [data-label="grey"] {
+  padding-block: .3rem;
+  background: var(--color-overlay);
+  font-weight: 600;
+}
+.plotResult [data-source], .countryResult [data-source] {
+  border-top: 1px solid var(--color-line);
+  padding-top: .75rem;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+.plotResult th, .countryResult th { font-weight: 650; }
+.plotResult td, .countryResult td { padding-block: .5rem; }
+
+.countryField { width: min(100%, 21rem); }
+.countryScroll { padding: 0 var(--map-inset) var(--map-inset); }
+.countryResult { gap: .9rem; }
+.countryHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .65rem 1rem;
+  border-block-end: 1px solid var(--color-line);
+  padding: .35rem .1rem .85rem;
+}
+.countryHead h1 { font-size: clamp(2rem, 2.65vw, 2.65rem); }
+.countryHead h2 { font-size: var(--text-24); }
+.tables { display: grid; gap: 1rem; }
+.tables h2, .tables h3 { color: var(--color-ink); font-size: var(--text-17); font-weight: 700; }
+.countryResult [data-table] > table { margin-block: .3rem; }
+.countryResult [data-table] [data-source] { margin-top: auto; }
+.countryScroll .countryResult { --tile: var(--color-surface); }
+
+/* Keep the map and its reading pane usable when browser chrome or the footer
+ * takes up more room. In a short window the containing pane can scroll. */
+main.workspace {
+  height: 100%;
+  grid-template-rows: auto auto auto auto minmax(16rem, 1fr);
+}
+.workspace .map { min-height: 0; }
+
+@media (width >= 1024px) {
+  .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (width < 1024px) {
+  .hint { bottom: 2.1rem; }
+}
+
+@media (width < 768px) {
+  .workspace { --inset: 1.1rem; --map-inset: .7rem; }
+  .description { line-height: 1.45; }
+  .ways { padding-block: 1rem .8rem; }
+  .switcher label { font-size: var(--text-13); }
+  .workspace :global(.area-strip) { gap: .65rem; }
+  .workspace :global(.area-strip) [role="toolbar"] { gap: .35rem; }
+  .workspace [role="toolbar"] button[aria-pressed] { min-height: 2rem; padding-inline: .65rem; }
+  .workspace [data-look-up] { min-height: 2.3rem; min-width: 8rem; }
+  .workspace :global(.area-strip) label:has(input[inputmode="decimal"]) { flex: 1 1 7rem; }
+  .statusSpace { min-height: .85rem; }
+  .map { border-radius: var(--radius-panel); }
+  .map > div { position: absolute; inset: 0; }
+  .hint { max-width: calc(100% - 1.4rem); left: .7rem; bottom: 3.35rem; padding: .55rem .75rem; }
+  .countryField { flex: 1 1 10rem; }
+  .countryResult { gap: .75rem; }
+}
+
+@media (height < 37rem) {
+  main.workspace { height: auto; grid-template-rows: auto auto auto auto auto; }
+  .workspace .map { min-height: 18rem; }
+  .resultPane { max-height: 21rem; }
+}
+
+/* The preview pane can be narrow even on a desktop. Measure the drawing strip
+ * itself so the map gains the same room as it does on a phone. */
+.drawStrip { container: drawing / inline-size; }
+.modeTools { display: flex; align-items: center; gap: inherit; }
+.clearIcon { display: none; }
+@container drawing (max-width: 49rem) {
+  .toolLabel { display: none; }
+  .clearIcon { display: inline-flex; }
+  .workspace .drawStrip [role="toolbar"] { flex-wrap: nowrap; gap: .25rem; }
+  .drawStrip [role="toolbar"] > span[aria-hidden] { display: none; }
+  .modeTools {
+    gap: 0;
+    padding: 2px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+  }
+  .workspace .modeTools button[aria-pressed] {
+    width: clamp(2.25rem, 10cqi, 2.75rem);
+    height: 2.5rem;
+    min-height: 0;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+  }
+  .workspace .modeTools button[aria-pressed="true"] {
+    border-color: var(--color-outline);
+    background: var(--color-raised);
+  }
+  .workspace .modeTools button:hover, .workspace .clearTool:not(:disabled):hover { background: var(--color-hover); }
+  .workspace .clearTool { width: 2.25rem; height: 2.5rem; justify-content: center; }
+  .workspace .clearTool:disabled { color: var(--color-faint); }
+  .workspace .drawStrip [data-look-up] { min-width: 0; padding-inline: clamp(.65rem, 3cqi, 1.25rem); }
+}
+
+@media (max-width: 26rem) {
+  .workspace .drawStrip { padding-inline: .7rem; column-gap: .375rem; }
+}
+@container drawing (max-width: 26rem) {
+  .workspace .drawStrip [data-look-up] {
+    width: clamp(4.75rem, 24cqi, 6.75rem);
+    padding-inline: .4rem;
+  }
+  .drawStrip [data-busy-reserve] { display: none; }
+  /* A small progress indicator leaves room for the elapsed seconds during longer lookups.
+   * The full working label stays available to a screen reader. */
+  .drawStrip [data-busy-word] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .drawStrip [aria-hidden="false"]:has(> [data-busy-word])::before {
+    content: "";
+    display: inline-block;
+    width: .9rem;
+    height: .9rem;
+    vertical-align: -.1rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: lookup-spin .8s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drawStrip [aria-hidden="false"]:has(> [data-busy-word])::before { animation: none; }
+  }
+}
+
+@keyframes lookup-spin { to { transform: rotate(1turn); } }

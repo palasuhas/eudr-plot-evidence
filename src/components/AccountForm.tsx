@@ -47,14 +47,15 @@ const SENTENCES: Record<string, string> = {
 const OTHERWISE = "That did not work. Try again in a moment.";
 
 /* then: a path ../lib/sign-in-path.ts's ownPath already checked on the server (review PR12-N2). */
-export function AccountForm({ mode, then = "/" }: { mode: "sign-in" | "sign-up"; then?: string }) {
+export function AccountForm({ mode, then = "/", intercepted }: { mode: "sign-in" | "sign-up"; then?: string; intercepted: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const form = new FormData(element);
     const body = { email: String(form.get("email")), password: String(form.get("password")), ...(mode === "sign-up" ? { name: "" } : {}) };
     setBusy(true);
     setError(null);
@@ -65,8 +66,16 @@ export function AccountForm({ mode, then = "/" }: { mode: "sign-in" | "sign-up";
         body: JSON.stringify(body),
       });
       if (response.ok) {
-        router.push(then);
-        router.refresh();
+        if (!element.isConnected || !element.closest("dialog:modal")) {
+          router.refresh();
+        } else if (intercepted) {
+          // Refresh the restored workspace after Back activates its history entry.
+          window.addEventListener("popstate", () => router.refresh(), { once: true });
+          router.back();
+        } else {
+          router.replace(then);
+          router.refresh();
+        }
         return;
       }
       const answer = await response.json().catch(() => ({}));

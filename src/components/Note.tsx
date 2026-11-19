@@ -54,7 +54,7 @@ export function Note({ name, children }: { name: string; children: ReactNode }) 
         onToggle={(event) => {
           if (event.newState === "open") place(event.currentTarget);
         }}
-        className="fixed inset-auto m-0 max-w-80 rounded-control bg-overlay p-3 text-13 text-body shadow-float"
+        className="fixed inset-auto m-0 max-h-[calc(100dvh-12px)] max-w-[min(20rem,calc(100vw-12px))] overflow-y-auto rounded-control bg-overlay p-3 text-13 text-body shadow-float"
       >
         {children}
       </div>

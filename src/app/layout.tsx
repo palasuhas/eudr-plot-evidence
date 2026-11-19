@@ -1,8 +1,8 @@
 /**
  * PURPOSE
  *
- *   What every page shares: the typeface, Public Sans, the rail on the left with every page and
- *   the theme switch, a pane on the right that holds the page, and a chosen theme applied before
+ *   What every page shares: the typeface, Public Sans, the navigation rail and theme switch,
+ *   the scrolling workspace and its privacy footer, and a chosen theme applied before
  *   anything appears, so the screen never flashes the wrong one.
  *
  * SUMMARY
@@ -10,7 +10,7 @@
  *   - Every page renders per request, so each one carries a fresh script policy.
  *   - A theme chosen on this browser is applied before the first paint; "follow my computer" is
  *     left to the stylesheet.
- *   - The window itself never scrolls on a desktop: the pane does, so the rail stays in view.
+ *   - The workspace scrolls between the navigation and the privacy footer.
  *   - The rail is told whether the visitor is signed in, checked on the server from the session
  *     cookie (../lib/auth.ts); a signed-out visit does not reach the database. The pages are told
  *     too, through ../components/Account.tsx, so a result can offer "Save this plot".
@@ -28,7 +28,7 @@
  *
  *   The pane
  *     A block, not a flex column, so its pages keep their own height and nothing in it is
- *     squeezed to fit; it scrolls instead. Below 768 wide the window scrolls, and the rail is a
+ *     squeezed to fit; it scrolls instead. Below 768 wide the rail becomes a
  *     drawer (../components/Rail.tsx).
  *
  * → ../proxy.ts, ../components/Rail.tsx, ./globals.css
@@ -38,6 +38,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Public_Sans } from "next/font/google";
+import { AppFooter } from "@/components/AppFooter";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Rail } from "@/components/Rail";
 import { AccountProvider } from "@/components/Account";
 import { signedInUser } from "@/lib/auth";
@@ -52,6 +54,7 @@ const publicSans = Public_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://eudr-plot-evidence.vercel.app"),
   title: "Deforest Lens",
   description:
     "What public forest maps say about a farm plot since the end of 2020, with every source named.",
@@ -63,7 +66,7 @@ const THEME_SCRIPT =
   '(function(){try{var t=localStorage.getItem("eudr:theme");' +
   'if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()';
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children, modal }: LayoutProps<"/">) {
   const requestHeaders = await headers();
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
   /* A signed-out visitor has no session cookie, so Better Auth answers without asking the
@@ -83,7 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="flex font-sans max-md:min-h-full max-md:flex-col md:h-dvh md:overflow-hidden">
+      <body className="flex h-dvh overflow-hidden font-sans max-md:flex-col">
         {/* Hidden until focused: the first Tab stop takes a keyboard past the rail (task 20, W20-3). */}
         <a
           href="#main"
@@ -92,9 +95,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {SKIP_TO_PAGE}
         </a>
         <Rail account={account} />
-        <div data-pane className="min-w-0 flex-1 bg-surface md:overflow-y-auto">
-          <AccountProvider account={account}>{children}</AccountProvider>
+        <div data-theme-corner className="app-theme-corner">
+          <ThemeToggle />
         </div>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div data-pane className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-surface">
+            <AccountProvider account={account}>{children}</AccountProvider>
+          </div>
+          <AppFooter />
+        </div>
+        {modal}
       </body>
     </html>
   );

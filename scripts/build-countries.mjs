@@ -248,11 +248,12 @@ async function build() {
       skipped.hansen.add(row[country])
       continue
     }
-    countries[code].hansen = {}
+    // GFW splits some country names across multiple areas. Count each matching area once.
+    const annual = countries[code].hansen ??= {}
     for (let year = FIRST_YEAR; ; year++) {
       const i = hansenHead.indexOf(`tc_loss_ha_${year}`)
       if (i < 0) break
-      countries[code].hansen[year] = Math.round(Number(row[i]))
+      annual[year] = (annual[year] ?? 0) + Math.round(Number(row[i]))
     }
   }
 

@@ -23,7 +23,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { lookupCountry } from '@/lib/countries'
+import { countryDirectory, lookupCountry } from '@/lib/countries'
 import { POST } from '@/app/api/country/route'
 import data from '../src/lib/countries-data.json' with { type: 'json' }
 
@@ -101,4 +101,17 @@ test('the route answers a known country and refuses an unknown one and an oversi
   assert.equal(unknown.status, 400)
   const big = await post(JSON.stringify({ country: 'x'.repeat(2000) }))
   assert.equal(big.status, 413)
+})
+
+test('overview ranks exact country codes first and preserves the lookup label', () => {
+  assert.deepEqual(countryDirectory('!!!'), [])
+  assert.equal(countryDirectory('GHA')[0].code, 'GHA')
+  assert.equal(countryDirectory('GHA')[0].label.colour, 'red')
+  assert.equal(countryDirectory('ABW')[0].label.colour, 'green')
+})
+
+test('country figures include every 30% threshold area named for each country in the 2025 workbook', () => {
+  assert.equal(answer('CHN').hansen.at(-1).loss, 650785)
+  assert.equal(answer('IND').hansen.at(-1).loss, 128635)
+  assert.equal(answer('PAK').hansen.at(-1).loss, 115)
 })

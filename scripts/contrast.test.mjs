@@ -163,8 +163,8 @@ const PAIRS = [
   ...LAYERS.map((bg) => ["ink", ["accent-soft", null, bg], AA, `words on the accent's tint over ${bg}`]),
   ...LAYERS.map((bg) => ["ink", ["hover", null, bg], AA, `words on a hovered row over ${bg}`]),
   ["on-accent", "accent", AA, "words on a chosen, accent-filled option"],
-  ["on-gradient", "gradient-from", AA, "white words on the main button's aubergine end"],
-  ["on-gradient", "gradient-to", AA, "white words on the main button's berry end"],
+  ["on-gradient", "gradient-from", AA, "white words on the main button's first gradient stop"],
+  ["on-gradient", "gradient-to", AA, "white words on the main button's last gradient stop"],
   // The edge sits on whatever layer the button does, at rest and with the hover's wash over it.
   ...EDGE.flatMap((fg) => LAYERS.map((bg) => [fg, bg, NON_TEXT, `the second-choice button's ${fg} on ${bg}`])),
   ...EDGE.flatMap((fg) => LAYERS.map((bg) => [fg, ["hover", null, bg], NON_TEXT, `the second-choice button's ${fg}, hovered, on ${bg}`])),

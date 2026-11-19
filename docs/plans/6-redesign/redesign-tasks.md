@@ -33,24 +33,62 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
 | 1 | Colour: gradient, edge, accent, layers and the two result colours | done, merged into main (PR #6); colours approved by the owner | a real screen; a person |
-| 2 | The theme switch from Odyss | done, merged into main (PR #6) | a touch screen; a screen reader |
+| 2 | The theme switch from Odyss | Upper-right placement in PR #15 | A physical touch screen and screen reader |
 | 3 | The shared pieces | done, merged into main (PR #6) | not seen on a page until tasks 4 to 9 |
 | 4 | The lookup page | done, merged into main (PR #6) | result words letter by letter (the server was down) |
 | 5 | The country result | done, merged into main (PR #6) | a country with no figures; a screen reader |
 | 6 | The file check result | done, merged into main (PR #6) | a screen reader on the folds |
-| 7 | The three source pictures | not started; the owner's (checked 2026-11-16) | — |
-| 8 | Sources and method | done, merged into main (PR #6); pictures wait for task 7 | widths 768 to 1024; a screen reader |
+| 7 | The three source pictures | Built in PR #15 | Owner review of the selected illustrations |
+| 8 | Sources and method | done, merged into main (PR #6); illustrations added in PR #15 | widths 768 to 1024; a screen reader |
 | 9 | The phone | done, merged into main (PR #6) | a real phone; dark mode at 390 |
-| 10 | Saved plots and sign-in | done, merged (PR #12, `9c269b4`); closes plan 5's task 6 too; reviewed | new words not yet approved; 768 to 1023 wide; see *Progress notes* |
+| 10 | Saved plots and sign-in | Local account and saved-plot journey verified in PR #15 | Physical devices and assistive technology |
 | 11 | To-do: About Deforest Lens | done, merged (PR #12, `9c269b4`) | a person reading it; a screen reader; see *Progress notes* |
-| 12 | To-do: Next steps | blocked: its words, advice the owner approves (Q31) | — |
+| 12 | Next steps | Built for copy review in PR #15 | Owner approval of the guidance |
 | 13 | To-do: Settings | blocked: a plan of its own, and open question 4 | — |
-| 14 | To-do: Country overview | blocked: its words (Q32) and open question 3 | — |
-| 15 | The name and the logo | not started; the owner's first (checked 2026-11-16) | — |
-| 16 | The review | blocked: task 7 is the owner's, and the review needs the owner on a real screen and phone | — |
+| 14 | Country overview | Built in PR #15 | Owner review of the directory and wording |
+| 15 | The name and logo | Integrated in PR #15 | Public social-card rendering after release |
+| 16 | The review | Public pages and local account journey verified in PR #15 | Physical devices, screen readers and deployed social preview |
 | 17 | The result labels | done, merged (PR #12, `9c269b4`) | a green label, a real screen, a person; see *Progress notes* |
 
 ## Progress notes
+
+### Compact drawing controls and account verification, 19 November 2026
+
+At narrow widths the drawing toolbar groups the outline, circle and reshape icons beside Clear drawing, drawing help and the labeled Look up action. Wider workspaces show the tool names. Hover and keyboard focus reveal labels that stay within the viewport. The account popup keeps its photograph on the left, including on phones. [Responsive review screenshots](screenshots/compact-controls/) show the toolbar and popup.
+
+A browser created a temporary account on the database branch labeled `local`, looked up a 300 m circle, saved it, signed out and opened the saved link. The signed-out page asked for sign-in. After an incorrect password was rejected, the correct password restored access. Searching My plots by name returned the same plot ID and dated result ID. The check removed its temporary account and records. A separate browser check confirmed that Back after sign-out showed the signed-out page, including across full page loads.
+
+### Account popup and workspace footer, 19 November 2026
+
+Sign-in and registration share the illustrated popup. A visitor can switch between forms and dismiss the popup to return to an unfinished search. A direct sign-in link closes to the lookup. The theme switch stays in the upper-right corner. The compact footer keeps the privacy policy within reach as the content scrolls.
+
+The desktop country directory scrolls its results while keeping search, column headings and pagination visible. On smaller screens and short windows the app uses a single reading pane. The lookup reserves space for the map above the footer. [Desktop and phone screenshots](screenshots/account-and-footer/) show build `d6b7a76` in both themes.
+
+Browser checks covered dismissal, keyboard focus restoration, dark and light themes, mobile navigation, a point lookup and printing a real plot result on A4 and US Letter. The sign-in dialog passed the automated accessibility checks at 320, 390 and 1440 pixels. Verification used a signed-out browser. Real account creation, physical phones and screen readers remain for review.
+
+### Second layout review, 19 November 2026
+
+Three reviewers independently compared the working app with the selected mockups, Odyss’s implementation, and phone layouts. The lookup now has a larger heading, five equally sized mode choices, a muted basemap and a reading pane sized alongside the map. Measurement labels sit above the centre of the plotted bounds. The grouped rail, file checker, country directory, source cards, guidance pages and account forms use the selected light and dark brand assets and button treatments. The directory uses the EU classification already shown in the country lookup, with its source linked.
+
+[Second-pass screenshots](screenshots/layout-review/) include a plot result with fixture data and a real country result. The prior design is in [the first-pass screenshots](screenshots/interface-polish/).
+
+The production build, lint and 230 tests passed. Thirteen signed-out routes were checked at 1440 and 390 pixels in both themes. None overflowed horizontally and axe reported no WCAG A/AA violations in those checks. Browser checks covered plot and country results, the CSV and GeoJSON file flows, the phone result sheet, keyboard navigation and reduced motion. The sample evidence sheet prints on one A4 page and one US Letter page. Signed-in end-to-end flows and physical-device usability were outside this review.
+
+### Interface autorun, 19 November 2026
+
+The review build is on `plan/interface-polish`, based on main at `20147f2`. The build pictured here is `653dbe1`. The parallel branding chat supplied the current Deforest Lens artwork for both themes. This branch contains the app assets. The original design kit is managed in the shared checkout.
+
+- Task 7 uses three 4:3 aerial illustrations generated with OpenAI ImageGen on 19 November 2026. Their subjects follow the repository brief. Each card identifies the picture as an illustration.
+- Task 12 gives a four-step workflow with direct EU sources. Its text is ready for owner review before release.
+- Task 14 searches 249 country and territory entries. Each row opens the existing country findings and preserves the search and page on return. All classifications use the shared result function. A workbook check found that China, India and Pakistan each have several rows at 30% canopy. Their annual figures now total those rows. Tests check all three against the 2025 workbook.
+- Task 15 applies the light Pine & rose and dark Night moss signatures in the desktop rail and phone header. The home-screen icon, favicon and social preview use the supplied kit.
+- Task 16 tested thirteen signed-out page paths at 1440 × 900 and 390 × 844 in both themes. Axe reported zero WCAG A/AA violations in those 52 checks. No viewport overflowed horizontally. A keyboard check covered the skip link, rail and theme switch. The production build, TypeScript, lint and 230 automated tests passed. Physical devices, assistive technology, signed-in workflows and LinkedIn’s rendering of a deployed link remain for review.
+- The final screenshots are under [screenshots/interface-polish](screenshots/interface-polish/). The prior interface screenshots are in the parent folder. This run did not recapture every historical state before editing.
+- Task 13 still needs its own approved functional plan. The current app has one release of each dataset. Supporting other releases, analysis boundaries and languages needs decisions about the underlying data and complete translated results.
+
+### PR 15 review
+
+Signing in from the account popup returns to the open workspace. The browser check confirmed that the filtered country URL and an unfinished search both survive sign-in, and that the rail shows the signed-in account. The directory names the EU regulation and labels its classifications as background. When Hansen has no country figures, the badge names the missing dataset.
 
 ### Task 1: Colour: gradient, edge, accent, layers and the two result colours
 
@@ -90,7 +128,7 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 
 ### Task 8: Sources and method
 
-- **Status:** done, merged into main by PR #6 (`5f5f916`); the pictures wait for task 7
+- **Status:** done, merged into main by PR #6 (`5f5f916`); the illustrations added on plan/interface-polish
 - **Landed:** 2026-11-16
 - **Not verified:** Q24 to Q26 answered without the owner. Each source is a card: a glyph tile where its picture goes (Q25), its label, its name as a link, what it answers, and a facts row of version, coverage and licence; the services that learn roughly where a plot is are a numbered step strip with arrows (Q24). Every sentence is the page's wording from before; the mockup's "In brief" and headings are not taken (Q26). `method.test.mjs` and `shell-browser.mjs` pass. A scratch screenshot pass in the project's sealed headless Chrome found the page scrolling sideways at 390, from a version with no space to break at; fixed, and it no longer does; the window does not scroll at 1440 by 900. **No illustration caption yet**, since no picture is on the page (P6D-15 waits for task 7). Screenshots: before, plan 5's [method](../5-interface/screenshots/task-3-method-light-1440.png); after, [light](screenshots/task-8-method-light-1440.png), [dark](screenshots/task-8-method-dark-1440.png), [phone light](screenshots/task-8-method-light-390.png), [phone dark](screenshots/task-8-method-dark-390.png), [step strip](screenshots/task-8-method-foot-dark-1440.png). Not tried: a check that holds the sideways-scroll fix (the screenshot pass is not kept in the repo), widths between 768 and 1024 where five steps sit side by side narrowly, a screen reader on the numbered list.
 

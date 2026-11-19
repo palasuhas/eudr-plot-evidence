@@ -44,7 +44,7 @@ import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 process.env.BETTER_AUTH_SECRET ||= randomBytes(32).toString('base64')
 const PORTS = { server: 3192, chrome: 9392 }
 const WIDTHS = [400, 900, 1440]
-const SIGNED_OUT = ['/', '/check', '/method', '/about', '/privacy', '/sign-in', '/sign-up', '/plots', '/account', '/no-such-page']
+const SIGNED_OUT = ['/', '/check', '/countries', '/countries/GHA', '/method', '/next-steps', '/about', '/privacy', '/sign-in', '/sign-up', '/plots', '/account', '/no-such-page']
 const email = `interface-${randomUUID()}@example.invalid`
 const password = randomBytes(18).toString('base64')
 const failures = []
@@ -63,7 +63,8 @@ const PAGE_OVERFLOW = `Math.max(document.scrollingElement.scrollWidth - innerWid
 /* Every control a person can see, as a short name each, and radio groups once. */
 const VISIBLE_CONTROLS = `(() => {
   const seen = new Set()
-  return [...document.querySelectorAll('a[href], button, input, select, textarea, summary')].filter((el) => {
+  const scope = document.querySelector('dialog:modal') ?? document
+  return [...scope.querySelectorAll('a[href], button, input, select, textarea, summary')].filter((el) => {
     if (el.disabled || el.closest('[hidden], [inert], details:not([open]) > :not(summary)')) return false
     if (el.closest('.maplibregl-canvas-container, .maplibregl-ctrl-attrib')) return false
     if (el.type === 'radio') {
@@ -152,7 +153,11 @@ try {
       for (const path of SIGNED_OUT) {
         await widths(page, { name: `${path} signed out`, url: `${origin}${path}` }, errors)
         // First, on the fresh load: Tab starts from wherever focus last was.
-        await skipLink(page, `${path} signed out`)
+        if (await page.run("!!document.querySelector('dialog:modal')")) {
+          check(await page.run("!!document.activeElement?.closest('dialog:modal')"), `${path}: focus starts inside the account dialog`)
+        } else {
+          await skipLink(page, `${path} signed out`)
+        }
         await tabThrough(page, `${path} signed out`)
       }
 

@@ -32,8 +32,9 @@ import { orUnreachable, signedInUser } from "@/lib/auth";
 import { accountHref, ownPath } from "@/lib/sign-in-path";
 import { alreadySignedIn } from "@/lib/wording";
 
-export async function SignedInOrForm({ mode, searchParams, other }: {
+export async function SignedInOrForm({ mode, searchParams, other, intercepted }: {
   mode: "sign-in" | "sign-up";
+  intercepted: boolean;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
   other: (href: string) => ReactNode;
 }) {
@@ -46,7 +47,7 @@ export async function SignedInOrForm({ mode, searchParams, other }: {
           {alreadySignedIn(user.email)}
         </p>
       ) : (
-        <AccountForm mode={mode} then={then} />
+        <AccountForm mode={mode} then={then} intercepted={intercepted} />
       )}
       {other(accountHref(mode === "sign-in" ? "/sign-up" : "/sign-in", then))}
     </>

@@ -42,6 +42,7 @@ import { MODELS } from './ai-models'
 export const SERVERS_IN = 'Frankfurt'
 
 type Source = {
+  illustration?: { file: string; alt: string }
   name: string
   link: string
   version: string
@@ -54,6 +55,7 @@ type Source = {
 export const SOURCES: Source[] = [
   {
     ...GFC2020_SOURCE,
+    illustration: { file: "gfc2020", alt: "Aerial illustration of continuous tropical forest canopy" },
     version: `version ${GFC2020_SOURCE.version}, map year ${GFC2020_SOURCE.date}`,
     answers: 'What share of a plot, or which single spot, the EU\'s own forest map labelled forest at the end of 2020.',
     covers: 'The whole world from 80° north to 60° south, in pixels of about 10 metres.',
@@ -62,6 +64,7 @@ export const SOURCES: Source[] = [
   },
   {
     ...HANSEN_SOURCE,
+    illustration: { file: "hansen", alt: "Aerial illustration of a clearing at the edge of a forest" },
     version: `${HANSEN_SOURCE.version}, loss years ${HANSEN_SOURCE.date}`,
     answers:
       'How many hectares of tree cover inside a plot were lost in each year since 2021. Tree cover loss counts any trees removed or dead, by felling, fire or storm, in plantations too, so it is not the same as deforestation.',
@@ -71,6 +74,7 @@ export const SOURCES: Source[] = [
   },
   {
     name: SENTINEL2_SOURCE.name,
+    illustration: { file: "sentinel2", alt: "Aerial illustration of fields divided by tree lines" },
     link: SENTINEL2_SOURCE.link,
     version: 'the clearest picture from October to December 2020, and from the last 90 days',
     answers:

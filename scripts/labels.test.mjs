@@ -65,7 +65,7 @@ test('spot: the JRC tag, grey', () => {
 test("country: a plot's red on any loss from 2021, beside none turning green; no figures grey", () => {
   assert.deepEqual(resultLabels({ country: [{ year: 2021, loss: 0 }, { year: 2022, loss: 150 }] }).hansen, { text: LOSS, colour: 'red', hectares: 150 })
   assert.deepEqual(resultLabels({ country: [{ year: 2021, loss: 0 }, { year: 2022, loss: 0 }] }).hansen, { text: NO_LOSS, colour: 'green' })
-  assert.deepEqual(resultLabels({ country: NOT_AVAILABLE }).hansen, { text: NOT_AVAILABLE, colour: 'grey' })
+  assert.deepEqual(resultLabels({ country: NOT_AVAILABLE }).hansen, { text: 'Hansen tree-cover loss: Not available', colour: 'grey' })
 })
 
 test('no label states a legal conclusion', () => {

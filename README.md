@@ -13,7 +13,7 @@ and nothing on screen reads as a verdict.
   looked up in two maps: JRC's 2020 forest map (the share labelled forest) and the Hansen tree
   cover loss map (hectares lost each year since 2021). Each line names its map.
 - Satellite pictures from late 2020 and the last 90 days load only when asked for.
-- A country lookup shows the EU's own country list and two datasets' yearly loss, as background.
+- A country lookup shows the EU's own country list and two datasets' yearly loss, as background. The searchable Country overview links to each country’s findings and sources.
 - A single coordinate can still be looked up on its own.
 - A plot file, or a spreadsheet saved as CSV, is checked against every rule on the EU's own GeoJSON
   page. Each fault is listed by plot with the EU page that states it; faults with one right fix can

@@ -39,7 +39,8 @@
  * → ../../docs/plans/5-interface/odyss-design.md#icons
  */
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { GLYPH, TIP, TIP_END } from "./ui";
+import { GLYPH } from "./ui";
+import { Tooltip } from "./Tooltip";
 
 function Glyph({ children }: { children: ReactNode }) {
   return (
@@ -134,17 +135,14 @@ export function GlyphButton({
   name,
   icon,
   className = "",
-  tip = "centre",
   ...rest
-}: { name: string; icon: ReactNode; tip?: "centre" | "end" } & ButtonHTMLAttributes<HTMLButtonElement>) {
+}: { name: string; icon: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" aria-label={name} className={`${GLYPH} ${className}`} {...rest}>
-      {icon}
-      {/* A button at a window's right edge ends its name there, so the name never reaches past it. */}
-      <span aria-hidden="true" className={tip === "end" ? TIP_END : TIP}>
-        {name}
-      </span>
-    </button>
+    <Tooltip text={name} className="contents">
+      <button type="button" aria-label={name} className={`${GLYPH} ${className}`} {...rest}>
+        {icon}
+      </button>
+    </Tooltip>
   );
 }
 
@@ -163,6 +161,14 @@ export const OutlineIcon = () => (
 export const CircleIcon = () => (
   <Glyph>
     <circle cx="12" cy="12" r="10" />
+  </Glyph>
+);
+
+/** Clear the current drawing. */
+export const EraserIcon = () => (
+  <Glyph>
+    <path d="m13.4 3.6 7 7a2 2 0 0 1 0 2.8L13 21H8l-5-5a2 2 0 0 1 0-2.8l10.4-9.6Z" />
+    <path d="m7.5 9 8 8M12.5 21H22" />
   </Glyph>
 );
 

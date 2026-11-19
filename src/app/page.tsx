@@ -24,14 +24,15 @@ import { PlotLookup } from "@/components/PlotLookup";
 import { PointLookup } from "@/components/PointLookup";
 import { CountryLookup } from "@/components/CountryLookup";
 import { Workspace } from "@/components/Workspace";
+import styles from "@/components/LookupWorkspace.module.css";
 
 export default function Home() {
   return (
     <Workspace
       head={
         <>
-          <h1 className="text-24 font-semibold">Look up a plot</h1>
-          <p className="mt-0.5 text-body">
+          <h1 className={styles.title}>Look up a plot</h1>
+          <p className={styles.description}>
             Give a plot, a spot or a country, and see what each named public forest map shows there
             since the end of 2020. Nothing you send is stored unless you save the plot.
           </p>

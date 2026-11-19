@@ -7,8 +7,8 @@
  *
  * SUMMARY
  *
- *   - FILLED: the one loud button on a page, with the aubergine-into-berry gradient. At most one per page.
- *   - OUTLINE: a real second choice, such as save or print, with a thin aubergine-into-berry edge.
+ *   - FILLED: the one loud button on a page, with the theme’s action gradient. At most one per page.
+ *   - OUTLINE: a real second choice, such as save or print, with a thin gradient edge.
  *   - GREY: a boxed choice that must be findable but is not the page's main action.
  *   - BARE: words that underline on hover, for clear, back and the like. GLYPH: a 32-pixel square
  *     around an icon, always named.
@@ -49,7 +49,7 @@ export const CHOSEN = "chosen:bg-overlay chosen:font-medium chosen:text-ink";
 const PRESS = "cursor-pointer transition active:scale-98 disabled:cursor-default disabled:active:scale-100";
 
 export const FILLED =
-  `inline-flex h-control items-center justify-center gap-2 rounded-control bg-gradient-main px-4 text-13 font-semibold text-on-gradient shadow-card hover:brightness-105 disabled:bg-none disabled:bg-raised disabled:text-faint disabled:shadow-none disabled:brightness-100 ${PRESS}`;
+  `inline-flex h-control items-center justify-center gap-2 rounded-control border-t border-on-gradient/15 bg-gradient-main px-4 text-13 font-semibold text-on-gradient shadow-card hover:brightness-105 disabled:border-transparent disabled:bg-none disabled:bg-raised disabled:text-faint disabled:shadow-none disabled:brightness-100 ${PRESS}`;
 
 export const OUTLINE =
   `inline-flex h-control items-center justify-center gap-2 rounded-control border border-transparent edge-gradient px-4 text-13 font-medium text-ink hover:[--wash:var(--color-hover)] disabled:border-line disabled:bg-none disabled:text-faint disabled:hover:[--wash:transparent] ${PRESS}`;
@@ -65,22 +65,10 @@ export const BARE =
 export const GLYPH =
   `group relative grid size-8 shrink-0 max-md:size-9 place-items-center rounded-control text-body hover:bg-hover hover:text-ink disabled:text-faint ${PRESS}`;
 
-/** The name a glyph-only button shows on hover and keyboard focus, above the button so a hidden
- *  one never hangs below the window and makes it scroll. It never takes focus; the
- *  button's own aria-label is what a screen reader hears, so this is hidden from it. */
-/* The tip's look; TIP and TIP_END add only where it sits, so neither is made by editing the other (PR12-D8). */
-const TIP_LOOK =
-  "pointer-events-none absolute bottom-full z-10 mb-1.5 whitespace-nowrap rounded-tip bg-ink px-1.5 py-0.5 text-12 font-medium text-canvas opacity-0 transition-opacity duration-(--duration-exit) group-hover:opacity-100 group-hover:duration-(--duration-enter) group-focus-visible:opacity-100 group-focus-visible:duration-(--duration-enter)";
-export const TIP = `${TIP_LOOK} left-1/2 -translate-x-1/2`;
-
-/** TIP for a button at a window's right edge: the name ends at the button's edge, so it never
- *  reaches past the window (review T10R-10). */
-export const TIP_END = `${TIP_LOOK} right-0`;
-
 export const LABEL = "flex flex-col gap-1.5 text-12 font-medium text-muted";
 
 export const FIELD =
-  "min-h-control w-full rounded-control border border-outline bg-transparent px-3 py-1.5 text-13 font-normal text-ink placeholder:text-faint focus:border-accent disabled:bg-raised disabled:text-faint";
+  "min-h-control w-full rounded-control border border-outline bg-transparent px-3 py-1.5 text-13 font-normal text-ink transition-colors placeholder:text-faint hover:border-muted focus:border-accent disabled:border-line disabled:bg-raised disabled:text-faint";
 
 
 export const CHIP = "inline-flex h-6 items-center gap-1 rounded-full bg-hover px-2 text-12 font-medium text-body";
@@ -112,10 +100,10 @@ export const ERROR = "text-13 text-error";
 /** A lookup's refusal or failure, on the status line under the strip. */
 export const STATUS = `area-status self-center px-6 ${ERROR}`;
 
-export const SEGMENTED = "inline-flex flex-wrap gap-0.5 rounded-control border border-line p-0.5";
+export const SEGMENTED = "inline-flex max-w-full flex-wrap gap-0.5 rounded-control border border-line bg-raised p-1";
 
 export const SEGMENTED_OPTION =
-  `inline-flex h-control-xs cursor-pointer items-center gap-1.5 rounded-tip px-3 text-13 text-muted transition hover:text-ink ${CHOSEN} has-focus-visible:outline-2 has-focus-visible:outline-accent`;
+  `inline-flex min-h-control-sm cursor-pointer items-center gap-1.5 rounded-tip px-3 text-13 text-muted transition hover:bg-hover hover:text-ink ${CHOSEN} chosen:shadow-card has-focus-visible:outline-2 has-focus-visible:outline-accent`;
 
 /** The theme switch's halves, copied from Odyss's ui.ts with this app's names (plan 6, P6D-9):
  *  `rounded-md` is `rounded-tip`, `text-caption` is `text-12`, and Odyss's `knob` is `overlay`,
@@ -145,7 +133,7 @@ export const FOLD_BODY = "flex flex-col gap-2 px-4 pb-4";
 
 /** A facts row: an icon, a label and a value, three columns that line up row under row. Put on a
  *  <dl>; each fact is a `contents` <div> of the icon, a <dt> with FACT_LABEL and a <dd>. */
-export const FACTS = "grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-13 text-body";
+export const FACTS = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-13 text-body";
 export const FACT_LABEL = "font-medium text-ink";
 
 /** A step strip: a plain ordered list of tiles, side by side with arrows from 768 wide. */

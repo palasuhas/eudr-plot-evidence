@@ -395,16 +395,16 @@ export function FileCheck() {
   }
 
   return (
-    <div className={`mt-4 ${TILES}`}>
+    <div className={`mt-6 ${TILES}`}>
       <details open={fileOpen} onToggle={(e) => setFileOpen(e.currentTarget.open)} data-file-section className={FOLD}>
       <summary className={FOLD_SUMMARY}>
         <ChevronIcon />
         <h2 id="file-section" className="text-17 font-semibold">{FILE_SECTION}</h2>
       </summary>
       <div className={FOLD_BODY}>
-      <form action={check} className="flex flex-col gap-3">
+      <form action={check} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1">
-          <span className="text-13 text-muted">Paste a GeoJSON plot file or a spreadsheet saved as CSV, or choose one</span>
+          <span className="mb-1 text-13 font-medium text-body">GeoJSON or CSV</span>
           <textarea
             name="file-check"
             value={text}
@@ -423,7 +423,7 @@ export function FileCheck() {
             onChange={async (e) => setText(decodeText((await e.target.files?.[0]?.arrayBuffer()) ?? new ArrayBuffer(0)))}
             className="text-13"
           />
-          <button type="submit" disabled={since !== null || !text.trim()} className={`${FILLED} self-start`}>
+          <button type="submit" disabled={since !== null || !text.trim()} className={`${FILLED} ml-auto self-start`}>
             <Busy since={since} idle={CHECK_FILE} busy="Checking…" />
           </button>
         </div>

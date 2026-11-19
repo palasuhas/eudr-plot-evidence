@@ -11,7 +11,7 @@
  *     scripts/account-browser.mjs
  *   - A sealed headless Chrome (scripts/shoot.mjs's withChrome) on a build it starts. Signs up a
  *     throwaway account; the check deletes it through the page, or at clean-up if that failed.
- *   - The sign-up page and the rail link to the privacy page; the rail's account line opens the
+ *   - The sign-up page and the footer link to the privacy page; the rail's account line opens the
  *     account page.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -52,8 +52,8 @@ try {
         f.email.value = ${JSON.stringify(email)}; f.password.value = ${JSON.stringify(password)};
         f.querySelector('button[type=submit]').click() })()`)
       await page.wait(`${railAccount}.includes(${JSON.stringify(email)})`)
-      assert.ok(await page.run('!![...document.querySelectorAll("[data-rail] a")].find(a => a.getAttribute("href") === "/privacy")'), 'the rail links to privacy')
-      console.log('ok   signed up; the sign-up page and the rail link to Privacy')
+      assert.ok(await page.run('!![...document.querySelectorAll("[data-app-footer] a")].find(a => a.getAttribute("href") === "/privacy")'), 'the footer links to privacy')
+      console.log('ok   signed up; the sign-up page and the footer link to Privacy')
 
       await page.run('document.querySelector("[data-rail] [data-account] a[href=\\"/account\\"]").click()')
       await page.wait('document.querySelector("[data-account-page]")?.dataset.accountPage === "signed-in"')

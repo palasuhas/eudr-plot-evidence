@@ -71,13 +71,19 @@ test('both forms check the path on the server, and signed in shows no form (PR12
   const shared = readFileSync(new URL('../src/components/SignedInOrForm.tsx', import.meta.url), 'utf8')
   assert.doesNotMatch(shared, /^"use client"/)
   assert.match(shared, /const then = ownPath\(\(await searchParams\)\.next\);/)
-  assert.match(shared, /<AccountForm mode=\{mode\} then=\{then\} \/>/)
+  assert.match(shared, /<AccountForm mode=\{mode\} then=\{then\} intercepted=\{intercepted\} \/>/)
   assert.match(shared, /data-sign-in="signed-in"/)
+  const entry = readFileSync(new URL('../src/components/AccountEntry.tsx', import.meta.url), 'utf8')
+  assert.doesNotMatch(entry, /^"use client"|<AccountForm/)
+  assert.match(entry, /<SignedInOrForm\s+mode=\{mode\}\s+intercepted=\{intercepted\}\s+searchParams=\{searchParams\}/)
+  assert.match(shared, /other\(accountHref\(mode === "sign-in" \? "\/sign-up" : "\/sign-in", then\)\)/)
   for (const name of ['sign-in', 'sign-up']) {
-    const page = readFileSync(new URL(`../src/app/${name}/page.tsx`, import.meta.url), 'utf8')
-    assert.ok(page.includes("<SignedInOrForm") && page.includes(`mode="${name}"`), name)
-    assert.doesNotMatch(page, /<AccountForm/, `${name}: the form only through the shared part`)
+    for (const route of [name, `@modal/(.)${name}`]) {
+      const page = readFileSync(new URL(`../src/app/${route}/page.tsx`, import.meta.url), 'utf8')
+      assert.ok(page.includes(`<AccountEntry mode="${name}" searchParams={searchParams}`), route)
+      assert.doesNotMatch(page, /<AccountForm/, `${route}: the form only through the shared server check`)
+    }
   }
   const form = readFileSync(new URL('../src/components/AccountForm.tsx', import.meta.url), 'utf8')
-  assert.match(form, /router\.push\(then\)/)
+  assert.match(form, /router\.replace\(then\)/)
 })

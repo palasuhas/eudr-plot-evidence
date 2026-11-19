@@ -23,11 +23,7 @@
  * → ../../../docs/plans/4-finish/finish-tasks.md
  */
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Suspense } from "react";
-import { SignedInOrForm } from "@/components/SignedInOrForm";
-import { LINK, TILE } from "@/components/ui";
-import { PRIVACY } from "@/lib/wording";
+import { AccountEntry } from "@/components/AccountEntry";
 
 export const metadata: Metadata = {
   title: "Create an account · Deforest Lens",
@@ -35,39 +31,5 @@ export const metadata: Metadata = {
 };
 
 export default function SignUp({ searchParams }: PageProps<"/sign-up">) {
-  return (
-    <main id="main" className="w-full max-w-6xl px-6 pt-5 pb-10">
-      <section data-account-card className={`${TILE} max-w-md p-6`}>
-        <h1 className="text-24 font-semibold">Create an account</h1>
-        <p className="text-body">
-          An account keeps the plots you save. You need only an email address and a password.
-        </p>
-        <p className="text-body" data-no-reset>
-          This app sends no email, so it cannot check your address and there is no password reset. If you
-          forget your password, make a new account.
-        </p>
-        <p className="text-body" data-privacy-link>
-          What is kept, where and for how long:{" "}
-          <Link href="/privacy" className={LINK}>
-            {PRIVACY}
-          </Link>
-          .
-        </p>
-        <Suspense fallback={null}>
-          <SignedInOrForm
-            mode="sign-up"
-            searchParams={searchParams}
-            other={(href) => (
-              <p className="mt-2 text-body">
-                Already have an account?{" "}
-                <Link href={href} className={LINK}>
-                  Sign in
-                </Link>
-              </p>
-            )}
-          />
-        </Suspense>
-      </section>
-    </main>
-  );
+  return <AccountEntry mode="sign-up" searchParams={searchParams} />;
 }

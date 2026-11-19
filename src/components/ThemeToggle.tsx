@@ -5,7 +5,7 @@
  *
  *   Odyss's private repository at commit 9711aa9 (9711aa93a5eef94aa7eacdb25278cd0968ece9c7), copied whole by the owner's
  *   decision P6D-9 ("The design and code should be exactly the same for odyss and this app").
- *   Changed: only this app's colour, size and corner names in place of Odyss's, and the storage key, which stays `eudr:theme` so a choice a visitor stored before still applies; and one effect so this app's two switches redraw each other (wrap-up H1). Every
+ *   Changed: only this app's colour, size and corner names in place of Odyss's, and the storage key, which stays `eudr:theme` so a choice a visitor stored before still applies. Every
  *   "→" path and dated note below is Odyss's and points into that repository, not this one;
  *   three pointers to its docs are written as plain names, as this repo's link check reads them.
  *   → ../../docs/plans/6-redesign/redesign-questions.md
@@ -225,16 +225,6 @@ export function ThemeToggle() {
     setTheme(choice);
     setOpenedOn(choice);
     apply(choice);
-  }, []);
-
-  // This app mounts two switches, the rail's and the phone drawer's, so each redraws when the
-  // other changes the theme (plan 5, review P5R-11; plan 6 wrap-up, H1). The one change to
-  // Odyss's code beyond names and the storage key.
-  useEffect(() => {
-    const root = document.documentElement;
-    const watch = new MutationObserver(() => setTheme((root.getAttribute("data-theme") as Theme | null) ?? "system"));
-    watch.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => watch.disconnect();
   }, []);
 
   // `system` until the effect has read the choice, as the prerender has no storage to read.

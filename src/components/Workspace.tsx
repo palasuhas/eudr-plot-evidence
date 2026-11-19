@@ -53,6 +53,7 @@ import { CloseIcon, GlyphButton } from "./icons";
 import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
 import { announcer, Busy } from "./Waiting";
 import { CLOSE_RESULT, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN } from "@/lib/wording";
+import styles from "./LookupWorkspace.module.css";
 
 export type Way = "draw" | "circle" | "file" | "spot" | "country";
 export type Owner = "plot" | "spot" | "country";
@@ -100,11 +101,11 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
 
   return (
     <Context value={{ way, owner: pane.owner, turn: pane.turn, setOwner, ask }}>
-      <main id="main" className="workspace">
-        <div className="area-head px-6 pt-5 pb-3">{head}</div>
-        <fieldset className="area-ways px-6 pb-2">
+      <main id="main" className={`workspace ${styles.workspace}`}>
+        <div className={`area-head ${styles.head}`}>{head}</div>
+        <fieldset className={`area-ways ${styles.ways}`}>
           <legend className="sr-only">How to give the plot</legend>
-          <div className={SEGMENTED}>
+          <div className={`${SEGMENTED} ${styles.switcher}`}>
             {WAYS.map(([value, label]) => (
               <label key={value} className={SEGMENTED_OPTION}>
                 <input
@@ -121,7 +122,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
           </div>
         </fieldset>
         {/* Holds the status line's height, so a refusal appearing moves nothing below it. */}
-        <div aria-hidden="true" className="area-status h-6" />
+        <div aria-hidden="true" className={`area-status ${styles.statusSpace}`} />
         {children}
       </main>
     </Context>
@@ -167,7 +168,7 @@ export function ResultPane({ id, children }: { id: Owner; children: ReactNode })
           setOwner(null);
         }
       }}
-      className={`area-pane ${PANE} md:mr-6 md:mb-6 ${closing ? "animate-sink" : "animate-rise"}`}
+      className={`area-pane ${PANE} ${styles.resultPane} ${closing ? "animate-sink" : "animate-rise"}`}
     >
       <PaneBody onClose={() => setClosedTurn(turn)} closeName={CLOSE_RESULT}>{children}</PaneBody>
     </aside>
@@ -215,7 +216,7 @@ export function PaneBody({ onClose, closeName, children }: { onClose: () => void
   return (
     <>
       <div className="flex justify-end px-2 pt-2">
-        <GlyphButton name={closeName} icon={<CloseIcon />} onClick={onClose} tip="end" />
+        <GlyphButton name={closeName} icon={<CloseIcon />} onClick={onClose} />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
     </>

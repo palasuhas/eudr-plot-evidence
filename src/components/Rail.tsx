@@ -3,7 +3,7 @@
  * PURPOSE
  *
  *   The app's one way around: a column on the left that is always in view, naming each page with
- *   an icon, marking the one you are on, and keeping the theme switch at its foot. It never
+ *   an icon, marking the one you are on, and keeping account access at its foot. It never
  *   scrolls away and never moves when a page changes.
  *
  * SUMMARY
@@ -13,7 +13,7 @@
  *   - The current page is marked as every chosen thing is, a layer up and a medium weight, never
  *     by the accent, and says so to a screen reader.
  *   - At its foot, "Sign in", or the signed-in account's email address, which opens the account
- *     page, and "Sign out"; then the theme switch, the privacy page and a note on what the app is.
+ *     page, and "Sign out".
  *   - Below 768 pixels wide it folds into a drawer behind a menu button in a slim top bar, the
  *     browser's own pop-over, closed by Escape, a tap outside or choosing a page.
  *
@@ -25,12 +25,12 @@
  *   account
  *     Read on the server by the layout, from the session cookie Better Auth checked (../lib/
  *     auth.ts); this component only shows it. Sign out posts to Better Auth's own route, then
- *     refreshes, so the layout reads the cleared cookie. If
+ *     loads the lookup anew, so the layout reads the cleared cookie. If
  *     signing out fails, a sentence says so and the page stays put (RV9-10), rather than seeming
  *     to sign out while the account stays signed in.
- *   The drawer's line over the foot
- *     Drawn above the account block, the top of the foot, as the mockup and the comment below
- *     have it (RV9-12).
+ *   Navigation groups
+ *     The workspace holds the tools. A separate list holds the pages explaining their sources
+ *     and use. Both layouts keep the same reading and keyboard order.
  *   current
  *     A page is current on its own address and below it, so a later /check/... stays marked.
  *   go, arrived
@@ -40,7 +40,7 @@
  *     The rail and the phone's drawer draw the same contents; only one is ever displayed, so a
  *     screen reader meets one. A pop-over cannot also be a rail that is always shown.
  *
- * → ./ThemeToggle.tsx, ./Note.tsx, ./icons.tsx, ../app/layout.tsx
+ * → ./icons.tsx, ../app/layout.tsx
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
 import Link from "next/link";
@@ -48,38 +48,44 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { arrived, go } from "@/lib/transition";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PinIcon } from "./icons";
-import { Note } from "./Note";
-import { ThemeToggle } from "./ThemeToggle";
+import { BookIcon, ChevronIcon, CloseIcon, LayersIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PinIcon, UsersIcon } from "./icons";
 import type { Account } from "./Account";
 import { CHOSEN, ERROR } from "./ui";
-import { MY_PLOTS, PRIVACY } from "@/lib/wording";
+import { MY_PLOTS } from "@/lib/wording";
 import { signInHref } from "@/lib/sign-in-path";
 
-const ALL_PAGES: { href: string; label: string; icon: ReactNode; signedInOnly?: true }[] = [
+type Page = { href: string; label: string; icon: ReactNode; signedInOnly?: true };
+
+const WORKSPACE: Page[] = [
   { href: "/", label: "Look up a plot", icon: <PinIcon /> },
   { href: "/check", label: "Check a plot file", icon: <FileCheckIcon /> },
   { href: "/plots", label: MY_PLOTS, icon: <OutlineIcon />, signedInOnly: true },
+  { href: "/countries", label: "Country overview", icon: <GlobeIcon /> },
+];
+const REFERENCE: Page[] = [
   { href: "/method", label: "Sources and method", icon: <BookIcon /> },
+  { href: "/next-steps", label: "Next steps", icon: <LayersIcon /> },
   { href: "/about", label: "About", icon: <InfoIcon /> },
 ];
 
-const ROW = `flex h-control items-center gap-2.5 rounded-control px-2 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
+const ROW = `flex min-h-control items-center gap-2.5 rounded-control px-2.5 py-1 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
 
 export function Rail({ account }: { account: Account }) {
   const path = usePathname();
   const current = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   const drawer = useRef<HTMLElement>(null);
   const router = useRouter();
-  const PAGES = ALL_PAGES.filter((page) => account || !page.signedInOnly);
+  const tools = WORKSPACE.filter((page) => account || !page.signedInOnly);
+  const pages = [...tools, ...REFERENCE];
   const [signOutFailed, setSignOutFailed] = useState(false);
-  const at = PAGES.findIndex(({ href }) => current(href));
+  const at = pages.findIndex(({ href }) => current(href));
   const signOut = async () => {
     const response = await fetch("/api/auth/sign-out", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => null);
     setSignOutFailed(!response?.ok);
     if (!response?.ok) return;
-    router.push("/");
-    router.refresh();
+    // Start the signed-out page with a fresh server render and an empty app-router cache.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full navigation discards the previous session's cached pages.
+    window.location.assign("/");
   };
 
   useLayoutEffect(() => {
@@ -87,22 +93,18 @@ export function Rail({ account }: { account: Account }) {
   }, [path]);
 
   /* Choosing a page closes the drawer, the page already shown included (review CR5-3). The
-   * account, sign-in and privacy rows close it on their click too, since a click on the page
+   * account and sign-in rows close it on their click too, since a click on the page
    * already shown changes no path (review PR12-N4). */
   const close = () => {
     if (drawer.current?.matches(":popover-open")) drawer.current.hidePopover();
   };
   useEffect(close, [path]);
 
-  /* The drawer draws the mockup's rules under the name and over the foot (plan 6, task 9); the
-   * wide rail keeps none, as its mockup does. */
-  const contents = (drawer: boolean) => (
-    <>
-      <Link href="/" className={`px-2 py-1 font-semibold text-ink ${drawer ? "border-b border-line pb-4 text-17" : "text-15"}`}>
-        Deforest Lens
-      </Link>
-      <ul className="flex flex-col gap-0.5">
-        {PAGES.map(({ href, label, icon }) => (
+  const pageList = (title: string, items: Page[]) => (
+    <div>
+      <p aria-hidden="true" className="mb-1.5 px-2.5 text-12 font-medium tracking-[0.08em] text-muted uppercase">{title}</p>
+      <ul aria-label={title} className="flex flex-col gap-0.5">
+        {items.map(({ href, label, icon }) => (
           <li key={href}>
             <Link
               href={href}
@@ -110,7 +112,7 @@ export function Rail({ account }: { account: Account }) {
               onNavigate={(event) => {
                 if (current(href)) return close();
                 event.preventDefault();
-                go(() => router.push(href), PAGES.findIndex((p) => p.href === href) > at ? "forward" : "backward");
+                go(() => router.push(href), pages.findIndex((p) => p.href === href) > at ? "forward" : "backward");
               }}
               className={ROW}
             >
@@ -120,13 +122,29 @@ export function Rail({ account }: { account: Account }) {
           </li>
         ))}
       </ul>
-      <div className={`mt-auto flex flex-col gap-0.5 ${drawer ? "border-t border-line pt-3" : ""}`} data-account>
+    </div>
+  );
+
+  const contents = (inDrawer: boolean) => (
+    <>
+      <div className="flex shrink-0 items-center justify-between px-2">
+        <Link href="/" onClick={close} className="inline-flex min-h-control items-center rounded-control">
+          <span className="brand-signature" role="img" aria-label="Deforest Lens" />
+        </Link>
+        {inDrawer && <GlyphButton name="Close menu" icon={<CloseIcon />} popoverTarget="drawer" popoverTargetAction="hide" />}
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-1 py-5">
+        {pageList("Workspace", tools)}
+        {pageList("Reference", REFERENCE)}
+      </div>
+      <div className="mx-1 flex shrink-0 flex-col gap-0.5 border-t border-line pt-2" data-account>
         {account ? (
           <>
             <Link href="/account" aria-current={current("/account") ? "page" : undefined} onClick={close} className={`${ROW} min-w-0`} title={account.email}>
+              <UsersIcon />
               <span className="truncate">Signed in as {account.email}</span>
             </Link>
-            <button type="button" onClick={signOut} className={`${ROW} text-left`}>
+            <button type="button" onClick={signOut} className={`${ROW} pl-9 text-left`}>
               Sign out
             </button>
             {signOutFailed && (
@@ -137,30 +155,21 @@ export function Rail({ account }: { account: Account }) {
           </>
         ) : (
           <Link href={signInHref(path)} aria-current={current("/sign-in") ? "page" : undefined} onClick={close} className={ROW}>
-            Sign in
+            <UsersIcon /> Sign in
+            <span aria-hidden="true" className="ml-auto inline-flex -rotate-90 text-muted"><ChevronIcon /></span>
           </Link>
         )}
-      </div>
-      <div className="flex items-center gap-1">
-        <ThemeToggle />
-        <Link href="/privacy" aria-current={current("/privacy") ? "page" : undefined} onClick={close} className={`${ROW} h-control-sm text-12`}>
-          {PRIVACY}
-        </Link>
-        <Note name="About this app">
-          What public forest maps say about a farm plot since the end of 2020, with every source
-          named. It shows what each map says; the conclusion is yours.
-        </Note>
       </div>
     </>
   );
 
   return (
     <>
-      <div className="flex items-center justify-between border-b border-line bg-canvas px-4 py-2 md:hidden">
-        <Link href="/" className="text-15 font-semibold text-ink">
-          Deforest Lens
-        </Link>
+      <div className="app-mobile-nav flex min-h-14 shrink-0 items-center gap-2 border-b border-line bg-canvas md:hidden">
         <GlyphButton name="Pages" icon={<MenuIcon />} popoverTarget="drawer" />
+        <Link href="/" className="inline-flex min-h-control items-center rounded-control">
+          <span className="brand-signature" role="img" aria-label="Deforest Lens" />
+        </Link>
       </div>
       <nav
         ref={drawer}
@@ -168,11 +177,11 @@ export function Rail({ account }: { account: Account }) {
         popover="auto"
         aria-label="Pages"
         data-drawer
-        className="fixed inset-y-0 left-0 m-0 hidden h-dvh w-72 flex-col gap-4 overscroll-contain bg-canvas p-3 shadow-float open:flex md:hidden"
+        className="rail-shell fixed inset-y-0 left-0 m-0 hidden h-dvh w-72 max-w-[85vw] flex-col overscroll-contain border-r border-line bg-canvas shadow-float open:flex md:hidden"
       >
         {contents(true)}
       </nav>
-      <nav aria-label="Pages" data-rail className="hidden h-full w-56 shrink-0 flex-col gap-4 bg-canvas p-3 md:flex">
+      <nav aria-label="Pages" data-rail className="rail-shell hidden h-full w-56 shrink-0 flex-col border-r border-line bg-canvas md:flex">
         {contents(false)}
       </nav>
     </>

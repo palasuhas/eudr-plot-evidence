@@ -33,8 +33,9 @@
  * → ../lib/lookup.ts, ../lib/wording.ts, ./SatellitePictures.tsx
  */
 import { BARE, CHOSEN, ERROR, FIELD, GREY_SM, LABEL, LINK, STATUS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
-import { ChartIcon, CircleIcon, OutlineIcon, PointerIcon, TreeIcon } from "@/components/icons";
+import { ChartIcon, CircleIcon, EraserIcon, OutlineIcon, PointerIcon, TreeIcon } from "@/components/icons";
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { Tooltip } from "@/components/Tooltip";
 import { Note } from "@/components/Note";
 import { LookUp, ResultPane, useWorkspace } from "@/components/Workspace";
 import { MODES, type Drawn, type Mode } from "@/components/PlotMap";
@@ -48,6 +49,7 @@ import { SavePlot } from "@/components/SavePlot";
 import { AiText } from "@/components/AiText";
 import { OutlineSketch, PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
 import { Source, TileHead } from "@/components/Source";
+import styles from "./LookupWorkspace.module.css";
 import type { PlotAnswer, PlotChoices } from "@/lib/lookup";
 import { send } from "@/lib/send";
 import {
@@ -91,12 +93,12 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
   const labels = resultLabels({ plot: answer });
   const sheet = useRef<HTMLElement>(null);
   return (
-    <section ref={sheet} data-plot-answer className={TILES}>
+    <section ref={sheet} data-plot-answer className={`${TILES} ${styles.plotResult}`}>
       {/* The evidence sheet's own header, on paper only (task 14). */}
       <SheetHeader name={answer.plot.name} at={answer.at}>
         <OutlineSketch polygons={answer.plot.polygons} />
       </SheetHeader>
-      <p className="text-13 text-muted">
+      <p className={styles.plotSize}>
         {answer.plot.name ? `${answer.plot.name}. ` : ""}
         {plotSize(answer.plot.hectares)}
       </p>
@@ -205,18 +207,24 @@ export function PlotLookup() {
 
   return (
     <div className="contents">
-      <div hidden={way !== "draw"} className={STRIP}>
+      <div hidden={way !== "draw"} className={`${STRIP} ${styles.drawStrip}`}>
         <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Drawing tools">
-          {MODES.map(([name, label]) => (
-            <button key={name} type="button" aria-pressed={mode === name} onClick={() => setMode(name)} className={TOOL}>
-              {TOOL_ICONS[name]}
-              {label}
-            </button>
-          ))}
+          <div className={styles.modeTools}>
+            {MODES.map(([name, label]) => (
+              <Tooltip key={name} text={label}>
+                <button type="button" aria-label={label} aria-pressed={mode === name} onClick={() => setMode(name)} className={TOOL}>
+                  {TOOL_ICONS[name]}<span className={styles.toolLabel}>{label}</span>
+                </button>
+              </Tooltip>
+            ))}
+          </div>
           {DIVIDER}
-          <button type="button" disabled={!drawn} onClick={() => setClear((n) => n + 1)} className={BARE}>
-            {CLEAR_SHAPE}
-          </button>
+          <Tooltip text="Clear drawing">
+            <button type="button" aria-label="Clear drawing" disabled={!drawn} onClick={() => setClear((n) => n + 1)} className={`${BARE} ${styles.clearTool}`}>
+              <span className={styles.clearIcon}><EraserIcon /></span>
+              <span className={styles.toolLabel}>{CLEAR_SHAPE}</span>
+            </button>
+          </Tooltip>
           {DIVIDER}
           <Note name="How to draw">{MAP_HINT}</Note>
         </div>
@@ -292,7 +300,7 @@ export function PlotLookup() {
       )}
 
       {/* Inset as a panel from 768 wide, as the mockups draw it; a phone gives it the full width. */}
-      <div hidden={way === "country"} className="area-map relative min-h-80 overflow-hidden border-line md:mx-6 md:mb-6 md:rounded-panel md:border">
+      <div hidden={way === "country"} className={`area-map relative min-h-80 overflow-hidden ${styles.map}`}>
         <PlotMap
           file={text}
           /* Only Draw draws: under any other way a click on the map starts nothing (review P5D-2). */
@@ -305,7 +313,7 @@ export function PlotLookup() {
           }}
         />
         {way === "draw" && !drawnOnce && (
-          <p data-draw-hint className="pointer-events-none absolute bottom-8 left-2 max-w-sm rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-float">
+          <p data-draw-hint className={styles.hint}>
             {MAP_HINT}
           </p>
         )}

@@ -45,7 +45,7 @@ const FIXTURE = {
   at: '2026-11-16T12:00:00.000Z',
 }
 const shot = (name) => (USE_FIXTURE ? name.replace('-light-390', '-fixture-light-390') : name)
-const PAGES = ['/', '/check', '/method', '/about']
+const PAGES = ['/', '/check', '/countries', '/countries/GHA', '/method', '/next-steps', '/about']
 
 await withServer(
   async (base) => {

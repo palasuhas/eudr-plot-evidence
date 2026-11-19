@@ -23,7 +23,7 @@
  *
  * → ../lib/countries.ts, ../lib/wording.ts, ./PointLookup.tsx
  */
-import { FIELD, LABEL, STATUS, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
+import { FIELD, LABEL, STATUS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
 import { ChartIcon, GlobeIcon, TreeIcon } from "@/components/icons";
 import { LookUp, useWorkspace } from "@/components/Workspace";
 import { useState } from "react";
@@ -34,6 +34,7 @@ import { resultLabels } from "@/lib/labels";
 import { Source, TileHead } from "@/components/Source";
 import type { CountryAnswer } from "@/lib/countries";
 import { send } from "@/lib/send";
+import styles from "./LookupWorkspace.module.css";
 import {
   BACKGROUND_LABEL,
   COUNTRY_NOT_IN_DATASET,
@@ -67,14 +68,14 @@ export function CountryLookup() {
     <div className="contents">
       {/* A country needs no map, so the form and its result take the map's place, at its full
        * width, as the mockup draws it (plan 6, task 5). */}
-      <div hidden={way !== "country"} className="area-map flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pb-6">
-        <form action={submit} className="flex flex-wrap items-end gap-3 pt-2">
-          <label className={LABEL}>
-            Country
-            <input name="country" autoComplete="off" required placeholder="Côte d'Ivoire" className={FIELD} />
-          </label>
-          <LookUp since={since} />
-        </form>
+      <form hidden={way !== "country"} action={submit} className={STRIP}>
+        <label className={`${LABEL} ${styles.countryField}`}>
+          Country
+          <input name="country" autoComplete="off" required placeholder="Côte d'Ivoire" className={FIELD} />
+        </label>
+        <div className="ml-auto"><LookUp since={since} /></div>
+      </form>
+      <div hidden={way !== "country"} className={`area-map min-h-0 overflow-y-auto ${styles.countryScroll}`}>
         {/* Shown while this lookup holds the result, so two results never show at once. */}
         {answer && owner === "country" && <CountryResult answer={answer} />}
       </div>
@@ -90,15 +91,19 @@ export function CountryLookup() {
 
 /* The two datasets' tables, each in its own tile with its words and its source line under it:
  * side by side from 1024 wide, stacked below (plan 6, task 5). */
-function CountryResult({ answer }: { answer: CountryAnswer }) {
+export function CountryResult({ answer, heading: Heading = "h2" }: { answer: CountryAnswer; heading?: "h1" | "h2" }) {
   /* Every year either dataset has, in both tables, so a year one lacks reads Not available rather
    * than vanishing (plan 6 wrap-up, M4: São Tomé and Príncipe has TMF for 2021 only). */
   const tmf = answer.tmf === NOT_AVAILABLE ? [] : answer.tmf;
   const hansen = answer.hansen === NOT_AVAILABLE ? [] : answer.hansen;
   const years = [...new Set([...tmf.map((r) => r.year), ...hansen.map((r) => r.year)])].sort();
+  const Subheading = Heading === "h1" ? "h2" : "h3";
   return (
-    <section data-country className={TILES}>
-      <h2 className="text-17 font-medium">{answer.country.name}</h2>
+    <section data-country className={`${TILES} ${styles.countryResult}`}>
+      <div className={styles.countryHead}>
+        <Heading>{answer.country.name}</Heading>
+        <ResultLabel label={resultLabels({ country: answer.hansen }).hansen} />
+      </div>
 
       <div data-background className={TILE}>
         <TileHead icon={<GlobeIcon />} text={BACKGROUND_LABEL} />
@@ -106,9 +111,10 @@ function CountryResult({ answer }: { answer: CountryAnswer }) {
         <Source name={answer.sources.eu.name} link={answer.sources.eu.link} detail={answer.sources.eu.date}>Read from the Official Journal.</Source>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className={styles.tables}>
         <div data-table="tmf" className={TILE}>
           <TileHead icon={<TreeIcon />} text={BACKGROUND_LABEL} />
+          <Subheading>Tropical moist forest</Subheading>
           <p className="text-13">{TMF_COUNTRY_WORDS}</p>
           {answer.tmf === NOT_AVAILABLE ? (
             <p data-tmf>
@@ -142,7 +148,7 @@ function CountryResult({ answer }: { answer: CountryAnswer }) {
 
         <div data-table="hansen" className={TILE}>
           <TileHead icon={<ChartIcon />} text={BACKGROUND_LABEL} />
-          <ResultLabel label={resultLabels({ country: answer.hansen }).hansen} />
+          <Subheading>Hansen tree-cover loss</Subheading>
           <p className="text-13">{HANSEN_COUNTRY_WORDS}</p>
           {answer.hansen === NOT_AVAILABLE ? (
             <p data-hansen>

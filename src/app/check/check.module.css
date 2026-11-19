@@ -1,0 +1,36 @@
+.page {
+  width: min(100%, 76rem);
+  padding: clamp(1.25rem, 2.5vw, 2.5rem) clamp(1rem, 2.5vw, 2rem) 3rem;
+}
+.page h1 { font-size: clamp(1.625rem, 2.4vw, 2rem); line-height: 1.15; letter-spacing: -.035em; }
+.page > p { max-width: 70ch; line-height: 1.55; }
+.page [data-file-section] { background: var(--color-canvas); border: 1px solid var(--color-line); }
+.page [data-file-section] > summary { min-height: 3.75rem; padding-inline: clamp(1rem, 2vw, 1.5rem); }
+.page [data-file-section] > summary [data-chevron] { order: 1; margin-left: auto; }
+.page [data-file-section] > div { padding-inline: clamp(1rem, 2vw, 1.5rem); }
+.page textarea {
+  resize: vertical;
+  min-height: 11rem;
+  padding: 1rem;
+  border-color: var(--color-outline);
+  background: var(--color-surface);
+  line-height: 1.6;
+  tab-size: 2;
+}
+.page input[type=file] { min-width: 0; max-width: 100%; color: var(--color-muted); }
+.page input::file-selector-button {
+  min-height: var(--spacing-control);
+  margin-right: .75rem;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  padding-inline: .85rem;
+  cursor: pointer;
+}
+.page input:hover::file-selector-button { background: var(--color-raised); }
+.page [data-file-check] { border-top: 1px solid var(--color-line); padding-top: 1.5rem; }
+.page [data-faults] { max-height: min(48vh, 28rem); }
+@media (max-width: 35rem) {
+  .page textarea { min-height: 8rem; }
+}

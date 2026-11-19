@@ -430,3 +430,24 @@ before a layout is built round them.
 - **Build it with words written now**: unapproved words on a new page.
 
 **Selected: blocked on its words.**
+
+## Q33. Which parts of the country mockup go into the directory?
+
+- **Use the app’s country figures, source and existing labels** *(Recommended)*. This makes each row reproducible in the detailed lookup.
+- Add a regulatory relevance column. The repository has no agreed rule for that column.
+
+Selected the first option. The directory supports search by name or code and a link back to the same results. Its wording is available for review on the plan branch.
+
+## Q34. Which artwork should the interface use?
+
+- **Use the latest brand handoff and generate the three aerial illustrations from the source brief** *(Recommended)*. The approved signatures preserve the owner’s theme choices and the three subjects match the source cards.
+- Keep the temporary icons until a later design pass.
+
+Selected the first option. The light signature is Pine & rose and the dark signature is Night moss. Each illustrative image has a caption and descriptive alternative text.
+
+## Q35. How much of the proposed Next steps and Settings pages belongs in this run?
+
+- **Build the source-linked workflow for review and leave settings that change analysis for a separate plan** *(Recommended)*. The guidance can be reviewed in context and the current data pipeline continues to report known source versions.
+- Introduce controls for unsupported versions or languages. Those controls would promise functionality the app could not deliver.
+
+Selected the first option. The Next steps copy still needs owner review. Settings remains task 13.

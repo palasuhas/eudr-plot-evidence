@@ -14,7 +14,7 @@
  *   - The frame (plan 5, task 3): every page sits beside the rail, the current page is marked
  *     without the accent, the window does not scroll at 1440 by 900, each page shows at most one
  *     filled button at a time, the rail is reached by Tab alone, a glyph's name shows on keyboard focus
- *     without taking focus, and the note opens below its button and closes on Escape.
+ *     without taking focus, and the footer note opens beside its button and closes on Escape.
  *   - The theme switch (plan 6, task 2): each of its glyphs is reached by Tab, and Enter applies one.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -38,6 +38,130 @@ import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 const PORTS = { server: 3157, chrome: 9357 }
 const SHOTS = process.argv[2]
 
+/** Exercise the actual hover target, including controls inside native top-layer surfaces. */
+async function checkTooltip(page, selector) {
+  const { x, y, name } = await page.run(`(() => {
+    const button = document.querySelector(${JSON.stringify(selector)})
+    const r = button.getBoundingClientRect()
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, name: button.getAttribute("aria-label") }
+  })()`)
+  await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
+  await page.wait(`[...document.querySelectorAll('[role=tooltip]')].some(label => {
+    const r = label.getBoundingClientRect()
+    return label.textContent === ${JSON.stringify(name)} && getComputedStyle(label).opacity === '1'
+      && r.width > 0 && r.height > 0 && r.top >= 7 && r.bottom <= innerHeight - 7
+      && r.left >= 7 && r.right <= innerWidth - 7
+  })`)
+}
+
+async function checkDrawingToolbar(page, base) {
+  await page.go(base)
+  for (const width of [320, 390, 694, 900, 1440]) {
+    await page.resize(width, 844)
+    const layout = await page.run(`(() => {
+      const bar = document.querySelector('[aria-label="Drawing tools"]')
+      const controls = [...bar.querySelectorAll('button')]
+      const submit = bar.parentElement.querySelector('[data-look-up]')
+      const boxes = [...controls, submit].map(b => b.getBoundingClientRect())
+      return { names: controls.map(b => b.getAttribute('aria-label')),
+        hasLabels: bar.querySelector('[aria-pressed] span').getClientRects().length > 0,
+        sameLine: boxes.every(r => r.top < boxes[0].bottom && r.bottom > boxes[0].top),
+        fits: boxes.every(r => r.left >= 0 && r.right <= innerWidth && r.width >= 32 && r.height >= (innerWidth >= 1024 ? 24 : 32)) }
+    })()`)
+    assert.deepEqual(layout.names, ['Draw an outline', 'Drop a circle', 'Move or reshape', 'Clear drawing', 'How to draw'])
+    assert.equal(layout.hasLabels, width === 1440, `drawing labels at ${width}px`)
+    assert.ok(layout.sameLine && layout.fits, `drawing actions fit one row at ${width}px: ${JSON.stringify(layout)}`)
+    if (width === 390) {
+      const selector = '[aria-label="Drop a circle"]'
+      await checkTooltip(page, selector)
+      const point = await page.run(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect()
+        return {x:r.left+r.width/2,y:r.top+r.height/2} })()`)
+      await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
+      await page.cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+      await page.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await page.wait(`document.querySelector('${selector}').getAttribute('aria-pressed') === 'true'`)
+      await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
+      await page.run(`document.querySelector('[aria-label="Move or reshape"]').focus()`)
+      await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key:'Enter', code:'Enter', windowsVirtualKeyCode:13, text:'\r' })
+      await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key:'Enter', code:'Enter', windowsVirtualKeyCode:13 })
+      await page.wait(`document.querySelector('[aria-label="Move or reshape"]').getAttribute('aria-pressed') === 'true'`)
+    }
+  }
+  console.log('ok   drawing actions fit one row from 320 through 1440px; touch and keyboard select the labeled tools')
+}
+
+
+/** Leave an unfinished search behind the dialog, and verify the same input survives dismissal. */
+async function checkAccountDialog(page, base, key, width) {
+  await page.resize(width, width < 768 ? 740 : 900)
+  await page.go(`${base}/countries`)
+  await page.run(`document.querySelector('input[name=q]').value = 'Ghana'`)
+  await checkTooltip(page, '[data-theme-corner] button[aria-pressed=true]')
+  await checkTooltip(page, '[data-app-footer] button')
+  if (width < 768) await checkTooltip(page, 'button[aria-label=Pages]')
+  async function openSignIn() {
+    if (width < 768) {
+      await page.run(`document.querySelector('button[aria-label=Pages]').click()`)
+      await page.wait(`document.querySelector('[data-drawer]:popover-open') && !document.querySelector('[data-drawer]').getAnimations().some(a => a.playState === 'running')`)
+      await checkTooltip(page, '[data-drawer] button[aria-label="Close menu"]')
+    }
+    const nav = width < 768 ? '[data-drawer]' : '[data-rail]'
+    await page.run(`(() => {
+      const link = document.querySelector('${nav} a[href^="/sign-in"]')
+      link.focus()
+      link.click()
+    })()`)
+    await page.wait(`document.querySelector('dialog:modal [data-account-form="sign-in"]')`)
+    assert.ok(await page.run(`document.activeElement.closest('dialog:modal') !== null`), 'focus enters the account dialog')
+  }
+  async function returned() {
+    await page.wait(`location.pathname === '/countries' && !document.querySelector('dialog:modal')`)
+    assert.equal(await page.run(`document.querySelector('input[name=q]').value`), 'Ghana', 'the unfinished search survives dismissal')
+  }
+
+  if (width >= 768) {
+    const listScroll = await page.run(`(() => {
+      const list = document.querySelector('[role=region][aria-label="Country results"]')
+      list.scrollTop = 160
+      return { moved: list.scrollTop, window: document.scrollingElement.scrollTop, pane: document.querySelector('[data-pane]').scrollTop }
+    })()`)
+    assert.ok(listScroll.moved > 0 && listScroll.window === 0 && listScroll.pane === 0, 'the country results scroll inside the workspace')
+  }
+  await openSignIn()
+  assert.ok(await page.run(`(() => {
+    const form = document.querySelector('dialog:modal form')
+    const content = form.parentElement
+    const image = document.querySelector('dialog:modal [aria-hidden=true]:not(svg)')
+    const art = image.getBoundingClientRect()
+    const field = form.getBoundingClientRect()
+    return art.width > 0 && art.right <= field.left && art.top <= field.top && art.bottom >= field.bottom
+      && content.scrollWidth <= content.clientWidth + 1
+  })()`), 'the popup image is left of the form at this viewport')
+  await checkTooltip(page, 'dialog:modal button[aria-label=Close]')
+  for (const mode of ['sign-up', 'sign-in', 'sign-up']) {
+    await page.run(`document.querySelector('dialog:modal a[href^="/${mode}"]').click()`)
+    await page.wait(`document.querySelector('dialog:modal [data-account-form="${mode}"]')`)
+    assert.equal(await page.run(`document.querySelectorAll('dialog:modal').length`), 1)
+  }
+  await key('Escape', 'Escape', 27)
+  await returned()
+  await openSignIn()
+  // The corner outside the centered dialog is its native backdrop.
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await page.cdp('Input.dispatchMouseEvent', { type, x: 2, y: 2, button: 'left', clickCount: 1 })
+  }
+  await returned()
+  await openSignIn()
+  await page.run('history.back()')
+  await returned()
+  assert.deepEqual(await page.run('window.__errors'), [], 'opening, switching and closing the account dialog')
+  await page.go(`${base}/sign-in`)
+  await page.wait(`document.querySelector('dialog:modal [data-account-form="sign-in"]')`)
+  await page.run(`document.querySelector('dialog:modal button[aria-label*="Close" i]').click()`)
+  await page.wait(`location.pathname === '/' && !document.querySelector('dialog:modal')`)
+  console.log(`ok   ${width}px: sign-in preserves unfinished work through account switching, Escape, backdrop and browser Back; a direct link closes to the lookup`)
+}
+
 await withServer(
   async (base) => {
     await withChrome(
@@ -48,13 +172,27 @@ await withServer(
             await page.theme(theme)
             await page.resize(width, 900)
             await page.go(`${base}/`)
+            await page.wait('document.querySelector("[data-theme-corner] [aria-pressed=true]")')
             const state = await page.run(`({
               errors: window.__errors,
               overflow: document.documentElement.scrollWidth - innerWidth,
               background: getComputedStyle(document.body).backgroundColor,
+              themes: document.querySelectorAll('[aria-label=Theme]').length,
+              themeRect: document.querySelector('[data-theme-corner] [aria-pressed=true]').getBoundingClientRect().toJSON(),
+              footer: document.querySelector('footer[data-app-footer]')?.getBoundingClientRect().toJSON(),
+              privacy: document.querySelector('[data-app-footer] a[href="/privacy"]')?.innerText.trim(),
+              note: !!document.querySelector('[data-app-footer] button[aria-label="About this app"]'),
+              duplicatePrivacy: !!document.querySelector('[data-rail] a[href="/privacy"], [data-drawer] a[href="/privacy"]'),
+
             })`)
             assert.deepEqual(state.errors, [], `${theme} at ${width}: script errors`)
             assert.ok(state.overflow <= 0, `${theme} at ${width}: scrolls sideways by ${state.overflow}px`)
+            assert.equal(state.themes, 1, `${width}: one theme switch`)
+            assert.ok(state.themeRect.top >= 0 && state.themeRect.top <= 40 && state.themeRect.right >= width - 48 && state.themeRect.right <= width, `${width}: theme outside the top-right corner`)
+            assert.ok(state.footer?.height > 0 && Math.abs(900 - state.footer.bottom) <= 2, `${width}: footer outside the viewport`)
+            assert.equal(state.privacy, 'Privacy')
+            assert.ok(state.note)
+            assert.equal(state.duplicatePrivacy, false)
             if (SHOTS) await page.shot(path.join(SHOTS, `shell-${theme}-${width}.png`))
             console.log(`ok   ${theme} at ${width}: no script error, no sideways scroll, page ${state.background}`)
           }
@@ -64,7 +202,7 @@ await withServer(
         await page.resize(1440, 900)
         await page.go(`${base}/`)
         await page.wait('document.querySelector("button[aria-pressed=true]")')
-        await page.run('document.querySelector("[data-rail] button[aria-label=Dark]").click()')
+        await page.run('document.querySelector("[data-theme-corner] button[aria-label=Dark]").click()')
         // The theme crossfades (plan 5, task 8), so it applies a frame after the press.
         await page.wait(`document.documentElement.dataset.theme === 'dark'`, { timeout: 3000 })
         await page.onNewDocument(
@@ -74,25 +212,23 @@ await withServer(
         await page.go(`${base}/`)
         assert.equal(await page.run('window.__themeBeforeBody'), 'dark', 'the chosen theme was not applied before the body')
         assert.equal(await page.run('document.querySelector("[aria-label=Theme] button[aria-pressed=true]")?.getAttribute("aria-label")'), 'Dark')
-        // The rail's switch and the phone drawer's switch read one theme (P5R-11).
-        assert.deepEqual(await page.run('[...document.querySelectorAll("[aria-label=Theme] button[aria-pressed=true]")].map((b) => b.getAttribute("aria-label"))'), ['Dark', 'Dark'], 'the two theme switches disagree')
-        // And at once, with no reload: a choice in the drawer's switch shows in the rail's (plan 6
-        // wrap-up, H1; Odyss's switch keeps its own state, so this failed before the fix).
-        await page.run('document.querySelector("[data-drawer] [aria-label=Theme] button[aria-label=Light]").click()')
-        await page.wait(`document.documentElement.dataset.theme === 'light'`, { timeout: 3000 })
-        await page.wait(`document.querySelector("[data-rail] [aria-label=Theme] button[aria-pressed=true]")?.getAttribute("aria-label") === "Light"`, { timeout: 3000 })
-        assert.deepEqual(await page.run('window.__errors'), [], 'script errors after choosing Dark')
-        console.log('ok   choosing Dark survives a reload, applied before the body was drawn, and a choice in one switch shows in the other at once')
+        await page.resize(390, 844)
+        await page.run('document.querySelector("[data-theme-corner] button[aria-label=Light]").click()')
+        await page.wait(`document.documentElement.dataset.theme === 'light'`)
+        await page.resize(1440, 900)
+        assert.equal(await page.run('document.querySelector("[data-theme-corner] button[aria-pressed=true]").getAttribute("aria-label")'), 'Light')
+        assert.deepEqual(await page.run('window.__errors'), [], 'script errors after switching theme')
+        console.log('ok   the chosen theme survives a reload and can be changed from the corner at either width')
 
         // --- the frame (plan 5, task 3) ------------------------------------------------------
         // Back to following the computer, so the emulated theme below is the one drawn.
         await page.run(`localStorage.removeItem('eudr:theme')`)
         await page.theme('light')
         await page.resize(1440, 900)
-        for (const [address, label] of [['/', 'Look up a plot'], ['/check', 'Check a plot file'], ['/method', 'Sources and method'], ['/about', 'About']]) {
+        for (const [address, label] of [['/', 'Look up a plot'], ['/check', 'Check a plot file'], ['/countries', 'Country overview'], ['/method', 'Sources and method'], ['/next-steps', 'Next steps'], ['/about', 'About']]) {
           await page.go(`${base}${address}`)
           const frame = await page.run(`({
-            rail: [...document.querySelectorAll('[data-rail] a[href]')].map((a) => a.textContent.trim()),
+            rail: [...document.querySelectorAll('[data-rail] a[href]')].map((a) => a.textContent.trim() || a.querySelector('[role=img]')?.getAttribute('aria-label')),
             current: document.querySelector('[data-rail] [aria-current=page]')?.textContent.trim(),
             currentColour: getComputedStyle(document.querySelector('[data-rail] [aria-current=page]')).color,
             accent: getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim(),
@@ -102,7 +238,7 @@ await withServer(
             errors: window.__errors,
           })`)
           assert.deepEqual(frame.errors, [], `${address}: script errors`)
-          assert.deepEqual(frame.rail, ['Deforest Lens', 'Look up a plot', 'Check a plot file', 'Sources and method', 'About', 'Sign in', 'Privacy'], `${address}: the rail (signed out)`)
+          assert.deepEqual(frame.rail, ['Deforest Lens', 'Look up a plot', 'Check a plot file', 'Country overview', 'Sources and method', 'Next steps', 'About', 'Sign in'], `${address}: the rail (signed out)`)
           assert.equal(frame.current, label, `${address}: the current page is not marked`)
           assert.ok(frame.inPane, `${address}: the page is not inside the pane`)
           assert.equal(frame.windowScrolls, false, `${address}: the window itself scrolls at 1440 by 900`)
@@ -110,16 +246,18 @@ await withServer(
           console.log(`ok   ${address}: in the frame, "${label}" marked in ${frame.currentColour} (accent ${frame.accent}), window still, ${frame.filled} filled button`)
         }
 
+        await page.go(`${base}/privacy`)
+        assert.equal(await page.run(`document.querySelector('[data-app-footer] a[href="/privacy"]').getAttribute('aria-current')`), 'page')
         await page.go(`${base}/`)
         // Tab is sent through the DevTools protocol, as a person's key press would be.
         const reached = []
         for (let i = 0; i < 6; i++) {
           await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
           await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
-          reached.push(await page.run(`document.activeElement?.closest('[data-rail]') || document.activeElement?.getAttribute('href') === '#main' ? document.activeElement.textContent.trim() : ''`))
+          reached.push(await page.run(`document.activeElement?.closest('[data-rail]') || document.activeElement?.getAttribute('href') === '#main' ? (document.activeElement.textContent.trim() || document.activeElement.querySelector('[role=img]')?.getAttribute('aria-label')) : ''`))
         }
         // The skip link first (task 20, W20-3), then the rail.
-        assert.deepEqual(reached.slice(0, 5), ['Skip to the page', 'Deforest Lens', 'Look up a plot', 'Check a plot file', 'Sources and method'], 'the rail by Tab')
+        assert.deepEqual(reached.slice(0, 5), ['Skip to the page', 'Deforest Lens', 'Look up a plot', 'Check a plot file', 'Country overview'], 'the rail by Tab')
         console.log('ok   the skip link, then the rail, are reached by Tab alone, in order')
 
         // The theme switch (plan 6, task 2): Tab reaches each of its three glyphs, and Enter on
@@ -130,32 +268,33 @@ await withServer(
           await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode: vk })
         }
         const themes = []
-        for (let i = 0; i < 8 && themes.length < 3; i++) {
-          const label = await page.run(`document.activeElement?.closest('[data-rail] [aria-label=Theme]') ? document.activeElement.getAttribute('aria-label') : ''`)
+        for (let i = 0; i < 100 && themes.length < 3; i++) {
+          const label = await page.run(`document.activeElement?.closest('[data-theme-corner] [aria-label=Theme]') ? document.activeElement.getAttribute('aria-label') : ''`)
           if (label && !themes.includes(label)) themes.push(label)
           if (themes.length < 3) await key('Tab', 'Tab', 9)
         }
         assert.deepEqual([...themes].sort(), ['Dark', 'Light', 'System'], 'the theme switch by Tab')
-        await page.run(`document.querySelector('[data-rail] button[aria-label=Light]').focus()`)
+        await page.run(`document.querySelector('[data-theme-corner] button[aria-label=Light]').focus()`)
         await key('Enter', 'Enter', 13)
         await page.wait(`document.documentElement.dataset.theme === 'light'`, { timeout: 3000 })
         console.log('ok   the theme switch is reached by Tab, and Enter on a glyph applies it')
 
-        // Tab on to the note's button: its name shows, and focus stays on the button.
+        // Start at the footer link so this remains independent of the number of controls in a page.
+        await page.run(`document.querySelector('[data-app-footer] a[href="/privacy"]').focus()`)
         for (let i = 0; i < 6; i++) {
           if (await page.run(`document.activeElement?.getAttribute('aria-label') === 'About this app'`)) break
           await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
           await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
         }
         assert.ok(await page.run(`document.activeElement?.getAttribute('aria-label') === 'About this app'`), 'Tab never reached the note button')
-        await page.wait(`getComputedStyle(document.activeElement.querySelector('[aria-hidden=true]:not(svg)')).opacity === '1'`, { timeout: 2000 })
+        await page.wait(`[...document.querySelectorAll('[role=tooltip]')].some(t => t.textContent === 'About this app' && getComputedStyle(t).opacity === '1')`, { timeout: 2000 })
         console.log('ok   a glyph button names itself on keyboard focus, and the name takes no focus')
 
         await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' })
         await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-        await page.wait(`!!document.querySelector('[popover]:popover-open')`, { timeout: 2000 })
+        await page.wait(`!!document.querySelector('[data-app-footer] [popover=auto]:popover-open')`, { timeout: 2000 })
         const placed = await page.run(`(() => {
-          const note = document.querySelector('[popover]:popover-open').getBoundingClientRect()
+          const note = document.querySelector('[data-app-footer] [popover=auto]:popover-open').getBoundingClientRect()
           const button = document.activeElement.getBoundingClientRect()
           return { inside: note.left >= 0 && note.right <= innerWidth && note.top >= 0 && note.bottom <= innerHeight, below: note.top >= button.bottom, above: note.bottom <= button.top }
         })()`)
@@ -163,8 +302,11 @@ await withServer(
         assert.ok(placed.below || placed.above, 'the note covers its button')
         await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
         await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
-        await page.wait(`!document.querySelector('[popover]:popover-open')`, { timeout: 2000 })
+        await page.wait(`!document.querySelector('[data-app-footer] [popover=auto]:popover-open')`, { timeout: 2000 })
         console.log(`ok   the note opens ${placed.below ? 'below' : 'above'} its button inside the window, and Escape closes it`)
+        await checkDrawingToolbar(page, base)
+        for (const width of [1440, 390]) await checkAccountDialog(page, base, key, width)
+        await page.resize(1440, 900)
         if (SHOTS) {
           for (const theme of ['light', 'dark']) {
             await page.theme(theme)

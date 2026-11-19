@@ -38,8 +38,8 @@ import { signInHref } from "@/lib/sign-in-path";
  * once its address is read (review PR14-1). */
 export function PlotsFrame({ pane, preload, back }: { pane: ReactNode; preload?: () => void; back: string | Promise<string> }) {
   return (
-    <main id="main" className={`flex w-full max-w-6xl flex-col px-6 pt-5 pb-10 md:h-full md:pb-6 ${READING}`}>
-      <h1 className="text-24 font-semibold">{MY_PLOTS}</h1>
+    <main id="main" className={`flex w-full max-w-[76rem] flex-col px-4 pt-6 pb-10 md:px-8 md:pt-8 md:h-full md:pb-6 ${READING}`}>
+      <h1 className="text-[clamp(1.625rem,2.4vw,2rem)] leading-tight font-semibold tracking-tight">{MY_PLOTS}</h1>
       <Suspense fallback={<p className="mt-1 text-body">{READING_PLOTS}</p>}>
         <Plots pane={pane} preload={preload} back={back} />
       </Suspense>
