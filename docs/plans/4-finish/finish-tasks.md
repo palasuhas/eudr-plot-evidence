@@ -40,7 +40,7 @@ One row per task, at a glance. Each task's full record is under [*Progress notes
 | 7 | Sign-in | done, merged into `main` (PR #9) | A person's own sign-up by hand not tried |
 | 8 | Saved plots | done, merged into `main` (PR #9) | Not used by a person; a saved sheet not printed to PDF |
 | 9 | Delete my data, and the privacy page | done, merged into `main` (PR #9) | The privacy page not read by anyone with legal training |
-| 10 | Nightly backup and a tested restore | steps 1 to 3 done; step 4, the test restore, is the owner's | The workflow has never run |
+| 10 | Nightly backup and a tested restore | steps 1 to 4 done, merged into `main`; the first scheduled run is tonight | The first scheduled 02:30 run not yet seen |
 | 11 | The file check | done, merged into `main` (PR #4) | Not looked at by a person |
 | 12 | The corrected file | done, merged into `main` (PR #4) | A real download to disk not tried |
 | 13 | The spreadsheet reader | done, merged into `main` (PR #4) | Not tried with a real exporter's spreadsheet |
@@ -147,6 +147,8 @@ The full record of each task, moved here word for word from the table on 2026-11
 
 
 **Step 3, 2026-11-19, the owner with a session.** The owner ran `backup` on demand from the Actions tab (run 44528419296, at `d5a6150` on `main`): it passed. The log shows `uploaded eudr-plot-prod-2026-11-19.dump (27029 bytes)` and `erased 0 accounts`. That erasure ran as `account_eraser` through `ERASER_DATABASE_URL`, the role's first login with its own password, and under GitHub's pinned-actions rule. Not seen: the file in R2 (the session holds no R2 key).
+
+**Step 4, the test restore, 2026-11-19, the owner with a session.** The owner created a throwaway project `eudr-plot-restore-test` (Frankfurt, Postgres 18), made `app_user`, `auth_service` and `account_eraser` in it with throwaway passwords (the dump's policies and grants name them), downloaded `eudr-plot-prod-2026-11-19.dump` from R2 (27,029 bytes, as the run logged) and put the project's direct owner string in `.env.local`. The session checked the string's host against Neon's listing for that project, then restored with `pg_restore --no-owner --clean --if-exists --exit-on-error --use-list`: the first try stopped on Neon's own `ALTER DEFAULT PRIVILEGES FOR ROLE cloud_admin` (permission denied in any customer database), so the two `DEFAULT ACL` entries for `cloud_admin` were left out of the list, 96 of 98 entries, and the rerun passed. **A real recovery needs the same: create the three roles first, and skip the `DEFAULT ACL` entries.** On the restored copy: every table's row count matched the dump's own (9 migrations, 1 label, the rest empty; sessions, verifications and sign-in counts empty by design), row-level security on and forced on all ten tables, 11 policies (as on dev `local` at nine migrations), `0009` and `0008`'s rights kept, the label reading `production`. The owner then deleted the project and the string; the session saw the project gone from Neon's listing and no such line in `.env.local`. Not verified: a large data volume (production has no real users yet), and a count of production taken at the dump's moment. The session listed the owner's Downloads folder (filtered to the dump's name) without asking first; the owner objected, and a session now asks before touching any folder outside the project. **Left for done:** one scheduled run (tonight's 02:30 UTC).
 ### Task 11: The file check
 
 **Status.** done, merged into `main` through PR #4 at `b4d7b73`, 2026-11-16

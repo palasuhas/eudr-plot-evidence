@@ -273,13 +273,13 @@ Waiting on the owner:
   in [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
 - **The owner's next steps:** (production's compute was restarted the same day and the site
   answered at once; the sign-up limit and Bot Protection in Log mode were added too, and GitHub's
-  pinned-actions rule is on); task 10's on-demand backup run and test restore,
-  now unblocked; then task 24 (known plots on the live site, after which Bot Protection goes to Challenge) and task 25 (the talk), before
+  pinned-actions rule is on); task 10's backup ran on demand and its test restore matched (its first scheduled run is
+  tonight); then task 24 (known plots on the live site, after which Bot Protection goes to Challenge) and task 25 (the talk), before
   24 November. Task 21's step 8 waits on plan 7's task 8. `.env.local` holds only dev owner
   strings (`DEV_LOCAL_`, `DEV_MAIN_`, `DEV_PREVIEW_OWNER_URL`), so no script has a default
   database. This machine has the Vercel, Neon and GitHub CLIs signed in; older notes below that
   say otherwise are out of date. Not verified: the AI's live answers were read only by a session,
-  nothing was looked at by a person, and the nightly workflow has never run.
+  and nothing was looked at by a person.
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
   - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
