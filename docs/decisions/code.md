@@ -352,6 +352,30 @@ branch and the branches made from it, not one bucket. Neon expires nothing by it
 deletion of a plot, an account or an unused account deletes its files in code, and a database
 restore does not bring back files, nor does the nightly backup copy them.
 
+## The presentation's slides are Slidev, in a folder of their own
+
+**Decision.** Added 2026-11-19, as the owner chose that day (plan 4, task 25). The presentation's
+slides are written in Slidev, in `presentation/`, with its own `package.json` and lockfile. Nothing
+in it is part of the app: the app's build, checks and Vercel deployment never read that folder.
+
+**Why.** The owner picked Slidev from three formats. Slides written as text live in git beside the
+outline they come from, so a figure can be traced from slide to outline to source. A folder of its
+own keeps Slidev's packages out of the app's install and out of anything deployed.
+
+### @slidev/cli 53.1.0 and @slidev/theme-default 0.25.0
+
+- **Licence:** MIT, both.
+- **Maintained by a known publisher:** the Slidev project, github.com/slidevjs/slidev.
+- **npm audit:** 8 findings (4 low, 4 high) among its 720 packages, in `dompurify` and
+  `image-size`. Not fixed: they run only on this laptop while the slides are shown, on the
+  slides' own text and pictures.
+- **Install scripts:** only `fsevents`, which installs on macOS only.
+- **Pinned:** exact versions in `presentation/package.json`, with the lockfile. 53.1.0 was
+  published 2026-11-05.
+
+**Cost.** 720 packages to show nine slides, kept apart from the app. Anyone who edits the slides
+needs `npm ci` inside `presentation/` first.
+
 ## One shape for one idea
 
 **Decision.** One word per idea, everywhere: stored fields, types, variables and screen labels alike.
