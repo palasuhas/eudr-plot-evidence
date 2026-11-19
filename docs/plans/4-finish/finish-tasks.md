@@ -55,7 +55,7 @@ One row per task, at a glance. Each task's full record is under [*Progress notes
 | 22 | README, method and privacy pages, and docs | done, merged into `main` (PR #9) | The owner hasn't read the README or architecture page |
 | 23 | Security scan and the reviewed pull request | done, merged into `main` (PR #9 at `4201094`) | Nothing looked at by a person on the live site |
 | 24 | Known plots run on the live site | done, merged into `main` (PR #11) | KP03's loss year not told apart by eye; JRC read from its map service |
-| 25 | Presentation outline, showcase upload and presentation | ready to start (task 24's record is in) | — |
+| 25 | Presentation outline, showcase upload and presentation | started (on task/finish/25-presentation): outline drafted, awaiting the owner | The brief not re-read; the goal not approved |
 | 26 | Each saved result keeps its original file | done, merged into `main` (PR #9) | The workflow's file-deleting step has never run |
 | 27 | Next.js security upgrade | done, merged into `main` (PR #9) | The advisory not reproduced; not run on a preview |
 | 28 | The third run's four open findings | done, merged into `main` (PR #9) | Two saves at once can pass the cap by one |
@@ -305,6 +305,12 @@ The full record of each task, moved here word for word from the table on 2026-11
 **The owner's spot-checks, 2026-11-19.** KP03, KP05 and KP10 were checked: the Hansen side by the owner's eye in the GLAD viewer (longitude first in its search box), the JRC side drawn from the JRC's map service in the browser pane, since the EU Observatory viewer cannot go to coordinates. All three are consistent with S3's results; KP03's 2021 cannot be told from 2022 to 2024 by colour. The table is in `docs/evaluation.md` under *For the owner to open by hand*.
 
 **Reviewed, 2026-11-19 (PR #11).** A diff review and a security review found the two scripts' checks weaker than the record said; nothing changed a recorded number. Fixed on `plan/finish` by the reviewing session, read by nobody else: `known-plots-live.mjs` now requires S3's loss answer over land (PR11-1), stops on a failed map picture other than "not found" (PR11-3), refuses picture formats it cannot read (PR11-7), and sends the bypass header so it runs past Bot Protection (PR11-R1). `ai-repeat-live.mjs` now shows sign-in and the session working before the delete and requires 401 after (PR11-4), checks each answer is 200 and labelled (PR11-5), prints the throwaway address (PR11-S1), runs each clean-up step on its own (PR11-S3) and stops if sign-up fails (PR11-S4). On the owner's word the known plots were run again at 14:19 UTC with the stricter script: 10 of 10, every number the same; the AI script was not rerun (owner). `evaluation.md` says what the owner's spot-check did and did not cover (PR11-E1) and that GLAD's colour key differs from the tiles' (PR11-E2). PR11-2 and PR11-8 left as they are (owner). `npm test`, lint, type check and build pass.
+
+### Task 25: Presentation outline, showcase upload and presentation
+
+**Started 2026-11-19**, on `task/finish/25-presentation`, at the owner's word ("let's start the presentation outline"). Step 2 is drafted: [`docs/presentation.md`](../../presentation.md), nine slides in SCR order for ten minutes, with a proposed SMART goal and a demo path. Every figure on it is taken from `docs/evaluation.md`, the README, `src/lib/ai.ts` or plan 8's `trial.md`, and each one names its source.
+
+**Not verified.** Step 1, the owner re-reading the brief's own page, has not happened; the outline is built on this plan's table of the brief's asks, which came from the handbook. The SMART goal is a proposal the owner hasn't approved. The EUDR's application date is left out because no doc here records it. Plan 8's trial figures are on `plan/model-menu`, not yet on `main`. Steps 3 to 6 (slides, revoking the preview bypass secret, the showcase upload, presenting) have not started.
 
 ### Task 26: Each saved result keeps its original file
 
