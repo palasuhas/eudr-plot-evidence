@@ -1,0 +1,15 @@
+{
+  "source": "Made up for plan 4's task 24, 2026-11-19. Each box is [west, south, east, north] in degrees. The expected answer is what the two providers' own viewing layers showed over the same box that day: JRC's GFC2020 v4 WMS layer (https://ies-ows.jrc.ec.europa.eu/iforce/gfc2020/wms.py, published on https://forobs.jrc.ec.europa.eu/GFC) and Hansen's GFC v1.13 loss-year map tiles (https://storage.googleapis.com/earthenginepartners-hansen/tiles/gfc_v1.13/loss_year/). scripts/known-plots-live.mjs reads both again on every run.",
+  "plots": [
+    { "id": "KP01", "kind": "standing forest", "place": "Amazonas, Brazil", "box": [-64.002, -4.502, -63.998, -4.498], "expect": "all forest in 2020; no loss since 2021" },
+    { "id": "KP02", "kind": "standing forest", "place": "Tshopo, DR Congo", "box": [23.998, 0.498, 24.002, 0.502], "expect": "all forest in 2020; no loss since 2021" },
+    { "id": "KP03", "kind": "cleared in 2021", "place": "near Humaitá, Amazonas, Brazil", "box": [-63.04869, -7.57578, -63.04689, -7.57398], "expect": "forest in 2020; loss in 2021 over most of the plot" },
+    { "id": "KP04", "kind": "cleared in 2023", "place": "near Humaitá, Amazonas, Brazil", "box": [-63.0638, -7.62206, -63.062, -7.62026], "expect": "mostly forest in 2020; loss in 2023 over most of the plot" },
+    { "id": "KP05", "kind": "cleared in 2025", "place": "near Humaitá, Amazonas, Brazil", "box": [-62.99788, -7.59892, -62.99608, -7.59712], "expect": "forest in 2020; loss in 2025 over most of the plot" },
+    { "id": "KP06", "kind": "farmland, never forest", "place": "Story County, Iowa, USA", "box": [-93.502, 41.998, -93.498, 42.002], "expect": "no forest in 2020; no loss since 2021" },
+    { "id": "KP07", "kind": "farmland, never forest", "place": "Beauce, France", "box": [1.748, 48.248, 1.752, 48.252], "expect": "no forest in 2020; no loss since 2021" },
+    { "id": "KP08", "kind": "sea", "place": "North Atlantic", "box": [-40.002, 29.998, -39.998, 30.002], "expect": "no forest in 2020; water or no data on the loss map" },
+    { "id": "KP09", "kind": "outside GFC2020's coverage", "place": "Peary Land, Greenland, north of 80° N", "box": [-35.002, 82.498, -34.998, 82.502], "expect": "outside both maps' coverage (JRC to 80° N, Hansen's files to 80° N)" },
+    { "id": "KP10", "kind": "across a tile edge", "place": "Rondônia and Mato Grosso, Brazil, on the corner of 10° S and 60° W", "box": [-60.002, -10.002, -59.998, -9.998], "expect": "part forest in 2020; old loss from 2004 to 2006, none since 2021; read from four Hansen files" }
+  ]
+}
