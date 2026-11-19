@@ -35,9 +35,9 @@ is in [`archive/status.md`](archive/status.md).
   the `eudr-plot-evidence` one, and the GitHub repo and Vercel project keep their old names. The
   slides on `task/finish/25-presentation`, the private "Inside S3" artifact and the atlas's project
   section still say S3.
-- **Live:** Vercel reported its deployment of `9c269b4` (PR #12) complete on 2026-11-19; nobody
-  has opened it, and its bot challenge answered a scripted request with 429, so whether production
-  now runs it is not verified. Before that, production ran `4201094`'s app code, and the commits
+- **Live:** Vercel reported its deployment of `e5a995d` (PR #14, after PR #13 at `5476923`)
+  complete on 2026-11-19; nobody has opened it, and its bot challenge answers scripted requests with
+  429, so whether production now runs it is not verified. Before that, production ran `4201094`'s app code, and the commits
   between changed only docs and task 24's two live check scripts. The live checks passed on 2026-11-19 (`/setup-check` shows
   `production`, task 19's full browser run, pictures, plot and spot lookups, all six rate limits, a
   restart of production's compute). Vercel's Bot Protection is on **Challenge**, so scripted
@@ -50,7 +50,8 @@ is in [`archive/status.md`](archive/status.md).
 - **Backups:** the `backup` workflow ran on demand on 2026-11-19 and its test restore matched every
   table; its first scheduled run is 02:30 UTC on 2026-11-20. A restore needs the three roles made
   first and Neon's two `cloud_admin` default-privilege entries skipped (plan 4, task 10).
-- **Plan 4** (`plan/finish`): tasks 1–24 and 26–29 done and merged; task 25 (the presentation) not started;
+- **Plan 4** (`plan/finish`): tasks 1–24 and 26–29 done and merged; task 25 (the presentation) started:
+  outline approved and slides built in Slidev on `task/finish/25-presentation`, not rehearsed;
   task 21's step 8 waits on plan 7's task 8. [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
 - **Plan 5, the interface:** one workspace with a rail, the map and a reading pane, a pistachio
   palette measured from photographs, Public Sans, and Odyss's design system without its look. It is
@@ -110,8 +111,16 @@ is in [`archive/status.md`](archive/status.md).
   task 21 step 8.
 - **Plan 8,** a menu of cheap AI models for the three AI helpers, so a person picks which model
   answers ([`plans/8-model-menu/`](plans/8-model-menu/model-menu.md)). Written and approved by the
-  owner 2026-11-19, to land before the presentation; task 1, the live trial of cheap models, handed
-  to its own session the same day.
+  owner 2026-11-19. **Shipped the same day:** [PR #13](https://github.com/palasuhas/eudr-plot-evidence/pull/13)
+  squash-merged at `5476923` after a diff and security review (PR13-, P13S- ids, every finding fixed
+  or the owner's choice, in its task list). The menu holds Gemma 4 (the default) and GPT-6 Luna; the
+  pick is not remembered. Not verified: the menu on the live site.
+- **PR #12's open items** (sign-in returns to the page it came from, only one saved result sent,
+  Back after sign-out, a signed-in visitor on sign-in) and plan 4's P4R-6 and P4R-11 shipped through
+  [PR #14](https://github.com/palasuhas/eudr-plot-evidence/pull/14) at `e5a995d` on 2026-11-19. Its
+  review found a real redirect to other sites after sign-in (PR14-SEC-1), fixed before the merge:
+  sign-in now returns only to four listed pages. Sign-up keeps the page too. Recorded in
+  [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#pr-14s-own-review-2026-11-19).
 - **This machine:** `.env.local` holds only dev owner strings (`DEV_LOCAL_OWNER_URL`,
   `DEV_MAIN_OWNER_URL`, `DEV_PREVIEW_OWNER_URL`), so no script has a default database; a run passes
   one as `OWNER_DATABASE_URL`. The Vercel, Neon and GitHub CLIs are signed in. Commits are signed as
@@ -129,16 +138,16 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 | 2 | A quick look at the live site | One minute; confirms what the presentation will show. |
 | 3 | Ask the course about the repo's home and Vercel's free plan (plan 1) | The answer may change where Deforest Lens is submitted, and replies take days. |
 | 4 | The name and the logo (plan 6, task 15) | They go on the slides, the showcase page and the app. |
-| 5 | The model menu (plan 8) | Under way; the owner picked the models on 2026-11-19. |
-| 6 | A saved plot's page sends all its results to the browser (PR #12, S1) | In review on `fix/pr12-open-items`: only the shown result is sent. |
-| 7 | Back after signing out may show the plot list (PR #12, S2) | Tested 2026-11-19: does not reproduce, no fix (`sign-out-back-browser.mjs`). |
-| 8 | Sign-in returns to the page it came from; no empty sign-in form when signed in (PR #12, N2 and N3) | In review on `fix/pr12-open-items`. |
+| 5 | The model menu (plan 8) | Done: merged through PR #13, 2026-11-19. |
+| 6 | A saved plot's page sends all its results to the browser (PR #12, S1) | Done: merged through PR #14, 2026-11-19. |
+| 7 | Back after signing out may show the plot list (PR #12, S2) | Done: tested, does not reproduce, no fix (PR #14). |
+| 8 | Sign-in returns to the page it came from; no empty sign-in form when signed in (PR #12, N2 and N3) | Done: merged through PR #14, sign-up too. |
 | 9 | The owner reads the README and the architecture page (plan 4, task 22) | Graders read the README. |
 | 10 | GitHub's rule on `main` (plan 7, task 5) | Ten minutes; stops anyone deleting or overwriting `main`'s history. |
 | 11 | The three source pictures, then the review on a real screen and phone (plan 6, tasks 7 and 16) | The review needs the pictures first. |
 | 12 | The Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14) | The biggest new work; each needs the owner's words, and Settings needs a plan of its own. |
 | 13 | The rest of plan 7, stronger fences for the coding agent | Eleven tasks, several the owner's. |
-| 14 | One request helper for the whole-file lookup; the unused `too-large` rule (plan 4, P4R-6 and P4R-11) | In review on `fix/pr12-open-items`. |
+| 14 | One request helper for the whole-file lookup; the unused `too-large` rule (plan 4, P4R-6 and P4R-11) | Done: merged through PR #14. |
 | 15 | Ask Neon how long a deleted file stays recoverable (plan 4, SA10-6) | One email, then one sentence on the privacy page. |
 | 16 | Branch protection so a failing check blocks a merge; email OpenFreeMap (plan 4, task 21 step 6; plan 3, Q8) | Optional extras. |
 
@@ -146,19 +155,17 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 
 Waiting on the owner:
 
-- **The presentation** (plan 4, task 25): re-read the brief's page for changes, approve the outline, run
-  through the slides, revoke the preview bypass secret, upload to the showcase, present before
+- **The presentation** (plan 4, task 25): brief re-read and outline approved (2026-11-19); run
+  through the slides, the brag video, revoke the preview bypass secret, upload to the showcase, present before
   24 November.
-- Plan 4: the AI model (Q17); ask Neon how long a soft-deleted file stays recoverable (SA10-6); read
-  the README and the architecture page (task 22). The wrap-up's P4R-6 and P4R-11 are done, in review on
-  `fix/pr12-open-items`.
+- Plan 4: ask Neon how long a soft-deleted file stays recoverable (SA10-6); read
+  the README and the architecture page (task 22). The wrap-up's P4R-6 and P4R-11 shipped in PR #14.
 - Optional: GitHub branch protection so a failing check blocks a merge (plan 4, task 21, step 6);
   email info@openfreemap.org about relaying its map (plan 3, Q8).
 - Still open from plan 1: Vercel Hobby being non-commercial; when the repo moves to the course's
   GitHub organisation (it sits on the owner's account, with the third-party PDFs and handbooks in it).
-- PR #12's four open items, in review on `fix/pr12-open-items` (2026-11-19): PR12-S1, N2 and N3
-  fixed; PR12-S2 tested on a local production build and not reproduced, so not fixed. The pull
-  request waits for the owner's review and merge.
+- Left from PR #14's review: the rail's Sign in link returns to a saved plot's newest result, not the
+  one open (CR14-1); three places still send JSON by hand rather than through `post` (PR14-6).
 - Plan 3's PR review left optional tidy-ups (RV3-4, 7, 8, 10, 12, 14, CR-6), listed in its task list.
 
 ## Not verified
