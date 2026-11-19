@@ -41,6 +41,8 @@ import { MODES, type Drawn, type Mode } from "@/components/PlotMap";
 import dynamic from "next/dynamic";
 import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
+import { ResultLabel } from "@/components/ResultLabel";
+import { resultLabels } from "@/lib/labels";
 import { SatellitePictures } from "@/components/SatellitePictures";
 import { SavePlot } from "@/components/SavePlot";
 import { AiText } from "@/components/AiText";
@@ -86,6 +88,7 @@ function Missing({ unreachable, map }: { unreachable: boolean; map: string }) {
  * button ("Save this plot", or a saved plot's own buttons). */
 export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswer; place: PlaceSent; head?: ReactNode; actions?: ReactNode }) {
   const { gfc2020, hansen } = answer;
+  const labels = resultLabels({ plot: answer });
   const sheet = useRef<HTMLElement>(null);
   return (
     <section ref={sheet} data-plot-answer className={TILES}>
@@ -101,6 +104,7 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
 
       <div data-line="gfc2020" className={TILE}>
         <TileHead icon={<TreeIcon />} text={gfc2020.label} />
+        <ResultLabel label={labels.gfc2020} />
         {gfc2020.value === NOT_AVAILABLE ? (
           <Missing unreachable={gfc2020.unreachable} map={gfc2020.source.name} />
         ) : (
@@ -111,6 +115,7 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
 
       <div data-line="hansen" className={TILE}>
         <TileHead icon={<ChartIcon />} text={hansen.label} />
+        <ResultLabel label={labels.hansen} />
         {hansen.value === NOT_AVAILABLE ? (
           <Missing unreachable={hansen.unreachable} map={hansen.source.name} />
         ) : (

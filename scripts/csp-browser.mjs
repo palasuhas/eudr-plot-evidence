@@ -39,7 +39,7 @@ import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 const PORTS = { server: 3147, relay: 3148, chrome: 9347 }
 
 /* Every page the rail links to, so a page added later is held to the policy too. */
-const PAGES = ['/', '/check', '/method']
+const PAGES = ['/', '/check', '/method', '/about']
 
 const nonceOf = (csp) => csp?.match(/'nonce-([^']+)'/)?.[1]
 

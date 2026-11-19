@@ -72,15 +72,16 @@ export const pictureAlt = (date: string) => `Satellite picture of the box around
 /* A plot's result (plan 3, task 5). Each line says what its map shows, never a verdict, and no
  * plot line may hold "compliant", "deforestation-free", "risk", "pass" or "fail". */
 export const percent = (share: number) => `${(share * 100).toLocaleString('en', { maximumFractionDigits: 1 })}%`
-export const plotSize = (hectares: number) =>
-  `The plot is about ${hectares.toLocaleString('en', { maximumFractionDigits: 1 })} hectares.`
+/* A plot's area as a figure, one decimal: the one format for plotSize, plotArea and My plots' table (PR12-D5). */
+export const plotHectares = (hectares: number) => hectares.toLocaleString('en', { maximumFractionDigits: 1 })
+export const plotSize = (hectares: number) => `The plot is about ${plotHectares(hectares)} hectares.`
 export function gfc2020PlotSentence({ forest, notForest, notCovered }: { forest: number; notForest: number; notCovered: number }) {
   const covered = `The map labels ${percent(forest)} of the plot Forest and ${percent(notForest)} Non-forest, at the end of 2020.`
   return notCovered > 0 ? `${covered} It does not cover the other ${percent(notCovered)}.` : covered
 }
 /* The tag beside the plot on the map once it is looked up (plan 6, task 4): the same figure as
  * plotSize, short enough to sit on the map. */
-export const plotArea = (hectares: number) => `About ${hectares.toLocaleString('en', { maximumFractionDigits: 1 })} hectares`
+export const plotArea = (hectares: number) => `About ${plotHectares(hectares)} hectares`
 export const HANSEN_PLOT_WORDS =
   'Tree cover the map shows lost inside the plot in each year since 2021, in hectares. It counts trees removed or dead for any reason, in plantations too, so loss is not the same as deforestation.'
 export const notCoveredSentence = (share: number) => `The map does not cover ${percent(share)} of the plot.`
@@ -104,6 +105,8 @@ export const LOOKING_UP = 'Looking up…'
 export const LOOK_UP_ANOTHER = 'Look up another'
 /* Heard by a screen reader when a result arrives in the pane; never shown (owner, 2026-11-16, P5R-14). */
 export const RESULT_SHOWN = 'The result is shown.'
+export const RESULT = 'Result'
+export const CLOSE_RESULT = 'Close the result'
 export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can still be looked up.'
 
 /* The EU file check (plan 4, task 11). The rules' own sentences live beside their sources in
@@ -242,7 +245,6 @@ export const confirmDelete = (name: string) =>
 export const NO_SAVED_PLOTS = 'No plots saved yet. Look up a plot, then press "Save this plot" under its result.'
 export const SIGN_IN_FOR_PLOTS = 'to see the plots you saved.'
 export const savedOn = (at: string) => `Saved result, looked up ${new Date(at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'long' })}.`
-export const savedCount = (results: number) => (results === 1 ? 'One saved result' : `${results.toLocaleString('en')} saved results`)
 /* A date the server writes, so in UTC with the zone named: the server cannot know the reader's zone. */
 export const utcDate = (at: string) =>
   `${new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC`
@@ -330,3 +332,31 @@ export const mapsDisagree = ({ gfc2020, hansen }: PlotCategories) => gfc2020 ===
 
 /* The first Tab stop on every page: past the rail to the page itself (task 20, W20-3). */
 export const SKIP_TO_PAGE = 'Skip to the page'
+
+/* The result labels (plan 6, task 17; owner, P6D-23 to P6D-31). Each names the map it reads. */
+export const LABEL_LOSS = 'Tree-cover loss since 2021: Hansen map'
+export const LABEL_NO_LOSS = 'No tree-cover loss since 2021: Hansen map'
+export const LABEL_PART_NOT_COVERED = 'Part of the plot not covered'
+export const LABEL_FOREST_2020 = 'Forest at the end of 2020: JRC map'
+export const LABEL_NO_FOREST_2020 = 'No forest at the end of 2020: JRC map'
+export const LABEL_NOT_FOREST_2020 = 'Not forest at the end of 2020: JRC map'
+export const lossHectares = (hectares: number) => `${hectares.toLocaleString('en', { maximumFractionDigits: 2 })} hectares`
+
+/* My plots as a list with a reading pane (plan 6, task 10; plan 5, task 6). */
+export const SEARCH_PLOTS = 'Search your saved plots by name'
+export const NO_PLOT_MATCHES = 'None of your saved plots has that in its name.'
+export const PICK_A_PLOT = 'Choose a plot to see its saved results here.'
+export const BACK_TO_PLOTS = 'Back to my plots'
+export const SAVED_PLOT = 'Saved plot'
+export const CLOSE_SAVED_PLOT = 'Close the saved plot'
+export const READING_PLOTS = 'Reading your plots…'
+export const READING_PLOT = 'Reading the plot…'
+export const PLOTS_COLUMNS = { plot: 'Plot', size: 'Size, hectares', last: 'Last looked up', results: 'Saved results' } as const
+
+/* A confirmation the app asks in its own dialog, Cancel first (plan 5, task 6). */
+export const CANCEL = 'Cancel'
+
+/* A web address with no page behind it (plan 5, task 6). */
+export const NOT_FOUND = 'There is no page at this address'
+export const NOTHING_LOST = 'Nothing you saved or looked up was lost.'
+export const GO_HOME = 'Go to Look up a plot'

@@ -77,7 +77,7 @@ export function AccountForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 flex max-w-sm flex-col gap-3" data-account-form={mode}>
+    <form onSubmit={submit} className="mt-2 flex flex-col gap-3" data-account-form={mode}>
       <label className={LABEL}>
         Email address
         <input name="email" type="email" autoComplete="email" spellCheck={false} required className={FIELD} />

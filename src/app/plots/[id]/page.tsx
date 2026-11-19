@@ -10,11 +10,16 @@
  *   - The newest result opens by default; ?result=<id> opens another.
  *   - "Look up again" adds a new dated result; "Delete this plot" deletes it with all its results.
  *   - Signed out, or a plot that is not the visitor's: a plain line, and nothing of the plot.
+ *   - It opens in My plots' reading pane beside the table, or as a bottom sheet on a phone
+ *     (plan 6, task 10), and keeps this address, so a link to it still opens it.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   The data is read here on the server, through the signed-in person's own rows
  *   (../../../lib/plots.ts); ../../../components/SavedPlot.tsx shows it in the browser.
+ *   readPlot
+ *     cache() makes it one read per request: the frame starts it beside the list's read, and the
+ *     pane picks up the same answer, so the plot does not wait for the list (review PR12-CR1).
  *
  * → ../../../lib/plots.ts, ../../../components/SavedPlot.tsx
  * → ../../../../scripts/saved-plots-check.mjs
@@ -22,12 +27,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { orUnreachable } from "@/lib/auth";
 import { savedPlot } from "@/lib/plots";
 import { SavedPlot } from "@/components/SavedPlot";
 import { LINK } from "@/components/ui";
-import { ACCOUNT_UNREACHABLE, MY_PLOTS, PLOT_NOT_SAVED, SIGN_IN_FOR_PLOTS } from "@/lib/wording";
+import { SavedPane } from "@/components/MyPlots";
+import { PlotsFrame } from "../frame";
+import { ACCOUNT_UNREACHABLE, PLOT_NOT_SAVED, READING_PLOT, SIGN_IN_FOR_PLOTS } from "@/lib/wording";
 
 export const metadata: Metadata = {
   title: "Saved plot · EUDR plot evidence",
@@ -35,32 +42,36 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+const readPlot = cache(async (id: string) => orUnreachable(savedPlot(await headers(), id), "saved plot page"));
+
 export default function SavedPlotPage({ params, searchParams }: PageProps<"/plots/[id]">) {
   return (
-    <main id="main" className="w-full max-w-3xl px-6 pt-5 pb-10">
-      <p className="text-13">
-        <Link href="/plots" className={LINK}>{MY_PLOTS}</Link>
-      </p>
-      <Suspense fallback={<p className="mt-1 text-body">Reading the plot…</p>}>
-        <Plot params={params} searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <PlotsFrame
+      preload={() => void params.then(({ id }) => readPlot(id))}
+      pane={
+        <SavedPane>
+          <Suspense fallback={<p className="text-body">{READING_PLOT}</p>}>
+            <Plot params={params} searchParams={searchParams} />
+          </Suspense>
+        </SavedPane>
+      }
+    />
   );
 }
 
 async function Plot({ params, searchParams }: Pick<PageProps<"/plots/[id]">, "params" | "searchParams">) {
   const { id } = await params;
   const { result } = await searchParams;
-  const plot = await orUnreachable(savedPlot(await headers(), id), "saved plot page");
-  if (plot === "unreachable") return <p className="mt-1 text-body" data-plot="unreachable">{ACCOUNT_UNREACHABLE}</p>;
+  const plot = await readPlot(id);
+  if (plot === "unreachable") return <p className="text-body" data-plot="unreachable">{ACCOUNT_UNREACHABLE}</p>;
   if (!plot) {
     return (
-      <p className="mt-1 text-body" data-plot="signed-out">
+      <p className="text-body" data-plot="signed-out">
         <Link href="/sign-in" className={LINK}>Sign in</Link> {SIGN_IN_FOR_PLOTS}
       </p>
     );
   }
-  if (plot === "missing") return <p className="mt-1 text-body" data-plot="missing">{PLOT_NOT_SAVED}</p>;
+  if (plot === "missing") return <p className="text-body" data-plot="missing">{PLOT_NOT_SAVED}</p>;
   const chosen = plot.results.find((r) => r.id === result) ?? plot.results[0];
   return <SavedPlot plot={plot} chosen={chosen?.id ?? null} />;
 }

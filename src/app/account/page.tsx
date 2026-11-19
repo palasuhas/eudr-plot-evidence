@@ -23,7 +23,7 @@ import { headers } from "next/headers";
 import { Suspense } from "react";
 import { orUnreachable, signedInUser } from "@/lib/auth";
 import { DeleteAccount } from "@/components/DeleteAccount";
-import { LINK } from "@/components/ui";
+import { LINK, READING } from "@/components/ui";
 import { ACCOUNT, ACCOUNT_UNREACHABLE, DELETE_ACCOUNT, INACTIVE_ERASED, PRIVACY, SIGN_IN_FOR_ACCOUNT } from "@/lib/wording";
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 
 export default function AccountPage() {
   return (
-    <main id="main" className="w-full max-w-3xl px-6 pt-5 pb-10">
+    <main id="main" className={`w-full max-w-3xl px-6 pt-5 pb-10 ${READING}`}>
       <h1 className="text-24 font-semibold">{ACCOUNT}</h1>
       <Suspense fallback={<p className="mt-1 text-body">Reading your account…</p>}>
         <Account />

@@ -20,7 +20,7 @@
  *   size
  *     16 beside words, as Odyss's 14 to 20 range; the caller does not pick one.
  *   Lucide
- *     Plan 6's glyphs (OutlineIcon to WrenchIcon) are Lucide's shapes, lucide-static 0.460.0. Its
+ *     Plan 6's glyphs (OutlineIcon to LockIcon) are Lucide's shapes, lucide-static 0.460.0. Its
  *     licence, which asks for this notice: ISC License. Copyright (c) for portions of Lucide are
  *     held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are
  *     held by Lucide Contributors 2022. Permission to use, copy, modify, and/or distribute this
@@ -39,7 +39,7 @@
  * → ../../docs/plans/5-interface/odyss-design.md#icons
  */
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { GLYPH, TIP } from "./ui";
+import { GLYPH, TIP, TIP_END } from "./ui";
 
 function Glyph({ children }: { children: ReactNode }) {
   return (
@@ -134,12 +134,14 @@ export function GlyphButton({
   name,
   icon,
   className = "",
+  tip = "centre",
   ...rest
-}: { name: string; icon: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) {
+}: { name: string; icon: ReactNode; tip?: "centre" | "end" } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button type="button" aria-label={name} className={`${GLYPH} ${className}`} {...rest}>
       {icon}
-      <span aria-hidden="true" className={TIP}>
+      {/* A button at a window's right edge ends its name there, so the name never reaches past it. */}
+      <span aria-hidden="true" className={tip === "end" ? TIP_END : TIP}>
         {name}
       </span>
     </button>
@@ -263,3 +265,26 @@ export const WrenchIcon = () => (
   </Glyph>
 );
 
+export const PrinterIcon = () => (
+  <Glyph>
+    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+    <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+    <rect x="6" y="14" width="12" height="8" rx="1" />
+  </Glyph>
+);
+
+export const UsersIcon = () => (
+  <Glyph>
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  </Glyph>
+);
+
+export const LockIcon = () => (
+  <Glyph>
+    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </Glyph>
+);

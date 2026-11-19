@@ -21,6 +21,7 @@
  */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useConfirm } from "./Confirm";
 import { ERROR, FIELD, GREY, LABEL } from "./ui";
 import {
   CONFIRM_DELETE_ACCOUNT,
@@ -36,9 +37,10 @@ export function DeleteAccount() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dialog, confirm] = useConfirm();
 
   async function remove(form: FormData) {
-    if (!window.confirm(CONFIRM_DELETE_ACCOUNT)) return;
+    if (!(await confirm(CONFIRM_DELETE_ACCOUNT, DELETE_ACCOUNT))) return;
     setBusy(true);
     setError(null);
     const response = await fetch("/api/auth/delete-user", {
@@ -57,16 +59,19 @@ export function DeleteAccount() {
   }
 
   return (
-    <form action={remove} data-delete-account className="flex max-w-sm flex-col gap-3">
-      <p className="text-body">{DELETE_ACCOUNT_WHAT}</p>
-      <label className={LABEL}>
-        {DELETE_ACCOUNT_PASSWORD}
-        <input name="password" type="password" autoComplete="current-password" required className={FIELD} />
-      </label>
-      <button type="submit" disabled={busy} className={`${GREY} self-start`}>
-        {busy ? DELETING : DELETE_ACCOUNT}
-      </button>
-      {error && <p role="alert" className={ERROR}>{error}</p>}
-    </form>
+    <>
+      <form action={remove} data-delete-account className="flex max-w-sm flex-col gap-3">
+        <p className="text-body">{DELETE_ACCOUNT_WHAT}</p>
+        <label className={LABEL}>
+          {DELETE_ACCOUNT_PASSWORD}
+          <input name="password" type="password" autoComplete="current-password" required className={FIELD} />
+        </label>
+        <button type="submit" disabled={busy} className={`${GREY} self-start`}>
+          {busy ? DELETING : DELETE_ACCOUNT}
+        </button>
+        {error && <p role="alert" className={ERROR}>{error}</p>}
+      </form>
+      {dialog}
+    </>
   );
 }

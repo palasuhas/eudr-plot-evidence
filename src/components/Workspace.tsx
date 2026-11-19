@@ -50,9 +50,9 @@
  */
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CloseIcon, GlyphButton } from "./icons";
-import { FILLED, OUTLINE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
+import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
 import { announcer, Busy } from "./Waiting";
-import { LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT_SHOWN } from "@/lib/wording";
+import { CLOSE_RESULT, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN } from "@/lib/wording";
 
 export type Way = "draw" | "circle" | "file" | "spot" | "country";
 export type Owner = "plot" | "spot" | "country";
@@ -138,7 +138,7 @@ export function LookUp({ since, disabled = false, onClick }: { since: number | n
 }
 
 const NARROW = "(width < 768px)";
-function useNarrow() {
+export function useNarrow() {
   return useSyncExternalStore(
     (changed) => {
       const query = matchMedia(NARROW);
@@ -157,25 +157,28 @@ export function ResultPane({ id, children }: { id: Owner; children: ReactNode })
   const [closedTurn, setClosedTurn] = useState(-1);
   const closing = closedTurn === turn;
   if (owner !== id || !children) return null;
-  if (narrow) return <Sheet onClose={() => setOwner(null)}>{children}</Sheet>;
+  if (narrow) return <Sheet pane="result" onClose={() => setOwner(null)} name={RESULT} closeName={CLOSE_RESULT} another={LOOK_UP_ANOTHER}>{children}</Sheet>;
   return (
     <aside
-      aria-label="Result"
+      aria-label={RESULT}
       data-result-pane
       onAnimationEnd={(event) => {
         if (closing && event.target === event.currentTarget) {
           setOwner(null);
         }
       }}
-      className={`area-pane flex min-h-0 flex-col border-line bg-raised [--fill:var(--color-raised)] [--tile:var(--color-overlay)] md:mr-6 md:mb-6 md:w-100 md:rounded-panel md:border ${closing ? "animate-sink" : "animate-rise"}`}
+      className={`area-pane ${PANE} md:mr-6 md:mb-6 ${closing ? "animate-sink" : "animate-rise"}`}
     >
-      <PaneBody onClose={() => setClosedTurn(turn)}>{children}</PaneBody>
+      <PaneBody onClose={() => setClosedTurn(turn)} closeName={CLOSE_RESULT}>{children}</PaneBody>
     </aside>
   );
 }
 
-/** The phone's result: a sheet from the bottom edge, as a modal dialog. */
-function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+/** The phone's result: a sheet from the bottom edge, as a modal dialog. `another` names its
+ *  second-choice button at the foot, which closes it; saved plots use it too (plan 6, task 10).
+ *  `pane` gives it the same marker as the wide pane it stands in for, so a check for the lookup's
+ *  pane never finds a saved plot's (review PR12-D7). */
+export function Sheet({ pane, onClose, name, closeName, another, children }: { pane: "result" | "saved"; onClose: () => void; name: string; closeName: string; another: string; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -183,21 +186,24 @@ function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode
   return (
     <dialog
       ref={dialog}
-      aria-label="Result"
-      data-result-pane
+      aria-label={name}
+      data-result-pane={pane === "result" ? "" : undefined}
+      data-saved-pane={pane === "saved" ? "" : undefined}
       data-sheet
-      onClose={onClose}
+      /* React passes a dialog's close up through its parents, so a dialog inside the sheet (a
+       * delete's confirmation) would close the sheet too: only the sheet's own close counts (T10R-2). */
+      onClose={(event) => event.target === event.currentTarget && onClose()}
       /* A tap on the backdrop lands on the dialog itself, never on its contents. */
       onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
       className="mx-0 mt-auto mb-0 hidden max-h-5/6 open:flex w-full max-w-none flex-col rounded-t-panel bg-raised [--fill:var(--color-raised)] [--tile:var(--color-overlay)] p-0 text-ink shadow-float backdrop:bg-ink/40"
     >
       {/* The mockup's handle: drawn only, since the sheet closes by its buttons, Escape or a tap above. */}
       <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-outline" />
-      <PaneBody onClose={() => dialog.current?.close()}>{children}</PaneBody>
+      <PaneBody onClose={() => dialog.current?.close()} closeName={closeName}>{children}</PaneBody>
       {/* A second choice, never a second filled button beside the page's own (plan 6, task 9). */}
       <div className="shrink-0 border-t border-line px-6 py-3">
-        <button type="button" data-look-up-another onClick={() => dialog.current?.close()} className={OUTLINE}>
-          {LOOK_UP_ANOTHER}
+        <button type="button" data-sheet-second onClick={() => dialog.current?.close()} className={OUTLINE}>
+          {another}
         </button>
       </div>
     </dialog>
@@ -205,11 +211,11 @@ function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode
 }
 
 /** The close row and the scrolling result, the same in the pane and the sheet. */
-function PaneBody({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+export function PaneBody({ onClose, closeName, children }: { onClose: () => void; closeName: string; children: ReactNode }) {
   return (
     <>
       <div className="flex justify-end px-2 pt-2">
-        <GlyphButton name="Close the result" icon={<CloseIcon />} onClick={onClose} />
+        <GlyphButton name={closeName} icon={<CloseIcon />} onClick={onClose} tip="end" />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
     </>

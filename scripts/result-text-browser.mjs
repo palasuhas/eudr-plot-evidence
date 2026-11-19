@@ -12,6 +12,8 @@
  *   - Reads each result's text as the page holds it, not as styled, with the spacing removed so a
  *     new layout cannot change it, and the lookup's date and time masked, since those change on
  *     every run. Every letter must still be there, in the same order.
+ *   - The result labels (plan 6, task 17) are left out of the reading: they are new words, held
+ *     by labels.test.mjs, and every other word must still match the copy saved before them.
  *   - `--save` writes the copy; without it, the text must match the saved copy exactly.
  *   - `--only=<case>` runs one case: `country` reads no live map, so it runs while the forest maps
  *     are down.
@@ -60,7 +62,8 @@ const CASES = [
 
 /** In the page: the country result's text in the order the one-table result held it. */
 const OLD_COUNTRY_ORDER = `(() => {
-  const c = [...document.querySelectorAll('[data-country]')].find((e) => e.offsetParent)
+  const c = [...document.querySelectorAll('[data-country]')].find((e) => e.offsetParent).cloneNode(true)
+  c.querySelectorAll('[data-label]').forEach((e) => e.remove())
   const t = (q, root = c) => root.querySelector(q)?.textContent ?? ''
   const bg = c.querySelector('[data-background]')
   const tmf = c.querySelector('[data-table=tmf]')
@@ -68,7 +71,7 @@ const OLD_COUNTRY_ORDER = `(() => {
   const loss = Object.fromEntries([...hansen.querySelectorAll('tbody tr')].map((r) => [r.cells[0].textContent, r.cells[1].textContent]))
   const rows = [...tmf.querySelectorAll('tbody tr')].map((r) => [...r.cells].map((d) => d.textContent).join('') + (loss[r.cells[0].textContent] ?? ''))
   return [
-    t('h3'),
+    t('h2'),
     ...[...bg.children].map((e) => e.textContent),
     tmf.children[0].textContent,
     t('p.text-13', tmf),
@@ -113,7 +116,7 @@ await withServer(
             `[...document.querySelectorAll('${c.result}')].some((e) => e.offsetParent && e.innerText.includes(${JSON.stringify(c.ready)}))`,
             { timeout: 60_000 },
           )
-          seen[c.name] = MASK(await page.run(c.name === 'country' ? OLD_COUNTRY_ORDER : `[...document.querySelectorAll('${c.result}')].find((e) => e.offsetParent).textContent`))
+          seen[c.name] = MASK(await page.run(c.name === 'country' ? OLD_COUNTRY_ORDER : `(() => { const r = [...document.querySelectorAll('${c.result}')].find((e) => e.offsetParent).cloneNode(true); r.querySelectorAll('[data-label]').forEach((e) => e.remove()); return r.textContent })()`))
           console.log(`read ${c.name}: ${seen[c.name].slice(0, 90)}…`)
           if (SAVE) continue
           assert.deepEqual(await page.run(ABOVE), above, `${c.name}: something above the result moved when it arrived`)

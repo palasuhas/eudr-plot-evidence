@@ -29,6 +29,8 @@ import { LookUp, useWorkspace } from "@/components/Workspace";
 import { useState } from "react";
 import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
+import { ResultLabel } from "@/components/ResultLabel";
+import { resultLabels } from "@/lib/labels";
 import { Source, TileHead } from "@/components/Source";
 import type { CountryAnswer } from "@/lib/countries";
 import { send } from "@/lib/send";
@@ -140,6 +142,7 @@ function CountryResult({ answer }: { answer: CountryAnswer }) {
 
         <div data-table="hansen" className={TILE}>
           <TileHead icon={<ChartIcon />} text={BACKGROUND_LABEL} />
+          <ResultLabel label={resultLabels({ country: answer.hansen }).hansen} />
           <p className="text-13">{HANSEN_COUNTRY_WORDS}</p>
           {answer.hansen === NOT_AVAILABLE ? (
             <p data-hansen>

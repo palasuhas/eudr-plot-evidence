@@ -31,6 +31,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { outlinePlace, type SavedAnswer, type SavedResult } from "@/lib/saved";
 import { send } from "@/lib/send";
+import { useConfirm } from "./Confirm";
 import { BARE, CHOSEN, ERROR, GREY, LINK } from "./ui";
 import {
   DELETE_FAILED,
@@ -55,6 +56,7 @@ export function SavedPlot({ plot, chosen }: { plot: Plot; chosen: string | null 
   const [busy, setBusy] = useState<"again" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const result = plot.results.find((r) => r.id === chosen);
+  const [dialog, confirm] = useConfirm();
 
   async function again() {
     setBusy("again");
@@ -67,7 +69,7 @@ export function SavedPlot({ plot, chosen }: { plot: Plot; chosen: string | null 
   }
 
   async function remove() {
-    if (!window.confirm(confirmDelete(plot.name))) return;
+    if (!(await confirm(confirmDelete(plot.name), DELETE_PLOT))) return;
     setBusy("delete");
     setError(null);
     const response = await fetch(`/api/plots/${plot.id}`, { method: "DELETE" }).catch(() => null);
@@ -81,10 +83,10 @@ export function SavedPlot({ plot, chosen }: { plot: Plot; chosen: string | null 
   }
 
   return (
-    <div className="mt-2 flex flex-col gap-4" data-saved-plot={plot.id}>
-      <h1 className="text-24 font-semibold [overflow-wrap:anywhere]">{plot.name}</h1>
+    <div className="flex flex-col gap-4" data-saved-plot={plot.id}>
+      <h2 className="text-17 font-semibold [overflow-wrap:anywhere]">{plot.name}</h2>
       <nav aria-label={RESULTS_HEADING} className="flex flex-col gap-1">
-        <h2 className="text-13 font-medium text-muted">{RESULTS_HEADING}</h2>
+        <h3 className="text-13 font-medium text-muted">{RESULTS_HEADING}</h3>
         <ul className="flex flex-wrap gap-1">
           {plot.results.map((r) => (
             <li key={r.id}>
@@ -109,6 +111,7 @@ export function SavedPlot({ plot, chosen }: { plot: Plot; chosen: string | null 
         </button>
       </div>
       {error && <p role="alert" className={ERROR}>{error}</p>}
+      {dialog}
       {result && (
         <PlotResult
           key={result.id}

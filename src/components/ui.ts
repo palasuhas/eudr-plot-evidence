@@ -68,8 +68,14 @@ export const GLYPH =
 /** The name a glyph-only button shows on hover and keyboard focus, above the button so a hidden
  *  one never hangs below the window and makes it scroll. It never takes focus; the
  *  button's own aria-label is what a screen reader hears, so this is hidden from it. */
-export const TIP =
-  "pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-tip bg-ink px-1.5 py-0.5 text-12 font-medium text-canvas opacity-0 transition-opacity duration-(--duration-exit) group-hover:opacity-100 group-hover:duration-(--duration-enter) group-focus-visible:opacity-100 group-focus-visible:duration-(--duration-enter)";
+/* The tip's look; TIP and TIP_END add only where it sits, so neither is made by editing the other (PR12-D8). */
+const TIP_LOOK =
+  "pointer-events-none absolute bottom-full z-10 mb-1.5 whitespace-nowrap rounded-tip bg-ink px-1.5 py-0.5 text-12 font-medium text-canvas opacity-0 transition-opacity duration-(--duration-exit) group-hover:opacity-100 group-hover:duration-(--duration-enter) group-focus-visible:opacity-100 group-focus-visible:duration-(--duration-enter)";
+export const TIP = `${TIP_LOOK} left-1/2 -translate-x-1/2`;
+
+/** TIP for a button at a window's right edge: the name ends at the button's edge, so it never
+ *  reaches past the window (review T10R-10). */
+export const TIP_END = `${TIP_LOOK} right-0`;
 
 export const LABEL = "flex flex-col gap-1.5 text-12 font-medium text-muted";
 
@@ -79,6 +85,14 @@ export const FIELD =
 
 export const CHIP = "inline-flex h-6 items-center gap-1 rounded-full bg-hover px-2 text-12 font-medium text-body";
 
+
+/** A reading page's paragraphs stop near 70 characters a line, however wide the window (plan 5,
+ *  task 6). Put on the page's <main>. */
+export const READING = "[&_p]:max-w-[70ch]";
+
+/** The reading pane beside a list or a map: the lookup's result, a saved plot. It scrolls inside
+ *  itself; below 768 wide the same content goes in a bottom sheet instead (Workspace's Sheet). */
+export const PANE = "flex min-h-0 flex-col border-line bg-raised [--fill:var(--color-raised)] [--tile:var(--color-overlay)] md:w-100 md:rounded-panel md:border";
 
 /** A list or table that scrolls inside itself when long, and is no taller than its rows when
  *  short. Callers add tabIndex={0}, role="region" and an aria-label, so a keyboard can scroll it. */

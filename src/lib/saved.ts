@@ -22,7 +22,8 @@ import type { PlotAnswer } from './lookup'
 export type Saved = { plotId: string; resultId: string; name: string }
 export type SavedAnswer = PlotAnswer & { saved: Saved }
 export type ResultSummary = { id: string; at: string; commit: string }
-export type PlotSummary = { id: string; name: string; hectares: number; results: ResultSummary[] }
+/* hectares: null when a stored outline has no area, read as (outline->>'hectares')::float8 (PR12-D4). */
+export type PlotSummary = { id: string; name: string; hectares: number | null; results: ResultSummary[] }
 /* hasFile: false for a result saved before files were kept (task 26). */
 export type SavedResult = ResultSummary & { answer: PlotAnswer; hasFile: boolean }
 

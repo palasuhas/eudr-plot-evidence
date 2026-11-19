@@ -22,7 +22,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AccountForm } from "@/components/AccountForm";
-import { LINK } from "@/components/ui";
+import { LINK, TILE } from "@/components/ui";
 import { PRIVACY } from "@/lib/wording";
 
 export const metadata: Metadata = {
@@ -33,28 +33,30 @@ export const metadata: Metadata = {
 export default function SignUp() {
   return (
     <main id="main" className="w-full max-w-6xl px-6 pt-5 pb-10">
-      <h1 className="text-24 font-semibold">Create an account</h1>
-      <p className="mt-0.5 max-w-prose text-body">
-        An account keeps the plots you save. You need only an email address and a password.
-      </p>
-      <p className="mt-2 max-w-prose text-body" data-no-reset>
-        This app sends no email, so it cannot check your address and there is no password reset. If you
-        forget your password, make a new account.
-      </p>
-      <p className="mt-2 max-w-prose text-body" data-privacy-link>
-        What is kept, where and for how long:{" "}
-        <Link href="/privacy" className={LINK}>
-          {PRIVACY}
-        </Link>
-        .
-      </p>
-      <AccountForm mode="sign-up" />
-      <p className="mt-4 text-body">
-        Already have an account?{" "}
-        <Link href="/sign-in" className={LINK}>
-          Sign in
-        </Link>
-      </p>
+      <section data-account-card className={`${TILE} max-w-md p-6`}>
+        <h1 className="text-24 font-semibold">Create an account</h1>
+        <p className="text-body">
+          An account keeps the plots you save. You need only an email address and a password.
+        </p>
+        <p className="text-body" data-no-reset>
+          This app sends no email, so it cannot check your address and there is no password reset. If you
+          forget your password, make a new account.
+        </p>
+        <p className="text-body" data-privacy-link>
+          What is kept, where and for how long:{" "}
+          <Link href="/privacy" className={LINK}>
+            {PRIVACY}
+          </Link>
+          .
+        </p>
+        <AccountForm mode="sign-up" />
+        <p className="mt-2 text-body">
+          Already have an account?{" "}
+          <Link href="/sign-in" className={LINK}>
+            Sign in
+          </Link>
+        </p>
+      </section>
     </main>
   );
 }

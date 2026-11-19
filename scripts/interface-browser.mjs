@@ -44,7 +44,7 @@ import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 process.env.BETTER_AUTH_SECRET ||= randomBytes(32).toString('base64')
 const PORTS = { server: 3192, chrome: 9392 }
 const WIDTHS = [400, 900, 1440]
-const SIGNED_OUT = ['/', '/check', '/method', '/privacy', '/sign-in', '/sign-up', '/plots', '/account']
+const SIGNED_OUT = ['/', '/check', '/method', '/about', '/privacy', '/sign-in', '/sign-up', '/plots', '/account', '/no-such-page']
 const email = `interface-${randomUUID()}@example.invalid`
 const password = randomBytes(18).toString('base64')
 const failures = []
@@ -156,6 +156,15 @@ try {
         await tabThrough(page, `${path} signed out`)
       }
 
+      // A wrong address: inside the frame, nothing lost, one button home, no red (plan 5, task 6).
+      await page.go(`${origin}/no-such-page`)
+      check(await page.run(`(() => {
+        const m = document.querySelector('[data-not-found]')
+        const controls = m ? m.querySelectorAll('a, button') : []
+        return !!document.querySelector('[data-rail]') && controls.length === 1 && controls[0].getAttribute('href') === '/'
+          && ![...m.querySelectorAll('*')].some((e) => /\btext-error\b|\bbg-error\b/.test(e.className))
+      })()`), 'a wrong address opens a page inside the frame, with one button home and no red')
+
       await page.go(`${origin}/sign-up`)
       await page.run(`(() => { const f = document.querySelector('[data-account-form]');
         f.email.value = ${JSON.stringify(email)}; f.password.value = ${JSON.stringify(password)};
@@ -183,6 +192,8 @@ try {
       for (const path of ['/', '/plots', link, '/account']) {
         const name = `${path === link ? '/plots/<id>' : path} signed in`
         await widths(page, { name, url: `${origin}${path}` }, errors)
+        // My plots keeps its table and pane in view: they scroll, the window does not (plan 6, task 10).
+        if (path === '/plots' || path === link) check(await page.run('document.scrollingElement.scrollHeight <= innerHeight'), `${name}: the window stays still at 1440 by 900`)
         await tabThrough(page, name)
       }
       check(errors.length === 0, `no script error or refused script on any page${errors.length ? `: ${JSON.stringify(errors)}` : ''}`)

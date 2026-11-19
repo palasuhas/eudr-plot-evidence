@@ -45,7 +45,7 @@ const FIXTURE = {
   at: '2026-11-16T12:00:00.000Z',
 }
 const shot = (name) => (USE_FIXTURE ? name.replace('-light-390', '-fixture-light-390') : name)
-const PAGES = ['/', '/check', '/method']
+const PAGES = ['/', '/check', '/method', '/about']
 
 await withServer(
   async (base) => {
@@ -131,9 +131,9 @@ await withServer(
           assert.equal(sheet.width, 390, "the sheet is not the window's width")
           if (SHOTS && how === 'Escape') await page.shot(path.join(SHOTS, shot('task-9-sheet-light-390.png')))
           if (how === 'Look up another') {
-            const look = await page.run(`(() => { const b = document.querySelector('dialog[data-sheet] [data-look-up-another]'); return { second: b.classList.contains('edge-gradient'), filled: b.classList.contains('bg-gradient-main'), wide: b.getBoundingClientRect().width > innerWidth - 48 } })()`)
+            const look = await page.run(`(() => { const b = document.querySelector('dialog[data-sheet] [data-sheet-second]'); return { second: b.classList.contains('edge-gradient'), filled: b.classList.contains('bg-gradient-main'), wide: b.getBoundingClientRect().width > innerWidth - 48 } })()`)
             assert.deepEqual(look, { second: true, filled: false, wide: false }, '"Look up another" is not a second-choice button')
-            await page.run(`document.querySelector('dialog[data-sheet] [data-look-up-another]').click()`)
+            await page.run(`document.querySelector('dialog[data-sheet] [data-sheet-second]').click()`)
           } else if (how === 'Escape') await key('Escape', 'Escape', 27)
           else if (how === 'its close button') await page.run(`document.querySelector('dialog[data-sheet] [aria-label="Close the result"]').click()`)
           else await tap(195, Math.max(10, sheet.top - 40))

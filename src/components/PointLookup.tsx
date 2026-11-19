@@ -30,6 +30,8 @@ import { useRef, useState } from "react";
 import { PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
 import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
+import { ResultLabel } from "@/components/ResultLabel";
+import { resultLabels } from "@/lib/labels";
 import type { LookupAnswer } from "@/lib/lookup";
 import { send } from "@/lib/send";
 import { GFC2020_WORDS, NOT_AVAILABLE, ONE_SPOT_ONLY } from "@/lib/wording";
@@ -98,6 +100,7 @@ export function SpotResult({ answer, sheetName }: { answer: LookupAnswer; sheetN
         <TreeIcon />
       </span>
       <div className="flex flex-col gap-2">
+      <ResultLabel label={resultLabels({ spot: answer.value }).gfc2020} />
       <p className="text-17 font-medium">
         {answer.value === NOT_AVAILABLE ? (
           <>

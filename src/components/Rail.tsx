@@ -48,7 +48,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { arrived, go } from "@/lib/transition";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookIcon, FileCheckIcon, GlyphButton, MenuIcon, OutlineIcon, PinIcon } from "./icons";
+import { BookIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PinIcon } from "./icons";
 import { Note } from "./Note";
 import { ThemeToggle } from "./ThemeToggle";
 import type { Account } from "./Account";
@@ -60,6 +60,7 @@ const ALL_PAGES: { href: string; label: string; icon: ReactNode; signedInOnly?: 
   { href: "/check", label: "Check a plot file", icon: <FileCheckIcon /> },
   { href: "/plots", label: MY_PLOTS, icon: <OutlineIcon />, signedInOnly: true },
   { href: "/method", label: "Sources and method", icon: <BookIcon /> },
+  { href: "/about", label: "About", icon: <InfoIcon /> },
 ];
 
 const ROW = `flex h-control items-center gap-2.5 rounded-control px-2 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
@@ -84,7 +85,9 @@ export function Rail({ account }: { account: Account }) {
     arrived();
   }, [path]);
 
-  /* Choosing a page closes the drawer, the page already shown included (review CR5-3). */
+  /* Choosing a page closes the drawer, the page already shown included (review CR5-3). The
+   * account, sign-in and privacy rows close it on their click too, since a click on the page
+   * already shown changes no path (review PR12-N4). */
   const close = () => {
     if (drawer.current?.matches(":popover-open")) drawer.current.hidePopover();
   };
@@ -119,7 +122,7 @@ export function Rail({ account }: { account: Account }) {
       <div className={`mt-auto flex flex-col gap-0.5 ${drawer ? "border-t border-line pt-3" : ""}`} data-account>
         {account ? (
           <>
-            <Link href="/account" aria-current={current("/account") ? "page" : undefined} className={`${ROW} min-w-0`} title={account.email}>
+            <Link href="/account" aria-current={current("/account") ? "page" : undefined} onClick={close} className={`${ROW} min-w-0`} title={account.email}>
               <span className="truncate">Signed in as {account.email}</span>
             </Link>
             <button type="button" onClick={signOut} className={`${ROW} text-left`}>
@@ -132,14 +135,14 @@ export function Rail({ account }: { account: Account }) {
             )}
           </>
         ) : (
-          <Link href="/sign-in" aria-current={current("/sign-in") ? "page" : undefined} className={ROW}>
+          <Link href="/sign-in" aria-current={current("/sign-in") ? "page" : undefined} onClick={close} className={ROW}>
             Sign in
           </Link>
         )}
       </div>
       <div className="flex items-center gap-1">
         <ThemeToggle />
-        <Link href="/privacy" aria-current={current("/privacy") ? "page" : undefined} className={`${ROW} h-control-sm text-12`}>
+        <Link href="/privacy" aria-current={current("/privacy") ? "page" : undefined} onClick={close} className={`${ROW} h-control-sm text-12`}>
           {PRIVACY}
         </Link>
         <Note name="About this app">

@@ -28,7 +28,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AI_JOBS, AI_SERVICE, NOTHING_KEPT, NOT_YET_READ, SERVICES, SOURCES } from "@/lib/method";
-import { FACT_LABEL, FACTS, LINK, STEP, STEPS, TILE, TILES } from "@/components/ui";
+import { FACT_LABEL, FACTS, LINK, READING, STEP, STEPS, TILE, TILES } from "@/components/ui";
 import { ChartIcon, GlobeIcon, ImageIcon, LayersIcon, ScaleIcon, TreeIcon } from "@/components/icons";
 import { Label } from "@/components/Source";
 
@@ -54,7 +54,7 @@ function Fact({ icon, label, children }: { icon: ReactNode; label: string; child
 
 export default function Method() {
   return (
-    <main id="main" className="w-full max-w-6xl flex-1 px-6 pt-5 pb-10">
+    <main id="main" className={`w-full max-w-6xl flex-1 px-6 pt-5 pb-10 ${READING}`}>
       <h1 className="text-24 font-semibold">Sources and method</h1>
       <p className="mt-0.5 text-body">
         S3 shows what named public sources say. It draws no conclusion: each line says what one source

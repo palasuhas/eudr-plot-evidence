@@ -33,7 +33,7 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LINK } from "@/components/ui";
+import { LINK, READING } from "@/components/ui";
 import { INACTIVE_ERASED, PRIVACY } from "@/lib/wording";
 
 export const metadata: Metadata = {
@@ -42,12 +42,12 @@ export const metadata: Metadata = {
 };
 
 const H2 = "mt-8 text-17 font-semibold";
-const P = "mt-2 max-w-prose text-body";
+const P = "mt-2 text-body";
 const LIST = "mt-2 flex max-w-prose list-disc flex-col gap-1 pl-5 text-body";
 
 export default function Privacy() {
   return (
-    <main id="main" className="w-full max-w-6xl px-6 pt-5 pb-10" data-privacy>
+    <main id="main" className={`w-full max-w-6xl px-6 pt-5 pb-10 ${READING}`} data-privacy>
       <h1 className="text-24 font-semibold">{PRIVACY}</h1>
       <p className={P}>
         You can look up plots, check files and read the maps without an account. Then S3 keeps

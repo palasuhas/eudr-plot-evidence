@@ -16,7 +16,8 @@
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   window.confirm is answered yes on the page, as in ./saved-plots-browser.mjs.
+ *   The app's confirmation dialog (Confirm.tsx) is answered with its second button, the named
+ *   action; ./saved-plots-browser.mjs checks its Cancel.
  *
  * → ../src/app/account/page.tsx, ../src/components/DeleteAccount.tsx, ../src/app/privacy/page.tsx
  * → ./delete-account-check.mjs, ./shoot.mjs
@@ -31,8 +32,14 @@ const PORTS = { server: 3177, chrome: 9377 }
 const email = `account-${randomUUID()}@example.invalid`
 const password = randomBytes(18).toString('base64')
 const railAccount = '(document.querySelector("[data-rail] [data-account]")?.textContent ?? "")'
-const deleteWith = word => `(() => { window.confirm = () => true; const f = document.querySelector('[data-delete-account]');
+const deleteWith = word => `(() => { const f = document.querySelector('[data-delete-account]');
   f.password.value = ${JSON.stringify(word)}; f.querySelector('button[type=submit]').click() })()`
+
+/** Answers the open confirmation with its named action. */
+async function yes(page) {
+  await page.wait('!!document.querySelector("[data-confirm][open]")')
+  await page.run('document.querySelector("[data-confirm-yes]").click()')
+}
 
 try {
   await withServer(async (origin) => {
@@ -53,7 +60,19 @@ try {
       assert.ok((await page.run('document.querySelector("main").textContent')).includes('12 months'), 'the account page says unused accounts are erased')
       console.log('ok   the rail\'s account line opens the account page, which says an unused account is erased after 12 months')
 
+      // Escape answers no: the dialog shuts, nothing is sent, and the visitor is still signed in (PR12-A2).
+      await page.run(deleteWith(password))
+      await page.wait('!!document.querySelector("[data-confirm][open]")')
+      await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+      await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+      await page.wait('!document.querySelector("[data-confirm][open]")')
+      await new Promise((done) => setTimeout(done, 1500))
+      assert.equal(await page.run('location.pathname'), '/account', 'Escape deleted nothing')
+      assert.ok((await page.run(railAccount)).includes(email), 'still signed in after Escape')
+      console.log('ok   Escape in the delete dialog answers no and deletes nothing')
+
       await page.run(deleteWith(`${password}x`))
+      await yes(page)
       await page.wait('!!document.querySelector("[data-delete-account] [role=alert]")')
       assert.equal(await page.run('document.querySelector("[data-delete-account] [role=alert]").textContent'),
         'That password does not match this account. Nothing was deleted.')
@@ -61,6 +80,7 @@ try {
       console.log('ok   a wrong password is told plainly and deletes nothing')
 
       await page.run(deleteWith(password))
+      await yes(page)
       await page.wait(`location.pathname === "/" && ${railAccount}.includes("Sign in")`)
       console.log('ok   the right password deletes the account and leaves the visitor signed out on the first page')
 

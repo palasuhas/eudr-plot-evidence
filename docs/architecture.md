@@ -114,7 +114,8 @@ flowchart TB
   The corrected file and the whole-file lookup run in the browser, the second through the same
   lookup route as any plot.
 - **The method page calls nothing.** It is built on the server from the same source details the
-  map readers use, so its versions and licences cannot drift from theirs.
+  map readers use, so its versions and licences cannot drift from theirs. The About page, `/about`
+  (plan 6, task 11), calls nothing either: its words are fixed text the owner approved.
 - **The health route touches nothing outside the app,** so an uptime check never wakes a map
   server or spends an allowance.
 - **The server runs in Frankfurt,** set in `vercel.json` as `fra1`, near the users in Germany.
@@ -221,7 +222,7 @@ the firewall. **GET** only fetches; **POST** sends something in, such as a coord
 
 | Address | Kind | Asked by | Calls outside the app | Counted by the firewall |
 |---|---|---|---|---|
-| `/` , `/check`, `/method` | Pages | A person's browser | No | No |
+| `/` , `/check`, `/method`, `/about` | Pages | A person's browser | No | No |
 | `/api/lookup` | POST | Look-up and file check pages | JRC and Hansen maps | Yes |
 | `/api/pictures` | POST | Look-up page, on request | Copernicus, with the key | Yes |
 | `/api/file-check` | POST | File check page | No | Yes |

@@ -89,7 +89,7 @@ await withServer(
         await page.run(`localStorage.removeItem('eudr:theme')`)
         await page.theme('light')
         await page.resize(1440, 900)
-        for (const [address, label] of [['/', 'Look up a plot'], ['/check', 'Check a plot file'], ['/method', 'Sources and method']]) {
+        for (const [address, label] of [['/', 'Look up a plot'], ['/check', 'Check a plot file'], ['/method', 'Sources and method'], ['/about', 'About']]) {
           await page.go(`${base}${address}`)
           const frame = await page.run(`({
             rail: [...document.querySelectorAll('[data-rail] a[href]')].map((a) => a.textContent.trim()),
@@ -102,7 +102,7 @@ await withServer(
             errors: window.__errors,
           })`)
           assert.deepEqual(frame.errors, [], `${address}: script errors`)
-          assert.deepEqual(frame.rail, ['EUDR plot evidence', 'Look up a plot', 'Check a plot file', 'Sources and method', 'Sign in', 'Privacy'], `${address}: the rail (signed out)`)
+          assert.deepEqual(frame.rail, ['EUDR plot evidence', 'Look up a plot', 'Check a plot file', 'Sources and method', 'About', 'Sign in', 'Privacy'], `${address}: the rail (signed out)`)
           assert.equal(frame.current, label, `${address}: the current page is not marked`)
           assert.ok(frame.inPane, `${address}: the page is not inside the pane`)
           assert.equal(frame.windowScrolls, false, `${address}: the window itself scrolls at 1440 by 900`)

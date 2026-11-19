@@ -295,8 +295,11 @@ try {
     const cookies = (await page.cdp('Network.getCookies', { urls: [target] })).cookies
     const session = cookies.filter((c) => !c.name.includes('vercel')).map((c) => `${c.name}=${c.value}`).join('; ')
     await go(`${target}/account`)
-    await page.run(`(() => { window.confirm = () => true; const f = document.querySelector('[data-delete-account]');
+    await page.run(`(() => { const f = document.querySelector('[data-delete-account]');
       f.password.value = ${JSON.stringify(password)}; f.querySelector('button[type=submit]').click() })()`)
+    // It asks first, in the app's own dialog (plan 5, task 6); the second button deletes.
+    await page.wait('!!document.querySelector("[data-confirm][open]")')
+    await page.run('document.querySelector("[data-confirm-yes]").click()')
     await page.wait(`location.pathname === "/" && ${railAccount}.includes("Sign in")`, { timeout: 20_000 })
     deleted = true
     const after = await fetch(`${target}${link}`.replace('/plots/', '/api/plots/') + `?result=${firstResult}`, {
