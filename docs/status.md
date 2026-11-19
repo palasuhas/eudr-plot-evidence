@@ -155,7 +155,7 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 | 13 | The rest of plan 7, stronger fences for the coding agent | Eleven tasks, several the owner's. |
 | 14 | One request helper for the whole-file lookup; the unused `too-large` rule (plan 4, P4R-6 and P4R-11) | Done: merged through PR #14. |
 | 15 | Ask Neon how long a deleted file stays recoverable (plan 4, SA10-6) | One email, then one sentence on the privacy page. |
-| 16 | Branch protection so a failing check blocks a merge; email OpenFreeMap (plan 4, task 21 step 6; plan 3, Q8) | Optional extras. |
+| 16 | Branch protection so a failing check blocks a merge; email OpenFreeMap (plan 4, task 21 step 6; plan 3, Q8) | The rule is done (ruleset *Checks must pass*, admins may bypass, 2026-11-19); the email is drafted for the owner. |
 
 ## Open
 
@@ -166,8 +166,11 @@ Waiting on the owner:
   24 November.
 - Plan 4: ask Neon how long a soft-deleted file stays recoverable (SA10-6); read
   the README and the architecture page (task 22). The wrap-up's P4R-6 and P4R-11 shipped in PR #14.
-- Optional: GitHub branch protection so a failing check blocks a merge (plan 4, task 21, step 6);
-  email info@openfreemap.org about relaying its map (plan 3, Q8).
+- Optional: email info@openfreemap.org about relaying its map (plan 3, Q8). The rule that a failing
+  check blocks a merge is on (plan 4, task 21, step 6, 2026-11-19): ruleset *Checks must pass*
+  requires `checks` on `main`, and repository admins may bypass it, so docs still go straight to
+  `main` (owner, keeping P7D-1). The agent shares the owner's admin login, so it could bypass too
+  until plan 7's task 6.
 - From plan 1, settled by the owner on 2026-11-19: Vercel's free plan is fine, and the code goes to
   the owner's submission repo, link to come, once the other tasks are done. Still open: whether
   the third-party PDFs and handbooks go there too.
