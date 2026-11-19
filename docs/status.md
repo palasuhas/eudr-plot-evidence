@@ -261,34 +261,25 @@ Waiting on the owner:
   there; this file does not repeat them. The course ends 24 November.
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
-- **Task 21, launch settings: steps 1 to 5 are done; step 8 is left, with 6 and 7 optional.**
-  Steps 1 to 3 were done on 2026-11-18. On 2026-11-19, the owner with a session: step 4
-  (production's private `uploads` bucket, a storage key expiring in a year, its values in Vercel
-  Production and as the `backup` environment's `UPLOADS_*`), step 5 (a separate Copernicus client
-  for Preview, in Vercel's Preview rows and `.env.local`; the preview at `c4e3fb0` returned both
-  pictures), `OPENROUTER_API_KEY` in Vercel Production (the same key as Preview's, by the owner's
-  choice), and step 4a: migration `0008_account_eraser.sql` gives the nightly erasure a login,
-  `account_eraser`, that can delete only accounts unused for 12 months and cannot read a plot.
-  Proven on dev `local` (15 of 15, as that role), applied to production by the owner and read
-  back read-only; `ERASER_DATABASE_URL` is in the `backup` environment (ten names seen); the role
-  exists on dev `main` and `preview` by the owner's word, which take `0008` at their next
-  migration run. Not verified: Vercel's values (no Vercel login here), the role's own password
-  login, and the live checks of steps 2, 4 and 5, which wait for task 23. The code is on
-  `plan/finish`, pushed, carried by PR #9.
-- **Task 23, the security pass, is done up to your merge of PR #9** (2026-11-19, `f983520` on
-  `plan/finish`, pushed). Five reviews found nothing Critical or High; a fresh second scan after the
-  fixes found none either. Fixed with your choices: migration `0009` (a saved plot's outline cannot
-  be edited; on dev `local`, `main` and `preview` only), the AI key checked before a call is
-  counted, an account's files cleared again after it is deleted, a sentence instead of an error
-  page when the account cannot be read, the AI summary reset on save, the checks' actions pinned,
-  and small doc fixes. `npm audit`'s 7 moderate findings are all in the lint tools; the live site
-  has none. Your next steps, in task 23's notes in
-  [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md): apply `0009` to production,
-  merge PR #9, the live checks on the merge commit, restart production's compute once, a Vercel
-  firewall limit on sign-up and Bot Protection on, GitHub's pinned-actions rule, milestone k11.
-  Not verified: nothing ran on production or the live site; the two page changes were not seen in
-  a browser. Found on the way: this machine does have the Vercel CLI and `gh` signed in, so the
-  "no Vercel login here" notes below are out of date.
+- **Plan 4 is live (2026-11-19).** PR #9 was merged on the owner's word at `4201094`, and
+  https://eudr-plot-evidence.vercel.app runs it: accounts, saved plots with their files, the three
+  AI helpers, the evidence sheet and the nightly backup workflow, against production migrated to
+  `0009`. After the merge the live site could not reach its database: both Production database
+  strings were not plain `postgresql://` addresses (Vercel's logs: `ENOTFOUND base`). The owner
+  re-pasted them, tested hidden first, and the session redeployed. Then, at `4201094`:
+  `/setup-check` shows `production`, task 19's full browser run passed every step with a throwaway
+  account deleted afterwards, pictures load, plan 3's plot and spot lookups pass, and all six
+  limited routes answer 429. Task 21's steps 1 to 5 and task 23's review are done; the record is
+  in [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
+- **The owner's next steps:** restart production's compute once and see the site recover (task
+  23); a Vercel firewall rule on `/api/auth/sign-up` and Bot Protection on; GitHub's
+  pinned-actions setting; milestones k09 to k11; task 10's on-demand backup run and test restore,
+  now unblocked; then task 24 (known plots on the live site) and task 25 (the talk), before
+  24 November. Task 21's step 8 waits on plan 7's task 8. `.env.local` holds only dev owner
+  strings (`DEV_LOCAL_`, `DEV_MAIN_`, `DEV_PREVIEW_OWNER_URL`), so no script has a default
+  database. This machine has the Vercel, Neon and GitHub CLIs signed in; older notes below that
+  say otherwise are out of date. Not verified: the AI's live answers were read only by a session,
+  nothing was looked at by a person, and the nightly workflow has never run.
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
   - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The

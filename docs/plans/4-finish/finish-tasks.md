@@ -32,34 +32,34 @@ One row per task, at a glance. Each task's full record is under [*Progress notes
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
 | 1 | The EU's rules, written down | done, merged into `main` (PR #4) | The EU's v1.5 PDF not compared; the owner hasn't read the sentences |
-| 2 | Firewall rules and the OpenRouter key | done, 2026-11-17 | The live site's check waits for the merge; Vercel's copy of the key not seen |
+| 2 | Firewall rules and the OpenRouter key | done, 2026-11-17 | The rule's exact condition in Vercel not read |
 | 3 | Neon projects and branches | done, except step 5 (needs a paid plan) | Production's branch is unprotected: that needs a paid plan |
 | 4 | First migration and roles | done, merged into `main` (PR #7) | The `--on` guard stops a slip, not intent |
 | 5 | Row rules proven through the pooler | done, merged into `main` (PR #7) | The pooler not stressed by clients at once |
-| 6 | Three environments shown apart | done, not merged into `main` (on `plan/finish`) | Whether `attachDatabasePool` keeps Vercel alive not seen |
-| 7 | Sign-in | done, not merged into `main` (on `plan/finish`) | A person's own sign-up by hand not tried |
-| 8 | Saved plots | done, not merged into `main` (on `plan/finish`) | Not used by a person; a saved sheet not printed to PDF |
-| 9 | Delete my data, and the privacy page | done, not merged into `main` (on `plan/finish`) | The privacy page not read by anyone with legal training |
-| 10 | Nightly backup and a tested restore | steps 1 and 2 done; 3 and 4 after the merge into `main` | The workflow has never run |
+| 6 | Three environments shown apart | done, merged into `main` (PR #9) | Whether `attachDatabasePool` keeps Vercel alive not seen |
+| 7 | Sign-in | done, merged into `main` (PR #9) | A person's own sign-up by hand not tried |
+| 8 | Saved plots | done, merged into `main` (PR #9) | Not used by a person; a saved sheet not printed to PDF |
+| 9 | Delete my data, and the privacy page | done, merged into `main` (PR #9) | The privacy page not read by anyone with legal training |
+| 10 | Nightly backup and a tested restore | steps 1 and 2 done, merged into `main` (PR #9); steps 3 and 4 are the owner's, now unblocked | The workflow has never run |
 | 11 | The file check | done, merged into `main` (PR #4) | Not looked at by a person |
 | 12 | The corrected file | done, merged into `main` (PR #4) | A real download to disk not tried |
 | 13 | The spreadsheet reader | done, merged into `main` (PR #4) | Not tried with a real exporter's spreadsheet |
 | 14 | The evidence sheet | done, merged into `main` (PR #4) | Not printed with pictures or on paper |
 | 15 | Every plot in a file, looked up in one go | done, merged into `main` (PR #4) | A real 429 not seen; 100 plots not tried |
-| 16 | The AI module, and AI explains the errors (s11) | done, not merged into `main` (on `plan/finish`, PR #10) | The AI's wording not read by the owner; Q17 needs your look |
-| 17 | AI finds the location columns (s12) | done, not merged into `main` (on `plan/finish`, PR #10) | Tried on one spreadsheet only |
-| 18 | AI sums up a plot (s13) | done, not merged into `main` (on `plan/finish`, PR #10) | The summary not printed to PDF |
-| 19 | Everything on a preview | done on a preview, with two gaps | A drawn lookup hung in 2 of 5 runs; milestones k09 and k10 are yours to mark |
-| 20 | A review of the interface | done, not merged into `main` (on `plan/finish`) | No screen reader, phone, Safari or Firefox tried |
-| 21 | Launch settings | the owner's: steps 1 to 5 done; step 8 open, 6 and 7 optional | Live checks wait for task 23; `account_eraser`'s own login untried |
-| 22 | README, method and privacy pages, and docs | done, not merged into `main` (on `plan/finish`) | The owner hasn't read the README or architecture page |
-| 23 | Security scan and the reviewed pull request | reviewed and fixed, not merged into `main` (on `plan/finish`, PR #9); 0009 on production; the merge and the live checks are the owner's | Nothing run on the live site |
-| 24 | Known plots run on the live site | blocked by 23 | — |
+| 16 | The AI module, and AI explains the errors (s11) | done, merged into `main` (PR #9) | The AI's wording not read by the owner; Q17 needs your look |
+| 17 | AI finds the location columns (s12) | done, merged into `main` (PR #9) | Tried on one spreadsheet only |
+| 18 | AI sums up a plot (s13) | done, merged into `main` (PR #9) | The summary not printed to PDF |
+| 19 | Everything on a preview | done on a preview and on the live site, merged into `main` (PR #9) | A drawn lookup hung in 2 of 5 runs; milestones k09 and k10 are yours to mark |
+| 20 | A review of the interface | done, merged into `main` (PR #9) | No screen reader, phone, Safari or Firefox tried |
+| 21 | Launch settings | the owner's: steps 1 to 5 done, checked live; step 8 open, 6 and 7 optional | `account_eraser`'s own login untried until the nightly run |
+| 22 | README, method and privacy pages, and docs | done, merged into `main` (PR #9) | The owner hasn't read the README or architecture page |
+| 23 | Security scan and the reviewed pull request | merged into `main` (PR #9 at `4201094`); live checks pass; the owner's restart, firewall and settings steps left | Production's compute not yet restarted |
+| 24 | Known plots run on the live site | ready to start (task 23's code is live) | — |
 | 25 | Talk outline, showcase upload and talk | blocked by 24 | — |
-| 26 | Each saved result keeps its original file | done, not merged into `main` (on `plan/finish`) | The workflow's file-deleting step has never run |
-| 27 | Next.js security upgrade | done, not merged into `main` (on `plan/finish`) | The advisory not reproduced; not run on a preview |
-| 28 | The third run's four open findings | done, not merged into `main` (on `plan/finish`) | Two saves at once can pass the cap by one |
-| 29 | The file check's sentences without number words (Q22) | done, not merged into `main` (on `plan/finish`) | The owner hasn't read the new sentences |
+| 26 | Each saved result keeps its original file | done, merged into `main` (PR #9) | The workflow's file-deleting step has never run |
+| 27 | Next.js security upgrade | done, merged into `main` (PR #9) | The advisory not reproduced; not run on a preview |
+| 28 | The third run's four open findings | done, merged into `main` (PR #9) | Two saves at once can pass the cap by one |
+| 29 | The file check's sentences without number words (Q22) | done, merged into `main` (PR #9) | The owner hasn't read the new sentences |
 
 ## Progress notes
 
@@ -278,6 +278,8 @@ The full record of each task, moved here word for word from the table on 2026-11
 
 **Not verified.** Nothing ran on production or the live site. Migration 0009 is on the three dev branches only. The new pages' sentence (RVF-W5) and the summary reset (RVF-W6) were not seen in a browser, only through the unit check, type check and build. The second file pass (SEC23-1) was not tried with two tabs at once; the real check shows the delete still takes every file. Neon's 5 GB limit is from its plans page, not the project. The Neon MCP was not used (it needs the owner's sign-in); the databases were read with `.env.local`'s dev strings. The fixes were written by the reviewing session, and the second scan is the only other reader.
 
+
+**The merge and the live checks, 2026-11-19.** On the owner's word the session merged PR #9 with a merge commit (`gh pr merge 9 --merge`, as the owner's other GitHub account): `4201094` on `main`, deployed to Production. The live site's `/setup-check` first showed no database (`getaddrinfo ENOTFOUND base` in Vercel's logs, sign-in's session lookup answering 500): both Production database strings from task 21's step 2 were not plain `postgresql://` addresses, which `pg-connection-string` reads as the host `base`. The owner re-copied both from Neon's Connect box (`app_user` and `auth_service`, pooled), tested each with a PowerShell check that reads it hidden and prints only host, user and pooling (both OK), and re-pasted them in Vercel; the session redeployed Production on the owner's word (`vercel redeploy`). Then, at `4201094` on https://eudr-plot-evidence.vercel.app: `scripts/setup-check.mjs production` passed (`production` and no other); the session lookup answered 200; `scripts/preview-browser.mjs` passed every step (headers and nonce, health, a country lookup, signed-out AI refusal, a throwaway account signed up, a drawn plot looked up, saved, looked up again with two dated results, its file downloaded, its sheet printed, the AI summary, explanation and column suggestion each labelled, the broken EU file and its corrected file, the many-farmers file, the account deleted with its session and sign-in refused, no script error); `/api/pictures` returned both pictures (2020-10-07, 2026-08-22); `plot-browser.mjs` and `lookup-browser.mjs` passed; `rate-limit-check.mjs` saw all six limited routes answer 429. `country-browser.mjs` is a local-build check and was run wrongly with an address; the live country lookup is covered by the full run. **Left for the owner:** restart production's compute and see the site recover; the Vercel firewall rule on `/api/auth/sign-up` and Bot Protection; GitHub's pinned-actions setting; milestone k11. Not verified: the AI's live answers were read only by the session; nothing was looked at by a person.
 ### Task 26: Each saved result keeps its original file
 
 **Status.** done, not merged into `main` (on `plan/finish`)
