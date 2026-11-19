@@ -138,8 +138,10 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
         <Source name={hansen.source.name} link={hansen.source.link} detail={`version ${hansen.source.version}, ${hansen.source.date}`}>Credit: Hansen/UMD/Google/USGS/NASA, CC BY 4.0.</Source>
       </div>
 
-      {/* Code's categories only: no coordinate, area, share or year leaves for the AI (task 18). */}
-      <AiText job="summary" input={plotCategories(answer)} label={SUM_UP} />
+      {/* Code's categories only: no coordinate, area, share or year leaves for the AI (task 18).
+        * Keyed by the lookup's time, so the saved result's new lookup clears a summary of the
+        * first one, while the save line keeps its "Saved" (RVF-W6). */}
+      <AiText key={answer.at} job="summary" input={plotCategories(answer)} label={SUM_UP} />
       <SatellitePictures place={place} />
       {actions}
       <PrintSheet target={sheet} />
