@@ -16,7 +16,7 @@ A word earns an entry the first time a document has to explain it twice.
 
 ## Parts of the screen
 
-None yet: no screen is designed.
+None yet, though plans 5 and 6 built the screen (the rail, the map and the reading pane). A word goes here once a doc has to explain it twice.
 
 ## The domain
 
@@ -34,8 +34,8 @@ three sizes a session can be. These travel with the process rules and are alread
 
 - **a plan**: a folder in [`plans/`](plans/) written before a body of work. Never deleted. It is the
   only record of what the work was expected to be, and the parts it got wrong are the valuable parts.
-- **a progress table**: the table a task list opens with, one row per task: status, the date it
-  landed, and what was not verified.
+- **a progress table**: the table a task list opens with, one row per task: its number, name, status
+  and what was not verified, each a short phrase. The full record goes under it, in *Progress notes*.
 - **shipped**: a plan whose work is merged. Marked, left in place, never removed.
 - **reversed**: a decision a later one overturned. It leaves a short note naming what replaced it, and
   its argument moves to `archive/decisions.md`.

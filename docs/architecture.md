@@ -8,7 +8,7 @@ map is read, and why nothing about the spot is kept, without reading any code.
 
 - One app on Vercel, in Frankfurt, serves the page and does every map read on its own server. The
   person's browser never talks to the forest-map servers.
-- On `plan/finish`, a person can make an account and sign in (plan 4, task 7, Better Auth), save
+- Since plan 4 reached `main` (PR #9 at `4201094`, 2026-11-19), a person can make an account and sign in (plan 4, task 7, Better Auth), save
   plots and their results, each result with its plot file in Neon's storage (tasks 8 and 26),
   delete everything saved (task 9), and ask the AI to explain, find columns or sum up (tasks 16
   to 18); a nightly job backs up the database and erases accounts unused for 12 months (task 10).
@@ -126,8 +126,7 @@ flowchart TB
 This picture answers "where does a saved plot live, and what keeps one person out of another's".
 It concludes that every database login holds the least it needs: sign-in reaches only its own
 tables, the app reaches only the signed-in person's rows, and only the nightly job and the owner's
-migrations use the owner's login. It shows `plan/finish`, which is not on the live site until the
-owner merges it after task 21's launch settings.
+migrations use the owner's login. It shows the live site since 2026-11-19.
 
 ```mermaid
 ---
@@ -217,7 +216,7 @@ flowchart TB
 ## The endpoints at a glance
 
 An endpoint is an address the browser, or another program, sends a request to. This table lists
-every one on `main`, so you can see at a glance which reach outside the app and which are counted by
+the ones plans 2 to 6 made, and the notes under it add plan 4's, so you can see at a glance which reach outside the app and which are counted by
 the firewall. **GET** only fetches; **POST** sends something in, such as a coordinate or a file.
 
 | Address | Kind | Asked by | Calls outside the app | Counted by the firewall |
@@ -302,7 +301,11 @@ flowchart TB
   allowance. A Vercel Hobby project gets one rate-limit rule, hence one shared count (owner,
   2026-11-16); published by the owner and checked on the live site on 2026-11-17
   ([plan 4, task 2](plans/4-finish/finish-tasks.md)). Map tiles and the country route stay
-  unlimited: they spend no key.
+  unlimited: they spend no key. Sign-ups (`/api/auth/sign-up...`) joined the same rule on
+  2026-11-19 (task 23, SA23-1).
+- **Scripted visitors meet a challenge.** Since 2026-11-19 Vercel's Bot Protection challenges
+  requests that are not a real browser on every route except `/api/health`, which a firewall rule,
+  *Let health checks through*, lets through for an uptime monitor (owner, task 23 and 24).
 - **Latitude runs from −90 to 90 and longitude from −180 to 180.** The EU's own rules for plot
   files, its six-decimal precision among them, are the file check's, in `src/lib/eu-file-rules.ts`
   (plan 4, task 1).
@@ -409,7 +412,7 @@ sequenceDiagram
 
 There are two ways in: one plot file on the look-up page, and a whole plot file or spreadsheet on
 the file check page. Both work the same way at the start. **The browser reads the file itself and
-sends its text.** No file is stored anywhere, and the server never keeps what it was sent.
+sends its text.** Nothing is stored unless a signed-in person saves the plot; then its file is kept with the result in the private bucket (task 26).
 
 ### On the file check page
 
@@ -523,5 +526,5 @@ flowchart LR
   the pull request; it does not stop Vercel building the preview.
 
 **Not verified:** the lookup ran end to end on a Vercel preview on 2026-11-13, with the answers
-and safety headers this page describes. The uptime check has no monitor calling it yet. Nobody has
+and safety headers this page describes. Whether an uptime monitor calls the health route is not recorded; since 2026-11-19 one could, past Bot Protection. Nobody has
 looked at the diagrams as GitHub draws them.

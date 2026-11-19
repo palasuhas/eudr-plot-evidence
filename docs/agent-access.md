@@ -55,7 +55,7 @@ flowchart TB
 
     github("GitHub repository<br/>Branches, pull requests, merges")
     vercel("Vercel project<br/>Deploys, settings, keys")
-    neondev("Neon development project<br/>Branch 'local', owner role")
+    neondev("Neon development project<br/>Branches local, main, preview; owner role")
     maps("Map and picture servers<br/>JRC, Hansen, Copernicus")
     neonprod("Neon production<br/>No connection string on the laptop")
 
@@ -171,7 +171,7 @@ nothing is started.
 | A1 `main` unprotected | GitHub accepts a code push straight to `main`. Only the rule stops it. | Turn on a GitHub rule that `main` takes changes only through pull requests. Recommended. |
 | A2 Vercel signed in | The agent can deploy to production or change keys without asking anyone. | Add a deny rule for `vercel --prod`, `vercel env` and `vercel deploy` with production. Recommended. |
 | A3 No deny list | Every rule depends on the agent reading and obeying it. | Add deny rules for reading `.env.local` and for `git push` to `main`. Recommended, owner's call. |
-| A4 Owner-role key on disk | The development owner key can drop or change any development table. | Keep it: it is development only and the plan needs it for migrations. Checked, no action. |
+| A4 Owner-role key on disk | The three development owner keys (`local`, `main`, `preview`) can drop or change any development table. | Keep it: it is development only and the plan needs it for migrations. Checked, no action. |
 | A5 Production key at launch | For the launch migration, the one real lock is opened. | Keep the plan to delete it straight after, and check that it is gone. Deleted by 2026-11-19; the check is plan 7's task 8. |
 | A6 Neon signed in | The agent can see the production database's project and could ask the tool for a way in. | Stop the tool reaching production: sign it out, or give it a key for the development project only. Recommended; plan 7's task 11 (owner, 2026-11-19). |
 

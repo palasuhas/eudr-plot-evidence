@@ -24,6 +24,8 @@ and nothing on screen reads as a verdict.
   the file it came from, look it up again, delete it or the whole account, and ask an AI, through
   OpenRouter, to explain a file's errors, find a spreadsheet's location columns or sum up a plot;
   every AI text is labelled AI-generated. The privacy page says what is kept.
+- How far the results can be trusted, ten known plots against the map makers' own layers, is in
+  [`docs/evaluation.md`](docs/evaluation.md).
 - Where things stand is in [`docs/status.md`](docs/status.md); the current plan is in
   [`docs/plans/4-finish/`](docs/plans/4-finish/finish.md). Every source is listed
   on the app's own sources page, `/method`.
@@ -55,7 +57,7 @@ real people's data. The page `/setup-check` shows the label stored in the branch
 
 | Where the app runs | Neon project and branch | Where its database strings come from | `/setup-check` shows |
 |---|---|---|---|
-| Your machine (`npm run dev` or a local build) | `eudr-plot-dev`, branch `local` | `.env.local`: `APP_DATABASE_URL` (`app_user`, pooled), `AUTH_DATABASE_URL` (`auth_service`, pooled), and `OWNER_DATABASE_URL` (the owner role, direct, for migrations only) | `local` |
+| Your machine (`npm run dev` or a local build) | `eudr-plot-dev`, branch `local` | `.env.local`: `APP_DATABASE_URL` (`app_user`, pooled), `AUTH_DATABASE_URL` (`auth_service`, pooled), and, for migrations only, the owner role's direct strings as `DEV_LOCAL_OWNER_URL` (with `DEV_MAIN_` and `DEV_PREVIEW_`), passed to a script as `OWNER_DATABASE_URL` for that one run | `local` |
 | A Vercel preview | `eudr-plot-dev`, branch `preview` | Vercel's Preview environment: `APP_DATABASE_URL` (`app_user`, pooled) and `AUTH_DATABASE_URL` (`auth_service`, pooled), type Secret | `preview` |
 | The live site | `eudr-plot-prod`, branch `production` | Vercel's Production environment: `APP_DATABASE_URL` and `AUTH_DATABASE_URL`, pooled, type Secret, set at launch | `production` |
 
@@ -119,10 +121,10 @@ developer. This section names the techniques the course asks for, each with wher
   [#4](https://github.com/palasuhas/eudr-plot-evidence/pull/4),
   [#5](https://github.com/palasuhas/eudr-plot-evidence/pull/5),
   [#6](https://github.com/palasuhas/eudr-plot-evidence/pull/6),
-  [#7](https://github.com/palasuhas/eudr-plot-evidence/pull/7) and, into the plan branch,
+  [#7](https://github.com/palasuhas/eudr-plot-evidence/pull/7),
+  [#9](https://github.com/palasuhas/eudr-plot-evidence/pull/9) and
+  [#11](https://github.com/palasuhas/eudr-plot-evidence/pull/11), and, into the plan branch,
   [#10](https://github.com/palasuhas/eudr-plot-evidence/pull/10).
-  [#9](https://github.com/palasuhas/eudr-plot-evidence/pull/9) is reviewed and waits for the
-  owner's merge.
 - **MCP and the command line.** By the project's rule, a one-off step goes through a command line
   (`gh`, `npx`, `node`), and an MCP tool is for repeated work or work that reacts to the screen.
   Browser checks never use a browser-driving MCP tool: each script starts its own sealed headless

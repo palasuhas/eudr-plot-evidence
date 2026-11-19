@@ -1,0 +1,143 @@
+# Status
+
+_Updated 2026-11-19._
+
+**Purpose.** Every session starts here, so it knows what is live, what is still open, and what
+nobody has checked yet. This page holds the present only. Its history up to 2026-11-19, run by run,
+is in [`archive/status.md`](archive/status.md).
+
+**Summary.**
+
+- **S3 v1 is live** at https://eudr-plot-evidence.vercel.app, from `main`: plan 4 through
+  [PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9) at `4201094` and
+  [PR #11](https://github.com/palasuhas/eudr-plot-evidence/pull/11) at `51a80e1` (2026-11-19),
+  against production migrated through `0009`. A person can look up a point, a plot or a country,
+  check and correct an EU plot file, make an account, save plots with their files, use the three
+  AI helpers and print an evidence sheet. **Next is the talk** (plan 4, task 25), before the course
+  ends on 24 November.
+- **The capstone is S3, EUDR plot evidence,** chosen by the owner on 2026-11-12: what public forest
+  maps and satellite pictures say about a farm plot since the end of 2020, and the EU plot file
+  checked against the EU's format rules. Its plans and task lists are in [`plans/`](plans/README.md),
+  its decisions in [`decisions/`](decisions/README.md), and its tracker in the atlas's
+  [S3 project section](https://claude.ai/artifact/1eFrp3jjs4V3zcmPf2mYXx).
+- **How far the results can be trusted** is in [`evaluation.md`](evaluation.md): ten made-up plots
+  on the live site agree with the JRC and Hansen maps' own layers on all ten, and the owner
+  hand-checked three of them.
+- The stack: Next.js 16.4.6 on Vercel (`fra1`), Neon Postgres in Frankfurt through `pg` with
+  hand-written migrations and row rules on every table, Better Auth, Neon Object Storage, OpenRouter,
+  and a nightly backup to Cloudflare R2. How it fits together is in [`architecture.md`](architecture.md).
+
+## Where things stand
+
+- **Live:** production runs `4201094`'s app code; every later commit on `main` changed only docs and
+  task 24's two live check scripts. The live checks passed on 2026-11-19 (`/setup-check` shows
+  `production`, task 19's full browser run, pictures, plot and spot lookups, all six rate limits, a
+  restart of production's compute). Vercel's Bot Protection is on **Challenge**, so scripted
+  requests meet a challenge, except on `/api/health`, which the firewall rule *Let health checks
+  through* lets through for an uptime monitor. Sign-ups share the one rate-limit rule (40 a minute
+  per visitor). GitHub requires actions pinned to a full commit.
+- **Database logins:** `app_user` (the app), `auth_service` (sign-in), `account_eraser` (the nightly
+  erasure, which can only delete accounts unused for 12 months) and the owner role, on production
+  and on dev `main`, `local` and `preview` (`db/roles.sql`).
+- **Backups:** the `backup` workflow ran on demand on 2026-11-19 and its test restore matched every
+  table; its first scheduled run is 02:30 UTC on 2026-11-20. A restore needs the three roles made
+  first and Neon's two `cloud_admin` default-privilege entries skipped (plan 4, task 10).
+- **Plan 4** (`plan/finish`): tasks 1–24 and 26–29 done and merged; task 25 (the talk) not started;
+  task 21's step 8 waits on plan 7's task 8. [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
+- **Plan 5, the interface:** one workspace with a rail, the map and a reading pane, a pistachio
+  palette measured from photographs, Public Sans, and Odyss's design system without its look. It is
+  in [`plans/5-interface/`](plans/5-interface/interface.md), 9 tasks, written 2026-11-16 from two
+  studies kept beside it ([`odyss-design.md`](plans/5-interface/odyss-design.md),
+  [`libraries.md`](plans/5-interface/libraries.md)). **Not approved as a whole.** **An unattended
+  run on 2026-11-16 built tasks 1 to 5, 7 and 8, now on `main`:**
+  five public-domain and CC0 pistachio photos measured by code; the tokens, Public Sans and the
+  contrast, motion and result-colour checks; the rail, pane and shared controls, with the file
+  check on its own page `/check`; the lookup as one workspace with the result in a pane; the
+  file check's two sections; the phone's drawer and bottom sheet; and motion. Every result's words
+  were checked unchanged, letter by letter. Its twelve answered questions are in
+  [`plans/5-interface/interface-questions.md`](plans/5-interface/interface-questions.md), for the
+  owner: the biggest is Q5, the photos show no violet, so the accent is a rose-mauve. **The owner
+  approved the palette and the new words in chat on 2026-11-16 (Q1 to Q12), and every review point
+  P5R-1 to P5R-21 is fixed or closed.** [PR #5](https://github.com/palasuhas/eudr-plot-evidence/pull/5)
+  was reviewed the same day (P5D, CR5, P5S, DEP5; every finding fixed, or left for later by the
+  owner, as plan 5's task list records) and squash-merged at `27c2bb3`. Task 6 waits for plan
+  4's sign-in and saved plots. No package was added. A ChatGPT brief for a brand kit and
+  page mockups, with ten screenshots of the branch at `a9ec3d5`, is in
+  [`plans/5-interface/chatgpt-design-brief/`](plans/5-interface/chatgpt-design-brief/). ChatGPT's 40
+  mockups came back the same day, and [plan 6](plans/6-redesign/redesign.md) was written from the
+  owner's picks among them: not approved as a whole. **The owner lifted the ban on
+  result labels the same day** (P6D-21): a result may carry a coloured label or tick saying what a
+  named map shows, never a legal conclusion. **The owner set every label's rule and words on
+  2026-11-18** (P6D-23 to P6D-31): a plot is red or green from the Hansen map's loss since 2021,
+  JRC's 2020 map gets a grey tag, and a country takes the same label on both pages. **Task 17 built
+  them on 2026-11-19,** on `plan/redesign`, not merged into `main`: shown on screen, on saved results and on
+  the printed sheet (owner, 2026-11-19); only a red label was seen in a browser. Plan 5's task 9 is struck for
+  plan 6's review. **Plan 6's tasks 1 to 6, 8 and 9 are on `main`,** built by an unattended run on
+  2026-11-16 and squash-merged by the owner's word through
+  [PR #6](https://github.com/palasuhas/eudr-plot-evidence/pull/6) at `5f5f916` the same evening:
+  the aubergine palette, Odyss's theme switch, the shared tiles and folds, and the lookup, country,
+  file check, method and phone layouts from the mockups. Vercel reported its deployment of
+  `5f5f916` complete; nobody opened it. The run's 29 answered questions are in
+  [`plans/6-redesign/redesign-questions.md`](plans/6-redesign/redesign-questions.md), for the owner.
+  The PR review found nothing Critical or High; its fixes and the owner's three answers are listed
+  as P6V- in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16).
+  The plot, spot and country results read word for word as before the redesign, against the live
+  JRC server, and the phone check passed live. The owner approved the colours from screenshots of
+  the final build, not on the live app. Tasks 7, 12 to 16 wait on the owner; tasks 10 and 11
+  can be built now that plan 4 is on `main`. **The About page's words were approved by the owner
+  on 2026-11-18** with four changes, in
+  [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
+- **Plan 7,** stronger fences for the coding agent, approved 2026-11-18, nothing started. The owner's
+  tasks are 5 (GitHub's rule on `main`, which can start now) and 6, 7, 10 and 11, which wait. Its
+  open questions are whether the agent may read the key box, and how the Neon tool stops reaching
+  the live database (task 11, P7D-11). Its task 8, the launch-key check, also closes plan 4's
+  task 21 step 8.
+- **This machine:** `.env.local` holds only dev owner strings (`DEV_LOCAL_OWNER_URL`,
+  `DEV_MAIN_OWNER_URL`, `DEV_PREVIEW_OWNER_URL`), so no script has a default database; a run passes
+  one as `OWNER_DATABASE_URL`. The Vercel, Neon and GitHub CLIs are signed in. Commits are signed as
+  `palasuhas`. Node.js 26 runs here; GitHub Actions runs 24.
+
+## Open
+
+Waiting on the owner:
+
+- **The talk** (plan 4, task 25): re-read the brief's page for changes, approve the outline, run
+  through the slides, revoke the preview bypass secret, upload to the showcase, present before
+  24 November.
+- Plan 4: the AI model (Q17); ask Neon how long a soft-deleted file stays recoverable (SA10-6); read
+  the README and the architecture page (task 22); the wrap-up's open items P4R-6 (one request helper
+  for the whole-file lookup) and P4R-11 (the unused `too-large` rule).
+- Optional: GitHub branch protection so a failing check blocks a merge (plan 4, task 21, step 6);
+  email info@openfreemap.org about relaying its map (plan 3, Q8).
+- Still open from plan 1: Vercel Hobby being non-commercial; when the repo moves to the course's
+  GitHub organisation (it sits on the owner's account, with the third-party PDFs and handbooks in it).
+- Plan 3's PR review left optional tidy-ups (RV3-4, 7, 8, 10, 12, 14, CR-6), listed in its task list.
+
+## Not verified
+
+- Tonight's first scheduled backup (02:30 UTC, 2026-11-20).
+- The AI's live answers were read only by sessions; no person has used the live pages; nothing was
+  tried with a screen reader, a real phone, Safari or Firefox.
+- Whether an uptime monitor exists to call `/api/health`.
+- Two task 23 page changes (the account-unreachable sentence, the AI summary reset) were never seen
+  in a browser.
+- Whether the Preview Copernicus rows hold the new client (inferred from pictures loading).
+- A restore with real data volume: production has no real users yet.
+- `npm audit`'s moderate findings are all in the lint tools (task 23); the live site has none. npm's
+  held-back install scripts (`unrs-resolver`, esbuild for the Neon CLI) were not looked into.
+- Every Neon fact in plan 1 comes from Neon's docs; the ones used since were checked against the
+  projects themselves.
+
+## Recent work on `main`
+
+The code merges, newest first. Docs-only commits between them are in `git log`; the record of each
+is in its plan's task list.
+
+| Commit | Date | What landed |
+|---|---|---|
+| `51a80e1` | 2026-11-19 | Plan 4's task 24, known plots on the live site and `evaluation.md` (PR #11) |
+| `4201094` | 2026-11-19 | Plan 4, tasks 3, 6 to 10, 16 to 23 and 26 to 29: accounts, saved plots, the AI helpers, backups, the security pass (PR #9); the live site |
+| `f4f50e0` | 2026-11-17 | Plan 4, tasks 2, 4 and 5: firewall rules, the first migration, row rules through the pooler (PR #7) |
+| `5f5f916` | 2026-11-16 | Plan 6, the redesign from the mockups, tasks 1 to 6, 8 and 9 (PR #6) |
+| `27c2bb3` | 2026-11-16 | Plan 5, the interface, tasks 1 to 5, 7 and 8 (PR #5) |
+| `b4d7b73` | 2026-11-16 | Plan 4, tasks 1 and 11 to 15: the EU file check and its helpers (PR #4) |

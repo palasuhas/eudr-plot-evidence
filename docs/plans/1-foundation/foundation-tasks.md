@@ -6,8 +6,8 @@
 check that proves it.
 
 **Summary.** Task 1, the rest of task 2 and task 3 are done, through plan 2's tasks 1, 3 and 6 on 2026-11-13. The brainstorm chose S3, EUDR plot evidence, on 2026-11-12; the
-plan is on hold. On 2026-11-13 the owner decided S3 v1 stores nothing, so it waits until saved plots
-arrive. Tasks 1 and 4 are the
+plan was put on hold on 2026-11-13, and on 2026-11-15 it was superseded by plan 4, whose tasks 3 to 7
+and 10 did this plan's tasks 4 to 8 and 10; task 9, the storage trial, was not needed. Tasks 1 and 4 are the
 owner's alone, and tasks 5, 7, 9 and 10 have owner steps: accounts, keys and every production change.
 The session writes those steps and a check for each.
 

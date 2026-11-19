@@ -3,6 +3,9 @@
 *Gathered 2026-11-16 by an unattended run of plan 5, task 1. The photos and their licences change
 only if the palette is measured again.*
 
+*Plan 6 replaced most of this palette on 2026-11-16 (PR #6); this folder is the record of plan 5's
+palette.*
+
 **Purpose.** The owner asked for the app's colours to be taken from pistachios, with the share of
 each colour and the gradient's split taken from pictures. This folder holds the pictures, where each
 came from and under what licence, the script that measured them, and what it found, so every colour

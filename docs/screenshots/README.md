@@ -15,16 +15,18 @@ body of work, so anyone can see how a screen looked and why it changed.
 
 → [`../decisions/process.md#the-screenshots-are-filed-by-the-work-not-only-by-the-date`](../decisions/process.md#the-screenshots-are-filed-by-the-work-not-only-by-the-date)
 
-No screenshots yet. The first folder arrives with the first plan that builds a screen, and one row per
-folder is added here with its first shot.
+None are filed here: each plan keeps its screenshots in its own `screenshots/` folder, and this page
+holds the naming rule.
 
 | Folder | Plan | What is in it |
 |---|---|---|
+| [`../plans/5-interface/screenshots/`](../plans/5-interface/screenshots/) | Plan 5, the interface | The workspace, file check, method page and phone views as built on 2026-11-16 |
+| [`../plans/6-redesign/screenshots/`](../plans/6-redesign/screenshots/) | Plan 6, the redesign | The redesigned pages from the mockups, 2026-11-16 onwards |
 
 **Where two folders are easy to confuse, write the tell into this file:** the one visible difference
 that says which build a shot came from. It is found by opening the screenshots, not by reading the
 dates.
 
-The design is judged against these, not against the mockups in `../reference/`, which fix layout
-only. A shot a driver script takes is only as fresh as the server under it: a fresh production build
+The design is judged against these, not against the mockups in
+[`../plans/5-interface/chatgpt-design-brief/`](../plans/5-interface/chatgpt-design-brief/), which fix layout only. A shot a driver script takes is only as fresh as the server under it: a fresh production build
 on a throwaway port, as [`../../scripts/shoot.mjs`](../../scripts/shoot.mjs) does.

@@ -491,8 +491,8 @@ was actually said. Skills also nest: concluding a session invokes the sweep as i
 not, and a skill body loads only when its description matches. A skill that fails to fire must not
 take a rule with it, so the rule stays in the file that always loads.
 
-**Cost.** A second place for the same words to drift. The skills point at anchors here rather than
-restating them. The one constraint they do repeat (the user's own document is read, never written)
+**Cost.** A second place for the same words to drift. The skills used to point at anchors here; since the global copies became
+the source (see *The repo's skill copies match the global ones*), they no longer link here. The one constraint they do repeat (the user's own document is read, never written)
 is repeated deliberately: it is the rule most likely to be reasoned around mid-sweep and the cheapest
 to over-state.
 
@@ -668,7 +668,7 @@ line that is always dirty cannot warn anyone.
 ## The CLI for a one-off, MCP for what reacts to the screen
 
 **Decision.** Added by the user on 2026-10-08. A task done once goes through the command line: `gh`,
-`supabase`, `npm`, a script. An MCP tool is for work that repeats, or that has to look at what is on
+`neon`, `npm`, a script. An MCP tool is for work that repeats, or that has to look at what is on
 screen and decide the next step from it, such as driving a page through a flow.
 
 **Why.** A command is one call that leaves its exact text in the transcript, so it can be rerun and

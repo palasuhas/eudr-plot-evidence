@@ -29,8 +29,8 @@ GLAD viewer, and their JRC side was drawn from JRC's map service, not opened in 
 ## What ran, and on which build
 
 The live site is https://eudr-plot-evidence.vercel.app. Its app code has not changed since the merge
-of plan 4 at `4201094`; every later commit on `main` changed only docs (checked with `git diff
-4201094 origin/main` over `src`, `db`, `scripts` and the build files, which is empty). The two
+of plan 4 at `4201094`; every later commit on `main` changed only docs and task 24's two live scripts and their fixture
+(`git diff 4201094 HEAD` over `src`, `db` and the build files is empty). The two
 deployments these runs hit are named by the commit Vercel built them from, read from Vercel's API.
 
 | Run | Time (UTC) | Live deployment's commit | Script |

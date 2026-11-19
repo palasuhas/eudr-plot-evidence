@@ -1,4 +1,6 @@
-# Status
+# Status, up to 2026-11-19 (record)
+
+*Archived 2026-11-19 by the doc sweep: this is `docs/status.md` as it stood after plan 4 went live, kept word for word as the record. The present is in [`../status.md`](../status.md). Links in it are relative to `docs/`, so some no longer resolve from here.*
 
 _Updated 2026-11-19._
 

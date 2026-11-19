@@ -6,7 +6,7 @@
 preview, each with a check that proves it.
 
 **Summary.** The owner approved the plan on 2026-11-13. Task 1 and the owner's part of task 9 are
-done. The rest run unattended from 2026-11-13; their rows say where each stands, and the questions answered without the owner are in [`scaffold-questions.md`](scaffold-questions.md). Tasks 1 and 9 are the owner's alone, but for task 9's secret check. Tasks 1, 3 and 6 also stand in for parts of plan 1's tasks 1, 2 and 3, which say so;
+done. The rest ran unattended on 2026-11-13; all ten are done and merged into `main` through PR #2 at `0a246a4`, and the questions answered without the owner are in [`scaffold-questions.md`](scaffold-questions.md). Tasks 1 and 9 are the owner's alone, but for task 9's secret check. Tasks 1, 3 and 6 also stand in for parts of plan 1's tasks 1, 2 and 3, which say so;
 whichever plan runs first does the work once.
 
 **Branches.** `plan/scaffold` off `main`. Each task is `task/scaffold/<n>-<slug>` off the plan

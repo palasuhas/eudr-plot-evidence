@@ -2,10 +2,10 @@
 
 *Written 2026-11-13. Tasks: [`scaffold-tasks.md`](scaffold-tasks.md). Nothing here is repeated there.*
 
-*Approved by the owner on 2026-11-13 and built the same day: all ten tasks are merged on
-`plan/scaffold`, with a pull request into `main`. It rests on five recommendations listed under*
-Open questions*. Two are settled: a v1 that stores nothing, and the project's own map reader;
-three remain open.*
+*Approved by the owner on 2026-11-13 and built the same day: all ten tasks merged into `main`
+through PR #2 at `0a246a4`. **Shipped.** It rests on five recommendations listed under* Open
+questions*: two were settled in the plan, and the owner ruled on the other three on 2026-11-13 (see
+plan 3's summary).*
 
 **Purpose.** Before anyone can look up a farm plot, the app has to exist somewhere a reviewer can open
 it, and the riskiest part of S3 has to be shown to work: reading the EU's forest map for one spot

@@ -1,5 +1,7 @@
 # claude-context-kit, 2026-11-02
 
+*Archived record: installed here 2026-11-05, see [`installation.md`](installation.md). Not instructions for this repo.*
+
 **Purpose.** A new project should not have to relearn how to work. This kit is the transferable half
 of a working setup: the **method**, with the subject matter of the projects it came from taken out.
 Nothing here knows what the new project is about.
