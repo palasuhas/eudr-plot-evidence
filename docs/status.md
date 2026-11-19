@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-19._
+_Updated 2026-11-20._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only. Its history up to 2026-11-19, run by run,
@@ -125,11 +125,17 @@ is in [`archive/status.md`](archive/status.md).
   squash-merged at `5476923` after a diff and security review (PR13-, P13S- ids, every finding fixed
   or the owner's choice, in its task list). The menu holds Gemma 4 (the default) and GPT-6 Luna; the
   pick is not remembered. Not verified: the menu on the live site.
-- **Open: [PR #19](https://github.com/palasuhas/eudr-plot-evidence/pull/19)** (2026-11-19), found by
-  the owner on the live site: after a Spot lookup the map now zooms to the spot and pins it
-  (SPOT-1), and the Spot, Circle and Country boxes keep what was typed (SPOT-2). Checks, lint,
-  build and the new `scripts/spot-map-browser.mjs` passed locally; waiting for the owner to merge.
-  Not verified: the pin on a real screen or phone, and the new check failing on the old code.
+- **Shipped: [PR #19](https://github.com/palasuhas/eudr-plot-evidence/pull/19)**, the spot map fix
+  the owner found on the live site, squash-merged at `5e3c8b5` on 2026-11-20 after a diff and
+  security review (PR19- ids, in the PR's description). After a Spot lookup the map zooms to the spot
+  and pins it (SPOT-1). The Spot, Circle, Country and File boxes keep what was typed (SPOT-2,
+  PR19-2). A refused spot takes the pin off (PR19-1), and the pin follows the light/dark theme
+  (PR19-5). Vercel reported the deployment of `5e3c8b5` complete, and the live health endpoint
+  answered 200. Before the merge, `npm test` (230 pass), the type check, lint, the build and five
+  browser checks passed locally, `scripts/spot-map-browser.mjs` among them. Not verified: the pin on
+  the live site, on a real screen or on a phone (the result sheet covers most of the map there); the
+  "Looking up…" words possibly showing sooner now (PR19-3); FileCheck, SavePlot and DeleteAccount
+  boxes still emptying after a send (PR19-7).
 - **PR #12's open items** (sign-in returns to the page it came from, only one saved result sent,
   Back after sign-out, a signed-in visitor on sign-in) and plan 4's P4R-6 and P4R-11 shipped through
   [PR #14](https://github.com/palasuhas/eudr-plot-evidence/pull/14) at `e5a995d` on 2026-11-19. Its
