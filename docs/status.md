@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-18._
+_Updated 2026-11-19._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only.
@@ -261,17 +261,23 @@ Waiting on the owner:
   there; this file does not repeat them. The course ends 24 November.
 - D1, N1 and the footprint ideas stay in the atlas. Their checks before building (the EFRAG email
   for D1, the UK and Base Carbone files for PF-1) matter only if one of them comes back.
-- **Task 21, launch settings, is under way with the owner (2026-11-18 evening). Resume at step 4,
-  chunk 5a:** create the private `uploads` bucket on `eudr-plot-prod` `production`; the storage
-  key's expiry is then the owner's choice (dev's 30 days would stop file saving on the live site).
-  Done: step 1 (roles, all seven migrations, row rules on all ten tables, the `production` label,
-  production's owner string back out of `.env.local`), step 2 (`APP_DATABASE_URL`,
-  `AUTH_DATABASE_URL` and a new `BETTER_AUTH_SECRET` in Vercel Production, Sensitive) and step 3
-  (Neon's checklist; restart test added to task 23, `pg_stat_statements` skipped). Left: steps 4,
-  4a (Q24), 5 and 8, with 6 and 7 optional. **Not in task 21's list but needed live:**
-  `OPENROUTER_API_KEY` in Vercel Production (only Preview has it). Recorded in plan 4's task list
-  on `plan/finish` at `b753a93`. This checkout was left on `main`; run `npm ci --ignore-scripts`
-  after switching to `plan/finish`, whose packages differ.
+- **Task 21, launch settings, is under way with the owner. Next: the owner's three production
+  steps for 4a,** then step 8. Steps 1 to 3 were done on 2026-11-18. On 2026-11-19: step 4
+  (production's private `uploads` bucket, a storage key `uploads-production` expiring in a year,
+  its values in Vercel Production and as the `backup` environment's `UPLOADS_*`, all nine names
+  seen there), step 5 (a separate Copernicus client for Preview, in Vercel's Preview rows and
+  `.env.local`, accepted by Copernicus), and `OPENROUTER_API_KEY` in Vercel Production (the same
+  key as Preview's, by the owner's choice). Step 4a's code is on `plan/finish`: migration
+  `0008_account_eraser.sql` gives the nightly erasure a login, `account_eraser`, that can delete
+  only accounts unused for 12 months and cannot read a plot; proven on dev `local`, 15 of 15, as
+  that role. **Left for the owner in 4a:** create `account_eraser` on dev `main` (and `preview`)
+  and on production with `db/roles.sql`'s new line, apply `0008` to production, and add
+  production's direct `account_eraser` string to the `backup` environment as
+  `ERASER_DATABASE_URL`, before task 23's merge; until the role exists on a branch, a migration
+  run there stops at `0008`. Not verified: Vercel's new values (no Vercel login here), the role's
+  own password login, and every live check (steps 2, 4, 5), which waits for task 23. Recorded in
+  plan 4's task list on `plan/finish`, not yet pushed. This checkout was left on `main`; run
+  `npm ci --ignore-scripts` after switching to `plan/finish`.
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
   - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
