@@ -272,6 +272,7 @@ export const DELETE_ACCOUNT_FAILED = 'Your account could not be deleted just now
 export const INACTIVE_ERASED =
   'An account not used for 12 months is erased, with everything saved under it, without a warning first: S3 sends no email.'
 export const SIGN_IN_FOR_ACCOUNT = 'to see or delete your account.'
+export const ACCOUNT_UNREACHABLE = 'Your account could not be reached just now. Please try again in a moment.'
 
 /* The AI's wording (plan 4, tasks 16 to 18). Every AI text carries AI_LABEL (CLAUDE.md). */
 export const AI_LABEL = 'AI-generated'

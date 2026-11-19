@@ -23,10 +23,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { Suspense } from "react";
+import { orUnreachable } from "@/lib/auth";
 import { savedPlot } from "@/lib/plots";
 import { SavedPlot } from "@/components/SavedPlot";
 import { LINK } from "@/components/ui";
-import { MY_PLOTS, PLOT_NOT_SAVED, SIGN_IN_FOR_PLOTS } from "@/lib/wording";
+import { ACCOUNT_UNREACHABLE, MY_PLOTS, PLOT_NOT_SAVED, SIGN_IN_FOR_PLOTS } from "@/lib/wording";
 
 export const metadata: Metadata = {
   title: "Saved plot · EUDR plot evidence",
@@ -50,7 +51,8 @@ export default function SavedPlotPage({ params, searchParams }: PageProps<"/plot
 async function Plot({ params, searchParams }: Pick<PageProps<"/plots/[id]">, "params" | "searchParams">) {
   const { id } = await params;
   const { result } = await searchParams;
-  const plot = await savedPlot(await headers(), id);
+  const plot = await orUnreachable(savedPlot(await headers(), id), "saved plot page");
+  if (plot === "unreachable") return <p className="mt-1 text-body" data-plot="unreachable">{ACCOUNT_UNREACHABLE}</p>;
   if (!plot) {
     return (
       <p className="mt-1 text-body" data-plot="signed-out">

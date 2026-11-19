@@ -27,9 +27,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { Suspense } from "react";
+import { orUnreachable } from "@/lib/auth";
 import { myPlots } from "@/lib/plots";
 import { LINK, TILE, TILES } from "@/components/ui";
-import { MY_PLOTS, NO_SAVED_PLOTS, SIGN_IN_FOR_PLOTS, plotSize, savedCount, utcDate } from "@/lib/wording";
+import { ACCOUNT_UNREACHABLE, MY_PLOTS, NO_SAVED_PLOTS, SIGN_IN_FOR_PLOTS, plotSize, savedCount, utcDate } from "@/lib/wording";
 
 export const metadata: Metadata = {
   title: "My plots · EUDR plot evidence",
@@ -49,7 +50,8 @@ export default function MyPlots() {
 }
 
 async function List() {
-  const plots = await myPlots(await headers());
+  const plots = await orUnreachable(myPlots(await headers()), "my plots page");
+  if (plots === "unreachable") return <p className="mt-1 text-body" data-plots="unreachable">{ACCOUNT_UNREACHABLE}</p>;
   if (!plots) {
     return (
       <p className="mt-1 text-body" data-plots="signed-out">

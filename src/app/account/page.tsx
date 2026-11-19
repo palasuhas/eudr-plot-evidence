@@ -21,10 +21,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { Suspense } from "react";
-import { signedInUser } from "@/lib/auth";
+import { orUnreachable, signedInUser } from "@/lib/auth";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { LINK } from "@/components/ui";
-import { ACCOUNT, DELETE_ACCOUNT, INACTIVE_ERASED, PRIVACY, SIGN_IN_FOR_ACCOUNT } from "@/lib/wording";
+import { ACCOUNT, ACCOUNT_UNREACHABLE, DELETE_ACCOUNT, INACTIVE_ERASED, PRIVACY, SIGN_IN_FOR_ACCOUNT } from "@/lib/wording";
 
 export const metadata: Metadata = {
   title: "Your account · EUDR plot evidence",
@@ -44,7 +44,8 @@ export default function AccountPage() {
 }
 
 async function Account() {
-  const user = await signedInUser(await headers());
+  const user = await orUnreachable(signedInUser(await headers()), "account page");
+  if (user === "unreachable") return <p className="mt-1 text-body" data-account-page="unreachable">{ACCOUNT_UNREACHABLE}</p>;
   if (!user) {
     return (
       <p className="mt-1 text-body" data-account-page="signed-out">

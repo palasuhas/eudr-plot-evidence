@@ -102,7 +102,13 @@ const makeAuth = () => betterAuth({
     : { allowedHosts: ['localhost:*', '127.0.0.1:*'], protocol: 'http' },
   emailAndPassword: { enabled: true },
   /* The files go first: if they cannot be deleted, the account stays and the person can try again (task 26). */
-  user: { deleteUser: { enabled: true, beforeDelete: user => deleteFiles(`${user.id}/`) } },
+  user: {
+    deleteUser: {
+      enabled: true,
+      beforeDelete: user => deleteFiles(`${user.id}/`),
+      afterDelete: user => clearFilesAfterDelete(user.id),
+    },
+  },
   hooks: {
     before: createAuthMiddleware(async ctx => {
       const password = (ctx.body as { password?: unknown } | undefined)?.password
@@ -114,6 +120,24 @@ const makeAuth = () => betterAuth({
   rateLimit: { enabled: true, storage: 'database', customRules: { '/delete-user': { window: 10, max: 3 } } },
   telemetry: { enabled: false },
 })
+
+/** A page's read of the signed-in person's data, or 'unreachable' when sign-in or the database
+ * cannot answer, so the page says so in a sentence instead of failing, as the rail shows "Sign in"
+ * (review finding RVF-W5). The server log says why. */
+export const orUnreachable = <T>(work: Promise<T>, where: string): Promise<T | 'unreachable'> =>
+  work.catch(error => {
+    console.error(`${where}: the account could not be read: ${error instanceof Error ? error.message : String(error)}`)
+    return 'unreachable' as const
+  })
+
+/* SEC23-1: a save still running in another tab can write its file after beforeDelete listed the
+ * folder, since its insert holds the account row until it commits. Once the row is gone no new file
+ * can land, so a second pass clears the folder for good. The account is already deleted by then, so
+ * a failure here is logged, not shown to the person. */
+export const clearFilesAfterDelete = (userId: string, clear = deleteFiles): Promise<void> =>
+  clear(`${userId}/`).catch(error => {
+    console.error(`clearing a deleted account's files failed: ${error instanceof Error ? error.message : String(error)}`)
+  })
 
 let made: ReturnType<typeof makeAuth> | undefined
 /** Better Auth, made on first use. */
