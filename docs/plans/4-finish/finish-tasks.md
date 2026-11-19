@@ -40,7 +40,7 @@ One row per task, at a glance. Each task's full record is under [*Progress notes
 | 7 | Sign-in | done, merged into `main` (PR #9) | A person's own sign-up by hand not tried |
 | 8 | Saved plots | done, merged into `main` (PR #9) | Not used by a person; a saved sheet not printed to PDF |
 | 9 | Delete my data, and the privacy page | done, merged into `main` (PR #9) | The privacy page not read by anyone with legal training |
-| 10 | Nightly backup and a tested restore | steps 1 and 2 done, merged into `main` (PR #9); steps 3 and 4 are the owner's, now unblocked | The workflow has never run |
+| 10 | Nightly backup and a tested restore | steps 1 to 3 done; step 4, the test restore, is the owner's | The workflow has never run |
 | 11 | The file check | done, merged into `main` (PR #4) | Not looked at by a person |
 | 12 | The corrected file | done, merged into `main` (PR #4) | A real download to disk not tried |
 | 13 | The spreadsheet reader | done, merged into `main` (PR #4) | Not tried with a real exporter's spreadsheet |
@@ -145,6 +145,8 @@ The full record of each task, moved here word for word from the table on 2026-11
 
 **Not verified.** Step 1: the secret values, the bucket's privacy and its 30-day rule were seen by the owner only. Production was migrated on 2026-11-18 evening (task 21, step 1), so the erasure now waits only on the `UPLOADS_*` secrets; `UPLOADS_*` follow in task 21, step 4. **Steps 3 and 4** (one run on demand after task 21, then the restore into a throwaway project) wait for task 21. Migration 0006 on `preview` and `main` is the owner's, like 0005. The workflow has never run: the apt install, `pg_dump` against Neon, the R2 upload and `psql`'s output were not tried, and GitHub only runs a scheduled workflow from `main`. The trigger was proven with a session written by the owner role; with Better Auth's own writes it fired without error but its date was not read back. Since task 26 the job also deletes erased accounts' files (`db/jobs/erase-inactive.mjs`) and needs four more GitHub secrets, `UPLOADS_*`. Q13 answered without you
 
+
+**Step 3, 2026-11-19, the owner with a session.** The owner ran `backup` on demand from the Actions tab (run 44528419296, at `d5a6150` on `main`): it passed. The log shows `uploaded eudr-plot-prod-2026-11-19.dump (27029 bytes)` and `erased 0 accounts`. That erasure ran as `account_eraser` through `ERASER_DATABASE_URL`, the role's first login with its own password, and under GitHub's pinned-actions rule. Not seen: the file in R2 (the session holds no R2 key).
 ### Task 11: The file check
 
 **Status.** done, merged into `main` through PR #4 at `b4d7b73`, 2026-11-16
