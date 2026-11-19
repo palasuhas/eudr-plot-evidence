@@ -121,6 +121,11 @@ is in [`archive/status.md`](archive/status.md).
   squash-merged at `5476923` after a diff and security review (PR13-, P13S- ids, every finding fixed
   or the owner's choice, in its task list). The menu holds Gemma 4 (the default) and GPT-6 Luna; the
   pick is not remembered. Not verified: the menu on the live site.
+- **Open: [PR #19](https://github.com/palasuhas/eudr-plot-evidence/pull/19)** (2026-11-19), found by
+  the owner on the live site: after a Spot lookup the map now zooms to the spot and pins it
+  (SPOT-1), and the Spot, Circle and Country boxes keep what was typed (SPOT-2). Checks, lint,
+  build and the new `scripts/spot-map-browser.mjs` passed locally; waiting for the owner to merge.
+  Not verified: the pin on a real screen or phone, and the new check failing on the old code.
 - **PR #12's open items** (sign-in returns to the page it came from, only one saved result sent,
   Back after sign-out, a signed-in visitor on sign-in) and plan 4's P4R-6 and P4R-11 shipped through
   [PR #14](https://github.com/palasuhas/eudr-plot-evidence/pull/14) at `e5a995d` on 2026-11-19. Its
