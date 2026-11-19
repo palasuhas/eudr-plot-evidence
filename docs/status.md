@@ -8,9 +8,11 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
-- **Landing page in review.** Visitors enter at `/`, then choose **Look up a plot** to open `/lookup`. The workspace logo returns home.
+- **Landing page merged, not yet live** ([PR #23](https://github.com/palasuhas/eudr-plot-evidence/pull/23), `9096abd`, 2026-11-20). Visitors enter at `/` and choose **Look up a plot** to open `/lookup`; the workspace logo returns home. Vercel refused the production build: *"Deployment rate limited — retry in 24 hours"* (free plan). Production still serves `7f24aa2` until the owner redeploys `9096abd` from the Vercel dashboard. Review IDs PR23-R1 to R7 are on the PR. 14 browser checks passed on its local production build; the database-backed checks (account, sign-in, sign-out, saved plots, interface, AI) were not run, so the `/lookup` landings after sign-out and account deletion are untested.
 
-- **Neutral interface shipped** ([PR #22](https://github.com/palasuhas/eudr-plot-evidence/pull/22), `7f24aa2`). The page and sidebar have neutral surfaces in both themes, page introductions are centred, and rapid navigation, result dismissal and dialog exits finish cleanly.
+- **Neutral interface shipped** ([PR #22](https://github.com/palasuhas/eudr-plot-evidence/pull/22), `7f24aa2`, live on production). The page and sidebar have neutral surfaces in both themes, page introductions are centred, and rapid navigation, result dismissal and dialog exits finish cleanly. Review IDs PR22-R1 to R8 are on the PR; the lookup's storage line and the Method page's no-conclusion line were kept (owner, 2026-11-20).
+
+- **Two browser checks fail on `main`, not from these PRs.** `scripts/lookup-head-browser.mjs`: at 1440 the Draw map starts at 213 px, past its 210 budget. `scripts/result-text-browser.mjs`: its baseline `scripts/fixtures/result-text-before.json` still says "S3 draws no conclusion" where the page now says "Deforest Lens". Both await the owner.
 
 - **Guided lookup is live.** [PR #18](https://github.com/palasuhas/eudr-plot-evidence/pull/18) merged into [PR #17](https://github.com/palasuhas/eudr-plot-evidence/pull/17), which shipped at `91cefa9`. Vercel completed the [production deployment](https://vercel.com/suhas-1596/eudr-plot-evidence/DtkUfA95LPzWDZfbLpymTpsbsPGX), and the public health endpoint returned HTTP 200 with `{"ok":true}`. [Browser verification](plans/6-redesign/redesign-tasks.md#guided-workspace-19-november-2026).
 
