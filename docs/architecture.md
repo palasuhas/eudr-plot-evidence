@@ -193,10 +193,11 @@ flowchart TB
     style neon fill:#E1F5EE,stroke:#0F6E56,color:#085041
 ```
 
-- **Three logins, each with the least it needs.** `auth_service` (sign-in) can reach only the
-  `auth` tables; `app_user` (everything else) cannot bypass the row rules; the owner's login is
-  used only by migrations and the nightly job, never by the running app. The owner made the two
-  app roles by hand (`db/roles.sql`).
+- **Four logins, each with the least it needs.** `auth_service` (sign-in) can reach only the
+  `auth` tables; `app_user` (everything else) cannot bypass the row rules; `account_eraser` (the
+  nightly erasure) can delete only accounts unused for 12 months and cannot read a plot; the
+  owner's login is used only by migrations and the nightly backup, never by the running app. The
+  owner made these roles by hand (`db/roles.sql`).
   → [`decisions/code.md`](decisions/code.md#the-database-is-reached-with-pg-and-migrated-with-plain-sql)
 - **The person's id comes from the session the server checked,** never from the browser.
   `asUser` sets it inside each transaction, so a pooled connection never carries it into the next

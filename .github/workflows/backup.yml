@@ -19,8 +19,10 @@
 #     A scheduled call to the app must never touch the database (CLAUDE.md), so the job talks to
 #     Neon directly, from here (plan 4, task 10).
 #   Secrets (plan 4, task 10, step 1; the owner's)
-#     BACKUP_DATABASE_URL: production's owner role, direct string (no -pooler); pg_dump and the
-#       erasure need it. R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY: an R2 API token limited to the
+#     BACKUP_DATABASE_URL: production's owner role, direct string (no -pooler), for pg_dump only.
+#     ERASER_DATABASE_URL: production's account_eraser role, direct string (plan 4, task 21, step
+#       4a; migration 0008). The erasure step gets this one, which can delete idle accounts but
+#       cannot read a plot, so the owner's string never reaches the packages that step runs. R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY: an R2 API token limited to the
 #       bucket. R2_ENDPOINT: https://<account id>.r2.cloudflarestorage.com. R2_BUCKET: its name.
 #     The bucket deletes files older than 30 days by its own rule, so this job never deletes one.
 #     UPLOADS_ACCESS_KEY_ID, UPLOADS_SECRET_ACCESS_KEY, UPLOADS_ENDPOINT, UPLOADS_REGION: a Neon
@@ -131,7 +133,7 @@ jobs:
 
       - name: Erase accounts unused for 12 months, with their files
         env:
-          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.ERASER_DATABASE_URL }}
           AWS_ACCESS_KEY_ID: ${{ secrets.UPLOADS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.UPLOADS_SECRET_ACCESS_KEY }}
           AWS_ENDPOINT_URL_S3: ${{ secrets.UPLOADS_ENDPOINT }}

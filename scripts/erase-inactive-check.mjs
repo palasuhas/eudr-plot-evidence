@@ -19,9 +19,15 @@
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   The owner role
- *     The job runs as production's owner role, so the check does too, on the development branch in
- *     .env.local. Every statement is inside begin ... rollback.
+ *   Two logins (plan 4, task 21, step 4a)
+ *     The throwaway accounts are made with the owner role, from the development branch in
+ *     .env.local. The job's own steps then run as account_eraser, the login it uses in production
+ *     (migration 0008): the owner grants itself that role and switches to it inside the
+ *     transaction, so the grant goes with the rollback and no password is needed. Every statement
+ *     is inside begin ... rollback.
+ *   What account_eraser must not do
+ *     Read a plot or an email (refused with 42501, while the owner reads the plot: the control),
+ *     or delete an account used 11 months ago even when the statement names it.
  *   Account C
  *     Made idle for 13 months, then given a new session: migration 0006's trigger must move its
  *     "lastSeenAt" to now, or the job would erase someone who just signed in.
@@ -36,7 +42,7 @@
  *     three ids. Files cannot be rolled back, so the check deletes its own files at the end.
  *
  * → ../db/jobs/erase-inactive.mjs, ../db/jobs/erase-inactive.sql, ../src/lib/storage.ts
- * → ../db/migrations/0006_last_seen.sql
+ * → ../db/migrations/0006_last_seen.sql, ../db/migrations/0008_account_eraser.sql
  * → ../docs/plans/4-finish/finish-tasks.md
  */
 import { randomUUID } from 'node:crypto'
@@ -83,6 +89,20 @@ try {
   const fileOf = id => readResultFile(`${id}/plot/result.json`)
   report((await Promise.all(ours.map(fileOf))).every(Boolean), 'each throwaway account has a plot file in the bucket')
   const ownOnly = prefix => (ours.some(id => prefix === `${id}/`) ? deleteFiles(prefix) : Promise.resolve())
+  const refusal = async (sql, params) => {
+    await client.query('savepoint probe')
+    try { await client.query(sql, params); return 'allowed' } catch (e) { return e.code } finally { await client.query('rollback to savepoint probe') }
+  }
+
+  const ownerReads = await client.query('select 1 from app.plots where user_id = $1', [A])
+  report(ownerReads.rowCount === 1, "the owner role reads the idle account's plot (the control)")
+  await client.query('grant account_eraser to current_user with set true')
+  await client.query('set local role account_eraser')
+  report((await client.query('select current_user as u')).rows[0].u === 'account_eraser', "the job's steps below run as account_eraser")
+  report(await refusal('select * from app.plots where user_id = $1', [A]) === '42501', 'account_eraser cannot read a plot')
+  report(await refusal('select email from auth."user" where id = $1', [A]) === '42501', 'account_eraser cannot read an email')
+  const named = await client.query('delete from auth."user" where id = $1', [B])
+  report(named.rowCount === 0, 'account_eraser cannot delete an account used 11 months ago, even when named')
 
   await client.query('savepoint before_failure')
   const failure = await eraseInactive(client, async () => { throw new Error('storage unreachable') }).then(() => null, e => e.message)
@@ -93,6 +113,7 @@ try {
 
   const erased = await eraseInactive(client, ownOnly)
   report(erased.includes(A) && !erased.some(id => [B, C, D].includes(id)), `the job ran and returned the ids it erased (${erased.length})`)
+  await client.query('reset role')
 
   const left = new Set((await client.query('select id from auth."user" where id = any($1)', [[A, B, C, D]])).rows.map(r => r.id))
   report(!left.has(A), 'an account unused for 13 months is erased')

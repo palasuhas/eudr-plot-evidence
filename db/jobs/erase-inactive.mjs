@@ -23,7 +23,8 @@
  *     Exported so scripts/erase-inactive-check.mjs runs the very same steps inside a transaction it
  *     rolls back. It returns the ids; only this file's own run prints, and only the count.
  *   DATABASE_URL
- *     The owner role's direct string: only it may delete an account outside Better Auth.
+ *     account_eraser's direct string (migration 0008): it may delete accounts unused for 12 months
+ *     and cannot read a plot. The workflow fills it from ERASER_DATABASE_URL.
  *   The storage key
  *     src/lib/storage.ts reads AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_ENDPOINT_URL_S3 and
  *     AWS_REGION; the workflow sets them for this step from the production bucket's secrets.

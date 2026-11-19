@@ -20,12 +20,12 @@
 --   The cascade
 --     Deleting from auth."user" deletes its sessions and sign-in record (0005's Better Auth
 --     tables) and its rows in app.plots, app.results and app.ai_calls (0005's foreign keys). The
---     job runs as the owner role, the only one that may delete accounts outside Better Auth.
+--     job runs as account_eraser, which may delete only accounts past the same 12 months (0008).
 --   Files (task 26)
 --     Kept in Neon Object Storage under each account's id; ./erase-inactive.mjs deletes them.
 --
 -- → ./erase-inactive.mjs
--- → ../migrations/0006_last_seen.sql
+-- → ../migrations/0006_last_seen.sql, ../migrations/0008_account_eraser.sql
 -- → ../../scripts/erase-inactive-check.mjs
 -- → ../../.github/workflows/backup.yml
 -- ====================================================================================================
