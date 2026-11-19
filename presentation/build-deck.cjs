@@ -5,9 +5,10 @@
  * SUMMARY
  * Running `npm run build` in this folder writes deforest-lens.pptx: eleven slides made from
  * docs/presentation.md, the approved outline. Every figure on a slide is in that outline first,
- * with its source. Every slide is light (owner, 2026-11-19). The colours, logos and icons come from the
- * owner-approved brand kit's Pine & rose on light, and the font is Public Sans, which must be installed on the computer
- * that shows the deck.
+ * with its source. Every slide is light (owner, 2026-11-19). The colours, logos and icons come from
+ * the owner-approved brand kit's Pine & rose. The logo's wordmark is the kit's A2 outline (Bricolage
+ * Grotesque, already drawn into the picture), and the slides' own text is Public Sans, which must
+ * be installed on the computer that shows the deck.
  *
  * THE DETAIL, FOR DEVELOPERS
  * pptxgenjs, LAYOUT_WIDE (13.33 x 7.5 in). One layout (LIGHT) carries the background, footer,
@@ -22,7 +23,7 @@ const pptxgen = require('pptxgenjs');
 
 const BRAND = path.join(__dirname, 'brand');
 
-// tokens.json, base (light) and darkOverrides; accentSoft is accent at 14% over canvas.
+// tokens.json, base (light); accentSoft is accent at 14% over canvas.
 const L = {
   canvas: 'FAFAF7', surface: 'F4F1EA', raised: 'EBEBE9', ink: '2E1E22', body: '4F3E42',
   muted: '62584D', line: 'DFD7CD', accent: '6A3A75', accentSoft: 'E6DFE5', red: 'A8321E', pine: '495F57',
@@ -35,6 +36,7 @@ pres.author = 'Deforest Lens';
 pres.theme = { headFontFace: 'Public Sans', bodyFontFace: 'Public Sans' };
 
 const W = 13.333;
+const LOGO_RATIO = 1024 / 174; // the kit's horizontal logo PNG, mark plus A2 wordmark
 const M = 0.6; // side margin
 const THIRD = (W - 2 * M - 2 * 0.32) / 3; // width of one of three cards
 
@@ -44,13 +46,12 @@ const icon = (name, color) => {
   return 'image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
 };
 
-for (const [name, c, mark] of [['LIGHT', L, 'mark-light.png']]) {
+for (const [name, c, logo] of [['LIGHT', L, 'horizontal-light.png']]) {
   pres.defineSlideMaster({
     title: name,
     background: { color: c.canvas },
     objects: [
-      { image: { x: M, y: 6.93, w: 0.24, h: 0.24, data: png(mark) } },
-      { text: { text: 'Deforest Lens', options: { x: M + 0.34, y: 6.9, w: 3, h: 0.3, fontSize: 11, color: c.muted, margin: 0, valign: 'middle' } } },
+      { image: { x: M, y: 6.92, w: 0.26 * LOGO_RATIO, h: 0.26, data: png(logo) } },
       { placeholder: { options: { name: 'kicker', type: 'body', x: M, y: 0.45, w: W - 2 * M, h: 0.32, fontSize: 12, bold: true, color: c.accent, charSpacing: 2, margin: 0, valign: 'top' }, text: '' } },
       { placeholder: { options: { name: 'title', type: 'title', x: M, y: 0.8, w: W - 2 * M, h: 0.8, fontSize: 34, bold: true, color: c.ink, margin: 0, valign: 'top', align: 'left' }, text: '' } },
     ],
@@ -90,7 +91,7 @@ function heads(slide, kicker, title) {
 pres.addSection({ title: 'Opening' });
 {
   const s = pres.addSlide({ masterName: 'LIGHT', sectionTitle: 'Opening' });
-  s.addImage({ data: png('horizontal-light.png'), x: 0.8, y: 0.75, w: 3.4, h: 3.4 * (178 / 1024), altText: 'Deforest Lens' });
+  s.addImage({ data: png('horizontal-light.png'), x: 0.8, y: 0.75, w: 0.6 * LOGO_RATIO, h: 0.6, altText: 'Deforest Lens' });
   text(s, 'What public forest maps say about a farm plot', { x: 0.8, y: 2.0, w: 7.6, h: 2.0, fontSize: 44, bold: true, color: L.ink });
   text(s, 'and whether its file meets the EU’s rules', { x: 0.8, y: 4.15, w: 7.6, h: 0.6, fontSize: 22, color: L.body });
   text(s, [
