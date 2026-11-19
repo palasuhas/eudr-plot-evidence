@@ -24,7 +24,7 @@ import Link from "next/link";
 import { GREY } from "@/components/ui";
 import { GO_HOME, NOTHING_LOST, NOT_FOUND } from "@/lib/wording";
 
-export const metadata: Metadata = { title: "Page not found · EUDR plot evidence" };
+export const metadata: Metadata = { title: "Page not found · Deforest Lens" };
 
 export default function NotFound() {
   return (

@@ -2,7 +2,7 @@
  * PURPOSE
  *
  *   An AI helper that says something different each time it is asked the same thing is hard to
- *   trust. This asks each of S3's three AI jobs the same question three times on the live site and
+ *   trust. This asks each of Deforest Lens's three AI jobs the same question three times on the live site and
  *   prints every answer, so the talk's evaluation can show how much they vary (plan 4, task 24).
  *   It also proves "delete my data" on the live site, since the throwaway account it makes must go.
  *
@@ -60,7 +60,7 @@ const post = (path, body) =>
     body: JSON.stringify(body),
   })
 
-/* Each step reports its own failure, so one throwing step never hides the rest (PR11-S3). */
+/* Each step reports its own failure, so one throwing step never hides the rest (PR11-Deforest Lens). */
 const step = async (what, fn) => {
   try {
     await fn()

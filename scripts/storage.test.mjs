@@ -1,13 +1,13 @@
 /**
  * PURPOSE
  *
- *   Shows that saved result files are sent to storage with S3's own key and nothing else, even
+ *   Shows that saved result files are sent to storage with Deforest Lens's own key and nothing else, even
  *   when the server has stray Amazon settings lying around, as Vercel's servers may.
  *
  * SUMMARY
  *
  *   - A stand-in storage server on this machine records what each request carries.
- *   - S3's storage code, with a stray AWS_SESSION_TOKEN set, sends no token and signs with S3's key.
+ *   - Deforest Lens's storage code, with a stray AWS_SESSION_TOKEN set, sends no token and signs with Deforest Lens's key.
  *   - The control: Amazon's client left to find its own key does send the stray token.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -46,7 +46,7 @@ test('storage signs with its own key and ignores a stray session token (DEP9-1)'
   await putResultFile('someone/plot/result.json', '{}')
   assert.equal(seen.length, 1)
   assert.equal(seen[0]['x-amz-security-token'], undefined, 'no stray token is sent')
-  assert.match(seen[0].authorization, /Credential=S3OWNKEYID\//, 'signed with S3\'s own key')
+  assert.match(seen[0].authorization, /Credential=S3OWNKEYID\//, 'signed with Deforest Lens\'s own key')
 
   // The control: the same client left to find its own key picks up the stray token.
   const unaided = new S3Client({ forcePathStyle: true })

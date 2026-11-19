@@ -36,7 +36,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
   return (
     <html lang="en">
       <body className="grid min-h-dvh place-items-center p-6">
-        <title>Something went wrong · EUDR plot evidence</title>
+        <title>Something went wrong · Deforest Lens</title>
         <div className="flex flex-col items-center gap-3 text-center">
           <h1 className="text-24 font-semibold">Something went wrong</h1>
           <p className="max-w-[34rem] text-muted">

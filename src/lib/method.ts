@@ -7,10 +7,10 @@
  *
  * SUMMARY
  *
- *   - Every map, picture and list S3 reads: what it answers, its version, what it covers and its
+ *   - Every map, picture and list Deforest Lens reads: what it answers, its version, what it covers and its
  *     licence, with a link.
  *   - Every outside service that learns roughly where a plot is, and what exactly it learns.
- *   - Where S3's server runs, and that nothing about a plot is kept.
+ *   - Where Deforest Lens's server runs, and that nothing about a plot is kept.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -22,7 +22,7 @@
  *     Follows Odyss's src/lib/privacy.tsx (plan 2, R4): one entry per outside company, `says`
  *     following the name. A task that adds a service adds it here in the same change. The owner
  *     allowed JRC, Copernicus and the Hansen tile host to learn roughly where a plot is, and chose
- *     to serve the basemap through S3's own server so OpenFreeMap never sees the visitor
+ *     to serve the basemap through Deforest Lens's own server so OpenFreeMap never sees the visitor
  *     (2026-11-13).
  *   SERVERS_IN
  *     `fra1` in ../../vercel.json. A region move changes both.
@@ -37,7 +37,7 @@ import { SENTINEL2_SOURCE } from './sources/sentinel2'
 import { EU_RISK_SOURCE, TMF_COUNTRY_SOURCE, HANSEN_COUNTRY_SOURCE } from './countries'
 import { EVIDENCE_LABEL, BACKGROUND_LABEL } from './wording'
 
-import { MODEL } from './ai'
+import { MODELS } from './ai-models'
 
 export const SERVERS_IN = 'Frankfurt'
 
@@ -105,36 +105,36 @@ export const SOURCES: Source[] = [
 
 /* Not read yet, and said so, so nobody assumes it is behind a figure. */
 export const NOT_YET_READ =
-  "JRC's Tropical Moist Forest map is not read for plots yet: its download cannot be read in pieces, so how S3 reads it is still to be decided. Its country figures above are read."
+  "JRC's Tropical Moist Forest map is not read for plots yet: its download cannot be read in pieces, so how Deforest Lens reads it is still to be decided. Its country figures above are read."
 
 export const SERVICES = [
   {
     name: 'Vercel',
-    says: ` hosts S3. Its servers in ${SERVERS_IN} run every lookup, and it sees every request to the site, such as your address on the internet and the plot or country you sent. S3 keeps none of it after answering, unless you save the plot.`,
+    says: ` hosts Deforest Lens. Its servers in ${SERVERS_IN} run every lookup, and it sees every request to the site, such as your address on the internet and the plot or country you sent. Deforest Lens keeps none of it after answering, unless you save the plot.`,
   },
   {
     name: 'Neon',
-    says: ` holds S3's database, in ${SERVERS_IN}. If you make an account, Neon stores your email address, a scrambled form of your password, your sign-ins and how many AI requests you made each day. If you save a plot, it also stores its outline and each saved result, under your account, and, for a plot you drew, pasted or uploaded, the file it came from, in a private storage bucket. Without an account it stores only a count of recent sign-in attempts from your address on the internet, to slow down password guessing.`,
+    says: ` holds Deforest Lens's database, in ${SERVERS_IN}. If you make an account, Neon stores your email address, a scrambled form of your password, your sign-ins and how many AI requests you made each day. If you save a plot, it also stores its outline and each saved result, under your account, and, for a plot you drew, pasted or uploaded, the file it came from, in a private storage bucket. Without an account it stores only a count of recent sign-in attempts from your address on the internet, to slow down password guessing.`,
   },
   {
     name: 'JRC, the European Commission\'s Joint Research Centre,',
-    says: " hosts the 2020 forest map. S3's server reads only the parts of the map under your plot, so JRC can tell roughly where the plot is. It sees S3's server asking, never you.",
+    says: " hosts the 2020 forest map. Deforest Lens's server reads only the parts of the map under your plot, so JRC can tell roughly where the plot is. It sees Deforest Lens's server asking, never you.",
   },
   {
     name: 'Google',
-    says: " hosts the tree cover loss map's files. As with JRC, S3's server reads only the parts under your plot, so Google can tell roughly where it is, and never sees you.",
+    says: " hosts the tree cover loss map's files. As with JRC, Deforest Lens's server reads only the parts under your plot, so Google can tell roughly where it is, and never sees you.",
   },
   {
     name: 'Copernicus, the EU\'s Earth observation programme,',
-    says: " sends the satellite pictures, only when you press for them. S3's server asks for the box around your plot, so Copernicus sees that box, never you.",
+    says: " sends the satellite pictures, only when you press for them. Deforest Lens's server asks for the box around your plot, so Copernicus sees that box, never you.",
   },
   {
     name: 'OpenFreeMap',
-    says: " draws the background map. S3's server fetches the map's pieces for the area you look at, so OpenFreeMap learns which areas are viewed, but never your address.",
+    says: " draws the background map. Deforest Lens's server fetches the map's pieces for the area you look at, so OpenFreeMap learns which areas are viewed, but never your address.",
   },
   {
     name: 'GitHub',
-    says: " runs S3's nightly job: it copies the database for a backup, then erases accounts unused for 12 months. The copy passes through GitHub's machine only while it is sent on, and is deleted there straight after.",
+    says: " runs Deforest Lens's nightly job: it copies the database for a backup, then erases accounts unused for 12 months. The copy passes through GitHub's machine only while it is sent on, and is deleted there straight after.",
   },
   {
     name: 'Cloudflare',
@@ -143,24 +143,26 @@ export const SERVICES = [
 ] as const
 
 export const NOTHING_KEPT =
-  'S3 stores no plot, no country and no lookup unless you have an account and save a plot; the privacy page lists what is kept then. It writes nothing about a plot to its logs.'
+  'Deforest Lens stores no plot, no country and no lookup unless you have an account and save a plot; the privacy page lists what is kept then. It writes nothing about a plot to its logs.'
 
-/* The AI (plan 4, tasks 16 to 18): who answers, and exactly what each button sends. The model is ai.ts's own constant, so the page cannot name another. */
+/* The AI (plan 4, tasks 16 to 18; plan 8): who answers, and exactly what each button sends. The models are read from
+ * ai-models.ts's list, so the page cannot name one the menu does not hold. */
+const MENU = MODELS.map(m => `${m.name} (${m.id}), made by ${m.maker}`).join(', or ')
 export const AI_SERVICE = {
   name: 'OpenRouter',
-  says: ` passes S3's AI requests to the model ${MODEL}, made by OpenAI, and is told to use only providers that do not keep or train on what is sent. The AI only rewords what S3's code already found; every AI text is labelled AI-generated, and S3 refuses any AI text holding a number or a verdict. It is for signed-in people only, a limited number of times a day.`,
+  says: ` passes Deforest Lens's AI requests to the model a person picks beside each AI button: ${MENU}. ${MODELS[0].name} is picked unless the person changes it. OpenRouter is told to use only providers that do not keep or train on what is sent. The AI only rewords what Deforest Lens's code already found; every AI text is labelled AI-generated, with the name of the model that wrote it, and Deforest Lens refuses any AI text holding a number or a verdict. It is for signed-in people only, a limited number of times a day.`,
 }
 export const AI_JOBS = [
   {
     button: 'Explain in plain words',
-    sends: "The error codes the file check found, each with S3's own sentence for it, and the EU field names involved. Never a coordinate, a plot name or a producer name.",
+    sends: "The error codes the file check found, each with Deforest Lens's own sentence for it, and the EU field names involved. Never a coordinate, a plot name or a producer name.",
   },
   {
     button: 'Sum up in words',
-    sends: "Each map's name and S3's one-line category for its answer, such as \"labels some or all of the plot as forest\", and whether S3's rule found the two maps disagreeing. Never a coordinate, an area, a percentage, a year or the country.",
+    sends: "Each map's name and Deforest Lens's one-line category for its answer, such as \"labels some or all of the plot as forest\", and whether Deforest Lens's rule found the two maps disagreeing. Never a coordinate, an area, a percentage, a year or the country.",
   },
   {
     button: 'Find the location columns',
-    sends: "Each spreadsheet column's heading, which is the sheet's top row, and what S3's code says its values look like (latitudes, longitudes, areas or text) with how many cells are blank. If the top row looks like data rather than headings, every heading is sent blank. Never a cell's value.",
+    sends: "Each spreadsheet column's heading, which is the sheet's top row, and what Deforest Lens's code says its values look like (latitudes, longitudes, areas or text) with how many cells are blank. If the top row looks like data rather than headings, every heading is sent blank. Never a cell's value.",
   },
 ] as const

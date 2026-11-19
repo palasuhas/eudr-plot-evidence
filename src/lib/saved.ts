@@ -9,6 +9,8 @@
  *
  *   - The types: a saved answer, a result's date and version, a plot's summary for My plots.
  *   - outlinePlace: a saved outline as a lookup's body, for the server and the page alike.
+ *   - shownPlot: what a saved plot's page hands the browser: every result's date, and only the
+ *     one result shown in full.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -36,3 +38,17 @@ export const outlinePlace = (plot: PlotAnswer['plot']) => ({
     geometry: { type: 'MultiPolygon', coordinates: plot.polygons },
   },
 })
+
+/* A saved plot as its page hands it to the browser: every result's date to open in turn, and the
+ * one shown in full. The other results' answers stay on the server, where a person who opens one
+ * gets it from its own address (review PR12-S1). The newest is shown when none is asked for. */
+export type ResultDate = Pick<ResultSummary, 'id' | 'at'>
+export type ShownPlot = { id: string; name: string; dates: ResultDate[]; result: SavedResult | null }
+export function shownPlot(plot: { id: string; name: string; results: SavedResult[] }, asked: unknown): ShownPlot {
+  return {
+    id: plot.id,
+    name: plot.name,
+    dates: plot.results.map(({ id, at }) => ({ id, at })),
+    result: plot.results.find((r) => r.id === asked) ?? plot.results[0] ?? null,
+  }
+}

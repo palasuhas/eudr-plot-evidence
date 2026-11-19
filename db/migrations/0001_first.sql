@@ -1,13 +1,13 @@
 -- ====================================================================================================
 -- PURPOSE
 --
---   The first shape of S3's database: a place for a signed-in person's saved plots, their dated
+--   The first shape of Deforest Lens's database: a place for a signed-in person's saved plots, their dated
 --   results and their daily count of AI calls, and a label that says which environment a page is
 --   talking to. Every table lets a person reach only their own rows, enforced by the database itself.
 --
 -- SUMMARY
 --
---   - Two schemas: app for S3's own tables, auth for Better Auth's sign-in tables (added in task 7).
+--   - Two schemas: app for Deforest Lens's own tables, auth for Better Auth's sign-in tables (added in task 7).
 --   - Four tables: setup_check, plots, results and ai_calls.
 --   - Row-level security is switched on and forced on every table, so even the table's owner obeys it
 --     unless it holds BYPASSRLS.

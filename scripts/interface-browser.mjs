@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   The course grades how S3 is to use, and a page that scrolls sideways on a phone, or a button a
+ *   The course grades how Deforest Lens is to use, and a page that scrolls sideways on a phone, or a button a
  *   keyboard cannot reach or cannot see it is on, shuts some people out. This opens every page,
  *   signed out and signed in, at three widths in both themes, and walks each with the Tab key alone.
  *

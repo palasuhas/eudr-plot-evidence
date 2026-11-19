@@ -3,10 +3,10 @@
 *Written 2026-11-19 from the owner's answers in the question panel. Approved by the owner on 2026-11-19.
 Tasks: [`model-menu-tasks.md`](model-menu-tasks.md). Nothing here is repeated there.*
 
-**Purpose.** S3's three AI helpers (explain a file's errors, suggest a spreadsheet's location
+**Purpose.** Deforest Lens's three AI helpers (explain a file's errors, suggest a spreadsheet's location
 columns, sum up a plot's map results) all answer through one model, OpenAI's GPT-6 Luna, fixed in
 the code. The owner wants a person to choose which model answers, from a short list of cheap models
-that do the job well, so S3 is not tied to one maker or one price. This plan builds that menu
+that do the job well, so Deforest Lens is not tied to one maker or one price. This plan builds that menu
 without loosening any rule the AI already keeps.
 
 **Summary.**
@@ -14,7 +14,7 @@ without loosening any rule the AI already keeps.
 - **The person picks** (owner, P8D-2). Each AI button gets a small menu of models. The answer says
   which model wrote it, on screen and on the printed evidence sheet.
 - **Cheap and good enough, not the most advanced** (owner, P8D-1). A model joins the menu only after
-  it has been tried live on all three jobs and kept to S3's rules: no digit, no number word, no
+  it has been tried live on all three jobs and kept to Deforest Lens's rules: no digit, no number word, no
   verdict word.
 - **Built before the presentation** (owner, P8D-3), on its own plan branch, merged through a pull
   request like every code change.
@@ -23,14 +23,19 @@ without loosening any rule the AI already keeps.
 
 ## What the owner decided
 
-Three answers given in chat and the question panel on 2026-11-19. Everything else in the plan is a
-proposal.
+Eight answers given in chat and the question panel on 2026-11-19. P8D-4 to P8D-8 were given after
+reading task 1's [trial](trial.md). Everything else in the plan is a proposal.
 
 | Id | Question | The owner's choice |
 | --- | --- | --- |
-| P8D-1 | Which models should S3 use? | Several, always cheaper ones with good capabilities, not necessarily advanced ones. |
-| P8D-2 | How should S3 use several models: a backup list, a menu the person picks from, or one model per job? | The person picks from a menu. |
+| P8D-1 | Which models should Deforest Lens use? | Several, always cheaper ones with good capabilities, not necessarily advanced ones. |
+| P8D-2 | How should Deforest Lens use several models: a backup list, a menu the person picks from, or one model per job? | The person picks from a menu. |
 | P8D-3 | Build it before the presentation, or after the course? | Before the presentation. |
+| P8D-4 | Which models go on the menu? | Google's Gemma 4 (`google/gemma-4-31b-it`) and OpenAI's GPT-6 Luna (`openai/gpt-6-luna`); every other model in the trial is left out, GPT-6.1 Terra among them. The models that gave no text because they ran out of room were not offered a second trial with more room, and are left out too. |
+| P8D-5 | Which model is chosen already when a person opens an AI button? | Gemma 4. The owner first chose GPT-6 Luna, and changed it to Gemma 4 the same day, when two sessions' answers clashed and the owner was asked again. |
+| P8D-6 | Is a person's choice remembered between visits, in that browser only? | No: every visit starts on the default. Asked again when two sessions' answers clashed; the owner kept "no". |
+| P8D-7 | Does the menu show each model's price beside its name? | No. |
+| P8D-8 | May a model added later cost more than GPT-6 Luna? | No: a model joins only at or below Luna's price, and after keeping the rules in a trial. |
 
 ## The shape
 
@@ -80,13 +85,7 @@ the checks on a preview. Each step needs the one before it.
 
 ## Open questions
 
-- **Which models go on the menu, and which is the default.** Settled by the owner from task 1's
-  record. GPT-6 Luna is the current default and passed before (plan 4, Q17); Gemini 2.5 Flash-Lite
-  wrote "zero" twice and was refused.
-- **A price ceiling.** Whether the menu holds only models at or below GPT-6 Luna's price, or any
-  model that kept the rules. The key had about 18 dollars left with no monthly refill on
-  2026-11-18.
-- **How many tries make a pass.** Plan 4 judged GPT-6 Luna on two tries per job. This plan proposes
-  five per job per model; the owner may set another number.
-- **Whether a person's choice is remembered** between visits, in that browser only.
-- **Whether the menu shows each model's price** beside its name.
+The menu, its default, remembering, prices and the price ceiling are settled (P8D-4 to P8D-8).
+
+- **How many tries make a pass.** Not asked. Five tries per job was the trial's standard, and the
+  owner picked this menu from it; no number is set for a model added later.

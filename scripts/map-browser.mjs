@@ -2,7 +2,7 @@
  * PURPOSE
  *
  *   The map is done when a person can draw a plot on it and read what the forest maps show, and
- *   when their browser never talked to anyone but S3 to do it. This does both in a sealed headless
+ *   when their browser never talked to anyone but Deforest Lens to do it. This does both in a sealed headless
  *   Chrome against a local production build, with real mouse clicks on the map.
  *
  * SUMMARY

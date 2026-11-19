@@ -42,7 +42,7 @@ const MESSY = [
 ].join('\r\n')
 
 const post = async (body) => {
-  const response = await POST(new Request('http://s3.test/api/spreadsheet', { method: 'POST', body: JSON.stringify(body) }))
+  const response = await POST(new Request('http://deforestlens.test/api/spreadsheet', { method: 'POST', body: JSON.stringify(body) }))
   return { status: response.status, body: await response.json() }
 }
 

@@ -7,7 +7,7 @@ Tasks: [`interface-tasks.md`](interface-tasks.md). Nothing here is repeated ther
 run to build what is feasible of it. What the owner settled is under* Settled on 2026-11-16*; the
 rest is under* Open questions *at the end.*
 
-**Purpose.** A person arriving at S3 today meets one long page of stacked cards: a map, three forms,
+**Purpose.** A person arriving at Deforest Lens today meets one long page of stacked cards: a map, three forms,
 a file check, a spot lookup and a country lookup, all the same weight, in a default typeface and
 placeholder greys. Nothing says where to start, the map scrolls away while the result is read, and
 there is nowhere for saved plots to live. This plan gives the app one clear place for each job, a

@@ -25,7 +25,7 @@ import { PANE } from "@/components/ui";
 import { PICK_A_PLOT, SAVED_PLOT } from "@/lib/wording";
 
 export const metadata: Metadata = {
-  title: "My plots · EUDR plot evidence",
+  title: "My plots · Deforest Lens",
   description: "The plots you saved, with the date of each saved result.",
   robots: { index: false },
 };
@@ -33,6 +33,7 @@ export const metadata: Metadata = {
 export default function MyPlots() {
   return (
     <PlotsFrame
+      back="/plots"
       pane={
         <aside aria-label={SAVED_PLOT} data-saved-pane="empty" className={`${PANE} items-center justify-center p-6 text-center text-body max-md:hidden md:h-full`}>
           <p className="max-w-60">{PICK_A_PLOT}</p>

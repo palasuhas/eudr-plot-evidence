@@ -117,7 +117,7 @@ await withServer(async () => {
     // jsonb stores keys in its own order, so the comparison is by value, not by text.
     const differ = ['at', 'plot', 'gfc2020', 'hansen'].filter(k => !isDeepStrictEqual(first?.answer?.[k], saved[k]))
     report(differ.length === 0, `opening it shows the result exactly as the save answered it, date included${differ.length ? ` (differs: ${differ.join(', ')})` : ''}`)
-    report(first?.commit === (process.env.VERCEL_GIT_COMMIT_SHA || 'Not available'), `it records the commit S3 ran on (${first?.commit})`)
+    report(first?.commit === (process.env.VERCEL_GIT_COMMIT_SHA || 'Not available'), `it records the commit Deforest Lens ran on (${first?.commit})`)
 
     report((await ownPlots('B')).length === 0, 'B lists no plots')
     report((await savedPlot(headersOf(B.cookie), plotId)) === 'missing', 'B cannot open A\'s plot')

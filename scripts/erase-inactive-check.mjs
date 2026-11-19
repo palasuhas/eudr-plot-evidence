@@ -32,7 +32,7 @@
  *     Made idle for 13 months, then given a new session: migration 0006's trigger must move its
  *     "lastSeenAt" to now, or the job would erase someone who just signed in.
  *   Account D (RV9-2, SA9-4)
- *     Already signed in long ago and still using S3: its "lastSeenAt" is set back 13 months after
+ *     Already signed in long ago and still using Deforest Lens: its "lastSeenAt" is set back 13 months after
  *     its session is made, then the session is renewed the way Better Auth renews it (an update,
  *     about once a day of use). The trigger must move "lastSeenAt" on that update too, or a person
  *     who simply stays signed in would be erased.

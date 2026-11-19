@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Makes sure every table in S3's database has its row rules switched on and enforced, so a new
+ *   Makes sure every table in Deforest Lens's database has its row rules switched on and enforced, so a new
  *   table added without them is caught before it can leak anyone's data. Whether the rules
  *   themselves keep each person to their own rows is proven separately, in plan 4's task 5.
  *

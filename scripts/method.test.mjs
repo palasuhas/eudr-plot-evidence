@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   The method page is where people check what S3 rests on, so it must name every source the app
+ *   The method page is where people check what Deforest Lens rests on, so it must name every source the app
  *   reads and every service that learns roughly where a plot is. This fails if a reader's source
  *   or a named service drops off the page, or if the page names a verdict.
  *
@@ -25,6 +25,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { SOURCES, SERVICES, NOT_YET_READ, NOTHING_KEPT, AI_SERVICE } from '@/lib/method'
+import { MODELS } from '@/lib/ai-models'
 import { GFC2020_SOURCE } from '@/lib/sources/gfc2020'
 import { HANSEN_SOURCE } from '@/lib/sources/hansen'
 import { SENTINEL2_SOURCE } from '@/lib/sources/sentinel2'
@@ -44,6 +45,12 @@ test('every service that learns roughly where a plot is, or holds what a person 
   // Neon, GitHub and Cloudflare hold saved data or its backups (plan 4, task 22); OpenRouter is the AI's own line.
   for (const service of ['JRC', 'Google', 'Copernicus', 'OpenFreeMap', 'Vercel', 'Neon', 'GitHub', 'Cloudflare']) assert.match(names, new RegExp(service))
   assert.equal(AI_SERVICE.name, 'OpenRouter')
+})
+
+test('the AI line names every model on the menu, its id and its maker, and which is the default (plan 8)', () => {
+  for (const m of MODELS) for (const part of [m.name, m.id, m.maker]) assert.ok(AI_SERVICE.says.includes(part), `${m.id}: ${part} is missing`)
+  assert.ok(AI_SERVICE.says.includes(`${MODELS[0].name} is picked unless`), 'the default is named')
+  assert.ok(!AI_SERVICE.says.includes('gpt-6.1-terra'), 'a model off the menu is not named')
 })
 
 test('every link is https, or the EU legal address', () => {

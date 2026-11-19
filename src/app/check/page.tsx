@@ -23,7 +23,7 @@ import type { Metadata } from "next";
 import { FileCheck } from "@/components/FileCheck";
 
 export const metadata: Metadata = {
-  title: "Check a plot file · EUDR plot evidence",
+  title: "Check a plot file · Deforest Lens",
   description: "Every rule on the EU's own pages that each plot in a file breaks, with the page that states it.",
 };
 

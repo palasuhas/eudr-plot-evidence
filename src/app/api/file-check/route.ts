@@ -3,7 +3,7 @@
  *
  *   The address the entry page asks when someone checks a plot file against the EU's rules. The
  *   file is read and checked on the server, so the one parser that checks it is the one that
- *   reads it, and a file over S3's limit is turned away with a sentence naming the EU's own limit.
+ *   reads it, and a file over Deforest Lens's limit is turned away with a sentence naming the EU's own limit.
  *
  * SUMMARY
  *
@@ -14,7 +14,7 @@
  * THE DETAIL, FOR DEVELOPERS
  *
  *   POST
- *     readBody's 413 is reworded to name the EU's 25 MB, so S3's cap is never taken for the EU's.
+ *     readBody's 413 is reworded to name the EU's 25 MB, so Deforest Lens's cap is never taken for the EU's.
  *     Its 400 means the page's own request was unreadable, not the file, and keeps its words.
  *
  * → ../../../lib/file-check.ts

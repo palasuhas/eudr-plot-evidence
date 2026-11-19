@@ -12,7 +12,7 @@
  *     stops at the first fault.
  *   - Each fault names its rule's code, the corner or property it concerns, and how many more
  *     times the same fault occurs in that plot.
- *   - When a file holds more outline than S3 can test for crossings in time, the outlines past
+ *   - When a file holds more outline than Deforest Lens can test for crossings in time, the outlines past
  *     that point are checked for every other rule, and say their crossings were not checked.
  *   - Plots without a ProducerCountry are counted, not called faults: the EU needs one only when a
  *     file is imported at commodity level, which a file does not show.

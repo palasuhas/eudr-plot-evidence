@@ -2,7 +2,7 @@
  * PURPOSE
  *
  *   Where the AI buttons send their requests. It answers only a signed-in person, within their daily
- *   limit, with text the AI wrote from what S3's code already found, labelled AI-generated, or with
+ *   limit, with text the AI wrote from what Deforest Lens's code already found, labelled AI-generated, or with
  *   a plain sentence saying why there is none.
  *
  * SUMMARY

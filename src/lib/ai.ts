@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   S3's one door to an AI. It rewords, in plain sentences, what S3's own code has already found,
+ *   Deforest Lens's one door to an AI. It rewords, in plain sentences, what Deforest Lens's own code has already found,
  *   for a signed-in person, a few times a day. It never sees where a plot is, never writes a
  *   number, and its text is refused if it tries to.
  *
@@ -23,11 +23,12 @@
  *     No package: one POST to /api/v1/chat/completions. provider.data_collection 'deny' routes only
  *     to providers that do not keep or train on prompts (OpenRouter's provider-selection docs,
  *     read 2026-11-18).
- *   MODEL
- *     openai/gpt-6-luna, pinned by its exact id rather than a "latest" alias, so the method page
- *     names what really answered. The key's organisation blocks Anthropic's current models by a
- *     guardrail; of the models it allows, this was the cheapest current one whose live answers kept
- *     to the rules (plan 4, Q17).
+ *   modelFor(sent)
+ *     The model a request names, checked against ai-models.ts's list; no name means the default,
+ *     and a name off the list is refused before anything is counted (plan 8, task 3). The reply's
+ *     label names the model that answered, so the screen never names one the menu merely showed.
+ *     That holds because ask() sends one `model` and never OpenRouter's `models` fallback list:
+ *     with a fallback, the label would have to come from the reply's own `model` field (P13S-2).
  *   "the starting corner", "a pair of corners"
  *     Ordinals and counts are number words here, so the prompt names their plain substitutes. The
  *     counts were added after the model kept writing "two corners" and "remove one" on its own,
@@ -39,15 +40,18 @@
  *     is spent, not what is shown. app_user may only raise a count (migration 0003).
  *   refusal(text)
  *     Exported so scripts/ai.test.mjs proves each rule on recorded answers.
- *   ask(..., post)
- *     post is fetch by default; the test passes a stand-in that answers from recordings.
+ *   ask(..., post, model)
+ *     post is fetch by default; the test passes a stand-in that answers from recordings. model is
+ *     the menu's default when not given; the route always gives it, and plan 8's trial
+ *     (scripts/model-trial.mjs) passes models off the menu.
  *
- * → ../app/api/ai/route.ts, ./auth.ts
+ * → ../app/api/ai/route.ts, ./auth.ts, ./ai-models.ts
  * → ../../scripts/ai.test.mjs
  * → ../../docs/plans/4-finish/finish.md#what-the-ai-is-sent-and-why-never-a-location
  */
 import 'server-only'
 import type { PoolClient } from 'pg'
+import { MODELS, type Model } from './ai-models'
 import { asSignedInUser, sameOrigin } from './auth'
 import { EU_FILE_RULES, EU_PROPERTIES, type EuRuleCode } from './eu-file-rules'
 import { readBody } from './geometry'
@@ -61,15 +65,20 @@ import {
   type PlotCategories,
   AI_BAD_REQUEST,
   AI_FAILED,
-  AI_LABEL,
+  aiLabel,
   AI_LIMIT_REACHED,
   AI_NEEDS_ACCOUNT_SENTENCE,
   AI_REFUSED,
   NOT_FROM_THIS_SITE,
 } from './wording'
 
-export const MODEL = 'openai/gpt-6-luna'
 export const DAILY_LIMIT = 20
+
+/** The listed model a request names, the default when it names none, or null when it names another. */
+export function modelFor(sent: unknown): Model | null {
+  if (sent === undefined) return MODELS[0]
+  return MODELS.find(m => m.id === sent) ?? null
+}
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions'
 const TIMEOUT_MS = 20_000
 
@@ -217,14 +226,14 @@ export function summaryMessages(input: PlotCategories) {
 type Post = (url: string, init: RequestInit) => Promise<Response>
 
 /** Asks the model; returns its text, or null when it failed, was slow or answered nothing usable. */
-export async function ask(messages: { role: string; content: string }[], post: Post = fetch): Promise<{ text: string; cost: number | null } | null> {
+export async function ask(messages: { role: string; content: string }[], post: Post = fetch, model: string = MODELS[0].id): Promise<{ text: string; cost: number | null } | null> {
   const key = process.env.OPENROUTER_API_KEY
   if (!key) throw new Error('OPENROUTER_API_KEY is not set')
   try {
     const response = await post(ENDPOINT, {
       method: 'POST',
       headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, messages, max_tokens: 400, temperature: 0.2, provider: { data_collection: 'deny' } }),
+      body: JSON.stringify({ model, messages, max_tokens: 400, temperature: 0.2, provider: { data_collection: 'deny' } }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (!response.ok) {
@@ -281,7 +290,8 @@ export async function aiRoute(request: Request, { post = fetch, count = h => asS
   const body = read.body && typeof read.body === 'object' ? (read.body as Record<string, unknown>) : {}
   const job = typeof body.job === 'string' && Object.hasOwn(JOBS, body.job) ? (body.job as Job) : null
   const input = job && JOBS[job].input(body.input)
-  if (!job || !input) return refuse(400, AI_BAD_REQUEST)
+  const model = modelFor(body.model)
+  if (!job || !input || !model) return refuse(400, AI_BAD_REQUEST)
   /* Before counting, so a deploy without the key spends nobody's daily allowance (RVF-W4). */
   if (!process.env.OPENROUTER_API_KEY) {
     console.error('ai: OPENROUTER_API_KEY is not set')
@@ -292,17 +302,17 @@ export async function aiRoute(request: Request, { post = fetch, count = h => asS
   if (counted === null) return refuse(401, AI_NEEDS_ACCOUNT_SENTENCE)
   if (!counted) return refuse(429, AI_LIMIT_REACHED)
 
-  const answered = await ask(JOBS[job].messages(input as never), post)
+  const answered = await ask(JOBS[job].messages(input as never), post, model.id)
   if (!answered) return refuse(502, AI_FAILED)
   const why = refusal(answered.text)
   if (why) {
-    console.error(`ai: ${job} answer refused (${why})`)
+    console.error(`ai: ${job} answer from ${model.id} refused (${why})`)
     return refuse(502, AI_REFUSED)
   }
   const shaped = JOBS[job].shape(answered.text, input as never)
   if (!shaped) {
-    console.error(`ai: ${job} answer not in the shape asked for`)
+    console.error(`ai: ${job} answer from ${model.id} not in the shape asked for`)
     return refuse(502, AI_REFUSED)
   }
-  return { status: 200, body: { ...shaped, label: AI_LABEL } }
+  return { status: 200, body: { ...shaped, model: model.id, label: aiLabel(model.name) } }
 }

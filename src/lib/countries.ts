@@ -91,7 +91,7 @@ const INDEX = (() => {
 })()
 
 const unknown = (name: string) =>
-  `S3 does not recognise "${name.slice(0, 60)}" as a country. Please check the spelling, or use the country's English name.`
+  `Deforest Lens does not recognise "${name.slice(0, 60)}" as a country. Please check the spelling, or use the country's English name.`
 
 export function lookupCountry(input: unknown): { answer: CountryAnswer } | { error: string } {
   const name = typeof input === 'string' ? input.trim() : ''

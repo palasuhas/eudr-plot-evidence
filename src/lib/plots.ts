@@ -13,7 +13,7 @@
  *     saved plot up again and keeps the new result beside the old ones.
  *   - myPlots, savedPlot, deletePlot: list, open and delete, for the signed-in person only.
  *   - Nothing saves without the person's press; a signed-out request saves nothing.
- *   - Each result keeps its date, the map lines (Not available included), the commit S3 ran on, and
+ *   - Each result keeps its date, the map lines (Not available included), the commit Deforest Lens ran on, and
  *     the plot file it was looked up from when that was drawn, pasted or uploaded (task 26, DR3-6,
  *     ./storage.ts); resultFile reads it back.
  *   - One account keeps at most PLOTS_PER_ACCOUNT plots (SEC3-3); one more is refused in a sentence.
@@ -178,7 +178,7 @@ async function lookUpAgain(request: Request, id: unknown): Promise<Reply> {
   const resultId = await asSignedInUser(request.headers, async client => {
     const still = await client.query('select 1 from app.plots where id = $1', [id])
     if (still.rowCount === 0) return 'missing'
-    // S3's rebuilt outline is not a file the person gave, so none is kept (DR3-6).
+    // Deforest Lens's rebuilt outline is not a file the person gave, so none is kept (DR3-6).
     return storeResult(client, id, answer, null)
   })
   if (!resultId) return refuse(401, SAVE_NEEDS_ACCOUNT)

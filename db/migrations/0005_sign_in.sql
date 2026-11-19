@@ -1,7 +1,7 @@
 -- ====================================================================================================
 -- PURPOSE
 --
---   Gives S3 accounts: the tables Better Auth keeps people, their sign-ins and its rate-limit counts
+--   Gives Deforest Lens accounts: the tables Better Auth keeps people, their sign-ins and its rate-limit counts
 --   in, reachable only by the sign-in service's own database role. Every saved plot, result and
 --   AI-call count now belongs to a real account, and goes when that account is deleted.
 --

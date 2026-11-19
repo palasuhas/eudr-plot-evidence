@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Plan 4 is finished when a person can do everything S3 offers on a real Vercel deployment, not
+ *   Plan 4 is finished when a person can do everything Deforest Lens offers on a real Vercel deployment, not
  *   only on a developer's machine. This walks that whole path once, as a person would, in a sealed
  *   headless Chrome: make an account, draw and save a plot, check and correct an EU file, use each
  *   AI helper, print a sheet, then delete the account.

@@ -8,7 +8,7 @@ questions*: two were settled in the plan, and the owner ruled on the other three
 plan 3's summary).*
 
 **Purpose.** Before anyone can look up a farm plot, the app has to exist somewhere a reviewer can open
-it, and the riskiest part of S3 has to be shown to work: reading the EU's forest map for one spot
+it, and the riskiest part of Deforest Lens has to be shown to work: reading the EU's forest map for one spot
 from the app's own server. This plan builds that skeleton. At its end, a person opens a preview link,
 types one coordinate, and sees whether the JRC map says that spot was forest at the end of 2020, with
 the source named beside it. Nothing more, but every later feature grows from it.
@@ -28,7 +28,7 @@ the source named beside it. Nothing more, but every later feature grows from it.
   on every pull request.
 
 The architecture comes from a review by the `tc-ai-architect` agent on 2026-11-13, which read the
-atlas's S3 decisions, plan 1 and the Odyss repository. Claude checked its claims about Odyss and the
+atlas's Deforest Lens decisions, plan 1 and the Odyss repository. Claude checked its claims about Odyss and the
 Next.js docs against the files.
 
 ## The shape
@@ -76,9 +76,9 @@ on the owner's computer (owner, 2026-11-13). Claude opened each file named here.
 |---|---|---|
 | `next.config.ts` headers and `poweredByHeader`, `scripts/headers.test.mjs` | Copy | Nothing in them depends on Odyss's data. |
 | `src/proxy.ts` | Adapt | Keep the fresh script nonce per request. Drop the Supabase sign-in gate. |
-| `vercel.json` | Adapt | Odyss runs in `dub1` with git deploys off. S3 needs `fra1` and a preview on every push. |
+| `vercel.json` | Adapt | Odyss runs in `dub1` with git deploys off. Deforest Lens needs `fra1` and a preview on every push. |
 | `scripts/ai-key.test.mjs` | Adapt | Point it at the Copernicus secret. It plants a leak to prove it can fail. |
-| `src/components/ThemeToggle.tsx` and the layout's theme script | Adapt | The three-way toggle carries over. Odyss's colour values do not; S3 gets its own. |
+| `src/components/ThemeToggle.tsx` and the layout's theme script | Adapt | The three-way toggle carries over. Odyss's colour values do not; Deforest Lens gets its own. |
 | `src/app/global-error.tsx` | Adapt | Wording and links only. |
 | `src/components/NotAvailable.tsx`, `NOT_AVAILABLE` in `src/lib/format.ts` | Adapt | Odyss shows "n.a."; this project's rule is "Not available" in full. The one-constant pattern stays. |
 | `src/lib/ai/` (`request.ts`, `openrouter.ts`, `admit.ts`, parts of `numbers.ts`), `Captcha.tsx`, `Tooltip.tsx`, `Popover.tsx` | Later | Each arrives with the first feature that needs it. |
@@ -102,7 +102,7 @@ when its task copies it.
 | R7 | rekhas-kitchen `src/lib/order.ts` | Follow the approach in task 7 | Takes `unknown`, trusts nothing the browser sends, refuses in plain words. The approach, not the code. |
 | R8 | rekhas-kitchen `next.config.ts` | Leave | Weaker headers than Odyss's, which win. |
 | R9 | rekhas-kitchen `.github/workflows/nightly-copy.yml` | Later, plan 1 | A nightly database copy; it keeps the copy on GitHub, where the Neon brief says Cloudflare R2. |
-| R10 | rekhas-kitchen Payload, Stripe, bag, webhook, brand files | Leave | A shop's features; S3 has none. |
+| R10 | rekhas-kitchen Payload, Stripe, bag, webhook, brand files | Leave | A shop's features; Deforest Lens has none. |
 | R11 | A CI workflow | Write in task 6 | Neither repository has one to copy. |
 
 rekhas-kitchen's [`docs/architecture.md`](../../architecture.md) layout is already reused.

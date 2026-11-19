@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   The only door from S3's code to a person's saved plots and results. Every query runs inside a
+ *   The only door from Deforest Lens's code to a person's saved plots and results. Every query runs inside a
  *   transaction that first tells the database who is asking, so the database itself hands back that
  *   person's rows and nobody else's, even if the code above it has a bug.
  *

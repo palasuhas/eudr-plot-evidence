@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   Shows which database branch this copy of S3 reached: `local` on a developer's machine,
+ *   Shows which database branch this copy of Deforest Lens reached: `local` on a developer's machine,
  *   `preview` on a Vercel preview, `production` on the live site. It proves each environment talks
  *   to its own database, so a preview can never write into real people's data.
  *
@@ -38,7 +38,7 @@ import { branchLabels } from "@/lib/db";
 import { NOT_AVAILABLE } from "@/lib/wording";
 
 export const metadata: Metadata = {
-  title: "Setup check · EUDR plot evidence",
+  title: "Setup check · Deforest Lens",
   description: "Which database branch this copy of the app reached.",
   robots: { index: false },
 };

@@ -3,7 +3,7 @@
  *
  *   Proves, on a real database branch and a production build, that a person can make an account,
  *   sign in and sign out; that a wrong password and a flood of attempts are refused; that the app's
- *   own database role cannot read anyone's sign-in records; and that the id S3's saved plots are
+ *   own database role cannot read anyone's sign-in records; and that the id Deforest Lens's saved plots are
  *   filed under is the one the signed-in person's cookie proves.
  *
  * SUMMARY

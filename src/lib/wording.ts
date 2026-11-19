@@ -41,7 +41,7 @@ export const SERVER_DID_NOT_ANSWER = 'The server could not answer just now. Plea
 export const EVIDENCE_LABEL = 'Evidence for this plot'
 export const BACKGROUND_LABEL = 'Background for the country'
 
-/* The EU's class, said as what the regulation lists, never as S3's own judgement. */
+/* The EU's class, said as what the regulation lists, never as Deforest Lens's own judgement. */
 export function riskSentence(regulation: string, name: string, euName: string | null, risk: 'low' | 'standard' | 'high') {
   if (risk === 'standard') {
     return `${regulation} does not list ${name}, so ${name} has the standard level the regulation gives every country it does not list.`
@@ -121,9 +121,9 @@ export const faultCount = (places: number) => (places === 1 ? 'One place to fix'
  * (wrap-up, P4R-5). 4 MB is geometry.ts's MAX_BODY_BYTES; scripts/file-check.test.mjs fails if the
  * two drift apart. */
 export const FILE_TOO_LARGE =
-  `That file is too large to check at once: S3 takes files of up to about 4 MB. The EU's own limit is ${EU_MAX_FILE_MB} MB of plot files per due diligence statement, so S3's limit is not the EU's.`
+  `That file is too large to check at once: Deforest Lens takes files of up to about 4 MB. The EU's own limit is ${EU_MAX_FILE_MB} MB of plot files per due diligence statement, so Deforest Lens's limit is not the EU's.`
 export const noRuleBroken = (page: { title: string; updated: string }) =>
-  `No rule on the EU's page "${page.title}" (updated ${page.updated}) or its Validation Rules was found broken in this file. S3 checks only the rules those pages state.`
+  `No rule on the EU's page "${page.title}" (updated ${page.updated}) or its Validation Rules was found broken in this file. Deforest Lens checks only the rules those pages state.`
 export const othersBrokeNone = (plots: number) =>
   `${plots === 1 ? 'The other plot breaks' : `The other ${plots.toLocaleString('en')} plots break`} none of those rules.`
 export const plotsChecked = (plots: number) => `${plots === 1 ? 'One plot' : `${plots.toLocaleString('en')} plots`} checked.`
@@ -139,17 +139,17 @@ export const faultWhere = (where: string | null, count: number) =>
   [where, count > 1 ? `${(count - 1).toLocaleString('en')} more like it in this plot` : null].filter(Boolean).join('; ')
 export const FILE_NOT_CHECKED = 'That file could not be checked. Please make sure it is a GeoJSON plot file or a CSV spreadsheet, and try again.'
 export const tooManyPlots = (plots: number, most: number) =>
-  `That file holds ${plots.toLocaleString('en')} plots. S3 checks up to ${most.toLocaleString('en')} in one file; please split it.`
+  `That file holds ${plots.toLocaleString('en')} plots. Deforest Lens checks up to ${most.toLocaleString('en')} in one file; please split it.`
 export const CROSSINGS_UNCHECKED =
-  'This file holds more outline than S3 can test for crossings in time, so whether this outline crosses itself was not checked. Every other rule was.'
+  'This file holds more outline than Deforest Lens can test for crossings in time, so whether this outline crosses itself was not checked. Every other rule was.'
 
 /* The corrected file (plan 4, task 12). Nothing changes without a tick. */
-export const CORRECTIONS_HEADING = 'Changes S3 can make for you'
+export const CORRECTIONS_HEADING = 'Changes Deforest Lens can make for you'
 export const CORRECTIONS_HINT =
-  'Each of these faults has one right fix. Tick the ones you want: S3 makes only those, in a copy of your file, here in your browser. Nothing is sent.'
+  'Each of these faults has one right fix. Tick the ones you want: Deforest Lens makes only those, in a copy of your file, here in your browser. Nothing is sent.'
 export const DOWNLOAD_CORRECTED = 'Download a corrected file'
 export const NEEDS_YOU =
-  'The other faults listed above need you: S3 cannot fix them without guessing what the plot should be.'
+  'The other faults listed above need you: Deforest Lens cannot fix them without guessing what the plot should be.'
 
 /* The spreadsheet reader (plan 4, task 13). Code describes each column; the person picks. */
 export const BUILD_PLOTS = 'Build the plot file'
@@ -161,9 +161,9 @@ export const CSV_EMPTY = 'That spreadsheet has no rows under its headings.'
 export const CSV_PICK_BOTH = 'Pick the column that holds latitudes and the one that holds longitudes.'
 export const CSV_SAME_COLUMN = 'Latitude and longitude must come from two different columns.'
 export const csvTooBig = (columns: number, rows: number) =>
-  `That spreadsheet is too large to read at once. S3 reads up to ${columns} columns and ${rows.toLocaleString('en')} rows; please split it.`
+  `That spreadsheet is too large to read at once. Deforest Lens reads up to ${columns} columns and ${rows.toLocaleString('en')} rows; please split it.`
 export const COLUMNS_HINT =
-  "Here is what S3 found in each column. Say which holds each plot's latitude and longitude, and if there are any, its area in hectares and its name."
+  "Here is what Deforest Lens found in each column. Say which holds each plot's latitude and longitude, and if there are any, its area in hectares and its name."
 export const COLUMN_ROLES = { latitude: 'Latitude', longitude: 'Longitude', area: 'Area, hectares (optional)', name: 'Plot name (optional)' } as const
 const KIND_WORDS = { latitude: 'latitudes', longitude: 'longitudes', hectares: 'areas in hectares' } as const
 const list = (words: string[]) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} or ${words.at(-1)}`)
@@ -191,7 +191,7 @@ export const SHEET_TITLE = 'Evidence sheet: what public maps show for this plot'
 export const lookedUpAt = (at: string) =>
   `Looked up ${new Date(at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'long' })}.`
 export const SHEET_NOTE =
-  'Each line says what its named map shows for this plot, with its source. S3 draws no conclusion from them.'
+  'Each line says what its named map shows for this plot, with its source. Deforest Lens draws no conclusion from them.'
 export const SHEET_METHOD = 'How each map was read, and what it can and cannot show:'
 export const OUTLINE_LABEL = 'The plot outline, north up, not to a fixed scale.'
 
@@ -202,13 +202,13 @@ export const TRY_AGAIN = 'Try again'
 export const OPEN_RESULT = 'Open'
 export const PRINT_ALL_SHEETS = 'Print all evidence sheets'
 export const NOT_LOOKED_UP = 'Not looked up'
-export const NOT_SENT = 'Not sent: S3 looks up outlines and single points'
+export const NOT_SENT = 'Not sent: Deforest Lens looks up outlines and single points'
 export const WAITING = 'Waiting'
 export const POINT_NOT_HANSEN = 'Not read for a point'
 export const QUEUE_PACE =
   'Plots are looked up one at a time, about one every two seconds, to stay within the lookup limit everyone shares.'
 export const tooManyForQueue = (plots: number, most: number) =>
-  `This file holds ${plots.toLocaleString('en')} plots. S3 looks up at most ${most} in one go, so look these up one by one.`
+  `This file holds ${plots.toLocaleString('en')} plots. Deforest Lens looks up at most ${most} in one go, so look these up one by one.`
 export const queueCount = (done: number, plots: number) => `${done.toLocaleString('en')} of ${plots.toLocaleString('en')} plots looked up.`
 /* A row's two lines, short. Each says how much of the plot its map does not cover, as the full result
  * does, and small losses keep their digits rather than reading as 0 (wrap-up, P4R-1). */
@@ -251,14 +251,14 @@ export const utcDate = (at: string) =>
 export const DOWNLOAD_RESULT_FILE = 'Download the plot file it came from'
 export const DOWNLOAD_FAILED = 'The plot file could not be fetched just now. Please try again.'
 /* A file is kept only when a drawn, pasted or uploaded plot is first saved: a circle's file would be
- * the form's three fields, and "Look up again" sends S3's own rebuilt outline (DR3-6). */
+ * the form's three fields, and "Look up again" sends Deforest Lens's own rebuilt outline (DR3-6). */
 export const NO_RESULT_FILE =
   'Plot file: Not available. A file is kept only when a drawn, pasted or uploaded plot is first saved, not for a circle, a later lookup or an older result.'
 /* A result whose file storage no longer holds, after a deletion that stopped partway (RV10-6). */
 export const RESULT_FILE_GONE = 'Plot file: Not available. Storage no longer holds the file this result came from.'
 export const RESULTS_HEADING = 'Saved results, newest first'
-/* The commit S3 ran on, shortened as git shows it; Not available on a machine that is not Vercel. */
-export const ranOn = (commit: string) => `S3 version (commit): ${commit === NOT_AVAILABLE ? NOT_AVAILABLE : commit.slice(0, 7)}.`
+/* The commit Deforest Lens ran on, shortened as git shows it; Not available on a machine that is not Vercel. */
+export const ranOn = (commit: string) => `Deforest Lens version (commit): ${commit === NOT_AVAILABLE ? NOT_AVAILABLE : commit.slice(0, 7)}.`
 
 /* Delete my data, and the privacy page (plan 4, task 9). */
 export const ACCOUNT = 'Your account'
@@ -272,18 +272,26 @@ export const CONFIRM_DELETE_ACCOUNT = 'Delete your account and everything saved 
 export const WRONG_PASSWORD = 'That password does not match this account. Nothing was deleted.'
 export const DELETE_ACCOUNT_FAILED = 'Your account could not be deleted just now. Nothing was deleted. Please try again.'
 export const INACTIVE_ERASED =
-  'An account not used for 12 months is erased, with everything saved under it, without a warning first: S3 sends no email.'
+  'An account not used for 12 months is erased, with everything saved under it, without a warning first: Deforest Lens sends no email.'
 export const SIGN_IN_FOR_ACCOUNT = 'to see or delete your account.'
+/* The sign-in page, for someone already signed in, instead of an empty form (review PR12-N3). */
+export const alreadySignedIn = (email: string) =>
+  `You are already signed in as ${email}. To use another account, sign out first.`
 export const ACCOUNT_UNREACHABLE = 'Your account could not be reached just now. Please try again in a moment.'
 
-/* The AI's wording (plan 4, tasks 16 to 18). Every AI text carries AI_LABEL (CLAUDE.md). */
+/* The AI's wording (plan 4, tasks 16 to 18). Every AI text carries AI_LABEL (CLAUDE.md), followed
+ * by the name of the model that wrote it (plan 8). */
 export const AI_LABEL = 'AI-generated'
+export const AI_MODEL_PICK = 'AI model'
+/* The label on every AI answer, and each line of the model menu: one place for both (review PR13-S1). */
+export const aiLabel = (model: string) => `${AI_LABEL} by ${model}`
+export const aiModelOption = (model: string, maker: string) => `${model}, by ${maker}`
 export const AI_ASKING = 'Asking the AI…'
 export const AI_NEEDS_ACCOUNT = 'needs an account.'
 export const AI_NEEDS_ACCOUNT_SENTENCE = 'The AI needs an account. Please sign in first.'
 export const AI_LIMIT_REACHED = "You have used all of today's AI requests. They start again tomorrow (UTC)."
 export const AI_FAILED = 'The AI could not answer just now. Everything else on this page still stands.'
-export const AI_REFUSED = "The AI's answer broke S3's rules for AI text, so it is not shown. You can ask again."
+export const AI_REFUSED = "The AI's answer broke Deforest Lens's rules for AI text, so it is not shown. You can ask again, or pick another AI model."
 export const AI_BAD_REQUEST = 'That request could not be read. Please try again from the page.'
 export const EXPLAIN_ERRORS = 'Explain in plain words'
 export const FIND_COLUMNS = 'Find the location columns'

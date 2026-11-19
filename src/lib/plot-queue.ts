@@ -2,7 +2,7 @@
  * PURPOSE
  *
  *   A person with a file of many plots wants each one looked up without pressing a button per
- *   plot. This sends the plots to S3's one lookup one at a time, slowly enough to stay inside the
+ *   plot. This sends the plots to Deforest Lens's one lookup one at a time, slowly enough to stay inside the
  *   lookup's limit of 30 a minute, so nobody's lookup is turned away for going too fast. A plot
  *   that is turned away or takes too long is tried once more, then marked as not looked up, so
  *   a person can try it again.

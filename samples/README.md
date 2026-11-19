@@ -1,6 +1,6 @@
 # Sample files to try the app with
 
-**Purpose.** These are ready-made files you can upload to try S3 by hand, so a person checking
+**Purpose.** These are ready-made files you can upload to try Deforest Lens by hand, so a person checking
 the app doesn't have to draw or write a plot file first. Each file is made to show one thing on
 screen: a clean result, every fault the file check knows, a refusal, or a spreadsheet with bad rows.
 

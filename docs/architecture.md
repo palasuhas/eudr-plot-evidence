@@ -1,6 +1,6 @@
 # Architecture
 
-**Purpose.** This page shows how S3's parts fit together, and what each part does while
+**Purpose.** This page shows how Deforest Lens's parts fit together, and what each part does while
 someone looks up a plot or one spot on a map. You can see where a coordinate is checked, where the forest
 map is read, and why nothing about the spot is kept, without reading any code.
 
@@ -105,7 +105,7 @@ flowchart TB
   → [`plans/2-scaffold/scaffold.md`](plans/2-scaffold/scaffold.md#the-shape)
 - **The map servers still see roughly where the plot is.** That is the price of reading them. The
   owner allowed three on 2026-11-13: JRC, Copernicus and the host of the Hansen loss tiles; Element
-  84 is never used. The background map comes through S3's own relay, so OpenFreeMap learns which
+  84 is never used. The background map comes through Deforest Lens's own relay, so OpenFreeMap learns which
   areas are viewed but never the visitor (owner, 2026-11-13).
   → [`plans/3-plot-lookup/plot-lookup.md`](plans/3-plot-lookup/plot-lookup.md#settled-on-2026-11-13)
 - **The file check and spreadsheet routes call nothing outside the app** (plan 4, tasks 11 and 13).
@@ -471,7 +471,7 @@ sequenceDiagram
   older Windows encoding instead, so names with accents survive (`src/lib/file-text.ts`).
 - **The 4 MB limit is checked twice.** The browser refuses a larger file before sending it, so the
   person is not kept waiting, and the server checks again because a browser can be bypassed. The
-  refusal names the EU's own 25 MB limit too, so S3's smaller limit is not mistaken for the EU's.
+  refusal names the EU's own 25 MB limit too, so Deforest Lens's smaller limit is not mistaken for the EU's.
 - **Each route has its own limits.** The file check takes at most 10,000 plots and stops comparing
   edges for crossings past 30 million pairs, saying which plots it did not check. A spreadsheet may
   have at most 100 columns and 10,000 rows, and the built file must fit in Vercel's reply.

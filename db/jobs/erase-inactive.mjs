@@ -3,7 +3,7 @@
  *
  *   Erases every account nobody has signed into or used for 12 months, with everything it saved:
  *   its plots, their results, the plot files those results kept, and its AI-call counts. The
- *   privacy page promises this limit (owner, 2026-11-15); no warning is sent, because S3 sends no
+ *   privacy page promises this limit (owner, 2026-11-15); no warning is sent, because Deforest Lens sends no
  *   email.
  *
  * SUMMARY
@@ -30,7 +30,7 @@
  *     AWS_REGION; the workflow sets them for this step from the production bucket's secrets.
  *   The ceiling
  *     A night with very many unused accounts deletes their files one account at a time inside one
- *     transaction; fine for S3's size, batch it if that ever grows large.
+ *     transaction; fine for Deforest Lens's size, batch it if that ever grows large.
  *
  * → ./erase-inactive.sql, ../../src/lib/storage.ts
  * → ../../.github/workflows/backup.yml

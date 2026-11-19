@@ -1,8 +1,8 @@
 # The EU's example plot files
 
-**Purpose.** S3's file check has to find no fault in the EU's own example files, and exactly the
+**Purpose.** Deforest Lens's file check has to find no fault in the EU's own example files, and exactly the
 faults planted in broken copies of them. These are those examples, kept exactly as the EU publishes
-them, so the check is measured against the EU's files and not against files S3 made up.
+them, so the check is measured against the EU's files and not against files Deforest Lens made up.
 
 **Summary.**
 
@@ -29,4 +29,4 @@ Each file is named for what it shows. The page section it was copied from is giv
 The page's Feature example writes the Point's coordinates as `[[-105.029865, 40.622831]]`, a list
 holding a pair, where its own Definitions say a Point is one pair of numbers and RFC 7946 agrees. It
 is kept as published. The check reports it as `position-not-numbers`, and that is the expected
-result, not a fault in S3.
+result, not a fault in Deforest Lens.

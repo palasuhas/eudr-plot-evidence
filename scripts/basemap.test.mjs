@@ -1,14 +1,14 @@
 /**
  * PURPOSE
  *
- *   The map's background passes through S3's own server so the visitor never contacts
+ *   The map's background passes through Deforest Lens's own server so the visitor never contacts
  *   OpenFreeMap. This checks the relay offline: that every address in the style it hands the map
- *   points back to S3, that it asks only for the files a map needs, and that a failure upstream
+ *   points back to Deforest Lens, that it asks only for the files a map needs, and that a failure upstream
  *   reads as a plain sentence.
  *
  * SUMMARY
  *
- *   - The style and the tile index come back with every OpenFreeMap address turned into S3's own.
+ *   - The style and the tile index come back with every OpenFreeMap address turned into Deforest Lens's own.
  *   - A tile, a font and an icon file are served; a path outside the map's needs, a traversal and
  *     another host are refused, beside them.
  *   - Nothing of the visitor's request is sent upstream.
@@ -48,7 +48,7 @@ function upstream(answer = (url) => new Response(url.endsWith('liberty') ? JSON.
   return { calls, fetcher }
 }
 
-const ask = (path, fetcher, init) => basemap(new Request(`https://s3.example${BASEMAP_PATH}${path}`, init), fetcher)
+const ask = (path, fetcher, init) => basemap(new Request(`https://deforestlens.example${BASEMAP_PATH}${path}`, init), fetcher)
 
 /** Every string anywhere in a JSON value. */
 const strings = (value) =>
@@ -96,9 +96,9 @@ test('a path outside the map needs is refused, beside the files it needs being s
 
 test('nothing of the visitor request goes upstream', async () => {
   const { calls, fetcher } = upstream()
-  await ask('styles/liberty', fetcher, { headers: { cookie: 'secret=1', 'x-forwarded-for': '203.0.113.9', referer: 'https://s3.example/' } })
+  await ask('styles/liberty', fetcher, { headers: { cookie: 'secret=1', 'x-forwarded-for': '203.0.113.9', referer: 'https://deforestlens.example/' } })
   const sent = JSON.stringify(calls[0].init)
-  for (const leak of ['secret', '203.0.113.9', 'referer', 's3.example']) assert.ok(!sent.includes(leak), leak)
+  for (const leak of ['secret', '203.0.113.9', 'referer', 'deforestlens.example']) assert.ok(!sent.includes(leak), leak)
 })
 
 test('OpenFreeMap down or failing answers a plain sentence', async () => {

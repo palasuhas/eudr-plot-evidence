@@ -200,7 +200,7 @@ still show.
 outline, drop a point and drag its radius, or upload or paste a file, and see the outline before
 sending it. Each of the three new packages passed the plan's five safety checks, and
 `docs/decisions/code.md` has an entry for each that records them. The basemap's tiles come through a
-route on S3's own server, so the browser never contacts OpenFreeMap; the row records OpenFreeMap's
+route on Deforest Lens's own server, so the browser never contacts OpenFreeMap; the row records OpenFreeMap's
 terms for this and the bandwidth one map view costs. The script policy in `src/proxy.ts` gains no
 outside map host, and `scripts/csp-browser.mjs` passes with the map loaded. A browser check in a
 sealed headless Chrome draws an outline and sees the result.

@@ -53,7 +53,7 @@ new finding. Everything else in the plan is a proposal.
 - Not taken in P7D-5: a quiet notice with no email, or a marker that lets small merges pass
   silently. The marker would be written by the agent, so the alarm could be silenced by what it
   watches.
-- Not taken in P7D-6: a small key for S3 only, with the full login left for the other projects.
+- Not taken in P7D-6: a small key for Deforest Lens only, with the full login left for the other projects.
 - Not taken in P7D-8: staying signed in behind deny rules.
 - Not taken in P7D-9: a rule that only the owner edits the file, by hand.
 

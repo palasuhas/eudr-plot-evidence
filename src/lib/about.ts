@@ -22,10 +22,10 @@
  * → ../../docs/plans/6-redesign/about-words.md
  */
 export const ABOUT = {
-  title: 'About EUDR plot evidence',
+  title: 'About Deforest Lens',
   line: 'What this app is, what it does with a plot, and what it does not do.',
   brief:
-    'EUDR plot evidence shows what named public forest maps and satellite pictures say about a farm plot since the end of 2020, and checks a plot file against the rules on the EU\'s own pages. It draws no conclusion: each line says what one source shows, and the reading is yours.',
+    'Deforest Lens shows what named public forest maps and satellite pictures say about a farm plot since the end of 2020, and checks a plot file against the rules on the EU\'s own pages. It draws no conclusion: each line says what one source shows, and the reading is yours.',
   does: [
     { lead: 'Look up a plot.', text: ' Draw a plot, give a circle, paste a file, or name a spot or a country, and see what each map shows there, each figure with its source.' },
     { lead: 'Check a plot file.', text: " See every rule on the EU's own pages that each plot in a file breaks, with the page that states it, and have the app make the fixes that have one right answer, in a copy." },

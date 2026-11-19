@@ -243,7 +243,7 @@ own serverless driver, and `pg` holds the real transaction that the row rules ne
 pulls in `esbuild`, whose install script fails plan 3's checks; and this migration is mostly roles,
 grants and forced row-level security, which a generator would not write in full anyway. In task 5
 the owner also chose **no ORM**: queries are short parameterised SQL through `pg`, behind
-`src/lib/db.ts`'s one helper, because S3 has a handful of them and Better Auth can use a `pg` pool
+`src/lib/db.ts`'s one helper, because Deforest Lens has a handful of them and Better Auth can use a `pg` pool
 directly. `@types/pg` 8.23.1 (MIT, DefinitelyTyped, types only, no install script, a dev dependency)
 came with it so TypeScript can check the helper.
 
@@ -264,13 +264,13 @@ runner has no "down" migrations: a mistake is fixed by a new file.
 ## Sign-in is Better Auth, on a pg pool
 
 **Decision.** Added 2026-11-17 by plan 4's unattended run, task 7, with the owner's go-ahead for
-this one package given before the run. S3's accounts use `better-auth` 1.7.19, pinned exactly, on a
+this one package given before the run. Deforest Lens's accounts use `better-auth` 1.7.19, pinned exactly, on a
 `pg` pool connected as `auth_service`. Its tables live in the `auth` schema (migration 0005), with
 row-level security forced like every other table. Email and password only, rate limits stored in the
 database, telemetry stated off. It passed plan 3's five checks, recorded below as run on 2026-11-17.
 
 **Why.** CLAUDE.md names Better Auth for sign-in, with its data in the app's own tables, and the
-owner's brief keeps every person's data in S3's own Neon project. Better Auth takes a `pg` pool
+owner's brief keeps every person's data in Deforest Lens's own Neon project. Better Auth takes a `pg` pool
 directly, so no ORM came with it (owner, 2026-11-17). A few lines would not do this job: password
 hashing, session cookies, origin checks and rate limits are where a home-made sign-in goes wrong.
 
@@ -290,7 +290,7 @@ hashing, session cookies, origin checks and rate limits are where a home-made si
   `min-release-age`, which was left on; 1.7.20 was a few minutes short of seven days.
 
 **Cost.** Its optional peer packages (Prisma, Drizzle, MongoDB and others) are listed but not
-installed. It bundles adapters S3 never loads. Its table shapes come from its own generator, so an
+installed. It bundles adapters Deforest Lens never loads. Its table shapes come from its own generator, so an
 upgrade that changes them needs a new migration written by hand, checked with the same generator.
 Its rate limits apply only to requests through `/api/auth/*`, not to `auth.api` calls made on the
 server, so the forms post to those routes. Sign-up says when an address is already taken, which an
@@ -319,7 +319,7 @@ Vercel it does nothing.
   was left on; 3.11.2 and 3.11.3 were too new.
 
 **Cost.** Eighteen packages for one helper, most of them pulled in by Vercel's sign-in token library
-(`@vercel/oidc`), which S3 does not use. The helper recognises a `pg` pool by `idleTimeoutMillis` in
+(`@vercel/oidc`), which Deforest Lens does not use. The helper recognises a `pg` pool by `idleTimeoutMillis` in
 its options and silently does nothing for a pool it does not recognise, so
 `scripts/db-timeout.test.mjs` checks that both pools, the app's and sign-in's, made by the one
 `makePool` in `src/lib/db.ts` (PR #9's review, RV9-1), are attached. It is marked experimental.
@@ -331,10 +331,10 @@ each saved result came from is kept in a private `uploads` bucket in Neon Object
 through `@aws-sdk/client-s3` 3.1166.0, pinned exactly, from one server-only module,
 `src/lib/storage.ts`. It passed plan 3's five checks, recorded below as run on 2026-11-18.
 
-**Why.** S3 is about evidence, so a saved result should show exactly what was checked. Neon's
+**Why.** Deforest Lens is about evidence, so a saved result should show exactly what was checked. Neon's
 storage speaks the S3 protocol, and Amazon's client is the one Neon's documentation uses; the owner
 preferred it to the one-person `files-sdk` Neon's guide suggests. Neon's documentation lists every
-operation S3 uses (put, get, list, delete one or many) as supported, path-style addressing only.
+operation Deforest Lens uses (put, get, list, delete one or many) as supported, path-style addressing only.
 
 ### @aws-sdk/client-s3 3.1166.0
 

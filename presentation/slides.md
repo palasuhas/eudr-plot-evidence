@@ -1,8 +1,8 @@
 ---
 theme: default
-title: EUDR plot evidence
+title: Deforest Lens
 info: |
-  S3, the Turing College capstone. Built from docs/presentation.md: every number here is sourced
+  Deforest Lens, the Turing College capstone. Built from docs/presentation.md: every number here is sourced
   there first.
 colorSchema: light
 fonts:
@@ -14,7 +14,7 @@ layout: cover
 class: text-left
 ---
 
-# EUDR plot evidence
+# Deforest Lens
 
 What public forest maps say about a farm plot, and whether its file meets the EU's rules
 
@@ -42,7 +42,7 @@ layout: default
 </v-clicks>
 
 <!--
-Source: README; the EU's GeoJSON page is cited on S3's /method page.
+Source: README; the EU's GeoJSON page is cited on Deforest Lens's /method page.
 Don't give the law's start date: it isn't in the project's docs and has moved more than once.
 -->
 
@@ -85,7 +85,7 @@ Achievable: free public data, free plans. Relevant: the EUDR's two asks. Time-bo
 
 ---
 
-# What S3 does
+# What Deforest Lens does
 
 <div class="kicker">Resolution</div>
 

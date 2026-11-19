@@ -19,7 +19,7 @@ The plan says a file becomes outlines, but does not say what to do with a point 
 - **Leave it out of the list, and say so when a file has nothing else** *(Recommended)*. A file
   with only points is refused with a sentence pointing to the circle lookup. A file with outlines
   and points lists only the outlines.
-- **Turn each point into a circle of a fixed size.** The size would be a guess S3 makes for the
+- **Turn each point into a circle of a fixed size.** The size would be a guess Deforest Lens makes for the
   person, which is a judgement the plan does not ask for.
 - **Refuse the whole file.** Safe, but a file with good outlines would become useless because of
   one point.
@@ -29,7 +29,7 @@ the person can still look a point up with a circle they size themselves. The EU 
 4 is where points in a file get their own treatment. To change it, `parseGeoJson` in
 `src/lib/geometry.ts` is the one place.
 
-## Q2. Task 9: do Hansen's country figures' terms allow S3 to show them?
+## Q2. Task 9: do Hansen's country figures' terms allow Deforest Lens to show them?
 
 You said to use Hansen's downloadable country file if its terms allow it. The file itself (Global
 Forest Watch's `global.xlsx`, 2025 edition) states no licence. Global Forest Watch's terms page
@@ -47,7 +47,7 @@ it, the build script's Hansen step is the one place.
 
 ## Q3. Task 9: how should the EU's class appear, when no result may show a risk label?
 
-`CLAUDE.md` forbids S3 showing a verdict or a risk label such as "low risk". The plan asks the
+`CLAUDE.md` forbids Deforest Lens showing a verdict or a risk label such as "low risk". The plan asks the
 country lookup to return the EU's class, which uses the words "low", "standard" and "high" risk.
 
 - **Say it as what the regulation lists, in a sentence that names it** *(Recommended)*: "Commission
@@ -56,7 +56,7 @@ country lookup to return the EU's class, which uses the words "low", "standard" 
 - **Leave the class out.** Safe for the rule, but drops what the plan asks for.
 
 **Selected: say it as the regulation's listing.** It quotes a named public source, as every other
-line does, and S3 adds no judgement of its own. The wording is `riskSentence` in
+line does, and Deforest Lens adds no judgement of its own. The wording is `riskSentence` in
 `src/lib/wording.ts`.
 
 ## Q4. Task 4: TMF cannot be read in pieces. Hold the whole task, or land Hansen alone?
@@ -85,9 +85,9 @@ across. The plot's own box may be clear under a cloudy tile, or cloudy under a c
 - **Show Copernicus's figure, with a sentence saying it covers the whole tile** *(Recommended)*.
   It is the source's own number, said as what it is.
 - **Measure cloud inside the box with a cloud-mask request.** More accurate, but it costs more of
-  the free allowance on every press, and S3 would be computing a figure Copernicus did not give.
+  the free allowance on every press, and Deforest Lens would be computing a figure Copernicus did not give.
 
-**Selected: the source's figure, said plainly.** It adds no cost and no number of S3's own. The
+**Selected: the source's figure, said plainly.** It adds no cost and no number of Deforest Lens's own. The
 sentence is `cloudSentence` in `src/lib/wording.ts`.
 
 ## Q6. Task 7: a very small plot gives a blurry picture
@@ -108,17 +108,17 @@ person's land around it.
 The method page is blocked by tasks 4, 7 and 9. Task 4's Hansen half landed; its TMF half waits
 for you (Q4).
 
-- **Build it now, listing what S3 reads today, and say plainly that TMF is not read for plots
+- **Build it now, listing what Deforest Lens reads today, and say plainly that TMF is not read for plots
   yet** *(Recommended)*. When you choose how TMF is read, its line is added in the same change.
-- **Wait for TMF.** The page would stay missing although every source S3 reads today is known.
+- **Wait for TMF.** The page would stay missing although every source Deforest Lens reads today is known.
 
 **Selected: build it now.** It describes the app as it is, and says what is missing rather than
-leaving it out. It also names OpenFreeMap as the basemap, which task 6 serves through S3's own
+leaving it out. It also names OpenFreeMap as the basemap, which task 6 serves through Deforest Lens's own
 server as you chose; if task 6 does not land, that line comes out.
 
-## Q8. Task 6: do OpenFreeMap's terms allow S3 to relay its map?
+## Q8. Task 6: do OpenFreeMap's terms allow Deforest Lens to relay its map?
 
-You chose to serve the background map through S3's own server, so OpenFreeMap never sees the
+You chose to serve the background map through Deforest Lens's own server, so OpenFreeMap never sees the
 visitor. OpenFreeMap's home page says its public map is free, with no limit on views, commercial
 use allowed, and credit required (shown on the map). Neither its home page nor its terms mention
 relaying or caching. The nearest line, under "User Conduct", forbids collecting data "in automated

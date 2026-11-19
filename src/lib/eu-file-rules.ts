@@ -4,7 +4,7 @@
  *   A person sending plot files to the EU's information system needs to know which of the EU's
  *   own rules a file breaks, in words they can act on, and where the EU says so. This file is the
  *   one list of those rules: each has a short code, the EU page and section it comes from, and the
- *   fixed sentence S3 shows for it. Nothing else in S3 states an EU file rule.
+ *   fixed sentence Deforest Lens shows for it. Nothing else in Deforest Lens states an EU file rule.
  *
  * SUMMARY
  *
@@ -58,7 +58,9 @@ export type EuPage = keyof typeof EU_PAGES
 export type EuSource = { page: EuPage; section: string }
 export type EuRule = { sentence: string; sources: EuSource[] }
 
-/* The EU's limit, quoted in S3's own size refusal so S3's 4 MB cap is never mistaken for it. */
+/* The EU's limit, quoted in Deforest Lens's own size refusal so Deforest Lens's 4 MB cap is never mistaken for it. Its
+ * source: the GeoJSON page's Common GeoJSON file errors, 16, and the Validation Rules page's
+ * Geolocation data size. */
 export const EU_MAX_FILE_MB = 25
 /* Coordinates beyond this many decimals are cut off by the EU's system before it stores them. */
 export const EU_DECIMALS = 6
@@ -73,11 +75,9 @@ const geojson = (section: string): EuSource => ({ page: 'geojson', section })
 const validation = (section: string): EuSource => ({ page: 'validation', section })
 
 export const EU_FILE_RULES = {
-  /* The file as a whole */
-  'too-large': {
-    sentence: `The EU's system takes at most ${EU_MAX_FILE_MB} MB of plot files for each due diligence statement. Use fewer corners along straight edges, or a single point for plots under 4 hectares.`,
-    sources: [geojson('Common GeoJSON file errors, 16'), validation('Geolocation data size')],
-  },
+  /* The file as a whole. The EU's size limit is no rule here: Deforest Lens refuses a file over about 4 MB
+   * before it is read, so a file the EU would refuse for size never reaches the check (plan 4,
+   * P4R-11). wording.ts's FILE_TOO_LARGE quotes EU_MAX_FILE_MB instead. */
   'not-json': {
     sentence: 'The file could not be read as JSON. Something in its writing is broken, such as a missing bracket or brace.',
     sources: [geojson('Common GeoJSON file errors, 8 and 10')],
@@ -191,7 +191,7 @@ export const TYPE_II_COUNTRY = {
 } as const
 
 /* NOT ADOPTED. Rules other tools check that the EU's pages do not state, or that a file cannot show.
- * Compared on 16 November 2026 with Polygon One's list in docs/1_Idea and Research/s3-competing-tools.md.
+ * Compared on 16 November 2026 with Polygon One's list in docs/1_Idea and Research/deforest-lens-competing-tools.md.
  *
  *   Too few decimals (Polygon One; the EU's FAQ says "a minimum of 6 decimal digits")
  *     JSON drops trailing zeros, so 4.5 and 4.500000 are the same number in a file, and the EU's own

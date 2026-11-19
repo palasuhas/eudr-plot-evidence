@@ -2,7 +2,7 @@
  * PURPOSE
  *
  *   The map's background, its roads, rivers and place names, comes from OpenFreeMap. The visitor's
- *   browser never asks OpenFreeMap for it: S3's own server does, and passes the answer on. So
+ *   browser never asks OpenFreeMap for it: Deforest Lens's own server does, and passes the answer on. So
  *   OpenFreeMap learns which areas were looked at, but never who looked.
  *
  * SUMMARY
@@ -76,7 +76,7 @@ export async function basemap(request: Request, fetcher: typeof fetch = fetch) {
   try {
     /* Only our own fixed headers: nothing of the visitor's request goes upstream. */
     upstream = await fetcher(UPSTREAM + rule.path.split('/').map(encodeURIComponent).join('/'), {
-      headers: { 'user-agent': 'S3-plot-evidence-basemap-relay' },
+      headers: { 'user-agent': 'DeforestLens-basemap-relay' },
       redirect: 'error',
     })
   } catch {

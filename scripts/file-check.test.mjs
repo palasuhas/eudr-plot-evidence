@@ -153,7 +153,7 @@ test('the places to fix count every fault, every unchecked plot and every unusab
 })
 
 test("over 4 MB is turned away naming the EU's 25 MB, beside a small file that is checked", async () => {
-  const post = (body) => POST(new Request('http://s3.test/api/file-check', { method: 'POST', body }))
+  const post = (body) => POST(new Request('http://deforestlens.test/api/file-check', { method: 'POST', body }))
   const small = await post(JSON.stringify({ geojson: JSON.stringify(eu('one-producer')) }))
   assert.equal(small.status, 200)
   assert.equal((await small.json()).plots.length, 2)
@@ -168,7 +168,7 @@ test("over 4 MB is turned away naming the EU's 25 MB, beside a small file that i
 
 test('a file of more plots than the cap is refused before any is checked, beside one at the cap', async () => {
   const post = (features) =>
-    POST(new Request('http://s3.test/api/file-check', { method: 'POST', body: JSON.stringify({ geojson: { type: 'FeatureCollection', features } }) }))
+    POST(new Request('http://deforestlens.test/api/file-check', { method: 'POST', body: JSON.stringify({ geojson: { type: 'FeatureCollection', features } }) }))
   const at = await post(Array(MAX_CHECK_PLOTS).fill(0))
   assert.equal(at.status, 200)
   assert.equal((await at.json()).plots.length, MAX_CHECK_PLOTS)
@@ -178,7 +178,7 @@ test('a file of more plots than the cap is refused before any is checked, beside
 })
 
 test('a file nested deeper than the stack still answers in a sentence', async () => {
-  const deep = await POST(new Request('http://s3.test/api/file-check', { method: 'POST', body: '{"geojson":' + '{"type":"GeometryCollection","geometries":['.repeat(20_000) + '{"type":"Point","coordinates":[0,0]}' + ']}'.repeat(20_000) + '}' }))
+  const deep = await POST(new Request('http://deforestlens.test/api/file-check', { method: 'POST', body: '{"geojson":' + '{"type":"GeometryCollection","geometries":['.repeat(20_000) + '{"type":"Point","coordinates":[0,0]}' + ']}'.repeat(20_000) + '}' }))
   assert.equal(deep.status, 400)
   assert.deepEqual(await deep.json(), { error: wording.FILE_NOT_CHECKED })
 })

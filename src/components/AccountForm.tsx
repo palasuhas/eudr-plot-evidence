@@ -7,8 +7,8 @@
  *
  * SUMMARY
  *
- *   - Sends the two fields to Better Auth's own routes under /api/auth/, then opens the app's
- *     first page, signed in.
+ *   - Sends the two fields to Better Auth's own routes under /api/auth/, then opens, signed in,
+ *     the page the sign-in page chose (the page the person came from), or the app's first page.
  *   - A refused attempt keeps the email and says why: wrong email or password, an address already
  *     used, a password too short or long, too many attempts, or something else.
  *
@@ -18,7 +18,7 @@
  *     Better Auth's rate limits and origin check run only on requests through its route handler
  *     (../lib/auth.ts). No client library is added for two POSTs.
  *   name: ""
- *     Better Auth's user table requires a name; S3 asks for none, so it stores an empty one.
+ *     Better Auth's user table requires a name; Deforest Lens asks for none, so it stores an empty one.
  *   router.refresh()
  *     Renders the layout again on the server, so it reads the new session cookie and the rail
  *     shows the account.
@@ -26,7 +26,7 @@
  *     Keyed by Better Auth 1.7.19's error codes (BASE_ERROR_CODES) and the 429 status.
  *   An address already used
  *     Sign-up says so, which tells anyone typing an address whether it has an account. Without
- *     email, S3 cannot answer "check your inbox" instead; the rate limits slow anyone trying many.
+ *     email, Deforest Lens cannot answer "check your inbox" instead; the rate limits slow anyone trying many.
  *
  * → ../app/sign-in/page.tsx, ../app/sign-up/page.tsx
  * → ../../scripts/sign-in-check.mjs
@@ -46,7 +46,8 @@ const SENTENCES: Record<string, string> = {
 };
 const OTHERWISE = "That did not work. Try again in a moment.";
 
-export function AccountForm({ mode }: { mode: "sign-in" | "sign-up" }) {
+/* then: a path ../lib/sign-in-path.ts's ownPath already checked on the server (review PR12-N2). */
+export function AccountForm({ mode, then = "/" }: { mode: "sign-in" | "sign-up"; then?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -64,7 +65,7 @@ export function AccountForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         body: JSON.stringify(body),
       });
       if (response.ok) {
-        router.push("/");
+        router.push(then);
         router.refresh();
         return;
       }

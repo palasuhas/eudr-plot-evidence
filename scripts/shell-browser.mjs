@@ -102,7 +102,7 @@ await withServer(
             errors: window.__errors,
           })`)
           assert.deepEqual(frame.errors, [], `${address}: script errors`)
-          assert.deepEqual(frame.rail, ['EUDR plot evidence', 'Look up a plot', 'Check a plot file', 'Sources and method', 'About', 'Sign in', 'Privacy'], `${address}: the rail (signed out)`)
+          assert.deepEqual(frame.rail, ['Deforest Lens', 'Look up a plot', 'Check a plot file', 'Sources and method', 'About', 'Sign in', 'Privacy'], `${address}: the rail (signed out)`)
           assert.equal(frame.current, label, `${address}: the current page is not marked`)
           assert.ok(frame.inPane, `${address}: the page is not inside the pane`)
           assert.equal(frame.windowScrolls, false, `${address}: the window itself scrolls at 1440 by 900`)
@@ -119,7 +119,7 @@ await withServer(
           reached.push(await page.run(`document.activeElement?.closest('[data-rail]') || document.activeElement?.getAttribute('href') === '#main' ? document.activeElement.textContent.trim() : ''`))
         }
         // The skip link first (task 20, W20-3), then the rail.
-        assert.deepEqual(reached.slice(0, 5), ['Skip to the page', 'EUDR plot evidence', 'Look up a plot', 'Check a plot file', 'Sources and method'], 'the rail by Tab')
+        assert.deepEqual(reached.slice(0, 5), ['Skip to the page', 'Deforest Lens', 'Look up a plot', 'Check a plot file', 'Sources and method'], 'the rail by Tab')
         console.log('ok   the skip link, then the rail, are reached by Tab alone, in order')
 
         // The theme switch (plan 6, task 2): Tab reaches each of its three glyphs, and Enter on

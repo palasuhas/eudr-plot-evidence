@@ -1,7 +1,7 @@
 -- ====================================================================================================
 -- PURPOSE
 --
---   S3 erases an account nobody has used for 12 months (the owner's rule, plan 4). To do that it
+--   Deforest Lens erases an account nobody has used for 12 months (the owner's rule, plan 4). To do that it
 --   has to know when each account was last used. This records it on the account itself, every time
 --   its owner signs in or their sign-in is renewed.
 --
@@ -17,7 +17,7 @@
 --     Signing out deletes the session row, and expired ones are cleared, so sessions cannot say
 --     when someone last signed in. The account row outlives them.
 --   Insert or update
---     Better Auth renews a session in place (its expiresAt moves on) while someone keeps using S3,
+--     Better Auth renews a session in place (its expiresAt moves on) while someone keeps using Deforest Lens,
 --     without a new sign-in. Counting renewals too means an account in steady use is never
 --     erased; the privacy page can say "not used for 12 months".
 --   The trigger runs as the role writing the session, auth_service, which may update auth."user"
