@@ -276,10 +276,10 @@ Waiting on the owner:
 - **The owner's next steps:** (production's compute was restarted the same day and the site
   answered at once; the sign-up limit and Bot Protection in Log mode were added too, and GitHub's
   pinned-actions rule is on); task 10's backup ran on demand and its test restore matched (its first scheduled run is
-  tonight); task 24 is done on `plan/finish` (2026-11-19): ten made-up plots looked up on the live site agree with
+  tonight); task 24 is done and merged into `main` through PR #11 at `51a80e1` (2026-11-19): ten made-up plots looked up on the live site agree with
   the JRC and Hansen viewers' own layers on all ten, with the EU files, the AI three times, row security
   and delete my data, in [`evaluation.md`](evaluation.md); the owner switched Bot Protection to Challenge the same day
-  (scripted requests now meet a challenge), and added a firewall rule, *Let health checks through*, that bypasses it for `/api/health` only, so an uptime monitor still reaches that route (seen: a script gets 200 there and 429 `challenge` on `/` and `/api/lookup`); then the owner hand-checks three plots, and task 25 (the talk), before 24 November. Task 21's step 8 waits on plan 7's task 8. `.env.local` holds only dev owner
+  (scripted requests now meet a challenge), and added a firewall rule, *Let health checks through*, that bypasses it for `/api/health` only, so an uptime monitor still reaches that route (seen: a script gets 200 there and 429 `challenge` on `/` and `/api/lookup`); the owner hand-checked KP03, KP05 and KP10, all consistent; PR #11's review made the two live scripts' checks stricter, and the known plots ran again at 14:19 UTC with the bypass header, 10 of 10 with the same numbers (the AI script was not rerun, on the owner's word). Next is task 25 (the talk), before 24 November. Task 21's step 8 waits on plan 7's task 8. `.env.local` holds only dev owner
   strings (`DEV_LOCAL_`, `DEV_MAIN_`, `DEV_PREVIEW_OWNER_URL`), so no script has a default
   database. This machine has the Vercel, Neon and GitHub CLIs signed in; older notes below that
   say otherwise are out of date. Not verified: the AI's live answers were read only by a session,
