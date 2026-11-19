@@ -60,6 +60,8 @@ Local production-build checks exercised both ways to finish, undo after closing,
 
 On the PR #18 production build at `0395e8c`, a sealed browser signed up on the database labeled `local`. Hovering over the expanded account link showed the full email address. At a 900px viewport with coarse-pointer emulation, every collapsed sidebar link and button measured at least 44px on each axis. The icon labeled Sign out ended the session from the collapsed sidebar. The browser then tested an incorrect password and a successful sign-in. The check deleted the temporary account.
 
+The final integrated source at `dee2047` passed CI and both sealed Chrome suites against a cold production build. Escape restored the previous boundary, Enter finished a draft, and two consecutive vertex edits changed the submitted coordinates. Collapsing the sidebar gave the map 168 px more width. The phone layout retained the compact heading and inset map. GitHub merged this source at `91cefa9`. Production verification covered the deployment status and public health endpoint. Physical devices, manual screen-reader use and the full interaction flow on production were not tested.
+
 ### Compact drawing controls and account verification, 19 November 2026
 
 At narrow widths the drawing toolbar groups the outline, circle and reshape icons beside Clear drawing, drawing help and the labeled Look up action. Wider workspaces show the tool names. Hover and keyboard focus reveal labels that stay within the viewport. The account popup keeps its photograph on the left, including on phones. [Responsive review screenshots](screenshots/compact-controls/) show the toolbar and popup.

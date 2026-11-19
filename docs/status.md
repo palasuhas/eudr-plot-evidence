@@ -8,7 +8,7 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
-- **Guided lookup.** PR #18 merged into PR #17 after review. The stack preserves a completed boundary while its replacement is being drawn, keeps consecutive vertex edits in the same mode, and supports Enter and Escape on the map. The compact sidebar includes Sign out. [Review record](plans/6-redesign/redesign-tasks.md#guided-workspace-19-november-2026).
+- **Guided lookup is live.** [PR #18](https://github.com/palasuhas/eudr-plot-evidence/pull/18) merged into [PR #17](https://github.com/palasuhas/eudr-plot-evidence/pull/17), which shipped at `91cefa9`. Vercel completed the [production deployment](https://vercel.com/suhas-1596/eudr-plot-evidence/DtkUfA95LPzWDZfbLpymTpsbsPGX), and the public health endpoint returned HTTP 200 with `{"ok":true}`. [Browser verification](plans/6-redesign/redesign-tasks.md#guided-workspace-19-november-2026).
 
 - **Phone lookup.** The approved layout uses a shorter heading and introduction and gives the map a 12 px inset. In the local production build of `45a977f` at 390 × 844, the map started 240 px from the top in Draw mode, 309 px in Circle and Spot, and 451 px in File. The desktop Draw measurement was 251 px at 1440 × 900, above the lookup check’s default 210 px budget.
 
@@ -41,7 +41,7 @@ is in [`archive/status.md`](archive/status.md).
   the `eudr-plot-evidence` one, and the GitHub repo and Vercel project keep their old names. The
   slides on `task/finish/25-presentation` were renamed the same day; the private "Inside S3"
   artifact and the atlas's project section still say S3.
-- **Live:** [PR #15](https://github.com/palasuhas/eudr-plot-evidence/pull/15) shipped at `c5e9427`. Vercel marked the [production deployment](https://vercel.com/suhas-1596/eudr-plot-evidence/YNtLsANJEmui4sEH27YqYiLBRuoJ) complete and the public health endpoint returned HTTP 200. Earlier, Vercel reported its deployment of `e5a995d` (PR #14, after PR #13 at `5476923`)
+- **Previous release:** [PR #15](https://github.com/palasuhas/eudr-plot-evidence/pull/15) shipped at `c5e9427`. Vercel marked the [production deployment](https://vercel.com/suhas-1596/eudr-plot-evidence/YNtLsANJEmui4sEH27YqYiLBRuoJ) complete and the public health endpoint returned HTTP 200. Earlier, Vercel reported its deployment of `e5a995d` (PR #14, after PR #13 at `5476923`)
   complete on 2026-11-19. Before PR #15, production ran `0f19f6c` (Vercel's status on the commit,
   2026-11-19), `/api/health` answers 200, and the owner looked at the live site the same evening. Before that, production ran `4201094`'s app code, and the commits
   between changed only docs and task 24's two live check scripts. The live checks passed on 2026-11-19 (`/setup-check` shows
