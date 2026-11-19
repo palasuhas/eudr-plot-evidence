@@ -53,7 +53,7 @@ One row per task, at a glance. Each task's full record is under [*Progress notes
 | 20 | A review of the interface | done, merged into `main` (PR #9) | No screen reader, phone, Safari or Firefox tried |
 | 21 | Launch settings | the owner's: steps 1 to 5 done, checked live; step 8 open, 6 and 7 optional | `account_eraser`'s own login untried until the nightly run |
 | 22 | README, method and privacy pages, and docs | done, merged into `main` (PR #9) | The owner hasn't read the README or architecture page |
-| 23 | Security scan and the reviewed pull request | merged into `main` (PR #9 at `4201094`); live checks, the restart and the firewall steps pass; GitHub's setting and k11 left | Nothing looked at by a person on the live site |
+| 23 | Security scan and the reviewed pull request | merged into `main` (PR #9 at `4201094`); live checks, the restart, the firewall and GitHub's setting done; milestone k11 left | Nothing looked at by a person on the live site |
 | 24 | Known plots run on the live site | ready to start (task 23's code is live) | — |
 | 25 | Talk outline, showcase upload and talk | blocked by 24 | — |
 | 26 | Each saved result keeps its original file | done, merged into `main` (PR #9) | The workflow's file-deleting step has never run |
@@ -284,6 +284,8 @@ The full record of each task, moved here word for word from the table on 2026-11
 **The restart, 2026-11-19.** The owner restarted production's compute from Neon's *Computes* page. From 12:29:37 UTC, the session called the live session lookup and `/setup-check` every few seconds: six rounds, every one 200 and `production`, the first in about a second and the rest in under 0.33 s; `scripts/setup-check.mjs production` passed. Vercel's logs for those minutes hold only `pg`'s SSL-mode warning, no failed request. Not seen: a request landing during the restart itself, since the first call came after the owner reported it done.
 
 **The firewall, 2026-11-19 (SA23-1, DEP23-4).** The owner added *Request Path starts with `/api/auth/sign-up`* to the one rate-limit rule, *Rate limit the lookup* (40 a minute per IP address, shared with the other paths; the plan allows one rule), and published it. On the live site, 44 empty sign-up requests (no account can be made from them): the first answered 400 from the app, then 429 with `X-Vercel-Mitigated: deny`, a few 400s again as the window rolled over, then 429. Only three got through before the first block, likely because the count is shared and Vercel's is approximate. Bot Protection was set to **Log** by the owner (owner's choice: Log until task 24's scripted checks are done, then Challenge); afterwards `lookup-browser.mjs` passed on the live site and a plain request answered 200.
+
+**GitHub's pinned actions, 2026-11-19 (DEP23-1).** Every `uses:` in `checks.yml` and `backup.yml` was already pinned to a full commit. The owner ticked *Require actions to be pinned to a full-length commit SHA* under the repository's Actions settings; GitHub's API then read `sha_pinning_required: true`. Not seen: a workflow run under the new setting.
 ### Task 26: Each saved result keeps its original file
 
 **Status.** done, not merged into `main` (on `plan/finish`)

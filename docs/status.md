@@ -272,8 +272,8 @@ Waiting on the owner:
   limited routes answer 429. Task 21's steps 1 to 5 and task 23's review are done; the record is
   in [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
 - **The owner's next steps:** (production's compute was restarted the same day and the site
-  answered at once; the sign-up limit and Bot Protection in Log mode were added too); GitHub's
-  pinned-actions setting; milestones k09 to k11; task 10's on-demand backup run and test restore,
+  answered at once; the sign-up limit and Bot Protection in Log mode were added too, and GitHub's
+  pinned-actions rule is on); milestones k09 to k11; task 10's on-demand backup run and test restore,
   now unblocked; then task 24 (known plots on the live site, after which Bot Protection goes to Challenge) and task 25 (the talk), before
   24 November. Task 21's step 8 waits on plan 7's task 8. `.env.local` holds only dev owner
   strings (`DEV_LOCAL_`, `DEV_MAIN_`, `DEV_PREVIEW_OWNER_URL`), so no script has a default
