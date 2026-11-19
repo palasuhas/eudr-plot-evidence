@@ -15,7 +15,7 @@ nobody has checked yet. This page holds the present only.
   products, was paused by the owner on 2026-11-09 during the design brainstorm. Its idea and research
   stay in
   [`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
-- The repo holds a Next.js 16.4.6 app (16.4.3 until plan 4's task 27, on `plan/finish`), with the context kit fully installed, `CLAUDE.md`
+- The repo holds a Next.js 16.4.6 app (16.4.3 until plan 4's task 27), with the context kit fully installed, `CLAUDE.md`
   included. **Plan 2's skeleton is on `main`,** built by an unattended run on 2026-11-13 and
   merged by the owner through [PR #2](https://github.com/palasuhas/eudr-plot-evidence/pull/2) at
   `0a246a4` the same day: a JRC forest-map reader,
@@ -284,7 +284,7 @@ Waiting on the owner:
   - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
     owner pasted it into `.env.local`, and on 2026-11-18 into Vercel's Preview scope (by the
-    owner's word; this machine has no Vercel login to see it). Production's comes with task 21. The owner also published one shared rule, *Rate limit the lookup* (plan 4's rename was not made), 40 calls a minute per visitor on `/api/lookup`,
+    owner's word); Production's was added on 2026-11-19 and seen there with the Vercel CLI. The owner also published one shared rule, *Rate limit the lookup* (plan 4's rename was not made), 40 calls a minute per visitor on `/api/lookup`,
     `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` (plan 3's task 8,
     FIN-SEC-L6, P4S-M2), and the session's check passed on the live site. Steps are in
     [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
@@ -345,7 +345,7 @@ Waiting on the owner:
   - **[PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9)** (`plan/finish` into
     `main`, now holding PR #10 too) was reviewed on 2026-11-18 (RV9, SEC9, DEP9, SA9, CR9): `main`
     merged in, every finding fixed on `plan/finish` or answered by the owner, checks green,
-    recorded in plan 4's task list on `plan/finish`. **The owner chose to wait** before merging:
+    recorded in plan 4's task list on `plan/finish`. **Merged into `main` on 2026-11-19 at `4201094`** (see the top of this page). The owner had first chosen to wait before merging:
     the live site's new features need task 21's Production settings, and merging puts the nightly
     backup on `main`. The owner did task 10, step 1 on 2026-11-18 (the R2 bucket
     `eudr-plot-backups` in the EU with its 30-day rule, a key for it alone, and the `backup`
