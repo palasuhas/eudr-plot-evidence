@@ -235,9 +235,9 @@ the firewall. **GET** only fetches; **POST** sends something in, such as a coord
 - **The firewall count** is the 40-a-minute rule described below, set in Vercel, not in the code.
 - **The basemap relay skips the script policy,** since it returns map tiles, not pages
   (`src/proxy.ts`, its `matcher`).
-- **`plan/finish` adds more:** the sign-in route `/api/auth/...`, the sign-in and sign-up pages, and
-  a setup check page. They reach `main` when plan 4 merges.
-- **Plan 4's third run adds more still**, on its task branches: `/api/lookup` also saves a plot when
+- **Plan 4 adds more,** on `main` since PR #9 at `4201094` (2026-11-19): the sign-in route
+  `/api/auth/...`, the sign-in and sign-up pages, and a setup check page.
+- **Plan 4 also adds:** `/api/lookup` also saves a plot when
   sent `save` or `again`, so saving shares its firewall count; `/api/plots/<id>` (GET downloads a
   saved result's plot file from Neon's storage, DELETE deletes a plot; neither is counted);
   `/api/ai` (POST, signed in only, calls OpenRouter, counted by the firewall and limited to 20 a

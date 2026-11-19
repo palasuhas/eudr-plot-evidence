@@ -163,7 +163,8 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   shared rule. A plot drawn on a map, a circle or a GeoJSON file is
   looked up in GFC2020 and Hansen, with satellite pictures on request, a country lookup and a
   sources page. JRC TMF is read for countries only, the owner's choice after the run (Q4): its
-  download cannot be read in pieces. Task 8 is done (2026-11-17); task 11 waits on plan 4. The
+  download cannot be read in pieces. Task 8 is done (2026-11-17); task 11's checks passed on a preview through plan 4's task 19
+  (2026-11-18), but for one gap its task list names. The
   nine questions the run answered are in
   [`plans/3-plot-lookup/plot-lookup-questions.md`](plans/3-plot-lookup/plot-lookup-questions.md).
   Before it was written the owner ruled on plan 2's three open recommendations: a
@@ -231,10 +232,10 @@ as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks
   as P6V- in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16).
   The plot, spot and country results read word for word as before the redesign, against the live
   JRC server, and the phone check passed live. The owner approved the colours from screenshots of
-  the final build, not on the live app. Tasks 7, 10 to 16 wait on the owner or plan 4. **The About
-  page's words were approved by the owner on 2026-11-18** with four changes, in
-  [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md); task 11 builds the page
-  after plan 4 merges into `main`.
+  the final build, not on the live app. Tasks 7, 12 to 16 wait on the owner; tasks 10, 11 and 17
+  can be built now that plan 4 is on `main`. **The About page's words were approved by the owner
+  on 2026-11-18** with four changes, in
+  [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
 - **`CLAUDE.md`'s two food-app rules were rewritten for S3** on 2026-11-13 with the owner's approved
   wording (atlas task t11, closed): code finds every file error and map reading, the AI only rewords
   it; and no result shows a verdict, risk label, grade, score, seal or badge.

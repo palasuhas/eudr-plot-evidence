@@ -41,14 +41,14 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 | 7 | The three source pictures | not started; the owner's (checked 2026-11-16) | — | — |
 | 8 | Sources and method | done, merged into main by PR #6 (`5f5f916`); the pictures wait for task 7 | 2026-11-16 | Q24 to Q26 answered without the owner. Each source is a card: a glyph tile where its picture goes (Q25), its label, its name as a link, what it answers, and a facts row of version, coverage and licence; the services that learn roughly where a plot is are a numbered step strip with arrows (Q24). Every sentence is the page's wording from before; the mockup's "In brief" and headings are not taken (Q26). `method.test.mjs` and `shell-browser.mjs` pass. A scratch screenshot pass in the project's sealed headless Chrome found the page scrolling sideways at 390, from a version with no space to break at; fixed, and it no longer does; the window does not scroll at 1440 by 900. **No illustration caption yet**, since no picture is on the page (P6D-15 waits for task 7). Screenshots: before, plan 5's [method](../5-interface/screenshots/task-3-method-light-1440.png); after, [light](screenshots/task-8-method-light-1440.png), [dark](screenshots/task-8-method-dark-1440.png), [phone light](screenshots/task-8-method-light-390.png), [phone dark](screenshots/task-8-method-dark-390.png), [step strip](screenshots/task-8-method-foot-dark-1440.png). Not tried: a check that holds the sideways-scroll fix (the screenshot pass is not kept in the repo), widths between 768 and 1024 where five steps sit side by side narrowly, a screen reader on the numbered list. |
 | 9 | The phone | done, merged into main by PR #6 (`5f5f916`) | 2026-11-16 | Q27 to Q29 answered without the owner. The drawer takes the mockup's rules under the app's name and over the foot, the name a size up; the wide rail is unchanged. The result sheet has a drawn handle and, at its foot, "Look up another" as a second-choice button that closes it (Q27). A spot's result is now a tile with the forest map's glyph, as the plot's is, its words unchanged in the screenshot. `phone-browser.mjs --fixture` passes in a sealed headless Chrome started 390 wide on a local production build (Q28): no page scrolls sideways at 390, 768, 900 or 1440, the drawer opens and closes, and the sheet closes by Escape, its close button, a tap above it and "Look up another", which is checked to be a second-choice button no wider than the window less 48. **The live run, without `--fixture`, was not possible** (JRC down). `lookup-head-browser.mjs` moved to its own ports, as it shared phone-browser's. Screenshots: before, plan 5's [drawer](../5-interface/screenshots/task-7-drawer-light-390.png) and [sheet](../5-interface/screenshots/task-7-sheet-light-390.png); after, [drawer](screenshots/task-9-drawer-light-390.png), [sheet with a made-up answer](screenshots/task-9-sheet-fixture-light-390.png), [check page](screenshots/task-9-check-light-390.png). Not tried: dark mode at 390 for the drawer and sheet, a real phone, a touch screen, a spot's words letter by letter. Seen and left: the close button's name label shows on the sheet's first focus and is cut off at the sheet's top edge, as in plan 5. |
-| 10 | Saved plots and sign-in | blocked: plan 4's tasks 7 to 9 not started (checked 2026-11-16) | — | — |
-| 11 | To-do: About S3 | not started: its words in [`about-words.md`](about-words.md) were approved by the owner on 2026-11-18 with four changes (P6A-1 to P6A-4); built after plan 4 merges into `main`, since its storage and AI lines describe plan 4 | — | — |
+| 10 | Saved plots and sign-in | not started; unblocked: plan 4 merged into `main` by PR #9 at `4201094` (2026-11-19) | — | — |
+| 11 | To-do: About S3 | not started: its words in [`about-words.md`](about-words.md) were approved by the owner on 2026-11-18 with four changes (P6A-1 to P6A-4); unblocked: plan 4 merged into `main` by PR #9 at `4201094` (2026-11-19), and its storage and AI lines describe it | — | — |
 | 12 | To-do: Next steps | blocked: its words, advice the owner approves (Q31) | — | — |
 | 13 | To-do: Settings | blocked: a plan of its own, and open question 4 | — | — |
-| 14 | To-do: Country overview | blocked: the page's own words; the label rule and words are the owner's (P6D-20, P6D-22) (Q32) | — | — |
+| 14 | To-do: Country overview | blocked: the page's own words (Q32) and open question 3; the label rule and words are set (P6D-20, P6D-22, P6D-30) | — | — |
 | 15 | The name and the logo | not started; the owner's first (checked 2026-11-16) | — | — |
 | 16 | The review | blocked: task 7 is the owner's, and the review needs the owner on a real screen and phone | — | — |
-| 17 | The result labels | not started; the rule and words were set by the owner on 2026-11-18 (P6D-23 to P6D-31); best after plan 4 merges | — | — |
+| 17 | The result labels | not started; the rule and words were set by the owner on 2026-11-18 (P6D-23 to P6D-31); unblocked: plan 4 merged into `main` by PR #9 at `4201094` (2026-11-19) | — | — |
 
 ## The wrap-up review, 2026-11-16
 
@@ -222,8 +222,9 @@ Mockup: "Saved Plots and Sign In Mockup".
 **Done when** the two screens plan 4 built use the shared pieces and the mockup's layout: a
 search field, a table-shaped list, and the result in the reading pane.
 
-**Blocked by** 3, and by [plan 4](../4-finish/finish-tasks.md)'s tasks 7 to 9. Plan 5's task 6
-covers the same screens; whichever lands second builds on the first.
+**Blocked by** nothing now: 3 is done, and [plan 4](../4-finish/finish-tasks.md)'s tasks 7 to 9
+reached `main` by PR #9 at `4201094` on 2026-11-19. Plan 5's task 6 covers the same screens;
+whichever lands second builds on the first.
 
 ### 11. To-do: About S3
 
@@ -318,5 +319,5 @@ colours. A check runs the function on every row of the table, and `result-colour
 **Not settled, and not asked:** whether the printed evidence sheet and a saved result carry the
 label is the owner's.
 
-**Blocked by** nothing in this plan. Best built after plan 4 merges into `main`, since plan 4's
-saved results and AI summary change the same result pane (Claude's recommendation).
+**Blocked by** nothing. Plan 4, whose saved results and AI summary share the result pane, reached
+`main` by PR #9 at `4201094` on 2026-11-19, so the labels are built beside them.
