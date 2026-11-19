@@ -21,9 +21,10 @@ names its source and the commit it ran on.
   yours; deleting an account leaves none of its rows and its login stops working, on the live site
   and on a development database.
 
-All runs were on 2026-11-19 by plan 4's task 24 session. Not verified: the viewers were read by a
-script from the layers they draw, not opened by a person; three plots are listed below for the owner
-to open by hand.
+All runs were on 2026-11-19 by plan 4's task 24 session; the known plots were run again the same
+day with a stricter script after PR #11's review, with the same numbers. Not verified: the viewers
+were read by a script from the layers they draw; the owner checked three plots by eye in Hansen's
+GLAD viewer, and their JRC side was drawn from JRC's map service, not opened in JRC's viewer.
 
 ## What ran, and on which build
 
@@ -35,6 +36,7 @@ deployments these runs hit are named by the commit Vercel built them from, read 
 | Run | Time (UTC) | Live deployment's commit | Script |
 | --- | --- | --- | --- |
 | Known plots | 13:13 | `c5fa5d6` | `scripts/known-plots-live.mjs` |
+| Known plots again, stricter script | 14:19 | app code of `4201094` (deployment's commit not read) | `scripts/known-plots-live.mjs` at PR #11's review |
 | EU example files | 13:16 | `c5fa5d6` | a request per file to `/api/file-check` |
 | AI three times, and delete my data | 13:21 | `ab55319` | `scripts/ai-repeat-live.mjs` |
 | Row security, delete my data | after 13:21 | dev branch `local`, not the live site | `scripts/rls.mjs`, `scripts/row-rules-check.mjs`, `scripts/delete-account-check.mjs` |
@@ -81,12 +83,14 @@ they are.
   `ies-ows.jrc.ec.europa.eu/iforce/gfc2020/wms.py`, the service JRC's GFC page publishes), drawn
   100 × 100 pixels over each box; forest is drawn `rgb(77,146,33)`, everything else is left clear.
   Hansen: the loss-year map tiles of version 1.13 (`storage.googleapis.com/earthenginepartners-hansen/
-  tiles/gfc_v1.13/loss_year/`, zoom 12), whose colour runs from yellow for 2001 to red for 2025.
+  tiles/gfc_v1.13/loss_year/`, zoom 12), whose colour runs from yellow for 2001 to red for 2025. The GLAD viewer the owner used has its own
+  colour key, with 2025 in light blue, so its colours do not match these tiles'.
 - **What the reading cannot tell.** JRC's layer draws "not forest" and "not covered" the same way, so
   KP09's "not covered" comes from JRC's stated extent, not the picture. Hansen's zoom-12 pictures are
   about 38 m a pixel at the equator against the data's 30 m, so shares are close, not equal.
 - **The headline rule** in the script: forest share within 10 points; loss since 2021 present or not
-  the same; the year with most loss the same. KP10's outline was answered from four Hansen files with
+  the same; the year with most loss the same. Since PR #11's review, S3's "Not available" for loss
+  counts as agreeing only where the viewer shows no land in the plot (the sea, KP08). KP10's outline was answered from four Hansen files with
   nothing left uncovered.
 - **Times:** S3 read the maps for KP01 at 13:13:21 UTC and for KP10 a few seconds later; each answer
   carries its own `at` time in the run's output.
@@ -175,7 +179,9 @@ production's database was never connected to.
 
 ## Not verified
 
-- No person opened the viewers for these plots; three are listed above for the owner.
+- Seven of the ten plots were read by script only. The owner checked KP03, KP05 and KP10 by eye in
+  the GLAD viewer; their JRC side was drawn from JRC's map service, the same source the script reads,
+  since JRC's viewer cannot go to coordinates.
 - EV-1 and EV-2 were not settled against Hansen's full-resolution data.
 - The row-security checks ran on dev `local`, not on production, by the project's rule; production
   was last read for row security on 2026-11-19 (task 21, `scripts/rls.mjs`, all ten tables `ok`).
