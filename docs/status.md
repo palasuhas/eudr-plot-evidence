@@ -8,6 +8,7 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- The [product design system and interface handoff](brand/final-brand-kit/design-system/index.html) packages the light and dark references, Public Sans, interface tokens, component specimens, and editable glyphs.
 - The owner approved the [Deforest Lens brand kit](brand/final-brand-kit/index.html) on
   2026-11-19. Pine & rose is for light mode and Night moss for dark mode. Both marks use a
   lower-left glow and a transparent parcel cutout. App integration is tracked in

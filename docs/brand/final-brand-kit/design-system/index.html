@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Deforest Lens | Product design system</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="guide.css">
+<header><img class="light" src="../light-pine-rose/horizontal.svg" alt="Deforest Lens"><img class="dark" src="../dark-night-moss/horizontal.svg" alt="Deforest Lens"><button id="theme" class="grey" aria-pressed="false">Dark mode</button></header>
+<main><h1>Product design system</h1><p class="lede">A field guide to building the plot workspace, reading satellite evidence, and keeping the same visual language across screens.</p>
+<nav aria-label="Guide sections"><a href="board-light.png">Light reference board</a><a href="board-dark.png">Dark reference board</a><a href="#identity">Identity</a><a href="#color">Palette</a><a href="#type">Type</a><a href="#actions">Controls</a><a href="#evidence">Evidence</a><a href="#icons">Icons</a><a href="HANDOFF.md">Implementation notes</a></nav>
+<section id="identity"><h2>Identity on the surface</h2><div class="pair"><figure class="pine"><img src="../light-pine-rose/horizontal.svg" alt="Pine and rose logo"><figcaption>Light · Pine &amp; rose</figcaption></figure><figure class="moss"><img src="../dark-night-moss/horizontal.svg" alt="Night moss logo"><figcaption>Dark · Night moss</figcaption></figure></div><p>Choose the lockup for the surface it sits on. The parcel stays open. Keep the lower-left glow inside the mark. <a href="../index.html">Logo sizing and exports</a></p></section>
+<section id="color"><h2>Interface palette</h2><p>Canvas frames the workspace. Surface groups tools. Raised and overlay separate panels and selections. Ink carries headings, body carries prose, and muted carries labels. Switch modes above to inspect each value.</p><div class="swatches"><div class="swatch"><i style="background:var(--color-canvas)"></i><div>canvas<code class="light">#fafaf7</code><code class="dark">#171410</code></div></div>
+<div class="swatch"><i style="background:var(--color-surface)"></i><div>surface<code class="light">#f4f1ea</code><code class="dark">#25221c</code></div></div>
+<div class="swatch"><i style="background:var(--color-raised)"></i><div>raised<code class="light">#ebebe9</code><code class="dark">#2f2f2d</code></div></div>
+<div class="swatch"><i style="background:var(--color-overlay)"></i><div>overlay<code class="light">#e0e0de</code><code class="dark">#383836</code></div></div>
+<div class="swatch"><i style="background:var(--color-ink)"></i><div>ink<code class="light">#2e1e22</code><code class="dark">#f0e6e8</code></div></div>
+<div class="swatch"><i style="background:var(--color-body)"></i><div>body<code class="light">#4f3e42</code><code class="dark">#d8cbce</code></div></div>
+<div class="swatch"><i style="background:var(--color-muted)"></i><div>muted<code class="light">#62584d</code><code class="dark">#b5ab9d</code></div></div>
+<div class="swatch"><i style="background:var(--color-faint)"></i><div>faint<code class="light">#6a6157</code><code class="dark">#a8a095</code></div></div>
+<div class="swatch"><i style="background:var(--color-line)"></i><div>line<code class="light">#dfd7cd</code><code class="dark">#36332d</code></div></div>
+<div class="swatch"><i style="background:var(--color-outline)"></i><div>outline<code class="light">#8b7b69</code><code class="dark">#8b8072</code></div></div>
+<div class="swatch"><i style="background:var(--color-accent)"></i><div>accent<code class="light">#6a3a75</code><code class="dark">#c9a2d6</code></div></div>
+<div class="swatch"><i style="background:var(--color-accent-soft)"></i><div>accent-soft<code class="light">rgb(106 58 117 / 0.14)</code><code class="dark">rgb(201 162 214 / 0.14)</code></div></div>
+<div class="swatch"><i style="background:var(--color-on-accent)"></i><div>on-accent<code class="light">#ffffff</code><code class="dark">#171410</code></div></div>
+<div class="swatch"><i style="background:var(--color-error)"></i><div>error<code class="light">#bc242c</code><code class="dark">#f57e83</code></div></div>
+<div class="swatch"><i style="background:var(--color-confirm)"></i><div>confirm<code class="light">#206f41</code><code class="dark">#45b674</code></div></div>
+<div class="swatch"><i style="background:var(--color-hover)"></i><div>hover<code class="light">rgb(46 30 34 / 0.07)</code><code class="dark">rgb(240 230 232 / 0.06)</code></div></div>
+<div class="swatch"><i style="background:var(--color-result-green)"></i><div>result-green<code class="light">#2f6a2a</code><code class="dark">#6fbf6a</code></div></div>
+<div class="swatch"><i style="background:var(--color-result-red)"></i><div>result-red<code class="light">#a8321e</code><code class="dark">#f08a6e</code></div></div>
+<div class="swatch"><i style="background:var(--color-gradient-from)"></i><div>gradient-from<code class="light">#4a2a55</code><code class="dark">#4a2a55</code></div></div>
+<div class="swatch"><i style="background:var(--color-gradient-to)"></i><div>gradient-to<code class="light">#a44562</code><code class="dark">#a44562</code></div></div>
+<div class="swatch"><i style="background:var(--color-on-gradient)"></i><div>on-gradient<code class="light">#ffffff</code><code class="dark">#ffffff</code></div></div>
+<div class="swatch"><i style="background:var(--color-edge-from)"></i><div>edge-from<code class="light">#4a2a55</code><code class="dark">#c9a2d6</code></div></div>
+<div class="swatch"><i style="background:var(--color-edge-to)"></i><div>edge-to<code class="light">#a44562</code><code class="dark">#e891a6</code></div></div>
+<div class="swatch"><i style="background:var(--color-rim)"></i><div>rim<code class="light">#8b7b69</code><code class="dark">#4a443b</code></div></div>
+</div><p><a href="tokens.css">CSS variables</a> · <a href="tokens.json">JSON tokens and identity gradients</a></p></section>
+<section id="type"><h2>Public Sans</h2><p>Use sentence case and tabular figures for comparable measurements. Each row lists desktop/mobile size, weight and line height.</p><div class="typerow"><span style="font-size:var(--text-32);font-weight:600;line-height:var(--text-32--line-height)">Plot lookup</span><small>Page title · 32/34 px · 600 · 1.15×</small></div><div class="typerow"><span style="font-size:var(--text-24);font-weight:600;line-height:var(--text-24--line-height)">Forest evidence</span><small>Section · 24/26 px · 600 · 1.2×</small></div><div class="typerow"><span style="font-size:var(--text-17);font-weight:600;line-height:var(--text-17--line-height)">Tree cover in 2020</span><small>Panel heading · 17/18 px · 600 · 1.3×</small></div><div class="typerow"><span style="font-size:var(--text-15);font-weight:400;line-height:var(--text-15--line-height)">Read the mapped area alongside its source.</span><small>Body · 15/16 px · 400 · 1.5×</small></div><div class="typerow"><span style="font-size:var(--text-13);font-weight:500;line-height:var(--text-13--line-height)">Check plot file</span><small>Control or value · 13/14 px · 500 · 1.45×</small></div><div class="typerow"><span style="font-size:var(--text-12);font-weight:500;line-height:var(--text-12--line-height)">Source and coverage</span><small>Caption or label · 12/13 px · 500 · 1.4×</small></div></section>
+<section id="actions"><h2>Controls and states</h2><p>Give the current task one filled action. Save or print takes the outline tier. Use a neutral border for utilities and a bare label for a reversible action.</p><div class="demo"><label for="plot">Plot name</label><input id="plot" value="West parcel" aria-describedby="hint"><small id="hint">Example workspace · edit the name to try the controls.</small><div class="actions"><button class="primary" id="check">Check plot</button><button class="outline" id="save">Save example</button><button class="grey" id="reset">Reset</button><button class="bare" id="clear">Clear</button></div><output id="state" aria-live="polite">Ready to check.</output></div><p>Hover, press and tab through the controls. Clearing the field disables the main action. Focus uses a visible ring. Status messages stay beside the input.</p></section>
+<section id="evidence"><h2>Reading an evidence panel</h2><div class="demo report"><div class="kicker">Illustrative plot · sample values</div><h3>West parcel</h3><p class="reading">Tree-cover loss since 2021: Hansen map <strong>0.42 ha</strong></p><dl><dt>Plot area</dt><dd>8.40 ha</dd><dt>Map coverage</dt><dd>Whole plot</dd></dl><details><summary>Sources and method</summary><p>The Hansen layer records mapped tree-cover loss. The JRC layer describes forest cover in 2020. Show each observation with its date and coverage.</p></details></div><p>Red accompanies measured loss. Green requires a fully covered plot with no mapped loss. Partial coverage without detected loss and missing readings use explicit neutral labels. JRC’s baseline is always neutral.</p></section>
+<section id="parcel"><h2>Parcel and coverage</h2><div class="pair"><figure class="map"><svg role="img" aria-label="Illustrative parcel with a three-pixel boundary and transparent accent fill" viewBox="0 0 360 140"><g fill="none" stroke="var(--color-line)" stroke-width="2"><path d="M0 12L124 29 152 0M124 29L93 110 0 88M93 110l80 30M124 29l92 34 89-63M216 63l38 77M216 63l144 38M33 0L0 47M310 140l50-20"/></g><path d="M131 40l65 25 13 28-55 30-49-20z" fill="var(--color-accent)" fill-opacity=".12" stroke="var(--color-accent)" stroke-width="3"/></svg><figcaption>Selected parcel · schematic</figcaption></figure><div><h3>Separate the boundary from the finding</h3><p>The 3 px accent line marks the area the user selected. Pair the map with a text reading, source, date and coverage. Keep the measurement visible when the map is unavailable.</p></div></div></section><section id="icons"><h2>Interface icons</h2><p>24-unit grid, 1.75-unit strokes, rounded caps and joins. Render at 16 px beside text. Each link opens the editable SVG. Give icon-only controls an action name and a keyboard-accessible tooltip.</p><div class="glyphs"><a class="glyph" href="icons/Sun.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" />
+    <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></svg><span>Sun</span></a>
+<a class="glyph" href="icons/Moon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></svg><span>Moon</span></a>
+<a class="glyph" href="icons/Monitor.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="11" rx="1.5" />
+    <path d="M12 16v3.5M8.5 19.5h7" /></svg><span>Monitor</span></a>
+<a class="glyph" href="icons/PinIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z" />
+    <circle cx="12" cy="10.5" r="2.25" /></svg><span>Pin</span></a>
+<a class="glyph" href="icons/FileCheckIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5" />
+    <path d="m9 14.5 2 2 4-4" /></svg><span>FileCheck</span></a>
+<a class="glyph" href="icons/BookIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5V19c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5z" />
+    <path d="M12 6v13.5" /></svg><span>Book</span></a>
+<a class="glyph" href="icons/InfoIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8h.01" /></svg><span>Info</span></a>
+<a class="glyph" href="icons/MenuIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg><span>Menu</span></a>
+<a class="glyph" href="icons/CloseIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18" /></svg><span>Close</span></a>
+<a class="glyph" href="icons/OutlineIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.83 2.38a2 2 0 0 1 2.34 0l8 5.74a2 2 0 0 1 .73 2.25l-3.04 9.26a2 2 0 0 1-1.9 1.37H7.04a2 2 0 0 1-1.9-1.37L2.1 10.37a2 2 0 0 1 .73-2.25z" /></svg><span>Outline</span></a>
+<a class="glyph" href="icons/CircleIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /></svg><span>Circle</span></a>
+<a class="glyph" href="icons/PointerIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 12.586 19 19" />
+    <path d="M3.688 3.037a.497.497 0 0 0-.651.651l6.5 15.999a.501.501 0 0 0 .947-.062l1.569-6.083a2 2 0 0 1 1.448-1.479l6.124-1.579a.5.5 0 0 0 .063-.947z" /></svg><span>Pointer</span></a>
+<a class="glyph" href="icons/ChevronIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg><span>Chevron</span></a>
+<a class="glyph" href="icons/AlertIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+    <path d="M12 9v4" />
+    <path d="M12 17h.01" /></svg><span>Alert</span></a>
+<a class="glyph" href="icons/ScanIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2" />
+    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+    <path d="M7 21H5a2 2 0 0 1-2-2v-2" /></svg><span>Scan</span></a>
+<a class="glyph" href="icons/LayersIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+    <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+    <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></svg><span>Layers</span></a>
+<a class="glyph" href="icons/GlobeIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+    <path d="M2 12h20" /></svg><span>Globe</span></a>
+<a class="glyph" href="icons/ScaleIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+    <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+    <path d="M7 21h10" />
+    <path d="M12 3v18" />
+    <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></svg><span>Scale</span></a>
+<a class="glyph" href="icons/TreeIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19a4 4 0 0 1-2.24-7.32A3.5 3.5 0 0 1 9 6.03V6a3 3 0 1 1 6 0v.04a3.5 3.5 0 0 1 3.24 5.65A4 4 0 0 1 16 19Z" />
+    <path d="M12 19v3" /></svg><span>Tree</span></a>
+<a class="glyph" href="icons/ChartIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 17V9" />
+    <path d="M18 17V5" />
+    <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+    <path d="M8 17v-3" /></svg><span>Chart</span></a>
+<a class="glyph" href="icons/ImageIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+    <circle cx="9" cy="9" r="2" />
+    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg><span>Image</span></a>
+<a class="glyph" href="icons/WrenchIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg><span>Wrench</span></a>
+<a class="glyph" href="icons/PrinterIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+    <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+    <rect x="6" y="14" width="12" height="8" rx="1" /></svg><span>Printer</span></a>
+<a class="glyph" href="icons/UsersIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg><span>Users</span></a>
+<a class="glyph" href="icons/LockIcon.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+    <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><span>Lock</span></a>
+</div><p><a href="icons/NOTICE.txt">Icon attribution</a> · <a href="Public-Sans-LICENSE.md">Font license</a></p></section></main>
+<script>
+const el = id => document.getElementById(id);
+function theme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  el("theme").setAttribute("aria-pressed", String(dark));
+}
+theme(matchMedia("(prefers-color-scheme: dark)").matches);
+el("theme").onclick = () => theme(document.documentElement.dataset.theme !== "dark");
+function sync(message) {
+  el("check").disabled = el("save").disabled = !el("plot").value.trim();
+  el("state").textContent = message;
+}
+el("plot").oninput = () => sync(el("plot").value.trim() ? "Ready to check." : "Enter a plot name.");
+el("clear").onclick = () => { el("plot").value = ""; sync("Enter a plot name."); el("plot").focus(); };
+el("reset").onclick = () => { el("plot").value = "West parcel"; sync("Ready to check."); };
+el("check").onclick = () => sync("Example check complete for " + el("plot").value.trim() + ".");
+el("save").onclick = () => sync("Example saved for this demonstration.");
+</script></html>
