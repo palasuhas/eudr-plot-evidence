@@ -30,13 +30,33 @@ the tool's own help before it is typed.
 | 2 | The fence file | blocked by 1 | — |
 | 3 | The commit check on the laptop | not started | — |
 | 4 | The alarm on GitHub | blocked by 3 | — |
-| 5 | GitHub's rule on `main` | not started; the owner's | — |
+| 5 | GitHub's rule on `main` | done 2026-11-19 | DEP9-2 left open; GitHub's free plan was not asked |
 | 6 | The agent's smaller GitHub key | blocked by 4 and 5; the owner's | — |
 | 7 | The key box decision | blocked by 1 and plan 4's runs; the owner's | — |
 | 8 | The launch-key check | not started | — |
 | 9 | The pages corrected | blocked by 2 to 8, 10 and 11 | — |
 | 10 | The `vercel` tool signed out | blocked: plan 4's unattended runs (checked 2026-11-18); the owner's | — |
 | 11 | The Neon tool no longer reaches the live database | not started; sign-out chosen, done right after submission (owner, 2026-11-19); the owner's | — |
+
+## Progress notes
+
+### Task 5, 2026-11-19
+
+- The owner made the branch ruleset **Protect main** in GitHub's settings: Active, target the
+  default branch, empty bypass list, rules *Restrict deletions* and *Block force pushes* only.
+  GitHub showed no upgrade note on this private repository on the free plan, so P7D-10 did not
+  apply. `gh api .../rulesets/<id>` reads it back exactly so.
+- Proven on two throwaway branches made at `main`'s commit, with `fence-test-covered` added to the
+  rule for the test: a force-push of an older commit and a deletion were both refused on it ("push
+  declined due to repository rule violations") and both went through on `fence-test-free`. The
+  owner then took the pattern off, the rule reads back as covering the default branch only, and
+  both branches are deleted. `main` was not touched.
+- A normal docs push to `main` went through afterwards: the commit recording this note.
+- DEP9-2 (a pull request for `.github/workflows/`): not done. A branch ruleset targets branches,
+  not files, as far as the session knows; not checked whether a push ruleset would do it on this
+  plan. Left open.
+- Not verified: that the rule stays enforced on the free plan beyond today; that the agent's admin
+  login cannot remove it, which only task 6 makes true.
 
 ## The tasks
 

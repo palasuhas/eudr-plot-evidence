@@ -106,10 +106,12 @@ is in [`archive/status.md`](archive/status.md).
   found nothing Critical or High; twelve fixes landed before the merge, and four items wait (below).
   **Every plan's tracker table is now lean** (owner, 2026-11-19): `# | Task | Status | Not
   verified`, each record moved word for word under *Progress notes*.
-- **Plan 7,** stronger fences for the coding agent, approved 2026-11-18, nothing started. The owner's
-  tasks are 5 (GitHub's rule on `main`, which can start now) and 6, 7, 10 and 11, which wait. Its
-  open questions are whether the agent may read the key box, and how the Neon tool stops reaching
-  the live database (task 11, P7D-11). Its task 8, the launch-key check, also closes plan 4's
+- **Plan 7,** stronger fences for the coding agent, approved 2026-11-18. **Task 5 is done
+  (2026-11-19):** GitHub's ruleset *Protect main* refuses deleting `main` or overwriting its
+  history, with nobody able to bypass it, and was proven on a throwaway branch. The agent's login is
+  still an admin that could remove the rule until task 6. Task 11 signs the Neon tool out right
+  after submission (owner, 2026-11-19). The owner's tasks 6, 7 and 10 wait. Its open question is
+  whether the agent may read the key box. Its task 8, the launch-key check, also closes plan 4's
   task 21 step 8.
 - **Plan 8,** a menu of cheap AI models for the three AI helpers, so a person picks which model
   answers ([`plans/8-model-menu/`](plans/8-model-menu/model-menu.md)). Written and approved by the
@@ -145,7 +147,7 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 | 7 | Back after signing out may show the plot list (PR #12, S2) | Done: tested, does not reproduce, no fix (PR #14). |
 | 8 | Sign-in returns to the page it came from; no empty sign-in form when signed in (PR #12, N2 and N3) | Done: merged through PR #14, sign-up too. |
 | 9 | The owner reads the README and the architecture page (plan 4, task 22) | Graders read the README. The owner reads both before the push to the submission repo (owner, 2026-11-19). |
-| 10 | GitHub's rule on `main` (plan 7, task 5) | Ten minutes; stops anyone deleting or overwriting `main`'s history. |
+| 10 | GitHub's rule on `main` (plan 7, task 5) | Done: ruleset *Protect main*, proven, 2026-11-19. |
 | 11 | The three source pictures, then the review on a real screen and phone (plan 6, tasks 7 and 16) | The review needs the pictures first. |
 | 12 | The Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14) | The biggest new work; each needs the owner's words, and Settings needs a plan of its own. |
 | 13 | The rest of plan 7, stronger fences for the coding agent | Eleven tasks, several the owner's. |
