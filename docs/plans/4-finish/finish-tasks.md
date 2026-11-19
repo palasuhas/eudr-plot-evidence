@@ -376,7 +376,7 @@ its source (P4R-8); the download link withdrawn at once (P4R-12); and a number t
 
 Left for the owner: firewall rate limits on `/api/file-check` and `/api/spreadsheet` (FIN-SEC-L6);
 how the queue should use the shared request helper (P4R-6); whether to drop the unused `too-large`
-rule (P4R-11). Both done on `fix/pr12-open-items`, 2026-11-19: the queue sends through `send.ts`'s
+rule (P4R-11). Both done on `fix/pr12-open-items`, 2026-11-19, merged through PR #14 at `e5a995d`: the queue sends through `send.ts`'s
 `post`, the helper `send` is built on (`send.test.mjs`); the `too-large` rule is dropped, since Deforest Lens
 refuses a file over about 4 MB before the EU's 25 MB could apply, and a check now fails on any rule
 the file check never reports (`eu-file-rules.test.mjs`). Left by choice, optional: shared copies of the line types and property names

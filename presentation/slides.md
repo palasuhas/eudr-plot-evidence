@@ -192,7 +192,7 @@ EV-1, EV-2: a few percent of a plot put in a neighbouring year.
 </v-clicks>
 
 <!--
-Sources: src/lib/ai.ts and plan 4 Q22; plan 8's trial.md (on plan/model-menu); README; CLAUDE.md; docs/plans/.
+Sources: src/lib/ai.ts and plan 4 Q22; plan 8's trial.md; README; CLAUDE.md; docs/plans/.
 -->
 
 ---
