@@ -90,7 +90,7 @@ is in [`archive/status.md`](archive/status.md).
   delete dialog with Cancel first, a reading width, and a page for a wrong address. A diff review of
   task 10 found two faults, both fixed and checked: the first account-delete dialog showed no words,
   and on a phone Cancel closed the plot. Not verified: the new words of task 10, which the owner has
-  not approved; 768 to 1023 wide; a screen reader; a real phone. `plan/redesign` is not pushed.
+  not approved; 768 to 1023 wide; a screen reader; a real phone. `plan/redesign` is pushed and waiting in [PR #12](https://github.com/palasuhas/eudr-plot-evidence/pull/12).
   **Every plan's tracker table is now lean** (owner, 2026-11-19): `# | Task | Status | Not
   verified`, each record moved word for word under *Progress notes*.
 - **Plan 7,** stronger fences for the coding agent, approved 2026-11-18, nothing started. The owner's
