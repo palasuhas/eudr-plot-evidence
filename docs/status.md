@@ -275,8 +275,10 @@ Waiting on the owner:
 - **The owner's next steps:** (production's compute was restarted the same day and the site
   answered at once; the sign-up limit and Bot Protection in Log mode were added too, and GitHub's
   pinned-actions rule is on); task 10's backup ran on demand and its test restore matched (its first scheduled run is
-  tonight); then task 24 (known plots on the live site, after which Bot Protection goes to Challenge) and task 25 (the talk), before
-  24 November. Task 21's step 8 waits on plan 7's task 8. `.env.local` holds only dev owner
+  tonight); task 24 is done on `plan/finish` (2026-11-19): ten made-up plots looked up on the live site agree with
+  the JRC and Hansen viewers' own layers on all ten, with the EU files, the AI three times, row security
+  and delete my data, in [`evaluation.md`](evaluation.md); then Bot Protection goes to Challenge, the owner
+  hand-checks three plots, and task 25 (the talk), before 24 November. Task 21's step 8 waits on plan 7's task 8. `.env.local` holds only dev owner
   strings (`DEV_LOCAL_`, `DEV_MAIN_`, `DEV_PREVIEW_OWNER_URL`), so no script has a default
   database. This machine has the Vercel, Neon and GitHub CLIs signed in; older notes below that
   say otherwise are out of date. Not verified: the AI's live answers were read only by a session,
