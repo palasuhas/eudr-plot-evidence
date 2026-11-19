@@ -60,8 +60,8 @@ is in [`archive/status.md`](archive/status.md).
   approved the palette and the new words in chat on 2026-11-16 (Q1 to Q12), and every review point
   P5R-1 to P5R-21 is fixed or closed.** [PR #5](https://github.com/palasuhas/eudr-plot-evidence/pull/5)
   was reviewed the same day (P5D, CR5, P5S, DEP5; every finding fixed, or left for later by the
-  owner, as plan 5's task list records) and squash-merged at `27c2bb3`. Task 6 waits for plan
-  4's sign-in and saved plots. No package was added. A ChatGPT brief for a brand kit and
+  owner, as plan 5's task list records) and squash-merged at `27c2bb3`. Task 6 was built on
+  2026-11-19 as plan 6's task 10, on `plan/redesign`, not merged into `main`. No package was added. A ChatGPT brief for a brand kit and
   page mockups, with ten screenshots of the branch at `a9ec3d5`, is in
   [`plans/5-interface/chatgpt-design-brief/`](plans/5-interface/chatgpt-design-brief/). ChatGPT's 40
   mockups came back the same day, and [plan 6](plans/6-redesign/redesign.md) was written from the
@@ -83,10 +83,16 @@ is in [`archive/status.md`](archive/status.md).
   as P6V- in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16).
   The plot, spot and country results read word for word as before the redesign, against the live
   JRC server, and the phone check passed live. The owner approved the colours from screenshots of
-  the final build, not on the live app. Tasks 7, 12 to 16 wait on the owner; tasks 10 and 11
-  can be built now that plan 4 is on `main`. **The About page's words were approved by the owner
-  on 2026-11-18** with four changes, in
-  [`plans/6-redesign/about-words.md`](plans/6-redesign/about-words.md).
+  the final build, not on the live app. Tasks 7, 12 to 16 wait on the owner. **Tasks 11 and 10
+  were built on 2026-11-19, on `plan/redesign`, not merged into `main`:** the About page, in the
+  words the owner approved on 2026-11-18 ([`about-words.md`](plans/6-redesign/about-words.md)); and,
+  with plan 5's task 6, My plots as a searchable table beside a reading pane, sign-in as a card, one
+  delete dialog with Cancel first, a reading width, and a page for a wrong address. A diff review of
+  task 10 found two faults, both fixed and checked: the first account-delete dialog showed no words,
+  and on a phone Cancel closed the plot. Not verified: the new words of task 10, which the owner has
+  not approved; 768 to 1023 wide; a screen reader; a real phone. `plan/redesign` is not pushed.
+  **Every plan's tracker table is now lean** (owner, 2026-11-19): `# | Task | Status | Not
+  verified`, each record moved word for word under *Progress notes*.
 - **Plan 7,** stronger fences for the coding agent, approved 2026-11-18, nothing started. The owner's
   tasks are 5 (GitHub's rule on `main`, which can start now) and 6, 7, 10 and 11, which wait. Its
   open questions are whether the agent may read the key box, and how the Neon tool stops reaching
