@@ -23,7 +23,7 @@
  *   The terms were read on 2026-11-18 (plan 4, task 9's row): Neon's DPA page, updated
  *   14 October 2026; Neon's terms, updated 14 October 2026; Vercel's DPA, updated 17 March 2026;
  *   Vercel's terms, updated 19 October 2026. A change to any of them is not followed automatically.
- *   The facts about S3 itself come from the code: migrations 0001 to 0007, src/lib/auth.ts,
+ *   The facts about S3 itself come from the code: migrations 0001 to 0009, src/lib/auth.ts,
  *   src/lib/storage.ts, .github/workflows/backup.yml and db/jobs/erase-inactive.mjs.
  *   Neon's "S3 compatibility" page says DeleteObject soft-deletes; how long a soft-deleted file
  *   stays recoverable is not stated, and the owner is asking Neon (PR #10 review, SA10-6).
@@ -51,7 +51,8 @@ export default function Privacy() {
       <h1 className="text-24 font-semibold">{PRIVACY}</h1>
       <p className={P}>
         You can look up plots, check files and read the maps without an account. Then S3 keeps
-        nothing about you or your plots once it has answered.
+        nothing about you or your plots once it has answered, except, for a short while, a count of
+        sign-in or sign-up attempts from your internet address if you try one.
       </p>
 
       <h2 className={H2}>What is kept if you make an account</h2>
