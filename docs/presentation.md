@@ -86,7 +86,8 @@ Ten minutes, about one minute a slide, with the live demo the longest part.
   corrected in a downloaded copy.
 - Save plots with an account, and print a one-page evidence sheet with every source and the date.
 - Three AI helpers for signed-in people: explain a file's errors, find a spreadsheet's location
-  columns, and sum up a plot. Every AI text is labelled AI-generated.
+  columns, and sum up a plot. A person picks which AI model answers from a short menu. Every AI
+  text is labelled AI-generated.
 
 ## 5. Live demo
 
@@ -145,7 +146,6 @@ All from `docs/evaluation.md`, run on the live site on 2026-11-19.
 
 ## 9. What's next
 
-- A menu of cheap AI models, so a person can pick which one answers (plan 8, under way).
 - Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14).
 - Stronger limits on the coding agent (plan 7).
 - Real users: so far nobody but the builder has used the live pages.
@@ -154,6 +154,6 @@ All from `docs/evaluation.md`, run on the live site on 2026-11-19.
 
 - The EUDR's application date is not in the outline: no doc here records it.
 - The brief's own page has not been re-read since the handbook was made (step 1).
-- The model menu (plan 8) went live on 2026-11-19 (PR #13), after this outline listed it under
-  "What's next"; slide 9 has not been changed for it.
+- The model menu (plan 8, PR #13) moved from "What's next" to section 4 on 2026-11-19 (owner);
+  it has not been seen on the live site.
 - Slide timings are estimates, not yet rehearsed.

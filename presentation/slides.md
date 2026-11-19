@@ -111,7 +111,7 @@ Every rule on the EU's own page. Faults with one right fix are corrected in a do
 <div class="card" v-click>
 
 ### Save, print, and ask the AI
-Accounts, saved plots, a one-page evidence sheet. Three AI helpers, each answer labelled **AI-generated**.
+Accounts, saved plots, a one-page evidence sheet. Three AI helpers, on a model the person picks, each answer labelled **AI-generated**.
 
 </div>
 </div>
@@ -201,7 +201,6 @@ Sources: src/lib/ai.ts and plan 4 Q22; plan 8's trial.md; README; CLAUDE.md; doc
 
 <v-clicks>
 
-- A **menu of cheap AI models**, so a person picks which one answers
 - **Next steps, Settings and Country overview** pages
 - **Stronger limits** on the coding agent
 - **Real users**: so far nobody but the builder has used the live pages
