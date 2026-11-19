@@ -352,29 +352,34 @@ branch and the branches made from it, not one bucket. Neon expires nothing by it
 deletion of a plot, an account or an unused account deletes its files in code, and a database
 restore does not bring back files, nor does the nightly backup copy them.
 
-## The presentation's slides are Slidev, in a folder of their own
+## The presentation's slides are a PowerPoint built by a script, in a folder of their own
 
-**Decision.** Added 2026-11-19, as the owner chose that day (plan 4, task 25). The presentation's
-slides are written in Slidev, in `presentation/`, with its own `package.json` and lockfile. Nothing
-in it is part of the app: the app's build, checks and Vercel deployment never read that folder.
+**Decision.** Added 2026-11-19, as the owner chose that day (plan 4, task 25), and changed the same
+evening: the owner first picked Slidev, then asked for the deck to be redone as PowerPoint in the
+approved brand kit, and for Slidev to be removed. `presentation/build-deck.cjs` writes
+`presentation/deforest-lens.pptx` with pptxgenjs, from the approved outline in
+`docs/presentation.md`. The folder has its own `package.json` and lockfile. Nothing in it is part of
+the app: the app's build, checks and Vercel deployment never read that folder.
 
-**Why.** The owner picked Slidev from three formats. Slides written as text live in git beside the
-outline they come from, so a figure can be traced from slide to outline to source. A folder of its
-own keeps Slidev's packages out of the app's install and out of anything deployed.
+**Why.** A PowerPoint file is what the course's showcase and any presenting computer open without
+setup, and it carries the brand kit's logos, colours and icons. Writing it from a script keeps the
+slides as text in git beside the outline, so a figure can still be traced from slide to outline to
+source, and a restyle is one rebuild. A folder of its own keeps the package out of the app's install.
 
-### @slidev/cli 53.1.0 and @slidev/theme-default 0.25.0
+### pptxgenjs 4.0.1
 
-- **Licence:** MIT, both.
-- **Maintained by a known publisher:** the Slidev project, github.com/slidevjs/slidev.
-- **npm audit:** 8 findings (4 low, 4 high) among its 720 packages, in `dompurify` and
-  `image-size`. Not fixed: they run only on this laptop while the slides are shown, on the
-  slides' own text and pictures.
-- **Install scripts:** only `fsevents`, which installs on macOS only.
-- **Pinned:** exact versions in `presentation/package.json`, with the lockfile. 53.1.0 was
-  published 2026-11-05.
+- **Licence:** MIT.
+- **Maintained by a known publisher:** gitbrent/PptxGenJS on GitHub, the common library for writing
+  PowerPoint files from JavaScript.
+- **npm audit:** 2 high findings, both in `image-size` (loops on crafted JXL, HEIF or ICNS images).
+  Not fixed: the script only reads the brand kit's own PNG and SVG files, on this laptop.
+- **Install scripts:** none.
+- **Pinned:** the exact version in `presentation/package.json`, with the lockfile. 4.0.1 was
+  published 2025-06-26.
 
-**Cost.** 720 packages to show nine slides, kept apart from the app. Anyone who edits the slides
-needs `npm ci` inside `presentation/` first.
+**Cost.** 19 packages. The deck's font is Public Sans, so the computer that shows it needs Public
+Sans installed, or PowerPoint swaps in another font and the text may wrap differently. Anyone who
+edits the slides runs `npm ci`, then `npm run build`, inside `presentation/`.
 
 ## One shape for one idea
 

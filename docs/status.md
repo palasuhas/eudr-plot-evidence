@@ -51,7 +51,9 @@ is in [`archive/status.md`](archive/status.md).
   table; its first scheduled run is 02:30 UTC on 2026-11-20. A restore needs the three roles made
   first and Neon's two `cloud_admin` default-privilege entries skipped (plan 4, task 10).
 - **Plan 4** (`plan/finish`): tasks 1–24 and 26–29 done and merged; task 25 (the presentation) started:
-  outline approved and slides built in Slidev on `task/finish/25-presentation`, not rehearsed;
+  outline approved; the slides rebuilt the evening of 2026-11-19 as a PowerPoint in the approved
+  brand kit (`presentation/deforest-lens.pptx` on `task/finish/25-presentation`, Slidev removed),
+  needing Public Sans installed to show as designed, not rehearsed;
   task 21's step 8 waits on plan 7's task 8. [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
 - **Plan 5, the interface:** one workspace with a rail, the map and a reading pane, a pistachio
   palette measured from photographs, Public Sans, and Odyss's design system without its look. It is
@@ -155,8 +157,8 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 
 Waiting on the owner:
 
-- **The presentation** (plan 4, task 25): brief re-read and outline approved (2026-11-19); run
-  through the slides, the brag video, revoke the preview bypass secret, upload to the showcase, present before
+- **The presentation** (plan 4, task 25): brief re-read and outline approved (2026-11-19); install
+  Public Sans, run through the PowerPoint deck, the brag video, revoke the preview bypass secret, upload to the showcase, present before
   24 November.
 - Plan 4: ask Neon how long a soft-deleted file stays recoverable (SA10-6); read
   the README and the architecture page (task 22). The wrap-up's P4R-6 and P4R-11 shipped in PR #14.
