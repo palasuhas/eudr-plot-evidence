@@ -123,6 +123,23 @@ test('an AI that fails or answers nothing shows a sentence, not an error page', 
   assert.equal((await aiRoute(request(EXPLAIN), { post: empty, count: signedIn })).status, 502)
 })
 
+test('without the AI key a request is not counted and shows a sentence, beside the key counting it (RVF-W4)', async () => {
+  const { post } = recorded(PLAIN)
+  let counted = 0
+  const count = async () => { counted++; return true }
+  delete process.env.OPENROUTER_API_KEY
+  try {
+    const reply = await aiRoute(request(EXPLAIN), { post, count })
+    assert.equal(reply.status, 502)
+    assert.equal(typeof reply.body.error, 'string')
+    assert.equal(counted, 0, 'nothing counted without the key')
+  } finally {
+    process.env.OPENROUTER_API_KEY = 'test-only'
+  }
+  assert.equal((await aiRoute(request(EXPLAIN), { post, count })).status, 200)
+  assert.equal(counted, 1, 'counted once with the key')
+})
+
 /* s12, task 17: task 13's messy German CSV, described by code, with recorded suggestions. */
 const { readCsv, describe } = await import('@/lib/spreadsheet')
 const MESSY = [

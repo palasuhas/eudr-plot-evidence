@@ -146,7 +146,7 @@ export function columnsInput(value: unknown): ColumnsInput | null {
 }
 
 /* Spreadsheet letters: A to Z, then AA, AB and on. */
-export const letter = (i: number): string => (i < 26 ? '' : letter(Math.floor(i / 26) - 1)) + String.fromCharCode(65 + (i % 26))
+const letter = (i: number): string => (i < 26 ? '' : letter(Math.floor(i / 26) - 1)) + String.fromCharCode(65 + (i % 26))
 
 export function columnsMessages({ columns }: ColumnsInput) {
   const list = columns
@@ -282,6 +282,11 @@ export async function aiRoute(request: Request, { post = fetch, count = h => asS
   const job = typeof body.job === 'string' && Object.hasOwn(JOBS, body.job) ? (body.job as Job) : null
   const input = job && JOBS[job].input(body.input)
   if (!job || !input) return refuse(400, AI_BAD_REQUEST)
+  /* Before counting, so a deploy without the key spends nobody's daily allowance (RVF-W4). */
+  if (!process.env.OPENROUTER_API_KEY) {
+    console.error('ai: OPENROUTER_API_KEY is not set')
+    return refuse(502, AI_FAILED)
+  }
 
   const counted = await count(request.headers)
   if (counted === null) return refuse(401, AI_NEEDS_ACCOUNT_SENTENCE)

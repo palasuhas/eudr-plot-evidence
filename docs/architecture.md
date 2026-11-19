@@ -176,9 +176,10 @@ flowchart TB
     asuser -- "app_user: rows whose id matches" --> appdb
     save --> bucket
     plots --> bucket
-    auth -- "deleting an account deletes its files first" --> bucket
+    auth -- "deleting an account deletes its files, before and after" --> bucket
     ai --> openrouter
-    nightly -- "owner's login, direct" --> authdb
+    nightly -- "owner's login, direct: the backup" --> authdb
+    nightly -- "account_eraser: the erasure" --> authdb
     nightly --> appdb
     nightly --> r2
     nightly --> bucket

@@ -54,7 +54,7 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3'
 
-export const BUCKET = 'uploads'
+const BUCKET = 'uploads'
 
 let client: S3Client | undefined
 function s3() {

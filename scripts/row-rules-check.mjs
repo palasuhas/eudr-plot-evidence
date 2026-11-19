@@ -13,7 +13,7 @@
  *   - Connects as app_user over Neon's pooler (APP_DATABASE_URL), through src/lib/db.ts's asUser,
  *     and first checks that it really is app_user, over the pooler, unable to bypass the row rules.
  *   - User A saves a plot and a result and reads them back (the controls); user B cannot read,
- *     change, delete or claim either; nobody can edit a saved result; an AI-call count goes up but
+ *     change, delete or claim either; nobody can edit a saved plot or result; an AI-call count goes up but
  *     never down and is never deleted; an error inside asUser undoes everything; an empty id is
  *     refused; a query outside asUser sees nothing; A's id never shows up in a later transaction.
  *   - A and B are two throwaway accounts it makes through the sign-in role (AUTH_DATABASE_URL),
@@ -46,6 +46,7 @@
  * → ../src/lib/db.ts
  * → ../db/migrations/0001_first.sql
  * → ../db/migrations/0004_results_unchangeable.sql
+ * → ../db/migrations/0009_plots_unchangeable.sql
  * → ../docs/plans/4-finish/finish-tasks.md
  */
 import { randomUUID } from 'node:crypto'
@@ -99,8 +100,10 @@ try {
 
   const seen = await asUser(B, c => c.query('select 1 from app.plots where id = $1', [id]))
   report(seen.rowCount === 0, 'B cannot read A\'s plot')
-  const changed = await asUser(B, c => c.query("update app.plots set name = 'taken' where id = $1", [id]))
-  report(changed.rowCount === 0, 'B cannot change A\'s plot')
+  const changed = await refusal(asUser(B, c => c.query("update app.plots set name = 'taken' where id = $1", [id])))
+  report(changed === '42501', `B cannot change A's plot (refused: ${changed})`)
+  const renamed = await refusal(asUser(A, c => c.query("update app.plots set name = 'renamed' where id = $1", [id])))
+  report(renamed === '42501', `nobody can edit a saved plot, not even its owner (refused: ${renamed})`)
   const removed = await asUser(B, c => c.query('delete from app.plots where id = $1', [id]))
   report(removed.rowCount === 0, 'B cannot delete A\'s plot')
   const claimed = await refusal(asUser(B, c => c.query(
