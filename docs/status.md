@@ -102,6 +102,10 @@ is in [`archive/status.md`](archive/status.md).
   open questions are whether the agent may read the key box, and how the Neon tool stops reaching
   the live database (task 11, P7D-11). Its task 8, the launch-key check, also closes plan 4's
   task 21 step 8.
+- **Plan 8,** a menu of cheap AI models for the three AI helpers, so a person picks which model
+  answers ([`plans/8-model-menu/`](plans/8-model-menu/model-menu.md)). Written and approved by the
+  owner 2026-11-19, to land before the presentation; task 1, the live trial of cheap models, handed
+  to its own session the same day.
 - **This machine:** `.env.local` holds only dev owner strings (`DEV_LOCAL_OWNER_URL`,
   `DEV_MAIN_OWNER_URL`, `DEV_PREVIEW_OWNER_URL`), so no script has a default database; a run passes
   one as `OWNER_DATABASE_URL`. The Vercel, Neon and GitHub CLIs are signed in. Commits are signed as
