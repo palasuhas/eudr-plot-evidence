@@ -181,8 +181,10 @@ Waiting on the owner:
   `main` (owner, keeping P7D-1). The agent shares the owner's admin login, so it could bypass too
   until plan 7's task 6.
 - From plan 1, settled by the owner on 2026-11-19: Vercel's free plan is fine, and the code goes to
-  the owner's submission repo, `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`, only when the owner
-  says go (owner, 2026-11-19: not yet). The third-party PDFs and handbooks go too (owner,
+  the owner's submission repo, `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`, on the owner's word.
+  **First submitted 2026-11-20** from `main` as of the commit that added this line, with its whole
+  history, merged with the submission repo's own `CAP_afa.md`. The owner will ask for a resubmit
+  once the running sessions land. The third-party PDFs and handbooks go too (owner,
   2026-11-19). The README now maps the work to the brief's Case 2 steps and evaluation criteria.
 - Left from PR #14's review: the rail's Sign in link returns to a saved plot's newest result, not the
   one open (CR14-1); three places still send JSON by hand rather than through `post` (PR14-6).
