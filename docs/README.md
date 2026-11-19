@@ -48,7 +48,7 @@ Every choice with a cost has a decisions entry. The files in [`decisions/`](deci
 |---|---|
 | How sessions work, what gets written down, what is never touched | [`decisions/process.md`](decisions/process.md) |
 | What the code may look like, and how a check proves anything | [`decisions/code.md`](decisions/code.md) |
-| How the app's parts fit together, in diagrams | [`architecture.md`](architecture.md), drawn from plan 2, checked against the built code, and redrawn on 2026-11-17 for the three pages and file uploads |
+| How the app's parts fit together, in diagrams | [`architecture.md`](architecture.md), drawn from plan 2, checked against the built code, and redrawn on 2026-11-17 for the three pages and file upload, and on 2026-11-18 for accounts, the database and sign-in (plan 4, task 22) |
 | What a coding agent can reach, and what stops it | [`agent-access.md`](agent-access.md), checked on `main` on 2026-11-18 |
 | Both of the above as one picture page, for a non-technical reader | [`inside-s3.html`](inside-s3.html), a copy of the private [Inside S3](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) page, redrawn on 2026-11-18 as a house, a key rack and a fence game; open it in a browser |
 | Where this project changed the kit's rules, and why | [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md) |
@@ -82,7 +82,7 @@ record for a rule. Read it for the argument, not for the rule.
 | [`reference/theme-light.md`](reference/theme-light.md), [`reference/theme-dark.md`](reference/theme-dark.md) | Two real applications sampled pixel by pixel, and the rules that fall out. Source material about other apps; it makes no claim about this one. |
 | [`reference/type-and-space.md`](reference/type-and-space.md) | Four shipped design systems read out of the live DOM: type scale, leading, tracking, control height, spacing. Same disclaimer. |
 | [`reference/UI_LIBRARIES_AND_REDESIGN_RESEARCH_V2.md`](reference/UI_LIBRARIES_AND_REDESIGN_RESEARCH_V2.md) | Free UI libraries judged for another of the owner's apps, 2026-11-13, added by the owner as source material. Re-judged for this app in [`plans/5-interface/libraries.md`](plans/5-interface/libraries.md). Its companion PDF sits beside it and is the same file as the one in `4_Tool Guides/`. |
-| [`reference/nextjs.md`](reference/nextjs.md) | The pinned index of the Next.js 16.4.3 docs bundled with the installed package, naming the page for each topic. Rebuilt when `next` is upgraded. |
+| [`reference/nextjs.md`](reference/nextjs.md) | The pinned index of the Next.js 16.4.6 docs bundled with the installed package, naming the page for each topic. Rebuilt when `next` is upgraded. |
 
 ---
 

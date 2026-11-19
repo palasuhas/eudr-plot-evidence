@@ -11,6 +11,9 @@
  *     three EU pages.
  *   - No sentence holds a verdict word such as "valid", "accepted", "pass" or "fail", and the
  *     word test is shown catching a planted one, so a test that caught nothing would fail.
+ *   - No sentence holds a number word, such as "two" or "first": "Explain in plain words" hands
+ *     these sentences to the AI, which copies such words, and S3 then refuses its answer (plan 4,
+ *     Q22). Digits stay where the EU's own limit needs them.
  *   - The EU's four example files are present and read as JSON.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -26,6 +29,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { EU_FILE_RULES, EU_PAGES } from '@/lib/eu-file-rules'
+import { refusal } from '@/lib/ai'
 
 const VERDICT = /\b(in)?valid|\baccept|\bcompliant|\bdeforestation-free|\bpass|\bfail|\bapproved|\blow risk/i
 const rules = Object.entries(EU_FILE_RULES)
@@ -47,6 +51,12 @@ test('no sentence reads as a verdict, and the test catches one that does', () =>
   assert.match('This file is valid.', VERDICT)
   assert.match('The file passes every rule.', VERDICT)
   for (const [code, { sentence }] of rules) assert.doesNotMatch(sentence, VERDICT, code)
+})
+
+test('no sentence holds a number word for the AI to copy, and the test catches one that does (Q22)', () => {
+  assert.equal(refusal('Repeat the first corner at the end.'), 'number word')
+  assert.equal(refusal('Repeat the starting corner at the end.'), null)
+  for (const [code, { sentence }] of rules) assert.notEqual(refusal(sentence.replace(/\d/g, '')), 'number word', `${code}: ${sentence}`)
 })
 
 test("the EU's four example files are present and read as JSON", () => {

@@ -8,17 +8,29 @@
  *
  * SUMMARY
  *
- *   - The app's name, then Look up a plot, Check a plot file, and Sources and method.
+ *   - The app's name, then Look up a plot, Check a plot file, My plots when signed in, and Sources
+ *     and method.
  *   - The current page is marked as every chosen thing is, a layer up and a medium weight, never
  *     by the accent, and says so to a screen reader.
- *   - At its foot, a note saying what the app is, and the theme switch.
+ *   - At its foot, "Sign in", or the signed-in account's email address, which opens the account
+ *     page, and "Sign out"; then the theme switch, the privacy page and a note on what the app is.
  *   - Below 768 pixels wide it folds into a drawer behind a menu button in a slim top bar, the
  *     browser's own pop-over, closed by Escape, a tap outside or choosing a page.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   PAGES
- *     Saved plots joins when plan 4 builds it (plan 5, Q7), and the account with sign-in.
+ *     My plots joins after Check a plot file for a signed-in visitor only (plan 4, task 8, Q15): one
+ *     list, filtered (RV9-9).
+ *   account
+ *     Read on the server by the layout, from the session cookie Better Auth checked (../lib/
+ *     auth.ts); this component only shows it. Sign out posts to Better Auth's own route, then
+ *     refreshes, so the layout reads the cleared cookie. If
+ *     signing out fails, a sentence says so and the page stays put (RV9-10), rather than seeming
+ *     to sign out while the account stays signed in.
+ *   The drawer's line over the foot
+ *     Drawn above the account block, the top of the foot, as the mockup and the comment below
+ *     have it (RV9-12).
  *   current
  *     A page is current on its own address and below it, so a later /check/... stays marked.
  *   go, arrived
@@ -32,29 +44,41 @@
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { arrived, go } from "@/lib/transition";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookIcon, FileCheckIcon, GlyphButton, MenuIcon, PinIcon } from "./icons";
+import { BookIcon, FileCheckIcon, GlyphButton, MenuIcon, OutlineIcon, PinIcon } from "./icons";
 import { Note } from "./Note";
 import { ThemeToggle } from "./ThemeToggle";
-import { CHOSEN } from "./ui";
+import type { Account } from "./Account";
+import { CHOSEN, ERROR } from "./ui";
+import { MY_PLOTS, PRIVACY } from "@/lib/wording";
 
-const PAGES: { href: string; label: string; icon: ReactNode }[] = [
+const ALL_PAGES: { href: string; label: string; icon: ReactNode; signedInOnly?: true }[] = [
   { href: "/", label: "Look up a plot", icon: <PinIcon /> },
   { href: "/check", label: "Check a plot file", icon: <FileCheckIcon /> },
+  { href: "/plots", label: MY_PLOTS, icon: <OutlineIcon />, signedInOnly: true },
   { href: "/method", label: "Sources and method", icon: <BookIcon /> },
 ];
 
 const ROW = `flex h-control items-center gap-2.5 rounded-control px-2 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
 
-export function Rail() {
+export function Rail({ account }: { account: Account }) {
   const path = usePathname();
   const current = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   const drawer = useRef<HTMLElement>(null);
   const router = useRouter();
+  const PAGES = ALL_PAGES.filter((page) => account || !page.signedInOnly);
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const at = PAGES.findIndex(({ href }) => current(href));
+  const signOut = async () => {
+    const response = await fetch("/api/auth/sign-out", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => null);
+    setSignOutFailed(!response?.ok);
+    if (!response?.ok) return;
+    router.push("/");
+    router.refresh();
+  };
 
   useLayoutEffect(() => {
     arrived();
@@ -92,8 +116,32 @@ export function Rail() {
           </li>
         ))}
       </ul>
-      <div className={`mt-auto flex items-center gap-1 ${drawer ? "border-t border-line pt-3" : ""}`}>
+      <div className={`mt-auto flex flex-col gap-0.5 ${drawer ? "border-t border-line pt-3" : ""}`} data-account>
+        {account ? (
+          <>
+            <Link href="/account" aria-current={current("/account") ? "page" : undefined} className={`${ROW} min-w-0`} title={account.email}>
+              <span className="truncate">Signed in as {account.email}</span>
+            </Link>
+            <button type="button" onClick={signOut} className={`${ROW} text-left`}>
+              Sign out
+            </button>
+            {signOutFailed && (
+              <p role="alert" className={`${ERROR} px-2`} data-sign-out-failed>
+                Signing out did not work. Try again in a moment.
+              </p>
+            )}
+          </>
+        ) : (
+          <Link href="/sign-in" aria-current={current("/sign-in") ? "page" : undefined} className={ROW}>
+            Sign in
+          </Link>
+        )}
+      </div>
+      <div className="flex items-center gap-1">
         <ThemeToggle />
+        <Link href="/privacy" aria-current={current("/privacy") ? "page" : undefined} className={`${ROW} h-control-sm text-12`}>
+          {PRIVACY}
+        </Link>
         <Note name="About this app">
           What public forest maps say about a farm plot since the end of 2020, with every source
           named. It shows what each map says; the conclusion is yours.
@@ -116,7 +164,7 @@ export function Rail() {
         popover="auto"
         aria-label="Pages"
         data-drawer
-        className="fixed inset-y-0 left-0 m-0 hidden h-dvh w-72 flex-col gap-4 bg-canvas p-3 shadow-float open:flex md:hidden"
+        className="fixed inset-y-0 left-0 m-0 hidden h-dvh w-72 flex-col gap-4 overscroll-contain bg-canvas p-3 shadow-float open:flex md:hidden"
       >
         {contents(true)}
       </nav>

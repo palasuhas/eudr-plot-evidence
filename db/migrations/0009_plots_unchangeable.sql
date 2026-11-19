@@ -1,0 +1,25 @@
+-- ====================================================================================================
+-- PURPOSE
+--
+--   A saved plot's outline is what every one of its results was looked up against, so once saved it
+--   can be read or deleted but never edited, not even by a bug in the app.
+--
+-- SUMMARY
+--
+--   - app_user loses the right to update app.plots, as 0004 did for app.results.
+--   - Saving a new plot and deleting one ("delete my data") still work.
+--
+-- THE DETAIL, FOR DEVELOPERS
+--
+--   Why (security review finding SA23-2, owner 2026-11-19)
+--     0001 granted app_user update on plots. No code updates a plot, but the saved plot page shows
+--     each old result against the plot's current outline, so an edited outline would quietly change
+--     what every earlier result appears to say. A different outline is a new plot.
+--   Why a revoke and not a policy
+--     The same reason as 0004: one line, and it also stops an edit of the person's own rows.
+--
+-- → ../../scripts/row-rules-check.mjs
+-- → ../../docs/plans/4-finish/finish-tasks.md
+-- ====================================================================================================
+
+revoke update on app.plots from app_user;

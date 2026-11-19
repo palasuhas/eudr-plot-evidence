@@ -14,9 +14,10 @@
  * THE DETAIL, FOR DEVELOPERS
  *
  *   The last test reads db/migrations/*.sql as text, with whitespace collapsed: each `create table`
- *   (unlogged too) must name an app. or auth. table, so scripts/rls.mjs can see it, and must have a
- *   matching `alter table ... force row level security` in the same file. scripts/rls.mjs checks the
- *   real branch; this catches a gap before any branch sees it.
+ *   (unlogged too) must name an app. or auth. table, quoted or not (Better Auth's names are quoted),
+ *   so scripts/rls.mjs can see it, and must have a matching `alter table ... force row level
+ *   security` in the same file. scripts/rls.mjs checks the real branch; this catches a gap before
+ *   any branch sees it.
  *
  * → ./rls.mjs
  */
@@ -55,7 +56,7 @@ test('every table a migration creates has row-level security forced in the same 
   assert.ok(files.length > 0, 'no migration found')
   for (const file of files) {
     const sql = (await readFile(new URL(file, folder), 'utf8')).toLowerCase().replace(/\s+/g, ' ')
-    const tables = [...sql.matchAll(/create (?:unlogged )?table (?:if not exists )?((?:app|auth)\.\w+)/g)].map(m => m[1])
+    const tables = [...sql.matchAll(/create (?:unlogged )?table (?:if not exists )?((?:app|auth)\.(?:\w+|"\w+"))/g)].map(m => m[1])
     const created = sql.match(/create (?:unlogged )?table/g)?.length ?? 0
     assert.equal(tables.length, created, `${file}: a table outside app and auth, which scripts/rls.mjs would not see`)
     for (const table of tables) {

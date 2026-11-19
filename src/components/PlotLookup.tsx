@@ -17,6 +17,9 @@
  *   - A map that could not be reached says so on its own line; the others still show.
  *   - "Print evidence sheet" prints the result alone, with the outline, the date and time the
  *     server stamped on the lookup, and the method page's address (task 14).
+ *   - Signed in, "Save this plot" keeps it under My plots (task 8, ./SavePlot.tsx), and "Sum up in
+ *     words" asks the AI to put code's reading of the two maps into sentences, labelled
+ *     AI-generated, which print on the evidence sheet too (task 18, ./AiText.tsx).
  *   - Laid out from the mockups of plan 6, task 4: drawing tools with their glyphs, the map inset
  *     as a panel, the looked-up plot outlined on it with its area, and the result as tiles, each
  *     with its source line inside it.
@@ -31,7 +34,7 @@
  */
 import { BARE, CHOSEN, ERROR, FIELD, GREY_SM, LABEL, LINK, STATUS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
 import { ChartIcon, CircleIcon, OutlineIcon, PointerIcon, TreeIcon } from "@/components/icons";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Note } from "@/components/Note";
 import { LookUp, ResultPane, useWorkspace } from "@/components/Workspace";
 import { MODES, type Drawn, type Mode } from "@/components/PlotMap";
@@ -39,6 +42,8 @@ import dynamic from "next/dynamic";
 import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import { SatellitePictures } from "@/components/SatellitePictures";
+import { SavePlot } from "@/components/SavePlot";
+import { AiText } from "@/components/AiText";
 import { OutlineSketch, PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
 import { Source, TileHead } from "@/components/Source";
 import type { PlotAnswer, PlotChoices } from "@/lib/lookup";
@@ -50,6 +55,8 @@ import {
   MAP_HINT,
   NOT_AVAILABLE,
   NO_VALUE_FOR_PLOT,
+  SUM_UP,
+  plotCategories,
   ONE_PLOT_PER_LOOKUP,
   WHOLE_FILE_POINTER,
   gfc2020PlotSentence,
@@ -75,7 +82,9 @@ function Missing({ unreachable, map }: { unreachable: boolean; map: string }) {
   );
 }
 
-export function PlotResult({ answer, place }: { answer: PlotAnswer; place: PlaceSent }) {
+/* `head` sits under the plot's size (a saved result's date and version); `actions` above the print
+ * button ("Save this plot", or a saved plot's own buttons). */
+export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswer; place: PlaceSent; head?: ReactNode; actions?: ReactNode }) {
   const { gfc2020, hansen } = answer;
   const sheet = useRef<HTMLElement>(null);
   return (
@@ -88,6 +97,7 @@ export function PlotResult({ answer, place }: { answer: PlotAnswer; place: Place
         {answer.plot.name ? `${answer.plot.name}. ` : ""}
         {plotSize(answer.plot.hectares)}
       </p>
+      {head}
 
       <div data-line="gfc2020" className={TILE}>
         <TileHead icon={<TreeIcon />} text={gfc2020.label} />
@@ -128,7 +138,12 @@ export function PlotResult({ answer, place }: { answer: PlotAnswer; place: Place
         <Source name={hansen.source.name} link={hansen.source.link} detail={`version ${hansen.source.version}, ${hansen.source.date}`}>Credit: Hansen/UMD/Google/USGS/NASA, CC BY 4.0.</Source>
       </div>
 
+      {/* Code's categories only: no coordinate, area, share or year leaves for the AI (task 18).
+        * Keyed by the lookup's time, so the saved result's new lookup clears a summary of the
+        * first one, while the save line keeps its "Saved" (RVF-W6). */}
+      <AiText key={answer.at} job="summary" input={plotCategories(answer)} label={SUM_UP} />
       <SatellitePictures place={place} />
+      {actions}
       <PrintSheet target={sheet} />
       <SheetFooter />
     </section>
@@ -144,7 +159,10 @@ const DIVIDER = <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />;
 export function PlotLookup() {
   const { way, ask, owner } = useWorkspace();
   const { since, run } = useWaiting();
-  const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent } | null>(null);
+  /* `n` counts lookups, so each new answer gets a fresh result card even for the same place, and an
+   * earlier save line or AI summary never shows under it (DR3-3); a save keeps the same `n`. */
+  const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent; n: number } | null>(null);
+  const lookups = useRef(0);
   const [choices, setChoices] = useState<PlotChoices["choices"] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState("");
@@ -175,7 +193,7 @@ export function PlotLookup() {
       const body = "answer" in sent ? sent.answer : null;
       setError("error" in sent ? sent.error : null);
       if (body || !pick) setChoices(body && "choices" in body ? body.choices : null);
-      setAnswer(body && !("choices" in body) ? { result: body, place } : null);
+      setAnswer(body && !("choices" in body) ? { result: body, place, n: ++lookups.current } : null);
       if (body) claim("plot");
     });
   }
@@ -250,6 +268,7 @@ export function PlotLookup() {
         </label>
         <input
           type="file"
+          aria-label="Choose a GeoJSON plot file to look up"
           accept=".geojson,.json,application/geo+json,application/json"
           onChange={async (e) => setText((await e.target.files?.[0]?.text()) ?? "")}
           className="text-13"
@@ -329,8 +348,23 @@ export function PlotLookup() {
             </ul>
           </section>
         ) : (
-          /* Keyed by the place, so a new plot never shows the last plot's pictures (wrap-up, P3R-2). */
-          answer && <PlotResult key={JSON.stringify(answer.place)} answer={answer.result} place={answer.place} />
+          /* Keyed per lookup, so a new answer never shows the last one's pictures, save line or
+           * summary (wrap-up, P3R-2; DR3-3). */
+          answer && (
+            <PlotResult
+              key={answer.n}
+              answer={answer.result}
+              place={answer.place}
+              actions={
+                <SavePlot
+                  place={answer.place}
+                  name={answer.result.plot.name}
+                  /* The kept result replaces the first, so the screen shows what was saved (task 8). */
+                  onSaved={(result) => setAnswer((now) => (now?.n === answer.n ? { ...now, result } : now))}
+                />
+              }
+            />
+          )
         )}
       </ResultPane>
     </div>

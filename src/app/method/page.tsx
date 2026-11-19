@@ -13,7 +13,8 @@
  *   - One card per source: what it answers, its version, what it covers, its licence and a link,
  *     and whether it is evidence for a plot or background for a country.
  *   - The one map not read for plots yet, said plainly.
- *   - The outside services that learn roughly where a plot is, and what each one learns.
+ *   - The outside services that learn roughly where a plot is, or keep a copy of what an account
+ *     saved, and what each one learns or keeps (DR4-8).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -26,7 +27,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { NOTHING_KEPT, NOT_YET_READ, SERVICES, SOURCES } from "@/lib/method";
+import { AI_JOBS, AI_SERVICE, NOTHING_KEPT, NOT_YET_READ, SERVICES, SOURCES } from "@/lib/method";
 import { FACT_LABEL, FACTS, LINK, STEP, STEPS, TILE, TILES } from "@/components/ui";
 import { ChartIcon, GlobeIcon, ImageIcon, LayersIcon, ScaleIcon, TreeIcon } from "@/components/icons";
 import { Label } from "@/components/Source";
@@ -53,7 +54,7 @@ function Fact({ icon, label, children }: { icon: ReactNode; label: string; child
 
 export default function Method() {
   return (
-    <main className="w-full max-w-6xl flex-1 px-6 pt-5 pb-10">
+    <main id="main" className="w-full max-w-6xl flex-1 px-6 pt-5 pb-10">
       <h1 className="text-24 font-semibold">Sources and method</h1>
       <p className="mt-0.5 text-body">
         S3 shows what named public sources say. It draws no conclusion: each line says what one source
@@ -88,7 +89,7 @@ export default function Method() {
       </section>
 
       <section aria-labelledby="services" className={`mt-8 ${TILES}`}>
-        <h2 id="services" className="text-17 font-semibold">Who learns roughly where your plot is</h2>
+        <h2 id="services" className="text-17 font-semibold">Who learns roughly where your plot is, and who keeps a copy</h2>
         <ol className={STEPS}>
           {SERVICES.map((service, i) => (
             <li key={service.name} data-method-service className={STEP}>
@@ -101,6 +102,22 @@ export default function Method() {
           ))}
         </ol>
         <p>{NOTHING_KEPT}</p>
+      </section>
+
+      <section aria-labelledby="ai" className={`mt-8 ${TILES}`} data-method-ai>
+        <h2 id="ai" className="text-17 font-semibold">The AI, and what it is sent</h2>
+        <p className="text-13">
+          <strong className="text-ink">{AI_SERVICE.name}</strong>
+          {AI_SERVICE.says}
+        </p>
+        <ul className="flex flex-col gap-2">
+          {AI_JOBS.map((job) => (
+            <li key={job.button} className={TILE}>
+              <p className="font-medium">{job.button}</p>
+              <p className="text-13">Sends: {job.sends}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <p className="mt-8">

@@ -1,0 +1,33 @@
+-- ====================================================================================================
+-- PURPOSE
+--
+--   Erases every account nobody has signed into or used for 12 months, with all it saved: its
+--   plots, their results and its AI-call counts. The privacy page promises this limit (owner,
+--   2026-11-15); no warning is sent, because S3 sends no email.
+--
+-- SUMMARY
+--
+--   - One statement, run nightly by ./erase-inactive.mjs, which .github/workflows/backup.yml runs
+--     after the backup is made. It returns the erased accounts' ids, so their files can be deleted
+--     in the same transaction; the job prints only how many.
+--
+-- THE DETAIL, FOR DEVELOPERS
+--
+--   "lastSeenAt"
+--     Set by migration 0006 whenever a session is made or renewed.
+--   interval '12 months'
+--     Calendar months, so an account last seen on 17 November 2025 goes on 18 November 2026.
+--   The cascade
+--     Deleting from auth."user" deletes its sessions and sign-in record (0005's Better Auth
+--     tables) and its rows in app.plots, app.results and app.ai_calls (0005's foreign keys). The
+--     job runs as account_eraser, which may delete only accounts past the same 12 months (0008).
+--   Files (task 26)
+--     Kept in Neon Object Storage under each account's id; ./erase-inactive.mjs deletes them.
+--
+-- → ./erase-inactive.mjs
+-- → ../migrations/0006_last_seen.sql, ../migrations/0008_account_eraser.sql
+-- → ../../scripts/erase-inactive-check.mjs
+-- → ../../.github/workflows/backup.yml
+-- ====================================================================================================
+
+delete from auth."user" where "lastSeenAt" < now() - interval '12 months' returning id;

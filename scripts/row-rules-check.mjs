@@ -13,15 +13,21 @@
  *   - Connects as app_user over Neon's pooler (APP_DATABASE_URL), through src/lib/db.ts's asUser,
  *     and first checks that it really is app_user, over the pooler, unable to bypass the row rules.
  *   - User A saves a plot and a result and reads them back (the controls); user B cannot read,
- *     change, delete or claim either; nobody can edit a saved result; an AI-call count goes up but
+ *     change, delete or claim either; nobody can edit a saved plot or result; an AI-call count goes up but
  *     never down and is never deleted; an error inside asUser undoes everything; an empty id is
  *     refused; a query outside asUser sees nothing; A's id never shows up in a later transaction.
- *   - Deletes its plot (and so its result) whatever happens, and exits 1 on any failure.
+ *   - A and B are two throwaway accounts it makes through the sign-in role (AUTH_DATABASE_URL),
+ *     since every saved row must belong to a real account (migration 0005).
+ *   - Deletes its plot (and so its result), then both accounts, whatever happens, and exits 1 on
+ *     any failure.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   Throwaway ids
- *     Each run uses fresh random user ids, so two runs never see each other's rows.
+ *   Throwaway accounts
+ *     Each run makes two accounts with fresh random ids, so two runs never see each other's rows.
+ *     They are written straight into auth."user" as auth_service, not through Better Auth's sign-up,
+ *     because this check is about the row rules, not sign-in (scripts/sign-in-check.mjs is).
+ *     Deleting them at the end also deletes anything left under them (0005's cascade).
  *   Refusals are checked by error code
  *     42501 is Postgres's "insufficient privilege" (a row rule or a revoked right), 23503 a broken
  *     foreign key, P0001 0003's trigger. Any other error, a typo or a dropped connection, fails the
@@ -40,9 +46,11 @@
  * → ../src/lib/db.ts
  * → ../db/migrations/0001_first.sql
  * → ../db/migrations/0004_results_unchangeable.sql
+ * → ../db/migrations/0009_plots_unchangeable.sql
  * → ../docs/plans/4-finish/finish-tasks.md
  */
 import { randomUUID } from 'node:crypto'
+import pg from 'pg'
 import { appPool, asUser } from '@/lib/db'
 
 const A = `check-a-${randomUUID()}`
@@ -67,8 +75,14 @@ const url = process.env.APP_DATABASE_URL ?? ''
 const host = URL.canParse(url) ? new URL(url).hostname : 'not a valid connection string'
 console.log(`branch host: ${host}`)
 const pool = appPool()
+const auth = new pg.Pool({ connectionString: process.env.AUTH_DATABASE_URL })
 let id
+let accounts = false
 try {
+  await auth.query(`insert into auth."user" (id, name, email, "emailVerified") values
+    ($1, 'check A', $1 || '@example.invalid', false), ($2, 'check B', $2 || '@example.invalid', false)`, [A, B])
+  accounts = true
+
   // PR7-3: the rest proves nothing unless it runs as app_user, through the pooler.
   report(host.includes('-pooler'), 'APP_DATABASE_URL goes through Neon\'s pooler (-pooler)')
   const [role] = (await pool.query(`
@@ -86,8 +100,10 @@ try {
 
   const seen = await asUser(B, c => c.query('select 1 from app.plots where id = $1', [id]))
   report(seen.rowCount === 0, 'B cannot read A\'s plot')
-  const changed = await asUser(B, c => c.query("update app.plots set name = 'taken' where id = $1", [id]))
-  report(changed.rowCount === 0, 'B cannot change A\'s plot')
+  const changed = await refusal(asUser(B, c => c.query("update app.plots set name = 'taken' where id = $1", [id])))
+  report(changed === '42501', `B cannot change A's plot (refused: ${changed})`)
+  const renamed = await refusal(asUser(A, c => c.query("update app.plots set name = 'renamed' where id = $1", [id])))
+  report(renamed === '42501', `nobody can edit a saved plot, not even its owner (refused: ${renamed})`)
   const removed = await asUser(B, c => c.query('delete from app.plots where id = $1', [id]))
   report(removed.rowCount === 0, 'B cannot delete A\'s plot')
   const claimed = await refusal(asUser(B, c => c.query(
@@ -150,6 +166,11 @@ try {
     }))
     report(gone === null, `A deletes the plot and its result (clean-up${gone ? `: ${gone}` : ''})`)
   }
+  if (accounts) {
+    const erased = await auth.query('delete from auth."user" where id = any($1)', [[A, B]])
+    report(erased.rowCount === 2, 'both throwaway accounts are deleted (clean-up)')
+  }
   await pool.end()
+  await auth.end()
 }
 process.exit(failed ? 1 : 0)

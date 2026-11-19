@@ -1,0 +1,141 @@
+# PURPOSE
+#
+#   Every night, a copy of the live database goes to the owner's private Cloudflare R2 bucket, so a
+#   mistake or an outage can be undone from yesterday's copy. Then every account nobody has used
+#   for 12 months is erased, as the privacy page promises.
+#
+# SUMMARY
+#
+#   - Runs at 02:30 UTC every night, and on demand from the Actions tab.
+#   - Dumps production with pg_dump 18, matching Neon's Postgres 18, and uploads one dated file.
+#   - Only after the upload succeeds, runs db/jobs/erase-inactive.mjs, which erases the accounts with
+#     their plot files and logs how many, never who.
+#   - Holds no secret in the file: each comes from the `backup` environment's GitHub secrets, set by
+#     the owner, which only the `main` branch may use.
+#
+# THE DETAIL, FOR DEVELOPERS
+#
+#   Why GitHub Actions and not a Vercel cron
+#     A scheduled call to the app must never touch the database (CLAUDE.md), so the job talks to
+#     Neon directly, from here (plan 4, task 10).
+#   Secrets (plan 4, task 10, step 1; the owner's)
+#     BACKUP_DATABASE_URL: production's owner role, direct string (no -pooler), for pg_dump only.
+#     ERASER_DATABASE_URL: production's account_eraser role, direct string (plan 4, task 21, step
+#       4a; migration 0008). The erasure step gets this one, which can delete idle accounts but
+#       cannot read a plot, so the owner's string never reaches the packages that step runs. R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY: an R2 API token limited to the
+#       bucket. R2_ENDPOINT: https://<account id>.r2.cloudflarestorage.com. R2_BUCKET: its name.
+#     The bucket deletes files older than 30 days by its own rule, so this job never deletes one.
+#     UPLOADS_ACCESS_KEY_ID, UPLOADS_SECRET_ACCESS_KEY, UPLOADS_ENDPOINT, UPLOADS_REGION: a Neon
+#       storage key and address for production's `uploads` bucket (plan 4, task 26; made in task
+#       21). Given to the erasure step only, as the AWS_* names src/lib/storage.ts reads, so the
+#       R2 key above never reaches it.
+#   pg_dump --format=custom
+#     Compressed, and pg_restore can restore it table by table (task 10, step 4).
+#   The direct string, refused if pooled (SA9-6)
+#     Neon's docs say pg_dump must not go through the pooler. The job stops before dumping if
+#     BACKUP_DATABASE_URL has -pooler in its host, so the erasure never runs on a bad night either.
+#   --exclude-table-data for sessions, verifications and sign-in attempt counts (SA9-5)
+#     Those rows hold IP addresses and browser names and are worth nothing after a restore, which
+#     only signs everyone out. The tables themselves are still dumped, empty.
+#   persist-credentials: false (DEP9-3)
+#     The checkout leaves no GitHub token on disk for the packages the erasure step runs.
+#   postgresql-client-18 from the PostgreSQL project's apt repository
+#     Ubuntu's own client is older; pg_dump refuses a server newer than itself.
+#   aws s3 cp
+#     R2 speaks the S3 protocol; the AWS CLI is already on GitHub's Ubuntu runners. Region "auto"
+#     is R2's.
+#   set -euo pipefail, and no `set -x`
+#     A failed dump stops the job before anything is erased, and no command line, with its
+#     connection string, is echoed to the log.
+#   rm -f "$file" after the upload (PR #10 review, SEC10-3)
+#     The dump is the whole production database; it leaves the runner's disk before the next step
+#     runs downloaded packages.
+#   Node and npm ci --omit=dev (RV10-10)
+#     The erasure step runs the app's own storage code, so it installs the locked runtime packages
+#     only, without their install scripts, before it runs.
+#   Secrets per step (wrap-up, SEC3-4)
+#     Each secret is given only to the step that uses it, so the package install sees none.
+#   environment: backup (DEP10-3)
+#     A repository secret can be read by any workflow on any branch someone with push rights writes.
+#     The secrets live in the `backup` environment instead, whose deployment-branch rule lets only
+#     `main` use it. No required reviewer, so the nightly run still runs alone. Not `production`:
+#     Vercel's GitHub app keeps deployments under that name.
+#   Actions pinned to a full commit (DEP10-4)
+#     A tag such as v4 can be moved by whoever controls it; a commit cannot. The version is in the
+#     comment beside each.
+#   permissions: contents: read
+#     The token GitHub gives the run can read the repository and nothing else.
+#   concurrency
+#     Two runs at once (a manual run during the nightly one) would dump twice and erase twice.
+#
+# → ../../db/jobs/erase-inactive.mjs, ../../db/jobs/erase-inactive.sql
+# → ../../scripts/erase-inactive-check.mjs
+# → ../../docs/plans/4-finish/finish-tasks.md
+name: backup
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: backup
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install pg_dump 18
+        run: |
+          set -euo pipefail
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18
+          /usr/lib/postgresql/18/bin/pg_dump --version
+
+      - name: Dump production and upload it to R2
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          case "$DATABASE_URL" in *-pooler.*) echo "BACKUP_DATABASE_URL is a pooled string; pg_dump needs the direct one" >&2; exit 1;; esac
+          file="eudr-plot-prod-$(date -u +%Y-%m-%d).dump"
+          /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner \
+            --exclude-table-data='auth.session' --exclude-table-data='auth.verification' \
+            --exclude-table-data='auth."rateLimit"' --file="$file" "$DATABASE_URL"
+          aws s3 cp "$file" "s3://$R2_BUCKET/$file" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          echo "uploaded $file ($(stat -c %s "$file") bytes)"
+          rm -f "$file"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Install the locked runtime packages
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
+      - name: Erase accounts unused for 12 months, with their files
+        env:
+          DATABASE_URL: ${{ secrets.ERASER_DATABASE_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.UPLOADS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.UPLOADS_SECRET_ACCESS_KEY }}
+          AWS_ENDPOINT_URL_S3: ${{ secrets.UPLOADS_ENDPOINT }}
+          AWS_REGION: ${{ secrets.UPLOADS_REGION }}
+        run: node --conditions=react-server --import ./scripts/bundler-resolve.mjs db/jobs/erase-inactive.mjs

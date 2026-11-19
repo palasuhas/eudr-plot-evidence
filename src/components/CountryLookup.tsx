@@ -96,7 +96,7 @@ function CountryResult({ answer }: { answer: CountryAnswer }) {
   const years = [...new Set([...tmf.map((r) => r.year), ...hansen.map((r) => r.year)])].sort();
   return (
     <section data-country className={TILES}>
-      <h3 className="text-17 font-medium">{answer.country.name}</h3>
+      <h2 className="text-17 font-medium">{answer.country.name}</h2>
 
       <div data-background className={TILE}>
         <TileHead icon={<GlobeIcon />} text={BACKGROUND_LABEL} />

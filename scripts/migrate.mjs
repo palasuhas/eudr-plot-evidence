@@ -13,6 +13,8 @@
  *     write unless --on names that string's host, so nothing is migrated that nobody named.
  *   - Applies each file in db/migrations/ not yet listed in app.migrations, each in its own
  *     transaction, so a failing file changes nothing.
+ *   - Refuses to start while another run holds this branch's migration lock, and gives up on any
+ *     table lock it would wait more than 10 seconds for, rather than hanging (PR7-10).
  *   - Prints the branch's host, then each file applied or already there.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -23,6 +25,11 @@
  *   app.migrations
  *     The ledger. Made here before any file runs, with row-level security forced like every other
  *     table and no policy, so only a role with BYPASSRLS (the owner) can read or write it.
+ *   The lock
+ *     A session-level advisory lock, so it lasts until this connection ends, on the direct
+ *     connection only (the pooler would hand it to another client). Taken before the ledger is read,
+ *     so a second run never applies a file the first is applying. lock_timeout covers the other
+ *     wait: a table held by the app or a person's query.
  *   Refuses a -pooler string
  *     Neon's pooler runs PgBouncer in transaction mode; migrations need the direct connection
  *     (https://neon.com/docs/connect/connection-pooling).
@@ -56,6 +63,8 @@ if (!process.argv.includes('--on') || named !== host) {
   process.exit(2)
 }
 
+/* Any fixed number, the same in every run: the advisory lock's name. */
+const MIGRATION_LOCK = 4_2026_11_17
 const folder = new URL('../db/migrations/', import.meta.url)
 const files = (await readdir(folder)).filter(f => f.endsWith('.sql')).sort()
 
@@ -63,6 +72,9 @@ const client = new pg.Client({ connectionString: url })
 await client.connect()
 console.log(`branch host: ${host}`)
 try {
+  await client.query("set lock_timeout = '10s'")
+  const { rows: [{ locked }] } = await client.query('select pg_try_advisory_lock($1) as locked', [MIGRATION_LOCK])
+  if (!locked) throw new Error("another migration run holds this branch's lock; nothing was applied. Try again once it ends")
   await client.query(`
     create schema if not exists app;
     create table if not exists app.migrations (name text primary key, applied_at timestamptz not null default now());

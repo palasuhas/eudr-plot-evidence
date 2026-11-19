@@ -2,7 +2,7 @@
  * PURPOSE
  *
  *   Anyone can call S3's costly routes, and some of them spend an outside allowance (JRC's map
- *   server, Copernicus pictures, later the AI key). One limit per visitor, set in Vercel's firewall,
+ *   server, Copernicus pictures, the AI key). One limit per visitor, set in Vercel's firewall,
  *   stops one visitor from calling them thousands of times. This proves the limit is really there
  *   on every one of those routes, without spending any outside allowance.
  *
@@ -23,13 +23,17 @@
  *   that is why the requests rotate through the routes and the limit is one number. The first
  *   answer from each route is the control: it shows that route reaches the app at all, so a 429
  *   later is the limit and not a path that never worked. A redirect, 401 or 403 fails it: those
- *   come from Vercel's deployment protection, not the app (owner, 2026-11-17, PR7-6). `/api/ai`
- *   answers 404 until plan 4's task 16 builds it; the firewall still counts it. Run it once; it
- *   uses up this address's allowance for the window, about a minute.
+ *   come from Vercel's deployment protection, not the app (owner, 2026-11-17, PR7-6). Each request
+ *   carries the site's own Origin, because `/api/ai` refuses one without it with a 403 of its own
+ *   ("did not come from this site"), which the check would mistake for protection (2026-11-18,
+ *   seen on the plan/finish preview). Run it once; it
+ *   uses up this address's allowance for the window, about a minute. `/setup-check` is a page, not
+ *   a route, but it asks the database on every visit, so the rule covers it too (PR #9's review,
+ *   SEC9-1); the app answers a POST to it with 405 (seen on a local build), which counts as the app.
  *
  * → ../docs/plans/4-finish/finish-tasks.md
  */
-const ROUTES = ['/api/lookup', '/api/pictures', '/api/file-check', '/api/spreadsheet', '/api/ai']
+const ROUTES = ['/api/lookup', '/api/pictures', '/api/file-check', '/api/spreadsheet', '/api/ai', '/setup-check']
 
 const [base, limitArg] = process.argv.slice(2)
 if (!base) {
@@ -39,7 +43,9 @@ if (!base) {
 const limit = Number(limitArg ?? 40)
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
 
-const headers = { 'content-type': 'application/json' }
+/* The site's own address as the Origin, as S3's page sends it: the AI and plots routes refuse a
+ * request without it with their own 403, which would read as deployment protection. */
+const headers = { 'content-type': 'application/json', origin: new URL(base).origin }
 if (bypass) headers['x-vercel-protection-bypass'] = bypass
 
 /* One body every route refuses or checks without help: no place, no file, no spreadsheet. */
