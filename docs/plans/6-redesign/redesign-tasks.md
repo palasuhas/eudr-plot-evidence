@@ -41,14 +41,14 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 | 7 | The three source pictures | not started; the owner's (checked 2026-11-16) | — |
 | 8 | Sources and method | done, merged into main (PR #6); pictures wait for task 7 | widths 768 to 1024; a screen reader |
 | 9 | The phone | done, merged into main (PR #6) | a real phone; dark mode at 390 |
-| 10 | Saved plots and sign-in | done, not merged into main (on `plan/redesign`); closes plan 5's task 6 too; reviewed | new words not yet approved; 768 to 1023 wide; see *Progress notes* |
-| 11 | To-do: About S3 | done, not merged into main (on `plan/redesign`) | a person reading it; a screen reader; see *Progress notes* |
+| 10 | Saved plots and sign-in | done, merged (PR #12, `9c269b4`); closes plan 5's task 6 too; reviewed | new words not yet approved; 768 to 1023 wide; see *Progress notes* |
+| 11 | To-do: About S3 | done, merged (PR #12, `9c269b4`) | a person reading it; a screen reader; see *Progress notes* |
 | 12 | To-do: Next steps | blocked: its words, advice the owner approves (Q31) | — |
 | 13 | To-do: Settings | blocked: a plan of its own, and open question 4 | — |
 | 14 | To-do: Country overview | blocked: its words (Q32) and open question 3 | — |
 | 15 | The name and the logo | not started; the owner's first (checked 2026-11-16) | — |
 | 16 | The review | blocked: task 7 is the owner's, and the review needs the owner on a real screen and phone | — |
-| 17 | The result labels | done, not merged into main (on `plan/redesign`) | a green label, a real screen, a person; see *Progress notes* |
+| 17 | The result labels | done, merged (PR #12, `9c269b4`) | a green label, a real screen, a person; see *Progress notes* |
 
 ## Progress notes
 
@@ -106,7 +106,7 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 
 ### Task 10: Saved plots and sign-in (with plan 5's task 6)
 
-Landed on `plan/redesign` on 2026-11-19, built on `task/redesign/10-saved-plots-and-sign-in`. It is plan 5's task 6 as well, since both cover the same screens; the owner chose to build them together, a pane beside the list, and the sign-in card inside the frame, in the question panel the same day.
+Landed on `plan/redesign` on 2026-11-19, built on `task/redesign/10-saved-plots-and-sign-in`, and merged into `main` through PR #12 at `9c269b4` the same day. It is plan 5's task 6 as well, since both cover the same screens; the owner chose to build them together, a pane beside the list, and the sign-in card inside the frame, in the question panel the same day.
 
 - **My plots** (`src/app/plots/frame.tsx`, `src/components/MyPlots.tsx`): a search field over a table (plot, size, last looked up, saved results) that scrolls inside its frame, and a reading pane beside it. Choosing a plot opens its results in the pane at its own address, `/plots/<id>`, its row marked. Below 768 wide the pane is the lookup's bottom sheet, whose second button reads "Back to my plots". Signed out, or with nothing saved, the page shows one sentence and no table or pane. The empty pane shows only from 768 wide. The "Last looked up" column hides below 640 wide.
 - **One pane, one sheet.** The pane's look is `PANE` in `ui.ts`, and the lookup's `Sheet` and `PaneBody` are exported from `Workspace.tsx` with the sheet's second button named by the caller, so My plots and the lookup share them.
@@ -129,7 +129,7 @@ Landed on `plan/redesign` on 2026-11-19, built on `task/redesign/10-saved-plots-
 
 ### Task 11: To-do: About S3
 
-Landed on `plan/redesign` on 2026-11-19, built on `task/redesign/11-about`.
+Landed on `plan/redesign` on 2026-11-19, built on `task/redesign/11-about`, and merged into `main` through PR #12 at `9c269b4` the same day.
 
 - **What was built.** `/about`, in the rail after Sources and method as "About" with the info glyph. Laid out from the mockup "About S3_ EUDR Evidence Guide": an "In brief" tile, "What it does" and "Who it is for" side by side from 1024 wide, and "How it works" as four columns from 1280. No word, tick or contact button is taken from the mockup; there is no "Get in touch" (P6A-3). The owner chose this task before task 10 in the question panel on 2026-11-19.
 - **The words** are in `src/lib/about.ts`. `scripts/about.test.mjs` (new) reads [`about-words.md`](about-words.md)'s *The words* and fails on any difference, letter by letter; it fails on a planted changed word beside the real ones passing, and allows a legal conclusion's words only in the sentence that denies them.
@@ -142,7 +142,7 @@ Landed on `plan/redesign` on 2026-11-19, built on `task/redesign/11-about`.
 
 ### Task 17: The result labels
 
-Landed on `plan/redesign` on 2026-11-19, built on `task/redesign/17-result-labels` from `main` at `ab55319`.
+Landed on `plan/redesign` on 2026-11-19, built on `task/redesign/17-result-labels` from `main` at `ab55319`, and merged into `main` through PR #12 at `9c269b4` the same day.
 
 - **What was built.** `src/lib/labels.ts` holds `resultLabels`, the one function that sets every label from the table above. A plot's two labels reuse `plotCategories` from `wording.ts`, the rule the AI summary is already given, so the label and the summary cannot disagree. `src/components/ResultLabel.tsx` only draws what it returns. The words are in `wording.ts`. Each label sits under its tile's heading: both tiles of a plot, the spot's tile, and the country's Hansen tile.
 - **The owner's call on the open point (2026-11-19, question panel):** the label shows everywhere, on screen, on a saved result and on the printed evidence sheet. All three are drawn by the same `PlotResult`, so nothing extra was built for it.
@@ -208,6 +208,39 @@ with P6R-6 to P6R-11 as written. Ids are P6V-.
 `result-text-browser.mjs` passes for the plot, the spot and the country, word for word, and
 `phone-browser.mjs` passes without `--fixture`. Not verified: the colours on a real screen, a screen
 reader, a real phone, and Safari's handling of `::details-content`.
+
+## The PR #12 review, 2026-11-19
+
+This section is here because PR #12 (tasks 17, 11 and 10, with plan 5's task 6) was reviewed before
+it merged, and its findings are written nowhere else. It concludes that nothing Critical or High was
+found; twelve fixes landed on `plan/redesign` before the squash-merge at `9c269b4`, and four items
+wait as the owner chose. The review ran a diff review, `/code-review`, two security reviews (Next.js
+and React against the installed Next.js docs and react.dev; Better Auth against its own docs), and a
+link and redirect audit, which the owner asked for. Ids are PR12-.
+
+| Id | What was wrong | Outcome |
+| --- | --- | --- |
+| PR12-N1 | Closing a saved plot pushed `/plots` onto the history, so Back reopened the plot just closed. | Fixed: `router.replace`. |
+| PR12-N4 | On a phone, the account, sign-in and privacy rows left the menu open on their own page. | Fixed, owner's word: they close it on click. |
+| PR12-D1 | The saved-plots check printed ok even if the page's account delete left the row behind. | Fixed: it fails then. |
+| PR12-D2, D3 | The 70-character width written by hand three times; Privacy's paragraphs under two width rules. | Fixed: `READING` in both. |
+| PR12-D4 | A saved plot's size typed as always present, though the database can return none. | Fixed: `number \| null`. |
+| PR12-D5 | One plot-size format written in three places. | Fixed: `plotHectares`. |
+| PR12-D6 | The plots table's box was named "Plot" to a screen reader. | Fixed: "My plots". |
+| PR12-D7 | A saved plot's phone sheet carried the lookup's `data-result-pane`. | Fixed: it carries `data-saved-pane`. |
+| PR12-D8 | `TIP_END` was made by text-replacing `TIP`. | Fixed: both share one look. |
+| PR12-CR1 | A saved plot's page read the plot only after the list. | Fixed: both reads start together. |
+| PR12-A2 | No check pressed Escape in the delete dialog. | Fixed: `account-browser.mjs` does. |
+| PR12-N2 | Signing in always lands on the lookup page. | Open, owner's word: a separate PR. |
+| PR12-N3, S1, S2 | An empty sign-in form for someone signed in; a saved plot sends all its results to the browser; Back after sign-out may show cached plots. | Open, recorded in `status.md`; S2 is tested before any fix. |
+| PR12-A1, CR2 | Account Cancel untested; a second confirm could hang. | Wrong: `saved-plots-browser.mjs` tests Cancel, and the open dialog blocks a second submit. |
+| PR12-N5, D9, D10, A3 | An unknown plot answers 200; About's icons by position; the label rule's overloads; sign-up names a taken email. | No action: deliberate, or the owner's earlier choice. |
+
+Checked after the fixes: lint, the type check, 212 tests, the build, and seven browser checks in a
+sealed headless Chrome (saved plots, account, shell, interface, phone, result text, map), and every
+page and internal link answered on a local production build. Vercel's preview of the fixed branch
+built. Not verified: Android's back gesture on a real phone, S2 in a browser, the live site after
+the merge (its bot challenge answers scripted requests).
 
 ## Tasks
 

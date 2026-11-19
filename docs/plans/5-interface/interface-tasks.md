@@ -40,7 +40,7 @@ keyboard-only focus script, and the two checks (`scripts/contrast.test.mjs`,
 | 3 | The frame and the shared controls | done, merged into main (PR #5) | a person; a screen reader |
 | 4 | The lookup workspace | done, merged into main (PR #5); words approved by the owner | a person drawing by hand |
 | 5 | The file check page | done, merged into main (PR #5); words approved by the owner | dark mode; long lists scrolled by hand |
-| 6 | Saved plots, sign-in and the reading pages | done, not merged into main (on `plan/redesign`), as plan 6's task 10 | new words; a screen reader; see plan 6's task 10 |
+| 6 | Saved plots, sign-in and the reading pages | done, merged (PR #12, `9c269b4`), as plan 6's task 10 | new words; a screen reader; see plan 6's task 10 |
 | 7 | The phone layout | done, merged into main (PR #5) | a real phone; dark mode at 390 |
 | 8 | Motion | done, merged into main (PR #5) | no move watched by a person |
 | 9 | The review of the interface | struck by the owner for plan 6's task 16 | — |
@@ -81,7 +81,7 @@ keyboard-only focus script, and the two checks (`scripts/contrast.test.mjs`,
 
 ### Task 6: Saved plots, sign-in and the reading pages
 
-- **Status:** done, not merged into main (on `plan/redesign`), built as plan 6's task 10
+- **Status:** done, merged into `main` through PR #12 at `9c269b4` (2026-11-19), built as plan 6's task 10
 - **Landed:** 2026-11-19
 - **Not verified:** Built with [plan 6's task 10](../6-redesign/redesign-tasks.md#task-10-saved-plots-and-sign-in-with-plan-5s-task-6), which covers the same screens (owner, 2026-11-19); its record is there. Every *done when* point is built and checked in a sealed headless Chrome: the table that scrolls in its frame and opens a plot in the reading pane, one sentence and a sign-in link when signed out, the shared controls, reading text near 70 characters, Delete asking in the app's own dialog with Cancel first and focused, every AI text's label kept, a wrong address inside the frame with one grey button home, and plan 4's browser checks updated and passing. Not verified: the new words (not yet approved by the owner), a screen reader, a real phone, `preview-browser.mjs` (needs a preview).
 

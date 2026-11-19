@@ -29,8 +29,10 @@ is in [`archive/status.md`](archive/status.md).
 
 ## Where things stand
 
-- **Live:** production runs `4201094`'s app code; every later commit on `main` changed only docs and
-  task 24's two live check scripts. The live checks passed on 2026-11-19 (`/setup-check` shows
+- **Live:** Vercel reported its deployment of `9c269b4` (PR #12) complete on 2026-11-19; nobody
+  has opened it, and its bot challenge answered a scripted request with 429, so whether production
+  now runs it is not verified. Before that, production ran `4201094`'s app code, and the commits
+  between changed only docs and task 24's two live check scripts. The live checks passed on 2026-11-19 (`/setup-check` shows
   `production`, task 19's full browser run, pictures, plot and spot lookups, all six rate limits, a
   restart of production's compute). Vercel's Bot Protection is on **Challenge**, so scripted
   requests meet a challenge, except on `/api/health`, which the firewall rule *Let health checks
@@ -61,7 +63,7 @@ is in [`archive/status.md`](archive/status.md).
   P5R-1 to P5R-21 is fixed or closed.** [PR #5](https://github.com/palasuhas/eudr-plot-evidence/pull/5)
   was reviewed the same day (P5D, CR5, P5S, DEP5; every finding fixed, or left for later by the
   owner, as plan 5's task list records) and squash-merged at `27c2bb3`. Task 6 was built on
-  2026-11-19 as plan 6's task 10, on `plan/redesign`, not merged into `main`. No package was added. A ChatGPT brief for a brand kit and
+  2026-11-19 as plan 6's task 10, merged into `main` through [PR #12](https://github.com/palasuhas/eudr-plot-evidence/pull/12) at `9c269b4`. No package was added. A ChatGPT brief for a brand kit and
   page mockups, with ten screenshots of the branch at `a9ec3d5`, is in
   [`plans/5-interface/chatgpt-design-brief/`](plans/5-interface/chatgpt-design-brief/). ChatGPT's 40
   mockups came back the same day, and [plan 6](plans/6-redesign/redesign.md) was written from the
@@ -70,7 +72,7 @@ is in [`archive/status.md`](archive/status.md).
   named map shows, never a legal conclusion. **The owner set every label's rule and words on
   2026-11-18** (P6D-23 to P6D-31): a plot is red or green from the Hansen map's loss since 2021,
   JRC's 2020 map gets a grey tag, and a country takes the same label on both pages. **Task 17 built
-  them on 2026-11-19,** on `plan/redesign`, not merged into `main`: shown on screen, on saved results and on
+  them on 2026-11-19,** merged into `main` through [PR #12](https://github.com/palasuhas/eudr-plot-evidence/pull/12) at `9c269b4`: shown on screen, on saved results and on
   the printed sheet (owner, 2026-11-19); only a red label was seen in a browser. Plan 5's task 9 is struck for
   plan 6's review. **Plan 6's tasks 1 to 6, 8 and 9 are on `main`,** built by an unattended run on
   2026-11-16 and squash-merged by the owner's word through
@@ -84,13 +86,15 @@ is in [`archive/status.md`](archive/status.md).
   The plot, spot and country results read word for word as before the redesign, against the live
   JRC server, and the phone check passed live. The owner approved the colours from screenshots of
   the final build, not on the live app. Tasks 7, 12 to 16 wait on the owner. **Tasks 11 and 10
-  were built on 2026-11-19, on `plan/redesign`, not merged into `main`:** the About page, in the
+  were built on 2026-11-19 and merged into `main` through [PR #12](https://github.com/palasuhas/eudr-plot-evidence/pull/12) at `9c269b4` the same day:** the About page, in the
   words the owner approved on 2026-11-18 ([`about-words.md`](plans/6-redesign/about-words.md)); and,
   with plan 5's task 6, My plots as a searchable table beside a reading pane, sign-in as a card, one
   delete dialog with Cancel first, a reading width, and a page for a wrong address. A diff review of
   task 10 found two faults, both fixed and checked: the first account-delete dialog showed no words,
   and on a phone Cancel closed the plot. Not verified: the new words of task 10, which the owner has
-  not approved; 768 to 1023 wide; a screen reader; a real phone. `plan/redesign` is pushed and waiting in [PR #12](https://github.com/palasuhas/eudr-plot-evidence/pull/12).
+  not approved; 768 to 1023 wide; a screen reader; a real phone. PR #12's review on 2026-11-19
+  (PR12- ids, in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-12-review-2026-11-19))
+  found nothing Critical or High; twelve fixes landed before the merge, and four items wait (below).
   **Every plan's tracker table is now lean** (owner, 2026-11-19): `# | Task | Status | Not
   verified`, each record moved word for word under *Progress notes*.
 - **Plan 7,** stronger fences for the coding agent, approved 2026-11-18, nothing started. The owner's
@@ -117,6 +121,10 @@ Waiting on the owner:
   email info@openfreemap.org about relaying its map (plan 3, Q8).
 - Still open from plan 1: Vercel Hobby being non-commercial; when the repo moves to the course's
   GitHub organisation (it sits on the owner's account, with the third-party PDFs and handbooks in it).
+- PR #12's review left four items (owner, 2026-11-19): PR12-N2, sign-in returning people to the
+  page they came from, as a separate PR; PR12-N3, a signed-in visitor on the sign-in page sees an
+  empty form; PR12-S1, a saved plot's page sends all its results to the browser, not only the one
+  shown; PR12-S2, Back after signing out may show the cached plot list, to be tested before any fix.
 - Plan 3's PR review left optional tidy-ups (RV3-4, 7, 8, 10, 12, 14, CR-6), listed in its task list.
 
 ## Not verified
@@ -141,6 +149,7 @@ is in its plan's task list.
 
 | Commit | Date | What landed |
 |---|---|---|
+| `9c269b4` | 2026-11-19 | Plan 6's tasks 17, 11 and 10 with plan 5's task 6: result labels, the About page, My plots and sign-in, and PR #12's review fixes (PR #12) |
 | `51a80e1` | 2026-11-19 | Plan 4's task 24, known plots on the live site and `evaluation.md` (PR #11) |
 | `4201094` | 2026-11-19 | Plan 4, tasks 3, 6 to 10, 16 to 23 and 26 to 29: accounts, saved plots, the AI helpers, backups, the security pass (PR #9); the live site |
 | `f4f50e0` | 2026-11-17 | Plan 4, tasks 2, 4 and 5: firewall rules, the first migration, row rules through the pooler (PR #7) |
