@@ -125,6 +125,14 @@ is in [`archive/status.md`](archive/status.md).
   squash-merged at `5476923` after a diff and security review (PR13-, P13S- ids, every finding fixed
   or the owner's choice, in its task list). The menu holds Gemma 4 (the default) and GPT-6 Luna; the
   pick is not remembered. Not verified: the menu on the live site.
+- **Shipped: [PR #21](https://github.com/palasuhas/eudr-plot-evidence/pull/21)**, squash-merged at
+  `9a0c156` on 2026-11-20 after a diff and security review (PR21-, CR- ids, in the PR's description).
+  Going back to Look up a plot from the rail no longer crashes the app ("Terra Draw is not enabled":
+  Next keeps a left page hidden and re-runs its effects). A drawn outline comes back with the page,
+  and a page that fails now shows its error inside the app with the rail kept (`src/app/error.tsx`).
+  `scripts/rail-return-browser.mjs`, the spot check, build, lint, types and `npm test` passed
+  locally. Not verified: Vercel's deployment of `9a0c156` was still running when this was written;
+  the live site after it, a phone width, and the error screen beyond one hand-run proof.
 - **Shipped: [PR #19](https://github.com/palasuhas/eudr-plot-evidence/pull/19)**, the spot map fix
   the owner found on the live site, squash-merged at `5e3c8b5` on 2026-11-20 after a diff and
   security review (PR19- ids, in the PR's description). After a Spot lookup the map zooms to the spot
