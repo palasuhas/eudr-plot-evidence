@@ -138,10 +138,13 @@ export default function PlotMap({
   mode,
   editor, corners, onCorner, onFinish, onCancel,
   onDrawn,
+  drawn = null,
   plot = null,
   spot = null,
 }: {
   file: string;
+  /** The finished shape the lookup holds, put back on a map rebuilt after the page returns. */
+  drawn?: Drawn | null;
   /** The plot the last lookup measured, and its area in words, or null before one. */
   plot?: { polygons: Polygon[]; area: string } | null;
   /** The spot the last spot lookup read, while its result holds the pane. */
@@ -162,10 +165,10 @@ export default function PlotMap({
   const [invalidDraft, setInvalidDraft] = useState<Corner[] | null>(null);
   /* The latest callback, read by Terra Draw's listeners, which are set once. */
   const report = useRef(onDrawn);
-  const input = useRef({ mode, corners, onCorner, onFinish });
+  const input = useRef({ mode, corners, onCorner, onFinish, drawn });
   useEffect(() => {
     report.current = onDrawn;
-    input.current = { mode, corners, onCorner, onFinish };
+    input.current = { mode, corners, onCorner, onFinish, drawn };
   });
   useImperativeHandle(editor, () => ({
     clear() { draw.current?.clear(); },
@@ -222,6 +225,11 @@ export default function PlotMap({
       });
       terra.start();
       terra.setMode("static");
+      /* A map rebuilt after the page returns starts empty, while the lookup still holds the shape
+       * drawn before, so it is drawn again here: the map and "Boundary ready" agree, and Move or
+       * reshape can still reach it (review PR21-1). Added, not finished, so nothing is reported. */
+      const kept = input.current.drawn;
+      if (kept) terra.addFeatures([{ type: "Feature", geometry: kept as GeoJSON.Polygon, properties: { mode: "polygon" } }]);
       created.on("click", (event) => {
         const current = input.current;
         if (current.mode !== "polygon") return;
@@ -249,9 +257,17 @@ export default function PlotMap({
       setReady(true);
     });
     map.current = created;
+    /* Next keeps a page you leave alive but hidden, and runs this effect again when you come back
+     * (cacheComponents' <Activity>). So the cleanup forgets the map and the drawing tool too:
+     * otherwise the next mode change reaches the stopped Terra Draw, which throws "Terra Draw is
+     * not enabled" and takes the whole app to its error screen. `ready` returns to false, so the
+     * effects below wait for the new map's load. → ../../scripts/rail-return-browser.mjs */
     return () => {
       draw.current?.stop();
+      draw.current = null;
       created.remove();
+      map.current = null;
+      setReady(false);
     };
   }, []);
 

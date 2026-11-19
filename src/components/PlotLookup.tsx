@@ -337,6 +337,7 @@ export function PlotLookup() {
           onCancel={() => setCorners([])}
           onFinish={() => editor.current?.finish()}
           plot={looked}
+          drawn={drawn}
           /* The spot's lookup has no map of its own: it shares this one (review SPOT-1). */
           spot={owner === "spot" ? spot : null}
           onDrawn={(shape, completed) => {
