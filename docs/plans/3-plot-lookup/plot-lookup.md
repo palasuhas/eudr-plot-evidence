@@ -3,6 +3,9 @@
 *Written 2026-11-13. Tasks: [`plot-lookup-tasks.md`](plot-lookup-tasks.md). Nothing here is repeated
 there.*
 
+***Shipped:** on `main` through PR #3 at `49ee0aa` (2026-11-14); tasks 8 and 11 completed through
+plan 4 (2026-11-17 and 18). TMF is read for countries only, not plots, by the owner's choice (Q4).*
+
 *Approved by the owner on 2026-11-13, with its open questions settled the same day (see *Settled
 on 2026-11-13* below). Its scope, the map stack, which outside services may learn a plot's
 location, and how the satellite allowance is guarded were the owner's answers of 2026-11-13, given
