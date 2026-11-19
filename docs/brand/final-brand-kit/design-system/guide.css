@@ -42,9 +42,9 @@ input:focus { border-color: var(--color-accent); }
 .actions { margin: 18px 0 12px; }
 button { min-height: var(--spacing-control); padding: 0 14px; cursor: pointer; background: transparent; border: 1px solid transparent; font-weight: 500; transition: transform var(--duration-state) var(--ease-out); }
 button:active:enabled { transform: scale(.98); }
-.primary { background: linear-gradient(90deg,var(--color-gradient-from),var(--color-gradient-to)); color: var(--color-on-gradient); font-weight: 600; box-shadow: var(--shadow-card); }
+.primary { background: var(--background-image-action); color: var(--color-on-gradient); font-weight: 600; box-shadow: var(--shadow-card); }
 .primary:hover:enabled { filter: brightness(1.05); }
-.outline { background: linear-gradient(var(--color-surface),var(--color-surface)) padding-box,linear-gradient(90deg,var(--color-edge-from),var(--color-edge-to)) border-box; }
+.outline { background: linear-gradient(var(--color-surface),var(--color-surface)) padding-box,var(--background-image-action-edge) border-box; }
 .outline:hover:enabled { box-shadow: inset 0 0 0 40px var(--color-hover); }
 .grey { border-color: var(--color-outline); }
 .grey:hover, [aria-pressed="true"] { background: var(--color-hover); }

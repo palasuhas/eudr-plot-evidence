@@ -17,6 +17,8 @@
   --color-hover: rgb(46 30 34 / 0.07);
   --color-result-green: #2f6a2a;
   --color-result-red: #a8321e;
+  --background-image-action: linear-gradient(90deg, var(--color-gradient-from), var(--color-gradient-to));
+  --background-image-action-edge: linear-gradient(90deg, var(--color-edge-from), var(--color-edge-to));
   --color-gradient-from: #4a2a55;
   --color-gradient-to: #a44562;
   --color-on-gradient: #ffffff;
@@ -73,8 +75,12 @@
   --color-confirm: #45b674;
   --color-result-green: #6fbf6a;
   --color-result-red: #f08a6e;
-  --color-edge-from: #c9a2d6;
-  --color-edge-to: #e891a6;
+  --color-gradient-from: #376951;
+  --color-gradient-to: #294b6a;
+  --color-edge-from: #91baa1;
+  --color-edge-to: #88acc9;
+  --background-image-action: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-gradient-from), var(--color-gradient-to));
+  --background-image-action-edge: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-edge-from), var(--color-edge-to));
   --color-hover: rgb(240 230 232 / 0.06);
   --color-rim: #4a443b;
   --shadow-card: none;
@@ -99,8 +105,12 @@
   --color-confirm: #45b674;
   --color-result-green: #6fbf6a;
   --color-result-red: #f08a6e;
-  --color-edge-from: #c9a2d6;
-  --color-edge-to: #e891a6;
+  --color-gradient-from: #376951;
+  --color-gradient-to: #294b6a;
+  --color-edge-from: #91baa1;
+  --color-edge-to: #88acc9;
+  --background-image-action: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-gradient-from), var(--color-gradient-to));
+  --background-image-action-edge: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-edge-from), var(--color-edge-to));
   --color-hover: rgb(240 230 232 / 0.06);
   --color-rim: #4a443b;
   --shadow-card: none;

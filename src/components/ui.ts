@@ -7,8 +7,8 @@
  *
  * SUMMARY
  *
- *   - FILLED: the one loud button on a page, with the aubergine-into-berry gradient. At most one per page.
- *   - OUTLINE: a real second choice, such as save or print, with a thin aubergine-into-berry edge.
+ *   - FILLED: the one loud button on a page, with the theme’s action gradient. At most one per page.
+ *   - OUTLINE: a real second choice, such as save or print, with a thin gradient edge.
  *   - GREY: a boxed choice that must be findable but is not the page's main action.
  *   - BARE: words that underline on hover, for clear, back and the like. GLYPH: a 32-pixel square
  *     around an icon, always named.

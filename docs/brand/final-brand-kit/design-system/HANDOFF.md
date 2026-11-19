@@ -17,7 +17,7 @@ The logo variants are owner-approved. The specimens document existing interface 
 
 ## Foundation decisions
 
-- Use the lower-left Pine & rose glow on a light ground and Night moss on a dark ground. At favicon size on charcoal, the ivory monochrome mark gives a clearer silhouette. Pistachio shell, rose and kernel colours support identity materials. Give app actions the aubergine-to-berry gradient.
+- Use the lower-left Pine & rose glow on a light ground and Night moss on a dark ground. At favicon size on charcoal, the ivory monochrome mark gives a clearer silhouette. Pistachio shell, rose and kernel colours support identity materials. Light actions use the horizontal aubergine-to-berry gradient. In dark mode the primary uses a broad radial glow from muted green (#376951) at the lower left into deep blue (#294B6A). The secondary uses the same shape along its edge in sage (#91BAA1) and soft blue (#88ACC9).
 - Set interface text in Public Sans. Use 400 for reading, 500 for labels, 600 for headings and primary actions. Reserve the supplied 700 outline for the wordmark. Set numbers in tabular figures in tables. Keep reading paragraphs within 70 characters per line. The specimen bundles the Latin variable font and its license.
 - Use a 4 px spacing step for layout. A tile has 16 px padding and 8 px between children. Allow 16 px between tiles, 12 px between form groups, 6 px between a label and its field. Controls, panels and tooltips have 8, 12 and 6 px radii respectively.
 - Build depth with canvas, surface, raised and overlay, in that order. A tile sits one level above its container. Keep sibling tiles at one level. Use the card shadow on light surfaces, the float style for overlays, and the dark theme’s rim to describe their edges.
@@ -26,7 +26,7 @@ The logo variants are owner-approved. The specimens document existing interface 
 
 | Intent | Recipe | Behaviour |
 | --- | --- | --- |
-| Submit the current task | FILLED | One primary per page. White text, horizontal gradient, 5% brighter on hover, scale to 98% on press. |
+| Submit the current task | FILLED | One primary per page. White text, theme-specific gradient, 5% brighter on hover, scale to 98% on press. |
 | Save or print | OUTLINE | Gradient edge enclosing the local surface. Hover adds the ink wash. |
 | Findable utility | GREY / GREY_SM | Neutral outline; compact version for rows or toolbars. |
 | Clear or back | BARE | Text with an underline on hover. Navigation links use LINK with persistent underline. |
