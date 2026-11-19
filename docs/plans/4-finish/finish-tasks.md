@@ -7,7 +7,7 @@ requirement of the course's brief: the EU file check and its helpers, accounts a
 Neon, the three AI features and the evidence sheet, then the live site proven, documented, reviewed
 and presented.
 
-**Summary.** Written and approved by the owner on 2026-11-15. Tasks 1 to 24 and 26 to 29 are done and merged into `main` (PRs #4, #7, #9 at `4201094` and #11 at `51a80e1`); task 25, the talk, is left, with task 21's step 8 and task 10's first scheduled run. An unattended run started 2026-11-16; its questions are in [`finish-questions.md`](finish-questions.md). Tasks 2, 3 and 21 are
+**Summary.** Written and approved by the owner on 2026-11-15. Tasks 1 to 24 and 26 to 29 are done and merged into `main` (PRs #4, #7, #9 at `4201094` and #11 at `51a80e1`); task 25, the presentation, is left, with task 21's step 8 and task 10's first scheduled run. An unattended run started 2026-11-16; its questions are in [`finish-questions.md`](finish-questions.md). Tasks 2, 3 and 21 are
 the owner's; tasks 4, 10, 25 and 26 have owner steps. Tasks 26 and 27 were added on 2026-11-17. Plan 3's tasks 8 and 11 land through tasks 2 and 19
 here; plan 3's task list names this dependency too. Plan 1's tasks 4 to 8 and 10 are taken over by
 tasks 3 to 7 and 10 here.
@@ -55,7 +55,7 @@ One row per task, at a glance. Each task's full record is under [*Progress notes
 | 22 | README, method and privacy pages, and docs | done, merged into `main` (PR #9) | The owner hasn't read the README or architecture page |
 | 23 | Security scan and the reviewed pull request | done, merged into `main` (PR #9 at `4201094`) | Nothing looked at by a person on the live site |
 | 24 | Known plots run on the live site | done, merged into `main` (PR #11) | KP03's loss year not told apart by eye; JRC read from its map service |
-| 25 | Talk outline, showcase upload and talk | ready to start (task 24's record is in) | — |
+| 25 | Presentation outline, showcase upload and presentation | ready to start (task 24's record is in) | — |
 | 26 | Each saved result keeps its original file | done, merged into `main` (PR #9) | The workflow's file-deleting step has never run |
 | 27 | Next.js security upgrade | done, merged into `main` (PR #9) | The advisory not reproduced; not run on a preview |
 | 28 | The third run's four open findings | done, merged into `main` (PR #9) | Two saves at once can pass the cap by one |
@@ -296,7 +296,7 @@ The full record of each task, moved here word for word from the table on 2026-11
 
 **Status.** done, merged into `main` through PR #11; the owner switched Bot Protection to Challenge the same day
 
-**Landed.** 2026-11-19, a session started from the owner's session, with the owner answering both decisions. `main` was merged into `plan/finish` first; the work is on `task/finish/24-known-plots`. The record is [`docs/evaluation.md`](../../evaluation.md). Ten made-up plots in `scripts/fixtures/known-plots.json`: standing forest in Amazonas and DR Congo, plots cleared in 2021, 2023 and 2025 near Humaitá (found by scanning Hansen's loss-year pictures for single-colour blocks), farmland in Iowa and Beauce, the North Atlantic, Peary Land north of 80° N, and the corner of 10° S 60° W where four Hansen files meet. `scripts/known-plots-live.mjs` sends each to the live `/api/lookup` and reads the same box from the layers the providers' viewers draw: JRC's GFC2020 v4 WMS (`gfc2020_v4`, published on JRC's GFC page) and Hansen's v1.13 loss-year tiles at zoom 12, decoded with a few lines on `node:zlib`, no new package. **10 of 10 agree** on the headline (forest within 10 points, loss since 2021 or not, its main year), on the deployment of `c5fa5d6` at 13:13 UTC, and again after a lint tidy-up. Differences, none changing a headline, are EV-1 to EV-4 in the record (the viewer's coarser pictures put 3 to 6% of a plot in a neighbouring year). The owner's choice (2026-11-19): the script's reading counts, with KP03, KP05 and KP10 listed for a hand check before the talk. **EU example files** on the live `/api/file-check`: one fault in `single-point.geojson` (the EU's slip), none in the other three. **AI three times each**, with the owner's go-ahead for a throwaway account on the live site (the permission check had stopped it): `scripts/ai-repeat-live.mjs` on `ab55319`, nine calls, all 200 and labelled; the column finder answered the same three times; explain and summary kept their meaning and changed wording. The same script deleted the account through "delete my data" (200), after which the old cookie opened no session and the password answered 401. **On dev `local`** (`.env.local`'s strings; no production host in the file): `scripts/rls.mjs` 10 of 10 tables protected, `scripts/row-rules-check.mjs` 22 of 22, and `scripts/delete-account-check.mjs` on a local production build 10 of 10. The app code on `main` is unchanged since `4201094` (empty `git diff` over `src`, `db`, `scripts` and the build files). Lint on the two new scripts and the link and secrets checks pass.
+**Landed.** 2026-11-19, a session started from the owner's session, with the owner answering both decisions. `main` was merged into `plan/finish` first; the work is on `task/finish/24-known-plots`. The record is [`docs/evaluation.md`](../../evaluation.md). Ten made-up plots in `scripts/fixtures/known-plots.json`: standing forest in Amazonas and DR Congo, plots cleared in 2021, 2023 and 2025 near Humaitá (found by scanning Hansen's loss-year pictures for single-colour blocks), farmland in Iowa and Beauce, the North Atlantic, Peary Land north of 80° N, and the corner of 10° S 60° W where four Hansen files meet. `scripts/known-plots-live.mjs` sends each to the live `/api/lookup` and reads the same box from the layers the providers' viewers draw: JRC's GFC2020 v4 WMS (`gfc2020_v4`, published on JRC's GFC page) and Hansen's v1.13 loss-year tiles at zoom 12, decoded with a few lines on `node:zlib`, no new package. **10 of 10 agree** on the headline (forest within 10 points, loss since 2021 or not, its main year), on the deployment of `c5fa5d6` at 13:13 UTC, and again after a lint tidy-up. Differences, none changing a headline, are EV-1 to EV-4 in the record (the viewer's coarser pictures put 3 to 6% of a plot in a neighbouring year). The owner's choice (2026-11-19): the script's reading counts, with KP03, KP05 and KP10 listed for a hand check before the presentation. **EU example files** on the live `/api/file-check`: one fault in `single-point.geojson` (the EU's slip), none in the other three. **AI three times each**, with the owner's go-ahead for a throwaway account on the live site (the permission check had stopped it): `scripts/ai-repeat-live.mjs` on `ab55319`, nine calls, all 200 and labelled; the column finder answered the same three times; explain and summary kept their meaning and changed wording. The same script deleted the account through "delete my data" (200), after which the old cookie opened no session and the password answered 401. **On dev `local`** (`.env.local`'s strings; no production host in the file): `scripts/rls.mjs` 10 of 10 tables protected, `scripts/row-rules-check.mjs` 22 of 22, and `scripts/delete-account-check.mjs` on a local production build 10 of 10. The app code on `main` is unchanged since `4201094` (empty `git diff` over `src`, `db`, `scripts` and the build files). Lint on the two new scripts and the link and secrets checks pass.
 
 **Not verified.** Seven plots were read by script only; the owner checked KP03, KP05 and KP10 in the GLAD viewer, and their JRC side came from JRC's map service, not its viewer. EV-1 and EV-2 not settled against Hansen's full-resolution data. Row security was checked on dev `local`, not production (production was last read on 2026-11-19 in task 21). The AI's wording not judged by the owner. `scripts/ai-repeat-live.mjs`'s stricter checks from PR #11's review have not run against the live site.
 
@@ -1019,18 +1019,18 @@ forest, sea, a plot outside GFC2020's coverage, and one across a tile edge. Each
 comes from the providers' own viewers (the Hansen interactive map, the GFC2020 viewer), opened by hand,
 and the record says where S3 and the viewer differ. The EU example files' file-check results, each AI
 job's answer for the same inputs run three times, and the row-security and delete-my-data checks'
-results are in the same record. This is the talk's evaluation section. Once its scripted checks are done, the owner switches Vercel's Bot Protection from Log to Challenge (owner, 2026-11-19, task 23).
+results are in the same record. This is the presentation's evaluation section. Once its scripted checks are done, the owner switches Vercel's Bot Protection from Log to Challenge (owner, 2026-11-19, task 23).
 
 **Blocked by** 23.
 
-### 25. Talk outline, showcase upload and talk
+### 25. Presentation outline, showcase upload and presentation
 
 **This one is partly the user's.** Claude writes the outline and slides (owner, 2026-11-15); the owner
 checks the brief, uploads and presents.
 
 1. The owner re-reads the brief's own page on intra.turingcollege.com for changes since the handbook
    was made, and tells the session of any. Check: each change has a task, or a reason it needs none.
-2. Claude writes `docs/talk.md`: the six points the brief asks for (problem, solution, data,
+2. Claude writes `docs/presentation.md`: the six points the brief asks for (problem, solution, data,
    evaluation, challenges, what's next) in Situation, Complication, Resolution order, with a SMART goal
    for S3, ten minutes long, every number taken from `docs/evaluation.md` or `docs/status.md` with its
    source named. It names S3 as Case 2 and says why Neon stands in for Supabase. Check: the owner has

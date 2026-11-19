@@ -30,7 +30,7 @@ course's brief. The course ends on 24 November, nine days after this plan was wr
 - **A printable evidence sheet** (s07), built by the browser's own print feature.
 - **Every requirement of the course's brief has a task**, listed in the table below, from the live URL
   and the README to row-level security, "delete my data", the security scan, the reviewed pull
-  request and the talk.
+  request and the presentation.
 
 ## What the course's brief asks, and where each is met
 
@@ -55,7 +55,7 @@ The course checklist is omitted. The original project delivery choices and task 
 | One button erases the account, its plots and results; checked with a throwaway account | 9 |
 | The owner's | 25 |
 | An outline in SCR order with a SMART goal, and slides from it, their numbers taken from the evaluation | 24, 25 |
-| Case 2, AI automation, named in the README and talk | 22, 25 |
+| Case 2, AI automation, named in the README and presentation | 22, 25 |
 | The owner's, at standups and workshops, starting with the Neon question to the STL | 3, 25 |
 
 ## The shape
@@ -184,7 +184,7 @@ reviewed and merged, is proven on the live site, then is presented.
 6. Everything on a preview, then a review of the interface.
 7. The owner's launch settings, production's migration among them; the README and docs; the security
    scan and the reviewed pull request, merged.
-8. The known plots run on the live site, then the talk, the showcase upload and the talk itself.
+8. The known plots run on the live site, then the presentation, the showcase upload and the presentation itself.
 
 Milestone k10 in the atlas, the file check and the evidence sheet working, is 21 November. Milestone
 k11, demo ready, is 23 November. **Twenty-seven tasks in nine days does not fit comfortably**, and the
@@ -230,7 +230,7 @@ because the brief's criteria or the owner's v1 scope depend on them.
   as a record, marked superseded.
 - **Every requirement of the brief is addressed in this plan** (owner), hence the table above.
 - **Neon stays in place of Supabase, and the owner asks the STL** whether the graders accept it
-  (owner). The README and talk say why Neon was chosen. The question is asked early, in task 3, so an
+  (owner). The README and presentation say why Neon was chosen. The question is asked early, in task 3, so an
   answer can still change course.
 - **S3 is presented as the brief's Case 2, AI automation** (owner): outside data, the forest maps and
   satellite pictures, read and put into words with an AI.
@@ -242,7 +242,7 @@ because the brief's criteria or the owner's v1 scope depend on them.
   page and the account page say so.
 - **Neon's and Vercel's GDPR terms are checked, then stated** (owner): task 9 reads their current
   terms for free plans, and the privacy page says in plain words what they offer, including any gap.
-- **Claude prepares the talk's outline and slides** (owner).
+- **Claude prepares the presentation's outline and slides** (owner).
 
 ## Settled on 2026-11-17
 
@@ -268,6 +268,6 @@ day to check the setup; its points that change a task are written into that task
 
 ## Open questions
 
-- **The date of the owner's talk** is not recorded. It sets the real deadline for tasks 24 and 25.
+- **The date of the owner's presentation** is not recorded. It sets the real deadline for tasks 24 and 25.
 - **From plan 2, still open:** whether the repo moves to the course's GitHub organisation before
   submission, and Vercel Hobby being for non-commercial use.

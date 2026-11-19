@@ -4,7 +4,7 @@
 trust is earned: ten made-up plots with known answers, looked up on the live site and compared with
 what the map makers' own viewers show for the same ground, plus the EU's own example files, the AI
 helpers asked the same thing three times, and the checks that one person's data stays theirs and
-can be deleted. It is the evaluation section of the talk (plan 4, task 25), so every number here
+can be deleted. It is the evaluation section of the presentation (plan 4, task 25), so every number here
 names its source and the commit it ran on.
 
 **Summary.**
@@ -69,7 +69,7 @@ S3's "not covered" share was 0% on every plot where it gave an answer.
 
 ### Where S3 and the viewers differ
 
-None of these changes a headline. Each is listed with a verdict, so the talk can say plainly what
+None of these changes a headline. Each is listed with a verdict, so the presentation can say plainly what
 they are.
 
 | Id | What differs | Verdict |
@@ -98,7 +98,7 @@ they are.
 ### For the owner to open by hand
 
 The viewers were read by a script, which the owner accepted on 2026-11-19 with a hand check of three
-plots before the talk. Open each in the GLAD Global Forest Change viewer
+plots before the presentation. Open each in the GLAD Global Forest Change viewer
 (https://glad.earthengine.app/view/global-forest-change) and the JRC GFC2020 viewer (linked from
 https://forobs.jrc.ec.europa.eu/GFC), zoomed in close:
 

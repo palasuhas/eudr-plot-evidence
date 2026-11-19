@@ -13,7 +13,7 @@ is in [`archive/status.md`](archive/status.md).
   [PR #11](https://github.com/palasuhas/eudr-plot-evidence/pull/11) at `51a80e1` (2026-11-19),
   against production migrated through `0009`. A person can look up a point, a plot or a country,
   check and correct an EU plot file, make an account, save plots with their files, use the three
-  AI helpers and print an evidence sheet. **Next is the talk** (plan 4, task 25), before the course
+  AI helpers and print an evidence sheet. **Next is the presentation** (plan 4, task 25), before the course
   ends on 24 November.
 - **The capstone is S3, EUDR plot evidence,** chosen by the owner on 2026-11-12: what public forest
   maps and satellite pictures say about a farm plot since the end of 2020, and the EU plot file
@@ -44,7 +44,7 @@ is in [`archive/status.md`](archive/status.md).
 - **Backups:** the `backup` workflow ran on demand on 2026-11-19 and its test restore matched every
   table; its first scheduled run is 02:30 UTC on 2026-11-20. A restore needs the three roles made
   first and Neon's two `cloud_admin` default-privilege entries skipped (plan 4, task 10).
-- **Plan 4** (`plan/finish`): tasks 1–24 and 26–29 done and merged; task 25 (the talk) not started;
+- **Plan 4** (`plan/finish`): tasks 1–24 and 26–29 done and merged; task 25 (the presentation) not started;
   task 21's step 8 waits on plan 7's task 8. [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
 - **Plan 5, the interface:** one workspace with a rail, the map and a reading pane, a pistachio
   palette measured from photographs, Public Sans, and Odyss's design system without its look. It is
@@ -111,7 +111,7 @@ is in [`archive/status.md`](archive/status.md).
 
 Waiting on the owner:
 
-- **The talk** (plan 4, task 25): re-read the brief's page for changes, approve the outline, run
+- **The presentation** (plan 4, task 25): re-read the brief's page for changes, approve the outline, run
   through the slides, revoke the preview bypass secret, upload to the showcase, present before
   24 November.
 - Plan 4: the AI model (Q17); ask Neon how long a soft-deleted file stays recoverable (SA10-6); read
