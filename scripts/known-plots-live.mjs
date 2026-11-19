@@ -16,6 +16,8 @@
  *     viewer disagree on a plot's headline: forest or not in 2020 (within 10 points), loss since
  *     2021 or not, and its main year.
  *   - Not in npm test: it needs the live site, JRC's server and Google's storage.
+ *   - Bot Protection challenges scripts on the live site, so run it with the bypass secret:
+ *     node --env-file=.env.local scripts/known-plots-live.mjs (the secret is sent, never printed).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -39,19 +41,22 @@ import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
 
 const SITE = process.argv[2] ?? 'https://eudr-plot-evidence.vercel.app'
+const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
 const { plots } = JSON.parse(readFileSync(new URL('./fixtures/known-plots.json', import.meta.url), 'utf8'))
 
 function decodePng(buf) {
-  let pos = 8, w, h, depth, ctype, pal, trns
+  let pos = 8, w, h, depth, ctype, pal, trns, interlaced
   const idat = []
   while (pos < buf.length) {
     const len = buf.readUInt32BE(pos), type = buf.toString('ascii', pos + 4, pos + 8), data = buf.subarray(pos + 8, pos + 8 + len)
-    if (type === 'IHDR') [w, h, depth, ctype] = [data.readUInt32BE(0), data.readUInt32BE(4), data[8], data[9]]
+    if (type === 'IHDR') [w, h, depth, ctype, interlaced] = [data.readUInt32BE(0), data.readUInt32BE(4), data[8], data[9], data[12]]
     if (type === 'PLTE') pal = data
     if (type === 'tRNS') trns = data
     if (type === 'IDAT') idat.push(data)
     pos += 12 + len
   }
+  if (buf.toString('latin1', 1, 4) !== 'PNG') throw new Error('not a PNG')
+  if (interlaced) throw new Error('interlaced PNG not handled')
   if (depth !== 8) throw new Error(`PNG depth ${depth} not handled`)
   const ch = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[ctype], raw = inflateSync(Buffer.concat(idat)), stride = w * ch
   const px = Buffer.alloc(w * h * 4), prev = Buffer.alloc(stride), cur = Buffer.alloc(stride)
@@ -83,9 +88,12 @@ function decodePng(buf) {
   return { w, h, px }
 }
 
+/* Only "not found" means no picture there (KP09, north of the maps); any other failure stops the run (PR11-3). */
 const png = async (url) => {
   const r = await fetch(url)
-  return r.status === 200 ? decodePng(Buffer.from(await r.arrayBuffer())) : null
+  if (r.status === 404) return null
+  if (r.status !== 200) throw new Error(`${url} answered ${r.status}`)
+  return decodePng(Buffer.from(await r.arrayBuffer()))
 }
 
 /* JRC: the share of the box the viewer layer draws as forest. */
@@ -125,10 +133,9 @@ async function hansen([w, s, e, n]) {
 async function s3(plot) {
   const [w, s, e, n] = plot.box
   const geojson = { type: 'Feature', properties: { name: plot.id }, geometry: { type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } }
-  const r = await fetch(`${SITE}/api/lookup`, { method: 'POST', headers: { 'content-type': 'application/json', origin: SITE }, body: JSON.stringify({ geojson }) })
-  const body = await r.json()
-  if (r.status !== 200) throw new Error(`${plot.id}: S3 answered ${r.status} ${JSON.stringify(body)}`)
-  return body
+  const r = await fetch(`${SITE}/api/lookup`, { method: 'POST', headers: { 'content-type': 'application/json', origin: SITE, ...(bypass ? { 'x-vercel-protection-bypass': bypass } : {}) }, body: JSON.stringify({ geojson }) })
+  if (r.status !== 200) throw new Error(`${plot.id}: S3 answered ${r.status} ${(await r.text()).slice(0, 200)}`)
+  return r.json()
 }
 
 const pct = (x) => (x === null || x === undefined ? 'Not available' : `${Math.round(x * 100)}%`)
@@ -145,7 +152,8 @@ for (const plot of plots) {
   const outside = plot.box[3] > 80
   const checks = {
     forest2020: outside ? s3Forest === null : s3Forest !== null && Math.abs(s3Forest - j.forest) <= 0.1,
-    lossSince2021: outside ? s3Loss === null : (s3Main !== null) === (viewerMain !== null),
+    // Inside the maps S3 must give a loss answer; "Not available" on both sides is not agreement (PR11-1).
+    lossSince2021: outside ? s3Loss === null : s3Loss !== null && (s3Main !== null) === (viewerMain !== null),
     mainYear: s3Main === viewerMain,
   }
   const agree = Object.values(checks).every(Boolean)
