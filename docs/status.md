@@ -37,7 +37,7 @@ is in [`archive/status.md`](archive/status.md).
   the `eudr-plot-evidence` one, and the GitHub repo and Vercel project keep their old names. The
   slides on `task/finish/25-presentation` were renamed the same day; the private "Inside S3"
   artifact and the atlas's project section still say S3.
-- **Live:** Vercel reported its deployment of `e5a995d` (PR #14, after PR #13 at `5476923`)
+- **Live:** [PR #15](https://github.com/palasuhas/eudr-plot-evidence/pull/15) shipped at `c5e9427`. Vercel marked the [production deployment](https://vercel.com/suhas-1596/eudr-plot-evidence/YNtLsANJEmui4sEH27YqYiLBRuoJ) complete and the public health endpoint returned HTTP 200. Earlier, Vercel reported its deployment of `e5a995d` (PR #14, after PR #13 at `5476923`)
   complete on 2026-11-19. Before PR #15, production ran `0f19f6c` (Vercel's status on the commit,
   2026-11-19), `/api/health` answers 200, and the owner looked at the live site the same evening. Before that, production ran `4201094`'s app code, and the commits
   between changed only docs and task 24's two live check scripts. The live checks passed on 2026-11-19 (`/setup-check` shows
