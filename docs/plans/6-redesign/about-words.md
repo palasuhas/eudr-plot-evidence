@@ -15,8 +15,8 @@ those words, as the owner approved them, so task 11 builds the page to them and 
   left out: the app is not an EU service, does not follow or check "the EUDR requirements", and
   makes no plot "verified".
 - No tick or label sits beside any claim, as the task asks.
-- The page is built after plan 4 merges into `main`, because its storage and AI lines describe
-  plan 4's saved plots and AI text.
+- Its storage and AI lines describe plan 4's saved plots and AI text, which reached `main` by
+  PR #9 at `4201094` on 2026-11-19, so the page can be built now.
 
 ## The owner's changes, 2026-11-18
 
