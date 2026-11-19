@@ -10,6 +10,10 @@ and nothing on screen reads as a verdict.
 **Live at https://eudr-plot-evidence.vercel.app.** How each requirement of the course brief was met
 is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 
+![The Look up a plot page: a world map with tools to draw a boundary, drop a circle, upload GeoJSON, look up a single location or open the country overview](docs/images/lookup-page.png)
+
+*The Look up a plot page on the live site, 2026-11-20, at 1440 × 900.*
+
 **Summary.**
 
 - A plot drawn on a map, given as a circle around a point, or pasted or uploaded as GeoJSON is
