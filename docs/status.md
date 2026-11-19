@@ -271,8 +271,8 @@ Waiting on the owner:
   account deleted afterwards, pictures load, plan 3's plot and spot lookups pass, and all six
   limited routes answer 429. Task 21's steps 1 to 5 and task 23's review are done; the record is
   in [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md).
-- **The owner's next steps:** restart production's compute once and see the site recover (task
-  23); a Vercel firewall rule on `/api/auth/sign-up` and Bot Protection on; GitHub's
+- **The owner's next steps:** (production's compute was restarted the same day and the site
+  answered at once); a Vercel firewall rule on `/api/auth/sign-up` and Bot Protection on; GitHub's
   pinned-actions setting; milestones k09 to k11; task 10's on-demand backup run and test restore,
   now unblocked; then task 24 (known plots on the live site) and task 25 (the talk), before
   24 November. Task 21's step 8 waits on plan 7's task 8. `.env.local` holds only dev owner
