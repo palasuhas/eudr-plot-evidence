@@ -235,6 +235,8 @@ The full record of each task, moved here word for word from the table on 2026-11
 
 **Later on 2026-11-19, dev `main` and `preview`.** The owner put both branches' direct owner strings in `.env.local` as `DEV_MAIN_OWNER_URL` and `DEV_PREVIEW_OWNER_URL` and chose to keep them there for later migrations (dev data only; production's string stays out). The session read both, read-only: `preview` holds its own label and `main` none; both had `0001` to `0007` and `account_eraser`. It then ran `scripts/migrate.mjs --on <host>` on each, which applied `0008`, and read back eight files in each ledger, `account_eraser`'s two policies and no `usage` on `app`. `scripts/setup-check.mjs preview` on the `plan/finish` preview passed (`preview` and no other). Some check scripts' notes still say this machine holds no string for `preview` (for example `scripts/preview-browser.mjs`); left as they are.
 
+**Vercel's values seen, 2026-11-19.** With the Vercel CLI installed and signed in by the owner, `vercel env ls` (names, scopes and types only; no value printed or downloaded) shows Production holding `APP_DATABASE_URL`, `AUTH_DATABASE_URL`, `BETTER_AUTH_SECRET`, the four `AWS_*`, `OPENROUTER_API_KEY` and both `CDSE_*`, each a row of its own beside Preview's, all Secret except `CDSE_CLIENT_ID` (Config). Not seen: the values, and whether the Preview `CDSE_*` rows hold the new client (an edited row keeps its first date).
+
 ### Task 22: README, method and privacy pages, and docs
 
 **Status.** done, not merged into `main` (on `plan/finish`)
