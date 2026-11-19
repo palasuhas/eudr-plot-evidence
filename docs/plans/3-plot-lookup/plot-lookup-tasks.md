@@ -19,20 +19,96 @@ merged into the plan branch.
 
 ## Progress
 
-| # | Task | Status | Landed | Not verified |
-| --- | --- | --- | --- | --- |
-| 1 | TMF and Hansen file test | **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). Hansen reads in pieces; **TMF does not**, so the owner decides before task 4. Cap: 10,000 ha | 2026-11-13 | Timings from the owner's home connection only, not from Vercel's `fra1`. One TMF tile (2025, S10_W70) and two Hansen tiles tried. The LZW decoder was checked against Pillow on a Hansen strip only. Hansen's 1–25 range and TMF's legend are the subagent's reading; Claude re-checked range support, file sizes and the TIFF tags by hand. See the findings under the task |
-| 2 | Geometry door for outlines and circles | **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). `parsePlace` in `src/lib/geometry.ts`; caps 10,000 ha, a 5,641 m radius and 5,000 corners | 2026-11-13 | Checked offline only (`scripts/outline.test.mjs`, 15 checks); no route uses it yet, task 5 does. A hole crossing its outer ring is not caught, nor an outline across the 180th meridian. Point plots inside a file are left out of the list: Q1 answered without you |
-| 3 | GFC2020 for an outline | **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). `readGfc2020Outline`; the GeoTIFF reading moved into a shared `src/lib/sources/geotiff.ts`, with the LZW decoder task 4 needs | 2026-11-13 | Offline on bytes recorded 2026-11-13 (`scripts/gfc2020-outlines.mjs`); the live run took 170 to 440 ms per outline from the owner's connection, not Vercel's. All three test outlines are wholly forest or wholly sea, so a mixed forest edge is checked only through the pixel-counting check. Shares are weighted by latitude per pixel row, not by exact pixel area. An outline smaller than a pixel takes the pixel under its first corner |
-| 4 | TMF and Hansen readers | **Hansen done, on `main`** (PR #3, `49ee0aa`, 2026-11-14): `src/lib/sources/hansen.ts`. **TMF for plots not built**: JRC's server sends the whole year-file, and the owner chose countries only for now (Q4, 2026-11-13) | 2026-11-13 (Hansen) | Hansen checked offline on bytes recorded 2026-11-13 (`scripts/hansen-outlines.mjs`); live reads took 0.4 to 3.8 s from the owner's connection, not Vercel's. Only Rondônia and the deep Amazon were tried; places where Hansen marks a no-data value were not. Loss is in hectares from the outline's own area, rounded to a hundredth. TMF reader not written. Q4 answered without you |
-| 5 | Assembler and result view | **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). `/api/lookup` takes a circle or a GeoJSON outline and asks GFC2020 and Hansen side by side; a plot card on the entry page shows the result and the pictures button. TMF waits for the owner (Q4) | 2026-11-13 | Offline checks (`scripts/plot-lookup.test.mjs`) and, on a local production build of `91e6644`, `scripts/plot-browser.mjs` in a sealed headless Chrome: a 300 m circle in Rondônia (23.7% forest; loss in 2021 to 2023) and a pasted outline near Soubré, Côte d'Ivoire, then satellite pictures pressed once. **Correction (task 6):** that check could read the circle's answer for the pasted outline, so its pass on the outline was not proof; the outline's figures (0% forest, 100% non-forest, no loss, about 2 s) came from calling the lookup directly. Task 6 fixed the check, which now shows those figures in the browser. The spot, script-policy and shell browser checks pass too; the spot check now clicks its own form's button, as the plot card comes first. Not on a Vercel preview; a file upload by the file picker was not driven, only pasting. A spot request keeps its 1 KB limit inside the 4 MB body read |
-| 6 | The map, with drawing | **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). A MapLibre map with Terra Draw on the plot card: draw an outline or a circle, or see a pasted or uploaded file, then look it up. The basemap comes through `/api/basemap`; the browser asks no outside host. Built by a subagent, reviewed by Claude | 2026-11-13 | Packages `maplibre-gl` 6.16.0 (6.17 and 6.18 are under a week old, which this machine's npm refuses), `terra-draw` 1.39.0 and its MapLibre adapter 1.5.0 passed the five checks; recorded in `docs/decisions/code.md`. The script policy gains only `worker-src 'self'`, for MapLibre's worker. OpenFreeMap's terms neither allow nor forbid relaying (Q8). First view about 2.9 MB in 28 requests, on a local build (Q9). `scripts/map-browser.mjs` draws a square with real mouse clicks and sees the result, with every request to the app's own address; the circle and reshape tools and the file picker were not driven; keyboard and screen-reader use not tested; Terra Draw's colours not checked in dark mode. Nothing on a Vercel preview. The relay route has no rate limit of its own. Q8 and Q9 answered without you |
-| 7 | Satellite pictures on click | **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). `/api/pictures`, `src/lib/sources/sentinel2.ts` and a `SatellitePictures` button, placed on the page by task 5. Built by a subagent, reviewed by Claude | 2026-11-13 | One live run on 2026-11-13 for a 500 m circle at -9.9, -63.0: 7 Oct 2020 at 7.59% cloud and 22 Aug 2026 at 0%; about 2.07 processing units per press (1.0 per picture, 0.03 to 0.04 per search). Offline check on that run's recorded answers, sign-in token replaced. Not run on Vercel, so whether the two Copernicus keys are set there is not checked. A period with more than 100 catalogue results reads only the first 100. Suggested limit for task 8: 5 presses a minute per visitor. Q5 and Q6 answered without you |
-| 8 | A limit per visitor on pictures | **done, by the owner** (2026-11-17), through plan 4's task 2: one shared Vercel firewall rule (named *Rate limit the lookup* in the dashboard; plan 4's rename to *Rate limit the costly routes* was not made), 40 calls a minute per visitor on `/api/lookup`, `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai` | 2026-11-17, Vercel dashboard | Checked on the live site with `plan/finish`'s `scripts/rate-limit-check.mjs`: each route answered the app first, then 429; Vercel refused request 41. Not tried on a preview, and the window's reset after 60 seconds was not timed |
-| 9 | Country lookup | **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). A second card on the entry page and `/api/country`; data built by `scripts/build-countries.mjs` | 2026-11-13 | Checked offline (`scripts/countries.test.mjs`, 8 checks) and by build; not opened in a browser. EU list read from the Publications Office copy, as EUR-Lex showed a bot check; no amending act found, but one from the last few days may not be indexed. Kosovo and a few disputed areas are left out of the datasets. The route has no rate limit, as it calls nothing outside the app. Q2 and Q3 answered without you |
-| 10 | Method page | **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). `/method`, linked from the header on every page; its words in `src/lib/method.ts`, built on the readers' own source constants | 2026-11-13 | Checked by `scripts/method.test.mjs` and the links check, and opened once in a sealed headless Chrome on a local production build at 1280 and 400 wide (6 sources, 5 services, no sideways scroll, no script error). The coverage and licence lines are from the providers' pages and task 1, not re-read by a second person. "Nothing about a plot in the logs" rests on reading the code's error messages, not on Vercel's logs. TMF for plots is said to be not read yet. Q7 answered without you |
-| 11 | Everything end to end on a preview | **checks passed on a preview, but for one gap** (2026-11-18), through plan 4's task 19 | 2026-11-18, plan 4's fourth unattended run, on the `plan/finish` preview at `6b22f31`, in a sealed headless Chrome: `plot-browser.mjs` (a 300 m circle in Rondônia and an outline in Côte d'Ivoire, every map line with its source and label, pictures on click, none kept across plots), `lookup-browser.mjs` (two points), `preview-browser.mjs` (a square drawn in the Amazon; Côte d'Ivoire as a country; the four safety headers and a fresh nonce on each load; `/api/health` 200; no script error), and `rate-limit-check.mjs` (each limited route answers 429 past 40) | The Côte d'Ivoire outline was pasted, not drawn; only the Amazon one was drawn. `/api/health` touching nothing outside the app is shown on the code (`health.test.mjs`), not on the preview. Atlas milestone k09 is not marked: the atlas is the owner's page |
-| Wrap-up | Reviews of the whole plan, and their fixes | **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). Diff review, Next.js security scan and Vercel scan; the Critical and High findings that code can fix are fixed: a hole outside its outline, a plot stretching over 28 km and a file over 20,000 corners are refused; at most 128 MB of map unpacked per lookup; each map file's layout read once (Hansen re-read it every lookup); a new plot no longer shows the last plot's pictures | 2026-11-13 | The two High findings only the owner can fix are firewall rules: `/api/pictures` (task 8) and `/api/basemap/*`. The Medium and Low findings left are listed in the run's report, not fixed. Reviews read code only; nothing ran on Vercel |
+| # | Task | Status | Not verified |
+| --- | --- | --- | --- |
+| 1 | TMF and Hansen file test | done, merged into main (PR #3) | timings only from the owner's connection |
+| 2 | Geometry door for outlines and circles | done, merged into main (PR #3) | a hole crossing its ring; the 180th meridian |
+| 3 | GFC2020 for an outline | done, merged into main (PR #3) | live timings only from the owner's connection |
+| 4 | TMF and Hansen readers | Hansen done, merged into main (PR #3); TMF for plots not built | only two regions tried |
+| 5 | Assembler and result view | done, merged into main (PR #3) | offline and in a local build only |
+| 6 | The map, with drawing | done, merged into main (PR #3) | see *Progress notes* |
+| 7 | Satellite pictures on click | done, merged into main (PR #3) | one live run only |
+| 8 | A limit per visitor on pictures | done, by the owner, through plan 4's task 2 | not tried on a preview |
+| 9 | Country lookup | done, merged into main (PR #3) | not opened in a browser |
+| 10 | Method page | done, merged into main (PR #3) | see *Progress notes* |
+| 11 | Everything end to end on a preview | checks passed on a preview but for one gap, through plan 4's task 19 | the Côte d'Ivoire outline pasted, not drawn |
+| Wrap-up | Reviews of the whole plan, and their fixes | done, merged into main (PR #3); fixes made | see *Progress notes* |
+
+## Progress notes
+
+*Each task's full record, moved here from the table on 2026-11-19 word for word, so the table stays a glance (owner, 2026-11-19).*
+
+### Task 1: TMF and Hansen file test
+
+- **Status:** **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). Hansen reads in pieces; **TMF does not**, so the owner decides before task 4. Cap: 10,000 ha
+- **Landed:** 2026-11-13
+- **Not verified:** Timings from the owner's home connection only, not from Vercel's `fra1`. One TMF tile (2025, S10_W70) and two Hansen tiles tried. The LZW decoder was checked against Pillow on a Hansen strip only. Hansen's 1–25 range and TMF's legend are the subagent's reading; Claude re-checked range support, file sizes and the TIFF tags by hand. See the findings under the task
+
+### Task 2: Geometry door for outlines and circles
+
+- **Status:** **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). `parsePlace` in `src/lib/geometry.ts`; caps 10,000 ha, a 5,641 m radius and 5,000 corners
+- **Landed:** 2026-11-13
+- **Not verified:** Checked offline only (`scripts/outline.test.mjs`, 15 checks); no route uses it yet, task 5 does. A hole crossing its outer ring is not caught, nor an outline across the 180th meridian. Point plots inside a file are left out of the list: Q1 answered without you
+
+### Task 3: GFC2020 for an outline
+
+- **Status:** **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). `readGfc2020Outline`; the GeoTIFF reading moved into a shared `src/lib/sources/geotiff.ts`, with the LZW decoder task 4 needs
+- **Landed:** 2026-11-13
+- **Not verified:** Offline on bytes recorded 2026-11-13 (`scripts/gfc2020-outlines.mjs`); the live run took 170 to 440 ms per outline from the owner's connection, not Vercel's. All three test outlines are wholly forest or wholly sea, so a mixed forest edge is checked only through the pixel-counting check. Shares are weighted by latitude per pixel row, not by exact pixel area. An outline smaller than a pixel takes the pixel under its first corner
+
+### Task 4: TMF and Hansen readers
+
+- **Status:** **Hansen done, on `main`** (PR #3, `49ee0aa`, 2026-11-14): `src/lib/sources/hansen.ts`. **TMF for plots not built**: JRC's server sends the whole year-file, and the owner chose countries only for now (Q4, 2026-11-13)
+- **Landed:** 2026-11-13 (Hansen)
+- **Not verified:** Hansen checked offline on bytes recorded 2026-11-13 (`scripts/hansen-outlines.mjs`); live reads took 0.4 to 3.8 s from the owner's connection, not Vercel's. Only Rondônia and the deep Amazon were tried; places where Hansen marks a no-data value were not. Loss is in hectares from the outline's own area, rounded to a hundredth. TMF reader not written. Q4 answered without you
+
+### Task 5: Assembler and result view
+
+- **Status:** **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). `/api/lookup` takes a circle or a GeoJSON outline and asks GFC2020 and Hansen side by side; a plot card on the entry page shows the result and the pictures button. TMF waits for the owner (Q4)
+- **Landed:** 2026-11-13
+- **Not verified:** Offline checks (`scripts/plot-lookup.test.mjs`) and, on a local production build of `91e6644`, `scripts/plot-browser.mjs` in a sealed headless Chrome: a 300 m circle in Rondônia (23.7% forest; loss in 2021 to 2023) and a pasted outline near Soubré, Côte d'Ivoire, then satellite pictures pressed once. **Correction (task 6):** that check could read the circle's answer for the pasted outline, so its pass on the outline was not proof; the outline's figures (0% forest, 100% non-forest, no loss, about 2 s) came from calling the lookup directly. Task 6 fixed the check, which now shows those figures in the browser. The spot, script-policy and shell browser checks pass too; the spot check now clicks its own form's button, as the plot card comes first. Not on a Vercel preview; a file upload by the file picker was not driven, only pasting. A spot request keeps its 1 KB limit inside the 4 MB body read
+
+### Task 6: The map, with drawing
+
+- **Status:** **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). A MapLibre map with Terra Draw on the plot card: draw an outline or a circle, or see a pasted or uploaded file, then look it up. The basemap comes through `/api/basemap`; the browser asks no outside host. Built by a subagent, reviewed by Claude
+- **Landed:** 2026-11-13
+- **Not verified:** Packages `maplibre-gl` 6.16.0 (6.17 and 6.18 are under a week old, which this machine's npm refuses), `terra-draw` 1.39.0 and its MapLibre adapter 1.5.0 passed the five checks; recorded in `docs/decisions/code.md`. The script policy gains only `worker-src 'self'`, for MapLibre's worker. OpenFreeMap's terms neither allow nor forbid relaying (Q8). First view about 2.9 MB in 28 requests, on a local build (Q9). `scripts/map-browser.mjs` draws a square with real mouse clicks and sees the result, with every request to the app's own address; the circle and reshape tools and the file picker were not driven; keyboard and screen-reader use not tested; Terra Draw's colours not checked in dark mode. Nothing on a Vercel preview. The relay route has no rate limit of its own. Q8 and Q9 answered without you
+
+### Task 7: Satellite pictures on click
+
+- **Status:** **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). `/api/pictures`, `src/lib/sources/sentinel2.ts` and a `SatellitePictures` button, placed on the page by task 5. Built by a subagent, reviewed by Claude
+- **Landed:** 2026-11-13
+- **Not verified:** One live run on 2026-11-13 for a 500 m circle at -9.9, -63.0: 7 Oct 2020 at 7.59% cloud and 22 Aug 2026 at 0%; about 2.07 processing units per press (1.0 per picture, 0.03 to 0.04 per search). Offline check on that run's recorded answers, sign-in token replaced. Not run on Vercel, so whether the two Copernicus keys are set there is not checked. A period with more than 100 catalogue results reads only the first 100. Suggested limit for task 8: 5 presses a minute per visitor. Q5 and Q6 answered without you
+
+### Task 8: A limit per visitor on pictures
+
+- **Status:** **done, by the owner** (2026-11-17), through plan 4's task 2: one shared Vercel firewall rule (named *Rate limit the lookup* in the dashboard; plan 4's rename to *Rate limit the costly routes* was not made), 40 calls a minute per visitor on `/api/lookup`, `/api/pictures`, `/api/file-check`, `/api/spreadsheet` and `/api/ai`
+- **Landed:** 2026-11-17, Vercel dashboard
+- **Not verified:** Checked on the live site with `plan/finish`'s `scripts/rate-limit-check.mjs`: each route answered the app first, then 429; Vercel refused request 41. Not tried on a preview, and the window's reset after 60 seconds was not timed
+
+### Task 9: Country lookup
+
+- **Status:** **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). A second card on the entry page and `/api/country`; data built by `scripts/build-countries.mjs`
+- **Landed:** 2026-11-13
+- **Not verified:** Checked offline (`scripts/countries.test.mjs`, 8 checks) and by build; not opened in a browser. EU list read from the Publications Office copy, as EUR-Lex showed a bot check; no amending act found, but one from the last few days may not be indexed. Kosovo and a few disputed areas are left out of the datasets. The route has no rate limit, as it calls nothing outside the app. Q2 and Q3 answered without you
+
+### Task 10: Method page
+
+- **Status:** **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). `/method`, linked from the header on every page; its words in `src/lib/method.ts`, built on the readers' own source constants
+- **Landed:** 2026-11-13
+- **Not verified:** Checked by `scripts/method.test.mjs` and the links check, and opened once in a sealed headless Chrome on a local production build at 1280 and 400 wide (6 sources, 5 services, no sideways scroll, no script error). The coverage and licence lines are from the providers' pages and task 1, not re-read by a second person. "Nothing about a plot in the logs" rests on reading the code's error messages, not on Vercel's logs. TMF for plots is said to be not read yet. Q7 answered without you
+
+### Task 11: Everything end to end on a preview
+
+- **Status:** **checks passed on a preview, but for one gap** (2026-11-18), through plan 4's task 19
+- **Landed:** 2026-11-18, plan 4's fourth unattended run, on the `plan/finish` preview at `6b22f31`, in a sealed headless Chrome: `plot-browser.mjs` (a 300 m circle in Rondônia and an outline in Côte d'Ivoire, every map line with its source and label, pictures on click, none kept across plots), `lookup-browser.mjs` (two points), `preview-browser.mjs` (a square drawn in the Amazon; Côte d'Ivoire as a country; the four safety headers and a fresh nonce on each load; `/api/health` 200; no script error), and `rate-limit-check.mjs` (each limited route answers 429 past 40)
+- **Not verified:** The Côte d'Ivoire outline was pasted, not drawn; only the Amazon one was drawn. `/api/health` touching nothing outside the app is shown on the code (`health.test.mjs`), not on the preview. Atlas milestone k09 is not marked: the atlas is the owner's page
+
+### Task Wrap-up: Reviews of the whole plan, and their fixes
+
+- **Status:** **done, on `main`** (PR #3, `49ee0aa`, 2026-11-14). Diff review, Next.js security scan and Vercel scan; the Critical and High findings that code can fix are fixed: a hole outside its outline, a plot stretching over 28 km and a file over 20,000 corners are refused; at most 128 MB of map unpacked per lookup; each map file's layout read once (Hansen re-read it every lookup); a new plot no longer shows the last plot's pictures
+- **Landed:** 2026-11-13
+- **Not verified:** The two High findings only the owner can fix are firewall rules: `/api/pictures` (task 8) and `/api/basemap/*`. The Medium and Low findings left are listed in the run's report, not fixed. Reviews read code only; nothing ran on Vercel
 
 ### 1. TMF and Hansen file test
 

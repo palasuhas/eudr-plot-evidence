@@ -22,18 +22,40 @@ does the work once.*
 
 ## Progress
 
-| # | Task | Status | Landed | Not verified |
-| --- | --- | --- | --- | --- |
-| 1 | GitHub repository | done, by the owner, as plan 2's task 1 | 2026-11-13: [`palasuhas/eudr-plot-evidence`](https://github.com/palasuhas/eudr-plot-evidence), private, on the owner's personal account | It moves to the course's GitHub organisation later; that move is not done. |
-| 2 | Repo rules and checks | done: kit parts early (2026-11-06), the rest as plan 2's task 3 | 2026-11-13: settings, `vercel.json` in `fra1`, `.env.example`, safety headers, health route and the project's README, on `plan/scaffold` | The contrast check left `scripts/pending/` with plan 2's colour tokens; the motion check waits there for the design's motion tokens. |
-| 3 | Checks on every pull request | done, as plan 2's task 6 | 2026-11-13: `.github/workflows/checks.yml`, seen passing and failing on a pull request | Nothing yet makes the check required before a merge. |
-| 4 | Neon projects and branches | not started | — | — |
-| 5 | First migration and roles | blocked by 2, 4 | — | — |
-| 6 | Row rules proven through the pooler | blocked by 5 | — | — |
-| 7 | Three environments, three test rows | blocked by 1, 6 | — | — |
-| 8 | Sign-in | blocked by 6, 7 | — | — |
-| 9 | Object Storage trial | blocked by 4 | — | — |
-| 10 | Nightly backup and a tested restore | blocked by 1, 7 | — | — |
+| # | Task | Status | Not verified |
+| --- | --- | --- | --- |
+| 1 | GitHub repository | done, by the owner, as plan 2's task 1 | the move to the course organisation |
+| 2 | Repo rules and checks | done: kit parts early, the rest as plan 2's task 3 | contrast and motion checks parked |
+| 3 | Checks on every pull request | done, as plan 2's task 6 | the check is not required before a merge |
+| 4 | Neon projects and branches | not started | — |
+| 5 | First migration and roles | blocked by 2, 4 | — |
+| 6 | Row rules proven through the pooler | blocked by 5 | — |
+| 7 | Three environments, three test rows | blocked by 1, 6 | — |
+| 8 | Sign-in | blocked by 6, 7 | — |
+| 9 | Object Storage trial | blocked by 4 | — |
+| 10 | Nightly backup and a tested restore | blocked by 1, 7 | — |
+
+## Progress notes
+
+*Each task's full record, moved here from the table on 2026-11-19 word for word, so the table stays a glance (owner, 2026-11-19).*
+
+### Task 1: GitHub repository
+
+- **Status:** done, by the owner, as plan 2's task 1
+- **Landed:** 2026-11-13: [`palasuhas/eudr-plot-evidence`](https://github.com/palasuhas/eudr-plot-evidence), private, on the owner's personal account
+- **Not verified:** It moves to the course's GitHub organisation later; that move is not done.
+
+### Task 2: Repo rules and checks
+
+- **Status:** done: kit parts early (2026-11-06), the rest as plan 2's task 3
+- **Landed:** 2026-11-13: settings, `vercel.json` in `fra1`, `.env.example`, safety headers, health route and the project's README, on `plan/scaffold`
+- **Not verified:** The contrast check left `scripts/pending/` with plan 2's colour tokens; the motion check waits there for the design's motion tokens.
+
+### Task 3: Checks on every pull request
+
+- **Status:** done, as plan 2's task 6
+- **Landed:** 2026-11-13: `.github/workflows/checks.yml`, seen passing and failing on a pull request
+- **Not verified:** Nothing yet makes the check required before a merge.
 
 ### 1. GitHub repository
 
