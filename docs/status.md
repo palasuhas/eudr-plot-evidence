@@ -275,6 +275,20 @@ Waiting on the owner:
   migration run. Not verified: Vercel's values (no Vercel login here), the role's own password
   login, and the live checks of steps 2, 4 and 5, which wait for task 23. The code is on
   `plan/finish`, pushed, carried by PR #9.
+- **Task 23, the security pass, is done up to your merge of PR #9** (2026-11-19, `f983520` on
+  `plan/finish`, pushed). Five reviews found nothing Critical or High; a fresh second scan after the
+  fixes found none either. Fixed with your choices: migration `0009` (a saved plot's outline cannot
+  be edited; on dev `local`, `main` and `preview` only), the AI key checked before a call is
+  counted, an account's files cleared again after it is deleted, a sentence instead of an error
+  page when the account cannot be read, the AI summary reset on save, the checks' actions pinned,
+  and small doc fixes. `npm audit`'s 7 moderate findings are all in the lint tools; the live site
+  has none. Your next steps, in task 23's notes in
+  [`plans/4-finish/finish-tasks.md`](plans/4-finish/finish-tasks.md): apply `0009` to production,
+  merge PR #9, the live checks on the merge commit, restart production's compute once, a Vercel
+  firewall limit on sign-up and Bot Protection on, GitHub's pinned-actions rule, milestone k11.
+  Not verified: nothing ran on production or the live site; the two page changes were not seen in
+  a browser. Found on the way: this machine does have the Vercel CLI and `gh` signed in, so the
+  "no Vercel login here" notes below are out of date.
 - Plan 4, approved 2026-11-15, starts with the owner's steps:
   - **Task 2 is done** (2026-11-17). The OpenRouter key comes from the owner's organisation, which
     sets its limit: 33, with about 18.69 left and no monthly reset, by OpenRouter's own figures. The
