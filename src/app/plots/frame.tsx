@@ -32,26 +32,29 @@ import { myPlots } from "@/lib/plots";
 import { PlotTable } from "@/components/MyPlots";
 import { LINK, READING } from "@/components/ui";
 import { ACCOUNT_UNREACHABLE, MY_PLOTS, NO_SAVED_PLOTS, READING_PLOTS, SIGN_IN_FOR_PLOTS } from "@/lib/wording";
+import { signInHref } from "@/lib/sign-in-path";
 
-export function PlotsFrame({ pane, preload }: { pane: ReactNode; preload?: () => void }) {
+/* back: the page a signed-out visitor's Sign in link returns to; a saved plot's page knows it only
+ * once its address is read (review PR14-1). */
+export function PlotsFrame({ pane, preload, back }: { pane: ReactNode; preload?: () => void; back: string | Promise<string> }) {
   return (
     <main id="main" className={`flex w-full max-w-6xl flex-col px-6 pt-5 pb-10 md:h-full md:pb-6 ${READING}`}>
       <h1 className="text-24 font-semibold">{MY_PLOTS}</h1>
       <Suspense fallback={<p className="mt-1 text-body">{READING_PLOTS}</p>}>
-        <Plots pane={pane} preload={preload} />
+        <Plots pane={pane} preload={preload} back={back} />
       </Suspense>
     </main>
   );
 }
 
-async function Plots({ pane, preload }: { pane: ReactNode; preload?: () => void }) {
+async function Plots({ pane, preload, back }: { pane: ReactNode; preload?: () => void; back: string | Promise<string> }) {
   preload?.();
   const plots = await orUnreachable(myPlots(await headers()), "my plots page");
   if (plots === "unreachable") return <p className="mt-1 text-body" data-plots="unreachable">{ACCOUNT_UNREACHABLE}</p>;
   if (!plots) {
     return (
       <p className="mt-1 text-body" data-plots="signed-out">
-        <Link href="/sign-in" className={LINK}>Sign in</Link> {SIGN_IN_FOR_PLOTS}
+        <Link href={signInHref(await back)} className={LINK}>Sign in</Link> {SIGN_IN_FOR_PLOTS}
       </p>
     );
   }

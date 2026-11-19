@@ -54,6 +54,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import type { Account } from "./Account";
 import { CHOSEN, ERROR } from "./ui";
 import { MY_PLOTS, PRIVACY } from "@/lib/wording";
+import { signInHref } from "@/lib/sign-in-path";
 
 const ALL_PAGES: { href: string; label: string; icon: ReactNode; signedInOnly?: true }[] = [
   { href: "/", label: "Look up a plot", icon: <PinIcon /> },
@@ -135,7 +136,7 @@ export function Rail({ account }: { account: Account }) {
             )}
           </>
         ) : (
-          <Link href="/sign-in" aria-current={current("/sign-in") ? "page" : undefined} onClick={close} className={ROW}>
+          <Link href={signInHref(path)} aria-current={current("/sign-in") ? "page" : undefined} onClick={close} className={ROW}>
             Sign in
           </Link>
         )}

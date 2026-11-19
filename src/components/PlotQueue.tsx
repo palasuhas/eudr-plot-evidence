@@ -34,6 +34,7 @@ import { NotAvailable } from "@/components/NotAvailable";
 import { PlotResult } from "@/components/PlotLookup";
 import { SpotResult } from "@/components/PointLookup";
 import { PrintSheet } from "@/components/EvidenceSheet";
+import { post } from "@/lib/send";
 import type { LookupAnswer, PlotAnswer } from "@/lib/lookup";
 import { MAX_QUEUE_PLOTS, requestFor, runQueue, type Outcome, type Pacer, type Reply } from "@/lib/plot-queue";
 import {
@@ -62,17 +63,13 @@ const PAGE_PACER: Pacer = { nextStart: 0 };
 
 type Row = Outcome;
 
+/* The one request helper every lookup uses (P4R-6). A request that never left throws, which the
+ * queue counts as a timed-out try. */
 async function lookup(request: Record<string, unknown>, signal: AbortSignal): Promise<Reply> {
-  const response = await fetch("/api/lookup", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(request),
-    signal,
-  });
+  const { ok, status, body } = await post("/api/lookup", request, signal);
   /* A good status with no answer in it is no answer: the row says so and can be tried again (review CR4-5). */
-  const body = await response.json().catch(() => null);
   const answer = !!body && typeof body === "object" && ("point" in body || "gfc2020" in body);
-  return { status: response.ok && !answer ? 502 : response.status, body };
+  return { status: ok && !answer ? 502 : status, body };
 }
 
 const nameOf = (plot: unknown) => {

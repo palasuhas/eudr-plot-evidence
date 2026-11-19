@@ -29,7 +29,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { outlinePlace, type SavedAnswer, type SavedResult } from "@/lib/saved";
+import { outlinePlace, type SavedAnswer, type ShownPlot } from "@/lib/saved";
 import { send } from "@/lib/send";
 import { useConfirm } from "./Confirm";
 import { BARE, CHOSEN, ERROR, GREY, LINK } from "./ui";
@@ -49,13 +49,11 @@ import {
 
 const PlotResult = dynamic(() => import("./PlotLookup").then((m) => m.PlotResult), { ssr: false });
 
-type Plot = { id: string; name: string; results: SavedResult[] };
-
-export function SavedPlot({ plot, chosen }: { plot: Plot; chosen: string | null }) {
+export function SavedPlot({ plot }: { plot: ShownPlot }) {
   const router = useRouter();
   const [busy, setBusy] = useState<"again" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const result = plot.results.find((r) => r.id === chosen);
+  const { result } = plot;
   const [dialog, confirm] = useConfirm();
 
   async function again() {
@@ -88,11 +86,11 @@ export function SavedPlot({ plot, chosen }: { plot: Plot; chosen: string | null 
       <nav aria-label={RESULTS_HEADING} className="flex flex-col gap-1">
         <h3 className="text-13 font-medium text-muted">{RESULTS_HEADING}</h3>
         <ul className="flex flex-wrap gap-1">
-          {plot.results.map((r) => (
+          {plot.dates.map((r) => (
             <li key={r.id}>
               <Link
                 href={`/plots/${plot.id}?result=${r.id}`}
-                aria-current={r.id === chosen ? "page" : undefined}
+                aria-current={r.id === result?.id ? "page" : undefined}
                 data-result-link={r.id}
                 className={`${BARE} rounded-control ${CHOSEN}`}
               >

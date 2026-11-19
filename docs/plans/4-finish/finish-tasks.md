@@ -366,7 +366,10 @@ its source (P4R-8); the download link withdrawn at once (P4R-12); and a number t
 
 Left for the owner: firewall rate limits on `/api/file-check` and `/api/spreadsheet` (FIN-SEC-L6);
 how the queue should use the shared request helper (P4R-6); whether to drop the unused `too-large`
-rule (P4R-11). Left by choice, optional: shared copies of the line types and property names
+rule (P4R-11). Both done on `fix/pr12-open-items`, 2026-11-19: the queue sends through `send.ts`'s
+`post`, the helper `send` is built on (`send.test.mjs`); the `too-large` rule is dropped, since Deforest Lens
+refuses a file over about 4 MB before the EU's 25 MB could apply, and a check now fails on any rule
+the file check never reports (`eu-file-rules.test.mjs`). Left by choice, optional: shared copies of the line types and property names
 (P4R-7), helpers that could move to a browser-safe file (P4R-9), the queue's own plot-name reader
 (P4R-10), the Excel byte-order mark and trailing blank lines in a CSV (P4R-14), hidden sheets
 printing on a person's own Ctrl+P (P4R-15), the two-second gap sitting on the limit (P4R-16), and

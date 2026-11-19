@@ -130,15 +130,15 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 | 3 | Ask the course about the repo's home and Vercel's free plan (plan 1) | The answer may change where Deforest Lens is submitted, and replies take days. |
 | 4 | The name and the logo (plan 6, task 15) | They go on the slides, the showcase page and the app. |
 | 5 | The model menu (plan 8) | Under way; the owner picked the models on 2026-11-19. |
-| 6 | A saved plot's page sends all its results to the browser (PR #12, S1) | Data the page does not show still leaves the server. |
-| 7 | Back after signing out may show the plot list (PR #12, S2) | On a shared computer the next person could see it; tested before any fix. |
-| 8 | Sign-in returns to the page it came from; no empty sign-in form when signed in (PR #12, N2 and N3) | Graders who try the app will meet these. |
+| 6 | A saved plot's page sends all its results to the browser (PR #12, S1) | In review on `fix/pr12-open-items`: only the shown result is sent. |
+| 7 | Back after signing out may show the plot list (PR #12, S2) | Tested 2026-11-19: does not reproduce, no fix (`sign-out-back-browser.mjs`). |
+| 8 | Sign-in returns to the page it came from; no empty sign-in form when signed in (PR #12, N2 and N3) | In review on `fix/pr12-open-items`. |
 | 9 | The owner reads the README and the architecture page (plan 4, task 22) | Graders read the README. |
 | 10 | GitHub's rule on `main` (plan 7, task 5) | Ten minutes; stops anyone deleting or overwriting `main`'s history. |
 | 11 | The three source pictures, then the review on a real screen and phone (plan 6, tasks 7 and 16) | The review needs the pictures first. |
 | 12 | The Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14) | The biggest new work; each needs the owner's words, and Settings needs a plan of its own. |
 | 13 | The rest of plan 7, stronger fences for the coding agent | Eleven tasks, several the owner's. |
-| 14 | One request helper for the whole-file lookup; the unused `too-large` rule (plan 4, P4R-6 and P4R-11) | Tidy-ups nobody using the app would see. |
+| 14 | One request helper for the whole-file lookup; the unused `too-large` rule (plan 4, P4R-6 and P4R-11) | In review on `fix/pr12-open-items`. |
 | 15 | Ask Neon how long a deleted file stays recoverable (plan 4, SA10-6) | One email, then one sentence on the privacy page. |
 | 16 | Branch protection so a failing check blocks a merge; email OpenFreeMap (plan 4, task 21 step 6; plan 3, Q8) | Optional extras. |
 
@@ -150,16 +150,15 @@ Waiting on the owner:
   through the slides, revoke the preview bypass secret, upload to the showcase, present before
   24 November.
 - Plan 4: the AI model (Q17); ask Neon how long a soft-deleted file stays recoverable (SA10-6); read
-  the README and the architecture page (task 22); the wrap-up's open items P4R-6 (one request helper
-  for the whole-file lookup) and P4R-11 (the unused `too-large` rule).
+  the README and the architecture page (task 22). The wrap-up's P4R-6 and P4R-11 are done, in review on
+  `fix/pr12-open-items`.
 - Optional: GitHub branch protection so a failing check blocks a merge (plan 4, task 21, step 6);
   email info@openfreemap.org about relaying its map (plan 3, Q8).
 - Still open from plan 1: Vercel Hobby being non-commercial; when the repo moves to the course's
   GitHub organisation (it sits on the owner's account, with the third-party PDFs and handbooks in it).
-- PR #12's review left four items (owner, 2026-11-19): PR12-N2, sign-in returning people to the
-  page they came from, as a separate PR; PR12-N3, a signed-in visitor on the sign-in page sees an
-  empty form; PR12-S1, a saved plot's page sends all its results to the browser, not only the one
-  shown; PR12-S2, Back after signing out may show the cached plot list, to be tested before any fix.
+- PR #12's four open items, in review on `fix/pr12-open-items` (2026-11-19): PR12-S1, N2 and N3
+  fixed; PR12-S2 tested on a local production build and not reproduced, so not fixed. The pull
+  request waits for the owner's review and merge.
 - Plan 3's PR review left optional tidy-ups (RV3-4, 7, 8, 10, 12, 14, CR-6), listed in its task list.
 
 ## Not verified

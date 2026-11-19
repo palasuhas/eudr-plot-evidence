@@ -7,8 +7,8 @@
  *
  * SUMMARY
  *
- *   - Sends the two fields to Better Auth's own routes under /api/auth/, then opens the app's
- *     first page, signed in.
+ *   - Sends the two fields to Better Auth's own routes under /api/auth/, then opens, signed in,
+ *     the page the sign-in page chose (the page the person came from), or the app's first page.
  *   - A refused attempt keeps the email and says why: wrong email or password, an address already
  *     used, a password too short or long, too many attempts, or something else.
  *
@@ -46,7 +46,8 @@ const SENTENCES: Record<string, string> = {
 };
 const OTHERWISE = "That did not work. Try again in a moment.";
 
-export function AccountForm({ mode }: { mode: "sign-in" | "sign-up" }) {
+/* then: a path ../lib/sign-in-path.ts's ownPath already checked on the server (review PR12-N2). */
+export function AccountForm({ mode, then = "/" }: { mode: "sign-in" | "sign-up"; then?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -64,7 +65,7 @@ export function AccountForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         body: JSON.stringify(body),
       });
       if (response.ok) {
-        router.push("/");
+        router.push(then);
         router.refresh();
         return;
       }

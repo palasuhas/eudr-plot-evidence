@@ -58,7 +58,9 @@ export type EuPage = keyof typeof EU_PAGES
 export type EuSource = { page: EuPage; section: string }
 export type EuRule = { sentence: string; sources: EuSource[] }
 
-/* The EU's limit, quoted in Deforest Lens's own size refusal so Deforest Lens's 4 MB cap is never mistaken for it. */
+/* The EU's limit, quoted in Deforest Lens's own size refusal so Deforest Lens's 4 MB cap is never mistaken for it. Its
+ * source: the GeoJSON page's Common GeoJSON file errors, 16, and the Validation Rules page's
+ * Geolocation data size. */
 export const EU_MAX_FILE_MB = 25
 /* Coordinates beyond this many decimals are cut off by the EU's system before it stores them. */
 export const EU_DECIMALS = 6
@@ -73,11 +75,9 @@ const geojson = (section: string): EuSource => ({ page: 'geojson', section })
 const validation = (section: string): EuSource => ({ page: 'validation', section })
 
 export const EU_FILE_RULES = {
-  /* The file as a whole */
-  'too-large': {
-    sentence: `The EU's system takes at most ${EU_MAX_FILE_MB} MB of plot files for each due diligence statement. Use fewer corners along straight edges, or a single point for plots under 4 hectares.`,
-    sources: [geojson('Common GeoJSON file errors, 16'), validation('Geolocation data size')],
-  },
+  /* The file as a whole. The EU's size limit is no rule here: Deforest Lens refuses a file over about 4 MB
+   * before it is read, so a file the EU would refuse for size never reaches the check (plan 4,
+   * P4R-11). wording.ts's FILE_TOO_LARGE quotes EU_MAX_FILE_MB instead. */
   'not-json': {
     sentence: 'The file could not be read as JSON. Something in its writing is broken, such as a missing bracket or brace.',
     sources: [geojson('Common GeoJSON file errors, 8 and 10')],

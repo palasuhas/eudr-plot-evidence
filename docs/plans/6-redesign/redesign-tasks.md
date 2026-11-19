@@ -231,10 +231,40 @@ link and redirect audit, which the owner asked for. Ids are PR12-.
 | PR12-D8 | `TIP_END` was made by text-replacing `TIP`. | Fixed: both share one look. |
 | PR12-CR1 | A saved plot's page read the plot only after the list. | Fixed: both reads start together. |
 | PR12-A2 | No check pressed Escape in the delete dialog. | Fixed: `account-browser.mjs` does. |
-| PR12-N2 | Signing in always lands on the lookup page. | Open, owner's word: a separate PR. |
-| PR12-N3, S1, S2 | An empty sign-in form for someone signed in; a saved plot sends all its results to the browser; Back after sign-out may show cached plots. | Open, recorded in `status.md`; S2 is tested before any fix. |
+| PR12-N2 | Signing in always lands on the lookup page. | Fixed on `fix/pr12-open-items`: sign-in returns to the page it came from; the server accepts only this site's own paths (`src/lib/sign-in-path.ts`, `sign-in-path.test.mjs`). |
+| PR12-N3 | An empty sign-in form for someone signed in. | Fixed on `fix/pr12-open-items`, the owner's sentence: "You are already signed in as {email}. To use another account, sign out first." |
+| PR12-S1 | A saved plot sends all its results to the browser. | Fixed on `fix/pr12-open-items`: only the shown result goes, the others as dates (`shownPlot`, `saved-page.test.mjs`). |
+| PR12-S2 | Back after sign-out may show cached plots. | Tested, does not reproduce, no fix: `sign-out-back-browser.mjs` on a local production build, Back within the app and across page loads both show the signed-out sentence (2026-11-19). |
 | PR12-A1, CR2 | Account Cancel untested; a second confirm could hang. | Wrong: `saved-plots-browser.mjs` tests Cancel, and the open dialog blocks a second submit. |
 | PR12-N5, D9, D10, A3 | An unknown plot answers 200; About's icons by position; the label rule's overloads; sign-up names a taken email. | No action: deliberate, or the owner's earlier choice. |
+
+The four open items were closed after the merge, on `fix/pr12-open-items` (2026-11-19). Checked
+there: lint, the type check, 224 tests, the build, and `sign-out-back-browser.mjs` (S2, N2 and N3)
+in a sealed headless Chrome on a local production build against the `local` database branch. Not
+verified there: a cached list showing for under a second and a half before Back's page settles; Safari
+and a real phone; the live site.
+
+### PR #14's own review, 2026-11-19
+
+PR #14 carried those fixes and was reviewed before it merged: a diff review, `/code-review`, a
+Next.js security scan against the installed Next.js docs and OWASP's redirect guidance, and a Vercel
+scan. Ids are PR14- and CR14-. One finding was High, and it was real: checked by running the code.
+
+| Id | What was wrong | Outcome |
+| --- | --- | --- |
+| PR14-SEC-1 | A crafted sign-in link (`/.//evil.example`) sent the person to another site after signing in. | Fixed, the owner's choice: sign-in returns only to the lookup page, My plots, a saved plot (by id, with an optional result id) or the account page. The three spellings are in `sign-in-path.test.mjs`. |
+| PR14-SEC-2, SEC-3 | `/sign-in/` and any other path of the site were accepted. | Fixed by the same list of pages. |
+| PR14-1 | Signed out, a saved plot's Sign in link returned to My plots. | Fixed: the frame's link carries the plot and its result; the pane's unreachable link is gone. |
+| PR14-2, PR14-3, CR14-2 | Sign-up forgot the page to return to, and showed an empty form to someone signed in. | Fixed, the owner's word: both forms share `SignedInOrForm.tsx`, and the link between them keeps the page. |
+| PR14-4 | The return path was checked twice. | Fixed: `accountHref`. |
+| PR14-5 | The removed-rule check counted a code named only in a comment. | Fixed: comments are stripped first. |
+| CR14-1 | The rail's Sign in link drops the chosen result. | Left: the rail would need the address's query in every page's layout; the page's own Sign in link (PR14-1) carries it. |
+| PR14-6 | Three other places still send a JSON request by hand. | Left for after the course (owner's list). |
+| PR14-7 | The sign-in form loads apart from the page. | No action unless a blank moment is seen on a real phone. |
+
+Checked after the fixes: lint, the type check, 224 tests, the build, and `sign-out-back-browser.mjs`
+in a sealed headless Chrome against the `local` database branch, all passing. Not verified: the
+sign-up form's return in a browser (by the source check only); Safari and a real phone.
 
 Checked after the fixes: lint, the type check, 212 tests, the build, and seven browser checks in a
 sealed headless Chrome (saved plots, account, shell, interface, phone, result text, map), and every

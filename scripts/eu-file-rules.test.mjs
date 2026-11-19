@@ -14,6 +14,8 @@
  *   - No sentence holds a number word, such as "two" or "first": "Explain in plain words" hands
  *     these sentences to the AI, which copies such words, and Deforest Lens then refuses its answer (plan 4,
  *     Q22). Digits stay where the EU's own limit needs them.
+ *   - Every rule is one the file check can report: a rule nothing reports is a sentence no
+ *     person sees (plan 4, P4R-11, which dropped the EU's size rule for that reason).
  *   - The EU's four example files are present and read as JSON.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -22,7 +24,7 @@
  *     Whole words or word starts, case-insensitive, so "invalid" and "passes" are caught too.
  *     "compliant" and "deforestation-free" are CLAUDE.md's own examples.
  *
- * → ../src/lib/eu-file-rules.ts
+ * → ../src/lib/eu-file-rules.ts, ../src/lib/file-check.ts
  * → fixtures/eu/README.md
  */
 import { test } from 'node:test'
@@ -57,6 +59,17 @@ test('no sentence holds a number word for the AI to copy, and the test catches o
   assert.equal(refusal('Repeat the first corner at the end.'), 'number word')
   assert.equal(refusal('Repeat the starting corner at the end.'), null)
   for (const [code, { sentence }] of rules) assert.notEqual(refusal(sentence.replace(/\d/g, '')), 'number word', `${code}: ${sentence}`)
+})
+
+test('every rule is one the file check can report, and the test catches one that is not (P4R-11)', () => {
+  /* Comments stripped, so a rule only mentioned in a comment does not count as reported (PR14-5). */
+  const check = readFileSync(new URL('../src/lib/file-check.ts', import.meta.url), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/.*$/gm, '')
+  const reported = (code) => check.includes(`'${code}'`)
+  assert.equal(reported('not-a-rule-anyone-reports'), false, 'the planted code is caught')
+  assert.equal(check.includes('/*'), false, 'comments are gone, so a code named only in one is not counted')
+  for (const [code] of rules) assert.ok(reported(code), `${code}: no code in file-check.ts reports it`)
 })
 
 test("the EU's four example files are present and read as JSON", () => {
