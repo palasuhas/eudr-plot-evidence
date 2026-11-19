@@ -254,8 +254,8 @@ and an item is done when its branch is merged, not when its code is written.
 
 ## A task's progress is written into its task list, before it merges
 
-**Decision.** Every task list opens with a table showing where each task stands: its status, the
-date it landed, and what was not checked. A task's row is filled in as part of the task itself, on
+**Decision.** Every task list opens with a table showing where each task stands: its status and
+what was not checked, with the full record under it. A task's row is filled in as part of the task itself, on
 its task branch, so it joins the plan in the merge that closes the task, not afterwards. The task's
 own entry further down gains the detail. Neither waits for the end of the session.
 
@@ -276,6 +276,14 @@ work, and a task branch whose row is empty is visibly unfinished.
 **The unverified column earns its keep.** It is the line read before the plan branch merges. One
 task's SQL sat written and unexecuted for an hour, and the task list said so. Another shipped with a
 privilege it could not revoke, and the task list says so. A line that only says *done* is a tick.
+
+**A lean table, the record below it.** Added by the owner on 2026-11-19. Plan 4's table grew cells of
+a thousand characters each, and a table that long answers *where are we* no better than the prose it
+replaced. The table now has four columns, `# | Task | Status | Not verified`, each cell a short
+phrase: the status names where the work is, and *Not verified* names the gap that matters most.
+Everything else (what was done, by whom, against which build, every gap) goes word for word under the
+table, in a *Progress notes* section with one `### Task <n>: <name>` heading per task. The *Landed*
+column went: its contents were the record, and the date fits in the status or the notes.
 
 **Cost.** An edit and a commit per task, in a file already open. The real cost is that the task list
 becomes part record, which the two-document split was drawn to avoid. Accepted, because the record is

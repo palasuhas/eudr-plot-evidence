@@ -96,7 +96,8 @@ later instruction in the same session.
   the plan branch, and the `sp-land-a-task` skill lands it. → [`process.md`](docs/decisions/process.md#a-plan-gets-a-branch-and-each-task-a-sub-branch)
 - Merge `main` into the plan branch at the start of each task. → [`installation.md`](docs/archive/claude-context-kit-2026-11-02/installation.md#a-plan-branch-takes-in-main-at-the-start-of-each-task)
 - A task's row in the progress table is filled in on its task branch, before it merges, with what was
-  not verified. → [`process.md`](docs/decisions/process.md#a-tasks-progress-is-written-into-its-task-list-before-it-merges)
+  not verified. The table stays lean: `# | Task | Status | Not verified`, each cell a short phrase.
+  The full record goes under the table, in *Progress notes*, one heading per task (owner, 2026-11-19). → [`process.md`](docs/decisions/process.md#a-tasks-progress-is-written-into-its-task-list-before-it-merges)
 - Check the current branch when you commit, not when you branch. → [`process.md`](docs/decisions/process.md#a-shared-checkout-has-one-head)
 - Update `docs/status.md` the same day. It holds the present only. → [`process.md`](docs/decisions/process.md#statusmd-keeps-the-present-and-archives-the-record)
 - A file kept out of git is ignored by a rule naming its path. → [`process.md`](docs/decisions/process.md#an-ignore-that-lives-in-a-comment-is-not-an-ignore)
