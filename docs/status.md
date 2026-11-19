@@ -151,13 +151,13 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 |---|---|---|
 | 1 | The presentation (plan 4, task 25) | Graded, with a hard deadline; everything else feeds it. |
 | 2 | A quick look at the live site | Done: the owner checked it, 2026-11-19. |
-| 3 | Ask the course about the repo's home and Vercel's free plan (plan 1) | Answered by the owner, 2026-11-19: Vercel's free plan is fine; the owner has a submission repo and gives its link once the other tasks are done, then the code is pushed there. |
+| 3 | Ask the course about the repo's home and Vercel's free plan (plan 1) | Answered by the owner, 2026-11-19: Vercel's free plan is fine; the submission repo is `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`; nothing is pushed there until the owner says go (owner, 2026-11-19). |
 | 4 | The name and the logo (plan 6, task 15) | They go on the slides, the showcase page and the app. |
 | 5 | The model menu (plan 8) | Done: merged through PR #13, 2026-11-19. |
 | 6 | A saved plot's page sends all its results to the browser (PR #12, S1) | Done: merged through PR #14, 2026-11-19. |
 | 7 | Back after signing out may show the plot list (PR #12, S2) | Done: tested, does not reproduce, no fix (PR #14). |
 | 8 | Sign-in returns to the page it came from; no empty sign-in form when signed in (PR #12, N2 and N3) | Done: merged through PR #14, sign-up too. |
-| 9 | The owner reads the README and the architecture page (plan 4, task 22) | Graders read the README. The owner reads both before the push to the submission repo (owner, 2026-11-19). |
+| 9 | The owner reads the README and the architecture page (plan 4, task 22) | Graders read the README. The owner read and approved the README, with its new *How it meets the course brief* section, on 2026-11-19; the architecture page is still unread. |
 | 10 | GitHub's rule on `main` (plan 7, task 5) | Done: ruleset *Protect main*, proven, 2026-11-19. |
 | 11 | The three source pictures, then the review on a real screen and phone (plan 6, tasks 7 and 16) | Illustrations and automated browser checks are in PR #15. Physical-device and screen-reader review remain open. |
 | 12 | The Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14) | Next steps and Country overview are in PR #15. Their wording is available for review. Settings needs its own plan. |
@@ -174,15 +174,15 @@ Waiting on the owner:
   Public Sans, run through the PowerPoint deck, the brag video, revoke the preview bypass secret, upload to the showcase, present before
   24 November.
 - Plan 4: ask Neon how long a soft-deleted file stays recoverable (SA10-6); read
-  the README and the architecture page (task 22). The wrap-up's P4R-6 and P4R-11 shipped in PR #14.
+  the architecture page (task 22; the README was read and approved 2026-11-19). The wrap-up's P4R-6 and P4R-11 shipped in PR #14.
 - Optional: email info@openfreemap.org about relaying its map (plan 3, Q8). The rule that a failing
   check blocks a merge is on (plan 4, task 21, step 6, 2026-11-19): ruleset *Checks must pass*
   requires `checks` on `main`, and repository admins may bypass it, so docs still go straight to
   `main` (owner, keeping P7D-1). The agent shares the owner's admin login, so it could bypass too
   until plan 7's task 6.
 - From plan 1, settled by the owner on 2026-11-19: Vercel's free plan is fine, and the code goes to
-  the owner's submission repo, `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`, once the owner
-  has read the README and the architecture page. The third-party PDFs and handbooks go too (owner,
+  the owner's submission repo, `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`, only when the owner
+  says go (owner, 2026-11-19: not yet). The third-party PDFs and handbooks go too (owner,
   2026-11-19). The README now maps the work to the brief's Case 2 steps and evaluation criteria.
 - Left from PR #14's review: the rail's Sign in link returns to a saved plot's newest result, not the
   one open (CR14-1); three places still send JSON by hand rather than through `post` (PR14-6).

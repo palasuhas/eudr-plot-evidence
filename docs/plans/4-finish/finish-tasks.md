@@ -52,7 +52,7 @@ One row per task, at a glance. Each task's full record is under [*Progress notes
 | 19 | Everything on a preview | done on a preview and on the live site, merged into `main` (PR #9) | A drawn lookup hung in 2 of 5 runs; milestones k09 and k10 marked |
 | 20 | A review of the interface | done, merged into `main` (PR #9) | No screen reader, phone, Safari or Firefox tried |
 | 21 | Launch settings | the owner's: steps 1 to 6 done, checked live; step 8 open, 7 optional | `account_eraser`'s own login untried until the nightly run |
-| 22 | README, method and privacy pages, and docs | done, merged into `main` (PR #9) | The owner hasn't read the README or architecture page |
+| 22 | README, method and privacy pages, and docs | done, merged into `main` (PR #9) | The owner hasn't read the architecture page (README read 2026-11-19) |
 | 23 | Security scan and the reviewed pull request | done, merged into `main` (PR #9 at `4201094`) | Nothing looked at by a person on the live site |
 | 24 | Known plots run on the live site | done, merged into `main` (PR #11) | KP03's loss year not told apart by eye; JRC read from its map service |
 | 25 | Presentation outline, showcase upload and presentation | started (on task/finish/25-presentation): outline approved, deck rebuilt as PowerPoint in the brand kit | Not seen in Public Sans; not rehearsed; brag video not started |
