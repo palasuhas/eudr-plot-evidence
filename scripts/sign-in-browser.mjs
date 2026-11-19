@@ -54,7 +54,24 @@ try {
       assert.deepEqual(await page.run('window.__errors'), [], 'script errors while signing up')
       console.log('ok   signs up on the page; the rail shows the account and offers Sign out')
 
-      await page.run('[...document.querySelectorAll("[data-rail] [data-account] button")].find(b => b.textContent.includes("Sign out")).click()')
+      const account = '[data-rail] a[href="/account"]'
+      const point = await page.run(`(() => {
+        const r = document.querySelector(${JSON.stringify(account)}).getBoundingClientRect()
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+      })()`)
+      await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point })
+      await page.wait(`[...document.querySelectorAll('[role=tooltip]')].some(t => t.textContent === ${JSON.stringify('Signed in as ' + email)})`)
+      await page.resize(900, 844)
+      await page.run(`document.querySelector('[data-rail] .rail-toggle').click()`)
+      await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
+      await page.wait(`matchMedia('(pointer: coarse)').matches && document.querySelector('[data-rail][data-collapsed=true]')`)
+      assert.ok(await page.run(`[...document.querySelectorAll('[data-rail] a, [data-rail] button')].every(control => {
+        const rect = control.getBoundingClientRect()
+        return rect.width >= 44 && rect.height >= 44
+      })`), 'collapsed rail touch targets are at least 44px on both axes')
+      await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
+      const signOut = '[data-rail] button[aria-label="Sign out"]'
+      await page.run(`document.querySelector(${JSON.stringify(signOut)}).click()`)
       await page.wait(`${railText}.includes("Sign in")`)
       console.log('ok   Sign out brings back "Sign in"')
 

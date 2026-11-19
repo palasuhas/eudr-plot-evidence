@@ -8,7 +8,9 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
-- **Phone lookup.** The approved layout uses a shorter heading and introduction and gives the map a 12 px inset. In the local production build at 390 × 844, the map started 240 px from the top in Draw mode, 309 px in Circle and Spot, and 451 px in File. The desktop Draw measurement was 251 px at 1440 × 900, above the lookup check’s default 210 px budget.
+- **Guided lookup.** PR #18 merged into PR #17 after review. The stack preserves a completed boundary while its replacement is being drawn, keeps consecutive vertex edits in the same mode, and supports Enter and Escape on the map. The compact sidebar includes Sign out. [Review record](plans/6-redesign/redesign-tasks.md#guided-workspace-19-november-2026).
+
+- **Phone lookup.** The approved layout uses a shorter heading and introduction and gives the map a 12 px inset. In the local production build of `45a977f` at 390 × 844, the map started 240 px from the top in Draw mode, 309 px in Circle and Spot, and 451 px in File. The desktop Draw measurement was 251 px at 1440 × 900, above the lookup check’s default 210 px budget.
 
 - **Interface update ([PR #15](https://github.com/palasuhas/eudr-plot-evidence/pull/15)).** The app includes the selected brand kit, illustrated source cards, a searchable country overview and the Next steps guide. The local review includes compact drawing tools and a split account popup. Sign-up, saving a plot and finding its result after signing back in were verified on the local development database. See [the review record](plans/6-redesign/redesign-tasks.md#interface-autorun-19-november-2026) for checks and outstanding owner decisions.
 

@@ -32,13 +32,13 @@
  *
  * → ../lib/lookup.ts, ../lib/wording.ts, ./SatellitePictures.tsx
  */
-import { BARE, CHOSEN, ERROR, FIELD, GREY_SM, LABEL, LINK, STATUS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
-import { ChartIcon, CircleIcon, EraserIcon, OutlineIcon, PointerIcon, TreeIcon } from "@/components/icons";
+import { BARE, CHOSEN, ERROR, FIELD, FILLED, GREY_SM, LABEL, LINK, STATUS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
+import { ChartIcon, CircleIcon, EraserIcon, FinishIcon, OutlineIcon, PanIcon, PointerIcon, TreeIcon, UndoIcon } from "@/components/icons";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Tooltip } from "@/components/Tooltip";
 import { Note } from "@/components/Note";
 import { LookUp, ResultPane, useWorkspace } from "@/components/Workspace";
-import { MODES, type Drawn, type Mode } from "@/components/PlotMap";
+import { MODES, type BoundaryEditor, type Corner, type Drawn, type Mode } from "@/components/PlotMap";
 import dynamic from "next/dynamic";
 import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
@@ -159,7 +159,7 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
 
 /* A tool in use looks chosen, as every chosen thing does (review P5D-5). */
 const TOOL = `${GREY_SM} ${CHOSEN}`;
-const TOOL_ICONS = { polygon: <OutlineIcon />, circle: <CircleIcon />, select: <PointerIcon /> };
+const TOOL_ICONS = { polygon: <OutlineIcon />, pan: <PanIcon />, circle: <CircleIcon />, select: <PointerIcon /> };
 /* The mockup's thin upright rule between the tools, Clear and the note. */
 const DIVIDER = <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />;
 
@@ -174,14 +174,40 @@ export function PlotLookup() {
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [mode, setMode] = useState<Mode>("polygon");
-  const [clear, setClear] = useState(0);
+  const editor = useRef<BoundaryEditor>(null);
+  const [corners, setCorners] = useState<Corner[]>([]);
+  const [canReopen, setCanReopen] = useState(false);
   const [drawn, setDrawn] = useState<Drawn | null>(null);
   /* Its status line shows while one of its ways is chosen. A plot picked from the list under Spot
    * or Country says its refusal in the pane, beside the list, so two refusals never share the
    * status line (review P5R-5, P5D-3). */
   const mine = way === "draw" || way === "circle" || way === "file";
-  /* The drawing hint stays on the map until the first shape is finished (owner, 2026-11-16, P5R-12). */
-  const [drawnOnce, setDrawnOnce] = useState(false);
+  const hint = mode === "pan" ? "Drag to pan. Use the wheel or the zoom buttons to zoom."
+    : mode === "circle" ? "Click the centre, then click the edge of the circle."
+    : mode === "select" ? "Select the shape, then drag it or its handles to adjust it."
+    : "Click each corner. Finish the boundary with the button or by clicking the first corner again.";
+
+  const phoneHint = mode === "polygon" ? "Tap each corner. Tap the first or Finish boundary to finish."
+    : mode === "circle" ? "Tap the centre, then the edge."
+    : mode === "select" ? "Tap a shape to edit it."
+    : "Drag to pan. Pinch or use the buttons to zoom.";
+
+  function clearDrawing() {
+    editor.current?.clear();
+    setDrawn(null);
+    setCanReopen(false);
+    setCorners([]);
+  }
+
+  function undoCorner() {
+    if (corners.length) {
+      setCorners(corners.slice(0, -1));
+    } else if (canReopen && drawn) {
+      const ring = (drawn.coordinates as Corner[][])[0];
+      setCorners(ring.slice(0, -2));
+    }
+    setMode("polygon");
+  }
 
   /* Made once per answer, so the map zooms to the plot when it arrives and not on every redraw, and
    * drawn only while this plot's result holds the pane (wrap-up, M1). */
@@ -212,28 +238,27 @@ export function PlotLookup() {
           <div className={styles.modeTools}>
             {MODES.map(([name, label]) => (
               <Tooltip key={name} text={label}>
-                <button type="button" aria-label={label} aria-pressed={mode === name} onClick={() => setMode(name)} className={TOOL}>
+                <button type="button" aria-label={label} aria-pressed={mode === name} disabled={corners.length > 0 && (name === "circle" || name === "select")} onClick={() => setMode(name)} className={TOOL}>
                   {TOOL_ICONS[name]}<span className={styles.toolLabel}>{label}</span>
                 </button>
               </Tooltip>
             ))}
           </div>
           {DIVIDER}
+          <Tooltip text="Undo corner">
+            <button type="button" aria-label="Undo corner" disabled={!corners.length && !canReopen} onClick={undoCorner} className={`${BARE} ${styles.clearTool}`}>
+              <UndoIcon /><span className={styles.toolLabel}>Undo corner</span>
+            </button>
+          </Tooltip>
           <Tooltip text="Clear drawing">
-            <button type="button" aria-label="Clear drawing" disabled={!drawn} onClick={() => setClear((n) => n + 1)} className={`${BARE} ${styles.clearTool}`}>
-              <span className={styles.clearIcon}><EraserIcon /></span>
+            <button type="button" aria-label="Clear drawing" disabled={!drawn && !corners.length} onClick={clearDrawing} className={`${BARE} ${styles.clearTool}`}>
+              <EraserIcon />
               <span className={styles.toolLabel}>{CLEAR_SHAPE}</span>
             </button>
           </Tooltip>
           {DIVIDER}
           <Note name="How to draw">{MAP_HINT}</Note>
         </div>
-        {/* Drawn only in the shown strip, so a wait runs one timer, not three (review P5D-4). */}
-        {way === "draw" && (
-          <div className="ml-auto">
-            <LookUp since={since} disabled={!drawn} onClick={() => drawn && lookUp({ geojson: drawn })} />
-          </div>
-        )}
       </div>
 
       <form
@@ -304,18 +329,40 @@ export function PlotLookup() {
           file={text}
           /* Only Draw draws: under any other way a click on the map starts nothing (review P5D-2). */
           mode={way === "draw" ? mode : "static"}
-          clear={clear}
+          editor={editor}
+          corners={corners}
+          onCorner={(corner) => setCorners((previous) => [...previous, corner])}
+          onCancel={() => setCorners([])}
+          onFinish={() => editor.current?.finish()}
           plot={looked}
-          onDrawn={(shape) => {
+          onDrawn={(shape, completed) => {
             setDrawn(shape);
-            if (shape) setDrawnOnce(true);
+            if (completed) {
+              setCorners([]);
+              setCanReopen(completed === "polygon");
+              setMode("pan");
+            } else if (!shape) {
+              setCanReopen(false);
+            }
           }}
         />
-        {way === "draw" && !drawnOnce && (
-          <p data-draw-hint className={styles.hint}>
-            <span className="md:hidden">{mode === "polygon" ? "Tap each corner. Tap the first to finish." : mode === "circle" ? "Tap the centre, then the edge." : "Tap a shape to edit it."}</span>
-            <span className="hidden md:inline">{MAP_HINT}</span>
-          </p>
+        {way === "draw" && (
+          <div className={styles.drawFooter}>
+            <div>
+              <p role="status" className="font-medium">{drawn && !corners.length ? "Boundary ready" : `${corners.length} ${corners.length === 1 ? "corner" : "corners"} placed`}</p>
+              <p data-draw-hint className="text-13 text-muted">
+                <span className="md:hidden">{phoneHint}</span>
+                <span className="hidden md:inline">{hint}</span>
+              </p>
+            </div>
+            {(corners.length > 0 || (!drawn && mode === "polygon")) ? (
+              <button type="button" disabled={corners.length < 3} onClick={() => editor.current?.finish()} className={FILLED}>
+                <FinishIcon /> Finish boundary
+              </button>
+            ) : (
+              <LookUp since={since} disabled={!drawn} onClick={() => drawn && lookUp({ geojson: drawn })} />
+            )}
+          </div>
         )}
       </div>
 

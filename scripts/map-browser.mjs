@@ -45,9 +45,13 @@ await withServer(
   async (base) => {
     await withChrome(
       async (page) => {
+        let lookupRing
         const requests = new Map()
         page.on(({ method, params }) => {
           if (method === 'Network.requestWillBeSent') requests.set(params.requestId, { url: params.request.url, bytes: 0 })
+          if (method === 'Network.requestWillBeSent' && params.request.url.endsWith('/api/lookup') && params.request.postData) {
+            lookupRing = JSON.parse(params.request.postData).geojson?.coordinates?.[0]
+          }
           if (method === 'Network.loadingFinished' && requests.has(params.requestId))
             requests.get(params.requestId).bytes = params.encodedDataLength
         })
@@ -107,7 +111,7 @@ await withServer(
         const cx = box.x + box.width / 2
         const cy = box.y + box.height / 2
         const corners = [[-60, -60], [60, -60], [60, 60], [-60, 60], [-60, -60]]
-        for (const [dx, dy] of corners) {
+        async function clickCorner(dx, dy) {
           const at = { x: cx + dx, y: cy + dy, button: 'left', clickCount: 1 }
           await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y })
           await sleep(80)
@@ -115,10 +119,59 @@ await withServer(
           await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at })
           await sleep(250)
         }
+        for (const [dx, dy] of corners) await clickCorner(dx, dy)
         const lookUp = `[...document.querySelectorAll('button')].find((b) => b.offsetParent && b.innerText.trim() === 'Look up')`
         await page.wait(`!${lookUp}.disabled`, { timeout: 5000 })
-        assert.equal(await page.run(`document.querySelector('[data-draw-hint]')`), null, 'the drawing hint stayed after the first shape')
-        console.log('ok   a square drawn by clicking its corners; the drawing hint showed until then')
+        assert.match(await page.run(`document.querySelector('[data-draw-hint]').textContent`), /Drag to pan/)
+        await page.run(`document.querySelector('[aria-label="Undo corner"]').click()`)
+        await page.wait(`document.querySelector('.area-map [role=status]').textContent === '3 corners placed'`)
+        await page.run(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Finish boundary').click()`)
+        await page.wait(`document.querySelector('.area-map [role=status]').textContent === 'Boundary ready'`)
+        console.log('ok   click-to-close, undo the last corner, and finish with the labeled button')
+        const status = "document.querySelector('.area-map [role=status]').textContent"
+        const tool = (name) => `document.querySelector('[aria-label="${name}"]')`
+        const key = async (name) => {
+          await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code: name })
+          await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name })
+        }
+
+        await page.run(`${tool('Draw an outline')}.click()`)
+        await clickCorner(-90, -90)
+        await page.wait(`${status} === '1 corner placed'`)
+        await page.run(`${tool('Undo corner')}.click()`)
+        await page.wait(`${status} === 'Boundary ready'`)
+        await clickCorner(-90, -90)
+        await key('Escape')
+        await page.wait(`${status} === 'Boundary ready'`)
+        await page.run(`${tool('Undo corner')}.click()`)
+        await page.wait(`${status} === '2 corners placed'`)
+        await page.run("document.querySelector('[data-plot-map] canvas').focus()")
+        await key('Escape')
+        await page.wait(`${status} === 'Boundary ready'`)
+        await page.run(`${tool('Undo corner')}.click()`)
+        await page.wait(`${status} === '2 corners placed'`)
+        await clickCorner(60, 60)
+        await key('Enter')
+        await page.wait(`${status} === 'Boundary ready'`)
+        console.log('ok   undo and Escape preserve the completed boundary when cancelling a replacement; Enter finishes the reopened boundary')
+
+        // Select the triangle and reshape two of its vertices without selecting the tool again.
+        await page.run(`${tool('Move or reshape')}.click()`)
+        await clickCorner(20, -20)
+        for (const [dx, east, north] of [[-60, 0, 15], [60, 20, 0]]) {
+          const x = cx + dx
+          const y = cy - 60
+          await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
+          await page.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 })
+          await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + east / 2, y: y - north / 2, buttons: 1 })
+          await sleep(80)
+          await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + east, y: y - north, buttons: 1 })
+          await sleep(100)
+          await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x + east, y: y - north, button: 'left', clickCount: 1 })
+          await sleep(200)
+          assert.equal(await page.run(`${tool('Move or reshape')}.getAttribute('aria-pressed')`), 'true')
+        }
+        await page.run(`${tool('Pan map')}.click()`)
         if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-drawn.png'))}`)
 
         await page.run(`${lookUp}.click()`)
@@ -129,10 +182,34 @@ await withServer(
           gfc2020: document.querySelector('[data-plot-answer] [data-line=gfc2020]')?.innerText ?? '',
           hansen: document.querySelector('[data-plot-answer] [data-line=hansen]')?.innerText ?? '',
         })`)
+        assert.equal(lookupRing?.length, 4, 'the restored triangle was submitted')
+        assert.ok(lookupRing[0][1] > lookupRing[1][1], 'the first vertex moved north of the second')
+        assert.ok(lookupRing[1][0] > lookupRing[2][0], 'the second vertex moved east of the third')
+        console.log('ok   two successive edits reach the lookup without reselecting the shape')
         assert.equal(shown.alert, null, `the page showed "${shown.alert}"`)
         assert.match(shown.gfc2020, /GFC2020/)
         assert.match(shown.hansen, /Global Forest Change/)
         console.log(`ok   the drawn plot looked up: ${shown.size}; both map lines shown`)
+
+        // The area label is anchored to geographic coordinates. Its screen
+        // position changes with the camera while the completed plot stays ready.
+        const markerPosition = `document.querySelector('[data-area-tag]').getBoundingClientRect().left`
+        const mapBox = await page.run(`document.querySelector('[data-plot-map] canvas').getBoundingClientRect().toJSON()`)
+        const x = Math.round(mapBox.left + mapBox.width * .35)
+        const y = Math.round(mapBox.top + mapBox.height * .45)
+        const beforePan = await page.run(markerPosition)
+        await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
+        await page.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 })
+        await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + 40, y, buttons: 1 })
+        await sleep(300)
+        await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x + 40, y, button: 'left', clickCount: 1 })
+        await page.wait(`Math.abs(${markerPosition} - ${beforePan}) > 10`)
+        await sleep(500)
+        const beforeZoom = await page.run(markerPosition)
+        await page.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaY: -160, deltaX: 0 })
+        await page.wait(`Math.abs(${markerPosition} - ${beforeZoom}) > 2`)
+        assert.equal(await page.run(`document.querySelector('.area-map [role=status]').textContent`), 'Boundary ready')
+        console.log('ok   drag pans and the mouse wheel zooms around the pointer with the finished boundary intact')
 
         // A screen reader hears the arrival in the one status line (P5R-14); closing the pane
         // puts focus back on Look up (P5R-13), beside the pane closing at all.

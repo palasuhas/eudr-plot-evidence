@@ -48,3 +48,11 @@ and their floor for text contrast are still the numbers to build to.
 the grey, green and amber text had to be darkened to stay readable three layers down, and a fourth or
 fifth solid layer would need that checked again. A see-through wash cannot be used on anything that
 content scrolls under, which is why the pinned layers keep solid shades that must be chosen by hand.
+
+## Guided workspace controls and sidebar
+
+The lookup workspace follows the Odyss button scale. Use a 28px row for labeled drawing tools, a 32px square for icon tools and a 32px row for method choices. Finish boundary and Look up use the 36px primary action. Labels use 13px type and tool glyphs use 14px. Keep the idle lookup button content-sized. A busy lookup can grow to show progress.
+
+Container width determines when tools switch to icons and when method choices use short labels. On a coarse pointer the interactive targets grow to at least 44px on each axis. They occupy real layout space and may wrap. The compact desktop scale also exceeds the 24px WCAG minimum. [Carbon button sizes](https://carbondesignsystem.com/components/button/style/) and [WCAG target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) inform these choices. [WCAG enhanced target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) informs the touch target.
+
+From 768px the sidebar starts at 224px and folds to a 56px strip. As in Odyss, the brand mark becomes the expand control on hover or keyboard focus. Page and account icons retain their accessible names and show tooltips. The layout keeps its width across client navigation. A fresh load opens the sidebar. Phones use the labeled menu drawer. The account tooltip shows the full signed-in email in either sidebar layout. In the compact sidebar, Sign out has its own icon, accessible name and tooltip. On touch tablets, every compact sidebar link and button has a target at least 44px wide and tall.

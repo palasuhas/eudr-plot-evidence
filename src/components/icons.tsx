@@ -90,6 +90,16 @@ export const PinIcon = () => (
   </Glyph>
 );
 
+export const PanIcon = () => (
+  <Glyph><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v6c0 4-2 7-6 7h-1c-2 0-4-1-5-3l-4-5a1.6 1.6 0 0 1 2.4-2z" /></Glyph>
+);
+export const UndoIcon = () => (
+  <Glyph><path d="M8 4 3 9l5 5M4 9h9a7 7 0 0 1 7 7v3" /></Glyph>
+);
+export const FinishIcon = () => (
+  <Glyph><path d="m4 12 5 5L20 6" /></Glyph>
+);
+
 /** Check a plot file: a page with a tick. */
 export const FileCheckIcon = () => (
   <Glyph>
@@ -115,7 +125,22 @@ export const InfoIcon = () => (
   </Glyph>
 );
 
-/** Open the pages, on a phone: three lines. */
+/** Collapse or expand the sidebar. */
+export const PanelIcon = () => (
+  <Glyph>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M9 4v16" />
+  </Glyph>
+);
+
+/** Sign out of the current account. */
+export const SignOutIcon = () => (
+  <Glyph>
+    <path d="M9 4H5v16h4M10 12h10m-4-4 4 4-4 4" />
+  </Glyph>
+);
+
+/** Open the pages on a phone. */
 export const MenuIcon = () => (
   <Glyph>
     <path d="M4 7h16M4 12h16M4 17h16" />

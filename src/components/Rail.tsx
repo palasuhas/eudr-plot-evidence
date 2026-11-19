@@ -48,7 +48,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { arrived, go } from "@/lib/transition";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookIcon, ChevronIcon, CloseIcon, LayersIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PinIcon, UsersIcon } from "./icons";
+import { BookIcon, ChevronIcon, CloseIcon, LayersIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PanelIcon, PinIcon, SignOutIcon, UsersIcon } from "./icons";
+import { Tooltip } from "./Tooltip";
 import type { Account } from "./Account";
 import { CHOSEN, ERROR } from "./ui";
 import { MY_PLOTS } from "@/lib/wording";
@@ -77,6 +78,7 @@ export function Rail({ account }: { account: Account }) {
   const router = useRouter();
   const tools = WORKSPACE.filter((page) => account || !page.signedInOnly);
   const pages = [...tools, ...REFERENCE];
+  const [collapsed, setCollapsed] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
   const at = pages.findIndex(({ href }) => current(href));
   const signOut = async () => {
@@ -100,68 +102,80 @@ export function Rail({ account }: { account: Account }) {
   };
   useEffect(close, [path]);
 
-  const pageList = (title: string, items: Page[]) => (
+  const pageList = (title: string, items: Page[], compact: boolean) => (
     <div>
-      <p aria-hidden="true" className="mb-1.5 px-2.5 text-12 font-medium tracking-[0.08em] text-muted uppercase">{title}</p>
+      <p aria-hidden="true" hidden={compact} className="mb-1.5 px-2.5 text-12 font-medium tracking-[0.08em] text-muted uppercase">{title}</p>
       <ul aria-label={title} className="flex flex-col gap-0.5">
         {items.map(({ href, label, icon }) => (
           <li key={href}>
-            <Link
-              href={href}
-              aria-current={current(href) ? "page" : undefined}
-              onNavigate={(event) => {
-                if (current(href)) return close();
-                event.preventDefault();
-                go(() => router.push(href), pages.findIndex((p) => p.href === href) > at ? "forward" : "backward");
-              }}
-              className={ROW}
-            >
-              {icon}
-              {label}
-            </Link>
+            <Tooltip text={compact ? label : ""} side="right" className="block">
+              <Link
+                href={href}
+                aria-label={label}
+                aria-current={current(href) ? "page" : undefined}
+                onNavigate={(event) => {
+                  if (current(href)) return close();
+                  event.preventDefault();
+                  go(() => router.push(href), pages.findIndex((p) => p.href === href) > at ? "forward" : "backward");
+                }}
+                className={ROW}
+              >
+                {icon}
+                {!compact && label}
+              </Link>
+            </Tooltip>
           </li>
         ))}
       </ul>
     </div>
   );
 
-  const contents = (inDrawer: boolean) => (
-    <>
-      <div className="flex shrink-0 items-center justify-between px-2">
-        <Link href="/" onClick={close} className="inline-flex min-h-control items-center rounded-control">
-          <span className="brand-signature" role="img" aria-label="Deforest Lens" />
-        </Link>
-        {inDrawer && <GlyphButton name="Close menu" icon={<CloseIcon />} popoverTarget="drawer" popoverTargetAction="hide" />}
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-1 py-5">
-        {pageList("Workspace", tools)}
-        {pageList("Reference", REFERENCE)}
-      </div>
-      <div className="mx-1 flex shrink-0 flex-col gap-0.5 border-t border-line pt-2" data-account>
-        {account ? (
-          <>
-            <Link href="/account" aria-current={current("/account") ? "page" : undefined} onClick={close} className={`${ROW} min-w-0`} title={account.email}>
-              <UsersIcon />
-              <span className="truncate">Signed in as {account.email}</span>
+  const contents = (inDrawer: boolean) => {
+    const compact = !inDrawer && collapsed;
+    const toggleLabel = compact ? "Expand sidebar" : "Collapse sidebar";
+    const accountLabel = account ? `Signed in as ${account.email}` : "Sign in";
+    return (
+      <>
+        <div className="rail-heading flex shrink-0 items-center justify-between">
+          {!compact && (
+            <Link href="/" onClick={close} className="inline-flex min-h-control min-w-0 items-center rounded-control">
+              <span className="brand-signature" role="img" aria-label="Deforest Lens" />
             </Link>
-            <button type="button" onClick={signOut} className={`${ROW} pl-9 text-left`}>
-              Sign out
-            </button>
-            {signOutFailed && (
-              <p role="alert" className={`${ERROR} px-2`} data-sign-out-failed>
-                Signing out did not work. Try again in a moment.
-              </p>
-            )}
-          </>
-        ) : (
-          <Link href={signInHref(path)} aria-current={current("/sign-in") ? "page" : undefined} onClick={close} className={ROW}>
-            <UsersIcon /> Sign in
-            <span aria-hidden="true" className="ml-auto inline-flex -rotate-90 text-muted"><ChevronIcon /></span>
-          </Link>
-        )}
-      </div>
-    </>
-  );
+          )}
+          {inDrawer ? <GlyphButton name="Close menu" icon={<CloseIcon />} popoverTarget="drawer" popoverTargetAction="hide" /> : (
+            <Tooltip text={toggleLabel} side="right">
+              <button type="button" className="rail-toggle" aria-label={toggleLabel} aria-controls="desktop-pages" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
+                {compact && <span className="rail-mark" aria-hidden="true" />}
+                <PanelIcon />
+              </button>
+            </Tooltip>
+          )}
+        </div>
+        <div id={inDrawer ? undefined : "desktop-pages"} className="rail-pages flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-1 py-5">
+          {pageList("Workspace", tools, compact)}
+          {pageList("Reference", REFERENCE, compact)}
+        </div>
+        <div className="mx-1 flex shrink-0 flex-col gap-0.5 border-t border-line pt-2" data-account>
+          <Tooltip text={compact || account ? accountLabel : ""} side="right" className="block">
+            <Link href={account ? "/account" : signInHref(path)} aria-label={accountLabel} aria-current={current(account ? "/account" : "/sign-in") ? "page" : undefined} onClick={close} className={ROW}>
+              <UsersIcon />
+              {!compact && <span className="truncate">{accountLabel}</span>}
+              {!account && !compact && <span aria-hidden="true" className="ml-auto inline-flex -rotate-90 text-muted"><ChevronIcon /></span>}
+            </Link>
+          </Tooltip>
+          {account && (
+            <Tooltip text={compact ? "Sign out" : ""} side="right" className="block">
+              <button type="button" onClick={signOut} aria-label="Sign out" className={`${ROW} w-full text-left`}>
+                <SignOutIcon />
+                {!compact && "Sign out"}
+              </button>
+            </Tooltip>
+          )}
+          {signOutFailed && <p role="alert" className={`${ERROR} px-2`} data-sign-out-failed>Signing out did not work. Try again in a moment.</p>}
+        </div>
+      </>
+    );
+  };
 
   return (
     <>
@@ -181,7 +195,7 @@ export function Rail({ account }: { account: Account }) {
       >
         {contents(true)}
       </nav>
-      <nav aria-label="Pages" data-rail className="rail-shell hidden h-full w-56 shrink-0 flex-col border-r border-line bg-canvas md:flex">
+      <nav aria-label="Pages" data-rail data-collapsed={collapsed} className="rail-shell hidden h-full w-56 shrink-0 flex-col border-r border-line bg-canvas md:flex">
         {contents(false)}
       </nav>
     </>

@@ -61,22 +61,35 @@ async function checkDrawingToolbar(page, base) {
     const layout = await page.run(`(() => {
       const bar = document.querySelector('[aria-label="Drawing tools"]')
       const controls = [...bar.querySelectorAll('button')]
-      const submit = bar.parentElement.querySelector('[data-look-up]')
-      const boxes = [...controls, submit].map(b => b.getBoundingClientRect())
+      const boxes = controls.map(b => b.getBoundingClientRect())
       return { names: controls.map(b => b.getAttribute('aria-label')),
         hasLabels: bar.querySelector('[aria-pressed] span').getClientRects().length > 0,
         sameLine: boxes.every(r => r.top < boxes[0].bottom && r.bottom > boxes[0].top),
         fits: boxes.every(r => r.left >= 0 && r.right <= innerWidth && r.width >= 32 && r.height >= (innerWidth >= 1024 ? 24 : 32)) }
     })()`)
-    assert.deepEqual(layout.names, ['Draw an outline', 'Drop a circle', 'Move or reshape', 'Clear drawing', 'How to draw'])
+    assert.deepEqual(layout.names, ['Draw an outline', 'Pan map', 'Drop a circle', 'Move or reshape', 'Undo corner', 'Clear drawing', 'How to draw'])
     assert.equal(layout.hasLabels, width === 1440, `drawing labels at ${width}px`)
     assert.ok(layout.sameLine && layout.fits, `drawing actions fit one row at ${width}px: ${JSON.stringify(layout)}`)
+    if (width === 320) {
+      await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
+      await page.wait(`matchMedia('(pointer: coarse)').matches`)
+      for (const selector of ['.area-ways label', '[role=toolbar] button']) {
+        assert.ok(await page.run(`(() => {
+          const boxes = [...document.querySelectorAll('${selector}')].map(el => el.getBoundingClientRect())
+          return boxes.every(box => box.width >= 44 && box.height >= 44 && box.top < boxes[0].bottom && box.right <= 320)
+        })()`), `320px touch layout: ${selector}`)
+      }
+      await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
+    }
     if (width === 390) {
       const selector = '[aria-label="Drop a circle"]'
       await checkTooltip(page, selector)
+      await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
+      await page.wait(`matchMedia('(pointer: coarse)').matches`)
+      assert.ok(await page.run(`[...document.querySelectorAll('[role=toolbar] button, .area-ways label')]
+        .every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44)`), 'touch targets are at least 44px')
       const point = await page.run(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect()
         return {x:r.left+r.width/2,y:r.top+r.height/2} })()`)
-      await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
       await page.cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
       await page.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
       await page.wait(`document.querySelector('${selector}').getAttribute('aria-pressed') === 'true'`)
@@ -90,6 +103,32 @@ async function checkDrawingToolbar(page, base) {
   console.log('ok   drawing actions fit one row from 320 through 1440px; touch and keyboard select the labeled tools')
 }
 
+
+async function checkSidebar(page, base, key) {
+  await page.resize(1440, 900)
+  await page.go(base)
+  const canvas = 'document.querySelector("[data-plot-map] canvas")'
+  await page.wait(canvas)
+  const original = await page.run(`${canvas}.getBoundingClientRect().width`)
+  const toggle = 'document.querySelector("[data-rail] .rail-toggle")'
+  await page.run(`${toggle}.focus()`)
+  await key('Enter', 'Enter', 13)
+  await page.wait(`${toggle}.getAttribute("aria-expanded") === "false" && ${canvas}.getBoundingClientRect().width === ${original + 168}`)
+  assert.equal(await page.run(`document.activeElement === ${toggle}`), true)
+  await checkTooltip(page, '[data-rail] a[href="/check"]')
+  await page.run(`document.querySelector('[data-rail] a[href="/check"]').click()`)
+  await page.wait(`location.pathname === "/check" && document.querySelector('[data-rail] a[aria-current="page"][href="/check"]')`)
+  assert.equal(await page.run(`document.querySelector('[data-rail]').offsetWidth`), 56)
+  await page.resize(390, 844)
+  await page.run(`document.querySelector('button[aria-label=Pages]').click()`)
+  await page.wait(`document.querySelector('[data-drawer]:popover-open a[href="/check"]').innerText === 'Check a plot file'`)
+  await key('Escape', 'Escape', 27)
+  await page.resize(1440, 900)
+  await page.run(`${toggle}.focus()`)
+  await key('Enter', 'Enter', 13)
+  await page.wait(`document.querySelector('[data-rail]').offsetWidth === 224`)
+  console.log('ok   sidebar returns 168px to the map, names its icons, survives navigation and expands with the keyboard')
+}
 
 /** Leave an unfinished search behind the dialog, and verify the same input survives dismissal. */
 async function checkAccountDialog(page, base, key, width) {
@@ -254,10 +293,10 @@ await withServer(
         for (let i = 0; i < 6; i++) {
           await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
           await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
-          reached.push(await page.run(`document.activeElement?.closest('[data-rail]') || document.activeElement?.getAttribute('href') === '#main' ? (document.activeElement.textContent.trim() || document.activeElement.querySelector('[role=img]')?.getAttribute('aria-label')) : ''`))
+          reached.push(await page.run(`document.activeElement?.closest('[data-rail]') || document.activeElement?.getAttribute('href') === '#main' ? (document.activeElement.textContent.trim() || document.activeElement.getAttribute('aria-label') || document.activeElement.querySelector('[role=img]')?.getAttribute('aria-label')) : ''`))
         }
         // The skip link first (task 20, W20-3), then the rail.
-        assert.deepEqual(reached.slice(0, 5), ['Skip to the page', 'Deforest Lens', 'Look up a plot', 'Check a plot file', 'Country overview'], 'the rail by Tab')
+        assert.deepEqual(reached.slice(0, 6), ['Skip to the page', 'Deforest Lens', 'Collapse sidebar', 'Look up a plot', 'Check a plot file', 'Country overview'], 'the rail by Tab')
         console.log('ok   the skip link, then the rail, are reached by Tab alone, in order')
 
         // The theme switch (plan 6, task 2): Tab reaches each of its three glyphs, and Enter on
@@ -304,6 +343,7 @@ await withServer(
         await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
         await page.wait(`!document.querySelector('[data-app-footer] [popover=auto]:popover-open')`, { timeout: 2000 })
         console.log(`ok   the note opens ${placed.below ? 'below' : 'above'} its button inside the window, and Escape closes it`)
+        await checkSidebar(page, base, key)
         await checkDrawingToolbar(page, base)
         for (const width of [1440, 390]) await checkAccountDialog(page, base, key, width)
         await page.resize(1440, 900)

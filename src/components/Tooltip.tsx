@@ -59,10 +59,12 @@ function topLayer(el: Element): Element | null {
 
 export function Tooltip({
   text,
+  side = "top",
   className = "inline-flex",
   children,
 }: {
   text: string;
+  side?: "top" | "right";
   className?: string;
   children: ReactNode;
 }) {
@@ -96,8 +98,11 @@ export function Tooltip({
       const { width, height } = label.getBoundingClientRect();
       const above = trigger.top - gap - top;
       const below = bottom - trigger.bottom - gap;
-      const y = above >= height || above >= below ? trigger.top - gap - height : trigger.bottom + gap;
-      label.style.left = `${Math.max(left, Math.min(trigger.left + (trigger.width - width) / 2, right - width))}px`;
+      const beside = side === "right" && trigger.right + gap + width <= right;
+      const x = beside ? trigger.right + gap : trigger.left + (trigger.width - width) / 2;
+      const y = beside ? trigger.top + (trigger.height - height) / 2
+        : above >= height || above >= below ? trigger.top - gap - height : trigger.bottom + gap;
+      label.style.left = `${Math.max(left, Math.min(x, right - width))}px`;
       label.style.top = `${Math.max(top, Math.min(y, bottom - height))}px`;
     }
     place();
@@ -121,7 +126,7 @@ export function Tooltip({
       viewport?.removeEventListener("resize", place);
       viewport?.removeEventListener("scroll", place);
     };
-  }, [tip.shown, text]);
+  }, [tip.shown, text, side]);
   return (
     <span
       ref={ref}
@@ -141,7 +146,7 @@ export function Tooltip({
       onBlur={hide}
     >
       {children}
-      {tip.shown &&
+      {text && tip.shown &&
         createPortal(
           <span
             ref={box}

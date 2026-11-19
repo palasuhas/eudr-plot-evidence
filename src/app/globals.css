@@ -113,9 +113,9 @@
   --text-12--line-height: 1.4;
 
   /* Control heights, by place: a page's main action, in a card or toolbar, inline. */
-  --spacing-control: 36px;
-  --spacing-control-sm: 32px;
-  --spacing-control-xs: 28px;
+  --spacing-control: var(--control-primary);
+  --spacing-control-sm: var(--control-standard);
+  --spacing-control-xs: var(--control-dense);
 
   /* A corner is a quarter of the control's height. */
   --radius-*: initial;
@@ -595,6 +595,48 @@ body {
 
 .rail-shell {
   padding: 1.1rem .75rem max(1rem, env(safe-area-inset-bottom));
+}
+
+:root {
+  --control-dense: 1.75rem;
+  --control-standard: 2rem;
+  --control-primary: 2.25rem;
+  --control-touch: 2.75rem;
+}
+.rail-heading { gap: .25rem; padding-inline: .25rem; }
+.rail-heading .brand-signature { max-width: 100%; }
+.rail-toggle {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-control-sm);
+  height: var(--spacing-control-sm);
+  border-radius: var(--radius-control);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.rail-toggle:hover, .rail-toggle:focus-visible { color: var(--color-ink); background: var(--color-hover); }
+[data-rail][data-collapsed="true"] {
+  width: 3.5rem;
+  padding-inline: .25rem;
+}
+[data-collapsed="true"] :is(.rail-heading, a, [data-account] button) { justify-content: center; }
+[data-collapsed="true"] :is(a, [data-account] button) { width: 100%; padding-inline: 0; }
+[data-collapsed="true"] .rail-pages > div + div { border-top: 1px solid var(--color-line); padding-top: .75rem; }
+[data-collapsed="true"] .rail-pages { gap: .75rem; }
+.rail-mark {
+  grid-area: 1 / 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--brand-signature) left center / auto 100% no-repeat;
+}
+.rail-mark + svg { grid-area: 1 / 1; opacity: 0; }
+.rail-toggle:is(:hover, :focus-visible) .rail-mark { opacity: 0; }
+.rail-toggle:is(:hover, :focus-visible) .rail-mark + svg { opacity: 1; }
+@media (pointer: coarse) {
+  .rail-shell :is(a, button) { min-height: var(--control-touch); }
+  .rail-toggle { width: var(--control-touch); }
+  [data-collapsed="true"] :is(.rail-heading, .rail-pages) { padding-inline: 0; }
+  [data-collapsed="true"] [data-account] { margin-inline: 0; }
 }
 
 [data-drawer]::backdrop {

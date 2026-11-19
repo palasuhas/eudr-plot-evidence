@@ -93,7 +93,7 @@ export const BASEMAP_UNREACHABLE = 'The background map could not be reached just
 export const BASEMAP_REFUSED = 'Not a basemap file.'
 export const MAP_LABEL = 'Map for drawing a plot'
 export const MAP_HINT =
-  'Draw an outline: click each corner, then click the first corner again. Or drop a circle: click its centre, move out to its edge, and click again.'
+  'Click to add corners. Use Undo corner to revise your boundary. After three corners, choose Finish boundary or click the first corner. Use Pan map to drag and the wheel to zoom. To draw a circle, click its centre and then its edge.'
 export const DRAW_OUTLINE = 'Draw an outline'
 export const DRAW_CIRCLE = 'Drop a circle'
 export const EDIT_SHAPE = 'Move or reshape'

@@ -53,7 +53,7 @@
  *
  * → ./PlotLookup.tsx, ../lib/basemap.ts, ../proxy.ts
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type TransformStyleFunction } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode } from "terra-draw";
@@ -65,11 +65,14 @@ setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs
 
 export const MODES = [
   ["polygon", DRAW_OUTLINE],
+  ["pan", "Pan map"],
   ["circle", DRAW_CIRCLE],
   ["select", EDIT_SHAPE],
 ] as const;
 export type Mode = (typeof MODES)[number][0];
 export type Drawn = { type: "Polygon"; coordinates: unknown };
+export type Corner = [number, number];
+export type BoundaryEditor = { finish: () => void; clear: () => void };
 
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
@@ -128,7 +131,7 @@ const box = (corners: [number, number][]) =>
 export default function PlotMap({
   file,
   mode,
-  clear,
+  editor, corners, onCorner, onFinish, onCancel,
   onDrawn,
   plot = null,
 }: {
@@ -137,19 +140,40 @@ export default function PlotMap({
   plot?: { polygons: Polygon[]; area: string } | null;
   /** "static" draws nothing and leaves the drawn shape as it is. */
   mode: Mode | "static";
-  /** Counts presses of Clear: each new number wipes the drawing. */
-  clear: number;
-  onDrawn: (shape: Drawn | null) => void;
+  editor: Ref<BoundaryEditor>;
+  corners: Corner[];
+  onCorner: (corner: Corner) => void;
+  onFinish: () => void;
+  onCancel: () => void;
+  onDrawn: (shape: Drawn | null, completed?: "polygon" | "circle") => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const draw = useRef<TerraDraw | null>(null);
   const [ready, setReady] = useState(false);
+  const [invalidDraft, setInvalidDraft] = useState<Corner[] | null>(null);
   /* The latest callback, read by Terra Draw's listeners, which are set once. */
   const report = useRef(onDrawn);
+  const input = useRef({ mode, corners, onCorner, onFinish });
   useEffect(() => {
     report.current = onDrawn;
+    input.current = { mode, corners, onCorner, onFinish };
   });
+  useImperativeHandle(editor, () => ({
+    clear() { draw.current?.clear(); },
+    finish() {
+      if (!draw.current || corners.length < 3) return;
+      const geometry = { type: "Polygon" as const, coordinates: [[...corners, corners[0]]] };
+      const previous = draw.current.getSnapshot().filter(isPlot);
+      const [added] = draw.current.addFeatures([{ type: "Feature", geometry, properties: { mode: "polygon" } }]);
+      if (added.valid) {
+        if (previous.length) draw.current.removeFeatures(previous.map((feature) => feature.id!));
+        report.current(geometry, "polygon");
+      } else {
+        setInvalidDraft(corners);
+      }
+    },
+  }), [corners]);
 
   useEffect(() => {
     const origin = window.location.origin;
@@ -165,13 +189,16 @@ export default function PlotMap({
     created.on("load", () => {
       created.addSource("file", { type: "geojson", data: EMPTY });
       created.addSource("plot", { type: "geojson", data: EMPTY });
+      created.addSource("draft", { type: "geojson", data: EMPTY });
       const accent = getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() as `#${string}`;
       const mark = { fillColor: accent, fillOpacity: 0.15, outlineColor: accent, outlineWidth: PLOT_LINE };
       created.addLayer({ id: "file-line", type: "line", source: "file", paint: { "line-color": accent, "line-width": PLOT_LINE } });
       created.addLayer({ id: "plot-fill", type: "fill", source: "plot", paint: { "fill-color": accent, "fill-opacity": 0.12 } });
       created.addLayer({ id: "plot-line", type: "line", source: "plot", paint: { "line-color": accent, "line-width": PLOT_LINE } });
+      created.addLayer({ id: "draft-line", type: "line", source: "draft", filter: ["==", "$type", "LineString"], paint: { "line-color": accent, "line-width": PLOT_LINE } });
+      created.addLayer({ id: "draft-corners", type: "circle", source: "draft", filter: ["==", "$type", "Point"], paint: { "circle-color": accent, "circle-radius": 4, "circle-stroke-width": 1.5, "circle-stroke-color": "#fff" } });
       const terra = new TerraDraw({
-        adapter: new TerraDrawMapLibreGLAdapter({ map: created }),
+        adapter: new TerraDrawMapLibreGLAdapter({ map: created, coordinatePrecision: 9 }),
         modes: [
           new TerraDrawPolygonMode({
             styles: { ...mark, closingPointColor: accent, closingPointOutlineColor: accent, editedPointColor: accent },
@@ -186,19 +213,29 @@ export default function PlotMap({
         ],
       });
       terra.start();
-      terra.setMode("polygon");
+      terra.setMode("static");
+      created.on("click", (event) => {
+        const current = input.current;
+        if (current.mode !== "polygon") return;
+        if (current.corners.length >= 3 && created.project(current.corners[0]).dist(event.point) <= 10) {
+          current.onFinish();
+        } else {
+          const { lng, lat } = event.lngLat.wrap();
+          current.onCorner([Number(lng.toFixed(9)), Number(lat.toFixed(9))]);
+        }
+      });
       /* One plot at a time: a finished shape replaces any earlier one. */
-      terra.on("finish", (id) => {
+      terra.on("finish", (id, context) => {
         const others = terra.getSnapshot().filter((f) => f.id !== id && isPlot(f));
         if (others.length) terra.removeFeatures(others.map((f) => f.id!));
-        tell();
+        tell(context.action === "draw" && context.mode === "circle" ? "circle" : undefined);
       });
       /* A drag ends in "finish" too, so "change" is needed only for a deleted shape; reporting
        * every change redrew the lookup on each mouse move (review P5R-10). */
       terra.on("change", (_ids, type) => type === "delete" && tell());
-      function tell() {
+      function tell(completed?: "circle") {
         const shape = terra.getSnapshot().find(isPlot);
-        report.current(shape ? { type: "Polygon", coordinates: shape.geometry.coordinates } : null);
+        report.current(shape ? { type: "Polygon", coordinates: shape.geometry.coordinates } : null, completed);
       }
       draw.current = terra;
       setReady(true);
@@ -252,20 +289,40 @@ export default function PlotMap({
   }, [plot, ready]);
 
   useEffect(() => {
-    if (ready) draw.current?.setMode(mode);
+    if (!ready) return;
+    draw.current?.setMode(mode === "polygon" || mode === "pan" ? "static" : mode);
+    if (map.current && (mode === "polygon" || mode === "pan")) {
+      map.current.getCanvas().style.cursor = mode === "polygon" ? "crosshair" : "grab";
+    }
   }, [mode, ready]);
 
   useEffect(() => {
-    if (!clear) return;
-    draw.current?.clear();
-    report.current(null);
-  }, [clear]);
+    if (!ready) return;
+    const features: GeoJSON.Feature[] = [];
+    if (mode === "polygon" || mode === "pan") {
+      if (corners.length > 1) features.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: corners } });
+      for (const corner of corners) features.push({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: corner } });
+    }
+    map.current?.getSource<GeoJSONSource>("draft")?.setData({ type: "FeatureCollection", features });
+  }, [mode, corners, ready]);
 
   return (
     <div className="relative h-full min-h-80">
-      <div ref={container} role="region" aria-label={MAP_LABEL} data-plot-map className="size-full min-h-80" />
+      <div
+        ref={container} role="region" aria-label={MAP_LABEL} data-plot-map className="size-full min-h-80"
+        onKeyUp={(event) => {
+          if (mode !== "polygon" || event.target !== map.current?.getCanvas() || !corners.length) return;
+          if (event.key === "Escape") onCancel();
+          if (event.key === "Enter") onFinish();
+        }}
+      />
       {!fileShown && (
         <p className="absolute top-2 left-2 rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-float">{FILE_NOT_SHOWN}</p>
+      )}
+      {(mode === "polygon" || mode === "pan") && invalidDraft === corners && (
+        <p role="alert" className="absolute top-2 left-2 rounded-tip bg-overlay px-2 py-1 text-13 text-body">
+          Undo a corner and adjust the boundary before finishing.
+        </p>
       )}
     </div>
   );

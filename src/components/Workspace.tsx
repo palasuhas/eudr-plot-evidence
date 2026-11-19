@@ -58,15 +58,13 @@ import styles from "./LookupWorkspace.module.css";
 export type Way = "draw" | "circle" | "file" | "spot" | "country";
 export type Owner = "plot" | "spot" | "country";
 
-const WAYS: [Way, string][] = [
-  ["draw", "Draw"],
-  ["circle", "Circle"],
-  ["file", "File"],
-  ["spot", "Spot"],
-  ["country", "Country"],
+const WAYS: [Way, string, string, ReactNode][] = [
+  ["draw", "Draw a boundary", "Draw", <OutlineIcon key="draw" />],
+  ["circle", "Circle by radius", "Circle", <CircleIcon key="circle" />],
+  ["file", "Upload GeoJSON", "Upload", <FileCheckIcon key="file" />],
+  ["spot", "Single location", "Location", <PinIcon key="spot" />],
+  ["country", "Country overview", "Country", <GlobeIcon key="country" />],
 ];
-
-const WAY_ICONS = { draw: <OutlineIcon />, circle: <CircleIcon />, file: <FileCheckIcon />, spot: <PinIcon />, country: <GlobeIcon /> };
 
 const Context = createContext<{
   way: Way;
@@ -108,18 +106,18 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
         <fieldset className={`area-ways ${styles.ways}`}>
           <legend className="sr-only">How to give the plot</legend>
           <div className={`${SEGMENTED} ${styles.switcher}`}>
-            {WAYS.map(([value, label]) => (
+            {WAYS.map(([value, label, shortLabel, icon]) => (
               <label key={value} className={SEGMENTED_OPTION}>
                 <input
                   type="radio"
+                  aria-label={label}
                   name="way"
                   value={value}
                   checked={way === value}
                   onChange={() => setWay(value)}
                   className="sr-only"
                 />
-                <span className="md:hidden" aria-hidden="true">{WAY_ICONS[value]}</span>
-                {label}
+                {icon}<span className={styles.longWay}>{label}</span><span className={styles.shortWay}>{shortLabel}</span>
               </label>
             ))}
           </div>
@@ -171,7 +169,7 @@ export function ResultPane({ id, children }: { id: Owner; children: ReactNode })
           setOwner(null);
         }
       }}
-      className={`area-pane ${PANE} ${styles.resultPane} ${closing ? "animate-sink" : "animate-rise"}`}
+      className={`area-pane ${PANE} ${styles.resultPane} ${closing ? styles.closePane : "animate-rise"}`}
     >
       <PaneBody onClose={() => setClosedTurn(turn)} closeName={CLOSE_RESULT}>{children}</PaneBody>
     </aside>

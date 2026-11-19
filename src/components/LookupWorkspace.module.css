@@ -11,6 +11,9 @@
  * on a reading page, so its card styles belong to the component itself.
  */
 .workspace {
+  --tool: var(--control-dense);
+  --choice: var(--control-standard);
+  --action: var(--control-primary);
   --inset: clamp(1.25rem, 2.2vw, 2.5rem);
   --map-inset: clamp(1rem, 1.5vw, 1.75rem);
   background: var(--color-canvas);
@@ -30,32 +33,33 @@
 
 .title { font-size: clamp(2rem, 2.65vw, 2.65rem); }
 .description { margin-top: .55rem; font-size: var(--text-15); color: var(--color-body); }
-.ways { min-width: 0; padding: 1.3rem var(--inset) 1.15rem; }
+.ways { min-width: 0; padding: 1rem var(--inset) .75rem; container: ways / inline-size; }
 
 .switcher {
-  display: grid;
-  width: min(100%, 34rem);
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-radius: 10px;
-  padding: 3px;
-  gap: 2px;
-  background: var(--color-surface);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .switcher label {
   min-width: 0;
-  min-height: 2.3rem;
+  min-height: var(--choice);
   justify-content: center;
-  padding-inline: .25rem;
-  font-size: var(--text-15);
+  gap: .35rem;
+  padding-inline: .55rem;
+  border: 1px solid var(--color-line);
+  font-size: .8125rem;
 }
 
-.switcher label:has(:checked) { font-weight: 650; }
+.switcher label:has(:checked) { font-weight: 650; border-color: var(--color-accent); background: var(--color-raised); }
 .workspace :global(.area-strip) { padding: 0 var(--inset); align-items: end; }
-.workspace :global(.area-strip) [role="toolbar"] { align-self: center; gap: .6rem; }
+.workspace :global(.area-strip) [role="toolbar"] { align-self: center; gap: .375rem; }
 .workspace [role="toolbar"] button[aria-pressed] {
-  min-height: 2.35rem;
-  padding-inline: .9rem;
+  padding-inline: .5rem;
+  gap: .3rem;
   border-color: var(--color-line);
   background-color: var(--color-surface);
 }
@@ -64,7 +68,26 @@
   border-color: var(--color-outline);
 }
 .workspace [role="toolbar"] button[aria-pressed]:hover { border-color: var(--color-outline); }
-.workspace [data-look-up] { min-width: 9.5rem; min-height: 2.6rem; font-size: var(--text-15); }
+.workspace [role="toolbar"] button { height: var(--tool); min-width: var(--choice); font-size: .8125rem; }
+.workspace [role="toolbar"] svg, .switcher svg { width: .875rem; height: .875rem; }
+.workspace [data-look-up], .drawFooter button {
+  height: var(--action);
+  padding-inline: .75rem;
+  font-size: .8125rem;
+}
+.workspace [data-look-up] { min-width: 5rem; }
+.workspace [data-look-up] [aria-hidden="true"] { display: none; }
+.workspace :global(.area-strip) :is(input:not([type="file"]), select) { min-height: var(--choice); }
+.shortWay { display: none; }
+@container ways (max-width: 40rem) {
+  .longWay { display: none; }
+  .shortWay { display: inline; }
+}
+@container ways (max-width: 25rem) {
+  .switcher { display: grid; grid-template-columns: repeat(5, auto); gap: .125rem; width: fit-content; }
+  .switcher label { padding-inline: .25rem; }
+  .switcher svg { display: none; }
+}
 .workspace [data-look-up]:disabled { background-color: var(--color-overlay); }
 .workspace :global(.area-status)[role="alert"] { padding-inline: var(--inset); }
 .statusSpace { min-height: 1.45rem; }
@@ -102,6 +125,10 @@
   --fill: var(--color-surface);
 }
 .resultPane > div:last-child { padding-inline: 1rem; }
+.closePane { animation: close-pane var(--duration-exit) var(--ease-out) both; }
+@keyframes close-pane {
+  to { opacity: 0; transform: translateY(4px); }
+}
 .workspace:has(.resultPane) .map { margin-right: .75rem; }
 .plotResult { gap: .8rem; }
 .plotSize { font-weight: 600; font-size: var(--text-15); color: var(--color-ink); }
@@ -172,11 +199,9 @@ main.workspace {
   .description { margin-top: .15rem; line-height: 1.35; }
   .ways { padding-block: .6rem .45rem; }
   .switcher label { min-height: 2.75rem; flex-direction: column; gap: .1rem; font-size: var(--text-13); }
-  .switcher label svg { width: 1rem; height: 1rem; }
+  .switcher label svg { display: block; width: 1rem; height: 1rem; }
   .workspace :global(.area-strip) { gap: .65rem; }
   .workspace :global(.area-strip) [role="toolbar"] { gap: .35rem; }
-  .workspace [role="toolbar"] button[aria-pressed] { min-height: 2rem; padding-inline: .65rem; }
-  .workspace [data-look-up] { min-height: 2.3rem; min-width: 8rem; }
   .workspace :global(.area-strip) label:has(input[inputmode="decimal"]) { flex: 1 1 7rem; }
   .statusSpace { min-height: .5rem; }
   .map > div { position: absolute; inset: 0; }
@@ -195,10 +220,10 @@ main.workspace {
  * itself so the map gains the same room as it does on a phone. */
 .drawStrip { container: drawing / inline-size; }
 .modeTools { display: flex; align-items: center; gap: inherit; }
-.clearIcon { display: none; }
+
 @container drawing (max-width: 49rem) {
   .toolLabel { display: none; }
-  .clearIcon { display: inline-flex; }
+  .workspace .drawStrip [role="toolbar"] button { height: var(--choice); }
   .workspace .drawStrip [role="toolbar"] { flex-wrap: nowrap; gap: .25rem; }
   .drawStrip [role="toolbar"] > span[aria-hidden] { display: none; }
   .modeTools {
@@ -209,9 +234,8 @@ main.workspace {
     background: var(--color-surface);
   }
   .workspace .modeTools button[aria-pressed] {
-    width: clamp(2.25rem, 10cqi, 2.75rem);
-    height: 2.5rem;
-    min-height: 0;
+    width: var(--choice);
+    height: var(--choice);
     padding: 0;
     border-color: transparent;
     background: transparent;
@@ -221,43 +245,45 @@ main.workspace {
     background: var(--color-raised);
   }
   .workspace .modeTools button:hover, .workspace .clearTool:not(:disabled):hover { background: var(--color-hover); }
-  .workspace .clearTool { width: 2.25rem; height: 2.5rem; justify-content: center; }
+  .workspace .clearTool { width: var(--choice); height: var(--choice); justify-content: center; }
   .workspace .clearTool:disabled { color: var(--color-faint); }
-  .workspace .drawStrip [data-look-up] { min-width: 0; padding-inline: clamp(.65rem, 3cqi, 1.25rem); }
 }
 
 @media (max-width: 26rem) {
   .workspace .drawStrip { padding-inline: .7rem; column-gap: .375rem; }
 }
-@container drawing (max-width: 26rem) {
-  .workspace .drawStrip [data-look-up] {
-    width: clamp(4.75rem, 24cqi, 6.75rem);
-    padding-inline: .4rem;
+/* Touch targets grow in the layout, so their hit areas never overlap. */
+@media (pointer: coarse) {
+  .workspace { --tool: var(--control-touch); --choice: var(--control-touch); --action: var(--control-touch); }
+  .workspace .switcher label { min-width: var(--choice); }
+  @media (width <= 22rem) {
+    .workspace .drawStrip { padding-inline: .25rem; }
   }
-  .drawStrip [data-busy-reserve] { display: none; }
-  /* A small progress indicator leaves room for the elapsed seconds during longer lookups.
-   * The full working label stays available to a screen reader. */
-  .drawStrip [data-busy-word] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .drawStrip [aria-hidden="false"]:has(> [data-busy-word])::before {
-    content: "";
-    display: inline-block;
-    width: .9rem;
-    height: .9rem;
-    vertical-align: -.1rem;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    animation: lookup-spin .8s linear infinite;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .drawStrip [aria-hidden="false"]:has(> [data-busy-word])::before { animation: none; }
+  @container drawing (max-width: 22rem) {
+    .workspace .drawStrip [role="toolbar"] { flex-wrap: wrap; gap: 1px; }
+    .workspace .modeTools { padding: 0; border: 0; box-shadow: inset 0 0 0 1px var(--color-line); }
   }
 }
 
-@keyframes lookup-spin { to { transform: rotate(1turn); } }
+.workspace .map:has(.drawFooter) { display: flex; flex-direction: column; }
+.workspace .map:has(.drawFooter) > div:first-child { position: relative; inset: auto; flex: 1; min-height: 0; }
+.workspace .map:has(.drawFooter) [data-plot-map] { min-height: 0; }
+.workspace .drawFooter {
+  position: static;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  padding: .75rem 1rem;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.drawFooter > div { flex: 1 1 16rem; }
+.drawFooter button { display: inline-flex; align-items: center; gap: .45rem; }
+
+
+@media (width < 768px) {
+  .workspace .map:has(.drawFooter) { min-height: max(18rem, 40svh); }
+}

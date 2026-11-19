@@ -52,6 +52,14 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 
 ## Progress notes
 
+### Guided workspace, 19 November 2026
+
+The owner chose Guided workspace after trying two desktop layouts. The five lookup methods have labeled icons above the map. Clicking adds corners, Undo corner revises the boundary, and Finish boundary becomes available after three corners. Clicking the first corner also closes the boundary. The footer then offers Look up. Pan map and wheel zoom keep the finished boundary in view while the user explores.
+
+Local production-build checks exercised both ways to finish, undo after closing, drag to pan, wheel zoom, a live forest lookup and focus after closing its result. The toolbar fit at 320, 390, 694, 900 and 1440 CSS pixels. Physical devices, manual screen-reader use and the deployed workflow still need verification.
+
+On the PR #18 production build at `0395e8c`, a sealed browser signed up on the database labeled `local`. Hovering over the expanded account link showed the full email address. At a 900px viewport with coarse-pointer emulation, every collapsed sidebar link and button measured at least 44px on each axis. The icon labeled Sign out ended the session from the collapsed sidebar. The browser then tested an incorrect password and a successful sign-in. The check deleted the temporary account.
+
 ### Compact drawing controls and account verification, 19 November 2026
 
 At narrow widths the drawing toolbar groups the outline, circle and reshape icons beside Clear drawing, drawing help and the labeled Look up action. Wider workspaces show the tool names. Hover and keyboard focus reveal labels that stay within the viewport. The account popup keeps its photograph on the left, including on phones. [Responsive review screenshots](screenshots/compact-controls/) show the toolbar and popup.
