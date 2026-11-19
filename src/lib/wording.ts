@@ -276,14 +276,19 @@ export const INACTIVE_ERASED =
 export const SIGN_IN_FOR_ACCOUNT = 'to see or delete your account.'
 export const ACCOUNT_UNREACHABLE = 'Your account could not be reached just now. Please try again in a moment.'
 
-/* The AI's wording (plan 4, tasks 16 to 18). Every AI text carries AI_LABEL (CLAUDE.md). */
+/* The AI's wording (plan 4, tasks 16 to 18). Every AI text carries AI_LABEL (CLAUDE.md), followed
+ * by the name of the model that wrote it (plan 8). */
 export const AI_LABEL = 'AI-generated'
+export const AI_MODEL_PICK = 'AI model'
+/* The label on every AI answer, and each line of the model menu: one place for both (review PR13-S1). */
+export const aiLabel = (model: string) => `${AI_LABEL} by ${model}`
+export const aiModelOption = (model: string, maker: string) => `${model}, by ${maker}`
 export const AI_ASKING = 'Asking the AI…'
 export const AI_NEEDS_ACCOUNT = 'needs an account.'
 export const AI_NEEDS_ACCOUNT_SENTENCE = 'The AI needs an account. Please sign in first.'
 export const AI_LIMIT_REACHED = "You have used all of today's AI requests. They start again tomorrow (UTC)."
 export const AI_FAILED = 'The AI could not answer just now. Everything else on this page still stands.'
-export const AI_REFUSED = "The AI's answer broke Deforest Lens's rules for AI text, so it is not shown. You can ask again."
+export const AI_REFUSED = "The AI's answer broke Deforest Lens's rules for AI text, so it is not shown. You can ask again, or pick another AI model."
 export const AI_BAD_REQUEST = 'That request could not be read. Please try again from the page.'
 export const EXPLAIN_ERRORS = 'Explain in plain words'
 export const FIND_COLUMNS = 'Find the location columns'

@@ -15,7 +15,8 @@
  *
  * → ../src/lib/ai.ts
  */
-const { ask, explainMessages, columnsMessages, readSuggestion, refusal, MODEL } = await import('@/lib/ai')
+const { ask, explainMessages, columnsMessages, readSuggestion, refusal } = await import('@/lib/ai')
+const { MODELS } = await import('@/lib/ai-models')
 const { readCsv, describe } = await import('@/lib/spreadsheet')
 
 const job = process.argv[2] ?? 'explain'
@@ -30,7 +31,7 @@ if (!answered) {
   console.log('no answer: OpenRouter failed or was slow (the server log line above says why)')
   process.exit(1)
 }
-console.log(`model: ${MODEL}`)
+console.log(`model: ${MODELS[0].id}`)
 console.log(`answer: ${answered.text}`)
 const why = refusal(answered.text)
 console.log(`Deforest Lens would ${why ? `refuse it (${why})` : 'show it'}`)

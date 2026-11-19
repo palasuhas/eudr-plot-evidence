@@ -37,7 +37,7 @@ import { SENTINEL2_SOURCE } from './sources/sentinel2'
 import { EU_RISK_SOURCE, TMF_COUNTRY_SOURCE, HANSEN_COUNTRY_SOURCE } from './countries'
 import { EVIDENCE_LABEL, BACKGROUND_LABEL } from './wording'
 
-import { MODEL } from './ai'
+import { MODELS } from './ai-models'
 
 export const SERVERS_IN = 'Frankfurt'
 
@@ -145,10 +145,12 @@ export const SERVICES = [
 export const NOTHING_KEPT =
   'Deforest Lens stores no plot, no country and no lookup unless you have an account and save a plot; the privacy page lists what is kept then. It writes nothing about a plot to its logs.'
 
-/* The AI (plan 4, tasks 16 to 18): who answers, and exactly what each button sends. The model is ai.ts's own constant, so the page cannot name another. */
+/* The AI (plan 4, tasks 16 to 18; plan 8): who answers, and exactly what each button sends. The models are read from
+ * ai-models.ts's list, so the page cannot name one the menu does not hold. */
+const MENU = MODELS.map(m => `${m.name} (${m.id}), made by ${m.maker}`).join(', or ')
 export const AI_SERVICE = {
   name: 'OpenRouter',
-  says: ` passes Deforest Lens's AI requests to the model ${MODEL}, made by OpenAI, and is told to use only providers that do not keep or train on what is sent. The AI only rewords what Deforest Lens's code already found; every AI text is labelled AI-generated, and Deforest Lens refuses any AI text holding a number or a verdict. It is for signed-in people only, a limited number of times a day.`,
+  says: ` passes Deforest Lens's AI requests to the model a person picks beside each AI button: ${MENU}. ${MODELS[0].name} is picked unless the person changes it. OpenRouter is told to use only providers that do not keep or train on what is sent. The AI only rewords what Deforest Lens's code already found; every AI text is labelled AI-generated, with the name of the model that wrote it, and Deforest Lens refuses any AI text holding a number or a verdict. It is for signed-in people only, a limited number of times a day.`,
 }
 export const AI_JOBS = [
   {

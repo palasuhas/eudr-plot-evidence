@@ -1,0 +1,2806 @@
+{
+  "read": "2026-11-19",
+  "runs": 5,
+  "budget": 1,
+  "ceiling": 5,
+  "baseline": "openai/gpt-6-luna",
+  "spent": 0.12500803700000004,
+  "spentAllRuns": 0.292039312,
+  "notCandidates": [
+    "openai/gpt-6.1-sol",
+    "anthropic/claude-sonnet-5.5",
+    "~deepseek/deepseek-flash-latest",
+    "google/gemini-3.1-flash-image",
+    "~openai/gpt-mini-latest",
+    "~google/gemini-flash-latest",
+    "~anthropic/claude-sonnet-latest",
+    "openai/gpt-5.4",
+    "openai/gpt-audio",
+    "openai/gpt-audio-mini",
+    "openai/gpt-5.2"
+  ],
+  "models": [
+    {
+      "id": "deepseek/deepseek-v4.1-flash",
+      "maker": "deepseek",
+      "name": "DeepSeek: DeepSeek V4.1 Flash",
+      "price": {
+        "in": 0.050699999999999995,
+        "out": 0.20279999999999998
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 1.7795294000000004,
+          "cost": 0.00032406,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 1.1518732,
+          "cost": 0.0005724,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 3.2985434999999996,
+          "cost": 0.000264288,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 1.8385794999999998,
+          "cost": 0.000274908,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 3.0206301000000004,
+          "cost": 0.000242508,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 0.803491,
+          "cost": 0.00008268,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 0.7924367999999995,
+          "cost": 0.000093527,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 1.3188514000000013,
+          "cost": 0.000138527,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 2.0862972999999982,
+          "cost": 0.000149175,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 0.585073199999999,
+          "cost": 0.0002547,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 3.023248599999999,
+          "cost": 0.00029272,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 2.5806755000000012,
+          "cost": 0.000272572,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 3.8023415999999997,
+          "cost": 0.00023672,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 3.2691094999999986,
+          "cost": 0.00021084,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 1.9308921999999984,
+          "cost": 0.000272572,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "openai/gpt-6-luna:batch",
+      "maker": "openai",
+      "name": "OpenAI: GPT-6 Luna (batch)",
+      "price": {
+        "in": 0.049999999999999996,
+        "out": 0.25
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 0.05929359999999997,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 0.03687880000000041,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 0.03991399999999976,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 0.026684600000000044,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 0.027125,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 0.02870589999999993,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 0.02654690000000028,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 0.028644599999999628,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 0.029556599999999888,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 0.02807459999999992,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 0.025106199999999718,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 0.02723680000000013,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 0.028777799999999843,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 0.03458750000000009,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 0.036118399999999835,
+          "cost": null,
+          "stopped": null,
+          "refused": "OpenRouter error 404",
+          "text": null,
+          "error": {
+            "status": 404,
+            "text": "openai/gpt-6-luna:batch cannot be used with the chat/completions endpoint (adapter OpenAIBatchAdapter)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "google/gemma-4-31b-it",
+      "maker": "google",
+      "name": "Google: Gemma 4 31B",
+      "price": {
+        "in": 0.09999999999999999,
+        "out": 0.33999999999999997
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 0.9452993999999999,
+          "cost": 0.000046,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because the closing corner is not the same as the starting corner. Repeat the starting corner at the end. The Area is written as text in quotes. Write it as a plain number of hectares.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 2.3855957,
+          "cost": 0.00006453,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because the closing corner is not the same as the starting corner. Repeat the starting corner at the end. The area is written as text in quotes. Write it as a plain number of hectares.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 0.7141033000000007,
+          "cost": 0.0000538,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because the starting corner is not the same as the ending corner. Repeat the starting corner at the end. The Area is written as text in quotes. Write it as a plain number of hectares.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 0.6450659999999998,
+          "cost": 0.000046,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because the closing corner is not the same as the starting corner. Repeat the starting corner at the end. The Area is written as text in quotes. Write it as a plain number of hectares.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 0.4778868000000002,
+          "cost": 0.0000394,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because the starting corner is not the same as the ending corner. Repeat the starting corner at the end. The area is written as text in quotes. Write it as a plain number of hectares.",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 1.4616313999999992,
+          "cost": 0.00004203,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 1.0544132000000008,
+          "cost": 0.00003051,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 1.2614508999999998,
+          "cost": 0.0000299,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 0.5144800999999989,
+          "cost": 0.00003495,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 0.4031360999999997,
+          "cost": 0.00002535,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 0.6624694999999993,
+          "cost": 0.00004034,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map shows forest on the plot. The Hansen map shows tree cover loss on the plot after that. Both maps agree.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 0.6839125999999996,
+          "cost": 0.00004034,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map shows forest on the plot. The Hansen map shows tree cover loss on the plot after that. Both maps agree.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 0.5751432000000004,
+          "cost": 0.000048935,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map labels parts of the plot as forest. The Hansen map shows tree cover loss in the plot after that year. Both maps agree.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 0.4542134999999998,
+          "cost": 0.000040315,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map labels some or all of the plot as forest. The Hansen/UMD/Google/USGS/NASA Global Forest Change map records tree cover loss inside the plot in the years after that. Both maps agree.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 0.6744343000000008,
+          "cost": 0.00004068,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map shows forest on the plot. The Hansen map shows tree cover loss on the plot after that year. Both maps agree.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "openai/gpt-5-nano",
+      "maker": "openai",
+      "name": "OpenAI: GPT-5 Nano",
+      "price": {
+        "in": 0.049999999999999996,
+        "out": 0.39999999999999997
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 8.6494339,
+          "cost": 0.0001681,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 8.058597999999998,
+          "cost": 0.0001681,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 9.351650399999999,
+          "cost": 0.0001681,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 9.531517400000004,
+          "cost": 0.0001681,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 9.162309599999993,
+          "cost": 0.0001681,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 7.385274899999997,
+          "cost": 0.00016305,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 8.2197149,
+          "cost": 0.00016305,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 8.270884100000004,
+          "cost": 0.00016305,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 7.845454200000008,
+          "cost": 0.00016305,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 8.660379700000005,
+          "cost": 0.00016305,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 10.063410499999998,
+          "cost": 0.000168,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 8.146233800000001,
+          "cost": 0.000168,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 8.3502359,
+          "cost": 0.000168,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 7.027459799999997,
+          "cost": 0.000168,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 7.17336559999999,
+          "cost": 0.000168,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "google/gemini-2.5-flash-lite",
+      "maker": "google",
+      "name": "Google: Gemini 2.5 Flash Lite",
+      "price": {
+        "in": 0.09999999999999999,
+        "out": 0.39999999999999997
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 0.7485267000000003,
+          "cost": 0.0000587,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The outline of the plot does not form a complete shape. The last point of the outline is not the same as the first point. You can fix this by making the last point match the first point. The area of the plot is written as words inside quotation marks. The system cannot read this. You should write the area as a number of hectares without quotation marks.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 0.5313813999999998,
+          "cost": 0.0000595,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The outline of the plot does not form a complete shape. The last point of the outline is not the same as the first point. You can fix this by making the last point match the first point. The area of the plot is written as words, not as a number. The system cannot read this. You can fix this by writing the area as a number of hectares.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 0.6058738999999996,
+          "cost": 0.0000587,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline of a plot is not complete. The end point of the outline is not the same as the start point. You can fix this by making the end point the same as the start point. The area of a plot is written as text. The system cannot read text for the area. You can fix this by writing the area as a plain number of hectares.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 0.6233625000000002,
+          "cost": 0.0000603,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline of a field is not a complete shape. The end point of the outline is not the same as the start point. You can fix this by making the end point the same as the start point. The area of a field is written as words, not a number. The system cannot read words for area. You can fix this by writing the area as a number of hectares.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 0.8157334999999993,
+          "cost": 0.0000591,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The outline of the plot does not form a complete shape. The last point of the outline is not the same as the first point. You can fix this by making the last point match the first point. The area of the plot is written as words, not a number. The system cannot read this. You can fix this by writing the area as a number of hectares.",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 0.45818019999999976,
+          "cost": 0.0000297,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 0.5912275,
+          "cost": 0.0000297,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 0.41466859999999994,
+          "cost": 0.0000297,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 0.5303798999999999,
+          "cost": 0.0000297,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 0.4595033000000003,
+          "cost": 0.0000297,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 0.49335739999999895,
+          "cost": 0.0000426,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC map shows forest on the plot. The Hansen map shows tree cover loss on the plot in the years after the reference year. There is no disagreement between the maps.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 0.40811789999999926,
+          "cost": 0.0000422,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC map shows forest on the plot. The Hansen map shows tree cover loss on the plot in years after the reference year. There is no disagreement between the maps.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 0.5770776000000005,
+          "cost": 0.0000438,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC map shows forest on the plot. The Hansen map shows tree cover loss on the plot in the years after the reference year. There is no disagreement between the maps for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 0.48389890000000013,
+          "cost": 0.0000426,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC map shows forest on the plot. The Hansen map shows tree cover loss on the plot in the years after the reference year. There is no disagreement between the maps.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 0.5258981999999996,
+          "cost": 0.0000426,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC map shows forest on the plot. The Hansen map shows tree cover loss on the plot in the years after the reference year. There is no disagreement between the maps.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "openai/gpt-6-luna",
+      "maker": "openai",
+      "name": "OpenAI: GPT-6 Luna",
+      "price": {
+        "in": 0.09999999999999999,
+        "out": 0.5
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 2.4856584,
+          "cost": 0.000119,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not end at the same corner where it starts. Repeat the starting corner at the end. The Area is written as text in quotes, so the EU system reads it as no area. Enter the area in hectares without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 2.6458380999999997,
+          "cost": 0.000119,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline needs to end by repeating its starting corner. The Area is in quotes, so the system reads it as missing; remove the quotes and enter the area in hectares as a plain value.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 4.028515100000001,
+          "cost": 0.0001615,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not join back to its starting corner; repeat that corner at the end. The Area is text in quotes, so the system reads it as no area. Write the area as a plain value in hectares, without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 2.1750740000000004,
+          "cost": 0.000118,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline’s closing corner does not match its starting corner. Repeat the starting corner at the end. Area is written as text in quotes, so the EU system reads it as no area. Write the area as a plain number of hectares, without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 3.1194078000000007,
+          "cost": 0.000152,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because its ending corner differs from its starting corner. Repeat the starting corner at the end. The Area is text in quotes, so the EU system reads it as no area. Remove the quotes and write the area as plain hectares.",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 3.4297702000000028,
+          "cost": 0.0000569,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 2.331374499999998,
+          "cost": 0.0000464,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 2.5278980999999985,
+          "cost": 0.0000479,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 1.392619300000002,
+          "cost": 0.0000429,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 2.4322430000000024,
+          "cost": 0.0000474,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 4.846842899999996,
+          "cost": 0.0001728,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map records tree cover loss inside the plot in years after that. The automatic rule found no disagreement between the maps for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 3.012217300000004,
+          "cost": 0.0001408,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map records tree cover loss inside the plot in later years. The automatic comparison found no disagreement between the maps.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 2.9818007,
+          "cost": 0.0001308,
+          "stopped": "stop",
+          "refused": null,
+          "text": "JRC labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA map records tree cover loss inside the plot in later years. The automatic rule found no disagreement between the maps.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 2.9116010000000023,
+          "cost": 0.0001218,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map records tree cover loss inside the plot in later years. An automatic rule found no disagreement between the maps for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 4.055490000000005,
+          "cost": 0.0001398,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC map labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA map records tree cover loss inside the plot in later years. An automatic rule found no disagreement between the maps.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "openai/gpt-4o-mini",
+      "maker": "openai",
+      "name": "OpenAI: GPT-4o-mini",
+      "price": {
+        "in": 0.15,
+        "out": 0.6
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 2.5341669000000007,
+          "cost": 0.00008805,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The check found that the outline of your plot does not close properly. The last corner should be the same as the starting corner. You need to repeat the starting corner at the end of the outline. Also, the area of your plot is written in quotes, which the system does not recognize. You should write the area as a plain number of hectares without any quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 1.5107934999999997,
+          "cost": 0.00008865,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The check found that the outline of your plot does not close properly. The last corner is not the same as the starting corner. You need to make sure the last corner matches the first corner. Also, the area of your plot is written as text inside quotes. The system cannot read it this way. You should write the area as a plain number of hectares without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 1.5423172999999997,
+          "cost": 0.00009345,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The check found that the outline of your plot does not close properly. The last corner is not the same as the starting corner. You need to make sure the last corner matches the first corner. It also found that the area of your plot is written as text inside quotes. The system needs this area as a plain number, like three hectares. You should remove the quotes and write the area as a simple number.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 1.3154500000000007,
+          "cost": 0.00008685,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The check found that the outline of your plot does not connect back to where it started. You need to make sure the last corner matches the first corner to close the shape. It also noted that the area of your plot is written in quotes, which the system does not recognize. You should write the area as a plain number without quotes, like three hectares.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 1.1039657000000007,
+          "cost": 0.00008745,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The check found that the outline of your plot does not close properly. The last corner is not the same as the starting corner. You need to make sure the last corner matches the first one. Also, the area of your plot is written in quotes, which the system does not recognize. You should write the area as a plain number of hectares without any quotes.",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 0.6822243999999992,
+          "cost": 0.0000387,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 0.6233709999999992,
+          "cost": 0.0000387,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 0.5866437000000005,
+          "cost": 0.0000387,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 0.6180468000000001,
+          "cost": 0.0000387,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 0.7985335999999988,
+          "cost": 0.0000387,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 1.2522305000000016,
+          "cost": 0.00007275,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The first map shows that some or all of the plot is labeled as forest at the end of its reference year. The second map indicates that there has been tree cover loss in the plot in the following years. Both maps agree on this information.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 0.9099246000000003,
+          "cost": 0.00007155,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The first map shows that part of the plot is labeled as forest at the end of its reference year. The second map indicates that there has been tree cover loss in the plot in the following years. Both maps agree on this information.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 1.401080100000001,
+          "cost": 0.00007275,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The first map shows that some or all of the plot is labeled as forest at the end of its reference year. The second map indicates there has been tree cover loss in the plot in the years after that. Both maps agree on this information.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 0.9594061999999977,
+          "cost": 0.00007335,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The first map shows that part of the plot is labeled as forest at the end of its reference year. The second map indicates that there has been tree cover loss in the plot in the following years. Both maps agree on the information for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 1.2100822000000007,
+          "cost": 0.00007575,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The first map shows that some or all of the plot is labeled as forest at the end of its reference year. The second map indicates that there has been tree cover loss in the plot in the following years. An automatic check found that both maps agree about the plot.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "minimax/minimax-m2.7",
+      "maker": "minimax",
+      "name": "MiniMax: MiniMax M2.7",
+      "price": {
+        "in": 0.21,
+        "out": 0.84
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 1.5053185000000002,
+          "cost": 0.0008964,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 1.0447865999999995,
+          "cost": 0.0008964,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 1.1857869,
+          "cost": 0.0008964,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 6.8183571999999995,
+          "cost": 0.0003843,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The check shows two issues. The plot outline does not close properly because its ending corner is different from its starting corner – to fix this, repeat the starting corner again at the end of the list. Also, the Area field contains text in quotes, and the EU system reads that as having no area at all – change it to a plain number without quotes, written as hectares.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 2.2753156,
+          "cost": 0.0008964,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 6.491473899999999,
+          "cost": 0.00037632,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 0.8919131000000016,
+          "cost": 0.0008352,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 6.774236800000002,
+          "cost": 0.00037632,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 0.9456144999999997,
+          "cost": 0.0008352,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 1.1959429999999993,
+          "cost": 0.0008352,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 1.7795939999999972,
+          "cost": 0.0008952,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 0.9697040000000052,
+          "cost": 0.0008952,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 1.074653400000003,
+          "cost": 0.0008952,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 7.334815999999999,
+          "cost": 0.00039732,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 1.0255627999999997,
+          "cost": 0.0008952,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "openai/gpt-5.4-nano",
+      "maker": "openai",
+      "name": "OpenAI: GPT-5.4 Nano",
+      "price": {
+        "in": 0.19999999999999998,
+        "out": 1.25
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 1.0957255,
+          "cost": 0.0001455,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "One outline does not close. The closing corner is not the same as the starting corner. Fix it by repeating the starting corner at the end of the outline. The Area is written as text in quotes, so the system does not read it as a real area value. Change Area to a plain number of hectares, without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 0.9916839,
+          "cost": 0.00014175,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline is not closed. The closing corner does not match the starting corner, so you should repeat the starting corner at the end of the outline. The Area is written as text inside quotes, so the system reads it as having no area. Change the Area field to a plain number of hectares, without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 0.9529358999999995,
+          "cost": 0.00013925,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline is not closed. The check says the ending corner does not match the starting corner, so you should repeat the starting corner at the end. The area is written in quotes as text, so the system will not read it. You should write the Area as a plain number of hectares without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 1.0063716999999996,
+          "cost": 0.00014425,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "One outline is missing its closing point: the closing corner is not the same as the starting corner, so you should repeat the starting corner at the end of the outline. The Area is written as text inside quotes, so the system does not read it as an area; change Area to a plain number of hectares without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 1.4122567999999993,
+          "cost": 0.000158,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "One outline does not close. The ending corner is not the same as the starting corner, so the system does not treat it as a finished shape. Change it by repeating the starting corner at the end. Also, the Area is written as text with quotes, so the system does not read it as an area value. Change Area to a plain number of hectares with no quotes.",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 0.7815178000000015,
+          "cost": 0.00006405,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 0.7930046000000002,
+          "cost": 0.00006405,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 0.9737299999999995,
+          "cost": 0.00006405,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 0.9326257999999998,
+          "cost": 0.00006405,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 0.8419825999999994,
+          "cost": 0.00006405,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 1.1567898999999997,
+          "cost": 0.00015135,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC Global Forest Cover map labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map with tree cover loss records tree cover loss inside the plot in the years after that. An automatic rule found no disagreement between these two maps for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 0.8633199999999998,
+          "cost": 0.00011885,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "One map shows some or all of the plot as forest at the end of its reference year. The other map records tree cover loss inside the plot in the years after that. These two maps do not disagree for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 1.1455383999999995,
+          "cost": 0.00014635,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC Global Forest Cover map labels part or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change tree cover loss map records tree cover loss inside the plot in the years after that. These two maps do not show disagreement for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 1.0521796999999988,
+          "cost": 0.00014885,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC Global Forest Cover map labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map records tree cover loss inside the plot in the years after its reference year. An automatic rule found no disagreement between these two maps for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 1.1541653000000005,
+          "cost": 0.0001501,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "On the JRC Global Forest Cover map, the plot is labeled as forest for the end of the reference year. On the Hansen/UMD/Google/USGS/NASA Global Forest Change map, the map shows any tree cover loss inside the plot in the years after the reference year. The two maps do not show disagreement for this plot.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "openai/gpt-4.1-mini",
+      "maker": "openai",
+      "name": "OpenAI: GPT-4.1 Mini",
+      "price": {
+        "in": 0.39999999999999997,
+        "out": 1.5999999999999999
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 1.4956190999999994,
+          "cost": 0.0002444,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline of your plot does not finish where it started, so it is not fully closed. You need to add the starting corner again at the end to close the shape. Also, the area of your plot is written as words inside quotes, but it should be written as a simple number without quotes, like just the number of hectares. This way, the system can read the area correctly.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 1.3046016,
+          "cost": 0.0002476,
+          "stopped": "stop",
+          "refused": "digit",
+          "text": "The outline of your plot does not finish where it started, so it looks open instead of closed. You need to make sure the last corner is the same as the starting corner. Also, the size of your plot is written as words inside quotes, but the system needs it as a simple number without quotes. You should write the area just as a number, like 3, without any extra marks.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 1.2445100000000002,
+          "cost": 0.0002428,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline of your plot does not finish where it started, so it is not fully closed. You need to add the starting corner again at the end to close the shape. Also, the size of your plot is written as words inside quotes, but the system needs it as a simple number without quotes. You should write the area as just a number showing how many hectares the plot has.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 1.2120796,
+          "cost": 0.0002428,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline of your plot does not finish where it started, so it is not fully closed. You need to add the starting corner again at the end to close the shape. Also, the area of your plot is written as words inside quotes, but the system needs it as a simple number without quotes. You should write the area just as a number showing how many hectares the plot has.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 1.3184623999999994,
+          "cost": 0.000246,
+          "stopped": "stop",
+          "refused": "digit",
+          "text": "The outline of your plot does not finish where it started, so it is not fully closed. You need to add the starting corner again at the end to close the shape. Also, the area of your plot is written as words inside quotes, but the system needs it as a simple number without quotes. You should write the area just as a number, like 3, without any extra marks.",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 1.4287742000000017,
+          "cost": 0.000116,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 0.9369004999999997,
+          "cost": 0.000116,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 1.008206399999999,
+          "cost": 0.000116,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 0.7478413,
+          "cost": 0.000116,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 0.8227065999999995,
+          "cost": 0.000116,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 1.1021090999999996,
+          "cost": 0.0001892,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The first map shows that the plot has forest at the end of its reference year. The second map shows that some trees were lost inside the plot in the years after that. Both maps agree on this information for the plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 2.021866599999999,
+          "cost": 0.0001908,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The first map shows that part or all of the plot was forest at the end of its reference year. The second map shows some tree cover was lost inside the plot in the years after that. Both maps agree on this information.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 1.816742699999999,
+          "cost": 0.0001892,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The first map shows that the plot had forest at the end of its reference year. The second map shows that some trees were lost in the plot in the years after that. Both maps agree on this information for the plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 1.8371765000000013,
+          "cost": 0.0001892,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The first map shows that the plot has forest at the end of its reference year. The second map shows some tree cover was lost inside the plot in the years after that. Both maps agree on this information for the plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 1.0447394000000023,
+          "cost": 0.0001892,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The first map shows that the plot had forest at the end of its reference year. The second map shows that some trees were lost in the plot in the years after that. Both maps agree on this information for the plot.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "openai/gpt-5-mini",
+      "maker": "openai",
+      "name": "OpenAI: GPT-5 Mini",
+      "price": {
+        "in": 0.25,
+        "out": 2
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 6.0649405000000005,
+          "cost": 0.0008405,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 5.6237019,
+          "cost": 0.0008405,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 7.136720499999999,
+          "cost": 0.0008405,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 7.798074799999998,
+          "cost": 0.0008405,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 6.781970000000005,
+          "cost": 0.0008405,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 5.598815600000002,
+          "cost": 0.00063525,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 6.994233699999997,
+          "cost": 0.00081525,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 6.3977238,
+          "cost": 0.00074525,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 5.9697007000000015,
+          "cost": 0.00068325,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 7.392480800000005,
+          "cost": 0.00081525,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 6.891864900000001,
+          "cost": 0.00084,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 8.164429200000013,
+          "cost": 0.00084,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 7.143081800000014,
+          "cost": 0.00084,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 6.795501300000003,
+          "cost": 0.00084,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 7.087600600000005,
+          "cost": 0.00084,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "mistralai/mistral-large-4-0",
+      "maker": "mistralai",
+      "name": "Mistral: Mistral Large 4",
+      "price": {
+        "in": 0.7,
+        "out": 2.0999999999999996
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 20.0239692,
+          "cost": null,
+          "stopped": null,
+          "refused": "too slow",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 5.638080900000001,
+          "cost": 0.001155,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 20.005592999999998,
+          "cost": null,
+          "stopped": null,
+          "refused": "too slow",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 20.014626400000008,
+          "cost": null,
+          "stopped": null,
+          "refused": "too slow",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 11.906712100000004,
+          "cost": 0.00105,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 5.193069300000003,
+          "cost": 0.0009758,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 4.950282399999996,
+          "cost": 0.00107338,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 14.6895135,
+          "cost": 0.00107338,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 20.009409100000003,
+          "cost": null,
+          "stopped": null,
+          "refused": "too slow",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 20.014537599999983,
+          "cost": null,
+          "stopped": null,
+          "refused": "too slow",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 4.368004599999986,
+          "cost": 0.0010479,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 4.108087100000004,
+          "cost": 0.0010479,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 3.9712813000000025,
+          "cost": 0.0010479,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 3.130262400000007,
+          "cost": 0.00115269,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 14.029948200000014,
+          "cost": 0.0010479,
+          "stopped": "length",
+          "refused": "no text (stopped: length)",
+          "text": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "google/gemini-2.5-flash",
+      "maker": "google",
+      "name": "Google: Gemini 2.5 Flash",
+      "price": {
+        "in": 0.3,
+        "out": 2.5
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 0.8537053000000001,
+          "cost": 0.0002898,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The outline of your plot does not close. The corner where the outline starts is not the same as the corner where it ends. You could make the outline close by repeating the starting corner at the end.\n\nThe area of your plot is written as text. The system does not see it as an area. You could write the area as a plain number, like saying \"three\" for three hectares.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 0.9176872000000003,
+          "cost": 0.0002948,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The outline of your plot does not close. The corner where the outline begins is not the same as the corner where it ends. You could make the outline close by repeating the starting corner at the end.\n\nThe plot's area is written as text. The system reads that as if there is no area. You could write the area as a plain number of hectares, for example, like this: three.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 0.7562359999999999,
+          "cost": 0.0002848,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The outline of your plot does not close. The corner where the outline begins is not the same as the corner where it ends. You could make the outline close by repeating the starting corner at the end.\n\nThe area of your plot is written as text. The system needs to read the area as a plain number of hectares. You could write the area as a number, such as three.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 0.9622453000000005,
+          "cost": 0.0002823,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The outline of your plot does not close. The corner where the outline starts is not the same as the corner where it ends. You could make the outline close by repeating the starting corner at the end.\n\nThe area of your plot is written as text. The system needs to read the area as a plain number of hectares. You could write the area as a number, like three.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 0.6343955999999998,
+          "cost": 0.0002798,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The outline of your plot does not close. The corner where the outline begins is not the same as the corner where it ends. You could repeat the starting corner at the end of the outline.\n\nThe area of your plot is written as text. The system reads this as if there is no area. You could write the area as a plain number of hectares, such as three.",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 0.5232836999999999,
+          "cost": 0.0001143,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 0.42841479999999954,
+          "cost": 0.0001143,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 0.4289023000000006,
+          "cost": 0.0001143,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 0.5632983000000004,
+          "cost": 0.0001143,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 0.3463710999999985,
+          "cost": 0.0001143,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 0.48873530000000026,
+          "cost": 0.0001996,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC map shows forest on some or all of the plot at the end of its reference year. The Hansen map shows tree cover loss inside the plot in the years after that. These maps do not disagree for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 0.45609879999999975,
+          "cost": 0.0001771,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC map shows forest on the plot at the end of its reference year. The Hansen map shows tree cover loss inside the plot in the years after that. Both maps agree.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 0.647023799999999,
+          "cost": 0.0002146,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map shows forest on some or all of the plot at the end of its reference year. The Hansen Global Forest Change map shows tree cover loss inside the plot in the years after that. These maps do not disagree for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 0.41458659999999875,
+          "cost": 0.0001996,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC map shows forest on some or all of the plot at the end of its reference year. The Hansen map shows tree cover loss inside the plot in the years after that. These maps show no disagreement for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 0.5215614999999998,
+          "cost": 0.0001996,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC map shows forest on some or all of the plot at the end of its reference year. The Hansen map shows tree cover loss inside the plot in the years after that. These maps do not disagree for this plot.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "google/gemini-3.8-flash",
+      "maker": "google",
+      "name": "Google: Gemini 3.8 Flash",
+      "price": {
+        "in": 0.75,
+        "out": 3.75
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 4.0578888,
+          "cost": 0.00170175,
+          "stopped": "length",
+          "refused": null,
+          "text": "/closing corner):* The outline does not close because the closing corner",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 4.339977199999999,
+          "cost": 0.00170175,
+          "stopped": "length",
+          "refused": null,
+          "text": "The plot outline does not close because the closing corner does not match the",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 3.5500128000000006,
+          "cost": 0.00170175,
+          "stopped": "length",
+          "refused": null,
+          "text": "The boundary outline does not close because the closing corner does",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 3.5344714,
+          "cost": 0.00170175,
+          "stopped": "length",
+          "refused": "digit",
+          "text": "I cannot write \"3\" or \"three\" or digits!).",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 3.8864475999999994,
+          "cost": 0.00170175,
+          "stopped": "length",
+          "refused": null,
+          "text": "The plot outline does not close because the closing corner is not the same as",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 4.348473999999999,
+          "cost": 0.00161925,
+          "stopped": "length",
+          "refused": "not the JSON asked for",
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 4.1193425999999995,
+          "cost": 0.00161925,
+          "stopped": "length",
+          "refused": "not the JSON asked for",
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\",",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 4.319666999999997,
+          "cost": 0.00161925,
+          "stopped": "length",
+          "refused": "not the JSON asked for",
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"area\":",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 4.444733200000003,
+          "cost": 0.00161925,
+          "stopped": "length",
+          "refused": "not the JSON asked for",
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 3.7143788999999963,
+          "cost": 0.00161925,
+          "stopped": "length",
+          "refused": "not the JSON asked for",
+          "text": "{\"latitude\": \"B\", \"longitude\": \"A\", \"",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 3.9806956999999965,
+          "cost": 0.001695,
+          "stopped": "length",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map labels forest across some or all of the",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 2.5604521000000022,
+          "cost": 0.001695,
+          "stopped": "length",
+          "refused": null,
+          "text": ":\n    *   *Map A:* The JRC Global",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 4.205871800000001,
+          "cost": 0.001695,
+          "stopped": "length",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map shows forest across some or",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 3.421778999999995,
+          "cost": 0.001695,
+          "stopped": "length",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map shows forest on a part",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 4.0204455999999995,
+          "cost": 0.001695,
+          "stopped": "length",
+          "refused": null,
+          "text": "): shows forest on some or all of the plot at the close of its base",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "openai/gpt-5.4-mini",
+      "maker": "openai",
+      "name": "OpenAI: GPT-5.4 Mini",
+      "price": {
+        "in": 0.75,
+        "out": 4.5
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 1.4986823,
+          "cost": 0.0005055,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not come back to the starting corner, so it stays open. Add the starting corner again at the end of the outline. The Area field is written as text in quotes, so the EU system reads it as no area. Change Area to a plain number of hectares, without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 1.4362152999999998,
+          "cost": 0.0004965,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not come back to the starting corner. Put the starting corner again at the end of the shape. The Area field is written as text in quotes, so the EU system does not read it as an area. Write the Area as a plain number of hectares, without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 1.6923630999999997,
+          "cost": 0.000519,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not come back to the starting corner, so it stays open. Repeat the starting corner at the end of the outline. The Area field is written as text in quotes, so the EU system does not read it as an area. Write Area as a plain number of hectares, not as quoted text.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 1.178860700000001,
+          "cost": 0.000501,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because the ending corner is not the same as the starting corner. Put the starting corner again at the end. The Area field is written as text in quotes, so the EU system reads it as no area. Write Area as a plain number of hectares, without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 1.2347206999999998,
+          "cost": 0.0005055,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because the ending corner is not the same as the starting corner. Put the starting corner again at the end. The Area field is written as text in quotes, so the EU system reads it as no area. Write the area as a plain number of hectares, without quotes.",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 1.0319924999999985,
+          "cost": 0.00023625,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 0.8686131000000005,
+          "cost": 0.00023625,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 0.8370454000000008,
+          "cost": 0.00023625,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 0.9168001999999997,
+          "cost": 0.00023625,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 0.9042602999999999,
+          "cost": 0.00023625,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":\"D\"}",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 0.8677838000000011,
+          "cost": 0.0005355,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC Global Forest Cover map labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map records tree cover loss inside the plot in the years after that. The automatic rule found no disagreement between the two maps for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 0.984725199999999,
+          "cost": 0.0005265,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC Global Forest Cover map labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map records tree cover loss inside the plot in later years. The automatic rule found no disagreement between the two maps for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 0.8863405999999977,
+          "cost": 0.0005265,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC Global Forest Cover map labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map records tree cover loss inside the plot in later years. An automatic rule found no disagreement between the two maps for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 1.0789997000000002,
+          "cost": 0.0005265,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC Global Forest Cover map labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map records tree cover loss inside the plot in later years. The automatic rule found no disagreement between these two maps for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 1.0136960999999973,
+          "cost": 0.0004545,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC map labels some or all of the plot as forest at the end of its reference year. The Hansen map records tree cover loss inside the plot in later years. The automatic check found no disagreement between the two maps for this plot.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "openai/gpt-6.1-terra",
+      "maker": "openai",
+      "name": "OpenAI: GPT-6.1 Terra",
+      "price": {
+        "in": 1,
+        "out": 5
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 3.0750694999999997,
+          "cost": 0.00108,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because its ending corner is different from its starting corner. Repeat the starting corner at the end.\n\nThe Area field is in quotation marks, so the EU’s system reads it as having no area. Write the area in hectares without quotation marks.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 4.787184999999999,
+          "cost": 0.001195,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline’s ending corner does not match its starting corner. Repeat the starting corner at the end.\n\nThe Area field is written as text in quotes, so the EU system reads it as having no area. Write the area as a plain number of hectares without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 3.8995257999999993,
+          "cost": 0.00117,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because the ending corner differs from the starting corner. Repeat the starting corner at the end.\n\nThe Area field is in quotes, so the EU system reads it as no area. Write the area as a number of hectares without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 2.9784980000000014,
+          "cost": 0.00102,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because the closing corner is different from the starting corner. Repeat the starting corner at the end.\n\nThe Area is in quotes, so the EU system reads it as having no area. Enter the area in hectares as a plain number without quotes.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 3.5139965999999987,
+          "cost": 0.00116,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The outline does not close because its ending corner is different from its starting corner. Repeat the starting corner at the end.\n\nThe Area is in quotes, so the EU system reads it as having no area. Write the area in hectares without quotes.",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 4.9054686,
+          "cost": 0.001094,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":null}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 4.4302370999999985,
+          "cost": 0.001024,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":null}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 4.287649899999996,
+          "cost": 0.000969,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":null}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 5.437554199999998,
+          "cost": 0.001199,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":null}",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 3.5637819000000017,
+          "cost": 0.000744,
+          "stopped": "stop",
+          "refused": null,
+          "text": "{\"latitude\":\"B\",\"longitude\":\"A\",\"area\":\"C\",\"name\":null}",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 5.1266392999999955,
+          "cost": 0.001898,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map labels some or all of the plot as forest at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map records tree cover loss inside the plot in later years.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 4.2856342000000005,
+          "cost": 0.001463,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map shows forest on some or all of the plot at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map shows tree cover loss inside the plot in later years. An automatic rule found no disagreement between the maps for this plot.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 3.3605547999999983,
+          "cost": 0.001238,
+          "stopped": "stop",
+          "refused": null,
+          "text": "JRC Global Forest Cover shows forest on some or all of the plot at the end of its reference year. Hansen/UMD/Google/USGS/NASA Global Forest Change shows tree cover loss inside the plot in later years. An automatic rule found no disagreement between the maps.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 7.150950700000001,
+          "cost": 0.001628,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map shows forest on some or all of the plot at the end of its reference year. The Hansen/UMD/Google/USGS/NASA Global Forest Change map records tree cover loss inside the plot in later years.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 4.8545455,
+          "cost": 0.001638,
+          "stopped": "stop",
+          "refused": null,
+          "text": "The JRC Global Forest Cover map shows forest on some or all of the plot at the end of its reference year. The Hansen Global Forest Change map shows tree cover loss inside the plot in later years. An automatic rule found no disagreement between the maps for this plot.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "anthropic/claude-haiku-4.5",
+      "maker": "anthropic",
+      "name": "Anthropic: Claude Haiku 4.5",
+      "price": {
+        "in": 1,
+        "out": 5
+      },
+      "answers": [
+        {
+          "job": "explain",
+          "run": 1,
+          "seconds": 1.5010763999999999,
+          "cost": 0.00064,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "Your plot outline does not close properly. The last corner needs to be the same as the first corner so the shape forms a complete loop. Also, your Area field has the value in quotes like text, but it needs to be just a plain number showing how many hectares the plot is, without any quotes around it.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 2,
+          "seconds": 1.5698898,
+          "cost": 0.000785,
+          "stopped": "stop",
+          "refused": "digit",
+          "text": "Your plot outline does not close properly. The last corner should be the same as the first corner, but it is not. You need to add the starting corner again at the end so the outline forms a complete shape. Also, your Area field has quotes around the number, which makes the EU's system unable to read it. Remove the quotes and write just the number of hectares, like 3 or 5.5, without any text around it.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 3,
+          "seconds": 1.7737176,
+          "cost": 0.00077,
+          "stopped": "stop",
+          "refused": "digit",
+          "text": "Your plot outline does not close properly. The last corner should be the same as the first corner, so the shape forms a complete loop. You need to add the starting corner again at the end. Also, your Area field has quotes around the number, which makes the EU's system unable to read it. Remove the quotes and write just the number of hectares, like 3 or 5.5, without any text marks around it.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 4,
+          "seconds": 1.8445003000000006,
+          "cost": 0.000755,
+          "stopped": "stop",
+          "refused": "digit",
+          "text": "Your plot outline does not close properly. The last corner should be the same as the first corner, so the shape forms a complete loop. You need to add the starting corner again at the end. Also, your Area field has the number in quotes, like text. Remove the quotes and write just the number, such as 3 for 3 hectares. The EU's system cannot read it the way it is now.",
+          "error": null
+        },
+        {
+          "job": "explain",
+          "run": 5,
+          "seconds": 1.6716090999999997,
+          "cost": 0.000705,
+          "stopped": "stop",
+          "refused": "digit",
+          "text": "Your plot outline does not close properly. The last corner needs to be the same as the first corner so the shape forms a complete loop. Also, your Area field has the number in quotes like text, but it needs to be just the number without quotes. For example, write 3 instead of \"3\" so the EU's system can read it as an actual area measurement.",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 1,
+          "seconds": 1.0869876999999997,
+          "cost": 0.000355,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 2,
+          "seconds": 0.7738891999999996,
+          "cost": 0.000355,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 3,
+          "seconds": 1.000640299999999,
+          "cost": 0.000355,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 4,
+          "seconds": 1.1875964000000003,
+          "cost": 0.000355,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "columns",
+          "run": 5,
+          "seconds": 0.9691651000000001,
+          "cost": 0.000355,
+          "stopped": "stop",
+          "refused": null,
+          "text": "```json\n{\"latitude\": \"B\", \"longitude\": \"A\", \"area\": \"C\", \"name\": \"D\"}\n```",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 1,
+          "seconds": 1.1823508000000003,
+          "cost": 0.000488,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC map shows forest on this plot at its reference year. The Hansen map records no tree cover loss here afterward. The two maps agree on what happened to the forest.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 2,
+          "seconds": 1.2538973000000004,
+          "cost": 0.000473,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC map shows forest on this plot at its reference year. The Hansen map records no tree cover loss here afterward. The two maps agree with each other.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 3,
+          "seconds": 0.938089,
+          "cost": 0.000493,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC map shows forest on this plot at its reference year. The Hansen map records no tree cover loss here in the years after that. The two maps agree with each other.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 4,
+          "seconds": 1.0902345999999998,
+          "cost": 0.000473,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC map shows forest on this plot at its reference year. The Hansen map records no tree cover loss here afterward. The two maps agree with each other.",
+          "error": null
+        },
+        {
+          "job": "summary",
+          "run": 5,
+          "seconds": 0.9838166999999994,
+          "cost": 0.000458,
+          "stopped": "stop",
+          "refused": "number word",
+          "text": "The JRC map shows forest on this plot at its reference year. The Hansen map records no tree cover loss here afterward. The two maps agree.",
+          "error": null
+        }
+      ]
+    }
+  ]
+}
