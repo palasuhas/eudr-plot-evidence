@@ -54,7 +54,7 @@ One row per task, at a glance. Each task's full record is under [*Progress notes
 | 21 | Launch settings | the owner's: steps 1 to 5 done, checked live; step 8 open, 6 and 7 optional | `account_eraser`'s own login untried until the nightly run |
 | 22 | README, method and privacy pages, and docs | done, merged into `main` (PR #9) | The owner hasn't read the README or architecture page |
 | 23 | Security scan and the reviewed pull request | done, merged into `main` (PR #9 at `4201094`) | Nothing looked at by a person on the live site |
-| 24 | Known plots run on the live site | done, merged into `main` (PR #11) | Viewers read by script; three plots for the owner to open by hand |
+| 24 | Known plots run on the live site | done, not merged into `main` (on `plan/finish`, PR #11) | KP03's loss year not told apart by eye; JRC read from its map service |
 | 25 | Talk outline, showcase upload and talk | ready to start (task 24's record is in) | — |
 | 26 | Each saved result keeps its original file | done, merged into `main` (PR #9) | The workflow's file-deleting step has never run |
 | 27 | Next.js security upgrade | done, merged into `main` (PR #9) | The advisory not reproduced; not run on a preview |
@@ -302,6 +302,8 @@ The full record of each task, moved here word for word from the table on 2026-11
 
 **Bot Protection, 2026-11-19.** After the scripted runs the owner set Bot Protection to **Challenge** and published it. A plain request to `/` and to `/api/health` then answered 429 with `x-vercel-mitigated: challenge`. No workflow in `.github/` calls the site, so nothing of the project's is blocked.
 
+
+**The owner's spot-checks, 2026-11-19.** KP03, KP05 and KP10 were checked: the Hansen side by the owner's eye in the GLAD viewer (longitude first in its search box), the JRC side drawn from the JRC's map service in the browser pane, since the EU Observatory viewer cannot go to coordinates. All three are consistent with S3's results; KP03's 2021 cannot be told from 2022 to 2024 by colour. The table is in `docs/evaluation.md` under *For the owner to open by hand*.
 ### Task 26: Each saved result keeps its original file
 
 **Status.** done, merged into `main` through PR #9 at `4201094`, 2026-11-19

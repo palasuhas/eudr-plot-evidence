@@ -104,6 +104,19 @@ https://forobs.jrc.ec.europa.eu/GFC), zoomed in close:
 | KP05 | -7.59802, -62.99698 | -62.99788, -7.59892, -62.99608, -7.59712 | Green in JRC; loss in Hansen's newest colour, 2025, with a sliver of 2024 at an edge |
 | KP10 | -10.0, -60.0 | -60.002, -10.002, -59.998, -9.998 | About a third green in JRC; old loss (yellow-orange, 2004 to 2006) in Hansen, nothing in red |
 
+**Checked by the owner, 2026-11-19.** The owner opened each plot in the GLAD viewer at about 200 m
+scale (500 m for KP10), with the viewer's address bar confirming the place; the viewer reads typed
+coordinates longitude first. The EU Observatory's map viewer offers no way to go to coordinates, so
+for the JRC side a session drew each plot's box from the JRC's own map service
+(`https://ies-ows.jrc.ec.europa.eu/iforce/gfc2020/wms.py`, layer `gfc2020_v4`) in the browser pane
+the owner was watching: the same data the viewer shows, read the way the script read it.
+
+| Plot | Hansen, by the owner's eye | JRC, from its map service | Verdict |
+| --- | --- | --- | --- |
+| KP03 | One red-orange patch over the plot; no 2025 blue, no old yellow | All green, plot and surroundings | Consistent. 2021 cannot be told from 2022 to 2024 by colour |
+| KP05 | Mostly light blue (2025), red (2024) at the upper-right edge | All green | Consistent |
+| KP10 | Yellow-orange (old loss) in the upper part, no loss below; no red or blue | The southern third green, the rest not forest | Consistent |
+
 ## The EU's example files
 
 The file check should find no fault in the EU's own examples, except the one slip the EU's page
