@@ -43,3 +43,5 @@ next-env.d.ts
 
 # brainstorming companion (superpowers): mockups and server state, kept out of git
 /.superpowers/
+/presentation/node_modules
+/presentation/dist

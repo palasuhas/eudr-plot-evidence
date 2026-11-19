@@ -55,7 +55,7 @@ One row per task, at a glance. Each task's full record is under [*Progress notes
 | 22 | README, method and privacy pages, and docs | done, merged into `main` (PR #9) | The owner hasn't read the README or architecture page |
 | 23 | Security scan and the reviewed pull request | done, merged into `main` (PR #9 at `4201094`) | Nothing looked at by a person on the live site |
 | 24 | Known plots run on the live site | done, merged into `main` (PR #11) | KP03's loss year not told apart by eye; JRC read from its map service |
-| 25 | Presentation outline, showcase upload and presentation | started (on task/finish/25-presentation): outline drafted, awaiting the owner | The brief not re-read; the goal not approved |
+| 25 | Presentation outline, showcase upload and presentation | started (on task/finish/25-presentation): outline approved, slides built in Slidev | Not rehearsed; the brag video not started |
 | 26 | Each saved result keeps its original file | done, merged into `main` (PR #9) | The workflow's file-deleting step has never run |
 | 27 | Next.js security upgrade | done, merged into `main` (PR #9) | The advisory not reproduced; not run on a preview |
 | 28 | The third run's four open findings | done, merged into `main` (PR #9) | Two saves at once can pass the cap by one |
@@ -310,7 +310,11 @@ The full record of each task, moved here word for word from the table on 2026-11
 
 **Started 2026-11-19**, on `task/finish/25-presentation`, at the owner's word ("let's start the presentation outline"). Step 2 is drafted: [`docs/presentation.md`](../../presentation.md), nine slides in SCR order for ten minutes, with a proposed SMART goal and a demo path. Every figure on it is taken from `docs/evaluation.md`, the README, `src/lib/ai.ts` or plan 8's `trial.md`, and each one names its source.
 
-**Not verified.** Step 1, the owner re-reading the brief's own page, has not happened; the outline is built on this plan's table of the brief's asks, which came from the handbook. The SMART goal is a proposal the owner hasn't approved. The EUDR's application date is left out because no doc here records it. Plan 8's trial figures are on `plan/model-menu`, not yet on `main`. Steps 3 to 6 (slides, revoking the preview bypass secret, the showcase upload, presenting) have not started.
+**Steps 1 to 3, 2026-11-19.** The owner re-read the brief's page and found no changes (step 1). The owner kept the proposed SMART goal and said to go ahead with the outline (step 2). The owner chose Slidev for the slides, with a Hyperframes "brag video" to follow (step 3): the deck is `presentation/slides.md`, eleven slides from the outline (a cover, the nine, a thank-you), in S3's light palette and Public Sans, with presenter notes naming each figure's source and a ten-minute countdown. Its packages live in `presentation/` only (decision: [`code.md`](../../decisions/code.md#the-presentations-slides-are-slidev-in-a-folder-of-their-own)). `npm run build` in `presentation/` passes, and slides 1, 4, 5, 8 and 9 were looked at in a sealed headless Chrome.
+
+**Still to do.** The owner runs through the slides once in ten minutes; the brag video; revoking the preview bypass secret; the showcase upload; presenting.
+
+**Not verified (step 2 draft).** Step 1, the owner re-reading the brief's own page, has not happened; the outline is built on this plan's table of the brief's asks, which came from the handbook. The SMART goal is a proposal the owner hasn't approved. The EUDR's application date is left out because no doc here records it. Plan 8's trial figures are on `plan/model-menu`, not yet on `main`. Steps 3 to 6 (slides, revoking the preview bypass secret, the showcase upload, presenting) have not started.
 
 ### Task 26: Each saved result keeps its original file
 

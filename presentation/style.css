@@ -1,0 +1,46 @@
+/* S3 palette, from src/app/globals.css (light). Slidev loads this file on every slide. */
+:root {
+  --s3-surface: #f4f1ea;
+  --s3-ink: #2e1e22;
+  --s3-accent: #6a3a75;
+  --s3-accent-soft: rgb(106 58 117 / 0.14);
+}
+.slidev-layout {
+  background: var(--s3-surface);
+  color: var(--s3-ink);
+}
+.slidev-layout h1 { color: var(--s3-accent); font-weight: 700; }
+.kicker {
+  color: var(--s3-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin: -0.5rem 0 1rem;
+}
+.muted { opacity: 0.7; }
+.card, .stat {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 1px 2px rgb(46 30 34 / 0.08);
+}
+.card h3 { color: var(--s3-accent); margin-bottom: 0.4rem; }
+.stat b { display: block; font-size: 2.2rem; color: var(--s3-accent); line-height: 1.1; }
+.stat span { font-size: 0.95rem; }
+.smart { display: flex; gap: 0.5rem; justify-content: center; }
+.smart span {
+  background: var(--s3-accent-soft);
+  color: var(--s3-accent);
+  border-radius: 999px;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.slidev-layout blockquote {
+  border-left: 4px solid var(--s3-accent);
+  background: #fff;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  padding: 1rem 1.25rem;
+}
