@@ -49,7 +49,7 @@ export function DeleteAccount() {
       body: JSON.stringify({ password: String(form.get("password") ?? "") }),
     }).catch(() => null);
     if (response?.ok) {
-      router.push("/");
+      router.push("/lookup");
       router.refresh();
       return;
     }

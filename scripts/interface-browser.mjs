@@ -44,7 +44,7 @@ import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 process.env.BETTER_AUTH_SECRET ||= randomBytes(32).toString('base64')
 const PORTS = { server: 3192, chrome: 9392 }
 const WIDTHS = [400, 900, 1440]
-const SIGNED_OUT = ['/', '/check', '/countries', '/countries/GHA', '/method', '/next-steps', '/about', '/privacy', '/sign-in', '/sign-up', '/plots', '/account', '/no-such-page']
+const SIGNED_OUT = ['/', '/lookup', '/check', '/countries', '/countries/GHA', '/method', '/next-steps', '/about', '/privacy', '/sign-in', '/sign-up', '/plots', '/account', '/no-such-page']
 const email = `interface-${randomUUID()}@example.invalid`
 const password = randomBytes(18).toString('base64')
 const failures = []
@@ -166,7 +166,7 @@ try {
       check(await page.run(`(() => {
         const m = document.querySelector('[data-not-found]')
         const controls = m ? m.querySelectorAll('a, button') : []
-        return !!document.querySelector('[data-rail]') && controls.length === 1 && controls[0].getAttribute('href') === '/'
+        return !!document.querySelector('[data-rail]') && controls.length === 1 && controls[0].getAttribute('href') === '/lookup'
           && ![...m.querySelectorAll('*')].some((e) => /\btext-error\b|\bbg-error\b/.test(e.className))
       })()`), 'a wrong address opens a page inside the frame, with one button home and no red')
 
@@ -177,7 +177,7 @@ try {
       await page.wait(`(document.querySelector("[data-rail] [data-account]")?.textContent ?? "").includes(${JSON.stringify(email)})`, { timeout: 20_000 })
       signedUp = true
       // One saved plot, so My plots and a saved plot have something to show.
-      await page.go(origin)
+      await page.go(`${origin}/lookup`)
       await page.run(`(() => {
         const set = (name, value) => (document.querySelector('input[name=' + name + ']').value = value)
         set('circle-latitude', '-9.9'); set('circle-longitude', '-63.0'); set('circle-radius', '300')
@@ -194,7 +194,7 @@ try {
       check(await page.run('document.activeElement?.matches("[data-save-plot=saved]")'), 'saving moves focus to the "Saved as" line that replaces the form (W20-2)')
       const link = await page.run('document.querySelector("[data-save-plot=saved] a").getAttribute("href")')
 
-      for (const path of ['/', '/plots', link, '/account']) {
+      for (const path of ['/lookup', '/plots', link, '/account']) {
         const name = `${path === link ? '/plots/<id>' : path} signed in`
         await widths(page, { name, url: `${origin}${path}` }, errors)
         // My plots keeps its table and pane in view: they scroll, the window does not (plan 6, task 10).

@@ -45,7 +45,7 @@ const FIXTURE = {
   at: '2026-11-16T12:00:00.000Z',
 }
 const shot = (name) => (USE_FIXTURE ? name.replace('-light-390', '-fixture-light-390') : name)
-const PAGES = ['/', '/check', '/countries', '/countries/GHA', '/method', '/next-steps', '/about']
+const PAGES = ['/', '/lookup', '/check', '/countries', '/countries/GHA', '/method', '/next-steps', '/about']
 
 await withServer(
   async (base) => {
@@ -84,7 +84,7 @@ await withServer(
         console.log('ok   no page scrolls sideways at 390, 768, 900 or 1440')
 
         await page.resize(390, 844)
-        await page.go(`${base}/`)
+        await page.go(`${base}/lookup`)
         const phone = await page.run(`({
           coarse: matchMedia('(pointer: coarse)').matches,
           rail: !!document.querySelector('[data-rail]').offsetParent,
@@ -113,7 +113,7 @@ await withServer(
         if (SHOTS) await page.shot(path.join(SHOTS, 'task-9-check-light-390.png'))
         console.log('ok   the drawer opens from the menu button, closes on Escape, and closes on choosing a page')
 
-        await page.go(`${base}/`)
+        await page.go(`${base}/lookup`)
         const ask = `(() => {
           document.querySelector('input[name=way][value=spot]').click()
           const set = (name, value) => { const i = document.querySelector('input[name=' + name + ']'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, value); i.dispatchEvent(new Event('input', { bubbles: true })) }

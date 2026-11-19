@@ -41,7 +41,7 @@ await withServer(
           for (const theme of ['light', 'dark']) {
             await page.theme(theme)
             await page.resize(width, height)
-            await page.go(`${base}/`)
+            await page.go(`${base}/lookup`)
             await page.run(`(() => {
               document.querySelector('input[name=way][value=country]').click()
               const input = document.querySelector('input[name=country]')

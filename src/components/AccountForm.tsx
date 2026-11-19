@@ -47,7 +47,7 @@ const SENTENCES: Record<string, string> = {
 const OTHERWISE = "That did not work. Try again in a moment.";
 
 /* then: a path ../lib/sign-in-path.ts's ownPath already checked on the server (review PR12-N2). */
-export function AccountForm({ mode, then = "/", intercepted }: { mode: "sign-in" | "sign-up"; then?: string; intercepted: boolean }) {
+export function AccountForm({ mode, then = "/lookup", intercepted }: { mode: "sign-in" | "sign-up"; then?: string; intercepted: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();

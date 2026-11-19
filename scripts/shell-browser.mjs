@@ -55,7 +55,7 @@ async function checkTooltip(page, selector) {
 }
 
 async function checkDrawingToolbar(page, base) {
-  await page.go(base)
+  await page.go(`${base}/lookup`)
   for (const width of [320, 390, 694, 900, 1440]) {
     await page.resize(width, 844)
     const layout = await page.run(`(() => {
@@ -106,7 +106,7 @@ async function checkDrawingToolbar(page, base) {
 
 async function checkSidebar(page, base, key) {
   await page.resize(1440, 900)
-  await page.go(base)
+  await page.go(`${base}/lookup`)
   const canvas = 'document.querySelector("[data-plot-map] canvas")'
   await page.wait(canvas)
   const original = await page.run(`${canvas}.getBoundingClientRect().width`)
@@ -197,7 +197,7 @@ async function checkAccountDialog(page, base, key, width) {
   await page.go(`${base}/sign-in`)
   await page.wait(`document.querySelector('dialog:modal [data-account-form="sign-in"]')`)
   await page.run(`document.querySelector('dialog:modal button[aria-label*="Close" i]').click()`)
-  await page.wait(`location.pathname === '/' && !document.querySelector('dialog:modal')`)
+  await page.wait(`location.pathname === '/lookup' && !document.querySelector('dialog:modal')`)
   console.log(`ok   ${width}px: sign-in preserves unfinished work through account switching, Escape, backdrop and browser Back; a direct link closes to the lookup`)
 }
 
@@ -210,7 +210,7 @@ await withServer(
           for (const width of [1440, 400]) {
             await page.theme(theme)
             await page.resize(width, 900)
-            await page.go(`${base}/`)
+            await page.go(`${base}/lookup`)
             await page.wait('document.querySelector("[data-theme-corner] [aria-pressed=true]")')
             const state = await page.run(`({
               errors: window.__errors,
@@ -239,7 +239,7 @@ await withServer(
 
         await page.theme('light')
         await page.resize(1440, 900)
-        await page.go(`${base}/`)
+        await page.go(`${base}/lookup`)
         await page.wait('document.querySelector("button[aria-pressed=true]")')
         await page.run('document.querySelector("[data-theme-corner] button[aria-label=Dark]").click()')
         // The theme crossfades (plan 5, task 8), so it applies a frame after the press.
@@ -248,7 +248,7 @@ await withServer(
           'new MutationObserver((_, o)=>{if(document.body){window.__themeBeforeBody=document.documentElement.getAttribute("data-theme")??"none";o.disconnect()}})' +
             '.observe(document,{childList:true,subtree:true})',
         )
-        await page.go(`${base}/`)
+        await page.go(`${base}/lookup`)
         assert.equal(await page.run('window.__themeBeforeBody'), 'dark', 'the chosen theme was not applied before the body')
         assert.equal(await page.run('document.querySelector("[aria-label=Theme] button[aria-pressed=true]")?.getAttribute("aria-label")'), 'Dark')
         await page.resize(390, 844)
@@ -264,7 +264,7 @@ await withServer(
         await page.run(`localStorage.removeItem('eudr:theme')`)
         await page.theme('light')
         await page.resize(1440, 900)
-        for (const [address, label] of [['/', 'Look up a plot'], ['/check', 'Check a plot file'], ['/countries', 'Country overview'], ['/method', 'Sources and method'], ['/next-steps', 'Next steps'], ['/about', 'About']]) {
+        for (const [address, label] of [['/lookup', 'Look up a plot'], ['/check', 'Check a plot file'], ['/countries', 'Country overview'], ['/method', 'Sources and method'], ['/next-steps', 'Next steps'], ['/about', 'About']]) {
           await page.go(`${base}${address}`)
           const frame = await page.run(`({
             rail: [...document.querySelectorAll('[data-rail] a[href]')].map((a) => a.textContent.trim() || a.querySelector('[role=img]')?.getAttribute('aria-label')),
@@ -287,7 +287,7 @@ await withServer(
 
         await page.go(`${base}/privacy`)
         assert.equal(await page.run(`document.querySelector('[data-app-footer] a[href="/privacy"]').getAttribute('aria-current')`), 'page')
-        await page.go(`${base}/`)
+        await page.go(`${base}/lookup`)
         // Tab is sent through the DevTools protocol, as a person's key press would be.
         const reached = []
         for (let i = 0; i < 6; i++) {
@@ -350,7 +350,7 @@ await withServer(
         if (SHOTS) {
           for (const theme of ['light', 'dark']) {
             await page.theme(theme)
-            for (const address of ['/', '/check', '/method']) {
+            for (const address of ['/lookup', '/check', '/method']) {
               await page.go(`${base}${address}`)
               await page.shot(path.join(SHOTS, `task-3-${address === '/' ? 'home' : address.slice(1)}-${theme}-1440.png`))
             }

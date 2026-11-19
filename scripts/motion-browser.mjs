@@ -56,7 +56,7 @@ await withServer(
         await page.onNewDocument(WATCH_ERRORS)
         await page.theme('light')
         await page.resize(1440, 900)
-        await page.go(`${base}/`)
+        await page.go(`${base}/lookup`)
 
         const down = await page.run(watch(rail('Check a plot file')))
         await page.wait(`location.pathname === '/check' && !document.documentElement.dataset.motion`, { timeout: 5000 })
@@ -68,7 +68,7 @@ await withServer(
         // rail, and those must not animate.
         assert.ok(!down.animations.some((a) => /(old|new)\(root\)/.test(a.on) && a.length > 0), `the rail moved: ${JSON.stringify(down.animations)}`)
         const up = await page.run(watch(rail('Look up a plot')))
-        await page.wait(`location.pathname === '/' && !document.documentElement.dataset.motion`, { timeout: 5000 })
+        await page.wait(`location.pathname === '/lookup' && !document.documentElement.dataset.motion`, { timeout: 5000 })
         assert.equal(up.motion, 'backward')
         assert.equal(pick(up, '::view-transition-new(pane)')?.from, '-24px', 'up the rail is not from the left')
         console.log('ok   a page change slides in from the side the person went: old page 160, new 240, rail still')
@@ -84,7 +84,7 @@ await withServer(
         await page.run(`localStorage.removeItem('eudr:theme')`)
         console.log('ok   the theme crossfades over 480')
 
-        await page.go(`${base}/`)
+        await page.go(`${base}/lookup`)
         const lengths = await page.run(`(() => {
           const len = (e) => getComputedStyle(e).transitionDuration
           const note = document.querySelector('[data-app-footer] [popover]')
@@ -117,7 +117,7 @@ await withServer(
         console.log('ok   the phone drawer slides its own width over 480 with no fade')
 
         await page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
-        await page.go(`${base}/`)
+        await page.go(`${base}/lookup`)
         const still = await page.run(watch(rail('Check a plot file')))
         await page.wait(`location.pathname === '/check'`, { timeout: 5000 })
         assert.deepEqual(still, { motion: null, animations: [] }, 'a page transition started under reduced motion')

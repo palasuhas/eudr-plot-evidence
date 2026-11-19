@@ -86,7 +86,7 @@ test('a fold opens over the entrance length and shuts over the exit length, and 
 test('no tile, fold, step or summary tile sits inside another in the app', () => {
   const dir = path.join(ROOT, 'src/components')
   const files = readdirSync(dir).filter((f) => f.endsWith('.tsx'))
-  const pages = ['src/app/page.tsx', 'src/app/check/page.tsx', 'src/app/method/page.tsx']
+  const pages = ['src/app/lookup/page.tsx', 'src/app/check/page.tsx', 'src/app/method/page.tsx']
   const all = [...files.map((f) => [f, readFileSync(path.join(dir, f), 'utf8')]), ...pages.map((p) => [p, readFileSync(path.join(ROOT, p), 'utf8')])]
   assert.deepEqual(all.flatMap(([f, s]) => nested(f, s)), [])
 })

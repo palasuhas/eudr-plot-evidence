@@ -44,7 +44,7 @@ async function drive(base) {
   await withChrome(
     async (page) => {
       await page.onNewDocument(WATCH_ERRORS)
-      await page.go(base)
+      await page.go(`${base}/lookup`)
       await page.run(`(() => {
         const box = document.querySelector('textarea[name=geojson]')
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(PLOT)})

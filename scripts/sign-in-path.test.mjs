@@ -26,7 +26,7 @@ test("this site's own paths are returned to: the control", () => {
   assert.equal(ownPath(`/plots/${ID}`), `/plots/${ID}`)
   assert.equal(ownPath(`/plots/${ID}?result=${RESULT}`), `/plots/${ID}?result=${RESULT}`)
   assert.equal(ownPath('/account'), '/account')
-  assert.equal(ownPath('/'), '/')
+  assert.equal(ownPath('/'), '/lookup')
 })
 
 test('another site is refused, beside the same shape of path to this site working', () => {
@@ -47,14 +47,14 @@ test('another site is refused, beside the same shape of path to this site workin
     `/plots/${ID}/..//evil.example`,
     `/plots/${ID}?result=//evil.example`,
   ]) {
-    assert.equal(ownPath(foreign), '/', JSON.stringify(foreign))
+    assert.equal(ownPath(foreign), '/lookup', JSON.stringify(foreign))
   }
   assert.equal(ownPath(`/plots/${ID}`), `/plots/${ID}`, 'the same shape, to a page of this site, works')
 })
 
 test('nothing usable, or a sign-in form, lands on the lookup page', () => {
   for (const value of [undefined, null, '', ['/plots'], 42, '/sign-in', '/sign-up', '/sign-in/', '/sign-in?next=/plots', '/api/health', '/plots/abc', '/plots/']) {
-    assert.equal(ownPath(value), '/', JSON.stringify(value))
+    assert.equal(ownPath(value), '/lookup', JSON.stringify(value))
   }
 })
 
@@ -62,6 +62,8 @@ test('the sign-in link carries the page it is on, and none from the lookup page'
   assert.equal(signInHref('/plots'), '/sign-in?next=%2Fplots')
   assert.equal(signInHref(`/plots/${ID}?result=${RESULT}`), `/sign-in?next=${encodeURIComponent(`/plots/${ID}?result=${RESULT}`)}`)
   assert.equal(accountHref('/sign-up', '/plots'), '/sign-up?next=%2Fplots', 'the link to the other form keeps the page')
+  assert.equal(ownPath('/lookup'), '/lookup')
+  assert.equal(signInHref('/lookup'), '/sign-in')
   assert.equal(signInHref('/'), '/sign-in')
   assert.equal(signInHref('/sign-in'), '/sign-in')
   assert.equal(ownPath(new URL(signInHref(`/plots/${ID}?result=${RESULT}`), 'http://x').searchParams.get('next')), `/plots/${ID}?result=${RESULT}`, 'a round trip')

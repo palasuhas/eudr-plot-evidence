@@ -96,7 +96,7 @@ await withServer(
           for (const theme of ['light', 'dark']) {
             await page.theme(theme)
             await page.resize(width, height)
-            await page.go(`${base}/`)
+            await page.go(`${base}/lookup`)
             await page.wait('document.querySelector("[data-plot-map] canvas")', { timeout: 30_000 })
             await page.run(`document.querySelector('input[name=way][value=circle]').click()`)
             tiles.length = 0

@@ -70,7 +70,7 @@ async function drive(base) {
         })
       }
       await page.onNewDocument(WATCH_ERRORS)
-      await page.go(base)
+      await page.go(`${base}/lookup`)
 
       await page.run(`(() => {
         const set = (name, value) => (document.querySelector('input[name=' + name + ']').value = value)

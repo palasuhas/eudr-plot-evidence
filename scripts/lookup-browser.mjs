@@ -49,6 +49,9 @@ async function drive(base) {
       }
       await page.onNewDocument(WATCH_ERRORS)
       await page.go(base)
+      await page.wait('document.querySelector("main h1")?.textContent.includes("What changed")')
+      await page.run('document.querySelector("main a[href=\'/lookup\']").click()')
+      await page.wait('location.pathname === "/lookup" && !!document.querySelector("[data-rail]")')
       assert.ok(await page.run('!!document.querySelector("input[name=latitude]")'), `no lookup form at ${base}`)
       for (const spot of SPOTS.filter((s) => s.expect in EXPECT)) {
         await page.run(`(() => {

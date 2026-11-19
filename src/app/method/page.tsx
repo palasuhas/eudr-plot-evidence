@@ -88,7 +88,7 @@ export default function Method() {
           ))}
         </ul>
       </section>
-      <Link href="/" className={LINK}>Back to the lookup</Link>
+      <Link href="/lookup" className={LINK}>Back to the lookup</Link>
     </main>
   );
 }

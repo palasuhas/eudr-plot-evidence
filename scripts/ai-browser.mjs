@@ -142,7 +142,7 @@ try {
       assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
 
       /* Task 18: "Sum up in words" under a plot's result, kept inside the part that prints. */
-      await page.go(origin)
+      await page.go(`${origin}/lookup`)
       await page.run(`(() => {
         const set = (name, value) => (document.querySelector('input[name=' + name + ']').value = value)
         set('circle-latitude', '-9.9'); set('circle-longitude', '-63.0'); set('circle-radius', '300')

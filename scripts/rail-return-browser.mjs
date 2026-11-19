@@ -46,7 +46,7 @@ await withServer(async (base) => {
       }
     })
     await page.onNewDocument(WATCH_ERRORS)
-    await page.go(base)
+    await page.go(`${base}/lookup`)
     await page.wait('document.querySelector("[data-plot-map] canvas")', { timeout: 20_000 })
 
     /* A real click on the rail, so the page change goes through Rail.tsx's own handler. */
@@ -106,7 +106,7 @@ await withServer(async (base) => {
 
     for (let round = 0; round < 2; round++) {
       await rail('Check a plot file', '/check', 'Check a plot file')
-      await rail('Look up a plot', '/', 'Look up a plot')
+      await rail('Look up a plot', '/lookup', 'Look up a plot')
     }
 
     /* The map is back, with the outline drawn before leaving, which the lookup still holds. */

@@ -108,7 +108,7 @@ try {
       // A fresh login must retrieve the same result from storage after the old session has ended.
       const savedResult = await page.run('document.querySelector("[data-saved-result]").dataset.savedResult')
       await page.run('document.querySelector("[data-rail] [data-account] button").click()')
-      await page.wait(`location.pathname === '/' && document.querySelector('[data-rail] a[href^="/sign-in"]')`)
+      await page.wait(`location.pathname === '/lookup' && document.querySelector('[data-rail] a[href^="/sign-in"]')`)
       await page.go(`${origin}/plots`)
       await page.wait('document.querySelector("[data-plots=signed-out] a")')
       await page.run('document.querySelector("[data-plots=signed-out] a").click()')
@@ -178,7 +178,7 @@ try {
         f.password.value = ${JSON.stringify(password)}; f.querySelector('button[type=submit]').click() })()`)
       await page.wait('!!document.querySelector("[data-confirm][open]")')
       await page.run('document.querySelector("[data-confirm-yes]").click()')
-      await page.wait('location.pathname === "/" && (document.querySelector("[data-rail] [data-account]")?.textContent ?? "").includes("Sign in")', { timeout: 20_000 })
+      await page.wait('location.pathname === "/lookup" && (document.querySelector("[data-rail] [data-account]")?.textContent ?? "").includes("Sign in")', { timeout: 20_000 })
       pageDeleted = true
       console.log('ok   Delete my account asks first, Cancel first and focused; the second answer deletes it and signs out')
       assert.ok(!(await page.run(railLinks)).includes('My plots'), 'signed out, the rail has no My plots')

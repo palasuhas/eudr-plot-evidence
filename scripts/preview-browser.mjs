@@ -141,7 +141,7 @@ try {
     }
 
     // Plan 3, task 11: a country, its two tables each with its source and the background labelled.
-    await go(target)
+    await go(`${target}/lookup`)
     await page.run(`(() => {
       document.querySelector('input[name=way][value=country]').click()
       const input = document.querySelector('input[name=country]')
@@ -173,7 +173,7 @@ try {
     try {
 
     // Draw a square in the Amazon: a pasted outline moves the map there, then the corners are clicked.
-    await go(target)
+    await go(`${target}/lookup`)
     await page.run(`document.querySelector('input[name=way][value=draw]')?.click()`)
     await page.run(setText('textarea[name=geojson]', JSON.stringify(AMAZON)))
     await page.wait(`document.querySelector('[data-plot-map] canvas')`, { timeout: 30_000 })
@@ -300,7 +300,7 @@ try {
     // It asks first, in the app's own dialog (plan 5, task 6); the second button deletes.
     await page.wait('!!document.querySelector("[data-confirm][open]")')
     await page.run('document.querySelector("[data-confirm-yes]").click()')
-    await page.wait(`location.pathname === "/" && ${railAccount}.includes("Sign in")`, { timeout: 20_000 })
+    await page.wait(`location.pathname === "/lookup" && ${railAccount}.includes("Sign in")`, { timeout: 20_000 })
     deleted = true
     const after = await fetch(`${target}${link}`.replace('/plots/', '/api/plots/') + `?result=${firstResult}`, {
       headers: { cookie: session, 'x-vercel-protection-bypass': bypass },

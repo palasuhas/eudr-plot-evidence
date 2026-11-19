@@ -37,7 +37,7 @@ export function AccountFrame({ children, title, intercepted }: {
     await Promise.allSettled(element.getAnimations().map((animation) => animation.finished));
     if (!element.isConnected || element.open) return;
     if (intercepted) router.back();
-    else router.replace("/");
+    else router.replace("/lookup");
   }
 
   // The backdrop sends its events to the dialog. Its border or scrollbar can do that too.

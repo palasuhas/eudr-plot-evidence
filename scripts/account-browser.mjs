@@ -81,7 +81,7 @@ try {
 
       await page.run(deleteWith(password))
       await yes(page)
-      await page.wait(`location.pathname === "/" && ${railAccount}.includes("Sign in")`)
+      await page.wait(`location.pathname === "/lookup" && ${railAccount}.includes("Sign in")`)
       console.log('ok   the right password deletes the account and leaves the visitor signed out on the first page')
 
       await page.go(`${origin}/privacy`)

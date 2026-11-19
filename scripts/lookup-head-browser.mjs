@@ -38,7 +38,7 @@ await withServer(
       async (page) => {
         for (const [width, height] of [[1440, 900], [390, 844]]) {
           await page.resize(width, height)
-          await page.go(`${base}/`)
+          await page.go(`${base}/lookup`)
           await page.wait('document.querySelector("[data-plot-map] canvas")', { timeout: 30_000 })
           const tops = {}
           for (const way of ['draw', 'circle', 'file', 'spot']) {

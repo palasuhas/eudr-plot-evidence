@@ -1,0 +1,117 @@
+/* PURPOSE
+ * Lay out the landing page: a sticky header, the introduction beside its picture, the three steps,
+ * the sources and a footer.
+ * SUMMARY
+ * Two columns on wide screens fold into one below 48rem. Colours come from the app's theme tokens,
+ * so the page follows light and dark mode.
+ * THE DETAIL, FOR DEVELOPERS
+ * The header leaves 6.5rem on the right for the theme switcher the root layout pins there.
+ */
+.page {
+  min-height: 100%;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+.headerInner, .content, .footerInner {
+  width: min(100% - 3rem, 73rem);
+  margin-inline: auto;
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-canvas);
+  border-bottom: 1px solid var(--color-line);
+}
+.logo { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.headerInner {
+  min-height: 4.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 6.5rem;
+}
+.bar nav, .actions {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+}
+.bar nav, .actions > a:last-child {
+  font-size: .95rem;
+  font-weight: 600;
+}
+.bar a:hover, .actions > a:last-child:hover { text-decoration: underline; }
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  padding-block: clamp(3rem, 6vw, 6rem);
+}
+.hero h1 {
+  font-size: clamp(3rem, 5.6vw, 5.5rem);
+  font-weight: 700;
+  letter-spacing: -.065em;
+  line-height: 1.02;
+}
+.hero p, .how p {
+  color: var(--color-body);
+  line-height: 1.6;
+}
+.hero p { max-width: 40ch; font-size: 1.125rem; margin-block: 1.4rem 1.8rem; }
+.actions { flex-wrap: wrap; }
+.actions > a:first-child { min-height: 2.75rem; padding-inline: 1.4rem; }
+.figure { margin: 0; }
+.landscape {
+  aspect-ratio: 1.32;
+  background: url("/sources/sentinel2.jpg") center / cover;
+  border-radius: var(--radius-panel);
+}
+.figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: .65rem;
+  font-size: .8125rem;
+  color: var(--color-muted);
+}
+.how { border-top: 1px solid var(--color-line); padding-block: 2.25rem 3.5rem; }
+.how h2 { font-size: 1.65rem; font-weight: 700; letter-spacing: -.04em; }
+.how ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 1.5rem; }
+.how li + li { border-left: 1px solid var(--color-line); padding-left: 2rem; }
+.how h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: .4rem; }
+.how, .sources { scroll-margin-top: 5rem; }
+.sources {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  border-top: 1px solid var(--color-line);
+}
+.sources h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.13; }
+.sources p, .sources dd, .footer p { color: var(--color-body); line-height: 1.6; }
+.sources p { margin: .8rem 0 1.25rem; max-width: 34ch; }
+.sources a { color: var(--color-accent); text-decoration: underline; text-underline-offset: .22em; }
+.sources dt { font-weight: 600; }
+.sources dd { margin-top: .25rem; }
+.sources dt:not(:first-child) { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-line); }
+.footer { background: var(--color-rail); border-top: 1px solid var(--color-line); }
+.footerInner { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; padding-block: 2.5rem; }
+.footer p { margin-top: .5rem; font-size: .9375rem; }
+.footer nav { display: flex; align-items: flex-start; flex-direction: column; }
+.footer h2 { font-weight: 700; margin-bottom: .5rem; }
+.footer nav a { padding-block: .35rem; color: var(--color-body); }
+.footer nav a:hover { color: var(--color-ink); text-decoration: underline; }
+@media (max-width: 47.99rem) {
+  .headerInner { align-items: flex-start; flex-direction: column; padding: .4rem 0 0; }
+  .bar nav { gap: 1.25rem; flex-wrap: wrap; }
+  .bar nav a { display: flex; align-items: center; min-height: 2.5rem; }
+  .how, .sources { scroll-margin-top: 6.5rem; }
+  .sources { grid-template-columns: 1fr; gap: 1.5rem; }
+  .footerInner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .footerInner > div { grid-column: 1 / -1; }
+  .hero { grid-template-columns: 1fr; gap: 2rem; padding-block: 2.75rem 2rem; }
+  .landscape { aspect-ratio: 1.8; }
+  .how ol { grid-template-columns: 1fr; gap: 1rem; }
+  .how li + li { border-left: 0; border-top: 1px solid var(--color-line); padding: 1rem 0 0; }
+}

@@ -17,6 +17,7 @@ import { Note } from "./Note";
 
 export function AppFooter() {
   const path = usePathname();
+  if (path === "/") return null;
   return (
     <footer data-app-footer className="app-footer">
       <span aria-hidden="true"><LockIcon /></span>

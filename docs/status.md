@@ -8,7 +8,9 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
-- **In review on `codex/neutral-interface-motion`.** The interface change at `f7caa9d` gives the page and sidebar neutral surfaces in both themes. Page introductions are shorter and centered. Rapid navigation, result dismissal, dialog exits and reduced motion are covered by the browser checks.
+- **Landing page in review.** Visitors enter at `/`, then choose **Look up a plot** to open `/lookup`. The workspace logo returns home.
+
+- **Neutral interface shipped** ([PR #22](https://github.com/palasuhas/eudr-plot-evidence/pull/22), `7f24aa2`). The page and sidebar have neutral surfaces in both themes, page introductions are centred, and rapid navigation, result dismissal and dialog exits finish cleanly.
 
 - **Guided lookup is live.** [PR #18](https://github.com/palasuhas/eudr-plot-evidence/pull/18) merged into [PR #17](https://github.com/palasuhas/eudr-plot-evidence/pull/17), which shipped at `91cefa9`. Vercel completed the [production deployment](https://vercel.com/suhas-1596/eudr-plot-evidence/DtkUfA95LPzWDZfbLpymTpsbsPGX), and the public health endpoint returned HTTP 200 with `{"ok":true}`. [Browser verification](plans/6-redesign/redesign-tasks.md#guided-workspace-19-november-2026).
 

@@ -13,7 +13,7 @@ const references = [
   { url: EU_PAGES.validation.url, title: "EU validation rules" },
 ];
 const steps = [
-  { title: "Locate the plot", text: "Compare the outline on the map with the place your supplier identified.", icon: PinIcon, path: "/", action: "Look up a plot", source: references[0] },
+  { title: "Locate the plot", text: "Compare the outline on the map with the place your supplier identified.", icon: PinIcon, path: "/lookup", action: "Look up a plot", source: references[0] },
   { title: "Read the findings", text: "Check the dates, coverage and source for each finding. Tree cover loss can reflect harvest, fire or storm.", icon: LayersIcon, path: "/method", action: "Sources and method", source: references[1] },
   { title: "Resolve file issues", text: "Check the coordinates and fields named in each file error. Run the check again after correcting the file.", icon: WrenchIcon, path: "/check", action: "Check a plot file", source: references[2] },
   { title: "Keep a record", text: "Print the evidence sheet from the plot result. Keep the source versions and the supplier information you reviewed together.", icon: PrinterIcon, source: references[1] },

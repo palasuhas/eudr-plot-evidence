@@ -73,7 +73,7 @@ try {
       await page.go(`${origin}/plots`)
       await page.wait(SHOWS_PLOT)
       await page.run(signOut)
-      await page.wait(`location.pathname === "/" && ${SIGNED_OUT}`)
+      await page.wait(`location.pathname === "/lookup" && ${SIGNED_OUT}`)
       await page.run('history.back()')
       await page.wait('location.pathname === "/plots"')
       await settle()
@@ -109,7 +109,7 @@ try {
       await page.go(`${origin}/sign-in?next=${encodeURIComponent('//example.com/plots')}`)
       await page.wait('!!document.querySelector("[data-account-form]")')
       await page.run(fill('[data-account-form]'))
-      await page.wait(`${signedInAs(email)} && location.pathname === "/"`)
+      await page.wait(`${signedInAs(email)} && location.pathname === "/lookup"`)
       assert.equal(await page.run('location.origin'), origin, 'still on this site')
       console.log('ok   a sign-in link naming another site lands on the lookup page, on this site (PR12-N2)')
 

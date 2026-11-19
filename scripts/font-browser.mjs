@@ -37,7 +37,7 @@ await withServer(
       async (page) => {
         await page.onNewDocument(WATCH_ERRORS)
         await page.resize(1440, 900)
-        await page.go(`${base}/`)
+        await page.go(`${base}/lookup`)
         const state = await page.run(`(async () => {
           await document.fonts.ready
           const family = getComputedStyle(document.body).fontFamily

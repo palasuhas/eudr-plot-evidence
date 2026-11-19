@@ -58,7 +58,7 @@ import { signInHref } from "@/lib/sign-in-path";
 type Page = { href: string; label: string; icon: ReactNode; signedInOnly?: true };
 
 const WORKSPACE: Page[] = [
-  { href: "/", label: "Look up a plot", icon: <PinIcon /> },
+  { href: "/lookup", label: "Look up a plot", icon: <PinIcon /> },
   { href: "/check", label: "Check a plot file", icon: <FileCheckIcon /> },
   { href: "/plots", label: MY_PLOTS, icon: <OutlineIcon />, signedInOnly: true },
   { href: "/countries", label: "Country overview", icon: <GlobeIcon /> },
@@ -87,7 +87,7 @@ export function Rail({ account }: { account: Account }) {
     if (!response?.ok) return;
     // Start the signed-out page with a fresh server render and an empty app-router cache.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full navigation discards the previous session's cached pages.
-    window.location.assign("/");
+    window.location.assign("/lookup");
   };
 
   useLayoutEffect(() => {
@@ -101,6 +101,7 @@ export function Rail({ account }: { account: Account }) {
     if (drawer.current?.matches(":popover-open")) drawer.current.hidePopover();
   };
   useEffect(close, [path]);
+  if (path === "/") return null;
 
   const pageList = (title: string, items: Page[], compact: boolean, inDrawer: boolean) => (
     <div>

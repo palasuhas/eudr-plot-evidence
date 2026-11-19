@@ -95,7 +95,7 @@ await withServer(
       async (page) => {
         await page.onNewDocument(WATCH_ERRORS)
         await page.resize(1440, 900)
-        await page.go(`${base}/`)
+        await page.go(`${base}/lookup`)
         const seen = {}
         for (const c of CASES.filter((c) => !ONLY || c.name === ONLY)) {
           if (!SAVE) await page.run(`document.querySelector('input[name=way][value=${c.way}]').click()`)

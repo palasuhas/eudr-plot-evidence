@@ -31,7 +31,7 @@ export default function NotFound() {
     <main id="main" className="flex w-full max-w-6xl flex-col items-start gap-3 px-6 pt-5 pb-10" data-not-found>
       <h1 className="text-24 font-semibold">{NOT_FOUND}</h1>
       <p className="text-body">{NOTHING_LOST}</p>
-      <Link href="/" className={GREY}>
+      <Link href="/lookup" className={GREY}>
         {GO_HOME}
       </Link>
     </main>

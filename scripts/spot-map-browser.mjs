@@ -102,7 +102,7 @@ await withServer(
         await page.cdp('Network.enable')
         await page.cdp('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true })
 
-        await page.go(`${base}/`)
+        await page.go(`${base}/lookup`)
         await page.wait('document.querySelector("[data-plot-map] canvas")', { timeout: 30_000 })
         await pause(1500)
         const opening = Math.max(0, ...tiles)

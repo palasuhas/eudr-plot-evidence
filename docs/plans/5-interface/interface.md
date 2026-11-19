@@ -1,5 +1,8 @@
 # Plan 5: the interface
 
+**Later decision, 2026-11-19.** The owner changed the entry flow. The landing page introduces Deforest Lens at `/` and links to the lookup workspace at `/lookup`. The earlier tool-first decision below records the original plan.
+
+
 *Written 2026-11-16, and revised the same day after a full study of Odyss and of the free libraries.
 Tasks: [`interface-tasks.md`](interface-tasks.md). Nothing here is repeated there.*
 

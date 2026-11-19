@@ -30,15 +30,15 @@
  */
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
-const PAGE = new RegExp(`^(/|/plots|/account|/plots/${UUID}(\\?result=${UUID})?)$`, 'i')
+const PAGE = new RegExp(`^(/lookup|/plots|/account|/plots/${UUID}(\\?result=${UUID})?)$`, 'i')
 
 export function ownPath(next: unknown): string {
-  return typeof next === 'string' && PAGE.test(next) ? next : '/'
+  return typeof next === 'string' && PAGE.test(next) ? next : '/lookup'
 }
 
 export function accountHref(form: '/sign-in' | '/sign-up', path: string): string {
   const back = ownPath(path)
-  return back === '/' ? form : `${form}?next=${encodeURIComponent(back)}`
+  return back === '/lookup' ? form : `${form}?next=${encodeURIComponent(back)}`
 }
 
 export const signInHref = (path: string) => accountHref('/sign-in', path)

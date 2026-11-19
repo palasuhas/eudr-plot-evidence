@@ -64,7 +64,7 @@ await withServer(
         await page.cdp('Network.enable')
         await page.cdp('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true })
         await page.onNewDocument(WATCH_ERRORS)
-        await page.go(base)
+        await page.go(`${base}/lookup`)
 
         const basemap = () => [...requests.values()].filter((r) => r.url.includes('/api/basemap/'))
         await page.wait(`document.querySelector('[data-plot-map] canvas')`, { timeout: 30_000 })
