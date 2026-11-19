@@ -10,8 +10,9 @@ S3, EUDR plot evidence, chosen by the owner on 2026-11-12. A user draws or uploa
 names a point or a country. Code shows what public forest maps and satellite pictures say about it
 since the end of 2020, and checks the plot file against the EU's format rules. Good means every
 number traces to a public source, and a label says only what a named map shows, never a legal
-conclusion. Its plan, tasks and
-decisions are in the atlas's S3 project section, linked from `docs/status.md`. The paused first idea,
+conclusion. Its plans and task lists
+are in `docs/plans/`, its decisions in `docs/decisions/`, and its tracker in the atlas's S3 project
+section, linked from `docs/status.md` (owner, 2026-11-19). The paused first idea,
 a food footprint hotspot finder, is in [`docs/1_Idea and Research/Capstone Idea and Research.md`](docs/1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
 
 **Read [`docs/status.md`](docs/status.md) first.** It says what is live, what is open and what nobody
@@ -146,15 +147,17 @@ stores signed-in people's saved plots and results (owner, 2026-11-15, reversing 
   `vercel.json` sits beside it. If one moves, both move.
 - The app uses the pooled connection string. Migrations and `pg_dump` use the direct one.
 - Production has a Neon project of its own. Local development and previews use branches of a second
-  project, filled from seed data and never copied from production.
+  project, never copied from production; the checks make and delete their own test rows (owner,
+  2026-11-19).
 - Every table has row-level security. The app connects with its own least-privilege roles, never the
   owner role.
 - Use plain Postgres through `pg`, with hand-written SQL migrations (owner, 2026-11-17, replacing
   the brief's Drizzle). Ask before using Neon Auth, the Data API or Neon Functions. →
   [`code.md`](docs/decisions/code.md#the-database-is-reached-with-pg-and-migrated-with-plain-sql)
 - Sign-in is Better Auth, with its data in the app's own tables.
-- Files use S3-protocol storage. Try Neon Object Storage on a development branch first; Cloudflare R2
-  and Vercel Blob are the fallbacks, chosen by the owner.
+- Files use Neon Object Storage over the S3 protocol, chosen after its trial on a development branch
+  (plan 4, task 26, 2026-11-17). Cloudflare R2 and Vercel Blob are the fallbacks if it fails, chosen
+  by the owner.
 - A nightly `pg_dump` goes to the owner's Cloudflare R2 bucket, and its restore is tested once.
 - An uptime check or scheduled job calls a route that never touches the database.
 - Go through Neon's production checklist with the owner before launch.
