@@ -45,7 +45,7 @@ new finding. Everything else in the plan is a proposal.
 | P7D-8 | Should the `vercel` tool stay signed in on the laptop? | No. It is signed out after plan 4's unattended runs. For a security scan the owner signs in for that run, or reads the dashboard. |
 | P7D-9 | Should the agent be forbidden to edit the fence file at all? | No. A change goes through a branch, the owner reads it, a test fails if a rule is removed, and the alarm reports one that arrives without a pull request. |
 | P7D-10 | What if GitHub asks for a paid plan before it allows a rule on a private repository? | The session stops at that step and shows the owner what GitHub asks for. |
-| P7D-11 | Found on 2026-11-19: the Neon tool on the laptop is signed in as the owner and can see the live database. Add it to the plan? | Yes (2026-11-19). The tool must stop reaching the live database when it is not needed. How is open question 9. |
+| P7D-11 | Found on 2026-11-19: the Neon tool on the laptop is signed in as the owner and can see the live database. Add it to the plan? | Yes (2026-11-19). The tool must stop reaching the live database when it is not needed. How: signed out, and signed in by the owner for a run that needs it (owner, 2026-11-19, open question 9). Done right after the course submission. |
 
 - Not taken in P7D-1: pull requests for everything, docs included.
 - Not taken in P7D-3: block the key box after plan 4, or leave it out.
@@ -183,9 +183,9 @@ owner on 2026-11-18 and are kept here so the numbering in older notes still mean
 7. **May the agent read the key box?** Open. P7D-3 says to decide after the trial and after plan
    4's runs. (Task 7.)
 8. How long does the smaller key live? **Answered: P7D-7.**
-9. **How does the Neon tool stop reaching the live database?** Open. Either the owner signs it
-   out and signs in for the one run that needs it, or the owner's login is replaced by a key
-   limited to the practice database, if Neon offers one on the free plan. Not checked. (Task 11.)
+9. How does the Neon tool stop reaching the live database? **Answered: signed out (P7D-11,
+   2026-11-19).** Not taken: a key limited to the practice project, which the tool offers
+   (`neon api-keys create --project-id`) but nobody tried.
 
 ## Not read, not verified
 

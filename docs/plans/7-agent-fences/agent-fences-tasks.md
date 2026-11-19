@@ -36,7 +36,7 @@ the tool's own help before it is typed.
 | 8 | The launch-key check | not started | — |
 | 9 | The pages corrected | blocked by 2 to 8, 10 and 11 | — |
 | 10 | The `vercel` tool signed out | blocked: plan 4's unattended runs (checked 2026-11-18); the owner's | — |
-| 11 | The Neon tool no longer reaches the live database | blocked: open question 9; the owner's | — |
+| 11 | The Neon tool no longer reaches the live database | not started; sign-out chosen, done right after submission (owner, 2026-11-19); the owner's | — |
 
 ## The tasks
 
