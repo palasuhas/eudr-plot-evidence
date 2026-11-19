@@ -25,7 +25,7 @@
  */
 import { FIELD, LABEL, STATUS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
 import { ChartIcon, GlobeIcon, TreeIcon } from "@/components/icons";
-import { LookUp, useWorkspace } from "@/components/Workspace";
+import { LookUp, keepTyped, useWorkspace } from "@/components/Workspace";
 import { useState } from "react";
 import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
@@ -68,7 +68,7 @@ export function CountryLookup() {
     <div className="contents">
       {/* A country needs no map, so the form and its result take the map's place, at its full
        * width, as the mockup draws it (plan 6, task 5). */}
-      <form hidden={way !== "country"} action={submit} className={STRIP}>
+      <form hidden={way !== "country"} onSubmit={(event) => keepTyped(event, submit)} className={STRIP}>
         <label className={`${LABEL} ${styles.countryField}`}>
           Country
           <input name="country" autoComplete="off" required placeholder="Côte d'Ivoire" className={FIELD} />

@@ -8,7 +8,8 @@
  *
  * SUMMARY
  *
- *   - Sends only the two numbers typed; the server checks them and reads the map.
+ *   - Sends only the two numbers typed; the server checks them and reads the map. The numbers
+ *     stay in their boxes afterwards, and the map zooms to the spot and pins it (SPOT-1, SPOT-2).
  *   - A slow answer shows "Looking up…" from 0.4 s and counts the seconds from 3 s.
  *   - A refusal is shown in the server's own words. A lookup that never left, or that the server
  *     could not answer, says which.
@@ -25,7 +26,7 @@
  */
 import { FIELD, LABEL, LINK, STATUS, STRIP, TILE, TILES } from "@/components/ui";
 import { TreeIcon } from "@/components/icons";
-import { LookUp, ResultPane, useWorkspace } from "@/components/Workspace";
+import { LookUp, ResultPane, keepTyped, useWorkspace } from "@/components/Workspace";
 import { useRef, useState } from "react";
 import { PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
 import { useWaiting } from "@/components/Waiting";
@@ -38,7 +39,7 @@ import { GFC2020_WORDS, NOT_AVAILABLE, ONE_SPOT_ONLY } from "@/lib/wording";
 
 
 export function PointLookup() {
-  const { way, ask } = useWorkspace();
+  const { way, ask, setSpot } = useWorkspace();
   const { since, run } = useWaiting();
   const [answer, setAnswer] = useState<LookupAnswer | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -53,13 +54,15 @@ export function PointLookup() {
       });
       setAnswer("answer" in sent ? sent.answer : null);
       setError("error" in sent ? sent.error : null);
+      /* A refused spot takes its pin off the map with its result (review PR19-1). */
+      setSpot("answer" in sent ? sent.answer.point : null);
       if ("answer" in sent) claim("spot");
     });
   }
 
   return (
     <div className="contents">
-      <form hidden={way !== "spot"} action={submit} className={STRIP}>
+      <form hidden={way !== "spot"} onSubmit={(event) => keepTyped(event, submit)} className={STRIP}>
         <label className={LABEL}>
           Latitude
           <input name="latitude" inputMode="decimal" autoComplete="off" required placeholder="-4.5" className={FIELD} />

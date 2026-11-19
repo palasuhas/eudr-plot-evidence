@@ -18,7 +18,8 @@
  *     thicker than any line of the background map, whose pictures are greyed down a little so the
  *     plot is the loudest thing on it (plan 6, task 4).
  *   - Once a plot is looked up, the map zooms to it, draws its outline and shows its area beside
- *     it, whichever way it was given: drawn, a circle by numbers or a file (plan 6, task 4).
+ *     it, whichever way it was given: drawn, a circle by numbers or a file (plan 6, task 4). A
+ *     looked-up spot is zoomed to and pinned the same way (review SPOT-1).
  *   - The background map comes through Deforest Lens's own server, never straight from OpenFreeMap, and
  *     carries OpenFreeMap's, OpenMapTiles' and OpenStreetMap's credit in its corner.
  *
@@ -58,7 +59,7 @@ import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONS
 import "maplibre-gl/dist/maplibre-gl.css";
 import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
-import type { Polygon } from "@/lib/geometry";
+import type { Point, Polygon } from "@/lib/geometry";
 import { DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FILE_NOT_SHOWN, MAP_LABEL } from "@/lib/wording";
 
 setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
@@ -95,6 +96,10 @@ const isPlot = (f: { geometry: { type: string }; properties: Record<string, unkn
 
 /** The plot's outline, thicker than any line the background map draws. */
 const PLOT_LINE = 3;
+
+/** A spot has no size to fit, so the map shows it at street level, a little short of the plot's
+ *  deepest zoom (16), so the roads round it give it a place. */
+const SPOT_ZOOM = 14;
 
 /** Keep the original geometry, language rules and attributions. At world scale
  * the country names and boundaries are the landmarks, as in the lookup mockup. */
@@ -134,10 +139,13 @@ export default function PlotMap({
   editor, corners, onCorner, onFinish, onCancel,
   onDrawn,
   plot = null,
+  spot = null,
 }: {
   file: string;
   /** The plot the last lookup measured, and its area in words, or null before one. */
   plot?: { polygons: Polygon[]; area: string } | null;
+  /** The spot the last spot lookup read, while its result holds the pane. */
+  spot?: Point | null;
   /** "static" draws nothing and leaves the drawn shape as it is. */
   mode: Mode | "static";
   editor: Ref<BoundaryEditor>;
@@ -287,6 +295,18 @@ export default function PlotMap({
     const marker = new Marker({ element: tag, anchor: "bottom", offset: [0, -8] }).setLngLat(top).addTo(map.current!);
     return () => void marker.remove();
   }, [plot, ready]);
+
+  /* The looked-up spot: zoomed to and pinned, like a plot (review SPOT-1). */
+  useEffect(() => {
+    if (!ready || !spot) return;
+    const at: [number, number] = [spot.longitude, spot.latitude];
+    map.current!.jumpTo({ center: at, zoom: SPOT_ZOOM });
+    /* Coloured through the theme's class, not a colour read once, so it follows a switch between
+     * light and dark (review PR19-5). */
+    const pin = new Marker({ color: "currentColor", className: "text-accent" }).setLngLat(at).addTo(map.current!);
+    pin.getElement().dataset.spotPin = "";
+    return () => void pin.remove();
+  }, [spot, ready]);
 
   useEffect(() => {
     if (!ready) return;

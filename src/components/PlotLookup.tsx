@@ -12,6 +12,8 @@
  *   - Three ways in: a shape drawn on the map, a point with a radius in metres, or a GeoJSON
  *     file's text, which the map shows before it is sent. All three go through the same `lookUp`.
  *   - A file with several plots shows them as a list; picking one looks that plot up.
+ *   - Its map is the page's one map: a looked-up spot is zoomed to and pinned on it too, while the
+ *     spot's result holds the pane (review SPOT-1).
  *   - The result: the plot's size, what GFC2020 labels it, Hansen's tree cover loss per year, each
  *     with its source, and a button for satellite pictures that loads nothing until pressed.
  *   - A map that could not be reached says so on its own line; the others still show.
@@ -37,7 +39,7 @@ import { ChartIcon, CircleIcon, EraserIcon, FinishIcon, OutlineIcon, PanIcon, Po
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Tooltip } from "@/components/Tooltip";
 import { Note } from "@/components/Note";
-import { LookUp, ResultPane, useWorkspace } from "@/components/Workspace";
+import { LookUp, ResultPane, keepTyped, useWorkspace } from "@/components/Workspace";
 import { MODES, type BoundaryEditor, type Corner, type Drawn, type Mode } from "@/components/PlotMap";
 import dynamic from "next/dynamic";
 import { useWaiting } from "@/components/Waiting";
@@ -164,7 +166,7 @@ const TOOL_ICONS = { polygon: <OutlineIcon />, pan: <PanIcon />, circle: <Circle
 const DIVIDER = <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />;
 
 export function PlotLookup() {
-  const { way, ask, owner } = useWorkspace();
+  const { way, ask, owner, spot } = useWorkspace();
   const { since, run } = useWaiting();
   /* `n` counts lookups, so each new answer gets a fresh result card even for the same place, and an
    * earlier save line or AI summary never shows under it (DR3-3); a save keeps the same `n`. */
@@ -263,13 +265,13 @@ export function PlotLookup() {
 
       <form
         hidden={way !== "circle"}
-        action={(form) =>
+        onSubmit={(event) => keepTyped(event, (form) =>
           lookUp({
             latitude: form.get("circle-latitude"),
             longitude: form.get("circle-longitude"),
             radiusMetres: form.get("circle-radius"),
-          })
-        }
+          }),
+        )}
         className={STRIP}
       >
         <label className={LABEL}>
@@ -291,7 +293,7 @@ export function PlotLookup() {
         )}
       </form>
 
-      <form hidden={way !== "file"} action={() => lookUp({ geojson: text })} className={STRIP}>
+      <form hidden={way !== "file"} onSubmit={(event) => keepTyped(event, () => lookUp({ geojson: text }))} className={STRIP}>
         <label className={`${LABEL} min-w-0 flex-1`}>
           Or paste a GeoJSON file, or choose one
           <textarea
@@ -335,6 +337,8 @@ export function PlotLookup() {
           onCancel={() => setCorners([])}
           onFinish={() => editor.current?.finish()}
           plot={looked}
+          /* The spot's lookup has no map of its own: it shares this one (review SPOT-1). */
+          spot={owner === "spot" ? spot : null}
           onDrawn={(shape, completed) => {
             setDrawn(shape);
             if (completed) {

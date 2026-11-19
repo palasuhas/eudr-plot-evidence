@@ -27,6 +27,13 @@
  *   ask
  *     A lookup asks as it starts and gets back its claim. Only the latest ask may claim the pane,
  *     so a slow answer to an older question never covers a newer one's (review CR5-1).
+ *   spot
+ *     The last spot looked up. PointLookup sets it and PlotLookup hands it to the one map, which
+ *     the two share, so the map zooms to a spot and pins it as it does a plot (review SPOT-1).
+ *   keepTyped
+ *     Every lookup form sends through it, not React's form `action`, which empties the boxes it
+ *     does not control once the action ends; so what a person typed stays beside the result
+ *     (review SPOT-2, PR19-2).
  *   LookUp
  *     The page's one loud button, the same for every way in (review P5D-4).
  *   closing, turn
@@ -48,12 +55,13 @@
  * → ./PlotLookup.tsx, ./PointLookup.tsx, ./CountryLookup.tsx, ../app/page.tsx, ../app/globals.css
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { CircleIcon, CloseIcon, FileCheckIcon, GlobeIcon, GlyphButton, OutlineIcon, PinIcon } from "./icons";
 import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
 import { announcer, Busy } from "./Waiting";
 import { CLOSE_RESULT, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN } from "@/lib/wording";
 import styles from "./LookupWorkspace.module.css";
+import type { Point } from "@/lib/geometry";
 
 export type Way = "draw" | "circle" | "file" | "spot" | "country";
 export type Owner = "plot" | "spot" | "country";
@@ -72,7 +80,10 @@ const Context = createContext<{
   turn: number;
   setOwner: (owner: Owner | null) => void;
   ask: () => (owner: Owner) => void;
-}>({ way: "draw", owner: null, turn: 0, setOwner: () => {}, ask: () => () => {} });
+  /* The last spot looked up, for the map that PlotLookup draws (review SPOT-1). */
+  spot: Point | null;
+  setSpot: (spot: Point | null) => void;
+}>({ way: "draw", owner: null, turn: 0, setOwner: () => {}, ask: () => () => {}, spot: null, setSpot: () => {} });
 
 export const useWorkspace = () => useContext(Context);
 
@@ -80,6 +91,7 @@ export const useWorkspace = () => useContext(Context);
 export function Workspace({ head, children }: { head: ReactNode; children: ReactNode }) {
   const [way, setWay] = useState<Way>("draw");
   const [pane, setPane] = useState<{ owner: Owner | null; turn: number }>({ owner: null, turn: 0 });
+  const [spot, setSpot] = useState<Point | null>(null);
   const setOwner = (owner: Owner | null) => {
     setPane(({ turn }) => ({ owner, turn: turn + 1 }));
     if (owner) {
@@ -100,7 +112,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
   };
 
   return (
-    <Context value={{ way, owner: pane.owner, turn: pane.turn, setOwner, ask }}>
+    <Context value={{ way, owner: pane.owner, turn: pane.turn, setOwner, ask, spot, setSpot }}>
       <main id="main" className={`workspace ${styles.workspace}`}>
         <div className={`area-head ${styles.head}`}>{head}</div>
         <fieldset className={`area-ways ${styles.ways}`}>
@@ -129,6 +141,14 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
     </Context>
   );
 }
+
+/** A lookup form's submit. Sent without React's form `action`, which empties every box it does not
+ *  control once the action ends, so the numbers or name a person typed stay where they typed them
+ *  beside the result (review SPOT-2). The browser's own `required` check still runs first. */
+export const keepTyped = (event: FormEvent<HTMLFormElement>, send: (form: FormData) => unknown) => {
+  event.preventDefault();
+  void send(new FormData(event.currentTarget));
+};
 
 /** The one "Look up": a submit button in a form, or a plain one given `onClick`. */
 export function LookUp({ since, disabled = false, onClick }: { since: number | null; disabled?: boolean; onClick?: () => void }) {
