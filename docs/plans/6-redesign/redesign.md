@@ -176,7 +176,7 @@ the shared pieces land first, the existing pages next, and the invented pages la
 4. **Saved plots and sign-in** when plan 4 has built them. Their look is this plan's; their
    function is plan 4's and plan 5's task 6.
 5. **The four new pages**, each after its words are approved.
-6. **The name and the logo**, whenever the owner has run the two prompts and chosen.
+6. **The name and the logo.** Use the [approved Deforest Lens kit](../../brand/final-brand-kit/index.html) for task 15.
 7. **The review**, last, with before-and-after screenshots at 1440 and 390 wide in both themes.
 
 ## Deliberately not in this plan

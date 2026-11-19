@@ -46,7 +46,7 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 | 12 | To-do: Next steps | blocked: its words, advice the owner approves (Q31) | — |
 | 13 | To-do: Settings | blocked: a plan of its own, and open question 4 | — |
 | 14 | To-do: Country overview | blocked: its words (Q32) and open question 3 | — |
-| 15 | The name and the logo | not started; the owner's first (checked 2026-11-16) | — |
+| 15 | The name and the logo | Name and kit approved 2026-11-19 | Logo integration in the app |
 | 16 | The review | blocked: task 7 is the owner's, and the review needs the owner on a real screen and phone | — |
 | 17 | The result labels | done, merged (PR #12, `9c269b4`) | a green label, a real screen, a person; see *Progress notes* |
 
@@ -440,10 +440,10 @@ owner approves its words and its source.
 
 ### 15. The name and the logo
 
-**This one is the owner's first.** Run
-[`prompt-app-names.txt`](../5-interface/chatgpt-design-brief/prompt-app-names.txt), choose a
-name, then run
-[`prompt-logo-kit.txt`](../5-interface/chatgpt-design-brief/prompt-logo-kit.txt) with it.
+The owner approved Deforest Lens and the [final logo kit](../../brand/final-brand-kit/index.html).
+Use Pine & rose for light mode and Night moss for dark mode. The original
+[naming prompt](../../archive/brand/early-brief/prompt-app-names.txt) and
+[logo brief](../../archive/brand/early-brief/prompt-logo-kit.txt) are archived.
 
 **Done when** the chosen name and mark are in the rail, the page titles and the favicon, and
 nowhere does the old name show to a visitor.

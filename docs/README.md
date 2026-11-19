@@ -73,6 +73,8 @@ record for a rule. Read it for the argument, not for the rule.
 
 | | |
 |---|---|
+| [Approved brand guide](brand/final-brand-kit/index.html) · [Download the kit](brand/final-brand-kit.zip) | Deforest Lens uses Pine & rose in light mode and Night moss in dark mode. Both marks have a lower-left glow and a transparent parcel cutout. |
+| [Brand design archive](archive/brand/) | Earlier logo studies, naming and design prompts, comparison boards, and superseded kits. |
 | [`screenshots/`](screenshots/README.md) | The app as built, one folder per body of work. The design is judged against these, not against the mockups. None here yet: each plan files its own, such as [`plans/6-redesign/screenshots/`](plans/6-redesign/screenshots/). |
 
 ## "Where does this number come from?"

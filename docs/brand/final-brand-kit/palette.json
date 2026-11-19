@@ -1,0 +1,48 @@
+{
+  "glow": {
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "cx": 5,
+    "cy": 18,
+    "r": 22,
+    "offsets": [
+      0,
+      0.35,
+      0.72,
+      1
+    ]
+  },
+  "support": {
+    "shell": "#FCF9F5",
+    "shellShade": "#EFE7DC",
+    "hullBrown": "#7B5C35",
+    "skinRose": "#8B4757",
+    "kernelGreen": "#B9BB72"
+  },
+  "light": {
+    "name": "Pine & rose",
+    "canvas": "#FAFAF7",
+    "wordmark": "#2E1E22",
+    "stops": [
+      "#AA8083",
+      "#85696D",
+      "#495F57",
+      "#294A42"
+    ]
+  },
+  "dark": {
+    "name": "Night moss",
+    "canvas": "#171410",
+    "wordmark": "#F0E6E8",
+    "stops": [
+      "#859164",
+      "#60715B",
+      "#405650",
+      "#233744"
+    ]
+  }
+}

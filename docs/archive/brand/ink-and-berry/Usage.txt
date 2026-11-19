@@ -1,0 +1,9 @@
+Deforest Lens | Original parcel D
+Use the horizontal signature on a shell background. The standalone D is the favicon and the social avatar. The negative-space polygon should show the background. Use the neutral ink lockup in the app rail and on printed evidence sheets; use the reversed version on charcoal.
+Public Sans 700, tracking -0.022 em for the wordmark. Use 400 for body text and 600 for labels. SVG wordmarks embed the Latin font. The mark is a filled compound path on a 24-unit grid, without a stroke.
+Suggested minimum sizes: standalone D 16 px; horizontal signature 132 px wide; stacked signature 108 px wide. Allow clear space equal to one quarter of the D height. Preserve aspect ratio and the original aperture; avoid arbitrary recolors, photographs directly behind the mark, and approval ticks.
+Signature gradient: Ink #243952 to Berry #A44562, left to right. These are the selected brand colors from the logo exploration.
+Photo-study palette: shell #FCF9F5, panel #F5F0E8, shell shade #EFE7DC, hull brown #7B5C35, skin rose #8B4757, text ink #2E1E22. Dark ground #171410; reversed lettering #F0E6E8. Keep the page predominantly shell-family; use rose in small amounts. The project's five-photo study measured about 93% shell/brown to 7% skin. The study's original plum-to-brown gradient is distinct from the selected logo gradient.
+The board is an illustrative mockup. Use the SVG masters and these hex values for reproduction.
+
+Kernel green #B9BB72 is a supporting brand field sampled from a 12 by 12 pixel patch at (788,353) in kernel-reference.jpg. Use dark lettering on this field. Photo: Scott Bauer, USDA ARS, ARS Pistachio.jpg (public domain). The photographic scene on the board is generated from the project references.

@@ -8,6 +8,11 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- The owner approved the [Deforest Lens brand kit](brand/final-brand-kit/index.html) on
+  2026-11-19. Pine & rose is for light mode and Night moss for dark mode. Both marks use a
+  lower-left glow and a transparent parcel cutout. App integration is tracked in
+  [plan 6, task 15](plans/6-redesign/redesign-tasks.md#15-the-name-and-the-logo).
+
 - **Deforest Lens v1 is live** at https://eudr-plot-evidence.vercel.app, from `main`: plan 4 through
   [PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9) at `4201094` and
   [PR #11](https://github.com/palasuhas/eudr-plot-evidence/pull/11) at `51a80e1` (2026-11-19),
