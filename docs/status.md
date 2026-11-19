@@ -36,8 +36,8 @@ is in [`archive/status.md`](archive/status.md).
   slides on `task/finish/25-presentation` were renamed the same day; the private "Inside S3"
   artifact and the atlas's project section still say S3.
 - **Live:** Vercel reported its deployment of `e5a995d` (PR #14, after PR #13 at `5476923`)
-  complete on 2026-11-19; nobody has opened it, and its bot challenge answers scripted requests with
-  429, so whether production now runs it is not verified. Before that, production ran `4201094`'s app code, and the commits
+  complete on 2026-11-19. Production runs `0f19f6c`, today's `main` (Vercel's status on the commit,
+  2026-11-19), `/api/health` answers 200, and the owner looked at the live site the same evening. Before that, production ran `4201094`'s app code, and the commits
   between changed only docs and task 24's two live check scripts. The live checks passed on 2026-11-19 (`/setup-check` shows
   `production`, task 19's full browser run, pictures, plot and spot lookups, all six rate limits, a
   restart of production's compute). Vercel's Bot Protection is on **Challenge**, so scripted
@@ -137,7 +137,7 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 | Rank | Task | Why it sits here |
 |---|---|---|
 | 1 | The presentation (plan 4, task 25) | Graded, with a hard deadline; everything else feeds it. |
-| 2 | A quick look at the live site | One minute; confirms what the presentation will show. |
+| 2 | A quick look at the live site | Done: the owner checked it, 2026-11-19. |
 | 3 | Ask the course about the repo's home and Vercel's free plan (plan 1) | The answer may change where Deforest Lens is submitted, and replies take days. |
 | 4 | The name and the logo (plan 6, task 15) | They go on the slides, the showcase page and the app. |
 | 5 | The model menu (plan 8) | Done: merged through PR #13, 2026-11-19. |
