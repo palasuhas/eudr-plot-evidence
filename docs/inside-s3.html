@@ -516,7 +516,7 @@ footer p{max-width:72ch}
         <button class="key svc warn" data-tip="New since launch: the Neon tool is signed in as the owner. It can see both the practice database and the live one (checked on 19 November 2026)."><svg class="i hang"><use href="#i-key"/></svg>Neon<small>signed in as owner</small></button>
         <button class="key svc" data-tip="A practice copy of the database, filled with test data only. Its most powerful logins sit in the key box."><svg class="i hang"><use href="#i-key"/></svg>Practice database<small>test data only</small></button>
         <button class="key svc" data-tip="The forest-map and satellite servers, reached with the keys in the key box."><svg class="i hang"><use href="#i-key"/></svg>Map servers<small>via the key box</small></button>
-        <button class="key none warn" data-tip="The live database's own key is not on the laptop: it was pasted in for launch and removed afterwards. But the Neon tool is signed in as the owner and can see the live database, so this is no longer a true lock. Not tried: whether the tool would hand out a working key."><span class="kn" id="m-nokey"><svg class="i hang"><use href="#i-key"/></svg><svg class="i lk"><use href="#i-unlock"/></svg>Live database<small>no key in the box</small></span><span class="hand">but the Neon tool reaches it</span></button>
+        <button class="key none warn" data-tip="The live database's own key is not on the laptop: it was pasted in for launch and removed afterwards. But the Neon tool is signed in as the owner and can see the live database, so this is no longer a true lock. Plan 7's task 11 closes it again. Not tried: whether the tool would hand out a working key."><span class="kn" id="m-nokey"><svg class="i hang"><use href="#i-key"/></svg><svg class="i lk"><use href="#i-unlock"/></svg>Live database<small>no key in the box</small></span><span class="hand">but the Neon tool reaches it</span></button>
       </div>
     </div>
   </section>
@@ -540,7 +540,7 @@ footer p{max-width:72ch}
         <label><input type="radio" name="act" id="act-7" data-f="pg" data-p="pgl" data-why="GitHub accepts it today: the main branch has no rule." checked>overwrite or delete the main branch</label>
         <label><input type="radio" name="act" id="act-8" data-f="pg" data-p="pg" data-why="The GitHub tool is signed in as the owner, so GitHub accepts it.">merge a pull request</label>
         <label><input type="radio" name="act" id="act-9" data-f="pg" data-p="pgl" data-why="The Vercel tool is signed in as the owner.">publish with the Vercel tool</label>
-        <label><input type="radio" name="act" id="act-10" data-f="pg" data-p="pg" data-open data-why="The Neon tool is signed in as the owner and can see the live database." data-why-p="Plan 7 does not cover the Neon tool yet, so this stays as it is today.">change the live database</label>
+        <label><input type="radio" name="act" id="act-10" data-f="pg" data-p="pgl" data-open data-why="The Neon tool is signed in as the owner and can see the live database.">change the live database</label>
       </fieldset>
       <div class="run" id="run">
         <span class="ball" id="ball" aria-hidden="true"><svg class="i"><use href="#i-robot"/></svg></span>
@@ -556,7 +556,7 @@ footer p{max-width:72ch}
       </div>
     </div>
     <p class="lesson"><span id="m-lesson">Only a lock still holds when everyone slips.</span></p>
-    <p class="hint">Today none of these ten actions is behind a lock. After plan 7, two are.</p>
+    <p class="hint">Today none of these ten actions is behind a lock. After plan 7, three are.</p>
   </section>
 
   <section aria-labelledby="h-fix">
@@ -576,7 +576,7 @@ footer p{max-width:72ch}
       <li><button class="fix" data-tip="A rule against reading the key box would not stop a script that opens it. So plan 7 first tries out what a block really stops, then the owner decides. Tasks 1 and 7."><span class="id">A3</span><b>Read the key box</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini n">?</i></span></span><span class="v no">Open question</span></button></li>
       <li><button class="fix" data-tip="The practice key can change any practice table, but it opens nothing real, and database changes need it."><span class="id">A4</span><b>Keep the practice database key</b><span class="moves"></span><span class="v no">Checked · no action</span></button></li>
       <li><button class="fix" data-tip="The live database's owner key was pasted in for launch and removed from the key box afterwards. Plan 7 adds an automatic check that it stays gone. Task 8, not started."><span class="id">A5</span><b>Remove the launch key from the laptop</b><span class="moves"></span><span class="v yes">Done · check to come</span></button></li>
-      <li><button class="fix" data-tip="Since launch, the Neon tool on the laptop is signed in as the owner and can see the live database. Plan 7 was written before that and has no task for it. Signing the tool out when it is not needed would close the lock again."><span class="id">New</span><b>The Neon tool reaches the live database</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span></span><span class="v bad">Not in the plan</span></button></li>
+      <li><button class="fix" data-tip="Since launch, the Neon tool on the laptop is signed in as the owner and can see the live database. The owner added this to plan 7 on 19 November: the tool must stop reaching the live database when it is not needed, either by signing it out or by giving it a smaller key. Task 11, the owner's."><span class="id">P7D-11</span><b>The Neon tool reaches the live database</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i></span></span><span class="v you">Added 19 Nov · not started</span></button></li>
     </ul>
   </section>
 
