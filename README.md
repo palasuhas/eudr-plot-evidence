@@ -7,6 +7,9 @@ This app shows what public forest maps and satellite pictures say about a farm p
 2020, and checks the plot file against the EU's format rules. Every number traces to a public source,
 and nothing on screen reads as a verdict.
 
+**Live at https://eudr-plot-evidence.vercel.app.** How each requirement of the course brief was met
+is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
+
 **Summary.**
 
 - A plot drawn on a map, given as a circle around a point, or pasted or uploaded as GeoJSON is
@@ -31,6 +34,54 @@ and nothing on screen reads as a verdict.
   on the app's own sources page, `/method`.
 - Sample plot files and a spreadsheet to try the app by hand are in [`samples/`](samples/README.md),
   each with what it should show.
+
+## How it meets the course brief
+
+The course rubric is omitted from the publication copy. The project capabilities and their implementation references follow.
+
+| What Deforest Lens does | Where to see it |
+|---|---|
+| Gather the public map evidence an EUDR plot file needs, and check the file against the EU's format rules | The Purpose above; [`docs/presentation.md`](docs/presentation.md) |
+| Reads three outside sources on the server: JRC's 2020 forest map, Hansen's tree cover loss map and Copernicus Sentinel-2 pictures. The Copernicus key never reaches the browser | `src/lib/sources/`, each file marked `server-only` |
+| Three helpers through OpenRouter: explain a file's errors, find a spreadsheet's location columns, sum up a plot. The person picks the model (Gemma 4 or GPT-6 Luna) | `src/lib/ai.ts`, `src/lib/ai-models.ts`, `src/app/api/ai/` |
+| A map workspace with a result pane and a printable evidence sheet. A signed-in person saves a plot, and every lookup of it is kept as a dated result | `/`, `/check`, `/plots`; `db/migrations/` |
+| A nightly job backs the database up to Cloudflare R2 and then erases accounts unused for 12 months. It runs on GitHub Actions, not the `schedule` skill, because a scheduled call must never go through the app to the database | [`.github/workflows/backup.yml`](.github/workflows/backup.yml) |
+| Deployed on Vercel in Frankfurt; security scans before every merge to `main`, keys only in Vercel and `.env.local` | The live address above; [plan 4's task 23](docs/plans/4-finish/finish-tasks.md#task-23-security-scan-and-the-reviewed-pull-request) |
+
+| How it is met | Where to see it |
+|---|---|
+| Live on Vercel, from `main`. Lookups work without an account | https://eudr-plot-evidence.vercel.app |
+| One workspace with a map and a reading pane, built in two planned rounds and reviewed page by page against the web interface guidelines | [plan 5](docs/plans/5-interface/interface.md), [plan 6](docs/plans/6-redesign/redesign.md), their `screenshots/` folders |
+| This file: goal, problem and how it works at the top | — |
+| Every change came from a written plan and task list, run by Claude Code sessions the owner directed and, at times, left to run unattended | [`docs/plans/`](docs/plans/README.md) |
+| Next.js 16 with Better Auth; Neon Postgres in place of Supabase (the owner's choice, below) with row-level security forced on every table | [*Accounts, the database and deleting your data*](#accounts-the-database-and-deleting-your-data) |
+| Vercel, with separate production, preview and local databases | [*Three environments, three databases*](#three-environments-three-databases) |
+| All four, each named with where it was used | [*How it was built*](#how-it-was-built) |
+| Every plan reached `main` through a pull request reviewed by subagents; each finding and its fix is recorded with an id | [*How it was built*](#how-it-was-built); the review sections of each plan's task list |
+| Keys live only in `.env.local` (ignored by git) and Vercel; code that holds one is marked `server-only` | [`.env.example`](.env.example) lists the names without values |
+| Forced on every table; the app's database role cannot bypass it. A check proves two people cannot read, change or delete each other's plots | `scripts/row-rules-check.mjs`; [`docs/evaluation.md`](docs/evaluation.md#row-security-and-delete-my-data) |
+| The Next.js and Vercel scanners, a database audit and a diff review ran over the whole of plan 4 before it shipped. Nothing was Critical or High; every finding was fixed or decided by the owner | [plan 4's task 23](docs/plans/4-finish/finish-tasks.md#task-23-security-scan-and-the-reviewed-pull-request) |
+| Every AI answer carries a visible "AI-generated" label and its model's name, on screen and on the printed sheet | `src/components/AiText.tsx` |
+| A button on the account page deletes the person's files, account, plots and results; tested on the live site | `/account`; [`/privacy`](src/app/privacy/page.tsx); [`docs/evaluation.md`](docs/evaluation.md#row-security-and-delete-my-data) |
+| The outline uses SCR for the order and a SMART goal | [`docs/presentation.md`](docs/presentation.md) |
+| Ten plots with known answers agree with both map makers' own viewers; the EU's example files read as its rules predict | [`docs/evaluation.md`](docs/evaluation.md) |
+
+One limit is deliberate: **the AI never finds, counts or judges anything.** Code makes every map
+reading and finds every file error; the AI only rewords what code found, holds no digits, and is
+labelled "AI-generated" with its model's name. A tool that people may show to an EU authority cannot
+let a language model invent a hectare figure.
+
+### Project choices
+
+- **Neon instead of Supabase.** The owner chose Neon in a written brief of 2026-11-05, kept in
+  [`docs/2_Suhas's Briefs/`](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md). Sign-in, row-level
+  security and file storage are all still there, built on Neon, Better Auth and Neon's storage.
+- **MCP was used sparingly, by rule.** The project sends one-off work through the command line
+  (`gh`, `npx`, the Vercel and Neon CLIs) and keeps MCP tools for repeated work or work that reacts to
+  the screen. The external sources are read by the app's own server code, not an MCP server.
+- **The pull requests live in the development repository,** `palasuhas/eudr-plot-evidence`, which is
+  private. Their reviews are also written into each plan's task list, so they can be read from this
+  repository.
 
 ## Running it
 
