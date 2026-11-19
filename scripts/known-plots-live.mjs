@@ -150,10 +150,12 @@ for (const plot of plots) {
   const viewerYears = Object.entries(h).filter(([k]) => +k >= 2021).sort((a, b) => b[1] - a[1])
   const viewerMain = viewerYears.length ? +viewerYears[0][0] : null
   const outside = plot.box[3] > 80
+  const noLand = !h['no loss'] && !Object.keys(h).some((k) => +k > 0)
   const checks = {
     forest2020: outside ? s3Forest === null : s3Forest !== null && Math.abs(s3Forest - j.forest) <= 0.1,
-    // Inside the maps S3 must give a loss answer; "Not available" on both sides is not agreement (PR11-1).
-    lossSince2021: outside ? s3Loss === null : s3Loss !== null && (s3Main !== null) === (viewerMain !== null),
+    // Inside the maps S3's "Not available" agrees only where the viewer shows no land at all, as at
+    // sea (KP08); over land it must give a loss answer (PR11-1).
+    lossSince2021: outside ? s3Loss === null : s3Loss === null ? noLand : (s3Main !== null) === (viewerMain !== null),
     mainYear: s3Main === viewerMain,
   }
   const agree = Object.values(checks).every(Boolean)
