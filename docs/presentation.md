@@ -1,6 +1,6 @@
 # The presentation
 
-*Written 2026-11-19 and approved by the owner the same day, with the SMART goal kept. Plan 4, task 25, step 2. The slides are in [`../presentation/slides.md`](../presentation/slides.md).*
+*Written 2026-11-19 and approved by the owner the same day, with the SMART goal kept. Plan 4, task 25, step 2. The slides are [`../presentation/deforest-lens.pptx`](../presentation/deforest-lens.pptx), built by [`../presentation/build-deck.cjs`](../presentation/build-deck.cjs).*
 
 **Purpose.** The capstone ends with a ten-minute presentation and five minutes of questions. This
 outline is what the slides will be made from, so every number on a slide is here first, with where
