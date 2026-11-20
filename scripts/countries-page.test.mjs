@@ -10,6 +10,7 @@
  *
  *   - The page itself does not wait for the address's search and page number.
  *   - The one component that does is drawn inside a Suspense boundary.
+ *   - The same holds for each country's own page, whose country code is read there too.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -19,17 +20,23 @@
  *   the promise to a child under <Suspense> and awaits it there. This reads the source, as
  *   shared-pieces.test.mjs does, because the insight shows only in a running dev server.
  *
- * → ../src/app/countries/page.tsx
+ *   On /countries/[code] the code is read under Suspense as well, because partialPrefetching is
+ *   on. An unknown code is answered with a 404 by src/proxy.ts, using isCountry, whose agreement
+ *   with lookupCountry is checked in countries.test.mjs.
+ *
+ * → ../src/app/countries/page.tsx, ../src/app/countries/[code]/page.tsx, ../src/proxy.ts
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-const SOURCE = readFileSync(path.resolve(import.meta.dirname, '../src/app/countries/page.tsx'), 'utf8')
+const read = (file) => readFileSync(path.resolve(import.meta.dirname, '../src/app', file), 'utf8')
+const SOURCE = read('countries/page.tsx')
+const DETAIL = read('countries/[code]/page.tsx')
 
 /** The body of `function NAME(` up to the next top-level function, or ''. */
-const body = (name) => new RegExp(`function ${name}\\(([\\s\\S]*?)(?=\\n(?:export |async )?function |$)`).exec(SOURCE)?.[1] ?? ''
+const body = (name, source = SOURCE) => new RegExp(`function ${name}\\(([\\s\\S]*?)(?=\\n(?:export |async )?function |$)`).exec(source)?.[1] ?? ''
 
 test('the page shell does not wait for the address, and the list that does sits under Suspense', () => {
   const page = body('Countries')
@@ -38,4 +45,14 @@ test('the page shell does not wait for the address, and the list that does sits 
   assert.doesNotMatch(page, /await searchParams/, 'the page itself must not wait for ?q= and ?page=')
   assert.match(list, /await searchParams/, 'the list is the part that reads them')
   assert.match(page, /<Suspense fallback=\{.*\}>\s*<Directory searchParams=\{searchParams\} \/>\s*<\/Suspense>/)
+})
+
+test('a country page does not wait for its code or the back link, and the part that does sits under Suspense', () => {
+  const page = body('Country', DETAIL)
+  const entry = body('Entry', DETAIL)
+  assert.ok(page && entry, 'both the page and its Entry are found')
+  assert.doesNotMatch(page, /await (params|searchParams)/, 'the page itself must not wait for the address')
+  assert.match(entry, /await params/)
+  assert.match(entry, /await searchParams/)
+  assert.match(page, /<Suspense fallback=\{.*\}>\s*<Entry params=\{params\} searchParams=\{searchParams\} \/>\s*<\/Suspense>/)
 })

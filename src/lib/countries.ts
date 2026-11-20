@@ -94,6 +94,9 @@ const INDEX = (() => {
 const unknown = (name: string) =>
   `Deforest Lens does not recognise "${name.slice(0, 60)}" as a country. Please check the spelling, or use the country's English name.`
 
+/** Whether a name or code names a country lookupCountry knows, without building its answer. */
+export const isCountry = (input: string) => INDEX.has(normalise(input))
+
 export function lookupCountry(input: unknown): { answer: CountryAnswer } | { error: string } {
   const name = typeof input === 'string' ? input.trim() : ''
   if (!name) return { error: 'Please type a country name, such as Ghana.' }

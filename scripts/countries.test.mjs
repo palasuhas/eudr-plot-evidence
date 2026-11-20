@@ -23,7 +23,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { countryDirectory, lookupCountry } from '@/lib/countries'
+import { countryDirectory, isCountry, lookupCountry } from '@/lib/countries'
 import { POST } from '@/app/api/country/route'
 import data from '../src/lib/countries-data.json' with { type: 'json' }
 
@@ -114,4 +114,13 @@ test('country figures include every 30% threshold area named for each country in
   assert.equal(answer('CHN').hansen.at(-1).loss, 650785)
   assert.equal(answer('IND').hansen.at(-1).loss, 128635)
   assert.equal(answer('PAK').hansen.at(-1).loss, 115)
+})
+
+test('the request filter (isCountry) agrees with lookupCountry, for every code and for names', () => {
+  const known = [...Object.keys(data.countries), 'ghana', 'civ', "Côte d'Ivoire", ' GHA ']
+  for (const name of known) assert.equal(isCountry(name), 'answer' in lookupCountry(name), name)
+  for (const name of ['ZZZ', 'Atlantis', '-', 'not-found', '']) {
+    assert.equal(isCountry(name), false, name)
+    assert.ok('error' in lookupCountry(name), name)
+  }
 })
