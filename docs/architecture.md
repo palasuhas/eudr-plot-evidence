@@ -87,6 +87,7 @@ flowchart TB
     lookup --> hansen
     pictures --> sentinel
     basemap --> ofm
+    basemap --> jrc
     lookup -.-> tmf
 
     classDef person fill:#F1EFE8,stroke:#888780,color:#2C2C2A
@@ -108,7 +109,8 @@ flowchart TB
 - **The map servers still see roughly where the plot is.** That is the price of reading them. The
   owner allowed three on 2026-11-13: JRC, Copernicus and the host of the Hansen loss tiles; Element
   84 is never used. The background map comes through Deforest Lens's own relay, so OpenFreeMap learns which
-  areas are viewed but never the visitor (owner, 2026-11-13).
+  areas are viewed but never the visitor (owner, 2026-11-13). The optional 2020 forest layer over a
+  looked-up plot reaches JRC through the same relay, tile by tile, never with the outline (PR #33).
   → [`plans/3-plot-lookup/plot-lookup.md`](plans/3-plot-lookup/plot-lookup.md#settled-on-2026-11-13)
 - **The file check and spreadsheet routes call nothing outside the app** (plan 4, tasks 11 and 13).
   They read the person's file on the server, check it against the rules in `src/lib/eu-file-rules.ts`
@@ -164,7 +166,7 @@ flowchart TB
         bucket("Private storage bucket<br/>Each saved result's plot file")
     end
 
-    openrouter("OpenRouter<br/>Model behind the three AI jobs")
+    openrouter("OpenRouter<br/>Model behind the four AI jobs")
     r2("Cloudflare R2, owner's bucket<br/>Nightly backups, kept 30 days")
 
     person --> auth
@@ -230,7 +232,7 @@ the firewall. **GET** only fetches; **POST** sends something in, such as a coord
 | `/api/file-check` | POST | File check page | No | Yes |
 | `/api/spreadsheet` | POST | File check page | No | Yes |
 | `/api/country` | POST | Look-up page | No, built-in data | No |
-| `/api/basemap/...` | GET | The map on the page | OpenFreeMap | No |
+| `/api/basemap/...` | GET | The map on the page | OpenFreeMap; JRC for the forest layer | No |
 | `/api/health` | GET | An uptime check | No | No |
 
 - **The code for each is in `src/app/api/<name>/route.ts`,** and the pages in `src/app/`.
