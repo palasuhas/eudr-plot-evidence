@@ -263,7 +263,7 @@ and `CLAUDE.md` already pulls it in (owner, 2026-11-20).
 **Why.** Sessions sharing one folder share one set of files and one staging area. On 2026-11-20 the
 main folder held 65 uncommitted changes on `main` and sat 23 commits behind GitHub. Neither running
 session had made them. 31 files were identical to the tip of some branch, mostly Codex's, and 34
-matched no branch at all, so nobody could say which were finished, which were stale copies and
+matched none of the twelve branches compared, so nobody could say which were finished, which were stale copies and
 which existed nowhere else. Checking the branch at commit time
 ([`#a-shared-checkout-has-one-head`](#a-shared-checkout-has-one-head)) stops a commit landing on
 the wrong branch. It does not stop a test running against a mix of changes that no pull request
@@ -280,7 +280,8 @@ it the first time. Waiting for a hand copy per task would have made the rule too
 **Cost.** Each worktree needs its own `npm install` and its own port, and takes disk space. A
 written rule binds only an agent that reads it. A guard that refuses a code commit from the main
 folder is left to [plan 7's commit check](../plans/7-agent-fences/agent-fences-tasks.md#3-the-commit-check-on-the-laptop)
-(owner, 2026-11-20). The 65 changes were listed for the owner, not cleaned up.
+(owner, 2026-11-20). The 65 changes were saved the same day on the branch
+`salvage/codex-main-folder-2026-11-20`, and the main folder was reset to `main`.
 
 ## A task's progress is written into its task list, before it merges
 

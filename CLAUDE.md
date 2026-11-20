@@ -52,7 +52,8 @@ later instruction in the same session.
 - Never run a command that writes to the production database.
 - Nothing happens on the owner's behalf. The owner creates every account, project, branch, role and
   key, and pastes every key into `.env.local` and Vercel. The session writes the step-by-step and a
-  check for each step.
+  check for each step. One exception (owner, 2026-11-20): a session may copy `.env.local` from the main
+  folder into its own worktree on this laptop, without opening or printing it. → [`process.md`](docs/decisions/process.md#each-task-gets-its-own-worktree)
 - Connection strings and keys live only in `.env.local` and Vercel's environment variables. Never in
   the repo, never in browser code.
 
