@@ -24,7 +24,7 @@
 | 10 | Intake lookups use the map-layout cache (PR29-C7) | Open | — |
 | 11 | Production eraser schedule (PR29-S3) | Open, blocks a production release | — |
 
-**Merged switched off (owner, 2026-11-20).** The plan merged into `main` with `EVIDENCE_INTAKE_ENABLED` unset in production, so every intake route answers `unavailable`. Migration `0010_evidence_intake.sql` is not on production; the owner applies it when switching the feature on, after task 11.
+**Merged switched off (owner, 2026-11-20).** The plan merged into `main` as `3a475a4` ([PR #29](https://github.com/palasuhas/eudr-plot-evidence/pull/29)). Every intake route answers `unavailable` unless `EVIDENCE_INTAKE_ENABLED` is `1`; nobody has checked that Vercel's production settings leave it unset. Migration `0010_evidence_intake.sql` is not on production; the owner applies it when switching the feature on, after task 11.
 
 - **Task 9:** match supplier text against `src/lib/countries.ts`'s own names and aliases, so "Ivory Coast", "Cote d'Ivoire" and "DR Congo" are found, and drop `src/lib/intake-country-codes.json`.
 - **Task 10:** key the GFC2020 and Hansen file-layout cache on the file address, so intake lookups reuse it.
