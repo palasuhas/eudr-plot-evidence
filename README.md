@@ -10,9 +10,9 @@ and nothing on screen reads as a verdict.
 **Live at https://eudr-plot-evidence.vercel.app.** How each requirement of the course brief was met
 is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 
-![The Look up a plot page: a world map with tools to draw a boundary, drop a circle, upload GeoJSON, look up a single location or open the country overview](docs/images/lookup-page.png)
+![The Look up a plot page: a world map under a menu of lookup methods and the drawing tools, with the sidebar on the left](docs/images/lookup-page.png)
 
-*The Look up a plot page (`/lookup`) in light mode, 2026-11-20, at 1440 × 900, from a production build of `main` with PRs #21 to #23.*
+*The Look up a plot page (`/lookup`) in light mode, 2026-11-20, at 1440 × 900, from a production build of `main` with PRs up to #35, in the default Paper and moss palette.*
 
 **Summary.**
 
