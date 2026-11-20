@@ -1,0 +1,23 @@
+# Approved desktop mockups
+
+Suhas approved these four Deforest Lens screens on 20 November 2026. Each label identifies the image directly beneath it.
+
+## DL-01 · Homepage
+
+![DL-01. The homepage with an illustrated field boundary and a link to plot lookup.](DL-01-homepage.png)
+
+## DL-02B · Side-by-side lookup with AI chat
+
+![DL-02B. A method dropdown and drawing toolbar above the map, plot chat underneath, and evidence on the right.](DL-02B-side-by-side-ai-chat.png)
+
+DL-02B carries forward the map and evidence panel from the [earlier DL-02 concept](../lookup-mockups/DL-02-side-by-side.png). It uses DL-03’s compact controls and adds the conversation beneath the map.
+
+## DL-03 · Wide-map lookup
+
+![DL-03. Top navigation, drawing controls, a full-width map, and a horizontal row of measurements, sources, and actions.](DL-03-lookup-wide-map.png)
+
+The lookup offers a switch between the sidebar and wide-map views.
+
+## DL-04 · Check a plot file
+
+![DL-04. The approved light-background file-check screen with five sample plots.](check-a-plot-file-desktop.png)
