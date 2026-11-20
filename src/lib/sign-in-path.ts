@@ -18,8 +18,8 @@
  *   ownPath: a list of pages, not a list of dangers
  *     The first version parsed the value and refused other origins, and the review found that
  *     "/.//evil.example" came back as "//evil.example", which a browser opens as another site
- *     (PR14-SEC-1). So the answer is now one of four page shapes, rebuilt from a match: the lookup
- *     page, My plots, a saved plot (by its id, with an optional result id) and the account page.
+ *     (PR14-SEC-1). The accepted destinations are the lookup, My plots, a saved plot (by its id,
+ *     with an optional result id), Settings and the account page.
  *     Ids are UUIDs, as the database makes them (db/migrations/0001_first.sql). OWASP's
  *     Unvalidated Redirects cheat sheet recommends exactly this: an allow-list of destinations.
  *   Browser-safe: no `server-only`, because the rail builds signInHref in the browser.
@@ -30,7 +30,7 @@
  */
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
-const PAGE = new RegExp(`^(/lookup|/plots|/account|/plots/${UUID}(\\?result=${UUID})?)$`, 'i')
+const PAGE = new RegExp(`^(/lookup|/plots|/account|/settings|/plots/${UUID}(\\?result=${UUID})?)$`, 'i')
 
 export function ownPath(next: unknown): string {
   return typeof next === 'string' && PAGE.test(next) ? next : '/lookup'

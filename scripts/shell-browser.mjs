@@ -16,6 +16,8 @@
  *     filled button at a time, the rail is reached by Tab alone, a glyph's name shows on keyboard focus
  *     without taking focus, and the footer note opens beside its button and closes on Escape.
  *   - The theme switch (plan 6, task 2): each of its glyphs is reached by Tab, and Enter applies one.
+ *   - Settings (review PR26-2): opens over the page at both widths, its theme choice agrees with
+ *     the corner switch, Escape and Back keep the page's unfinished work, a direct link closes.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -201,6 +203,46 @@ async function checkAccountDialog(page, base, key, width) {
   console.log(`ok   ${width}px: sign-in preserves unfinished work through account switching, Escape, backdrop and browser Back; a direct link closes to the lookup`)
 }
 
+/** Settings (review PR26-2): opens over the page from the rail or the phone menu, its theme
+ *  choice agrees with the corner switch, Escape and Back return to the unfinished page, and a
+ *  direct visit closes to the lookup. Signed out; the password change is in sign-in-check.mjs. */
+async function checkSettingsDialog(page, base, key, width) {
+  await page.resize(width, width < 768 ? 740 : 900)
+  await page.go(`${base}/countries`)
+  await page.run(`document.querySelector('input[name=q]').value = 'Ghana'`)
+  const dialog = 'dialog:modal[aria-label=Settings]'
+  async function openSettings() {
+    if (width < 768) {
+      await page.run(`document.querySelector('button[aria-label=Pages]').click()`)
+      await page.wait(`document.querySelector('[data-drawer]:popover-open') && !document.querySelector('[data-drawer]').getAnimations().some(a => a.playState === 'running')`)
+    }
+    await page.run(`document.querySelector('${width < 768 ? '[data-drawer]' : '[data-rail]'} a[href="/settings"]').click()`)
+    await page.wait(`location.pathname === '/settings' && document.querySelector('${dialog} [aria-label="Colour theme"]')`)
+    assert.ok(await page.run(`document.activeElement.closest('${dialog}') !== null && !!document.querySelector('${dialog} h2')`), 'focus enters Settings, headed one level down')
+  }
+  async function returned() {
+    await page.wait(`location.pathname === '/countries' && !document.querySelector('dialog:modal')`)
+    assert.equal(await page.run(`document.querySelector('input[name=q]').value`), 'Ghana', 'the unfinished search survives Settings')
+  }
+  await openSettings()
+  await page.run(`[...document.querySelectorAll('${dialog} [aria-label="Colour theme"] button')].find(b => b.textContent.trim() === 'Dark').click()`)
+  await page.wait(`document.documentElement.dataset.theme === 'dark'`, { timeout: 3000 })
+  await page.wait(`document.querySelector('[data-theme-corner] button[aria-pressed=true]')?.getAttribute('aria-label') === 'Dark'`)
+  await key('Escape', 'Escape', 27)
+  await returned()
+  assert.equal(await page.run(`document.documentElement.dataset.theme`), 'dark', 'the theme chosen in Settings stays after closing')
+  await openSettings()
+  await page.run('history.back()')
+  await returned()
+  await page.run(`localStorage.removeItem('eudr:theme')`)
+  await page.go(`${base}/settings`)
+  await page.wait(`document.querySelector('${dialog} h1')`)
+  await page.run(`document.querySelector('${dialog} button[aria-label*="Close" i]').click()`)
+  await page.wait(`location.pathname === '/lookup' && !document.querySelector('dialog:modal')`)
+  assert.deepEqual(await page.run('window.__errors'), [], 'opening and closing Settings')
+  console.log(`ok   ${width}px: Settings opens over the page, its theme choice agrees with the corner, Escape and Back keep unfinished work; a direct link closes to the lookup`)
+}
+
 await withServer(
   async (base) => {
     await withChrome(
@@ -277,7 +319,7 @@ await withServer(
             errors: window.__errors,
           })`)
           assert.deepEqual(frame.errors, [], `${address}: script errors`)
-          assert.deepEqual(frame.rail, ['Deforest Lens', 'Look up a plot', 'Check a plot file', 'Country overview', 'Sources and method', 'Next steps', 'About', 'Sign in'], `${address}: the rail (signed out)`)
+          assert.deepEqual(frame.rail, ['Deforest Lens', 'Look up a plot', 'Check a plot file', 'Country overview', 'Sources and method', 'Next steps', 'About', 'Settings', 'Sign in'], `${address}: the rail (signed out)`)
           assert.equal(frame.current, label, `${address}: the current page is not marked`)
           assert.ok(frame.inPane, `${address}: the page is not inside the pane`)
           assert.equal(frame.windowScrolls, false, `${address}: the window itself scrolls at 1440 by 900`)
@@ -346,6 +388,7 @@ await withServer(
         await checkSidebar(page, base, key)
         await checkDrawingToolbar(page, base)
         for (const width of [1440, 390]) await checkAccountDialog(page, base, key, width)
+        for (const width of [1440, 390]) await checkSettingsDialog(page, base, key, width)
         await page.resize(1440, 900)
         if (SHOTS) {
           for (const theme of ['light', 'dark']) {

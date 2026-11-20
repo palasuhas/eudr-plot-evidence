@@ -15,10 +15,11 @@ import { useRouter } from "next/navigation";
 import { GlyphButton, CloseIcon } from "./icons";
 import styles from "./AccountFrame.module.css";
 
-export function AccountFrame({ children, title, intercepted }: {
+export function AccountFrame({ children, title, intercepted, compact = false }: {
   children: ReactNode;
   title: string;
   intercepted: boolean;
+  compact?: boolean;
 }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -55,12 +56,18 @@ export function AccountFrame({ children, title, intercepted }: {
       ref={dialog}
       aria-label={title}
       data-account-card
-      className={styles.dialog}
+      className={`${styles.dialog} ${compact ? styles.compact : ""}`}
       onCancel={(event) => { event.preventDefault(); dismiss(); }}
       onPointerDown={(event) => { pointerStartedOutside.current = outside(event); }}
       onClick={(event) => { if (pointerStartedOutside.current && outside(event)) dismiss(); }}
     >
-      <div className={styles.card}>
+      {compact ? <>
+        <header className={styles.settingsHead}>
+          <Heading tabIndex={-1} autoFocus className="outline-none">{title}</Heading>
+          <GlyphButton name="Close" icon={<CloseIcon />} onClick={dismiss} />
+        </header>
+        {children}
+      </> : <div className={styles.card}>
         <div className={styles.landscape} aria-hidden="true" />
         <div className={styles.content}>
           <div className={styles.masthead}>
@@ -70,7 +77,7 @@ export function AccountFrame({ children, title, intercepted }: {
           <Heading className={styles.title}>{title}</Heading>
           {children}
         </div>
-      </div>
+      </div>}
     </dialog>
   );
   return intercepted ? panel : <main id="main">{panel}</main>;

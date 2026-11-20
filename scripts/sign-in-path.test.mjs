@@ -26,6 +26,7 @@ test("this site's own paths are returned to: the control", () => {
   assert.equal(ownPath(`/plots/${ID}`), `/plots/${ID}`)
   assert.equal(ownPath(`/plots/${ID}?result=${RESULT}`), `/plots/${ID}?result=${RESULT}`)
   assert.equal(ownPath('/account'), '/account')
+  assert.equal(ownPath('/settings'), '/settings')
   assert.equal(ownPath('/'), '/lookup')
 })
 
@@ -60,6 +61,7 @@ test('nothing usable, or a sign-in form, lands on the lookup page', () => {
 
 test('the sign-in link carries the page it is on, and none from the lookup page', () => {
   assert.equal(signInHref('/plots'), '/sign-in?next=%2Fplots')
+  assert.equal(signInHref('/settings'), '/sign-in?next=%2Fsettings')
   assert.equal(signInHref(`/plots/${ID}?result=${RESULT}`), `/sign-in?next=${encodeURIComponent(`/plots/${ID}?result=${RESULT}`)}`)
   assert.equal(accountHref('/sign-up', '/plots'), '/sign-up?next=%2Fplots', 'the link to the other form keeps the page')
   assert.equal(ownPath('/lookup'), '/lookup')

@@ -12,7 +12,8 @@
  *     node --conditions=react-server --import ./scripts/bundler-resolve.mjs --env-file=.env.local
  *     scripts/sign-in-check.mjs
  *   - Starts the build on a throwaway port, signs up a throwaway account through /api/auth/, reads
- *     its session, signs out, and signs in again.
+ *     its session, signs out, and signs in again; changes its password from Settings' form body,
+ *     which signs a second device out and keeps this one in.
  *   - Refusals beside their controls: a wrong password beside the right one; past Better Auth's
  *     sign-in limit an address is refused while another address is not, and the count is a row in
  *     the database; app_user is refused on the sessions table while auth_service reads it; signed
@@ -62,6 +63,7 @@ const password = randomBytes(18).toString('base64')
 const VISITOR = '203.0.113.7'
 const OTHER = '198.51.100.9'
 const THIRD = '192.0.2.44'
+const FOURTH = '198.51.100.23'
 const authPool = new pg.Pool({ connectionString: process.env.AUTH_DATABASE_URL })
 
 const post = (path, body, { cookie, from = VISITOR } = {}) =>
@@ -105,7 +107,7 @@ await withServer(async () => {
     const other = await post('sign-in/email', { email, password: `${password}x` }, { from: THIRD })
     report(statuses.includes(429) && other.status === 401,
       `past the sign-in limit the address is refused (${statuses.join(', ')}) while another address is not (${other.status})`)
-    const counted = await authPool.query(`select count(*)::int as n from auth."rateLimit" where split_part("key", '|', 1) = any($1)`, [[VISITOR, OTHER, THIRD]])
+    const counted = await authPool.query(`select count(*)::int as n from auth."rateLimit" where split_part("key", '|', 1) = any($1)`, [[VISITOR, OTHER, THIRD, FOURTH]])
     report(counted.rows[0].n > 0, `the attempts are counted in the database (${counted.rows[0].n} rows in auth."rateLimit")`)
 
     const app = appPool()
@@ -127,6 +129,27 @@ await withServer(async () => {
     const saved = await asSignedInUser(headers, async c => (await c.query(
       "insert into app.plots (user_id, name, outline) values (current_setting('app.user_id'), 'cascade check', '{}')")).rowCount)
     report(saved === 1, 'the signed-in account saves a plot (for the cascade below)')
+
+    // Settings' password change (review PR26-1, PR26-4): the body ChangePassword.tsx sends.
+    const elsewhere = cookieOf(await post('sign-in/email', { email, password }, { from: FOURTH }))
+    report((await session(elsewhere))?.user?.id === userId, 'a second device signs in')
+    const change = (currentPassword, newPassword) =>
+      post('change-password', { currentPassword, newPassword, revokeOtherSessions: true }, { cookie, from: FOURTH })
+    const newPassword = randomBytes(18).toString('base64')
+    const wrongCurrent = await change(`${password}x`, newPassword)
+    const wrongCurrentBody = await wrongCurrent.json().catch(() => ({}))
+    report(wrongCurrentBody.code === 'INVALID_PASSWORD' && (await session(elsewhere))?.user?.id === userId,
+      `a wrong current password is refused (${wrongCurrent.status} ${wrongCurrentBody.code}) and signs nobody out`)
+    const short = await change(password, 'short')
+    const shortBody = await short.json().catch(() => ({}))
+    report(shortBody.code === 'PASSWORD_TOO_SHORT', `a too-short new password is refused with its own code (${short.status} ${shortBody.code})`)
+    const changed = await change(password, newPassword)
+    cookie = cookieOf(changed)
+    report(changed.status === 200 && (await session(cookie))?.user?.id === userId, `the right current password changes it, and this device stays signed in (${changed.status})`)
+    report(await session(elsewhere) === null, 'the other device is signed out')
+    const old = await post('sign-in/email', { email, password }, { from: OTHER })
+    const fresh = await post('sign-in/email', { email, password: newPassword }, { from: FOURTH })
+    report(old.status === 401 && fresh.status === 200, `the old password is refused (${old.status}) and the new one signs in (${fresh.status})`)
   } catch (error) {
     report(false, `the check stopped: ${error.message}`)
   }
@@ -140,7 +163,7 @@ try {
     report(left === 0, `deleting the account deleted its saved plot (0005's cascade; ${left} left)`)
   }
   // Only this check's own stand-in addresses (review finding R7-7).
-  await authPool.query(`delete from auth."rateLimit" where split_part("key", '|', 1) = any($1)`, [[VISITOR, OTHER, THIRD]])
+  await authPool.query(`delete from auth."rateLimit" where split_part("key", '|', 1) = any($1)`, [[VISITOR, OTHER, THIRD, FOURTH]])
 } finally {
   await authPool.end()
   await appPool().end()

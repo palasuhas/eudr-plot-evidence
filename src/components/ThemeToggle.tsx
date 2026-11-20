@@ -74,7 +74,7 @@
  * → ../../node_modules/next/dist/docs/01-app/02-guides/preventing-flash-before-hydration.md
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "@/components/icons";
 import { TOGGLE_HALF, TOGGLE_OFF, TOGGLE_ON } from "@/components/ui";
 import { Tooltip } from "@/components/Tooltip";
@@ -139,16 +139,36 @@ const OPTIONS: { value: Theme; label: string; icon: React.ReactNode }[] = [
   { value: "dark", label: "Dark", icon: <Moon /> },
 ];
 
+function subscribeTheme(notify: () => void) {
+  const observer = new MutationObserver(notify);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+
+function currentTheme(): Theme {
+  const selected = document.documentElement.dataset.theme;
+  return selected === "dark" || selected === "light" ? selected : "system";
+}
+
+const serverTheme = () => null;
+
+/** Both controls read the applied theme, including when browser storage is unavailable. */
+export function ThemeChoices() {
+  const theme = useSyncExternalStore(subscribeTheme, currentTheme, serverTheme);
+  return <div role="group" aria-label="Colour theme" className="flex flex-wrap gap-1 rounded-control border border-line bg-raised p-1">
+    {OPTIONS.map(({ value, label, icon }) => (
+      <button key={value} type="button" aria-pressed={theme === value}
+        onClick={() => withTransition(() => apply(value))}
+        className={`flex min-h-control-sm cursor-pointer items-center justify-center gap-1.5 rounded-tip px-2 text-13 ${theme === value ? TOGGLE_ON : TOGGLE_OFF}`}>
+        {icon}{label}
+      </button>
+    ))}
+  </div>;
+}
+
 export function ThemeToggle() {
-  /**
-   * `null` until the effect runs. A lazy initialiser reading `stored()` made the first
-   * client render disagree with the prerender: the page was correctly dark and the control
-   * still claimed the prerender's choice, and no later update ever patched it. Starting at
-   * `null` matches the prerender, so the effect's `setTheme` is a real update. The cost is
-   * one frame with no half pressed; the page's colour is right from the first paint.
-   * → Odyss's docs/questions-v2.md, question 17
-   */
-  const [theme, setTheme] = useState<Theme | null>(null);
+  // The server cannot read a device preference. After hydration both controls follow the root.
+  const theme = useSyncExternalStore(subscribeTheme, currentTheme, serverTheme);
   /** The choice the open order is built around, kept until the switch shuts: rebuilt on every
    *  click, the picked glyph jumped to the end under the pointer and lost its focus (review,
    *  2026-10-13). A touch never moves it, since a touch screen shows all three at once. */
@@ -222,7 +242,6 @@ export function ThemeToggle() {
   useEffect(() => {
     const choice = stored();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTheme(choice);
     setOpenedOn(choice);
     apply(choice);
   }, []);
@@ -294,7 +313,6 @@ export function ThemeToggle() {
               // A mouse's click holds the switch open; a tap's needs nothing, as all three show.
               else if (event.detail > 0) setHolding(true);
               withTransition(() => {
-                setTheme(value);
                 apply(value);
               });
             }}

@@ -44,7 +44,7 @@ both themes, from a fresh production build, are filed in `screenshots/` here wit
 | 10 | Saved plots and sign-in | Local account and saved-plot journey verified in PR #15 | Physical devices and assistive technology |
 | 11 | To-do: About Deforest Lens | done, merged (PR #12, `9c269b4`) | a person reading it; a screen reader; see *Progress notes* |
 | 12 | Next steps | Built for copy review in PR #15 | Owner approval of the guidance |
-| 13 | To-do: Settings | blocked: a plan of its own, and open question 4 | — |
+| 13 | Analysis and language settings | blocked: a plan of its own, and open question 4 | — |
 | 14 | Country overview | Built in PR #15 | Owner review of the directory and wording |
 | 15 | The name and logo | Integrated in PR #15 | Public social-card rendering after release |
 | 16 | The review | Public pages and local account journey verified in PR #15 | Physical devices, screen readers and deployed social preview |
@@ -461,6 +461,14 @@ approved, carries a line saying it does not replace the reader's own legal respo
 each piece of advice to the EU page it rests on, and is in the rail.
 
 **Blocked by** 3, and the owner's approval of the words.
+
+### Account Settings, 20 November 2026
+
+The sidebar opens Settings over the current page. Guests can choose their device theme. Signed-in visitors can open saved plots, change their password, sign out and review account deletion. Closing the dialog returns to the page underneath. Opening `/settings` directly and closing it returns to the lookup.
+
+The reference was captured from Odyss’s Settings component with a sample account. The Deforest Lens screenshots show a disposable development account in a local production build. [Odyss reference](screenshots/2026-11-20-odyss-settings.png) · [Desktop](screenshots/2026-11-20-deforest-lens-settings.png) · [Phone in dark mode](screenshots/2026-11-20-deforest-lens-settings-phone.png).
+
+The review branch passed the production build, lint and all 230 automated tests. Headless Chrome verified the collapsed sidebar and phone drawer, theme persistence, return after sign-in, password changes, sign-out and the link to the account deletion form. The browser check stopped at the password prompt for deletion. Physical devices, screen readers and a hosted preview remain unverified.
 
 ### 13. To-do: Settings
 

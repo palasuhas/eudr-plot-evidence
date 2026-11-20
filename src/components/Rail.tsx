@@ -48,10 +48,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { arrived, go } from "@/lib/transition";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookIcon, ChevronIcon, CloseIcon, LayersIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PanelIcon, PinIcon, SignOutIcon, UsersIcon } from "./icons";
+import { BookIcon, ChevronIcon, CloseIcon, LayersIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PanelIcon, PinIcon, SettingsIcon, SignOutIcon, UsersIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
 import type { Account } from "./Account";
-import { CHOSEN, ERROR } from "./ui";
+import { CHOSEN } from "./ui";
+import { SignOutButton } from "./SignOutButton";
 import { MY_PLOTS } from "@/lib/wording";
 import { signInHref } from "@/lib/sign-in-path";
 
@@ -79,17 +80,7 @@ export function Rail({ account }: { account: Account }) {
   const tools = WORKSPACE.filter((page) => account || !page.signedInOnly);
   const pages = [...tools, ...REFERENCE];
   const [collapsed, setCollapsed] = useState(false);
-  const [signOutFailed, setSignOutFailed] = useState(false);
   const at = pages.findIndex(({ href }) => current(href));
-  const signOut = async () => {
-    const response = await fetch("/api/auth/sign-out", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => null);
-    setSignOutFailed(!response?.ok);
-    if (!response?.ok) return;
-    // Start the signed-out page with a fresh server render and an empty app-router cache.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full navigation discards the previous session's cached pages.
-    window.location.assign("/lookup");
-  };
-
   useLayoutEffect(() => {
     arrived(path);
   }, [path]);
@@ -158,6 +149,12 @@ export function Rail({ account }: { account: Account }) {
           {pageList("Reference", REFERENCE, compact, inDrawer)}
         </div>
         <div className="mx-1 flex shrink-0 flex-col gap-0.5 border-t border-line pt-2" data-account>
+          <Tooltip text={compact ? "Settings" : ""} side="right" className="block">
+            <Link href="/settings" aria-label="Settings" aria-current={current("/settings") ? "page" : undefined} onClick={close} className={ROW}>
+              <SettingsIcon />
+              {!compact && "Settings"}
+            </Link>
+          </Tooltip>
           <Tooltip text={compact || account ? accountLabel : ""} side="right" className="block">
             <Link href={account ? "/account" : signInHref(path)} aria-label={accountLabel} aria-current={current(account ? "/account" : "/sign-in") ? "page" : undefined} onClick={close} className={ROW}>
               <UsersIcon />
@@ -167,13 +164,12 @@ export function Rail({ account }: { account: Account }) {
           </Tooltip>
           {account && (
             <Tooltip text={compact ? "Sign out" : ""} side="right" className="block">
-              <button type="button" onClick={signOut} aria-label="Sign out" className={`${ROW} w-full text-left`}>
+              <SignOutButton className={`${ROW} w-full text-left`}>
                 <SignOutIcon />
                 {!compact && "Sign out"}
-              </button>
+              </SignOutButton>
             </Tooltip>
           )}
-          {signOutFailed && <p role="alert" className={`${ERROR} px-2`} data-sign-out-failed>Signing out did not work. Try again in a moment.</p>}
         </div>
       </>
     );

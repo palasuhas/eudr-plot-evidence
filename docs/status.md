@@ -8,6 +8,8 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **Account Settings is ready for review** on `codex/account-settings`. The sidebar opens a dialog for the device theme, saved plots, password changes, sign-out and account deletion. The [review record and screenshots](plans/6-redesign/redesign-tasks.md#account-settings-20-november-2026) cover desktop and phone.
+
 - **Landing page merged, not yet live** ([PR #23](https://github.com/palasuhas/eudr-plot-evidence/pull/23), `9096abd`, 2026-11-20). Visitors enter at `/` and choose **Look up a plot** to open `/lookup`; the workspace logo returns home. Vercel refused the production build: *"Deployment rate limited — retry in 24 hours"* (free plan). Production still serves `7f24aa2` until the owner redeploys `9096abd` from the Vercel dashboard. Review IDs PR23-R1 to R7 are on the PR. 14 browser checks passed on its local production build; the database-backed checks (account, sign-in, sign-out, saved plots, interface, AI) were not run, so the `/lookup` landings after sign-out and account deletion are untested.
 
 - **Neutral interface shipped** ([PR #22](https://github.com/palasuhas/eudr-plot-evidence/pull/22), `7f24aa2`, live on production). The page and sidebar have neutral surfaces in both themes, page introductions are centred, and rapid navigation, result dismissal and dialog exits finish cleanly. Review IDs PR22-R1 to R8 are on the PR; the lookup's storage line and the Method page's no-conclusion line were kept (owner, 2026-11-20).
@@ -106,7 +108,7 @@ is in [`archive/status.md`](archive/status.md).
   as P6V- in [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#the-pr-review-2026-11-16).
   The plot, spot and country results read word for word as before the redesign, against the live
   JRC server, and the phone check passed live. The owner approved the colours from screenshots of
-  the final build, not on the live app. PR #15 adds tasks 7, 12, 14 and 15 and records the browser checks for task 16. Task 13 (Settings) awaits a separate plan. **Tasks 11 and 10
+  the final build, not on the live app. PR #15 adds tasks 7, 12, 14 and 15 and records the browser checks for task 16. Task 13’s analysis and language settings await a separate plan. **Tasks 11 and 10
   were built on 2026-11-19 and merged into `main` through [PR #12](https://github.com/palasuhas/eudr-plot-evidence/pull/12) at `9c269b4` the same day:** the About page, in the
   words the owner approved on 2026-11-18 ([`about-words.md`](plans/6-redesign/about-words.md)); and,
   with plan 5's task 6, My plots as a searchable table beside a reading pane, sign-in as a card, one
@@ -180,7 +182,7 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 | 9 | The owner reads the README and the architecture page (plan 4, task 22) | Graders read the README. The owner read and approved the README, with its new *How it meets the course brief* section, on 2026-11-19; the architecture page is still unread. |
 | 10 | GitHub's rule on `main` (plan 7, task 5) | Done: ruleset *Protect main*, proven, 2026-11-19. |
 | 11 | The three source pictures, then the review on a real screen and phone (plan 6, tasks 7 and 16) | Illustrations and automated browser checks are in PR #15. Physical-device and screen-reader review remain open. |
-| 12 | The Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14) | Next steps and Country overview are in PR #15. Their wording is available for review. Settings needs its own plan. |
+| 12 | The Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14) | Next steps and Country overview are in PR #15. Their wording is available for review. Analysis and language settings need their own plan. Account Settings is in review. |
 | 13 | The rest of plan 7, stronger fences for the coding agent | Eleven tasks, several the owner's. |
 | 14 | One request helper for the whole-file lookup; the unused `too-large` rule (plan 4, P4R-6 and P4R-11) | Done: merged through PR #14. |
 | 15 | Ask Neon how long a deleted file stays recoverable (plan 4, SA10-6) | One email, then one sentence on the privacy page. |

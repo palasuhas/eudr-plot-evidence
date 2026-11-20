@@ -127,6 +127,8 @@ An account is optional: everything a visitor can look up works without one. It e
 can keep a plot's dated results as evidence and come back to them. This section says where that is
 kept and how one person is kept out of another's.
 
+Open **Settings** at the foot of the sidebar or in the phone menu to choose a theme. When signed in, you can also open **My plots**, change your password, sign out or review account deletion. Changing a password requires the current password.
+
 - **Neon, not Supabase.** The course stack names Supabase; the owner chose Neon in a brief of
   2026-11-05, kept in [`docs/2_Suhas's Briefs/`](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md).
   The app talks plain Postgres through `pg`, with hand-written SQL migrations in `db/migrations/`

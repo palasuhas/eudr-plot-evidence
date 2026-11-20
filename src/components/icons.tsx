@@ -147,6 +147,14 @@ export const MenuIcon = () => (
   </Glyph>
 );
 
+/** Sliders for Settings. */
+export const SettingsIcon = () => (
+  <Glyph>
+    <path d="M3 7h9m4 0h5M3 17h3m4 0h11" />
+    <circle cx="14" cy="7" r="2" /><circle cx="8" cy="17" r="2" />
+  </Glyph>
+);
+
 /** Close: an X. */
 export const CloseIcon = () => (
   <Glyph>

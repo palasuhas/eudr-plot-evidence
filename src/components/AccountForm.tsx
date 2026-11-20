@@ -35,7 +35,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ERROR, FIELD, FILLED, LABEL } from "./ui";
 
-const SENTENCES: Record<string, string> = {
+/* Also read by ChangePassword.tsx, so a password error reads the same everywhere. */
+export const SENTENCES: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "That email address and password do not match an account.",
   USER_ALREADY_EXISTS: "An account already uses that email address. Sign in instead.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "An account already uses that email address. Sign in instead.",
