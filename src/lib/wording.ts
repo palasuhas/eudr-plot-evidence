@@ -84,11 +84,10 @@ export function gfc2020PlotSentence({ forest, notForest, notCovered }: { forest:
 export const plotArea = (hectares: number) => `About ${plotHectares(hectares)} hectares`
 export const HANSEN_PLOT_WORDS =
   'Tree cover the map shows lost inside the plot in each year since 2021, in hectares. It counts trees removed or dead for any reason, in plantations too, so loss is not the same as deforestation.'
-/* The summary strip above a plot result (approved design DL-02B). Its loss figure adds every year
- * since 2021, so loss spread over several years never reads smaller than it is (review R33-W7). */
+/* The heading above a plot result (approved design DL-02B). The result's loss figure, lossSince2021
+ * below, adds every year since 2021, so loss spread over several years never reads smaller than it
+ * is (review R33-W7). */
 export const STRIP_HEADING = 'Plot evidence'
-export const STRIP_FOREST = 'Forest mapped in 2020'
-export const STRIP_LOSS = 'Tree-cover loss since 2021'
 /* A loss figure in hectares, the one format for the strip, the chat and the plot queue: two
  * significant digits under one hectare, so a small loss never reads as 0 (P4R-1, review R33F-2). */
 export const lossFigure = (hectares: number) => hectares.toLocaleString('en', {
@@ -235,7 +234,9 @@ export const MY_PLOTS = 'My plots'
 export const SAVE_PLOT = 'Save this plot'
 export const SAVING = 'Saving…'
 export const PLOT_NAME = 'Name for this plot'
-export const SIGN_IN_TO_SAVE = 'to save this plot and look it up again later.'
+/* Under a plot's result this one line also stands for the AI summary's own sign-in line, which
+ * the result then leaves out, so a signed-out visitor is asked to sign in once (owner, 2026-11-20). */
+export const SIGN_IN_TO_SAVE = 'to save this plot, look it up again later, or have it summed up in words.'
 export const SAVE_NOTE =
   'Saving looks the plot up once more on the server and keeps that result, so what is kept is exactly what the maps answered.'
 export const savedAs = (name: string) => `Saved as "${name}". The result shown is the one kept.`

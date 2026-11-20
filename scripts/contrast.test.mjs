@@ -10,7 +10,7 @@
  *
  *   - Reads the colour tokens out of the stylesheets themselves, never out of a copy.
  *   - Asserts the contrast floor for each pair the project lists, light and dark, and again for
- *     each of the three palettes as palettes.css paints them, the sidebar included.
+ *     each of the four palettes as palettes.css paints them, the sidebar included.
  *   - Checks the rail, page, card and interaction fills in both themes.
  *   - Measures declared tokens, not painted pixels: a translucent layer still needs a browser.
  *
@@ -98,7 +98,8 @@ const SCREEN = block(PALETTE_CSS, "@media screen");
 const paletteBlock = (marker) => declarations(block(SCREEN, marker));
 const PALETTE_BASE = paletteBlock(":where(:root, [data-palette-swatch])");
 const PALETTE_SETS = {
-  eucalyptus: PALETTE_BASE,
+  moss: PALETTE_BASE,
+  eucalyptus: { ...PALETTE_BASE, ...paletteBlock('[data-palette="eucalyptus"]') },
   pine: { ...PALETTE_BASE, ...paletteBlock('[data-palette="pine"]') },
   fog: { ...PALETTE_BASE, ...paletteBlock('[data-palette="fog"]') },
 };
@@ -290,6 +291,16 @@ for (const scenario of SCENARIOS) {
   test(`${scenario} palette: adjacent fills are far enough apart to be two things`, () => {
     assert.deepEqual(shortfalls(scenario, PAGE_FILLS), [], "fills too close to read as two");
     assert.deepEqual(shortfalls(`${scenario} sidebar`, SIDEBAR_FILLS), [], "sidebar fills too close to read as two");
+  });
+}
+
+// Paper and moss fills the sidebar's current page with its green (owner's Mockup B, 2026-11-20).
+// The words on that fill are held to the same floor as any other. Its chosen method and drawing
+// tool take the main button's fill, which every palette's text pairs already hold.
+for (const mode of ["light", "dark"]) {
+  test(`moss ${mode} palette: the words on the sidebar's green-filled current page clear their floor`, () => {
+    const [fill, words] = ["--chosen", "--on-chosen"].map((name) => parseColour(paletteValue(PALETTE_BASE[name], PALETTE_BASE, mode, {})));
+    assert.ok(contrast(words, fill) >= AA, `${mode}: ${contrast(words, fill).toFixed(2)}`);
   });
 }
 

@@ -125,11 +125,19 @@ export const InfoIcon = () => (
   </Glyph>
 );
 
-/** Collapse or expand the sidebar. */
+/** The lookup's sidebar layout: the pages down the left. */
 export const PanelIcon = () => (
   <Glyph>
     <rect x="3" y="4" width="18" height="16" rx="2" />
     <path d="M9 4v16" />
+  </Glyph>
+);
+
+/** The lookup's wide-map layout: the pages along the top. */
+export const PanelTopIcon = () => (
+  <Glyph>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M3 9h18" />
   </Glyph>
 );
 

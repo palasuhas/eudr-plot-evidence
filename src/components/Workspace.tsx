@@ -51,13 +51,18 @@
  *     own media query, so the two agree with the stylesheet's breakpoint.
  *   Ways are radio buttons
  *     So the arrow keys move between them with no code, and the choice is one form value.
+ *   The layout switch
+ *     Sidebar or Wide map, as two icons in the theme switch's own track and squares (owner,
+ *     2026-11-20), so the two switches in the corner read as a pair. Radio buttons too; each
+ *     says its name to a screen reader and in a small label on hover.
  *
  * → ./PlotLookup.tsx, ./PointLookup.tsx, ./CountryLookup.tsx, ../app/page.tsx, ../app/globals.css
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
-import { CircleIcon, CloseIcon, FileCheckIcon, GlobeIcon, GlyphButton, OutlineIcon, PinIcon } from "./icons";
-import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
+import { CircleIcon, CloseIcon, FileCheckIcon, GlobeIcon, GlyphButton, OutlineIcon, PanelIcon, PanelTopIcon, PinIcon } from "./icons";
+import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION, TOGGLE_HALF, TOGGLE_OFF, TOGGLE_ON } from "./ui";
+import { Tooltip } from "./Tooltip";
 import { announcer, Busy } from "./Waiting";
 import { CLOSE_RESULT, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN } from "@/lib/wording";
 import styles from "./LookupWorkspace.module.css";
@@ -73,6 +78,11 @@ const WAYS: [Way, string, string, ReactNode][] = [
   ["spot", "Single location", "Location", <PinIcon key="spot" />],
   ["country", "Country overview", "Country", <GlobeIcon key="country" />],
 ];
+
+const VIEWS = [
+  ["sidebar", "Sidebar", <PanelIcon key="sidebar" />],
+  ["wide", "Wide map", <PanelTopIcon key="wide" />],
+] as const;
 
 const Context = createContext<{
   way: Way;
@@ -119,13 +129,18 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
           {head}
           <fieldset className={styles.viewPicker}>
             <legend className="sr-only">Desktop lookup layout</legend>
-            {(["sidebar", "wide"] as const).map((value) => (
-              <label key={value}>
-                <input type="radio" name="lookup-layout" value={value} checked={view === value}
-                  onChange={() => setView(value)} className="sr-only" />
-                {value === "sidebar" ? "Sidebar" : "Wide map"}
-              </label>
-            ))}
+            {/* The theme switch's track and squares. → ./ThemeToggle.tsx */}
+            <div className="inline-flex items-center gap-0.5 rounded-control border border-line bg-raised/60">
+              {VIEWS.map(([value, label, icon]) => (
+                <Tooltip key={value} text={label} className="inline-flex">
+                  <label className={`${TOGGLE_HALF} flex cursor-pointer items-center justify-center p-1.5 leading-none has-focus-visible:outline-2 has-focus-visible:outline-accent ${view === value ? TOGGLE_ON : TOGGLE_OFF}`}>
+                    <input type="radio" name="lookup-layout" value={value} aria-label={label} checked={view === value}
+                      onChange={() => setView(value)} className="sr-only" />
+                    {icon}
+                  </label>
+                </Tooltip>
+              ))}
+            </div>
           </fieldset>
         </div>
         <fieldset className={`area-ways ${styles.ways}`}>

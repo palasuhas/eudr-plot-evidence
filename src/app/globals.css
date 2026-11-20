@@ -637,9 +637,12 @@ body {
   height: 1.5rem;
   background: var(--brand-signature) left center / auto 100% no-repeat;
 }
-.rail-mark + svg { grid-area: 1 / 1; opacity: 0; }
+/* The chevron points the way the sidebar will go: left to fold it, right to open it. */
+.rail-toggle [data-chevron] { rotate: 90deg; }
+[data-collapsed="true"] .rail-toggle [data-chevron] { rotate: -90deg; }
+.rail-mark + [data-chevron] { grid-area: 1 / 1; opacity: 0; }
 .rail-toggle:is(:hover, :focus-visible) .rail-mark { opacity: 0; }
-.rail-toggle:is(:hover, :focus-visible) .rail-mark + svg { opacity: 1; }
+.rail-toggle:is(:hover, :focus-visible) .rail-mark + [data-chevron] { opacity: 1; }
 @media (pointer: coarse) {
   .rail-shell :is(a, button) { min-height: var(--control-touch); }
   .rail-toggle { width: var(--control-touch); }

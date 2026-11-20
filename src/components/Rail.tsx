@@ -10,8 +10,9 @@
  *
  *   - The app's name, then Look up a plot, Check a plot file, My plots when signed in, and Sources
  *     and method.
- *   - The current page is marked as every chosen thing is, a layer up and a medium weight, never
- *     by the accent, and says so to a screen reader.
+ *   - The current page is marked as every chosen thing is, a layer up and a medium weight, and
+ *     says so to a screen reader. The default palette, Paper and moss, fills it with its green
+ *     instead (owner's Mockup B, 2026-11-20; ../app/palettes.css).
  *   - At its foot, "Sign in", or the signed-in account's email address, which opens the account
  *     page, and "Sign out".
  *   - Below 768 pixels wide it folds into a drawer behind a menu button in a slim top bar, the
@@ -48,7 +49,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { arrived, go } from "@/lib/transition";
 import { usePathname, useRouter, useSelectedLayoutSegment } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookIcon, ChevronIcon, CloseIcon, LayersIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PanelIcon, PinIcon, SettingsIcon, SignOutIcon, UsersIcon } from "./icons";
+import { BookIcon, ChevronIcon, CloseIcon, LayersIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PinIcon, SettingsIcon, SignOutIcon, UsersIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
 import type { Account } from "./Account";
 import { CHOSEN } from "./ui";
@@ -70,7 +71,7 @@ const REFERENCE: Page[] = [
   { href: "/about", label: "About", icon: <InfoIcon /> },
 ];
 
-const ROW = `flex min-h-control items-center gap-2.5 rounded-control px-2.5 py-1 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
+const ROW = `flex min-h-control-sm items-center gap-2.5 rounded-control px-2.5 py-1 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
 
 export function Rail({ account }: { account: Account }) {
   const path = usePathname();
@@ -97,7 +98,7 @@ export function Rail({ account }: { account: Account }) {
 
   const pageList = (title: string, items: Page[], compact: boolean, inDrawer: boolean) => (
     <div>
-      <p aria-hidden="true" hidden={compact} className="mb-1.5 px-2.5 text-12 font-medium tracking-[0.08em] text-muted uppercase">{title}</p>
+      <p aria-hidden="true" hidden={compact} className="mb-1.5 px-2.5 text-13 font-semibold text-muted">{title}</p>
       <ul aria-label={title} className="flex flex-col gap-0.5">
         {items.map(({ href, label, icon }) => (
           <li key={href}>
@@ -140,7 +141,7 @@ export function Rail({ account }: { account: Account }) {
             <Tooltip text={toggleLabel} side="right">
               <button type="button" className="rail-toggle" aria-label={toggleLabel} aria-controls="desktop-pages" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
                 {compact && <span className="rail-mark" aria-hidden="true" />}
-                <PanelIcon />
+                <ChevronIcon />
               </button>
             </Tooltip>
           )}
@@ -149,7 +150,7 @@ export function Rail({ account }: { account: Account }) {
           {pageList("Workspace", tools, compact, inDrawer)}
           {pageList("Reference", REFERENCE, compact, inDrawer)}
         </div>
-        <div className="mx-1 flex shrink-0 flex-col gap-0.5 pt-3" data-account>
+        <div className="mx-1 mt-2 flex shrink-0 flex-col gap-0.5 border-t border-line pt-3" data-account>
           <Tooltip text={compact ? "Settings" : ""} side="right" className="block">
             <Link href="/settings" aria-label="Settings" aria-current={current("/settings") ? "page" : undefined} onClick={close} className={ROW}>
               <SettingsIcon />
@@ -194,7 +195,7 @@ export function Rail({ account }: { account: Account }) {
       >
         {contents(true)}
       </nav>
-      <nav aria-label="Pages" data-rail data-collapsed={collapsed} className="rail-shell hidden h-full w-56 shrink-0 flex-col border-r border-line bg-rail md:flex">
+      <nav aria-label="Pages" data-rail data-collapsed={collapsed} className="rail-shell hidden h-full w-52 shrink-0 flex-col border-r border-line bg-rail md:flex">
         {contents(false)}
       </nav>
         {pageSegment === "lookup" && (

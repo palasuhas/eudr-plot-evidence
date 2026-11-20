@@ -115,7 +115,7 @@ async function checkSidebar(page, base, key) {
   const toggle = 'document.querySelector("[data-rail] .rail-toggle")'
   await page.run(`${toggle}.focus()`)
   await key('Enter', 'Enter', 13)
-  await page.wait(`${toggle}.getAttribute("aria-expanded") === "false" && ${canvas}.getBoundingClientRect().width === ${original + 168}`)
+  await page.wait(`${toggle}.getAttribute("aria-expanded") === "false" && ${canvas}.getBoundingClientRect().width === ${original + 152}`)
   assert.equal(await page.run(`document.activeElement === ${toggle}`), true)
   await checkTooltip(page, '[data-rail] a[href="/check"]')
   await page.run(`document.querySelector('[data-rail] a[href="/check"]').click()`)
@@ -128,8 +128,8 @@ async function checkSidebar(page, base, key) {
   await page.resize(1440, 900)
   await page.run(`${toggle}.focus()`)
   await key('Enter', 'Enter', 13)
-  await page.wait(`document.querySelector('[data-rail]').offsetWidth === 224`)
-  console.log('ok   sidebar returns 168px to the map, names its icons, survives navigation and expands with the keyboard')
+  await page.wait(`document.querySelector('[data-rail]').offsetWidth === 208`)
+  console.log('ok   sidebar returns 152px to the map, names its icons, survives navigation and expands with the keyboard')
 }
 
 /** Leave an unfinished search behind the dialog, and verify the same input survives dismissal. */

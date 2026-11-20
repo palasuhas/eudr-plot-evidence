@@ -9,6 +9,8 @@
  *
  *   - Source: "Source: <short name>" under each result, with an information button that opens
  *     what the source shows and its full citation. On paper the full citation prints instead.
+ *     In a plot result's box only the button is drawn, in the corner, unless the box's label
+ *     cannot name the map (./LookupWorkspace.module.css).
  *   - Label: the small heading above a result, "Evidence for this plot" or "Background for the
  *     country".
  *

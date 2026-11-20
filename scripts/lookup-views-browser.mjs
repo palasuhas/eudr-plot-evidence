@@ -123,6 +123,23 @@ await withServer(async (base) => {
     assert.equal((await dimensions()).below, true)
     assert.equal(await page.run("document.querySelector('[data-plot-answer]').innerText.includes('93%')"), true)
     assert.equal(await page.run("document.querySelector('[data-plot-answer]').innerText.includes('Tree-cover loss since 2021')"), true)
+    // Each map's box holds its figure, its label and its source's button (review R35-W6), and the
+    // "evidence" line is kept for a screen reader without being drawn (review R35-W2).
+    assert.deepEqual(await page.run(`[...document.querySelectorAll('[data-plot-answer] [data-line]')].map(line => {
+      const box = line.querySelector(':scope > div:has(> strong)')
+      const head = line.firstElementChild.getBoundingClientRect()
+      return [line.dataset.line, box.querySelector('strong').innerText, !!box.querySelector('[data-label]'),
+        !!box.querySelector('[data-source] button'), head.width <= 1 && head.height <= 1, line.firstElementChild.textContent]
+    })`), [['gfc2020', '93%', true, true, true, 'Evidence for this plot'], ['hansen', '3.98 ha', true, true, true, 'Evidence for this plot']])
+    if (!live) {
+      // Signed out, one line asks for the sign-in, for saving and for the summary alike.
+      assert.deepEqual(await page.run(`(() => {
+        const result = document.querySelector('[data-plot-answer]')
+        const shown = selector => getComputedStyle(result.querySelector(selector)).display !== 'none'
+        return [shown('[data-ai-state="signed-out"]'), shown('[data-save-plot="signed-out"]'),
+          result.querySelector('[data-save-plot="signed-out"]').textContent.includes('summed up in words')]
+      })()`), [false, true, true])
+    }
     await page.run("document.querySelector('.lookup-top-nav button').click()")
     await page.wait("document.querySelector('[data-drawer]:popover-open')?.offsetWidth > 0")
     await page.run("document.querySelector('[data-drawer]').hidePopover()")

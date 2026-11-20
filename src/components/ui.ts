@@ -33,7 +33,11 @@
  *     The one look of a chosen thing: a chosen way, theme, drawing tool or the current page takes
  *     the next layer up and a medium weight, never the accent, so colour stays off the furniture
  *     (owner, 2026-11-16, review P5D-5). The `chosen:` variant in globals.css names every way a
- *     thing says it is chosen.
+ *     thing says it is chosen. One palette departs from it: Paper and moss fills the sidebar's
+ *     current page and the lookup's chosen method and tool (owner, 2026-11-20; ../app/palettes.css).
+ *   FIELD on the lookup
+ *     The lookup's method row draws its fields as boxes with their names inside
+ *     (./LookupWorkspace.module.css), over FIELD and LABEL, which every other form uses as written.
  *   OUTLINE
  *     Drawn by `edge-gradient` in globals.css, on the fill `--fill` names: the page's surface,
  *     unless a container on another layer sets `--fill` (the result pane does). A hover lays the

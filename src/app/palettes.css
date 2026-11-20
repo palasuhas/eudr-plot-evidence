@@ -1,14 +1,18 @@
 /*
  * PURPOSE
  *
- *   The three colour palettes on screen: Shell and eucalyptus (the default), Pine and stone, and
- *   Fog and chalk. Each sets the page, sidebar and card colours in light and dark modes, while
- *   the text colours stay readable on all of them.
+ *   The four colour palettes on screen: Paper and moss (the default), Shell and eucalyptus, Pine
+ *   and stone, and Fog and chalk. Each sets the page, sidebar and card colours in light and dark
+ *   modes, while the text colours stay readable on all of them.
  *
  * SUMMARY
  *
  *   - Applies to every visitor: the default palette's colours replace the older ones too.
  *   - The sidebar repaints its text in its own colours, so a dark pine sidebar keeps light words.
+ *   - Paper and moss alone fills a chosen thing with colour (owner, 2026-11-20): the sidebar's
+ *     current page with its green, as Mockup B draws it, and the lookup's chosen method and
+ *     drawing tool with the aubergine and berry of the app's main buttons. The other three
+ *     palettes mark a chosen thing a layer up, as before.
  *   - Paper is untouched: printing keeps the plain print colours.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -17,12 +21,33 @@
  *     One value per mode, picked by the colour-scheme the display mode sets; swatches inherit it.
  *   html:root:not([data-printing])
  *     Outranks globals.css's tokens on screen only.
+ *   :root:not([data-palette])
+ *     The default palette stores no attribute (../lib/palettes.ts), so this selector means
+ *     "Paper and moss". Its dark values are derived, not drawn: the mock-up shows light only.
  *
  * → ../lib/palettes.ts, ../components/PaletteChoices.tsx
  * → ../../scripts/contrast.test.mjs, ../../scripts/palettes-browser.mjs
  */
 @media screen {
   :where(:root, [data-palette-swatch]) {
+    --palette-canvas: light-dark(#f8f9f6, #1e2220);
+    --palette-rail: light-dark(#eef2ec, #171a18);
+    --palette-surface: light-dark(#ffffff, #272c29);
+    --palette-raised: light-dark(#f0f2ee, #303632);
+    --palette-overlay: light-dark(#e2e7df, #3a413c);
+    --palette-line: light-dark(#d6dad3, #4a524c);
+    --nav-ink: light-dark(#17241b, #f4f6f1);
+    --nav-body: light-dark(#2b3a30, #e3e8e1);
+    --nav-muted: light-dark(#1e5e2e, #a8d5b2);
+    --nav-line: light-dark(#d9ddd6, #343b36);
+    --nav-hover: light-dark(#dfe5dc, #252b27);
+    --nav-selected: light-dark(#d5ddd2, #303832);
+    --nav-focus: light-dark(#56245d, #f4cbe4);
+    --chosen: light-dark(#1e5f2c, #a8d5b2);
+    --on-chosen: light-dark(#ffffff, #10231a);
+  }
+
+  [data-palette="eucalyptus"], [data-palette-swatch="eucalyptus"] {
     --palette-canvas: light-dark(#eae8dd, #262b28);
     --palette-rail: light-dark(#a6b9a9, #42584d);
     --palette-surface: light-dark(#f4f1e9, #313833);
@@ -105,6 +130,20 @@
   }
   [data-palette="pine"] :is(.rail-shell, .app-mobile-nav, .lookup-top-nav, [data-palette-rail]) {
     --brand-signature: url("/brand/night-moss.svg");
+  }
+
+  /* Paper and moss: green marks the sidebar's current page and nothing else. */
+  :root:not([data-palette]) .rail-shell [aria-current="page"] {
+    background-color: var(--chosen);
+    color: var(--on-chosen);
+  }
+  /* The sign-in row's arrow is drawn in the heading green, which is the fill's (review R35-S1). */
+  :root:not([data-palette]) .rail-shell [aria-current="page"] .text-muted { color: inherit; }
+  /* The lookup's chosen method and the drawing tool in use take the main buttons' own fill. */
+  :root:not([data-palette]) .workspace :is([role="toolbar"] button[aria-pressed="true"], .area-ways label:has(> input:checked)) {
+    border-color: var(--color-gradient-from);
+    background: var(--background-image-action);
+    color: var(--color-on-gradient);
   }
 }
 

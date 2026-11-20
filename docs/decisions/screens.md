@@ -7,7 +7,8 @@ way and nobody re-argues it from taste.
 
 **Summary.**
 
-- Shell and eucalyptus is the default palette. Settings also offers Pine and stone and Fog and chalk.
+- Paper and moss is the default palette. Settings also offers Shell and eucalyptus, Pine and stone and Fog and chalk.
+- Paper and moss alone marks a chosen thing with colour: its green in the sidebar, and the main buttons' aubergine and berry on the lookup's chosen method and drawing tool.
 - Hover, selection and floating layers still step: darker in light mode, lighter in dark mode.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
@@ -15,7 +16,17 @@ belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Conventions*.
 
 ---
 
+## The lighter lookup, and Paper and moss as the default
+
+**Decision.** The default palette is Paper and moss: a near-white page, a pale green-grey sidebar and white cards. In it the sidebar's current page is filled with the palette's green, and the lookup's chosen method and the drawing tool in use take the main buttons' aubergine and berry. The other three palettes keep their colours and mark a chosen thing a layer up. In every palette the sidebar is 208 pixels wide, with plain-case group headings and a chevron to fold it. The lookup's layout switch is two icons in the theme switch's own track. Each lookup method is one row of boxes with their names inside, at one height, level with the method box. A plot's result leads with one box per map, holding its figure, the label naming the map and a button for its source, and says nothing twice on screen.
+
+**Why.** Suhas chose the lighter of two mock-ups on 20 November 2026 ([the comparison](../reference/approved-mockups/README.md#lookup-comparison-20-november-2026)), then asked in the same session for the icon switch, the aligned method row, the compact result and the two colours. Green stays in the sidebar, so colour on the page says "this is on" in one voice, the buttons'. The other palettes were left as approved the same morning.
+
+**What it cost.** The convention that a chosen thing is never marked by colour now holds in three palettes of four. Paper and moss's dark colours are derived from its light ones, since the mock-up shows light only, and the owner has not yet approved them. On screen the "Evidence for this plot" line and each source's name are left to the result's title, the boxes' labels and the source buttons; paper and screen readers keep them. A pasted GeoJSON file shows one line, and the map shows the rest.
+
 ## Approved desktop screens and appearance
+
+The entry above supersedes this one's default palette.
 
 **Decision.** At desktop widths the lookup opens with the sidebar. The map and its conversation sit beside the evidence. Selecting **Wide map** moves the measurements below the map and puts navigation at the top. Both layouts use the same method selector and drawing tools, so the open plot carries across the switch. The landing page uses the approved field illustration, and the file checker lists the plots, countries, geometries and faults in the submitted file.
 

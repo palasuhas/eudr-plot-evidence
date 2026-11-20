@@ -128,7 +128,7 @@ An account is optional: everything a visitor can look up works without one. It e
 can keep a plot's dated results as evidence and come back to them. This section says where that is
 kept and how one person is kept out of another's.
 
-Open **Settings** from the sidebar, the phone menu or **More pages** in the wide-map view. Shell and eucalyptus is the default palette. Pine and stone and Fog and chalk are also available. Each palette supports Light, Dark and System, and the preference is saved on this device. When signed in, you can also open **My plots**, change your password, sign out or review account deletion. Changing a password requires the current password.
+Open **Settings** from the sidebar, the phone menu or **More pages** in the wide-map view. Paper and moss is the default palette. Shell and eucalyptus, Pine and stone and Fog and chalk are also available. Each palette supports Light, Dark and System, and the preference is saved on this device. When signed in, you can also open **My plots**, change your password, sign out or review account deletion. Changing a password requires the current password.
 
 - **Neon, not Supabase.** The course stack names Supabase; the owner chose Neon in a brief of
   2026-11-05, kept in [`docs/2_Suhas's Briefs/`](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md).

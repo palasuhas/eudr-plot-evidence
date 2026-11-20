@@ -3,8 +3,10 @@
  * Keep the map, the way into a lookup and the returned evidence legible together.
  *
  * SUMMARY
- * The picker has five equal places. On a wide screen a result shares the map's
- * width. The country view uses the same space for its source tables.
+ * The picker has five equal places, and each method's fields are one row of boxes
+ * at one height. On a wide screen a result shares the map's width. A plot's result
+ * leads with one box per map and repeats nothing. The country view uses the same
+ * space for its source tables.
  *
  * THE DETAIL, FOR DEVELOPERS
  * The workspace keeps globals.css's named grid areas. CountryResult also appears
@@ -14,6 +16,7 @@
   --tool: var(--control-dense);
   --choice: var(--control-standard);
   --action: var(--control-primary);
+  --row: var(--control-primary);
   --inset: clamp(1.25rem, 2.2vw, 2.5rem);
   --map-inset: clamp(1rem, 1.5vw, 1.75rem);
   background: var(--color-canvas);
@@ -32,7 +35,7 @@
   line-height: 1.1;
 }
 
-.title { font-size: clamp(2rem, 2.65vw, 2.65rem); }
+.title { font-size: clamp(1.75rem, 2.3vw, 2.15rem); }
 .description { margin-top: .55rem; font-size: var(--text-15); color: var(--color-body); }
 .ways { min-width: 0; padding: 1rem var(--inset) .75rem; container: ways / inline-size; }
 
@@ -58,10 +61,10 @@
 }
 
 .switcher label:has(:checked) { font-weight: 650; border-color: var(--color-outline); background: var(--color-raised); }
-.workspace :global(.area-strip) { padding: 0 var(--inset); align-items: end; }
-.workspace :global(.area-strip) [role="toolbar"] { align-self: center; gap: .375rem; }
+.workspace :global(.area-strip) { padding: 0 var(--inset); align-items: center; gap: .5rem; }
+.workspace :global(.area-strip) [role="toolbar"] { align-self: center; gap: .5rem; }
 .workspace [role="toolbar"] button[aria-pressed] {
-  padding-inline: .5rem;
+  padding-inline: .7rem;
   gap: .3rem;
   border-color: var(--color-line);
   background-color: var(--color-surface);
@@ -81,6 +84,40 @@
 .workspace [data-look-up] { min-width: 5rem; }
 .workspace [data-look-up] [aria-hidden="true"] { display: none; }
 .workspace :global(.area-strip) :is(input:not([type="file"]), select) { min-height: var(--choice); }
+/* A method's fields, at every width (owner, 2026-11-20): each is one box with its name inside,
+ * and the box, the file button and "Look up" share one height, `--row`. So the things on a row
+ * line up top and bottom, on a desktop beside the method box and on a phone under the picker. */
+.workspace form:global(.area-strip) > label {
+  flex-direction: row; align-items: center; gap: .5rem;
+  height: var(--row); padding-inline: .6rem;
+  border: 1px solid var(--color-outline); border-radius: var(--radius-control);
+  background: var(--color-surface); white-space: nowrap; cursor: text;
+}
+.workspace form:global(.area-strip) > label:hover { border-color: var(--color-muted); }
+.workspace form:global(.area-strip) > label:has(:focus-visible) {
+  border-color: var(--color-accent); outline: 2px solid var(--color-accent); outline-offset: 2px;
+}
+.workspace form:global(.area-strip) > label :is(input:not([type="file"]), textarea) {
+  flex: 1 1 0; width: 0; min-width: 2.75rem; min-height: 0; height: calc(var(--row) - 2px); padding: 0;
+  border: 0; border-radius: 0; background: transparent; outline: 0; resize: none;
+}
+/* A box's name shortens with an ellipsis before its typing room gives way (review R35-W4). */
+.workspace form:global(.area-strip) > label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A pasted file shows its first line here; the map draws the whole of it. */
+.workspace form:global(.area-strip) > label textarea {
+  overflow: hidden; line-height: calc(var(--row) - 2px); white-space: nowrap;
+}
+.workspace form:global(.area-strip) input[type="file"] {
+  flex: 0 1 16rem; font-size: var(--text-13); color: var(--color-muted);
+}
+.workspace form:global(.area-strip) input[type="file"]::file-selector-button {
+  height: var(--row); margin-right: .6rem; padding-inline: .7rem;
+  border: 1px solid var(--color-line); border-radius: var(--radius-control);
+  background: var(--color-surface); color: var(--color-body);
+  font: inherit; font-weight: 500; cursor: pointer;
+}
+.workspace form:global(.area-strip) input[type="file"]::file-selector-button:hover { border-color: var(--color-outline); }
+.workspace :global(.area-strip) [data-look-up] { height: var(--row); }
 .shortWay { display: none; }
 @container ways (max-width: 40rem) {
   .longWay { display: none; }
@@ -95,10 +132,12 @@
 .workspace :global(.area-status)[role="alert"] { padding-inline: var(--inset); }
 .statusSpace { min-height: 1.45rem; }
 
-.map {
-  margin: 0 var(--map-inset) var(--map-inset);
+/* The map is its own rounded frame; the drawing footer is a plain row under it (Mockup B). */
+.map { margin: 0 var(--map-inset) var(--map-inset); }
+.map > div:first-child {
+  overflow: hidden;
   border: 1px solid var(--color-line);
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   background-color: var(--color-surface);
 }
 .hint {
@@ -141,20 +180,11 @@
 .workspace:has(.resultPane) .map { margin-right: .75rem; }
 .plotResult { gap: .8rem; }
 .plotSize { font-weight: 600; font-size: var(--text-15); color: var(--color-ink); }
-.plotResult [data-line], .countryResult [data-table], .countryResult [data-background] {
+.countryResult [data-table], .countryResult [data-background] {
   min-width: 0;
   border: 1px solid var(--color-line);
   padding: clamp(.95rem, 1.4vw, 1.35rem);
   gap: .65rem;
-}
-.plotResult [data-line="gfc2020"] > :global(.font-medium) {
-  font-size: var(--text-17);
-  line-height: 1.45;
-}
-.plotResult [data-line="gfc2020"] [data-label="grey"] {
-  padding-block: .3rem;
-  background: var(--color-overlay);
-  font-weight: 600;
 }
 .plotResult [data-source], .countryResult [data-source] {
   padding-top: .4rem;
@@ -162,7 +192,78 @@
   overflow-wrap: anywhere;
 }
 .plotResult th, .countryResult th { font-weight: 650; }
-.plotResult td, .countryResult td { padding-block: .5rem; }
+.countryResult td { padding-block: .5rem; }
+.plotResult td { padding-block: .3rem; }
+
+/* A plot's result on every screen (owner, 2026-11-20): its name and size, then one box for each
+ * map, the result's only boxes, so the two figures are what the eye lands on: beside the map,
+ * under a wide map, in the phone's sheet and on a saved plot. A box holds the figure, the label
+ * naming its map and, in its corner, the button that opens the map's source. What follows the
+ * boxes is only what they do not say: the reading in words and the yearly table.
+ *
+ * The figure stays in the ink: only the label may carry the result green or red
+ * (../../scripts/result-colour.test.mjs). Each map's parts stay one element in the page, for
+ * the checks and for paper, and are laid out here as if they were not (`display: contents`).
+ * The parts are placed by `order`, never by a numbered row, so a result with a line of its own
+ * above the boxes (a saved result's date) needs no rule of its own (review R35-W3). */
+@media screen {
+  .plotResult {
+    container: result / inline-size;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .7rem .6rem;
+  }
+  .plotResult > *, .plotResult [data-line] > * { grid-column: 1 / -1; }
+  .plotResult .plotSize { display: none; }
+  .plotResult > :is(.summaryStrip, [data-saved-result]) { order: -4; }
+  .plotResult .summaryStrip { display: block; }
+  .summaryStrip h2 {
+    margin: 0 0 .1rem; color: var(--color-muted); font-size: var(--text-12); font-weight: 600; line-height: 1.4;
+  }
+  .summaryStrip :is(p, small) {
+    display: inline; color: var(--color-ink); font-size: var(--text-17); font-weight: 650; line-height: 1.3;
+  }
+  .summaryStrip p + small::before { content: " · "; }
+
+  .plotResult [data-line] { display: contents; }
+  .plotResult [data-line] > .kpi {
+    position: relative; order: -3; grid-column: auto; align-self: stretch;
+    padding: .7rem 2.3rem .75rem .8rem;
+    border-radius: var(--radius-panel); background: var(--color-raised);
+  }
+  .kpi strong {
+    display: block; margin: 0 0 .3rem; color: var(--color-ink); overflow-wrap: anywhere;
+    font-size: 1.75rem; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1;
+  }
+  .kpi strong[data-unavailable] { font-size: var(--text-15); font-weight: 650; letter-spacing: 0; line-height: 1.3; }
+  /* In its box the label is the figure's caption, not a pill, and leaves out the hectares the
+   * figure above it already says. */
+  .kpi [data-label] {
+    display: block; width: auto; padding: 0; border: 0; border-radius: 0;
+    font-size: var(--text-13); font-weight: 600; line-height: 1.3;
+  }
+  .kpi [data-label] span + span { display: none; }
+  /* The source's button sits in its box's corner. Its name is read aloud but not drawn, since
+   * the label names the map; where the label cannot, the name is drawn (review R35-W1). */
+  .kpi [data-source] { padding: 0; }
+  .kpi [data-source] > div > span:last-child { position: absolute; top: .2rem; right: .2rem; }
+  .kpi:not([data-unnamed]) [data-source] > div > span:first-child {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .kpi[data-unnamed] [data-source] { margin-top: .3rem; font-size: var(--text-12); }
+  .plotResult [data-line] > p { color: var(--color-body); font-size: var(--text-13); font-weight: 400; }
+  .plotResult > [data-print-sheet] { justify-self: start; }
+  /* Signed out, the save line asks for the sign-in once, for saving and for the summary alike. */
+  .plotResult:has([data-save-plot="signed-out"]) [data-ai-state="signed-out"] { display: none; }
+
+  /* A narrow result stacks the two boxes. */
+  @container result (max-width: 19rem) {
+    .plotResult [data-line] > .kpi { grid-column: 1 / -1; }
+  }
+}
+/* Paper keeps its own order: each map's reading in words, then its source under it. */
+@media print {
+  .kpi { display: contents; }
+  .kpi [data-source] { order: 1; }
+}
 
 .countryField { width: min(100%, 21rem); }
 .countryScroll { padding: 0 var(--map-inset) var(--map-inset); }
@@ -199,6 +300,14 @@ main.workspace {
   .hint { bottom: 2.1rem; }
 }
 
+/* Under the picker, on a phone or a tablet, a row's boxes share its width evenly and "Look up"
+ * keeps the right edge of the last row. */
+@media (width < 64rem) {
+  .workspace :global(.area-strip) label:has(input[inputmode="decimal"]) { flex: 1 1 8.5rem; }
+  .workspace form:global(.area-strip) input[type="file"] { flex: 1 1 10rem; }
+  .countryField { flex: 1 1 10rem; }
+}
+
 @media (width < 768px) {
   .workspace { --inset: .75rem; --map-inset: .75rem; }
   .head { padding-top: .65rem; }
@@ -207,13 +316,10 @@ main.workspace {
   .ways { padding-block: .6rem .45rem; }
   .switcher label { min-height: 2.75rem; flex-direction: column; gap: .1rem; font-size: var(--text-13); }
   .switcher label svg { display: block; width: 1rem; height: 1rem; }
-  .workspace :global(.area-strip) { gap: .65rem; }
   .workspace :global(.area-strip) [role="toolbar"] { gap: .35rem; }
-  .workspace :global(.area-strip) label:has(input[inputmode="decimal"]) { flex: 1 1 7rem; }
   .statusSpace { min-height: .5rem; }
   .map > div { position: absolute; inset: 0; }
   .hint { max-width: calc(100% - 1.4rem); left: .7rem; bottom: 3.35rem; padding: .55rem .75rem; }
-  .countryField { flex: 1 1 10rem; }
   .countryResult { gap: .75rem; }
 }
 
@@ -269,8 +375,9 @@ main.workspace {
 }
 /* Touch targets grow in the layout, so their hit areas never overlap. */
 @media (pointer: coarse) {
-  .workspace { --tool: var(--control-touch); --choice: var(--control-touch); --action: var(--control-touch); }
+  .workspace { --tool: var(--control-touch); --choice: var(--control-touch); --action: var(--control-touch); --row: var(--control-touch); }
   .workspace .switcher label { min-width: var(--choice); }
+  .viewPicker label { min-width: var(--choice); min-height: var(--choice); }
   @media (width <= 22rem) {
     .workspace .drawStrip { padding-inline: .25rem; }
   }
@@ -290,9 +397,8 @@ main.workspace {
   align-items: center;
   justify-content: space-between;
   gap: .5rem 1rem;
-  padding: .75rem 1rem;
-  border-top: 1px solid var(--color-line);
-  background: var(--color-surface);
+  padding: .7rem .75rem .75rem;
+  border-bottom: 1px solid var(--color-line);
 }
 .drawFooter > div { flex: 1 1 16rem; }
 .drawFooter button { display: inline-flex; align-items: center; gap: .45rem; }
@@ -309,33 +415,17 @@ main.workspace {
   .workspace[data-lookup-view] .head { position: relative; text-align: left; padding: 1.25rem var(--map-inset) .85rem; }
   .workspace[data-lookup-view] .head h1 { padding-inline: 0; }
   .workspace[data-lookup-view] .head :is(h1,p) { max-width: calc(100% - 12rem); }
-  .workspace[data-lookup-view="sidebar"] .head :is(h1,p) { max-width: calc(100% - 17.5rem); }
+  /* The layout switch sits level with the theme switch in the window's corner, far enough left
+   * that the theme switch can slide open without covering it. Its look is the theme switch's own,
+   * set in Workspace.tsx. */
   .viewPicker {
     display: inline-flex;
     position: absolute;
-    top: .6rem;
+    top: 1.25rem;
     right: var(--map-inset);
-    margin-top: .7rem;
-    padding: 2px;
-    border: 1px solid var(--color-line);
     border-radius: var(--radius-control);
-    background: var(--color-raised);
-  }
-  .viewPicker label {
-    display: grid;
-    place-items: center;
-    min-height: var(--choice);
-    padding-inline: .8rem;
-    border-radius: var(--radius-control);
-    cursor: pointer;
-    font-size: var(--text-13);
-  }
-  .viewPicker label:has(:checked) {
     background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-outline);
-    font-weight: 650;
   }
-  .viewPicker label:has(:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 
   main.workspace[data-lookup-view="sidebar"] {
     grid-template-columns: max-content minmax(0, 1fr) auto;
@@ -352,10 +442,10 @@ main.workspace {
     grid-template-rows: auto auto auto minmax(16rem, 1fr) clamp(15rem, 30vh, 24rem);
   }
   .workspace[data-lookup-view="sidebar"] .viewPicker { right: 7rem; }
-  .workspace .ways { container-type: normal; padding: 0 0 0 var(--map-inset); align-self: start; }
+  .workspace .ways { container-type: normal; padding: 0 0 0 var(--map-inset); align-self: center; }
   .workspace .switcher { display: none; }
   .workspace .methodSelect {
-    display: block; min-height: var(--choice); padding: .25rem .6rem;
+    display: block; min-width: 11rem; min-height: var(--choice); padding: .25rem .6rem;
     border: 1px solid var(--color-outline); border-radius: var(--radius-control);
     background: var(--color-surface); color: var(--color-ink); font-size: var(--text-13);
   }
@@ -364,24 +454,31 @@ main.workspace {
    * sidebar layout the strip stops at the map's edge, so a result pane never pulls it past the map. */
   main.workspace[data-lookup-view] .drawStrip { grid-area: strip; justify-content: center; margin: 0; }
   .workspace .drawStrip button { min-height: var(--choice); }
+
+  /* On a desktop every method is one row beside the method box, at that box's height, so the
+   * map starts at the same place under all five. A form's row runs on above the result pane,
+   * so its fields never wrap when a result opens, and "Look up" follows the last field. */
+  @media not (pointer: coarse) {
+    .workspace { --row: var(--choice); }
+  }
+  .workspace :global(.area-strip) { min-height: var(--row); }
+  main.workspace[data-lookup-view="sidebar"] form:global(.area-strip) { grid-column-end: -1; }
+  /* The boxes are one width, and give way together rather than wrap when the row is short. */
+  .workspace form:global(.area-strip) { flex-wrap: nowrap; }
+  .workspace form:global(.area-strip) > label { flex: 0 1 11.5rem; }
+  .workspace form:global(.area-strip) > label.countryField { flex-basis: 21rem; }
+  .workspace form:global(.area-strip) > label:has(textarea) { flex: 1 1 12rem; }
+  .workspace form:global(.area-strip) > label textarea { min-width: 5rem; }
+  .workspace form:global(.area-strip) input[type="file"] { min-width: 6.5rem; }
+  .workspace form:global(.area-strip) > div:has(> [data-look-up]) { flex: none; margin-left: 0; }
   .workspace[data-lookup-view="wide"] .map { margin-inline: var(--map-inset); }
   .workspace[data-lookup-view="wide"] .resultPane { width: auto; max-height: none; margin: 0 var(--map-inset) .5rem; }
   .workspace[data-lookup-view="wide"] .plotResult {
-    display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)) max-content;
-    gap: .65rem 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) max-content; gap: .65rem 1rem;
   }
-  .workspace[data-lookup-view="wide"] .plotResult > * { grid-column: 1 / -1; }
-  .workspace[data-lookup-view="wide"] .plotResult > .plotSize { display: none; }
-  .workspace[data-lookup-view="wide"] .summaryStrip { display: contents; }
-  .workspace[data-lookup-view="wide"] .summaryStrip > div {
-    grid-row: 1 / 3; border-inline-end: 1px solid var(--color-line);
-    padding-right: .8rem; overflow-wrap: anywhere;
-  }
-  .summaryStrip :is(h2, strong) { display: block; font-weight: 700; line-height: 1.1; margin-block: 0 .35rem; }
-  .summaryStrip strong { font-size: clamp(1.6rem, 2.3vw, 2.2rem); font-variant-numeric: tabular-nums; }
-  .summaryStrip h2 { font-size: var(--text-24); }
-  .summaryStrip :is(a, small) { display: block; font-size: var(--text-13); color: var(--color-muted); }
-  .summaryStrip a { text-decoration: underline; text-underline-offset: .15rem; }
+  .workspace[data-lookup-view="wide"] .plotResult .summaryStrip { grid-area: 1 / 1 / 3 / 2; }
+  .workspace[data-lookup-view="wide"] .plotResult [data-line="gfc2020"] > .kpi { grid-area: 1 / 2 / 3 / 3; }
+  .workspace[data-lookup-view="wide"] .plotResult [data-line="hansen"] > .kpi { grid-area: 1 / 3 / 3 / 4; }
   .workspace[data-lookup-view="wide"] .plotResult > [data-print-sheet] { grid-area: 1 / 4; justify-self: start; }
   .workspace[data-lookup-view] .plotResult > [data-print-sheet] {
     color: var(--color-on-gradient);
@@ -397,7 +494,7 @@ main.workspace {
   .workspace form:has(textarea[name="geojson"]) > label { flex-basis:100%; }
 }
 
-.annualCaption { text-align: left; font-size: var(--text-15); font-weight: 650; padding-block: .4rem; }
+.annualCaption { text-align: left; font-size: var(--text-13); font-weight: 650; padding-block: .25rem; }
 
 @media screen and (min-width: 48rem) {
   .workspace [data-plot-chat] { grid-area: chat; margin: 0 .75rem var(--map-inset) var(--map-inset); }
@@ -417,40 +514,27 @@ main.workspace {
     grid-template-rows: auto auto auto minmax(14rem, 3fr) minmax(12.5rem, 2fr);
   }
   .workspace[data-lookup-view="wide"] [data-plot-chat] { display: none; }
-  .workspace[data-lookup-view="sidebar"] .plotResult {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .6rem .8rem;
+  /* The pane beside the map: the heading starts level with the close button, not under a row
+   * kept empty for it, and the two actions share the row under the boxes. */
+  .workspace[data-lookup-view="sidebar"] .resultPane:has(.plotResult) > div:first-child {
+    position: relative; z-index: 2; width: fit-content; margin-left: auto;
   }
-  .workspace[data-lookup-view="sidebar"] .plotResult > *,
-  .workspace[data-lookup-view="sidebar"] .plotResult [data-line="hansen"] > * { grid-column: 1 / -1; }
-  .workspace[data-lookup-view="sidebar"] .plotSize { display: none; }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip { display: grid; grid-row: 1; }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip > div {
-    padding: .65rem .15rem; border-bottom: 1px solid var(--color-line);
+  .workspace[data-lookup-view="sidebar"] .resultPane:has(.plotResult) > div:first-child button:not(:hover) {
+    background-color: var(--color-surface);
   }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:first-child { padding-top: 0; }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip h2 {
-    font: 600 clamp(1.85rem, 2.55vw, 2.55rem)/1.1 Georgia, serif; letter-spacing: -.035em;
+  .workspace[data-lookup-view="sidebar"] .resultPane:has(.plotResult) > div:last-child {
+    margin-top: -2.5rem; padding-top: 1rem;
   }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:first-child :is(p,small) {
-    display: inline; color: var(--color-ink); font-size: var(--text-15); font-weight: 650;
-  }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:first-child p + small::before { content: " · "; }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:not(:first-child) {
-    display: grid; grid-template-columns: minmax(5rem, .75fr) minmax(0, 1.4fr);
-    align-items: center; gap: .1rem .75rem; padding-block: .85rem;
-  }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip strong {
-    grid-row: 1 / span 2; margin: 0; font: 600 clamp(1.85rem, 2.65vw, 2.65rem)/1.1 Georgia, serif;
-  }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:not(:first-child) p { font-weight: 650; }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip strong[data-unavailable] {
-    font-family: inherit; font-size: var(--text-15); font-weight: 650; line-height: 1.3;
-  }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:not(:first-child) small { grid-column: 1 / -1; }
-  .workspace[data-lookup-view="sidebar"] .plotResult [data-line="hansen"],
+  .workspace[data-lookup-view="sidebar"] .summaryStrip { padding-right: 2.25rem; }
   .workspace[data-lookup-view="sidebar"] .plotResult [data-satellite-control] { display: contents; }
-  .workspace[data-lookup-view="sidebar"] .plotResult [data-line="hansen"] table { grid-row: 2; }
-  .workspace[data-lookup-view="sidebar"] .plotResult [data-print-sheet] { grid-area: 3 / 2; justify-self: start; }
-  .workspace[data-lookup-view="sidebar"] [data-satellite-control] > button { grid-area: 3 / 1; justify-self: start; }
-  .workspace[data-lookup-view="sidebar"] [data-satellite-control] > :is(section, p) { grid-column: 1 / -1; }
+  .workspace[data-lookup-view="sidebar"] [data-satellite-control] > button { order: -2; grid-column: auto; padding-inline: .5rem; }
+  .workspace[data-lookup-view="sidebar"] .plotResult > [data-print-sheet] {
+    order: -2; grid-column: auto; align-self: start; justify-self: stretch; padding-inline: .5rem;
+  }
+  .workspace[data-lookup-view="sidebar"] [data-satellite-control] > :is(section, p) { order: -1; }
+  /* Narrower, the two actions stack. */
+  @container result (max-width: 23rem) {
+    .workspace[data-lookup-view="sidebar"] [data-satellite-control] > button,
+    .workspace[data-lookup-view="sidebar"] .plotResult > [data-print-sheet] { grid-column: 1 / -1; }
+  }
 }

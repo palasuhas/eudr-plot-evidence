@@ -11,7 +11,7 @@
  *   - Signed in: a name field, filled with the file's plot name if it had one, and "Save this plot".
  *   - Saving looks the plot up once more on the server and keeps that result; the page then shows
  *     the result that was kept, with a link to it under My plots.
- *   - Signed out: "Sign in to save this plot and look it up again later."
+ *   - Signed out: "Sign in to save this plot, look it up again later, or have it summed up in words."
  *
  * THE DETAIL, FOR DEVELOPERS
  *

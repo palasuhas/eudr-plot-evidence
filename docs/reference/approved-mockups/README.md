@@ -22,10 +22,17 @@ The lookup offers a switch between the sidebar and wide-map views.
 
 ![DL-04. The approved light-background file-check screen with five sample plots.](check-a-plot-file-desktop.png)
 
+## Lookup comparison, 20 November 2026
+
+![Two mock-ups of the lookup page. Mockup A, "Refined and familiar", keeps the sage sidebar. Mockup B, "Spacious and focused", has a pale sidebar, a white page and a green fill on the current page.](lookup-comparison-2026-11-20.png)
+
+Suhas chose Mockup B the same day. It became the default palette, Paper and moss. Three things were then decided against the picture: the layout switch is two icons in the theme switch's design, a selected control is aubergine and berry while green stays in the sidebar, and the method box keeps a border dark enough to read. [The decision](../../decisions/screens.md#the-lighter-lookup-and-paper-and-moss-as-the-default)
+
 ## Appearance in Settings
 
 | Theme | Light reference | Dark reference |
 | --- | --- | --- |
-| Shell and eucalyptus (default) | [DL-02B-F](palettes/DL-02B-F-shell-and-eucalyptus.png) | [DL-02B-F Dark](palettes/DL-02B-F-dark-shell-and-eucalyptus.png) |
+| Paper and moss (default) | Mockup B in the comparison above | Derived from the light colours, not drawn |
+| Shell and eucalyptus | [DL-02B-F](palettes/DL-02B-F-shell-and-eucalyptus.png) | [DL-02B-F Dark](palettes/DL-02B-F-dark-shell-and-eucalyptus.png) |
 | Pine and stone | [DL-02B-C, captioned “Stone and pine”](palettes/DL-02B-C-stone-and-pine.png) | [DL-02B-C Dark](palettes/DL-02B-C-dark-stone-and-pine.png) |
 | Fog and chalk | [DL-02B-D](palettes/DL-02B-D-fog-and-chalk.png) | The dark palette carries the lighter navigation rail into charcoal shades. |

@@ -4,8 +4,8 @@
  * PURPOSE
  *
  *   Where a person gives Deforest Lens a plot, as a circle around a point or as a GeoJSON file pasted or
- *   uploaded, and reads what each public map shows about it. Every line names its map and says it
- *   is evidence for this plot; nothing on it is a verdict.
+ *   uploaded, and reads what each public map shows about it. Every reading names its map, and
+ *   the result is headed as evidence for this plot; nothing on it is a verdict.
  *
  * SUMMARY
  *
@@ -14,17 +14,19 @@
  *   - A file with several plots shows them as a list; picking one looks that plot up.
  *   - Its map is the page's one map: a looked-up spot is zoomed to and pinned on it too, while the
  *     spot's result holds the pane (review SPOT-1).
- *   - The result: the plot's size, what GFC2020 labels it, Hansen's tree cover loss per year, each
- *     with its source, and a button for satellite pictures that loads nothing until pressed.
+ *   - The result: the plot's name and size, then one box for each map holding its figure, its
+ *     label naming the map and a button for its source; under them what GFC2020 labels the plot
+ *     and Hansen's tree cover loss per year, and a button for satellite pictures that loads
+ *     nothing until pressed. Nothing is said twice on screen (owner, 2026-11-20).
  *   - A map that could not be reached says so on its own line; the others still show.
  *   - "Print evidence sheet" prints the result alone, with the outline, the date and time the
  *     server stamped on the lookup, and the method page's address (task 14).
  *   - Signed in, "Save this plot" keeps it under My plots (task 8, ./SavePlot.tsx), and "Sum up in
  *     words" asks the AI to put code's reading of the two maps into sentences, labelled
  *     AI-generated, which print on the evidence sheet too (task 18, ./AiText.tsx).
- *   - Laid out from the mockups of plan 6, task 4: drawing tools with their glyphs, the map inset
- *     as a panel, the looked-up plot outlined on it with its area, and the result as tiles, each
- *     with its source line inside it.
+ *   - Laid out from the mockups of plan 6, task 4, and the owner's Mockup B (2026-11-20): drawing
+ *     tools with their glyphs, the map inset as a panel, the looked-up plot outlined on it with
+ *     its area, and the result as one box per map with its source's button in the corner.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -59,6 +61,7 @@ import {
   CLEAR_SHAPE,
   GFC2020_CREDIT,
   HANSEN_PLOT_WORDS,
+  LABEL_PART_NOT_COVERED,
   LOOKING_UP,
   MAP_HINT,
   NOT_AVAILABLE,
@@ -71,10 +74,7 @@ import {
   mapUnreachable,
   notCoveredSentence,
   percent,
-  SOURCE_NAMES,
-  STRIP_FOREST,
   STRIP_HEADING,
-  STRIP_LOSS,
   lossSince2021,
   plotArea,
   plotSize,
@@ -112,23 +112,9 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
         <OutlineSketch polygons={answer.plot.polygons} />
       </SheetHeader>
       <div className={styles.summaryStrip}>
-        <div>
-          <h2>{STRIP_HEADING}</h2>
-          {answer.plot.name && <p>{answer.plot.name}</p>}
-          <small>{plotArea(answer.plot.hectares)}</small>
-        </div>
-        <div>
-          <strong data-unavailable={forestShare === NOT_AVAILABLE || undefined}>{forestShare}</strong>
-          <p>{STRIP_FOREST}</p>
-          <a href={gfc2020.source.link} target="_blank" rel="noreferrer">{SOURCE_NAMES.gfc}</a>
-          {gfc2020.value !== NOT_AVAILABLE && gfc2020.value.notCovered > 0 && <small>{notCoveredSentence(gfc2020.value.notCovered)}</small>}
-        </div>
-        <div>
-          <strong data-unavailable={loss === NOT_AVAILABLE || undefined}>{loss}</strong>
-          <p>{STRIP_LOSS}</p>
-          <a href={hansen.source.link} target="_blank" rel="noreferrer">{SOURCE_NAMES.hansen}</a>
-          {hansen.value !== NOT_AVAILABLE && hansen.value.notCovered > 0 && <small>{notCoveredSentence(hansen.value.notCovered)}</small>}
-        </div>
+        <h2>{STRIP_HEADING}</h2>
+        {answer.plot.name && <p>{answer.plot.name}</p>}
+        <small>{plotArea(answer.plot.hectares)}</small>
       </div>
       <p className={styles.plotSize}>
         {answer.plot.name ? `${answer.plot.name}. ` : ""}
@@ -136,20 +122,32 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
       </p>
       {head}
 
+      {/* On screen each map's box is its figure, its label and, in the corner, its source's note.
+        * The "evidence" line is read aloud and printed but not drawn, since the result's title
+        * says it on screen (review R35-W2); the figure is the screen's own, since paper prints the
+        * reading in words. Paper puts the source back under the reading
+        * (./LookupWorkspace.module.css). */}
       <div data-line="gfc2020" className={TILE}>
-        <TileHead icon={<TreeIcon />} text={gfc2020.label} />
-        <ResultLabel label={labels.gfc2020} />
+        <div className="sr-only print:not-sr-only"><TileHead icon={<TreeIcon />} text={gfc2020.label} /></div>
+        <div className={styles.kpi} data-unnamed={unnamed(labels.gfc2020.text) || undefined}>
+          <strong className="print:hidden" data-unavailable={forestShare === NOT_AVAILABLE || undefined}>{forestShare}</strong>
+          <ResultLabel label={labels.gfc2020} />
+          <Source kind="gfc" name={gfc2020.source.name} link={gfc2020.source.link} detail={`version ${gfc2020.source.version}, ${gfc2020.source.date}`}>{GFC2020_CREDIT}</Source>
+        </div>
         {gfc2020.value === NOT_AVAILABLE ? (
           <Missing unreachable={gfc2020.unreachable} map={gfc2020.source.name} />
         ) : (
           <p className="font-medium">{gfc2020PlotSentence(gfc2020.value)}</p>
         )}
-        <Source kind="gfc" name={gfc2020.source.name} link={gfc2020.source.link} detail={`version ${gfc2020.source.version}, ${gfc2020.source.date}`}>{GFC2020_CREDIT}</Source>
       </div>
 
       <div data-line="hansen" className={TILE}>
-        <TileHead icon={<ChartIcon />} text={hansen.label} />
-        <ResultLabel label={labels.hansen} />
+        <div className="sr-only print:not-sr-only"><TileHead icon={<ChartIcon />} text={hansen.label} /></div>
+        <div className={styles.kpi} data-unnamed={unnamed(labels.hansen.text) || undefined}>
+          <strong className="print:hidden" data-unavailable={loss === NOT_AVAILABLE || undefined}>{loss}</strong>
+          <ResultLabel label={labels.hansen} />
+          <Source kind="hansen" name={hansen.source.name} link={hansen.source.link} detail={`version ${hansen.source.version}, ${hansen.source.date}`}>Credit: Hansen/UMD/Google/USGS/NASA, CC BY 4.0.</Source>
+        </div>
         {hansen.value === NOT_AVAILABLE ? (
           <Missing unreachable={hansen.unreachable} map={hansen.source.name} />
         ) : (
@@ -175,7 +173,6 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
             {hansen.value.notCovered > 0 && <p className="text-13">{notCoveredSentence(hansen.value.notCovered)}</p>}
           </>
         )}
-        <Source kind="hansen" name={hansen.source.name} link={hansen.source.link} detail={`version ${hansen.source.version}, ${hansen.source.date}`}>Credit: Hansen/UMD/Google/USGS/NASA, CC BY 4.0.</Source>
       </div>
 
       {/* Code's categories only: no coordinate, area, share or year leaves for the AI (task 18).
@@ -190,7 +187,12 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
   );
 }
 
-/* A tool in use looks chosen, as every chosen thing does (review P5D-5). */
+/* A label that does not name its map: the map gave no answer, or covers only part of the plot.
+ * Its box then shows the source's short name, so two such boxes can be told apart (review R35-W1). */
+const unnamed = (text: string) => text === NOT_AVAILABLE || text === LABEL_PART_NOT_COVERED;
+
+/* A tool in use looks chosen, as every chosen thing does (review P5D-5); Paper and moss fills it
+ * with the main buttons' colour instead (../app/palettes.css). */
 const TOOL = `${GREY_SM} ${CHOSEN}`;
 const TOOL_ICONS = { polygon: <OutlineIcon />, pan: <PanIcon />, circle: <CircleIcon />, select: <PointerIcon /> };
 /* The mockup's thin upright rule between the tools, Clear and the note. */
@@ -272,7 +274,10 @@ export function PlotLookup() {
   return (
     <div className="contents">
       <div hidden={way !== "draw"} className={`${STRIP} ${styles.drawStrip}`}>
-        <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Drawing tools">
+        <div className="relative flex flex-wrap items-center gap-2" role="toolbar" aria-label="Drawing tools">
+          {/* Mockup B's rule between the method box and the tools, only where the two share a row.
+            * Hung outside the row, so the tools stay centred (review R33-W6). */}
+          <span aria-hidden="true" className="absolute top-1/2 right-full mr-3 hidden h-5 w-px -translate-y-1/2 bg-line lg:block" />
           <div className={styles.modeTools}>
             {MODES.map(([name, label]) => (
               <Tooltip key={name} text={label}>
@@ -331,12 +336,14 @@ export function PlotLookup() {
 
       <form hidden={way !== "file"} onSubmit={(event) => keepTyped(event, () => lookUp({ geojson: text }))} className={STRIP}>
         <label className={`${LABEL} min-w-0 flex-1`}>
-          Or paste a GeoJSON file, or choose one
+          {/* A span, so the name can shorten with an ellipsis where the row is short and the
+            * box for the file's text keeps its room (review R35-W4). */}
+          <span>Or paste a GeoJSON file, or choose one</span>
           <textarea
             name="geojson"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            rows={2}
+            rows={1}
             spellCheck={false}
             placeholder='{"type": "Polygon", "coordinates": [[[-63.0, -9.9], ...]]}'
             className={`${FIELD} font-mono`}
@@ -347,7 +354,6 @@ export function PlotLookup() {
           aria-label="Choose a GeoJSON plot file to look up"
           accept=".geojson,.json,application/geo+json,application/json"
           onChange={async (e) => setText((await e.target.files?.[0]?.text()) ?? "")}
-          className="text-13"
         />
         {way === "file" && (
           <div className="ml-auto">

@@ -1,9 +1,9 @@
 /**
  * PURPOSE
  *
- *   The three colour palettes a person can pick in Settings: Shell and eucalyptus (the default),
- *   Pine and stone, and Fog and chalk. The pick is remembered on this browser only, and works the
- *   same in light, dark and system display modes.
+ *   The four colour palettes a person can pick in Settings: Paper and moss (the default), Shell
+ *   and eucalyptus, Pine and stone, and Fog and chalk. The pick is remembered on this browser
+ *   only, and works the same in light, dark and system display modes.
  *
  * SUMMARY
  *
@@ -28,12 +28,13 @@
  */
 export const PALETTE_KEY = "eudr:palette";
 export const PALETTES = {
+  moss: "Paper and moss",
   eucalyptus: "Shell and eucalyptus",
   pine: "Pine and stone",
   fog: "Fog and chalk",
 } as const;
 export type Palette = keyof typeof PALETTES;
-export const DEFAULT_PALETTE: Palette = "eucalyptus";
+export const DEFAULT_PALETTE: Palette = "moss";
 
 export function paletteFrom(value: string | null | undefined): Palette {
   return value && Object.hasOwn(PALETTES, value) ? value as Palette : DEFAULT_PALETTE;
