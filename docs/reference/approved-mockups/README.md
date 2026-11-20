@@ -21,3 +21,11 @@ The lookup offers a switch between the sidebar and wide-map views.
 ## DL-04 · Check a plot file
 
 ![DL-04. The approved light-background file-check screen with five sample plots.](check-a-plot-file-desktop.png)
+
+## Appearance in Settings
+
+| Theme | Light reference | Dark reference |
+| --- | --- | --- |
+| Shell and eucalyptus (default) | [DL-02B-F](palettes/DL-02B-F-shell-and-eucalyptus.png) | [DL-02B-F Dark](palettes/DL-02B-F-dark-shell-and-eucalyptus.png) |
+| Pine and stone | [DL-02B-C, captioned “Stone and pine”](palettes/DL-02B-C-stone-and-pine.png) | [DL-02B-C Dark](palettes/DL-02B-C-dark-stone-and-pine.png) |
+| Fog and chalk | [DL-02B-D](palettes/DL-02B-D-fog-and-chalk.png) | The dark palette carries the lighter navigation rail into charcoal shades. |

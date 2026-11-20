@@ -5,7 +5,9 @@
  *
  *   Odyss's private repository at commit 9711aa9 (9711aa93a5eef94aa7eacdb25278cd0968ece9c7), copied whole by the owner's
  *   decision P6D-9 ("The design and code should be exactly the same for odyss and this app").
- *   Changed: only this app's colour, size and corner names in place of Odyss's, and the storage key, which stays `eudr:theme` so a choice a visitor stored before still applies. Every
+ *   Changed: only this app's colour, size and corner names in place of Odyss's, and the storage key, which stays `eudr:theme` so a choice a visitor stored before still applies; and one
+ *   call to ../lib/palettes.ts's restorePalette, so the palette survives the same remount as the
+ *   theme (review R33-W5). Every
  *   "→" path and dated note below is Odyss's and points into that repository, not this one;
  *   three pointers to its docs are written as plain names, as this repo's link check reads them.
  *   → ../../docs/plans/6-redesign/redesign-questions.md
@@ -13,8 +15,8 @@
  * PURPOSE
  *
  *   The switch in the window's top-right corner that sets the app light, dark, or to follow
- *   your computer. It remembers the choice on this browser, and it is the only thing the app
- *   ever writes to the browser's own storage.
+ *   your computer. It remembers the choice on this browser. The colour palette is a separate
+ *   choice, made in Settings and remembered by ../lib/palettes.ts.
  *
  * SUMMARY
  *
@@ -79,6 +81,7 @@ import { Monitor, Moon, Sun } from "@/components/icons";
 import { TOGGLE_HALF, TOGGLE_OFF, TOGGLE_ON } from "@/components/ui";
 import { Tooltip } from "@/components/Tooltip";
 import { withTransition } from "@/lib/transition";
+import { restorePalette } from "@/lib/palettes";
 
 type Theme = "light" | "dark" | "system";
 
@@ -155,7 +158,7 @@ const serverTheme = () => null;
 /** Both controls read the applied theme, including when browser storage is unavailable. */
 export function ThemeChoices() {
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, serverTheme);
-  return <div role="group" aria-label="Colour theme" className="flex flex-wrap gap-1 rounded-control border border-line bg-raised p-1">
+  return <div role="group" aria-label="Display mode" className="flex flex-wrap gap-1 rounded-control border border-line bg-raised p-1">
     {OPTIONS.map(({ value, label, icon }) => (
       <button key={value} type="button" aria-pressed={theme === value}
         onClick={() => withTransition(() => apply(value))}
@@ -244,6 +247,7 @@ export function ThemeToggle() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOpenedOn(choice);
     apply(choice);
+    restorePalette();
   }, []);
 
   // `system` until the effect has read the choice, as the prerender has no storage to read.
@@ -257,7 +261,7 @@ export function ThemeToggle() {
     <div className="inline-flex shrink-0 rounded-control bg-surface">
     <div
       role="group"
-      aria-label="Theme"
+      aria-label="Display mode"
       // Not `TOGGLE`'s padded track: the chosen square fills the track to its border, since a
       // knob inset in a bordered track read as two borders (on request, 2026-10-13).
       className="group inline-flex shrink-0 items-center gap-0.5 rounded-control border border-line bg-raised/60"

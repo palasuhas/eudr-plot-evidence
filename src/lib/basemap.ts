@@ -3,12 +3,14 @@
  *
  *   The map's background, its roads, rivers and place names, comes from OpenFreeMap. The visitor's
  *   browser never asks OpenFreeMap for it: Deforest Lens's own server does, and passes the answer on. So
- *   OpenFreeMap learns which areas were looked at, but never who looked.
+ *   OpenFreeMap learns which areas were looked at, but never who looked. The optional 2020 forest
+ *   layer over a looked-up plot reaches JRC the same way, through ./forest-baseline-tile.ts.
  *
  * SUMMARY
  *
  *   - Asks one fixed host, tiles.openfreemap.org, and only for the few kinds of file the map needs:
- *     its one style, the tile index, the tiles, the icons and the fonts. Anything else is refused.
+ *     its one style, the tile index, the tiles, the icons and the fonts. Paths under `forest-2020/`
+ *     go to JRC's forest map instead. Anything else is refused.
  *   - Rewrites every OpenFreeMap address inside the style and the tile index to point back here.
  *   - Sends nothing of the visitor's upstream: no address, no cookie, none of their headers.
  *   - Marks tiles, icons and fonts as cacheable for a long time, so Vercel's network serves a
@@ -34,6 +36,7 @@
  * → https://openfreemap.org/tos/
  */
 import 'server-only'
+import { forestBaselineTile } from './forest-baseline-tile'
 import { BASEMAP_UNREACHABLE, BASEMAP_REFUSED } from './wording'
 
 const UPSTREAM = 'https://tiles.openfreemap.org/'
@@ -69,7 +72,9 @@ const plain = (status: number, text: string) =>
   new Response(text, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } })
 
 export async function basemap(request: Request, fetcher: typeof fetch = fetch) {
-  const rule = allowed(new URL(request.url).pathname)
+  const pathname = new URL(request.url).pathname
+  if (pathname.startsWith(BASEMAP_PATH + 'forest-2020/')) return forestBaselineTile(request, fetcher)
+  const rule = allowed(pathname)
   if (!rule) return plain(404, BASEMAP_REFUSED)
 
   let upstream: Response

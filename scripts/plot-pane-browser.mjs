@@ -141,10 +141,18 @@ await withServer(
                   if (!pane?.offsetWidth || !buttons.length) throw new Error('expected the results and drawing tools together')
                   const left = Math.min(...buttons.map(rect => rect.left)) - map.left
                   const right = map.right - Math.max(...buttons.map(rect => rect.right))
-                  return { left, right }
+                  const strip = document.querySelector('.area-strip [role="toolbar"]').closest('.area-strip')
+                  const box = strip.getBoundingClientRect(), style = getComputedStyle(strip)
+                  const inStrip = (Math.min(...buttons.map(rect => rect.left)) - box.left - parseFloat(style.paddingLeft)) -
+                    (box.right - parseFloat(style.paddingRight) - Math.max(...buttons.map(rect => rect.right)))
+                  return { left, right, inStrip }
                 })()`)
                 assert.ok(Math.min(bounds.left, bounds.right) >= 0, `drawing tools exceed the map at ${splitWidth}px`)
-                assert.ok(Math.abs(bounds.left - bounds.right) <= 4, `drawing tools off centre beside the result at ${splitWidth}px`)
+                if (splitWidth >= 1024) {
+                  assert.ok(Math.abs(bounds.inStrip) <= 4, `drawing tools off centre beside the lookup method at ${splitWidth}px`)
+                } else {
+                  assert.ok(Math.abs(bounds.left - bounds.right) <= 4, `drawing tools off centre beside the result at ${splitWidth}px`)
+                }
               }
               await page.resize(width, height)
             }

@@ -65,7 +65,7 @@ export function SatellitePictures({ place }: { place: PlaceSent }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div data-satellite-control className="flex flex-col gap-3">
       <button type="button" onClick={show} disabled={since !== null} className={`${GREY} self-start`}>
         <Busy since={since} idle={SHOW_PICTURES} busy={PICTURES_BUSY} />
       </button>

@@ -36,7 +36,7 @@ import { ResultLabel } from "@/components/ResultLabel";
 import { resultLabels } from "@/lib/labels";
 import type { LookupAnswer } from "@/lib/lookup";
 import { send } from "@/lib/send";
-import { GFC2020_WORDS, NOT_AVAILABLE, ONE_SPOT_ONLY } from "@/lib/wording";
+import { GFC2020_CREDIT, GFC2020_WORDS, NOT_AVAILABLE, ONE_SPOT_ONLY } from "@/lib/wording";
 
 
 export function PointLookup() {
@@ -115,7 +115,7 @@ export function SpotResult({ answer, sheetName }: { answer: LookupAnswer; sheetN
         )}
       </p>
       <Source kind="gfc" name={answer.source.name} link={answer.source.link} detail={`version ${answer.source.version}, map year ${answer.source.date}`}>
-        © European Union, CC BY 4.0.
+        {GFC2020_CREDIT}
       </Source>
       </div>
       </div>

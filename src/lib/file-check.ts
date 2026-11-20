@@ -62,7 +62,13 @@ export const MAX_CHECK_PLOTS = 10_000
 
 /* One fault: its rule, where it first occurs in the plot, and how many times in all. */
 export type Fault = { code: EuRuleCode; where: string | null; count: number }
-export type PlotCheck = { name: string | null; faults: Fault[]; crossingsUnchecked: boolean }
+export type PlotCheck = {
+  name: string | null
+  country: string | null
+  geometryType: string | null
+  faults: Fault[]
+  crossingsUnchecked: boolean
+}
 export type FileCheck =
   | { fileFault: EuRuleCode }
   | { plots: PlotCheck[]; withoutCountry: number }
@@ -261,7 +267,14 @@ export function checkFile(input: unknown): FileCheck | { tooMany: number } {
     const plot = new Plot(budget)
     const type = geometry(plot, feature.geometry, '')
     if (!properties(plot, feature.properties, type)) withoutCountry++
-    return { name: plotName(feature.properties), faults: [...plot.faults.values()], crossingsUnchecked: plot.crossingsUnchecked }
+    const country = (feature.properties as { ProducerCountry?: unknown } | null)?.ProducerCountry
+    return {
+      name: plotName(feature.properties),
+      country: typeof country === 'string' && country.trim() ? country : null,
+      geometryType: type,
+      faults: [...plot.faults.values()],
+      crossingsUnchecked: plot.crossingsUnchecked,
+    }
   })
   return { plots, withoutCountry }
 }

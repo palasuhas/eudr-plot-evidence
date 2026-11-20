@@ -25,6 +25,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { basemap, BASEMAP_PATH } from '@/lib/basemap'
 import { BASEMAP_UNREACHABLE } from '@/lib/wording'
+import { config } from '@/proxy'
 
 const HOST = 'https://tiles.openfreemap.org/'
 const STYLE = {
@@ -49,6 +50,66 @@ function upstream(answer = (url) => new Response(url.endsWith('liberty') ? JSON.
 }
 
 const ask = (path, fetcher, init) => basemap(new Request(`https://deforestlens.example${BASEMAP_PATH}${path}`, init), fetcher)
+
+// A real transparent 256×256 indexed PNG.
+const FOREST_TILE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAMAAABrrFhUAAAAA1BMVEVMaXFNx9g6AAAAAXRSTlMAQObYZgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAFZJREFUeJztwQEBAAAAgiD/r25IQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAED3BgEPAAG9crXoAAAAAElFTkSuQmCC', 'base64')
+
+test('forest tiles accept bounded XYZ only and request a fixed anonymous JRC 2020 PNG', async () => {
+  const png = FOREST_TILE
+  const { calls, fetcher } = upstream(() => new Response(png, { headers: { 'content-type': 'image/png' } }))
+  for (const path of ['7/0/0.png', '16/0/0.png', '15/32768/0.png', '8/2/256.png',
+    '15/01/2.png', '15/0/2.jpg', '15/1/2.png?plot=private']) {
+    assert.equal((await ask('forest-2020/' + path, fetcher)).status, 404, path)
+  }
+  assert.equal(calls.length, 0)
+  const res = await ask('forest-2020/15/10643/17079.png', fetcher, { headers: { cookie: 'private', referer: 'https://example.invalid' } })
+  assert.equal(res.status, 200)
+  assert.deepEqual(Buffer.from(await res.arrayBuffer()), png)
+  assert.match(res.headers.get('cache-control'), /public.*s-maxage/)
+  const { url, init } = calls[0]
+  assert.equal(url.origin + url.pathname, 'https://ies-ows.jrc.ec.europa.eu/iforce/gfc2020/wms.py')
+  assert.equal(url.searchParams.get('LAYERS'), 'gfc2020_v4')
+  assert.equal(url.searchParams.get('CRS'), 'EPSG:3857')
+  const bounds = url.searchParams.get('BBOX').split(',').map(Number)
+  assert.deepEqual(bounds.map(Math.round), [-7021200, -851203, -7019977, -849980])
+  assert.equal(init.redirect, 'error')
+  assert.equal(init.credentials, 'omit')
+  assert.equal(init.headers, undefined)
+  assert.ok(init.signal instanceof AbortSignal)
+})
+
+// The relay's tiles are images served without the page's security headers on purpose: the proxy
+// skips every basemap path. A later matcher change would quietly put sign-in and the CSP in front of
+// the map, so the skip is checked beside a page path it still covers (review PR33-S2).
+test('the proxy skips the basemap relay, forest tiles included, and still covers the pages', () => {
+  const [matcher] = config.matcher
+  // Read as a plain regular expression. Next applies its own path rules, which agree with this for
+  // a pattern that is one group with a negative lookahead; a richer matcher needs Next's reader.
+  const covers = (path) => new RegExp(`^${matcher}$`).test(path)
+  for (const path of [BASEMAP_PATH + 'forest-2020/15/10643/17079.png', BASEMAP_PATH + 'styles/liberty']) assert.equal(covers(path), false, path)
+  for (const path of ['/lookup', '/api/ai']) assert.equal(covers(path), true, path)
+})
+
+test('JRC exceptions, invalid dimensions, oversized and interrupted responses leave an uncached error', async () => {
+  const askTile = fetcher => ask('forest-2020/15/10643/17079.png', fetcher)
+  const wrongSize = Buffer.from(FOREST_TILE)
+  wrongSize.writeUInt32BE(1, 16)
+  const badLength = Buffer.from(FOREST_TILE)
+  badLength.writeUInt32BE(300_000, 33)
+  const withoutData = Buffer.concat([FOREST_TILE.subarray(0, 33), FOREST_TILE.subarray(-12)])
+  for (const problem of [
+    () => new Response('<Exception/>', { headers: { 'content-type': 'text/xml' } }),
+    () => new Response('malformed', { headers: { 'content-type': 'image/png' } }),
+    () => new Response(new Uint8Array(600_000), { headers: { 'content-type': 'image/png' } }),
+    ...[wrongSize, badLength, withoutData, FOREST_TILE.subarray(0, 33), FOREST_TILE.subarray(0, -3)].map(bytes =>
+      () => new Response(bytes, { headers: { 'content-type': 'image/png' } })),
+    () => { throw new Error('Timeout') },
+  ]) {
+    const res = await askTile(problem)
+    assert.equal(res.status, 502)
+    assert.equal(res.headers.get('cache-control'), 'no-store')
+  }
+})
 
 /** Every string anywhere in a JSON value. */
 const strings = (value) =>

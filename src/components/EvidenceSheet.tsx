@@ -32,6 +32,7 @@
  * → ../../scripts/evidence-sheet-browser.mjs
  */
 import { OUTLINE } from "@/components/ui";
+import { PrinterIcon } from "./icons";
 import type { ReactNode, RefObject } from "react";
 import type { Polygon } from "@/lib/geometry";
 import { OUTLINE_LABEL, PRINT_SHEET, SHEET_METHOD, SHEET_NOTE, SHEET_TITLE, lookedUpAt } from "@/lib/wording";
@@ -81,7 +82,7 @@ export function PrintSheet({ target, label = PRINT_SHEET }: { target: RefObject<
 
   return (
     <button type="button" data-print-sheet onClick={print} className={`${OUTLINE} self-start print:hidden`}>
-      {label}
+      <PrinterIcon /> {label}
     </button>
   );
 }

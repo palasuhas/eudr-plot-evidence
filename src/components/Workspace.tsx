@@ -90,6 +90,7 @@ export const useWorkspace = () => useContext(Context);
 
 export function Workspace({ head, children }: { head: ReactNode; children: ReactNode }) {
   const [way, setWay] = useState<Way>("draw");
+  const [view, setView] = useState<"sidebar" | "wide">("sidebar");
   const [pane, setPane] = useState<{ owner: Owner | null; turn: number }>({ owner: null, turn: 0 });
   const [spot, setSpot] = useState<Point | null>(null);
   const setOwner = (owner: Owner | null) => {
@@ -113,10 +114,26 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
 
   return (
     <Context value={{ way, owner: pane.owner, turn: pane.turn, setOwner, ask, spot, setSpot }}>
-      <main id="main" className={`workspace ${styles.workspace}`}>
-        <div className={`area-head ${styles.head}`}>{head}</div>
+      <main id="main" data-lookup-view={view} className={`workspace ${styles.workspace}`}>
+        <div className={`area-head ${styles.head}`}>
+          {head}
+          <fieldset className={styles.viewPicker}>
+            <legend className="sr-only">Desktop lookup layout</legend>
+            {(["sidebar", "wide"] as const).map((value) => (
+              <label key={value}>
+                <input type="radio" name="lookup-layout" value={value} checked={view === value}
+                  onChange={() => setView(value)} className="sr-only" />
+                {value === "sidebar" ? "Sidebar" : "Wide map"}
+              </label>
+            ))}
+          </fieldset>
+        </div>
         <fieldset className={`area-ways ${styles.ways}`}>
           <legend className="sr-only">How to give the plot</legend>
+          <select className={styles.methodSelect} aria-label="Lookup method" value={way}
+            onChange={(event) => setWay(event.target.value as Way)}>
+            {WAYS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
           <div className={`${SEGMENTED} ${styles.switcher}`}>
             {WAYS.map(([value, label, shortLabel, icon]) => (
               <label key={value} className={SEGMENTED_OPTION}>

@@ -43,8 +43,7 @@
  *     file, so a file the map cannot show may still be looked up.
  *
  *   accent
- *     MapLibre and Terra Draw paint with a value, not a CSS variable, so the token is read once
- *     when the map loads; a theme change shows the other mode's accent after a reload.
+ *     The basemap, plot and drawing tools follow the current display mode in place.
  *   plot
  *     The looked-up plot's polygons, from the server's answer, so what is outlined is what was
  *     measured. Its area tag is a MapLibre marker pinned above the plot's northernmost corner.
@@ -62,7 +61,8 @@ import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMo
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 import type { Point, Polygon } from "@/lib/geometry";
 import { absoluteSprite } from "@/lib/sprite";
-import { DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FILE_NOT_SHOWN, MAP_LABEL } from "@/lib/wording";
+import { basemapMode } from "@/lib/map-appearance";
+import { DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FILE_NOT_SHOWN, GFC2020_MAP_CREDIT, MAP_LABEL } from "@/lib/wording";
 
 setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
 
@@ -136,6 +136,78 @@ const box = (corners: [number, number][]) =>
     [Infinity, Infinity, -Infinity, -Infinity],
   ) as [number, number, number, number];
 
+/** Public historical cartography. It is requested only while a returned plot is on screen. */
+function ForestBaseline({ map }: { map: MapLibre }) {
+  const [shown, setShown] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [far, setFar] = useState(() => map.getZoom() < 8);
+  useEffect(() => {
+    const zoom = map.on("zoomend", () => setFar(map.getZoom() < 8));
+    return () => zoom.unsubscribe();
+  }, [map]);
+  useEffect(() => {
+    if (!shown) return;
+    const id = "jrc-forest-2020";
+    map.addSource(id, {
+      type: "raster", tiles: [window.location.origin + "/api/basemap/forest-2020/{z}/{x}/{y}.png"],
+      tileSize: 256, minzoom: 8, maxzoom: 15,
+      attribution: GFC2020_MAP_CREDIT,
+    });
+    let failed = false;
+    const error = map.on("error", event => {
+      if (!("sourceId" in event && event.sourceId === id) && !event.error.message.includes("/api/basemap/forest-2020/")) return;
+      failed = true;
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
+      setStatus("unavailable");
+    });
+    let hasTile = false;
+    // Only the first load is announced; later zooms load quietly, so a screen reader is not
+    // told "Loading" on every move (review R33-S10).
+    const loading = map.on("sourcedataloading", event => {
+      if (!failed && !hasTile && event.sourceId === id && event.tile) setStatus("loading");
+    });
+    const loaded = map.on("sourcedata", event => {
+      if (failed || event.sourceId !== id) return;
+      if (event.tile?.state === "loaded") hasTile = true;
+      if (hasTile && event.isSourceLoaded) setStatus("ready");
+    });
+    // Returning to cached tiles can cancel outstanding loads without another sourcedata event.
+    const idle = map.on("idle", () => {
+      if (!failed && hasTile && map.isSourceLoaded(id)) setStatus("ready");
+    });
+    // Liberty draws land cover first, then waterways, roads, places and the submitted outline.
+    const before = map.getStyle().layers.find(layer => "source-layer" in layer &&
+      ["waterway", "water", "transportation"].includes(layer["source-layer"] ?? ""))?.id ?? "file-line";
+    map.addLayer({ id, type: "raster", source: id, minzoom: 8, paint: {
+      "raster-opacity": 0.47, "raster-resampling": "nearest", "raster-fade-duration": 0,
+    } }, before);
+    return () => {
+      error.unsubscribe();
+      loading.unsubscribe();
+      loaded.unsubscribe();
+      idle.unsubscribe();
+      if (map.getStyle()) {
+        if (map.getLayer(id)) map.removeLayer(id);
+        if (map.getSource(id)) map.removeSource(id);
+      }
+    };
+  }, [map, shown, attempt]);
+  return (
+    <div data-forest-baseline={shown ? far ? "zoom-in" : status : "hidden"} className="absolute top-2 left-2 z-1 max-w-[calc(100%-4rem)] rounded-control border border-line bg-surface px-2 py-1 text-12 text-ink shadow-card">
+      <label className="flex cursor-pointer items-center gap-1.5">
+        <input type="checkbox" checked={shown} onChange={event => { setStatus("loading"); setShown(event.target.checked); }} />
+        <span className="size-2.5 shrink-0 rounded-sm border border-ink/20 bg-[#4d9221]" aria-hidden="true" />
+        JRC forest cover · 2020
+      </label>
+      {shown && <div role="status" className="text-muted">
+        {far ? "Zoom in to see this layer." : status === "loading" ? "Loading baseline…" : status === "unavailable"
+          ? <>Baseline unavailable. <button type="button" className="underline" onClick={() => { setStatus("loading"); setAttempt(n => n + 1); }}>Retry</button></> : null}
+      </div>}
+    </div>
+  );
+}
+
 export default function PlotMap({
   file,
   mode,
@@ -149,7 +221,7 @@ export default function PlotMap({
   /** The finished shape the lookup holds, put back on a map rebuilt after the page returns. */
   drawn?: Drawn | null;
   /** The plot the last lookup measured, and its area in words, or null before one. */
-  plot?: { polygons: Polygon[]; area: string } | null;
+  plot?: { polygons: Polygon[]; area: string; name?: string | null } | null;
   /** The spot the last spot lookup read, while its result holds the pane. */
   spot?: Point | null;
   /** "static" draws nothing and leaves the drawn shape as it is. */
@@ -164,7 +236,8 @@ export default function PlotMap({
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const draw = useRef<TerraDraw | null>(null);
-  const [ready, setReady] = useState(false);
+  const [readyMap, setReadyMap] = useState<MapLibre | null>(null);
+  const ready = !!readyMap;
   const [invalidDraft, setInvalidDraft] = useState<Corner[] | null>(null);
   /* The latest callback, read by Terra Draw's listeners, which are set once. */
   const report = useRef(onDrawn);
@@ -191,16 +264,19 @@ export default function PlotMap({
 
   useEffect(() => {
     const origin = window.location.origin;
+    let stopAppearance: (() => void) | undefined;
     const created = new MapLibre({
       container: container.current!,
       style: `${origin}/api/basemap/styles/liberty`,
       transformStyle: overviewStyle,
+      attributionControl: { compact: true },
       center: [5, 18],
       zoom: Math.max(1, Math.log2(container.current!.clientWidth / 512) + 0.03),
       transformRequest: (url) => ({ url: url.startsWith("/") ? origin + url : url }),
     });
     created.addControl(new NavigationControl({ showCompass: false }), "top-right");
     created.on("load", () => {
+      const setBasemapMode = basemapMode(created);
       created.addSource("file", { type: "geojson", data: EMPTY });
       created.addSource("plot", { type: "geojson", data: EMPTY });
       created.addSource("draft", { type: "geojson", data: EMPTY });
@@ -228,6 +304,28 @@ export default function PlotMap({
       });
       terra.start();
       terra.setMode("static");
+      const preference = matchMedia("(prefers-color-scheme: dark)");
+      const syncAppearance = () => {
+        const style = getComputedStyle(document.documentElement);
+        setBasemapMode(style.colorScheme === "dark");
+        const color = style.getPropertyValue("--color-accent").trim() as `#${string}`;
+        for (const id of ["file-line", "plot-line", "draft-line"]) created.setPaintProperty(id, "line-color", color);
+        created.setPaintProperty("plot-fill", "fill-color", color);
+        created.setPaintProperty("draft-corners", "circle-color", color);
+        const drawing = { ...mark, fillColor: color, outlineColor: color };
+        terra.updateModeOptions<typeof TerraDrawCircleMode>("circle", { styles: drawing });
+        terra.updateModeOptions<typeof TerraDrawPolygonMode>("polygon", {
+          styles: { ...drawing, closingPointColor: color, closingPointOutlineColor: color, editedPointColor: color },
+        });
+      };
+      syncAppearance();
+      const observer = new MutationObserver(syncAppearance);
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-palette"] });
+      preference.addEventListener("change", syncAppearance);
+      stopAppearance = () => {
+        observer.disconnect();
+        preference.removeEventListener("change", syncAppearance);
+      };
       /* A map rebuilt after the page returns starts empty, while the lookup still holds the shape
        * drawn before, so it is drawn again here: the map and "Boundary ready" agree, and Move or
        * reshape can still reach it (review PR21-1). Added, not finished, so nothing is reported. */
@@ -257,7 +355,7 @@ export default function PlotMap({
         report.current(shape ? { type: "Polygon", coordinates: shape.geometry.coordinates } : null, completed);
       }
       draw.current = terra;
-      setReady(true);
+      setReadyMap(created);
     });
     map.current = created;
     /* Next keeps a page you leave alive but hidden, and runs this effect again when you come back
@@ -266,11 +364,12 @@ export default function PlotMap({
      * not enabled" and takes the whole app to its error screen. `ready` returns to false, so the
      * effects below wait for the new map's load. → ../../scripts/rail-return-browser.mjs */
     return () => {
+      stopAppearance?.();
       draw.current?.stop();
       draw.current = null;
       created.remove();
       map.current = null;
-      setReady(false);
+      setReadyMap(null);
     };
   }, []);
 
@@ -305,12 +404,21 @@ export default function PlotMap({
     source.setData({ type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: plot.polygons } });
     const corners = plot.polygons.flat(2) as [number, number][];
     const bounds = box(corners);
-    map.current!.fitBounds(bounds, { padding: 64, maxZoom: 16, duration: 0 });
+    map.current!.fitBounds(bounds, { padding: 64, maxZoom: 15, duration: 0 });
     const top: [number, number] = [(bounds[0] + bounds[2]) / 2, bounds[3]];
+    // The tag lets clicks through, so drawing near the plot's top edge still reaches the map (review R33-S5).
     const tag = document.createElement("span");
-    tag.dataset.areaTag = "";
-    tag.className = "pointer-events-none rounded-tip bg-overlay px-2 py-1 text-12 font-medium text-ink shadow-float";
-    tag.textContent = plot.area;
+    tag.className = "pointer-events-none flex max-w-48 flex-col items-center rounded-tip border border-line bg-surface px-2 py-1 text-12 font-medium text-ink shadow-float";
+    if (plot.name) {
+      const name = document.createElement("span");
+      name.className = "max-w-full truncate font-semibold";
+      name.textContent = plot.name;
+      tag.append(name);
+    }
+    const area = document.createElement("span");
+    area.dataset.areaTag = "";
+    area.textContent = plot.area;
+    tag.append(area);
     const marker = new Marker({ element: tag, anchor: "bottom", offset: [0, -8] }).setLngLat(top).addTo(map.current!);
     return () => void marker.remove();
   }, [plot, ready]);
@@ -355,6 +463,7 @@ export default function PlotMap({
           if (event.key === "Enter") onFinish();
         }}
       />
+      {plot && readyMap && <ForestBaseline map={readyMap} />}
       {!fileShown && (
         <p className="absolute top-2 left-2 rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-float">{FILE_NOT_SHOWN}</p>
       )}

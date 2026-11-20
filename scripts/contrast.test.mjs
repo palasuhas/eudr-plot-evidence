@@ -8,8 +8,9 @@
  *
  * SUMMARY
  *
- *   - Reads the colour tokens out of the stylesheet itself, never out of a copy.
- *   - Asserts the contrast floor for each pair the project lists, light and dark.
+ *   - Reads the colour tokens out of the stylesheets themselves, never out of a copy.
+ *   - Asserts the contrast floor for each pair the project lists, light and dark, and again for
+ *     each of the three palettes as palettes.css paints them, the sidebar included.
  *   - Checks the rail, page, card and interaction fills in both themes.
  *   - Measures declared tokens, not painted pixels: a translucent layer still needs a browser.
  *
@@ -28,6 +29,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { contrast, luminance, over, parseColour } from "./colour.mjs";
 
 // ============================ CONFIGURE ====================================================
 
@@ -52,37 +54,8 @@ const CSS = readFileSync(
   "utf8",
 ).replace(/\/\*[\s\S]*?\*\//g, ""); // comments hold hex codes in prose; they are not tokens
 
-// --- the maths -------------------------------------------------------------------------
-// WCAG 2.1 relative luminance and contrast ratio. Four lines, as advertised.
-
-const channel = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const luminance = ([r, g, b]) =>
-  0.2126 * channel(r / 255) + 0.7152 * channel(g / 255) + 0.0722 * channel(b / 255);
-
-/** The ratio between two opaque colours, always ≥ 1. */
-export function contrast(a, b) {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-/** Alpha-composite `[r,g,b,a]` over an opaque ground. Simple source-over, per channel. */
-const over = ([r, g, b, a = 1], ground) =>
-  a === 1 ? [r, g, b] : [r, g, b].map((c, i) => c * a + ground[i] * (1 - a));
-
-/** `#rgb`, `#rrggbb` and `rgb(r g b / a)`. Add a form here if the stylesheet uses another. */
-export function parseColour(value) {
-  const text = value.trim();
-  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
-  if (hex) {
-    const h = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join("") : hex[1];
-    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-  }
-  const rgb = /^rgb\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)$/i.exec(
-    text,
-  );
-  if (rgb) return [+rgb[1], +rgb[2], +rgb[3], rgb[4] === undefined ? 1 : +rgb[4]];
-  throw new Error(`not a colour this script can read: ${value}`);
-}
+// --- the maths ------------------------------------------------------------------------
+// WCAG 2.1 contrast, shared with the palette browser check so both measure alike.
 
 // --- reading the stylesheet ------------------------------------------------------------
 
@@ -112,6 +85,46 @@ const DARK_ATTR = declarations(block(CSS, DARK_ATTR_BLOCK));
 
 /** Dark tokens fall back to the light block, because the dark blocks only override. */
 const themes = { light: LIGHT, dark: { ...LIGHT, ...DARK_ATTR } };
+
+// --- the palettes ------------------------------------------------------------------------
+// palettes.css overrides most tokens on screen, for every visitor, the default palette included.
+// So each palette in each mode is measured as its own scenario, built the way the browser builds
+// it: globals.css, then palettes.css's on-screen block, with `var()` and `light-dark()` resolved
+// (review R33-W1). The sidebar is its own scenario, as it repaints its text in nav colours.
+
+const PALETTE_CSS = readFileSync(fileURLToPath(new URL("../src/app/palettes.css", import.meta.url)), "utf8")
+  .replace(/\/\*[\s\S]*?\*\//g, "");
+const SCREEN = block(PALETTE_CSS, "@media screen");
+const paletteBlock = (marker) => declarations(block(SCREEN, marker));
+const PALETTE_BASE = paletteBlock(":where(:root, [data-palette-swatch])");
+const PALETTE_SETS = {
+  eucalyptus: PALETTE_BASE,
+  pine: { ...PALETTE_BASE, ...paletteBlock('[data-palette="pine"]') },
+  fog: { ...PALETTE_BASE, ...paletteBlock('[data-palette="fog"]') },
+};
+const ON_SCREEN = paletteBlock("html:root:not([data-printing])");
+const ON_SIDEBAR = paletteBlock(":is(.rail-shell, .app-mobile-nav, .lookup-top-nav, [data-palette-rail])");
+
+/** A palettes.css value as a colour string, for one palette and one mode. */
+function paletteValue(value, set, mode, tokens) {
+  const mixed = /^light-dark\(\s*([^,]+?)\s*,\s*(.+?)\s*\)$/.exec(value);
+  if (mixed) return paletteValue(mode === "light" ? mixed[1] : mixed[2], set, mode, tokens);
+  const named = /^var\((--[a-z0-9-]+)\)$/.exec(value);
+  if (named) return paletteValue(set[named[1]] ?? tokens[named[1]], set, mode, tokens);
+  return value;
+}
+const applied = (overrides, set, mode, tokens) => ({
+  ...tokens,
+  ...Object.fromEntries(Object.entries(overrides)
+    .filter(([key]) => key.startsWith(TOKEN_PREFIX))
+    .map(([key, value]) => [key, paletteValue(value, set, mode, tokens)])),
+});
+const SCENARIOS = Object.keys(PALETTE_SETS).flatMap((palette) => ["light", "dark"].map((mode) => `${palette} ${mode}`));
+for (const scenario of SCENARIOS) {
+  const [palette, mode] = scenario.split(" ");
+  themes[scenario] = applied(ON_SCREEN, PALETTE_SETS[palette], mode, themes[mode]);
+  themes[`${scenario} sidebar`] = applied(ON_SIDEBAR, PALETTE_SETS[palette], mode, themes[scenario]);
+}
 
 const colour = (theme, name) => {
   const raw = themes[theme][`${TOKEN_PREFIX}${name}`];
@@ -253,6 +266,32 @@ test("rail, page, card and state fills follow the theme hierarchy", () => {
   }
   assert.deepEqual(wrong, [], "layers stepping the wrong way")
 })
+
+// Each palette, as painted. The page's words are measured on every layer but the sidebar,
+// which the sidebar scenario measures with its own nav colours (review R33-W1).
+const onSidebar = (ground) => JSON.stringify(ground).includes('"rail"');
+const SIDEBAR_PAIRS = [
+  ...["ink", "body", "muted", "faint"].map((fg) => [fg, "rail", AA, `${fg} sidebar words on the sidebar`]),
+  ["ink", "overlay", AA, "the chosen sidebar link's words on its fill"],
+  ["ink", ["hover", null, "rail"], AA, "sidebar words on a hovered link"],
+  ["accent", "rail", NON_TEXT, "the sidebar's focus ring"],
+];
+const SIDEBAR_FILLS = [
+  ["hover", "rail", STATE, "a hovered sidebar link"],
+  ["overlay", "rail", STATE, "the chosen sidebar link"],
+];
+/* The page's hover and tint never sit on the sidebar; the sidebar's own are in SIDEBAR_FILLS. */
+const PAGE_FILLS = FILLS.filter(([fg, bg]) => !(bg === "rail" && (fg === "hover" || fg === "accent-soft")));
+for (const scenario of SCENARIOS) {
+  test(`${scenario} palette: every text pair clears its floor`, () => {
+    assert.deepEqual(shortfalls(scenario, PAIRS.filter(([, bg]) => !onSidebar(bg))), [], "text pairs under their floor");
+    assert.deepEqual(shortfalls(`${scenario} sidebar`, SIDEBAR_PAIRS), [], "sidebar pairs under their floor");
+  });
+  test(`${scenario} palette: adjacent fills are far enough apart to be two things`, () => {
+    assert.deepEqual(shortfalls(scenario, PAGE_FILLS), [], "fills too close to read as two");
+    assert.deepEqual(shortfalls(`${scenario} sidebar`, SIDEBAR_FILLS), [], "sidebar fills too close to read as two");
+  });
+}
 
 // The result red says what a map shows; the error red says the app refused or failed. Two
 // meanings, so never one value (plan 6, task 1).

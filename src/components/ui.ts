@@ -15,7 +15,7 @@
  *   - FIELD and LABEL for typing; CHIP for a fact; SEGMENTED for a choice of a few, built on radio
  *     buttons so the arrow keys work with no code.
  *   - LINK: words that go somewhere, in the accent (plan 6, P6D-14).
- *   - TILE, FOLD, FACTS, STEPS and SUMMARY_TILE: the five pieces every redesigned page is built
+ *   - TILE, FOLD, FACTS and STEPS: the four pieces every redesigned page is built
  *     from (plan 6, task 3), each on `--tile`: the card surface on a page, and one step past a
  *     surface-coloured pane, so a tile never blends into what holds it (review PR25-R2).
  *   - ERROR: a refusal or failure. STRIP and STATUS: the lookup workspace's fields row and its
@@ -141,9 +141,6 @@ export const FACT_LABEL = "font-medium text-ink";
 export const STEPS = "steps grid gap-3 md:auto-cols-fr md:grid-flow-col md:gap-6";
 export const STEP = "relative flex flex-col gap-1.5 rounded-panel bg-(--tile) p-4";
 
-/** A summary tile: an icon, a count and a short label, side by side. */
-export const SUMMARY_TILE = "flex items-center gap-3 rounded-panel bg-(--tile) px-4 py-3";
-export const COUNT = "text-17 font-semibold text-ink";
 
 /** A result's yearly table, the plot's and the country's alike (plan 6, tasks 4 and 5): a tinted
  *  head row with rounded ends, hairlines between rows, figures right-aligned in tabular digits. */

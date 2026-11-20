@@ -124,6 +124,21 @@ test('plots without a ProducerCountry are counted, not called faults', () => {
   assert.equal(result.withoutCountry, 1)
 })
 
+// The file table's country and shape columns (approved design DL-04, review R33-W4). A blank or
+// non-text country reads as none, beside a plot whose country and shape are shown as written.
+test("each plot reports its country and shape type as the file wrote them, or none", () => {
+  const result = checkFile({ type: 'FeatureCollection', features: [
+    feature(square()),
+    feature({ type: 'Point', coordinates: [-63, -9.9] }, { ProducerCountry: '  ' }),
+    feature(null, { ProducerCountry: 76 }),
+  ] })
+  assert.deepEqual(result.plots.map(({ country, geometryType }) => ({ country, geometryType })), [
+    { country: 'BR', geometryType: 'Polygon' },
+    { country: null, geometryType: 'Point' },
+    { country: null, geometryType: null },
+  ])
+})
+
 test('crossings past the file budget are left unchecked and said so, beside a small ring that is checked', () => {
   const eight = square()
   ;[eight.coordinates[0][1], eight.coordinates[0][2]] = [eight.coordinates[0][2], eight.coordinates[0][1]]
@@ -194,7 +209,6 @@ test('nothing the check can show reads as a verdict', () => {
     wording.noRuleBroken({ title: 'EUDR GeoJSON File Description', updated: '17 August 2026' }),
     wording.othersBrokeNone(1),
     wording.othersBrokeNone(2),
-    wording.plotsChecked(4),
     wording.CROSSINGS_UNCHECKED,
     wording.CHECK_FILE,
     wording.FILE_NOT_CHECKED,

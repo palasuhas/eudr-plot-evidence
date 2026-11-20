@@ -178,7 +178,7 @@ stores signed-in people's saved plots and results (owner, 2026-11-15, reversing 
 
 ## Conventions
 
-- Resting surfaces (sidebar, page, cards) follow Odyss. Hover, selection and floating layers step darker in light mode and lighter in dark mode, and a tile inside a white pane takes the raised shade (owner, 2026-11-20). → [`screens.md`](docs/decisions/screens.md#resting-surfaces-follow-odyss-hover-and-selection-keep-the-step)
+- Shell and eucalyptus is the default palette. Settings also offers Pine and stone and Fog and chalk. Each palette supplies its own page, sidebar and card colours in light and dark modes. Hover, selection and floating layers stay distinct and step darker in light mode and lighter in dark mode, and a tile inside a white pane takes the raised shade (owner, 2026-11-20). → [`screens.md`](docs/decisions/screens.md#approved-desktop-screens-and-appearance), [`screens.md`](docs/decisions/screens.md#resting-surfaces-follow-odyss-hover-and-selection-keep-the-step)
 
 When this file passes about 300 lines, the conventions move to `.claude/rules/`,
 one file per topic, and this heading becomes their index. → [`process.md`](docs/decisions/process.md#claudemds-conventions-live-in-clauderules)

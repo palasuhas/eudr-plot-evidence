@@ -217,7 +217,7 @@ async function checkSettingsDialog(page, base, key, width) {
       await page.wait(`document.querySelector('[data-drawer]:popover-open') && !document.querySelector('[data-drawer]').getAnimations().some(a => a.playState === 'running')`)
     }
     await page.run(`document.querySelector('${width < 768 ? '[data-drawer]' : '[data-rail]'} a[href="/settings"]').click()`)
-    await page.wait(`location.pathname === '/settings' && document.querySelector('${dialog} [aria-label="Colour theme"]')`)
+    await page.wait(`location.pathname === '/settings' && document.querySelector('${dialog} [aria-label="Display mode"]')`)
     assert.ok(await page.run(`document.activeElement.closest('${dialog}') !== null && !!document.querySelector('${dialog} h2')`), 'focus enters Settings, headed one level down')
   }
   async function returned() {
@@ -225,7 +225,7 @@ async function checkSettingsDialog(page, base, key, width) {
     assert.equal(await page.run(`document.querySelector('input[name=q]').value`), 'Ghana', 'the unfinished search survives Settings')
   }
   await openSettings()
-  await page.run(`[...document.querySelectorAll('${dialog} [aria-label="Colour theme"] button')].find(b => b.textContent.trim() === 'Dark').click()`)
+  await page.run(`[...document.querySelectorAll('${dialog} [aria-label="Display mode"] button')].find(b => b.textContent.trim() === 'Dark').click()`)
   await page.wait(`document.documentElement.dataset.theme === 'dark'`, { timeout: 3000 })
   await page.wait(`document.querySelector('[data-theme-corner] button[aria-pressed=true]')?.getAttribute('aria-label') === 'Dark'`)
   await key('Escape', 'Escape', 27)
@@ -240,6 +240,18 @@ async function checkSettingsDialog(page, base, key, width) {
   await page.run(`document.querySelector('${dialog} button[aria-label*="Close" i]').click()`)
   await page.wait(`location.pathname === '/lookup' && !document.querySelector('dialog:modal')`)
   assert.deepEqual(await page.run('window.__errors'), [], 'opening and closing Settings')
+  if (width >= 1024) {
+    await page.run(`document.querySelector('input[name=lookup-layout][value=wide]').click()`)
+    await page.wait(`document.querySelector('.lookup-top-nav')?.offsetHeight > 0`)
+    await page.run(`document.querySelector('.lookup-top-nav button').click()`)
+    await page.run(`document.querySelector('[data-drawer]:popover-open a[href="/settings"]').click()`)
+    await page.wait(`document.querySelector('${dialog}')`)
+    assert.ok(await page.run(`document.querySelector('.lookup-top-nav')?.offsetHeight > 0 && !document.querySelector('[data-rail]').offsetWidth`),
+      'opening Settings preserves the wide map behind the dialog')
+    await key('Escape', 'Escape', 27)
+    await page.wait(`location.pathname === '/lookup' && !document.querySelector('dialog:modal')`)
+    assert.ok(await page.run(`document.querySelector('input[name=lookup-layout][value=wide]').checked`))
+  }
   console.log(`ok   ${width}px: Settings opens over the page, its theme choice agrees with the corner, Escape and Back keep unfinished work; a direct link closes to the lookup`)
 }
 
@@ -258,7 +270,7 @@ await withServer(
               errors: window.__errors,
               overflow: document.documentElement.scrollWidth - innerWidth,
               background: getComputedStyle(document.body).backgroundColor,
-              themes: document.querySelectorAll('[aria-label=Theme]').length,
+              themes: document.querySelectorAll('[data-theme-corner] [aria-label="Display mode"]').length,
               themeRect: document.querySelector('[data-theme-corner] [aria-pressed=true]').getBoundingClientRect().toJSON(),
               footer: document.querySelector('footer[data-app-footer]')?.getBoundingClientRect().toJSON(),
               privacy: document.querySelector('[data-app-footer] a[href="/privacy"]')?.innerText.trim(),
@@ -292,7 +304,7 @@ await withServer(
         )
         await page.go(`${base}/lookup`)
         assert.equal(await page.run('window.__themeBeforeBody'), 'dark', 'the chosen theme was not applied before the body')
-        assert.equal(await page.run('document.querySelector("[aria-label=Theme] button[aria-pressed=true]")?.getAttribute("aria-label")'), 'Dark')
+        assert.equal(await page.run(`document.querySelector('[data-theme-corner] [aria-label="Display mode"] button[aria-pressed=true]')?.getAttribute('aria-label')`), 'Dark')
         await page.resize(390, 844)
         await page.run('document.querySelector("[data-theme-corner] button[aria-label=Light]").click()')
         await page.wait(`document.documentElement.dataset.theme === 'light'`)
@@ -350,7 +362,7 @@ await withServer(
         }
         const themes = []
         for (let i = 0; i < 100 && themes.length < 3; i++) {
-          const label = await page.run(`document.activeElement?.closest('[data-theme-corner] [aria-label=Theme]') ? document.activeElement.getAttribute('aria-label') : ''`)
+          const label = await page.run(`document.activeElement?.closest('[data-theme-corner] [aria-label="Display mode"]') ? document.activeElement.getAttribute('aria-label') : ''`)
           if (label && !themes.includes(label)) themes.push(label)
           if (themes.length < 3) await key('Tab', 'Tab', 9)
         }

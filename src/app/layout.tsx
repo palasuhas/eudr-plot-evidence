@@ -44,7 +44,9 @@ import { Rail } from "@/components/Rail";
 import { AccountProvider } from "@/components/Account";
 import { signedInUser } from "@/lib/auth";
 import { SKIP_TO_PAGE } from "@/lib/wording";
+import { DEFAULT_PALETTE, PALETTES, PALETTE_KEY } from "@/lib/palettes";
 import "./globals.css";
+import "./palettes.css";
 
 /* One variable file covers the three weights the app sets: 400, 600 and 700. Next downloads it at
  * build time and serves it from the app's own address, so no visitor's browser asks Google. */
@@ -64,7 +66,10 @@ export const instant = false;
 
 const THEME_SCRIPT =
   '(function(){try{var t=localStorage.getItem("eudr:theme");' +
-  'if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()';
+  'if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);' +
+  `var p=localStorage.getItem(${JSON.stringify(PALETTE_KEY)});` +
+  `if(${JSON.stringify(Object.keys(PALETTES).filter((key) => key !== DEFAULT_PALETTE))}.includes(p))` +
+  'document.documentElement.setAttribute("data-palette",p)}catch(e){}})()';
 
 export default async function RootLayout({ children, modal }: LayoutProps<"/">) {
   const requestHeaders = await headers();

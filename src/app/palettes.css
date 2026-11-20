@@ -1,0 +1,140 @@
+/*
+ * PURPOSE
+ *
+ *   The three colour palettes on screen: Shell and eucalyptus (the default), Pine and stone, and
+ *   Fog and chalk. Each sets the page, sidebar and card colours in light and dark modes, while
+ *   the text colours stay readable on all of them.
+ *
+ * SUMMARY
+ *
+ *   - Applies to every visitor: the default palette's colours replace the older ones too.
+ *   - The sidebar repaints its text in its own colours, so a dark pine sidebar keeps light words.
+ *   - Paper is untouched: printing keeps the plain print colours.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   light-dark()
+ *     One value per mode, picked by the colour-scheme the display mode sets; swatches inherit it.
+ *   html:root:not([data-printing])
+ *     Outranks globals.css's tokens on screen only.
+ *
+ * → ../lib/palettes.ts, ../components/PaletteChoices.tsx
+ * → ../../scripts/contrast.test.mjs, ../../scripts/palettes-browser.mjs
+ */
+@media screen {
+  :where(:root, [data-palette-swatch]) {
+    --palette-canvas: light-dark(#eae8dd, #262b28);
+    --palette-rail: light-dark(#a6b9a9, #42584d);
+    --palette-surface: light-dark(#f4f1e9, #313833);
+    --palette-raised: light-dark(#e7e5d9, #39413b);
+    --palette-overlay: light-dark(#dcded1, #414941);
+    --palette-line: light-dark(#c4c6b8, #535e54);
+    --nav-ink: light-dark(#192b21, #fff8eb);
+    --nav-body: light-dark(#23392b, #f5f1e5);
+    --nav-muted: light-dark(#334c3d, #e4eddf);
+    --nav-line: light-dark(#899e8d, #657c6c);
+    --nav-hover: light-dark(#bbcbbd, #4c6556);
+    --nav-selected: light-dark(#d9e3d7, #506958);
+    --nav-focus: light-dark(#56245d, #ffdbfa);
+  }
+
+  [data-palette="pine"], [data-palette-swatch="pine"] {
+    --palette-canvas: light-dark(#e7e6dc, #303230);
+    --palette-rail: light-dark(#314a42, #172f2a);
+    --palette-surface: light-dark(#f2f1eb, #3a3c38);
+    --palette-raised: light-dark(#e4e4d9, #40443d);
+    --palette-overlay: light-dark(#dcdfd2, #464a42);
+    --palette-line: light-dark(#c3c6b9, #575c54);
+    --nav-ink: #faf8ed;
+    --nav-body: #edf3e9;
+    --nav-muted: #d6e1d7;
+    --nav-line: light-dark(#60746b, #384d45);
+    --nav-hover: light-dark(#40594f, #263e36);
+    --nav-selected: light-dark(#4c6357, #315047);
+    --nav-focus: #f4cbe4;
+  }
+
+  [data-palette="fog"], [data-palette-swatch="fog"] {
+    --palette-canvas: light-dark(#d9dcd9, #262b2b);
+    --palette-rail: light-dark(#f1f0ea, #414947);
+    --palette-surface: light-dark(#f5f5f1, #323836);
+    --palette-raised: light-dark(#e5e8e4, #3b423f);
+    --palette-overlay: light-dark(#d9dfd9, #424a46);
+    --palette-line: light-dark(#bec6c0, #58605c);
+    --nav-ink: light-dark(#252b29, #f6f6f0);
+    --nav-body: light-dark(#3b4441, #edf1ea);
+    --nav-muted: light-dark(#535d59, #dae2da);
+    --nav-line: light-dark(#d5d9d2, #616a65);
+    --nav-hover: light-dark(#e5e6df, #4b5450);
+    --nav-selected: light-dark(#dcdfd8, #505b55);
+    --nav-focus: light-dark(#643365, #f6c9eb);
+  }
+
+  html:root:not([data-printing]) {
+    --color-canvas: var(--palette-canvas);
+    --color-rail: var(--palette-rail);
+    --color-surface: var(--palette-surface);
+    --color-raised: var(--palette-raised);
+    --color-overlay: var(--palette-overlay);
+    --color-line: var(--palette-line);
+    --color-body: light-dark(#3c403a, #e5e7df);
+    --color-muted: light-dark(#51564d, #ced3c8);
+    --color-faint: light-dark(#575c52, #c0c7ba);
+    --color-outline: light-dark(#727669, #a5afa1);
+    --color-error: light-dark(#a3212b, #ffa2a7);
+    --color-result-green: light-dark(#315e2d, #9ed896);
+    --color-result-red: light-dark(#9c3528, #ffac91);
+    --color-confirm: light-dark(#276340, #7ad79b);
+    --color-gradient-from: light-dark(#803364, #e8b4d9);
+    --color-gradient-to: light-dark(#71325f, #daa7cd);
+    --color-on-gradient: light-dark(#ffffff, #281d29);
+    --background-image-action: linear-gradient(90deg, var(--color-gradient-from), var(--color-gradient-to));
+  }
+
+  /* A pine rail carries light labels even while the reading surface uses dark text. */
+  :is(.rail-shell, .app-mobile-nav, .lookup-top-nav, [data-palette-rail]) {
+    --color-ink: var(--nav-ink);
+    --color-body: var(--nav-body);
+    --color-muted: var(--nav-muted);
+    --color-faint: var(--nav-muted);
+    --color-line: var(--nav-line);
+    --color-overlay: var(--nav-selected);
+    --color-hover: var(--nav-hover);
+    --color-accent: var(--nav-focus);
+    color: var(--nav-body);
+  }
+  [data-palette="pine"] :is(.rail-shell, .app-mobile-nav, .lookup-top-nav, [data-palette-rail]) {
+    --brand-signature: url("/brand/night-moss.svg");
+  }
+}
+
+.palette-choices {
+  display: grid;
+  gap: .35rem;
+  min-width: 0;
+  color: var(--color-body);
+  font-size: var(--text-13);
+}
+.palette-choices legend { margin-bottom: .5rem; }
+.palette-choices label {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 2.75rem;
+  padding: .4rem .65rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.palette-choices label:hover { background: var(--color-hover); }
+.palette-choices label:has(:checked) { border-color: var(--color-outline); font-weight: 600; }
+.palette-choices label:has(:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.palette-choices input { margin-left: auto; accent-color: var(--color-accent); }
+.palette-swatch {
+  width: 2.1rem;
+  height: 1.25rem;
+  flex: none;
+  border: 1px solid var(--color-outline);
+  border-radius: .2rem;
+  background: linear-gradient(to right, var(--palette-rail) 32%, var(--palette-canvas) 32%);
+}

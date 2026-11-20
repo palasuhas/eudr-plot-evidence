@@ -28,7 +28,7 @@
  * → ../lib/plot-queue.ts, ./PlotLookup.tsx, ./PointLookup.tsx, ./EvidenceSheet.tsx
  * → ../../scripts/plot-queue.test.mjs, ../../scripts/file-check-browser.mjs
  */
-import { FRAME, GREY_SM, LINK } from "@/components/ui";
+import { FILLED, FRAME, GREY_SM, LINK } from "@/components/ui";
 import { memo, useEffect, useRef, useState } from "react";
 import { NotAvailable } from "@/components/NotAvailable";
 import { PlotResult } from "@/components/PlotLookup";
@@ -116,7 +116,7 @@ const Full = memo(function Full({ plot, row }: { plot: unknown; row: Row & { sta
   );
 });
 
-export function PlotQueue({ plots }: { plots: unknown[] }) {
+export function PlotQueue({ plots, primary = false }: { plots: unknown[]; primary?: boolean }) {
   const [rows, setRows] = useState<(Row | null)[]>([]);
   const [running, setRunning] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
@@ -154,9 +154,8 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
 
   return (
     <section data-plot-queue className="flex flex-col gap-3">
-      <p className="text-13">{QUEUE_PACE}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" data-queue-start disabled={running} onClick={() => go(plots.map((_, i) => i))} className={GREY_SM}>
+        <button type="button" data-queue-start disabled={running} onClick={() => go(plots.map((_, i) => i))} className={primary ? FILLED : GREY_SM}>
           {LOOK_UP_EVERY_PLOT}
         </button>
         {running && (
@@ -171,6 +170,7 @@ export function PlotQueue({ plots }: { plots: unknown[] }) {
           </span>
         )}
       </div>
+      <p className="text-13 text-muted">{QUEUE_PACE}</p>
       {rows.length > 0 && (
         <div tabIndex={0} role="region" aria-label="Every plot's lookup" className={FRAME}>
         <table className="w-full text-13">

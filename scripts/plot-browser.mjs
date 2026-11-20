@@ -26,6 +26,7 @@
 import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { readPlotSource } from './read-plot-source.mjs'
 import { EVIDENCE_LABEL } from '../src/lib/wording.ts'
 
 const PORTS = { server: 3168, chrome: 9368 }
@@ -41,11 +42,10 @@ async function readResult(page, what) {
   })
   const shown = await page.run(`({
     alert: document.querySelector('[role=alert]')?.innerText ?? null,
-    gfc2020: document.querySelector('[data-plot-answer] [data-line=gfc2020]')?.innerText ?? '',
-    hansen: document.querySelector('[data-plot-answer] [data-line=hansen]')?.innerText ?? '',
   })`)
   assert.equal(shown.alert, null, `${what}: the page showed "${shown.alert}"`)
   for (const [line, map] of [['gfc2020', /GFC2020.*version 4/s], ['hansen', /Global Forest Change.*GFC-2025-v1\.13/s]]) {
+    shown[line] = await readPlotSource(page, line)
     assert.ok(shown[line].toUpperCase().includes(EVIDENCE_LABEL.toUpperCase()), `${what}: ${line} has no evidence label`)
     assert.match(shown[line], map, `${what}: ${line} does not name its map`)
   }
@@ -95,7 +95,7 @@ async function drive(base) {
         window.__before = document.querySelector('[data-plot-answer]').innerText
         document.querySelector('textarea[name=geojson]').form.querySelector('button[type=submit]').click()
       })()`)
-      await page.wait(`document.querySelector('[data-plot-answer]') && document.querySelector('[data-plot-answer]').innerText !== window.__before && document.querySelector('[data-plot-answer]').innerText.includes('hectares') && !document.querySelector('form button[disabled]')`, { timeout: 60_000 })
+      await page.wait(`document.querySelector('[data-plot-answer]') && document.querySelector('[data-plot-answer]').innerText !== window.__before && document.querySelector('[data-plot-answer]').innerText.includes('hectares') && !document.querySelector('textarea[name=geojson]').form.querySelector('[type=submit]').disabled`, { timeout: 60_000 })
       await readResult(page, "a pasted outline in Côte d'Ivoire")
       const left = await page.run(`document.querySelectorAll('[data-plot-answer] img').length`)
       assert.equal(left, 0, "the last plot's pictures stayed under the new plot's result")

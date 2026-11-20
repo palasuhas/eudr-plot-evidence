@@ -18,15 +18,11 @@
  *   Run `npm run build` first; withServer serves, it does not build. The textarea is React's, so
  *   its value is set through the element's own setter and an input event, as a person typing.
  *
- *   The page's shape (plan 5, task 5)
- *     Plan 6, task 6: "The file" and the corrections are folds, shut once a result is on screen
- *     and opened again from their summaries; every block an even 16 pixels apart; three summary
- *     tiles; each plot a fold; a fold opens by Enter, runs on the entrance and exit lengths and
- *     is cut by reduced motion. Before plan 6:
- *     Two headed sections split by a hairline, the fault count as a chip on the second one's
- *     header, and the fault list in a frame that scrolls by itself, reached by keyboard, no
- *     taller than its rows. A folder named after the script gets a screenshot of a file with no
- *     fault and of one with thirty.
+ *   Input and findings
+ *     The file picker stays accessible when the source is folded. Every source change clears
+ *     earlier results, including a check still in flight. The findings table uses the file's
+ *     plot names, geography and geometry. Faults and available corrections remain keyboard
+ *     accessible. A screenshot folder argument captures a clean file and a thirty-fault file.
  *
  * → ../src/components/FileCheck.tsx
  * → ./shoot.mjs
@@ -48,6 +44,14 @@ const paste = (text) => `(() => {
   const box = document.querySelector('textarea[name=file-check]')
   Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(text)})
   box.dispatchEvent(new Event('input', { bubbles: true }))
+})()`
+
+const chooseFile = (name, contents, type) => `(() => {
+  const input = document.querySelector('input[type=file]')
+  const transfer = new DataTransfer()
+  transfer.items.add(new File([${JSON.stringify(contents)}], ${JSON.stringify(name)}, {type: ${JSON.stringify(type)}}))
+  input.files = transfer.files
+  input.dispatchEvent(new Event('change', {bubbles: true}))
 })()`
 
 async function drive(base) {
@@ -118,9 +122,10 @@ async function drive(base) {
       assert.equal(corrected.features[1].geometry.coordinates[0][2][1], 112, 'an unfixable fault is left as it was')
       console.log('ok   the corrected download holds the ticked change and leaves the rest alone')
 
-      // The file fold is shut by now; open it again to paste the next file.
-      await page.run(`document.querySelector('[data-file-section]').open = true`)
-      await page.run(paste(clean))
+      // A new upload is reachable while the file fold is shut, and clears the previous findings.
+      await page.run(chooseFile('cooperative-plots.geojson', clean, 'application/geo+json'))
+      await page.wait(`document.querySelector('textarea[name=file-check]').value.length > 0 && !document.querySelector('[data-file-check]')`)
+      assert.equal(await page.run(`document.querySelector('#file-section').textContent`), 'cooperative-plots.geojson')
       await page.run(`document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]').click()`)
       await page.wait('!!document.querySelector("[data-no-rule-broken]")', { timeout: 15_000 })
       assert.match(await page.run('document.querySelector("[data-no-rule-broken]").innerText'), /No rule on the EU's page "EUDR GeoJSON File Description"/)
@@ -133,7 +138,8 @@ async function drive(base) {
         return {
           headings: [...document.querySelectorAll('main h2')].map((h) => h.textContent),
           gaps: [...new Set([...gaps(found.parentElement), ...gaps(found)])],
-          tiles: document.querySelectorAll('[data-summary] > *').length,
+          summary: document.querySelector('[data-summary] p').textContent,
+          rows: [...document.querySelectorAll('[data-summary] tbody tr')].map(tr => [...tr.cells].map(cell => cell.textContent.trim())),
           chip: document.querySelector('[data-fault-count]')?.innerText,
           // The list's own count of places: each fault is one, plus its "N more like it" (P5R-6).
           places: [...document.querySelectorAll('[data-fault]')].reduce((n, li) => n + 1 + Number(/([\\d,]+) more like it/.exec(li.innerText)?.[1].replace(/,/g, '') ?? 0), 0),
@@ -143,9 +149,15 @@ async function drive(base) {
       })()`)
       await page.theme('light')
       const none = await shape()
-      assert.deepEqual(none.headings, ['The file', 'What the check found'], 'the two sections')
+      assert.deepEqual(none.headings, ['cooperative-plots.geojson', 'What was found'], 'the checked filename and findings')
       assert.deepEqual(none.gaps, [16], 'the blocks are not an even 16 pixels apart')
-      assert.equal(none.tiles, 3, 'three summary tiles')
+      assert.equal(none.summary, '4 plots · 4 polygons')
+      assert.deepEqual(none.rows, [
+        ['Cocoa Farm 01', 'Angola', 'Polygon', 'No issues found'],
+        ['Cocoa Farm 02', 'Angola', 'Polygon', 'No issues found'],
+        ['Cocoa Farm 03', 'Cameroon', 'Polygon', 'No issues found'],
+        ['Cocoa Farm 04', 'Cameroon', 'Polygon', 'No issues found'],
+      ])
       assert.equal(none.chip, '0 places to fix', 'the fault count chip, no fault')
       if (SHOTS) await page.shot(path.join(SHOTS, 'task-5-no-fault-light-1440.png'))
 
@@ -166,7 +178,7 @@ async function drive(base) {
       assert.ok(thirty.frame.label, 'the fault list frame has no name')
       assert.equal(none.frame, null, 'a file with no fault drew an empty frame')
       if (SHOTS) await page.shot(path.join(SHOTS, 'task-5-thirty-faults-light-1440.png'))
-      console.log('ok   every block an even 16 pixels apart, three summary tiles; the count chip reads 0 places to fix, then the count of places the list names, in view; the long list scrolls in its own keyboard frame')
+      console.log('ok   file selection clears old findings, the summary table lists real country and geometry values, and long fault lists remain keyboard accessible')
 
       /* Plan 6, task 3's fold, on the real page: Enter on a summary opens it, its height runs on the
        * entrance length opening and the exit length shutting, and reduced motion cuts both. */
@@ -188,9 +200,12 @@ async function drive(base) {
 
       /* Task 13: a CSV gets its columns described, the person picks, and each row left out is named. */
       await page.run(`document.querySelector('[data-file-section]').open = true`)
-      await page.run(paste('Längengrad;Breitengrad;Betrieb\n-4,1;5,1;Hof Nord\n;;\n-5,3;120;Hof Ost\n-5,4;6,4;Hof West'))
+      const csv = '[Längengrad];Breitengrad;Betrieb\n-4,1;5,1;Hof Nord\n;;\n-5,3;120;Hof Ost\n-5,4;6,4;Hof West'
+      await page.run(chooseFile('supplier.CSV', csv, 'text/csv'))
+      await page.wait(`document.querySelector('textarea[name=file-check]').value.startsWith('[Längengrad]')`)
       await page.run(`document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]').click()`)
       await page.wait('document.querySelectorAll("[data-column]").length === 3', { timeout: 15_000 })
+      assert.equal(await page.run(`document.querySelector('[data-column="0"] th').textContent`), '[Längengrad]')
       await page.run(`(() => {
         const pick = (role, value) => {
           const select = document.querySelector('select[name=column-' + role + ']')
@@ -208,6 +223,36 @@ async function drive(base) {
       assert.match(built, /Row 4 has no latitude from -90 to 90/)
       console.log('ok   a CSV builds its plots from the picked columns and names each row left out')
 
+      // Hold the old response until the replacement has been checked and its findings are visible.
+      await page.run(`document.querySelector('[data-file-section]').open = true`)
+      await page.run(paste(JSON.stringify(broken)))
+      await page.run(`(() => {
+        const original = window.fetch
+        window.fetch = async (...args) => {
+          if (String(args[0]).includes('/api/file-check')) {
+            window.fetch = original
+            const response = await original(...args)
+            const result = await response.json()
+            await new Promise(resolve => { window.__releaseFileCheck = resolve })
+            window.__oldCheckReleased = true
+            return Response.json(result, {status: response.status})
+          }
+          return original(...args)
+        }
+        document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]').click()
+      })()`)
+      await page.wait('typeof window.__releaseFileCheck === "function"')
+      await page.run(paste(clean))
+      const checkButton = "document.querySelector('textarea[name=file-check]').form.querySelector('button[type=submit]')"
+      await page.wait(`!${checkButton}.disabled`)
+      await page.run(`${checkButton}.click()`)
+      await page.wait(`!!document.querySelector('[data-no-rule-broken]')`)
+      await page.run('window.__releaseFileCheck()')
+      await page.wait('window.__oldCheckReleased')
+      await page.run('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+      assert.ok(await page.run(`!!document.querySelector('[data-no-rule-broken]')`))
+      assert.equal(await page.run(`document.querySelectorAll('[data-plot-check]').length`), 0)
+      console.log('ok   a replacement can be checked immediately and keeps its findings after the superseded reply arrives')
       assert.deepEqual(await page.run('window.__errors'), [], 'script errors or refused scripts')
       console.log('ok   no script error and no refused script')
     },

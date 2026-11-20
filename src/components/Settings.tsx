@@ -19,6 +19,7 @@ import { UsersIcon } from "./icons";
 import { SignOutButton } from "./SignOutButton";
 import { ChangePassword } from "./ChangePassword";
 import { ThemeChoices } from "./ThemeToggle";
+import { PaletteChoices } from "./PaletteChoices";
 import { GREY_SM } from "./ui";
 
 const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-13";
@@ -61,9 +62,10 @@ async function SettingsContent({ intercepted }: { intercepted: boolean }) {
     </Section>
     <Section title="Appearance" intercepted={intercepted}>
       <div className={ROW}>
-        <div><p>Colour theme</p><p className={DETAIL}>System follows your device.</p></div>
+        <div><p>Display mode</p><p className={DETAIL}>System follows your device.</p></div>
         <ThemeChoices />
       </div>
+      <PaletteChoices />
     </Section>
     <Section title="Your data" intercepted={intercepted}>
       {account && <div className={ROW}><p>Saved plots and results</p><Link href="/plots" className={GREY_SM}>{MY_PLOTS}</Link></div>}

@@ -22,11 +22,9 @@
  *     downloaded (task 13).
  *   - A file of several plots, pasted, chosen or built from a CSV, can have every plot looked up
  *     in one go (task 15, ./PlotQueue.tsx).
- *   - Laid out from the mockup of plan 6, task 6: "The file" is a fold, open until a result is on
- *     screen; the result opens with the count chip and three summary tiles, then one fold per plot
- *     with a fault, each fault beside its EU source; the changes Deforest Lens can make are a fold too, open
- *     whenever there is one to offer (owner, 2026-11-16). Every fold opens and shuts by a click or
- *     the keyboard.
+ *   - The file picker stays available above the checked plots. The findings table lists each
+ *     plot’s source name, country, geometry and check result. Open a fault to find its EU source
+ *     and review the corrections available for the file.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -38,16 +36,18 @@
  *     Vercel turns away a request over 4.5 MB before Deforest Lens's code runs, so the size is checked here
  *     first, against the server's own limit, and the same sentence shown (review RV4-3).
  *   isGeoJson
- *     Text starting with a brace or bracket goes to the file check; anything else is read as CSV.
+ *     A leading brace or bracket. check() lets a recognised filename set the format first, and asks
+ *     this only for pasted text and other names.
  *
  * → ../lib/file-check.ts, ../app/api/file-check/route.ts, ../lib/eu-file-rules.ts, ../lib/file-correct.ts,
  *   ../lib/spreadsheet.ts, ../app/api/spreadsheet/route.ts
  */
-import { CHIP, COUNT, ERROR, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FRAME, GREY, LINK, OUTLINE, SUMMARY_TILE, TILES } from "@/components/ui";
-import { AlertIcon, ChevronIcon, LayersIcon, ScanIcon, WrenchIcon } from "@/components/icons";
-import { useMemo, useState, type ReactNode } from "react";
+import { CHIP, ERROR, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FRAME, GREY, LINK, OUTLINE, TILES } from "@/components/ui";
+import { AlertIcon, ChevronIcon, FileCheckIcon, FinishIcon, WrenchIcon } from "@/components/icons";
+import { useMemo, useRef, useState } from "react";
+import styles from "@/app/check/check.module.css";
 import { Busy, useWaiting } from "@/components/Waiting";
-import { GEOMETRY_TYPES, placesToFix, plotPlaces, type FileCheck as Result, type PlotCheck } from "@/lib/file-check";
+import { GEOMETRY_TYPES, isIso2, placesToFix, plotPlaces, type FileCheck as Result, type PlotCheck } from "@/lib/file-check";
 import { MAX_BODY_BYTES, featuresOf } from "@/lib/geometry";
 import { decodeText } from "@/lib/file-text";
 import { PlotQueue } from "@/components/PlotQueue";
@@ -82,11 +82,9 @@ import {
   noRuleBroken,
   othersBrokeNone,
   plotLabel,
-  plotsChecked,
+  FILE_NOT_CHECKED,
+  NOT_AVAILABLE,
   plotCount,
-  SUMMARY_CHECKED,
-  SUMMARY_TO_FIX,
-  SUMMARY_NONE,
 } from "@/lib/wording";
 
 
@@ -153,17 +151,12 @@ function Report({ result }: { result: Result }) {
   const clean = result.plots.length - broken.length;
   return (
     <div className={TILES}>
-      <p className="text-13 text-muted">{plotsChecked(result.plots.length)}</p>
-      <div data-summary className="grid gap-4 sm:grid-cols-3">
-        <Summary icon={<LayersIcon />} count={plotCount(result.plots.length)} label={SUMMARY_CHECKED} />
-        <Summary icon={<AlertIcon />} count={plotCount(broken.length)} label={SUMMARY_TO_FIX} />
-        <Summary icon={<ScanIcon />} count={plotCount(clean)} label={SUMMARY_NONE} />
-      </div>
+      <PlotTable plots={result.plots} />
       {broken.length > 0 && (
       <div tabIndex={0} role="region" aria-label="Faults by plot" data-faults className={`${FRAME} flex flex-col gap-2 border-y-0`}>
       {/* The first plot's fold starts open, as the mockup draws it; the rest wait to be opened. */}
       {broken.map(({ plot, i }, n) => (
-        <details key={i} data-plot-check open={n === 0} className={FOLD}>
+        <details key={i} id={`plot-faults-${i}`} data-plot-check open={n === 0} className={FOLD}>
           <summary className={FOLD_SUMMARY}>
             <ChevronIcon />
             <h3 className="font-semibold [overflow-wrap:anywhere]">{plotLabel(plot.name, i)}</h3>
@@ -200,14 +193,43 @@ function Report({ result }: { result: Result }) {
   );
 }
 
-/* A summary tile: a glyph, a count of plots and what they are. Every count is the server's. */
-function Summary({ icon, count, label }: { icon: ReactNode; count: string; label: string }) {
+const regionNames = new Intl.DisplayNames("en", { type: "region" });
+const geometryWords: Record<string, string> = {
+  Polygon: "polygon", MultiPolygon: "multipolygon", Point: "point", MultiPoint: "multipoint",
+  GeometryCollection: "geometry collection", LineString: "line string", MultiLineString: "multiline string",
+};
+
+function PlotTable({ plots }: { plots: PlotCheck[] }) {
+  const counts = new Map<string, number>();
+  for (const plot of plots) {
+    const key = plot.geometryType ?? "";
+    const word = Object.hasOwn(geometryWords, key) ? geometryWords[key] : "other geometry";
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+  const summary = Array.from(counts, ([word, n]) =>
+    n === 1 ? `1 ${word}` : `${n.toLocaleString("en")} ${word === "other geometry" ? "other geometries" : word + "s"}`
+  );
   return (
-    <div className={SUMMARY_TILE}>
-      <span className="text-muted">{icon}</span>
-      <div className="flex flex-col">
-        <span className={COUNT}>{count}</span>
-        <span className="text-13 text-body">{label}</span>
+    <div data-summary>
+      <p className={styles.summary}>{[plotCount(plots.length), ...summary].join(" · ")}</p>
+      <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Checked plots">
+        <table className={styles.table}>
+          <thead><tr>{["Plot", "Country", "Geometry", "File check"].map((field) => <th scope="col" key={field}>{field}</th>)}</tr></thead>
+          <tbody>{plots.map((plot, i) => {
+            const places = plotPlaces(plot);
+            return <tr key={i}>
+              <th scope="row">{plotLabel(plot.name, i)}</th>
+              <td>{plot.country && isIso2(plot.country) ? regionNames.of(plot.country) : plot.country || NOT_AVAILABLE}</td>
+              <td>{plot.geometryType || NOT_AVAILABLE}</td>
+              <td>{places ? (
+                <a className={LINK} href={`#plot-faults-${i}`} onClick={() => {
+                  const detail = document.getElementById(`plot-faults-${i}`) as HTMLDetailsElement | null;
+                  if (detail) detail.open = true;
+                }}>{faultCount(places)}</a>
+              ) : <span className={styles.clear}><FinishIcon /> No issues found</span>}</td>
+            </tr>;
+          })}</tbody>
+        </table>
       </div>
     </div>
   );
@@ -359,8 +381,10 @@ function ColumnPicker({ columns, since, onBuild }: { columns: Column[]; since: n
 const isGeoJson = (text: string) => /^\s*[{[]/.test(text);
 
 export function FileCheck() {
-  const { since, run } = useWaiting();
+  const { since, run, retire } = useWaiting();
   const [text, setText] = useState("");
+  const [fileName, setFileName] = useState("");
+  const revision = useRef(0);
   /* The file is parsed once per check, so ticking a box never re-reads a large file. */
   const [result, setResult] = useState<{ check: Result; file: unknown; text: string; problems?: RowProblem[] } | null>(null);
   const [sheet, setSheet] = useState<{ columns: Column[]; csv: string } | null>(null);
@@ -368,19 +392,47 @@ export function FileCheck() {
   /* "The file" is open until a result is on screen, then shut; a person can open it again. */
   const [fileOpen, setFileOpen] = useState(true);
 
+  function edit(nextText: string, name = "") {
+    revision.current++;
+    retire();
+    setText(nextText);
+    setFileName(name);
+    setResult(null);
+    setSheet(null);
+    setError(null);
+    setFileOpen(true);
+  }
+
+  async function choose(file?: File) {
+    if (!file) return;
+    edit("", file.name);
+    if (file.size > MAX_BODY_BYTES) return setError(FILE_TOO_LARGE);
+    const current = revision.current;
+    try {
+      const contents = decodeText(await file.arrayBuffer());
+      if (current === revision.current) setText(contents);
+    } catch {
+      if (current === revision.current) setError(FILE_NOT_CHECKED);
+    }
+  }
+
   async function check() {
+    const current = ++revision.current;
+    const geoJson = /\.(geojson|json)$/i.test(fileName) || (!/\.csv$/i.test(fileName) && isGeoJson(text));
     setError(null);
     setResult(null);
     setSheet(null);
-    if (tooLarge(isGeoJson(text) ? { geojson: text } : { csv: text })) return setError(FILE_TOO_LARGE);
+    if (tooLarge(geoJson ? { geojson: text } : { csv: text })) return setError(FILE_TOO_LARGE);
     await run(async () => {
-      if (!isGeoJson(text)) {
+      if (!geoJson) {
         const sent = await send<{ columns: Column[] }>("/api/spreadsheet", { csv: text });
+        if (current !== revision.current) return;
         setSheet("answer" in sent ? { columns: sent.answer.columns, csv: text } : null);
         setError("error" in sent ? sent.error : null);
         return;
       }
       const sent = await send<Result>("/api/file-check", { geojson: text });
+      if (current !== revision.current) return;
       setResult("answer" in sent ? { check: sent.answer, file: parsed(text), text } : null);
       if ("answer" in sent) setFileOpen(false);
       setError("error" in sent ? sent.error : null);
@@ -388,9 +440,11 @@ export function FileCheck() {
   }
 
   async function build(csv: string, choice: Picked) {
+    const current = ++revision.current;
     setError(null);
     await run(async () => {
       const sent = await send<Built>("/api/spreadsheet", { csv, choice });
+      if (current !== revision.current) return;
       if ("answer" in sent) {
         const { file, problems, check } = sent.answer;
         setResult({ check, file, text: JSON.stringify(file), problems });
@@ -402,19 +456,21 @@ export function FileCheck() {
 
   return (
     <div className={`mt-6 ${TILES}`}>
+      <div className={styles.source}>
       <details open={fileOpen} onToggle={(e) => setFileOpen(e.currentTarget.open)} data-file-section className={FOLD}>
       <summary className={FOLD_SUMMARY}>
+        <FileCheckIcon />
+        <h2 id="file-section" className="font-medium">{fileName || (result ? (sheet ? "Pasted CSV" : "Pasted GeoJSON") : FILE_SECTION)}</h2>
         <ChevronIcon />
-        <h2 id="file-section" className="text-17 font-semibold">{FILE_SECTION}</h2>
       </summary>
       <div className={FOLD_BODY}>
-      <form action={check} className="flex flex-col gap-4">
+      <form onSubmit={(event) => { event.preventDefault(); void check(); }} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1">
           <span className="mb-1 text-13 font-medium text-body">GeoJSON or CSV</span>
           <textarea
             name="file-check"
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => edit(e.target.value)}
             rows={4}
             spellCheck={false}
             placeholder='{"type": "FeatureCollection", "features": [...]}'
@@ -422,13 +478,6 @@ export function FileCheck() {
           />
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <input
-            type="file"
-            aria-label="Choose a GeoJSON plot file or a CSV spreadsheet to check"
-            accept=".geojson,.json,.csv,application/geo+json,application/json,text/csv"
-            onChange={async (e) => setText(decodeText((await e.target.files?.[0]?.arrayBuffer()) ?? new ArrayBuffer(0)))}
-            className="text-13"
-          />
           <button type="submit" disabled={since !== null || !text.trim()} className={`${FILLED} ml-auto self-start`}>
             <Busy since={since} idle={CHECK_FILE} busy="Checking…" />
           </button>
@@ -442,11 +491,23 @@ export function FileCheck() {
       {sheet && <ColumnPicker key={sheet.csv} columns={sheet.columns} since={since} onBuild={(choice) => build(sheet.csv, choice)} />}
       </div>
       </details>
+      <label className={styles.picker}>
+        Choose file
+        <input type="file" aria-label="Choose a GeoJSON plot file or a CSV spreadsheet to check"
+          accept=".geojson,.json,.csv,application/geo+json,application/json,text/csv"
+          onChange={(e) => {
+            const file = e.currentTarget.files?.[0];
+            e.currentTarget.value = "";
+            void choose(file);
+          }}
+        />
+      </label>
+      </div>
       {result && (
         <section aria-live="polite" aria-labelledby="found-section" data-file-check className={TILES}>
           <div className="flex items-center gap-3">
             <h2 id="found-section" className="text-17 font-semibold">{FOUND_SECTION}</h2>
-            <span data-fault-count className={CHIP}>
+            <span data-fault-count className={placesToFix(result.check, result.problems?.length) ? CHIP : "sr-only"}>
               <AlertIcon />
               {faultCount(placesToFix(result.check, result.problems?.length))}
             </span>
@@ -470,7 +531,7 @@ export function FileCheck() {
           {"plots" in result.check && (
             <Corrections key={result.text} file={result.file} result={result.check} />
           )}
-          {"plots" in result.check && <PlotQueue key={`queue:${result.text}`} plots={featuresOf(result.file, GEOMETRY_TYPES) ?? []} />}
+          {"plots" in result.check && <PlotQueue key={`queue:${result.text}`} plots={featuresOf(result.file, GEOMETRY_TYPES) ?? []} primary={!fileOpen && !placesToFix(result.check, result.problems?.length)} />}
         </section>
       )}
     </div>

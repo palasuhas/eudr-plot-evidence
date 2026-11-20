@@ -20,6 +20,8 @@
  * → ./landing.module.css, ./lookup/page.tsx, ../components/Rail.tsx, ../components/AppFooter.tsx
  */
 import Link from "next/link";
+import Image from "next/image";
+
 import { SOURCE_EXPLANATIONS, SOURCE_NAMES } from "@/lib/wording";
 import { Note } from "@/components/Note";
 import { FILLED } from "@/components/ui";
@@ -30,7 +32,7 @@ export const metadata = { title: "Explore forest evidence | Deforest Lens" };
 export default function LandingPage() {
   return (
     <div id="top" className={styles.page}>
-      <header className={styles.bar}>
+      <header data-palette-rail className={styles.bar}>
         <div className={styles.headerInner}>
           <a href="#top" aria-label="Deforest Lens home" className={styles.logo}>
             <span className="brand-signature" aria-hidden="true" />
@@ -46,23 +48,24 @@ export default function LandingPage() {
         <section className={styles.hero} aria-labelledby="intro">
           <div>
             <h1 id="intro">What changed<br />on this plot?</h1>
-            <p>Trace a farm boundary and see what public forest maps and satellite images show there since the end of 2020.</p>
+            <p>Trace a farm boundary and see what public forest maps show there since the end of 2020.</p>
             <div className={styles.actions}>
-              <Link href="/lookup" className={FILLED}>Look up a plot</Link>
-              <a href="#how">Learn more</a>
+              <Link href="/lookup" className={FILLED}>Look up a plot <span aria-hidden="true">→</span></Link>
             </div>
           </div>
           <figure className={styles.figure}>
-            <div className={styles.landscape} role="img" aria-label="Illustrated aerial view of fields divided by tree lines" />
-            <figcaption>Field boundaries <span>Aerial illustration</span></figcaption>
+            <Image className={styles.landscape} src="/brand/field-atlas.jpg" width={867} height={532}
+              sizes="(max-width: 767px) 92vw, (max-width: 1600px) 55vw, 867px" preload
+              alt="A farm boundary traced in plum among fields, woodland and a winding river." />
+            <figcaption>Aerial illustration</figcaption>
           </figure>
         </section>
         <section id="how" className={styles.how}>
-          <h2>How it works</h2>
+          <h2 className="sr-only">How it works</h2>
           <ol>
-            <li><h3>Choose a place</h3><p>Draw a boundary, upload a GeoJSON file or mark a spot on the map.</p></li>
-            <li><h3>Read the evidence</h3><p>Compare forest cover in 2020 with later tree-cover loss and satellite imagery.</p></li>
-            <li><h3>Keep a record</h3><p>Print the evidence sheet with its sources, or sign in to save the plot for later.</p></li>
+            <li><h3>Choose a place</h3><div><span aria-hidden="true" className={styles.placeArt} /><p>Draw a boundary, upload GeoJSON or mark a point.</p></div></li>
+            <li><h3>Read the evidence</h3><div><span aria-hidden="true" className={styles.evidenceArt} /><p>Compare forest cover in 2020 with later tree-cover loss.</p></div></li>
+            <li><h3>Keep a record</h3><div><span aria-hidden="true" className={styles.recordArt} /><p>Print an evidence sheet or sign in to save a plot.</p></div></li>
           </ol>
         </section>
         <section id="sources" aria-labelledby="sources-title" className={styles.sources}>
@@ -81,7 +84,7 @@ export default function LandingPage() {
           </ul>
         </section>
       </main>
-      <footer className={styles.footer}>
+      <footer data-palette-rail className={styles.footer}>
         <div className={styles.footerInner}>
           <div>
             <a href="#top" aria-label="Deforest Lens home" className={styles.logo}>

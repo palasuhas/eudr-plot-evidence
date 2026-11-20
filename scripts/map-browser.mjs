@@ -33,6 +33,7 @@ import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { readPlotSource } from './read-plot-source.mjs'
 
 const PORTS = { server: 3169, chrome: 9369 }
 const SHOTS = process.env.SHOTS
@@ -124,11 +125,11 @@ await withServer(
         await page.wait(`!${lookUp}.disabled`, { timeout: 5000 })
         assert.match(await page.run(`document.querySelector('[data-draw-hint]').textContent`), /Drag to pan/)
         await page.run(`document.querySelector('[aria-label="Undo corner"]').click()`)
-        await page.wait(`document.querySelector('.area-map [role=status]').textContent === '3 corners placed'`)
+        const status = "document.querySelector('.area-map [role=status]:has(+ [data-draw-hint])').textContent"
+        await page.wait(`${status} === '3 corners placed'`)
         await page.run(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Finish boundary').click()`)
-        await page.wait(`document.querySelector('.area-map [role=status]').textContent === 'Boundary ready'`)
+        await page.wait(`${status} === 'Boundary ready'`)
         console.log('ok   click-to-close, undo the last corner, and finish with the labeled button')
-        const status = "document.querySelector('.area-map [role=status]').textContent"
         const tool = (name) => `document.querySelector('[aria-label="${name}"]')`
         const key = async (name) => {
           await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code: name })
@@ -178,17 +179,15 @@ await withServer(
         await page.wait(`document.querySelector('[data-plot-answer] [data-line=hansen]') || document.querySelector('[role=alert]')`, { timeout: 60_000 })
         const shown = await page.run(`({
           alert: document.querySelector('[role=alert]')?.innerText ?? null,
-          size: document.querySelector('[data-plot-answer] p')?.innerText ?? '',
-          gfc2020: document.querySelector('[data-plot-answer] [data-line=gfc2020]')?.innerText ?? '',
-          hansen: document.querySelector('[data-plot-answer] [data-line=hansen]')?.innerText ?? '',
+          size: document.querySelector('[data-area-tag]')?.textContent ?? '',
         })`)
         assert.equal(lookupRing?.length, 4, 'the restored triangle was submitted')
         assert.ok(lookupRing[0][1] > lookupRing[1][1], 'the first vertex moved north of the second')
         assert.ok(lookupRing[1][0] > lookupRing[2][0], 'the second vertex moved east of the third')
         console.log('ok   two successive edits reach the lookup without reselecting the shape')
         assert.equal(shown.alert, null, `the page showed "${shown.alert}"`)
-        assert.match(shown.gfc2020, /GFC2020/)
-        assert.match(shown.hansen, /Global Forest Change/)
+        assert.match(await readPlotSource(page, 'gfc2020'), /GFC2020/)
+        assert.match(await readPlotSource(page, 'hansen'), /Global Forest Change/)
         console.log(`ok   the drawn plot looked up: ${shown.size}; both map lines shown`)
 
         // The area label is anchored to geographic coordinates. Its screen
@@ -208,7 +207,7 @@ await withServer(
         const beforeZoom = await page.run(markerPosition)
         await page.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaY: -160, deltaX: 0 })
         await page.wait(`Math.abs(${markerPosition} - ${beforeZoom}) > 2`)
-        assert.equal(await page.run(`document.querySelector('.area-map [role=status]').textContent`), 'Boundary ready')
+        assert.equal(await page.run(status), 'Boundary ready')
         console.log('ok   drag pans and the mouse wheel zooms around the pointer with the finished boundary intact')
 
         // A screen reader hears the arrival in the one status line (P5R-14); closing the pane

@@ -46,7 +46,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { arrived, go } from "@/lib/transition";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSelectedLayoutSegment } from "next/navigation";
 import type { ReactNode } from "react";
 import { BookIcon, ChevronIcon, CloseIcon, LayersIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PanelIcon, PinIcon, SettingsIcon, SignOutIcon, UsersIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
@@ -74,6 +74,7 @@ const ROW = `flex min-h-control items-center gap-2.5 rounded-control px-2.5 py-1
 
 export function Rail({ account }: { account: Account }) {
   const path = usePathname();
+  const pageSegment = useSelectedLayoutSegment();
   const current = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   const drawer = useRef<HTMLElement>(null);
   const router = useRouter();
@@ -196,6 +197,17 @@ export function Rail({ account }: { account: Account }) {
       <nav aria-label="Pages" data-rail data-collapsed={collapsed} className="rail-shell hidden h-full w-56 shrink-0 flex-col border-r border-line bg-rail md:flex">
         {contents(false)}
       </nav>
+        {pageSegment === "lookup" && (
+        <nav aria-label="Wide map navigation" className="lookup-top-nav">
+          <Link href="/" aria-label="Deforest Lens home"><span className="brand-signature" /></Link>
+          {tools.map(({ href, label }) => (
+              <Link key={href} href={href} aria-current={href === "/lookup" ? "page" : undefined}>{label}</Link>
+          ))}
+          <Link href="/method">Sources and method</Link>
+          <button type="button" popoverTarget="drawer">More pages <ChevronIcon /></button>
+          <Link className="ml-auto" href={account ? "/account" : signInHref(path)}>{account ? "Account" : "Sign in"}</Link>
+        </nav>
+      )}
     </>
   );
 }

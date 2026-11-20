@@ -84,6 +84,20 @@ export function gfc2020PlotSentence({ forest, notForest, notCovered }: { forest:
 export const plotArea = (hectares: number) => `About ${plotHectares(hectares)} hectares`
 export const HANSEN_PLOT_WORDS =
   'Tree cover the map shows lost inside the plot in each year since 2021, in hectares. It counts trees removed or dead for any reason, in plantations too, so loss is not the same as deforestation.'
+/* The summary strip above a plot result (approved design DL-02B). Its loss figure adds every year
+ * since 2021, so loss spread over several years never reads smaller than it is (review R33-W7). */
+export const STRIP_HEADING = 'Plot evidence'
+export const STRIP_FOREST = 'Forest mapped in 2020'
+export const STRIP_LOSS = 'Tree-cover loss since 2021'
+/* A loss figure in hectares, the one format for the strip, the chat and the plot queue: two
+ * significant digits under one hectare, so a small loss never reads as 0 (P4R-1, review R33F-2). */
+export const lossFigure = (hectares: number) => hectares.toLocaleString('en', {
+  maximumSignificantDigits: hectares > 0 && hectares < 1 ? 2 : undefined, maximumFractionDigits: hectares >= 1 ? 2 : undefined,
+})
+export function lossSince2021(value: { years: { hectares: number }[]; notCovered: number } | typeof NOT_AVAILABLE) {
+  if (value === NOT_AVAILABLE || value.notCovered >= 1 || !value.years.length) return NOT_AVAILABLE
+  return `${lossFigure(value.years.reduce((sum, row) => sum + row.hectares, 0))} ha`
+}
 export const notCoveredSentence = (share: number) => `The map does not cover ${percent(share)} of the plot.`
 export const NO_VALUE_FOR_PLOT = 'the map has no value for this plot.'
 export const mapUnreachable = (map: string) => `${map} could not be reached just now. Please try again in a moment.`
@@ -114,7 +128,7 @@ export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can s
 export const CHECK_FILE = 'Check file'
 /* The file check page's two sections and its fault count (plan 5, task 5). */
 export const FILE_SECTION = 'The file'
-export const FOUND_SECTION = 'What the check found'
+export const FOUND_SECTION = 'What was found'
 /* Every place in the file that breaks a rule, the sum of the list's own counts (owner, 2026-11-16, P5R-6). */
 export const faultCount = (places: number) => (places === 1 ? 'One place to fix' : `${places.toLocaleString('en')} places to fix`)
 /* "Too large", not "over 4 MB": the limit counts the request, which is a little larger than the file
@@ -126,15 +140,9 @@ export const noRuleBroken = (page: { title: string; updated: string }) =>
   `No rule on the EU's page "${page.title}" (updated ${page.updated}) or its Validation Rules was found broken in this file. Deforest Lens checks only the rules those pages state.`
 export const othersBrokeNone = (plots: number) =>
   `${plots === 1 ? 'The other plot breaks' : `The other ${plots.toLocaleString('en')} plots break`} none of those rules.`
-export const plotsChecked = (plots: number) => `${plots === 1 ? 'One plot' : `${plots.toLocaleString('en')} plots`} checked.`
 export const plotLabel = (name: string | null, i: number) => name ?? `Plot ${i + 1}`
-/* The file check's three summary tiles (plan 6, task 6): a count of plots, then what they are. Each
- * count is the server's; the words are the app's own, not the mockup's, and await the owner's look. */
+/* The file check's summary line (approved design DL-04): a count of plots, the server's. */
 export const plotCount = (plots: number) => (plots === 1 ? '1 plot' : `${plots.toLocaleString('en')} plots`)
-export const SUMMARY_CHECKED = 'checked against the EU pages'
-export const SUMMARY_TO_FIX = 'with a place to fix'
-/* Names the rules, as no sentence above the tile does (owner, 2026-11-16, review P6V-9). */
-export const SUMMARY_NONE = "breaking none of the EU's file rules"
 export const faultWhere = (where: string | null, count: number) =>
   [where, count > 1 ? `${(count - 1).toLocaleString('en')} more like it in this plot` : null].filter(Boolean).join('; ')
 export const FILE_NOT_CHECKED = 'That file could not be checked. Please make sure it is a GeoJSON plot file or a CSV spreadsheet, and try again.'
@@ -216,7 +224,7 @@ const uncovered = (share: number) => (share > 0 ? `; the map does not cover ${pe
 export const queueForest = ({ forest, notCovered }: { forest: number; notCovered: number }) =>
   `${percent(forest)} Forest at the end of 2020${uncovered(notCovered)}`
 export const queueLoss = (hectares: number, notCovered: number) =>
-  `${hectares.toLocaleString('en', { maximumSignificantDigits: hectares > 0 && hectares < 1 ? 2 : undefined, maximumFractionDigits: hectares >= 1 ? 2 : undefined })} ha lost since 2021${uncovered(notCovered)}`
+  `${lossFigure(hectares)} ha lost since 2021${uncovered(notCovered)}`
 
 /* Saved plots (plan 4, task 8). */
 export const PLOT_NAME_LIMIT = 80
@@ -368,6 +376,35 @@ export const CANCEL = 'Cancel'
 export const NOT_FOUND = 'There is no page at this address'
 export const NOTHING_LOST = 'Nothing you saved or looked up was lost.'
 export const GO_HOME = 'Go to Look up a plot'
+
+/* The 2020 forest map's citation and licence. CC BY 4.0 asks for the licence and the owner beside
+ * the credit wherever the map's figures appear (review R33-C1). */
+/* One citation for the result card, the Sources page and the map's credit line (review R33-S4). The
+ * version is sources/gfc2020.ts's, which the browser cannot import; the tile relay reads it there. */
+const GFC2020_AUTHORS = 'Bourgoin et al. (2026)'
+const GFC2020_DOI = '10.2905/JRC.3KATEH8'
+export const GFC2020_CREDIT = `${GFC2020_AUTHORS}, Global map of forest cover 2020, version 4. European Commission, Joint Research Centre. DOI ${GFC2020_DOI}. © European Union, CC BY 4.0.`
+export const GFC2020_MAP_CREDIT = `<a href="https://doi.org/${GFC2020_DOI}" target="_blank" rel="noreferrer">${GFC2020_AUTHORS} · © European Union, JRC, CC BY 4.0</a>`
+
+/* The plot conversation's own sentences. Code fills every figure; a missing reading says
+ * NOT_AVAILABLE, as everywhere else (review R33-S9). */
+export const CHAT_GUIDANCE = 'Ask about forest cover in 2020, tree-cover loss in a particular year, plot size, coverage or the sources behind a reading.'
+export const CHAT_NO_VERDICT = 'The maps provide evidence about forest cover and tree-cover loss. A legal determination requires separate review.'
+export const CHAT_GFC_SOURCE = 'JRC Global Forest Cover labels forest cover at the end of 2020.'
+export const CHAT_HANSEN_SOURCE = 'Hansen Global Forest Change records the year of tree-cover loss.'
+export const chatPlotArea = (hectares: number) => `${plotArea(hectares)}, calculated from the submitted plot boundary.`
+export const chatForestYear = (year: number) => `JRC forest cover in ${year}: ${NOT_AVAILABLE}. The map describes the end of 2020 only.`
+export const chatForestMissing = (unreachable?: boolean) =>
+  `JRC forest cover: ${NOT_AVAILABLE}.${unreachable ? ' The map could not be reached for this lookup.' : ''}`
+export const chatCoverage = (source: string, covered: number) => `${source} covers ${percent(covered)} of this plot.`
+export const chatLossMissing = (unreachable?: boolean) =>
+  `Hansen tree-cover loss: ${NOT_AVAILABLE}.${unreachable ? ' The map could not be reached for this lookup.' : ''}`
+export const chatLossYear = (year: number) => `Hansen tree-cover loss in ${year}: ${NOT_AVAILABLE}.`
+export const CHAT_LOSS_PERIOD_MISSING = `Hansen tree-cover loss for that period: ${NOT_AVAILABLE}.`
+export const chatLoss = (hectares: string, when: string) => `Hansen mapped ${hectares} ha of tree-cover loss ${when}.`
+export const chatLossPeak = (hectares: string, years: number[]) => `The largest annual reading was ${hectares} ha (${years.join(', ')}).`
+/* The chat asks the AI only when this is pressed, as every other AI button does (review R33-W2). */
+export const CHAT_EXPLAIN = 'Explain'
 
 /** Short source names used beside the information buttons. Full citations stay with the evidence. */
 export const SOURCE_NAMES = {

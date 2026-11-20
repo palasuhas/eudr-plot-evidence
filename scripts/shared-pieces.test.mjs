@@ -34,7 +34,7 @@ import { region } from './jsx-region.mjs'
 const ROOT = path.resolve(import.meta.dirname, '..')
 const UI = readFileSync(path.join(ROOT, 'src/components/ui.ts'), 'utf8')
 const CSS = readFileSync(path.join(ROOT, 'src/app/globals.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-const BOXES = ['TILE', 'FOLD', 'STEP', 'SUMMARY_TILE']
+const BOXES = ['TILE', 'FOLD', 'STEP']
 
 /** The value of `export const NAME = …;` in ui.ts. */
 const shared = (name) => new RegExp(`export const ${name} =([\\s\\S]*?);`).exec(UI)?.[1] ?? ''
@@ -54,11 +54,11 @@ export function nested(where, source) {
 }
 
 test('each piece is in the shared-style file, on the tile layer', () => {
-  for (const name of ['TILE', 'FOLD', 'STEP', 'SUMMARY_TILE']) {
+  for (const name of ['TILE', 'FOLD', 'STEP']) {
     assert.match(shared(name), /bg-\(--tile\)/, `${name} is not on the tile layer`)
     assert.match(shared(name), /rounded-panel/, `${name} has not the panel's corner`)
   }
-  for (const name of ['TILES', 'FOLD_SUMMARY', 'FOLD_BODY', 'FACTS', 'FACT_LABEL', 'STEPS', 'COUNT'])
+  for (const name of ['TILES', 'FOLD_SUMMARY', 'FOLD_BODY', 'FACTS', 'FACT_LABEL', 'STEPS'])
     assert.ok(shared(name), `${name} is missing`)
   assert.match(shared('STEPS'), /\bsteps\b/, 'the step strip lost the class its arrows hang on')
   assert.match(CSS, /--tile:\s*var\(--color-surface\)/, 'tiles must use the card surface')

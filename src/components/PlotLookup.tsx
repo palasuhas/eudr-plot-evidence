@@ -48,6 +48,7 @@ import { ResultLabel } from "@/components/ResultLabel";
 import { resultLabels } from "@/lib/labels";
 import { SatellitePictures } from "@/components/SatellitePictures";
 import { SavePlot } from "@/components/SavePlot";
+import { PlotChat } from "./PlotChat";
 import { AiText } from "@/components/AiText";
 import { OutlineSketch, PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
 import { Source, TileHead } from "@/components/Source";
@@ -56,6 +57,7 @@ import type { PlotAnswer, PlotChoices } from "@/lib/lookup";
 import { send } from "@/lib/send";
 import {
   CLEAR_SHAPE,
+  GFC2020_CREDIT,
   HANSEN_PLOT_WORDS,
   LOOKING_UP,
   MAP_HINT,
@@ -68,6 +70,12 @@ import {
   gfc2020PlotSentence,
   mapUnreachable,
   notCoveredSentence,
+  percent,
+  SOURCE_NAMES,
+  STRIP_FOREST,
+  STRIP_HEADING,
+  STRIP_LOSS,
+  lossSince2021,
   plotArea,
   plotSize,
 } from "@/lib/wording";
@@ -94,12 +102,34 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
   const { gfc2020, hansen } = answer;
   const labels = resultLabels({ plot: answer });
   const sheet = useRef<HTMLElement>(null);
+  const measuredLoss = hansen.value !== NOT_AVAILABLE && hansen.value.notCovered < 1 ? hansen.value.years : [];
+  const forestShare = gfc2020.value === NOT_AVAILABLE || gfc2020.value.notCovered >= 1 ? NOT_AVAILABLE : percent(gfc2020.value.forest);
+  const loss = lossSince2021(hansen.value);
   return (
     <section ref={sheet} data-plot-answer className={`${TILES} ${styles.plotResult}`}>
       {/* The evidence sheet's own header, on paper only (task 14). */}
       <SheetHeader name={answer.plot.name} at={answer.at}>
         <OutlineSketch polygons={answer.plot.polygons} />
       </SheetHeader>
+      <div className={styles.summaryStrip}>
+        <div>
+          <h2>{STRIP_HEADING}</h2>
+          {answer.plot.name && <p>{answer.plot.name}</p>}
+          <small>{plotArea(answer.plot.hectares)}</small>
+        </div>
+        <div>
+          <strong data-unavailable={forestShare === NOT_AVAILABLE || undefined}>{forestShare}</strong>
+          <p>{STRIP_FOREST}</p>
+          <a href={gfc2020.source.link} target="_blank" rel="noreferrer">{SOURCE_NAMES.gfc}</a>
+          {gfc2020.value !== NOT_AVAILABLE && gfc2020.value.notCovered > 0 && <small>{notCoveredSentence(gfc2020.value.notCovered)}</small>}
+        </div>
+        <div>
+          <strong data-unavailable={loss === NOT_AVAILABLE || undefined}>{loss}</strong>
+          <p>{STRIP_LOSS}</p>
+          <a href={hansen.source.link} target="_blank" rel="noreferrer">{SOURCE_NAMES.hansen}</a>
+          {hansen.value !== NOT_AVAILABLE && hansen.value.notCovered > 0 && <small>{notCoveredSentence(hansen.value.notCovered)}</small>}
+        </div>
+      </div>
       <p className={styles.plotSize}>
         {answer.plot.name ? `${answer.plot.name}. ` : ""}
         {plotSize(answer.plot.hectares)}
@@ -114,7 +144,7 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
         ) : (
           <p className="font-medium">{gfc2020PlotSentence(gfc2020.value)}</p>
         )}
-        <Source kind="gfc" name={gfc2020.source.name} link={gfc2020.source.link} detail={`version ${gfc2020.source.version}, ${gfc2020.source.date}`}>© European Union, CC BY 4.0.</Source>
+        <Source kind="gfc" name={gfc2020.source.name} link={gfc2020.source.link} detail={`version ${gfc2020.source.version}, ${gfc2020.source.date}`}>{GFC2020_CREDIT}</Source>
       </div>
 
       <div data-line="hansen" className={TILE}>
@@ -125,7 +155,8 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
         ) : (
           <>
             <p className="text-13">{HANSEN_PLOT_WORDS}</p>
-            <table className={TABLE}>
+            {measuredLoss.length > 0 && <table className={TABLE}>
+              <caption className={styles.annualCaption}>Tree-cover loss by year</caption>
               <thead>
                 <tr className={TABLE_HEAD}>
                   <th className={`${TH} text-left`}>Year</th>
@@ -140,7 +171,7 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table>}
             {hansen.value.notCovered > 0 && <p className="text-13">{notCoveredSentence(hansen.value.notCovered)}</p>}
           </>
         )}
@@ -171,6 +202,7 @@ export function PlotLookup() {
   /* `n` counts lookups, so each new answer gets a fresh result card even for the same place, and an
    * earlier save line or AI summary never shows under it (DR3-3); a save keeps the same `n`. */
   const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent; n: number } | null>(null);
+  const [mobileChatHost, setMobileChatHost] = useState<HTMLDivElement | null>(null);
   const lookups = useRef(0);
   const [choices, setChoices] = useState<PlotChoices["choices"] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -215,7 +247,11 @@ export function PlotLookup() {
    * drawn only while this plot's result holds the pane (wrap-up, M1). */
   const shown = owner === "plot" ? answer : null;
   const looked = useMemo(
-    () => (shown ? { polygons: shown.result.plot.polygons, area: plotArea(shown.result.plot.hectares) } : null),
+    () => (shown ? {
+      polygons: shown.result.plot.polygons,
+      area: plotArea(shown.result.plot.hectares),
+      name: shown.result.plot.name,
+    } : null),
     [shown],
   );
 
@@ -371,6 +407,9 @@ export function PlotLookup() {
         )}
       </div>
 
+      {shown && !choices && (
+        <PlotChat key={`${shown.n}/${shown.result.at}`} answer={shown.result} hidden={way === "country"} mobileHost={mobileChatHost} />
+      )}
       <ResultPane id="plot">
         {choices ? (
           <section data-choices className="flex flex-col gap-2">
@@ -416,19 +455,22 @@ export function PlotLookup() {
           /* Keyed per lookup, so a new answer never shows the last one's pictures, save line or
            * summary (wrap-up, P3R-2; DR3-3). */
           answer && (
-            <PlotResult
-              key={answer.n}
-              answer={answer.result}
-              place={answer.place}
-              actions={
-                <SavePlot
-                  place={answer.place}
-                  name={answer.result.plot.name}
-                  /* The kept result replaces the first, so the screen shows what was saved (task 8). */
-                  onSaved={(result) => setAnswer((now) => (now?.n === answer.n ? { ...now, result } : now))}
-                />
-              }
-            />
+            <>
+              <PlotResult
+                key={answer.n}
+                answer={answer.result}
+                place={answer.place}
+                actions={
+                  <SavePlot
+                    place={answer.place}
+                    name={answer.result.plot.name}
+                    /* The kept result replaces the first, so the screen shows what was saved (task 8). */
+                    onSaved={(result) => setAnswer((now) => (now?.n === answer.n ? { ...now, result } : now))}
+                  />
+                }
+              />
+              <div ref={setMobileChatHost} className="md:hidden print:hidden" />
+            </>
           )
         )}
       </ResultPane>

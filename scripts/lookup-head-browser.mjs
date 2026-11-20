@@ -52,13 +52,26 @@ await withServer(
               .map(button => button.getBoundingClientRect()).filter(rect => rect.width)
             const left = Math.min(...tools.map(rect => rect.left))
             const right = Math.max(...tools.map(rect => rect.right))
+            const method = document.querySelector('[aria-label="Lookup method"]').getBoundingClientRect()
             return {
               offset: (left + right - map.left - map.right) / 2,
+              inset: method.left - map.left, stripOffset: (() => {
+                const strip = document.querySelector('.area-strip [role="toolbar"]').closest('.area-strip')
+                const box = strip.getBoundingClientRect(), style = getComputedStyle(strip)
+                return (left + right - box.left - parseFloat(style.paddingLeft) - box.right + parseFloat(style.paddingRight)) / 2
+              })(),
               footer: getComputedStyle(document.querySelector('[data-app-footer]')).backgroundColor,
               canvas: getComputedStyle(document.querySelector('[data-pane]')).backgroundColor,
             }
           })()`)
-          assert.ok(Math.abs(layout.offset) <= 2, `drawing tools off centre by ${layout.offset}px at ${width}px`)
+          if (width >= 1024) {
+            // The method menu keeps the map's left edge; the tools stay centred in the room beside it,
+            // as PR #32 centred them (owner, 2026-11-20, review R33-W6).
+            assert.ok(Math.abs(layout.inset) <= 2, 'the desktop lookup method shares the map’s left edge')
+            assert.ok(Math.abs(layout.stripOffset) <= 2, `drawing tools off centre by ${layout.stripOffset}px at ${width}px`)
+          } else {
+            assert.ok(Math.abs(layout.offset) <= 2, `drawing tools off centre by ${layout.offset}px at ${width}px`)
+          }
           assert.equal(layout.footer, layout.canvas, 'privacy footer shares the workspace background')
           console.log(`ok   at ${width}: the map starts at ${JSON.stringify(tops)} pixels`)
           if (width === 1440) assert.ok(tops.draw <= BUDGET, `the map starts at ${tops.draw}, past the budget of ${BUDGET}`)

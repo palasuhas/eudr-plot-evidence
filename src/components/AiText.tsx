@@ -12,7 +12,7 @@
  *
  *   - Used by "Explain in plain words" (s11, task 16), "Find the location columns" (s12, task 17,
  *     which hands its answer back through onAnswer to fill the choices) and "Sum up in words"
- *     (s13, task 18).
+ *     (s13, task 18). The plot chat keeps its own Explain button and borrows ModelOptions.
  *   - The menu lists the models in lib/ai-models.ts, with the default picked; the pick is not
  *     remembered between visits (plan 8, P8D-6).
  *   - The answer sits under code's own lines, never in place of them.
@@ -38,6 +38,16 @@ import { ERROR, FIELD, GREY_SM, LINK } from "./ui";
 import { MODELS } from "@/lib/ai-models";
 import { send } from "@/lib/send";
 import { AI_ASKING, AI_MODEL_PICK, AI_NEEDS_ACCOUNT, aiModelOption } from "@/lib/wording";
+
+/* The model menu's options, shared with the plot chat's own menu so the two list models alike
+ * (review R33-S2). */
+export function ModelOptions() {
+  return MODELS.map((m) => (
+    <option key={m.id} value={m.id}>
+      {aiModelOption(m.name, m.maker)}
+    </option>
+  ));
+}
 
 export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
   job: string;
@@ -100,11 +110,7 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
               onChange={(e) => setModel(e.target.value)}
               className={FIELD}
             >
-              {MODELS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {aiModelOption(m.name, m.maker)}
-                </option>
-              ))}
+              <ModelOptions />
             </select>
           </span>
           </span>

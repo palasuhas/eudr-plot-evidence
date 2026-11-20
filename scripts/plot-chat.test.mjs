@@ -1,0 +1,148 @@
+/**
+ * PURPOSE
+ *
+ *   Proves the plot conversation answers from the open result only: the right figure for the year
+ *   or period asked, "Not available" for a missing reading, and no verdict on a legal question.
+ *
+ * SUMMARY
+ *
+ *   - Each phrasing sits beside a close one that must read differently, such as one year beside a
+ *     range.
+ *   - Also checks the summary strip's total loss since 2021.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   answer
+ *     One fixed result with partial coverage, so the coverage notes show up in the replies.
+ *
+ * → ../src/lib/plot-chat.ts, ../src/lib/wording.ts
+ */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { answerPlotQuestion } from '@/lib/plot-chat'
+import { lossSince2021, NOT_AVAILABLE } from '@/lib/wording'
+
+const answer = {
+  plot: { hectares: 4 },
+  gfc2020: { value: { forest: .73, notForest: .17, notCovered: .1 } },
+  hansen: { value: { years: [{ year: 2021, hectares: 0 }, { year: 2022, hectares: .423 }, { year: 2023, hectares: .423 }], notCovered: .1 } },
+}
+
+test('plot conversation answers a dated loss question, its follow-ups, and the source behind it', () => {
+  const first = answerPlotQuestion('How much tree cover was lost in 2022?', answer)
+  assert.match(first.lines.join(' '), /0.42 ha .* 2022/)
+  assert.match(first.lines.join(' '), /10%/)
+  assert.deepEqual(first.sources, ['hansen'])
+  assert.deepEqual(first.notes, ['loss', 'partial'])
+  const next = answerPlotQuestion('And the next year?', answer, first.focus)
+  assert.match(next.lines[0], /0.42 ha .*2023/)
+  assert.deepEqual(answerPlotQuestion('Which source?', answer, next.focus).sources, ['hansen'])
+  assert.deepEqual(answerPlotQuestion('Why?', answer, first.focus), first)
+  const overview = answerPlotQuestion('What do the maps show?', answer)
+  assert.match(overview.lines.join(' '), /0.85 ha/)
+  assert.match(overview.lines.join(' '), /2022, 2023/)
+  assert.match(overview.lines.join(' '), /73%/)
+  assert.deepEqual(overview.sources, ['gfc', 'hansen'])
+})
+
+test('zero, unavailable, fully uncovered, missing years and partial coverage have distinct answers', () => {
+  assert.match(answerPlotQuestion('And 2021?', answer).lines[0], /0 ha/)
+  assert.match(answerPlotQuestion('What about 2024?', answer).lines[0], /Hansen tree-cover loss in 2024: Not available/)
+  assert.match(answerPlotQuestion('since 2025', answer).lines[0], /that period: Not available/)
+  const missing = answerPlotQuestion('What do the maps show?', {
+    ...answer, gfc2020: { value: NOT_AVAILABLE, unreachable: true }, hansen: { value: { ...answer.hansen.value, notCovered: 1 } },
+  })
+  assert.deepEqual(missing.notes, ['missing'])
+  assert.match(missing.lines.join(' '), /could not be reached/)
+  assert.ok(!missing.lines.join(' ').includes('0 ha'))
+  const coverage = answerPlotQuestion('Is there coverage?', answer)
+  assert.ok(coverage.lines.every(line => line.includes('90%')))
+  assert.deepEqual(coverage.notes, ['partial'])
+})
+
+test('area, unrelated requests and legal judgments stay local', () => {
+  assert.match(answerPlotQuestion('How big is it?', answer).lines[0], /4 hectares/)
+  assert.deepEqual(answerPlotQuestion('What were coffee prices in 2022?', answer).sources, [])
+  assert.deepEqual(answerPlotQuestion('Is it compliant?', answer).notes, [])
+})
+
+test('follow-ups retain inclusive ranges, comparison endpoints and open-ended limits', () => {
+  const loss = { ...answer, hansen: { value: { notCovered: 0, years: [
+    { year: 2021, hectares: 0 }, { year: 2022, hectares: 1.2 }, { year: 2023, hectares: 0 },
+  ] } } }
+  for (const question of ['loss 2021–2023', 'loss 2021-2023', 'loss 2021—2023', 'loss between 2021 and 2023', 'loss from 2021 through 2023', 'loss before 2023', 'loss since 2022']) {
+    const reply = answerPlotQuestion(question, loss)
+    assert.match(reply.lines[0], /1\.2 ha/, question)
+    assert.deepEqual(answerPlotQuestion('Why?', loss, reply.focus).lines, reply.lines, question)
+  }
+  // A single year keeps its own figure when "to" or "from" is not right before it (review CR-1).
+  for (const question of ['What loss happened to this plot in 2022?', 'Loss in 2022 from Hansen?']) {
+    const reply = answerPlotQuestion(question, loss)
+    assert.match(reply.lines[0], /1\.2 ha .*2022/, question)
+  }
+  for (const question of ['What loss happened to this plot in 2022?', 'Loss in 2022 from Hansen?']) {
+    assert.equal(answerPlotQuestion(question, loss).focus.period, undefined, question)
+  }
+  // Two named years stay two readings unless a range word sits right before a year (review R33F-1).
+  const spread = { ...loss, hansen: { value: { notCovered: 0, years: [
+    { year: 2021, hectares: .1 }, { year: 2022, hectares: .5 }, { year: 2023, hectares: .2 },
+  ] } } }
+  for (const question of ['How much loss happened to the plot in 2021 and 2023?', 'Loss in 2022 compared to 2023']) {
+    assert.equal(answerPlotQuestion(question, spread).focus.period, undefined, question)
+    assert.doesNotMatch(answerPlotQuestion(question, spread).lines.join(' '), /across the reported years/, question)
+  }
+  assert.equal(answerPlotQuestion('loss from 2021 to 2023', spread).focus.period, 'between')
+  assert.equal(answerPlotQuestion('loss since end of 2020', spread).focus.period, 'since')
+  // A small loss keeps its digits, the same on the strip and in the chat (review R33F-2).
+  assert.equal(lossSince2021({ years: [{ year: 2022, hectares: .004 }], notCovered: 0 }), '0.004 ha')
+  assert.equal(answerPlotQuestion('loss up to 2022', loss).focus.period, 'through')
+  assert.equal(answerPlotQuestion('loss from 2022', loss).focus.period, 'since')
+  const comparison = answerPlotQuestion('Compare loss in 2021 and 2023', loss)
+  assert.equal(comparison.lines.length, 2)
+  assert.ok(comparison.lines.every(line => line.includes('0 ha')))
+  assert.deepEqual(answerPlotQuestion('Why?', loss, comparison.focus).lines, comparison.lines)
+})
+
+test('a loss dataset question uses Hansen and carries its year into the next reading', () => {
+  for (const question of ['Which dataset recorded forest cover loss in 2022?', 'Which dataset reports Hansen forest cover loss in 2022?', 'Which source reports loss of forest cover in 2022?']) {
+    const reply = answerPlotQuestion(question, answer)
+    assert.deepEqual(reply.sources, ['hansen'], question)
+    assert.deepEqual(reply.focus.years, [2022])
+    const follow = answerPlotQuestion('Why?', answer, reply.focus)
+    assert.deepEqual(follow.sources, ['hansen'])
+    assert.match(follow.lines[0], /0\.42 ha .* 2022/)
+  }
+  for (const question of ['Which datasets describe the baseline and forest cover loss in 2022?',
+    'Which sources describe forest cover and loss in 2022?', 'Which sources cover both JRC and Hansen in 2022?']) {
+    const combined = answerPlotQuestion(question, answer)
+    assert.deepEqual(combined.sources, ['gfc', 'hansen'], question)
+    assert.deepEqual(combined.focus.years, [2022], question)
+    assert.deepEqual(answerPlotQuestion('Which sources?', answer, combined.focus).focus, combined.focus)
+  }
+})
+
+test('mixing baseline and later dates keeps an explicit measurement and acknowledges missing years', () => {
+  const cover = answerPlotQuestion('Compare forest cover in 2020 and 2022', answer)
+  assert.deepEqual(cover.sources, ['gfc'])
+  assert.match(cover.lines.join(' '), /JRC forest cover in 2022: Not available/)
+  assert.match(cover.lines.join(' '), /73%.*2020/)
+  assert.doesNotMatch(cover.lines.join(' '), /Hansen|0\.42 ha/)
+  const coverFollow = answerPlotQuestion('And 2023?', answer, cover.focus)
+  assert.deepEqual(coverFollow.sources, ['gfc'])
+  assert.match(coverFollow.lines[0], /JRC forest cover in 2023: Not available/)
+  const loss = answerPlotQuestion('How much Hansen loss was mapped in 2020 and 2022?', answer)
+  assert.deepEqual(loss.sources, ['hansen'])
+  assert.match(loss.lines.join(' '), /Hansen tree-cover loss in 2020: Not available/)
+  assert.match(loss.lines.join(' '), /0\.42 ha .* 2022/)
+  assert.doesNotMatch(loss.lines.join(' '), /JRC|73%/)
+  assert.deepEqual(answerPlotQuestion('Which source?', answer, loss.focus).focus, loss.focus)
+  assert.deepEqual(answerPlotQuestion('Compare 2020 and 2022', answer).sources, ['gfc', 'hansen'])
+})
+
+test('the summary strip adds every year of loss since 2021, and says Not available without a reading', () => {
+  // Loss in several years reads as the sum, never as the largest single year (review R33-W7).
+  assert.equal(lossSince2021(answer.hansen.value), '0.85 ha')
+  assert.equal(lossSince2021({ years: [{ year: 2021, hectares: 0 }], notCovered: 0 }), '0 ha')
+  assert.equal(lossSince2021(NOT_AVAILABLE), NOT_AVAILABLE)
+  assert.equal(lossSince2021({ ...answer.hansen.value, notCovered: 1 }), NOT_AVAILABLE)
+})

@@ -7,7 +7,7 @@ way and nobody re-argues it from taste.
 
 **Summary.**
 
-- The sidebar, page and resting tiles each have a shared neutral surface, after Odyss.
+- Shell and eucalyptus is the default palette. Settings also offers Pine and stone and Fog and chalk.
 - Hover, selection and floating layers still step: darker in light mode, lighter in dark mode.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
@@ -15,7 +15,17 @@ belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Conventions*.
 
 ---
 
+## Approved desktop screens and appearance
+
+**Decision.** At desktop widths the lookup opens with the sidebar. The map and its conversation sit beside the evidence. Selecting **Wide map** moves the measurements below the map and puts navigation at the top. Both layouts use the same method selector and drawing tools, so the open plot carries across the switch. The landing page uses the approved field illustration, and the file checker lists the plots, countries, geometries and faults in the submitted file.
+
+**Why.** Suhas approved these four screens on 20 November 2026. The warm shell background and eucalyptus rail are the default. Each optional palette has its own page and rail colours and follows the device's light or dark preference unless the user overrides it. [Approved screens and palette references](../reference/approved-mockups/README.md)
+
+**What it cost.** A dark pine sidebar needs light text even in light mode. Navigation uses foreground colours paired with its own background. Fog and chalk's dark companion keeps the lighter sidebar from its approved light reference.
+
 ## Neutral page and sidebar
+
+The approved desktop screens and palettes above supersede this entry's page and sidebar colours and the heading alignment on those screens.
 
 **Decision.** The page is off-white and the sidebar grey in light mode, and both are charcoal in
 dark mode, after Odyss’s neutral surfaces. A filled accent marks the primary action and an accent
@@ -31,6 +41,8 @@ a map's label.
 are body-coloured and underlined rather than accent-coloured.
 
 ## Resting surfaces follow Odyss; hover and selection keep the step
+
+The approved palettes above supersede the specific resting colours in this decision.
 
 **Decision.** The sidebar, the page and the cards resting on it take Odyss's surfaces. In light mode
 a warm grey sidebar frames an off-white page and white cards. In dark mode the charcoal sidebar is

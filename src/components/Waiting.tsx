@@ -44,7 +44,11 @@ export function useWaiting() {
       if (mine === turn.current) setSince(null);
     }
   }, []);
-  return { since, run };
+  const retire = useCallback(() => {
+    turn.current++;
+    setSince(null);
+  }, []);
+  return { since, run, retire };
 }
 
 function useElapsed(since: number | null) {

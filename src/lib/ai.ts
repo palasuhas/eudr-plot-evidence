@@ -7,11 +7,12 @@
  *
  * SUMMARY
  *
- *   - Three jobs (plan 4): `explain` rewords a file's errors (s11, task 16); `columns` suggests
+ *   - Four jobs: `explain` rewords a file's errors (s11, task 16); `columns` suggests
  *     which spreadsheet columns hold the locations (s12, task 17); `summary` sums up a plot's map
- *     lines (s13, task 18). Each job builds its own message from fields code checked, and nothing
- *     else is sent.
- *   - A signed-in person gets 20 requests a day across the three, counted in the database before
+ *     lines (s13, task 18); `plot-chat` explains the fixed evidence notes behind a chat reply, never
+ *     the question or a figure (./plot-chat.ts). Each job builds its own message from fields code
+ *     checked, and nothing else is sent.
+ *   - A signed-in person gets 20 requests a day across the four, counted in the database before
  *     the AI is asked; signed out, nothing is asked.
  *   - An answer holding a digit, a number word or a verdict word is refused, and then nothing of it
  *     is shown.
@@ -52,6 +53,7 @@
 import 'server-only'
 import type { PoolClient } from 'pg'
 import { MODELS, type Model } from './ai-models'
+import { CHAT_NOTES, type ChatNote } from './plot-chat'
 import { asSignedInUser, sameOrigin } from './auth'
 import { EU_FILE_RULES, EU_PROPERTIES, type EuRuleCode } from './eu-file-rules'
 import { readBody } from './geometry'
@@ -264,6 +266,18 @@ export async function countCall(client: PoolClient): Promise<boolean> {
 /* Each job: how its input is checked, the messages built from it, and the shape its answer is
  * handed back in (s11 task 16, s12 task 17, s13 task 18). */
 const JOBS = {
+  'plot-chat': {
+    input: (value: unknown): ChatNote[] | null => {
+      if (!Array.isArray(value) || !value.length || value.length > Object.keys(CHAT_NOTES).length) return null
+      if (!value.every(key => typeof key === 'string' && Object.hasOwn(CHAT_NOTES, key))) return null
+      return [...new Set(value as ChatNote[])]
+    },
+    messages: (notes: ChatNote[]) => [
+      { role: 'system', content: `Explain the meaning of the supplied map evidence in a single brief sentence. The interface already shows the measurements. ${RULES}` },
+      { role: 'user', content: notes.map(key => CHAT_NOTES[key]).join(' ') },
+    ],
+    shape: (text: string) => ({ text }),
+  },
   explain: { input: explainInput, messages: explainMessages, shape: (text: string) => ({ text }) },
   summary: { input: summaryInput, messages: summaryMessages, shape: (text: string) => ({ text }) },
   columns: { input: columnsInput, messages: columnsMessages, shape: (text: string, input: ColumnsInput) => {

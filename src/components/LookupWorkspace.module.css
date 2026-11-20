@@ -117,7 +117,6 @@
 }
 .map :global(.maplibregl-ctrl-top-right) { top: .3rem; right: .3rem; }
 .map :global(.maplibregl-ctrl-group) { overflow: hidden; border-radius: var(--radius-control); }
-.map [data-area-tag] { padding: .45rem .75rem; font-size: var(--text-15); background-color: var(--color-surface); }
 
 .resultPane {
   width: clamp(18rem, 34vw, 35rem);
@@ -304,6 +303,154 @@ main.workspace {
 }
 
 .workspace input[type="file"] { min-width:0; max-width:100%; }
+.viewPicker, .methodSelect, .summaryStrip { display: none; }
+
+@media screen and (min-width: 64rem) {
+  .workspace[data-lookup-view] .head { position: relative; text-align: left; padding: 1.25rem var(--map-inset) .85rem; }
+  .workspace[data-lookup-view] .head h1 { padding-inline: 0; }
+  .workspace[data-lookup-view] .head :is(h1,p) { max-width: calc(100% - 12rem); }
+  .workspace[data-lookup-view="sidebar"] .head :is(h1,p) { max-width: calc(100% - 17.5rem); }
+  .viewPicker {
+    display: inline-flex;
+    position: absolute;
+    top: .6rem;
+    right: var(--map-inset);
+    margin-top: .7rem;
+    padding: 2px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-raised);
+  }
+  .viewPicker label {
+    display: grid;
+    place-items: center;
+    min-height: var(--choice);
+    padding-inline: .8rem;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    font-size: var(--text-13);
+  }
+  .viewPicker label:has(:checked) {
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 1px var(--color-outline);
+    font-weight: 650;
+  }
+  .viewPicker label:has(:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+
+  main.workspace[data-lookup-view="sidebar"] {
+    grid-template-columns: max-content minmax(0, 1fr) auto;
+    grid-template-areas: "head head head" "ways strip ." "status status status" "map map pane";
+    grid-template-rows: auto auto auto minmax(16rem, 1fr);
+  }
+  main.workspace[data-lookup-view="wide"] {
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas: "head head" "ways strip" "status status" "map map";
+    grid-template-rows: auto auto auto minmax(16rem, 1fr);
+  }
+  main.workspace[data-lookup-view="wide"]:has(.resultPane) {
+    grid-template-areas: "head head" "ways strip" "status status" "map map" "pane pane";
+    grid-template-rows: auto auto auto minmax(16rem, 1fr) clamp(15rem, 30vh, 24rem);
+  }
+  .workspace[data-lookup-view="sidebar"] .viewPicker { right: 7rem; }
+  .workspace .ways { container-type: normal; padding: 0 0 0 var(--map-inset); align-self: start; }
+  .workspace .switcher { display: none; }
+  .workspace .methodSelect {
+    display: block; min-height: var(--choice); padding: .25rem .6rem;
+    border: 1px solid var(--color-outline); border-radius: var(--radius-control);
+    background: var(--color-surface); color: var(--color-ink); font-size: var(--text-13);
+  }
+  .workspace :global(.area-strip) { padding-inline: .65rem var(--map-inset); }
+  /* Centred with its tool names, as PR #32 set it (owner, 2026-11-20, review R33-W6). In the
+   * sidebar layout the strip stops at the map's edge, so a result pane never pulls it past the map. */
+  main.workspace[data-lookup-view] .drawStrip { grid-area: strip; justify-content: center; margin: 0; }
+  .workspace .drawStrip button { min-height: var(--choice); }
+  .workspace[data-lookup-view="wide"] .map { margin-inline: var(--map-inset); }
+  .workspace[data-lookup-view="wide"] .resultPane { width: auto; max-height: none; margin: 0 var(--map-inset) .5rem; }
+  .workspace[data-lookup-view="wide"] .plotResult {
+    display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)) max-content;
+    gap: .65rem 1rem;
+  }
+  .workspace[data-lookup-view="wide"] .plotResult > * { grid-column: 1 / -1; }
+  .workspace[data-lookup-view="wide"] .plotResult > .plotSize { display: none; }
+  .workspace[data-lookup-view="wide"] .summaryStrip { display: contents; }
+  .workspace[data-lookup-view="wide"] .summaryStrip > div {
+    grid-row: 1 / 3; border-inline-end: 1px solid var(--color-line);
+    padding-right: .8rem; overflow-wrap: anywhere;
+  }
+  .summaryStrip :is(h2, strong) { display: block; font-weight: 700; line-height: 1.1; margin-block: 0 .35rem; }
+  .summaryStrip strong { font-size: clamp(1.6rem, 2.3vw, 2.2rem); font-variant-numeric: tabular-nums; }
+  .summaryStrip h2 { font-size: var(--text-24); }
+  .summaryStrip :is(a, small) { display: block; font-size: var(--text-13); color: var(--color-muted); }
+  .summaryStrip a { text-decoration: underline; text-underline-offset: .15rem; }
+  .workspace[data-lookup-view="wide"] .plotResult > [data-print-sheet] { grid-area: 1 / 4; justify-self: start; }
+  .workspace[data-lookup-view] .plotResult > [data-print-sheet] {
+    color: var(--color-on-gradient);
+    background: var(--background-image-action);
+    font-weight: 600;
+  }
+  .workspace[data-lookup-view] .plotResult > [data-print-sheet]:hover { filter: brightness(1.06); }
+  .workspace[data-lookup-view="wide"] .plotResult > [data-satellite-control] { display: contents; }
+  .workspace[data-lookup-view="wide"] [data-satellite-control] > button { grid-area: 2 / 4; justify-self: start; }
+  .workspace[data-lookup-view="wide"] [data-satellite-control] > :is(section, p) { grid-area: 3 / 1 / auto / -1; }
+}
 @media (width < 48rem) {
   .workspace form:has(textarea[name="geojson"]) > label { flex-basis:100%; }
+}
+
+.annualCaption { text-align: left; font-size: var(--text-15); font-weight: 650; padding-block: .4rem; }
+
+@media screen and (min-width: 48rem) {
+  .workspace [data-plot-chat] { grid-area: chat; margin: 0 .75rem var(--map-inset) var(--map-inset); }
+  .workspace:has([data-plot-chat]) .map { margin-bottom: .6rem; }
+}
+
+@media screen and (min-width: 48rem) and (max-width: 63.999rem) {
+  main.workspace:has([data-plot-chat]) {
+    grid-template-areas: "head head" "ways ways" "strip strip" "status status" "map pane" "chat pane";
+    grid-template-rows: auto auto auto auto minmax(13.5rem, 3fr) minmax(12.5rem, 2fr);
+  }
+}
+
+@media screen and (min-width: 64rem) {
+  main.workspace[data-lookup-view="sidebar"]:has([data-plot-chat]) {
+    grid-template-areas: "head head head" "ways strip ." "status status status" "map map pane" "chat chat pane";
+    grid-template-rows: auto auto auto minmax(14rem, 3fr) minmax(12.5rem, 2fr);
+  }
+  .workspace[data-lookup-view="wide"] [data-plot-chat] { display: none; }
+  .workspace[data-lookup-view="sidebar"] .plotResult {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .6rem .8rem;
+  }
+  .workspace[data-lookup-view="sidebar"] .plotResult > *,
+  .workspace[data-lookup-view="sidebar"] .plotResult [data-line="hansen"] > * { grid-column: 1 / -1; }
+  .workspace[data-lookup-view="sidebar"] .plotSize { display: none; }
+  .workspace[data-lookup-view="sidebar"] .summaryStrip { display: grid; grid-row: 1; }
+  .workspace[data-lookup-view="sidebar"] .summaryStrip > div {
+    padding: .65rem .15rem; border-bottom: 1px solid var(--color-line);
+  }
+  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:first-child { padding-top: 0; }
+  .workspace[data-lookup-view="sidebar"] .summaryStrip h2 {
+    font: 600 clamp(1.85rem, 2.55vw, 2.55rem)/1.1 Georgia, serif; letter-spacing: -.035em;
+  }
+  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:first-child :is(p,small) {
+    display: inline; color: var(--color-ink); font-size: var(--text-15); font-weight: 650;
+  }
+  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:first-child p + small::before { content: " · "; }
+  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:not(:first-child) {
+    display: grid; grid-template-columns: minmax(5rem, .75fr) minmax(0, 1.4fr);
+    align-items: center; gap: .1rem .75rem; padding-block: .85rem;
+  }
+  .workspace[data-lookup-view="sidebar"] .summaryStrip strong {
+    grid-row: 1 / span 2; margin: 0; font: 600 clamp(1.85rem, 2.65vw, 2.65rem)/1.1 Georgia, serif;
+  }
+  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:not(:first-child) p { font-weight: 650; }
+  .workspace[data-lookup-view="sidebar"] .summaryStrip strong[data-unavailable] {
+    font-family: inherit; font-size: var(--text-15); font-weight: 650; line-height: 1.3;
+  }
+  .workspace[data-lookup-view="sidebar"] .summaryStrip > div:not(:first-child) small { grid-column: 1 / -1; }
+  .workspace[data-lookup-view="sidebar"] .plotResult [data-line="hansen"],
+  .workspace[data-lookup-view="sidebar"] .plotResult [data-satellite-control] { display: contents; }
+  .workspace[data-lookup-view="sidebar"] .plotResult [data-line="hansen"] table { grid-row: 2; }
+  .workspace[data-lookup-view="sidebar"] .plotResult [data-print-sheet] { grid-area: 3 / 2; justify-self: start; }
+  .workspace[data-lookup-view="sidebar"] [data-satellite-control] > button { grid-area: 3 / 1; justify-self: start; }
+  .workspace[data-lookup-view="sidebar"] [data-satellite-control] > :is(section, p) { grid-column: 1 / -1; }
 }

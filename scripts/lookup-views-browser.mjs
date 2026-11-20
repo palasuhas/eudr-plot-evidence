@@ -1,0 +1,149 @@
+/**
+ * PURPOSE
+ *
+ *   Checks, in a real browser, that a plot result works in both desktop layouts: beside the map
+ *   and under a wide map. The plot, the conversation and the drawn shape must survive switching
+ *   between them and shrinking to a phone.
+ *
+ * SUMMARY
+ *
+ *   - Runs against a production build, with one fixed plot answer, so it needs no outside map.
+ *   - A guest's chat question sends nothing to the AI. With --live, a throwaway account on the local
+ *     development branch presses Explain once and gets a real AI answer, then is deleted.
+ *   - Not part of npm test: run it by hand after npm run build.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   withAccount
+ *     Refuses to make an account unless /setup-check reports the local database labels, so a live
+ *     run can never touch production.
+ *   window.plotRequests
+ *     Every /api/ai body the page sent, so the check can prove only the fixed note keys left.
+ *
+ * → ../src/components/PlotChat.tsx, ../src/components/Workspace.tsx, ./shoot.mjs
+ */
+import assert from 'node:assert/strict'
+import { randomBytes, randomUUID } from 'node:crypto'
+import { withChrome, withServer } from './shoot.mjs'
+
+const ring = [[-63.06, -7.62], [-63.058, -7.62], [-63.058, -7.618], [-63.06, -7.618], [-63.06, -7.62]]
+const file = JSON.stringify({ type: 'Polygon', coordinates: [ring] })
+const source = { name: 'Fixture source', link: 'https://example.org/source', version: '1', date: '2025' }
+const answer = {
+  at: '2026-11-20T10:00:00Z',
+  plot: { name: 'KP04', hectares: 3.98, polygons: [[ring]] },
+  gfc2020: { label: 'Evidence for this plot', value: { forest: .93, notForest: .07, notCovered: 0 }, source },
+  hansen: { label: 'Evidence for this plot', value: { years: [{ year: 2023, hectares: 3.98 }], notCovered: 0 }, source },
+}
+
+// --live uses a disposable account on the local development branch for one real provider call.
+// The /setup-check label below proves the local branch, so this script reads no database address (review R33-S7).
+const live = process.argv.includes('--live')
+async function withAccount(page, base, check) {
+  if (!live) return check()
+  const email = `plot-chat-${randomUUID()}@example.invalid`
+  const password = randomBytes(20).toString('hex')
+  await page.go(base + '/setup-check')
+  await page.wait("document.querySelector('[data-labels]')", { timeout: 30_000 })
+  assert.equal(await page.run("document.querySelector('[data-labels]').dataset.labels"), 'local', 'live check requires the local database branch')
+  const accountRequest = (action, data) => page.run(`fetch('/api/auth/${action}', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(${JSON.stringify(data)})
+  }).then(response => response.status)`)
+  assert.equal(await accountRequest('sign-up/email', { email, password, name: 'Plot chat verification' }), 200)
+  try { await check() } finally { assert.equal(await accountRequest('delete-user', { password }), 200) }
+}
+
+await withServer(async (base) => {
+  await withChrome(async (page) => withAccount(page, base, async () => {
+    await page.go(`${base}/lookup`)
+    await page.wait("document.querySelector('[data-plot-map] canvas')")
+    const chooseLayout = (name) => page.run(`document.querySelector('input[name="lookup-layout"][value="${name}"]').click()`)
+    const dimensions = () => page.run(`(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect()
+      const map = rect('.area-map:not([hidden])'), pane = rect('[data-result-pane]')
+      return { below: pane.top >= map.bottom - 1, beside: pane.left >= map.right - 1,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        toolbarFits: rect('[aria-label="Lookup method"]').right <= rect('[role="toolbar"]').left + 1 }
+    })()`)
+    assert.equal(await page.run("document.querySelector('main').dataset.lookupView"), 'sidebar')
+    await page.run(`(() => {
+      window.lookupRequests = 0
+      window.plotRequests = []
+      const originalFetch = window.fetch.bind(window)
+      window.fetch = (url, init) => {
+        if (typeof url === 'string' && url === '/api/lookup') {
+          window.lookupRequests++
+          if (JSON.parse(init.body).save) return Promise.resolve(Response.json({
+            ...${JSON.stringify(answer)}, at: '2026-11-20T11:00:00Z',
+            saved: { name: 'Saved fixture', plotId: 'fixture' },
+          }))
+          return Promise.resolve(Response.json(${JSON.stringify(answer)}))
+        }
+        if (url === '/api/ai') window.plotRequests.push(JSON.parse(init.body))
+        return originalFetch(url, init)
+      }
+      const method = document.querySelector('[aria-label="Lookup method"]')
+      method.value = 'file'
+      method.dispatchEvent(new Event('change', { bubbles: true }))
+      const box = document.querySelector('textarea[name=geojson]')
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(file)})
+      box.dispatchEvent(new Event('input', { bubbles: true }))
+    })()`)
+    await page.run("document.querySelector('textarea[name=geojson]').form.requestSubmit()")
+    await page.wait("document.querySelector('[data-plot-answer]')")
+    assert.equal((await dimensions()).beside, true)
+    assert.equal(await page.run(`(() => {
+      const map = document.querySelector('.area-map:not([hidden])').getBoundingClientRect()
+      const chat = document.querySelector('[data-plot-chat]').getBoundingClientRect()
+      return chat.top >= map.bottom && Math.abs(chat.left - map.left) <= 1 && chat.height > 150
+    })()`), true, 'conversation is directly below the map')
+    await page.run("document.querySelector('[data-plot-chat] button[type=button]').click()")
+    await page.wait("document.querySelector('[aria-label=\"Plot conversation\"]')?.innerText.includes('3.98 ha')")
+    assert.equal(await page.run("document.querySelectorAll('[data-plot-chat] ol a').length"), 2)
+    // Asking sends nothing: the AI is asked only when Explain is pressed (review R33-W2).
+    assert.deepEqual(await page.run('window.plotRequests'), [], 'a question alone never asks the AI')
+    if (live) {
+      await page.run("document.querySelector('[data-plot-chat-explain]').click()")
+      await page.wait("document.querySelector('[data-plot-chat] ol')?.textContent.includes('AI-generated by')", { timeout: 35_000 })
+      assert.deepEqual(await page.run('window.plotRequests.map(request => request.input)'), [['baseline', 'loss']])
+      console.log('Real signed-in provider response rendered and cited. The provider input contained only evidence categories.')
+    } else {
+      assert.equal(await page.run("document.querySelector('[data-plot-chat-explain]')"), null, 'a guest has no Explain button')
+      assert.ok(await page.run("document.querySelector('[data-plot-chat] a[href*=\"sign-in\"]') !== null"))
+    }
+    if (process.env.LOOKUP_REVIEW_SCREENSHOT) await page.shot(process.env.LOOKUP_REVIEW_SCREENSHOT)
+    for (const selected of ['country', 'file']) {
+      await page.run(`(() => { const select = document.querySelector('[aria-label="Lookup method"]')
+        select.value = ${JSON.stringify(selected)}; select.dispatchEvent(new Event('change', { bubbles: true })) })()`)
+    }
+    await page.wait("document.querySelector('[data-plot-chat] ol')?.innerText.includes('3.98 ha')")
+    await chooseLayout('wide')
+    await page.wait("document.querySelector('.lookup-top-nav').offsetHeight > 0")
+    assert.equal(await page.run("document.querySelector('[data-plot-chat]').offsetHeight"), 0)
+    assert.equal((await dimensions()).below, true)
+    assert.equal(await page.run("document.querySelector('[data-plot-answer]').innerText.includes('93%')"), true)
+    assert.equal(await page.run("document.querySelector('[data-plot-answer]').innerText.includes('Tree-cover loss since 2021')"), true)
+    await page.run("document.querySelector('.lookup-top-nav button').click()")
+    await page.wait("document.querySelector('[data-drawer]:popover-open')?.offsetWidth > 0")
+    await page.run("document.querySelector('[data-drawer]').hidePopover()")
+    await page.run(`const method = document.querySelector('[aria-label="Lookup method"]')
+      method.value = 'draw'; method.dispatchEvent(new Event('change', { bubbles: true }))`)
+    for (const mode of ['sidebar', 'wide']) {
+      await chooseLayout(mode)
+      const bounds = await dimensions()
+      assert.ok(bounds.toolbarFits && !bounds.overflow, `drawing controls fit the ${mode} view`)
+      assert.equal(await page.run("document.querySelector('textarea[name=geojson]').value"), file)
+    }
+    await page.resize(390, 844)
+    await page.wait("document.querySelector('dialog[data-sheet]')?.open")
+    await page.wait("document.querySelector('dialog[data-sheet] [data-plot-chat] ol')?.innerText.includes('3.98 ha')")
+    assert.equal(await page.run("document.querySelector('.lookup-top-nav').offsetHeight"), 0)
+    assert.equal(await page.run('window.lookupRequests'), 1)
+    if (live) {
+      await page.run("document.querySelector('[data-save-plot=form]').requestSubmit()")
+      await page.wait("document.querySelector('[data-save-plot=saved]')")
+      assert.equal(await page.run("document.querySelector('[data-plot-chat] ol')"), null, 'saving a new reading clears the previous conversation')
+    }
+    console.log('Desktop controls, both result positions, plot state, top navigation and phone sheet verified.')
+  }), { port: live ? 9735 : 9728, width: 1440, height: 900 })
+}, { port: live ? 3735 : 3728 })

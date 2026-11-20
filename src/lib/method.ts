@@ -35,7 +35,7 @@ import { GFC2020_SOURCE } from './sources/gfc2020'
 import { HANSEN_SOURCE } from './sources/hansen'
 import { SENTINEL2_SOURCE } from './sources/sentinel2'
 import { EU_RISK_SOURCE, TMF_COUNTRY_SOURCE, HANSEN_COUNTRY_SOURCE } from './countries'
-import { EVIDENCE_LABEL, BACKGROUND_LABEL, SOURCE_NAMES } from './wording'
+import { EVIDENCE_LABEL, BACKGROUND_LABEL, GFC2020_CREDIT, SOURCE_NAMES } from './wording'
 
 import { MODELS } from './ai-models'
 
@@ -61,7 +61,7 @@ export const SOURCES: Source[] = [
     version: `version ${GFC2020_SOURCE.version}, map year ${GFC2020_SOURCE.date}`,
     answers: 'What share of a plot, or which single spot, the EU\'s own forest map labelled forest at the end of 2020.',
     covers: 'The whole world from 80° north to 60° south, in pixels of about 10 metres.',
-    licence: '© European Union, CC BY 4.0.',
+    licence: GFC2020_CREDIT,
     label: EVIDENCE_LABEL,
   },
   {
@@ -129,7 +129,7 @@ export const SERVICES = [
   },
   {
     name: 'JRC, the European Commission\'s Joint Research Centre,',
-    says: " hosts the 2020 forest map. Deforest Lens's server reads only the parts of the map under your plot, so JRC can tell roughly where the plot is. It sees Deforest Lens's server asking, never you.",
+    says: " hosts the 2020 forest map. Deforest Lens reads that map under your plot to calculate the figures. The map's forest layer starts on whenever a plot result shows, and its box on the map switches it off; while it is on, our server also requests map tiles for the surrounding area. JRC sees the approximate location and our server’s address.",
   },
   {
     name: 'Google',
@@ -164,6 +164,10 @@ export const AI_SERVICE = {
   says: ` passes Deforest Lens's AI requests to the model a person picks beside each AI button: ${MENU}. ${MODELS[0].name} is picked unless the person changes it. OpenRouter is told to use only providers that do not keep or train on what is sent. The AI only rewords what Deforest Lens's code already found; every AI text is labelled AI-generated, with the name of the model that wrote it, and Deforest Lens refuses any AI text holding a number or a verdict. It is for signed-in people only, a limited number of times a day.`,
 }
 export const AI_JOBS = [
+  {
+    button: 'Ask about this plot',
+    sends: "The question is matched to the open plot on your device. Signed-in requests send only fixed descriptions of the evidence to explain. Your question, conversation, years, measurements, plot name and location stay out of the model request. The conversation is kept only while the plot is open.",
+  },
   {
     button: 'Explain in plain words',
     sends: "The error codes the file check found, each with Deforest Lens's own sentence for it, and the EU field names involved. Never a coordinate, a plot name or a producer name.",

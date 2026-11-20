@@ -174,8 +174,8 @@
     --color-faint: #a5a7a3;
     --color-line: #424440;
     --color-outline: #898b87;
-    --color-accent: #c9a2d6;
-    --color-accent-soft: rgb(201 162 214 / 0.14);
+    --color-accent: #e0b9da;
+    --color-accent-soft: rgb(224 185 218 / 0.14);
     --color-on-accent: #171817;
     --color-error: #f57e83;
     --color-confirm: #45b674;
@@ -208,8 +208,8 @@
   --color-faint: #a5a7a3;
   --color-line: #424440;
   --color-outline: #898b87;
-  --color-accent: #c9a2d6;
-  --color-accent-soft: rgb(201 162 214 / 0.14);
+  --color-accent: #e0b9da;
+  --color-accent-soft: rgb(224 185 218 / 0.14);
   --color-on-accent: #171817;
   --color-error: #f57e83;
   --color-confirm: #45b674;
@@ -664,6 +664,30 @@ body {
   padding-inline: max(.75rem, env(safe-area-inset-left)) 6.5rem;
 }
 .app-mobile-nav .brand-signature { width: clamp(7rem, 36vw, 10rem); }
+.lookup-top-nav { display: none; }
+@media screen and (min-width: 64rem) {
+  body:has(.lookup-top-nav):has(main[data-lookup-view="wide"]) { flex-direction: column; }
+  body:has(.lookup-top-nav):has(main[data-lookup-view="wide"]) [data-rail] { display: none; }
+  body:has(.lookup-top-nav):has(main[data-lookup-view="wide"]) [data-drawer]:popover-open { display: flex; }
+  body:has(main[data-lookup-view="wide"]) .lookup-top-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(.4rem, 1.1vw, 1.4rem);
+    min-height: 3.8rem;
+    padding: .4rem 7.5rem .4rem clamp(1rem, 2vw, 2.5rem);
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-rail);
+    font-size: var(--text-13);
+  }
+  .lookup-top-nav :is(a, button) {
+    display: inline-flex; align-items: center; gap: .25rem;
+    min-height: var(--control-standard); padding-inline: .25rem;
+  }
+  .lookup-top-nav [aria-current="page"] { box-shadow: 0 2px var(--color-accent); font-weight: 650; }
+  .lookup-top-nav a:hover, .lookup-top-nav button:hover { text-decoration: underline; }
+  .lookup-top-nav .brand-signature { width: 8.5rem; margin-right: .6rem; }
+  .lookup-top-nav svg { width: .875rem; height: .875rem; }
+}
 .app-footer {
   display: flex;
   flex: none;

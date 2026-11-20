@@ -8,6 +8,8 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **Approved desktop redesign** ([PR #33](https://github.com/palasuhas/eudr-plot-evidence/pull/33)). The homepage, sidebar lookup with plot chat, wide-map lookup and file checker implement [DL-01 through DL-04](reference/approved-mockups/README.md). Shell and eucalyptus is the default. Settings offers Pine and stone and Fog and chalk in Light, Dark or System mode. Local production checks covered all six palette combinations, keyboard and mobile controls, replacing files during a check, and one-page A4 and Letter evidence sheets. A disposable development account received a labelled model explanation and was deleted. The review caught and fixed incorrect citations for mixed-year questions. Vercel reported its daily deployment quota on 20 November; see the PR for the current hosted status.
+
 - **Four more pull requests merged on 2026-11-20, none yet seen live.** Each was reviewed in a Claude session, fixed on its own branch, brought up to date with `main` and merged after GitHub's checks passed:
   - [PR #27](https://github.com/palasuhas/eudr-plot-evidence/pull/27) (`e0e004e`): the landing footer with the developer credit, a footer Sign in link and narrow-screen fixes. Its own intake and chat were removed, since the owner chose PR #29's.
   - [PR #24](https://github.com/palasuhas/eudr-plot-evidence/pull/24) (`a7407e5`): plot maps and country references grouped behind information buttons; each EU rule's citation prints. The country figures read "Hansen country figures (Global Forest Watch)" (owner).

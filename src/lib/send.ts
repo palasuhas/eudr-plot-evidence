@@ -39,10 +39,10 @@ export async function post(url: string, value: unknown, signal?: AbortSignal): P
   return { ok: response.ok, status: response.status, body: await response.json().catch(() => null) };
 }
 
-export async function send<Answer>(url: string, value: unknown): Promise<{ answer: Answer } | { error: string }> {
+export async function send<Answer>(url: string, value: unknown, signal?: AbortSignal): Promise<{ answer: Answer } | { error: string }> {
   let reply: Awaited<ReturnType<typeof post>>;
   try {
-    reply = await post(url, value);
+    reply = await post(url, value, signal);
   } catch {
     return { error: LOOKUP_NOT_SENT };
   }
