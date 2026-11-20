@@ -85,7 +85,8 @@ async function line<Value, Source>(
     const { value } = await read()
     return { label: EVIDENCE_LABEL, value, unreachable: false, source }
   } catch (error) {
-    console.error(`${name} read failed`, error)
+    // The kind of failure only: a message can hold a map address near a supplier's place (PR29-C10).
+    console.error(`${name} read failed`, (error as Error)?.name)
     return { label: EVIDENCE_LABEL, value: NOT_AVAILABLE, unreachable: true, source }
   }
 }
@@ -112,7 +113,7 @@ export async function lookupBody(body: unknown, bytes: number, readRange: ReadRa
       const answer: LookupAnswer = { point: parsed.point, value, source, at: new Date().toISOString() }
       return { status: 200, body: answer }
     } catch (error) {
-      console.error('forest map read failed', error)
+      console.error('forest map read failed', (error as Error)?.name)
       return { status: 502, body: { error: MAP_UNREACHABLE } }
     }
   }

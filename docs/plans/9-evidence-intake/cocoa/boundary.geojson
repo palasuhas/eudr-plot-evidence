@@ -1,0 +1,30 @@
+{
+  "type": "Feature",
+  "id": "orchard-a",
+  "properties": {
+    "farm": "Orchard A"
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -1.5,
+          6
+        ],
+        [
+          -1.49,
+          6
+        ],
+        [
+          -1.49,
+          6.01
+        ],
+        [
+          -1.5,
+          6
+        ]
+      ]
+    ]
+  }
+}

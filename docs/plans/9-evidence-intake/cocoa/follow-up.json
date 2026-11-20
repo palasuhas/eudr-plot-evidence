@@ -1,0 +1,31 @@
+{
+  "request": {
+    "clientTurnKey": "visit-follow-up-1",
+    "batchId": "batch-cocoa",
+    "conversationId": "chat-1",
+    "selectedCandidateId": "p2",
+    "revision": 1,
+    "question": "What’s missing for this visit?"
+  },
+  "response": {
+    "answer": "The visit row records a point for Orchard B. The supplier says its boundary will follow separately.",
+    "citations": [
+      {
+        "claim": 0,
+        "fragment": "f2"
+      },
+      {
+        "claim": 1,
+        "fragment": "f3"
+      }
+    ],
+    "missing": [
+      "confirmed_plot_boundary"
+    ],
+    "retrievalSteps": [
+      "read_selected_visit",
+      "find_linked_boundary",
+      "read_supplier_note"
+    ]
+  }
+}

@@ -118,6 +118,7 @@ jobs:
           case "$DATABASE_URL" in *-pooler.*) echo "BACKUP_DATABASE_URL is a pooled string; pg_dump needs the direct one" >&2; exit 1;; esac
           file="eudr-plot-prod-$(date -u +%Y-%m-%d).dump"
           /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner \
+            --exclude-table-data='app.intake_*' \
             --exclude-table-data='auth.session' --exclude-table-data='auth.verification' \
             --exclude-table-data='auth."rateLimit"' --file="$file" "$DATABASE_URL"
           aws s3 cp "$file" "s3://$R2_BUCKET/$file" --endpoint-url "$R2_ENDPOINT" --only-show-errors

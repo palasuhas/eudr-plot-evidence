@@ -67,9 +67,10 @@ type Options = {
   stopped: () => boolean
   pacer: Pacer
   clock?: Clock
+  makeRequest?: (item: unknown) => Record<string, unknown> | null
 }
 
-export async function runQueue({ plots, send, onOutcome, stopped, pacer, clock = realClock }: Options) {
+export async function runQueue({ plots, send, onOutcome, stopped, pacer, clock = realClock, makeRequest = requestFor }: Options) {
   /* One request, started no sooner than the gap allows, given up after TIMEOUT_MS. */
   async function attempt(request: Record<string, unknown>): Promise<Reply | 'timeout'> {
     const early = pacer.nextStart - clock.now()
@@ -87,7 +88,7 @@ export async function runQueue({ plots, send, onOutcome, stopped, pacer, clock =
   const stopRest = (from: number) => queue.slice(from).forEach((_, k) => onOutcome(from + k, { state: 'not-looked-up' }))
   for (const [index, plot] of queue.entries()) {
     if (stopped()) return stopRest(index)
-    const request = requestFor(plot)
+    const request = makeRequest(plot)
     if (!request) {
       onOutcome(index, { state: 'not-sent' })
       continue

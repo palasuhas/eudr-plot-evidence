@@ -69,9 +69,10 @@ export type Gfc2020Source = typeof GFC2020_SOURCE
 /* Shares of the outline's area, from 0 to 1, adding up to 1. */
 export type Gfc2020Shares = { forest: number; notForest: number; notCovered: number }
 
-export const liveReadRange: ReadRange = async (start, length) => {
+export const gfcReader = (signal?: AbortSignal): ReadRange => async (start, length) => {
   const response = await fetch(GFC2020_URL, {
     headers: { Range: `bytes=${start}-${start + length - 1}` },
+    signal,
   })
   if (response.status !== 206) {
     throw new Error(`JRC's server answered ${response.status} to a range request`)
@@ -80,6 +81,7 @@ export const liveReadRange: ReadRange = async (start, length) => {
 }
 
 /* The live file's layout is read once per server instance; a recorded one every time. */
+export const liveReadRange = gfcReader()
 const layoutFor = (readRange: ReadRange): Promise<Layout> =>
   readRange === liveReadRange ? layoutOnce(GFC2020_URL, readRange) : readLayout(readRange)
 

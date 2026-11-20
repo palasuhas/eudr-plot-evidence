@@ -261,6 +261,32 @@ came with it so TypeScript can check the helper.
 drift; `scripts/rls.test.mjs` checks the SQL files for forced row-level security, not the types. The
 runner has no "down" migrations: a mistake is fixed by a new file.
 
+## The shipment checks run on PGlite, an in-memory Postgres
+
+**Decision.** Added 2026-11-20, at the owner's word (review PR29-C3). `@electric-sql/pglite` 0.5.15
+is a dev dependency. `scripts/intake-test-db.mjs` applies every migration to a fresh in-memory
+database for each run, so the shipment queue, ownership, citation and chat checks run in `npm test`
+and in GitHub's checks.
+
+**Why.** Before this, those checks were skipped unless a PGlite install was named by hand, so CI
+passed without them and a regression in ownership or citations would have gone through. A dev
+database in CI would need a connection string as a GitHub secret. PGlite needs no key, reaches no
+database, and runs the real migrations with their row-level security.
+
+### @electric-sql/pglite 0.5.15
+
+- **Licence:** Apache-2.0. It has no dependencies of its own.
+- **Maintained by a known publisher:** ElectricSQL, github.com/electric-sql/pglite.
+- **npm audit:** `npm audit --omit=dev` finds nothing; it is a dev dependency and never reaches the
+  app's bundle.
+- **No install script.**
+- **Pinned:** `"@electric-sql/pglite": "0.5.15"`, released 2026-11-03, with its integrity hash in the
+  lockfile.
+
+**Cost.** PGlite is Postgres in WebAssembly, not Neon: a difference in Neon's own behaviour, or in
+the roles' real logins, is not caught here. `scripts/intake-lifecycle-check.sql` on a dev branch
+stays the check for that.
+
 ## Sign-in is Better Auth, on a pg pool
 
 **Decision.** Added 2026-11-17 by plan 4's unattended run, task 7, with the owner's go-ahead for

@@ -27,6 +27,8 @@ map is read, and why nothing about the spot is kept, without reading any code.
 
 ## The pieces
 
+The protected shipment preview adds a signed-in path for reviewing several sources together. A private batch holds files, extracted records and citations for up to 24 hours of access. The model receives fixed descriptors and opaque IDs. The app keeps supplier text and coordinates on its side and shares the existing daily model allowance across helpers. The preview verification records the remaining physical deletion and recovery-copy checks. [Preview contract](plans/9-evidence-intake/preview-contract.md) · [Verification](plans/9-evidence-intake/preview-verification.md).
+
 This picture answers "who talks to whom". Purple is the app's own code, green is the services it
 uses, grey is the people, and a dashed box arrives in a later plan.
 

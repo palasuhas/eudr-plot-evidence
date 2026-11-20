@@ -23,8 +23,11 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { checkShipmentChat } from './intake-chat-check.mjs'
 
 process.env.OPENROUTER_API_KEY = 'test-only'
+test('private cited turns share the helper quota and replay without another model call',
+  checkShipmentChat)
 const { aiRoute, ask, refusal, explainInput, DAILY_LIMIT } = await import('@/lib/ai')
 const { MODELS } = await import('@/lib/ai-models')
 const [DEFAULT, OTHER] = MODELS

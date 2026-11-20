@@ -225,6 +225,8 @@ export function summaryMessages(input: PlotCategories) {
 
 type Post = (url: string, init: RequestInit) => Promise<Response>
 
+export const providerConfigured = () => Boolean(process.env.OPENROUTER_API_KEY)
+
 /** Asks the model; returns its text, or null when it failed, was slow or answered nothing usable. */
 export async function ask(messages: { role: string; content: string }[], post: Post = fetch, model: string = MODELS[0].id): Promise<{ text: string; cost: number | null } | null> {
   const key = process.env.OPENROUTER_API_KEY
@@ -243,8 +245,8 @@ export async function ask(messages: { role: string; content: string }[], post: P
     const body = await response.json()
     const text = body?.choices?.[0]?.message?.content
     return typeof text === 'string' ? { text: text.trim(), cost: typeof body?.usage?.cost === 'number' ? body.usage.cost : null } : null
-  } catch (error) {
-    console.error(`ai: the request failed: ${error instanceof Error ? error.message : String(error)}`)
+  } catch {
+    console.error('ai: provider request failed')
     return null
   }
 }

@@ -80,12 +80,14 @@ export function filesFor(outline: Outline) {
 
 class Missing extends Error {}
 
-export const liveReadFile: ReadFile = (file) => async (start, length) => {
-  const response = await fetch(`${BASE}${file}.tif`, { headers: { Range: `bytes=${start}-${start + length - 1}` } })
+export const hansenReader = (signal?: AbortSignal): ReadFile => (file) => async (start, length) => {
+  const response = await fetch(`${BASE}${file}.tif`, { signal, headers: { Range: `bytes=${start}-${start + length - 1}` } })
   if (response.status === 404) throw new Missing(file)
   if (response.status !== 206) throw new Error(`Google's storage answered ${response.status} to a range request`)
   return new Uint8Array(await response.arrayBuffer())
 }
+
+export const liveReadFile = hansenReader()
 
 /* Each live file's layout is read once per server instance; a file that does not exist is null. */
 const layoutFor = (file: string, readRange: ReadRange, live: boolean): Promise<Layout | null> =>

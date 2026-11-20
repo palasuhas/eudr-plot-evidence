@@ -1,0 +1,24 @@
+name: Erase expired preview shipments
+on:
+  workflow_dispatch:
+  schedule:
+    # Hourly: expired shipments are already hidden by the row rules; this only frees the bytes
+    # (review PR29-S5, 24 runs a day instead of 288).
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+jobs:
+  erase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Remove expired shipments from preview
+        env:
+          PREVIEW_INTAKE_ERASER_URL: ${{ secrets.PREVIEW_INTAKE_ERASER_URL }}
+        run: |
+          set -eu
+          test -n "$PREVIEW_INTAKE_ERASER_URL"
+          psql --dbname="$PREVIEW_INTAKE_ERASER_URL" -X -v ON_ERROR_STOP=1 -f db/jobs/erase-expired-intake.sql

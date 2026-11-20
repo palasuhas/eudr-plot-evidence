@@ -1,0 +1,65 @@
+{
+  "batchId": "batch-cocoa",
+  "revision": 1,
+  "items": [
+    {
+      "id": "s1",
+      "clientKey": "boundary.geojson",
+      "state": "ready"
+    },
+    {
+      "id": "s2",
+      "clientKey": "visits.csv",
+      "state": "ready"
+    },
+    {
+      "id": "s3",
+      "clientKey": "paste.txt",
+      "state": "ready"
+    },
+    {
+      "id": "s4",
+      "clientKey": "attachment.pdf",
+      "state": "needs_review",
+      "reason": "unsupported_format",
+      "nextAction": "paste_relevant_text"
+    }
+  ],
+  "fragments": [
+    {
+      "id": "f1",
+      "source": "s1",
+      "featureId": "orchard-a"
+    },
+    {
+      "id": "f2",
+      "source": "s2",
+      "row": 2
+    },
+    {
+      "id": "f3",
+      "source": "s3",
+      "paragraph": 1
+    }
+  ],
+  "candidates": [
+    {
+      "id": "p1",
+      "kind": "boundary",
+      "farm": "Orchard A",
+      "fragment": "f1"
+    },
+    {
+      "id": "p2",
+      "kind": "visit_point",
+      "farm": "Orchard B",
+      "fragment": "f2"
+    },
+    {
+      "id": "p3",
+      "kind": "country_mention",
+      "code": "GH",
+      "fragment": "f3"
+    }
+  ]
+}
