@@ -35,13 +35,14 @@ import { GFC2020_SOURCE } from './sources/gfc2020'
 import { HANSEN_SOURCE } from './sources/hansen'
 import { SENTINEL2_SOURCE } from './sources/sentinel2'
 import { EU_RISK_SOURCE, TMF_COUNTRY_SOURCE, HANSEN_COUNTRY_SOURCE } from './countries'
-import { EVIDENCE_LABEL, BACKGROUND_LABEL } from './wording'
+import { EVIDENCE_LABEL, BACKGROUND_LABEL, SOURCE_NAMES } from './wording'
 
 import { MODELS } from './ai-models'
 
 export const SERVERS_IN = 'Frankfurt'
 
 type Source = {
+  shortName: string
   illustration?: { file: string; alt: string }
   name: string
   link: string
@@ -54,6 +55,7 @@ type Source = {
 
 export const SOURCES: Source[] = [
   {
+    shortName: SOURCE_NAMES.gfc,
     ...GFC2020_SOURCE,
     illustration: { file: "gfc2020", alt: "Aerial illustration of continuous tropical forest canopy" },
     version: `version ${GFC2020_SOURCE.version}, map year ${GFC2020_SOURCE.date}`,
@@ -63,6 +65,7 @@ export const SOURCES: Source[] = [
     label: EVIDENCE_LABEL,
   },
   {
+    shortName: SOURCE_NAMES.hansen,
     ...HANSEN_SOURCE,
     illustration: { file: "hansen", alt: "Aerial illustration of a clearing at the edge of a forest" },
     version: `${HANSEN_SOURCE.version}, loss years ${HANSEN_SOURCE.date}`,
@@ -73,6 +76,7 @@ export const SOURCES: Source[] = [
     label: EVIDENCE_LABEL,
   },
   {
+    shortName: SOURCE_NAMES.sentinel,
     name: SENTINEL2_SOURCE.name,
     illustration: { file: "sentinel2", alt: "Aerial illustration of fields divided by tree lines" },
     link: SENTINEL2_SOURCE.link,
@@ -84,6 +88,7 @@ export const SOURCES: Source[] = [
     label: EVIDENCE_LABEL,
   },
   {
+    shortName: SOURCE_NAMES.eu,
     ...EU_RISK_SOURCE,
     version: EU_RISK_SOURCE.date,
     answers: 'Which countries the EU lists as low or high risk under its deforestation regulation. Every country it does not list has the standard level.',
@@ -92,6 +97,7 @@ export const SOURCES: Source[] = [
     label: BACKGROUND_LABEL,
   },
   {
+    shortName: SOURCE_NAMES.tmf,
     ...TMF_COUNTRY_SOURCE,
     answers: 'How many hectares of tropical moist forest each country lost to deforestation, and to degradation, in each year since 2021.',
     covers: 'Countries with tropical moist forest; others read Not available.',
@@ -99,6 +105,7 @@ export const SOURCES: Source[] = [
     label: BACKGROUND_LABEL,
   },
   {
+    shortName: SOURCE_NAMES.gfw,
     ...HANSEN_COUNTRY_SOURCE,
     answers: 'How many hectares of tree cover each country lost in each year since 2021, where the canopy covered at least 30%.',
     covers: 'Countries and territories worldwide.',

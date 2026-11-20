@@ -24,7 +24,8 @@
  * → ../lib/lookup.ts, ../lib/wording.ts, ./Waiting.tsx
  * → ../../scripts/lookup-browser.mjs
  */
-import { FIELD, LABEL, LINK, STATUS, STRIP, TILE, TILES } from "@/components/ui";
+import { Source } from "./Source";
+import { FIELD, LABEL, STATUS, STRIP, TILE, TILES } from "@/components/ui";
 import { TreeIcon } from "@/components/icons";
 import { LookUp, ResultPane, keepTyped, useWorkspace } from "@/components/Workspace";
 import { useRef, useState } from "react";
@@ -113,13 +114,9 @@ export function SpotResult({ answer, sheetName }: { answer: LookupAnswer; sheetN
           GFC2020_WORDS[answer.value]
         )}
       </p>
-      <p data-source className="text-13">
-        Source:{" "}
-        <a href={answer.source.link} className={LINK} target="_blank" rel="noreferrer">
-          {answer.source.name}
-        </a>
-        , version {answer.source.version}, map year {answer.source.date}. © European Union, CC BY 4.0.
-      </p>
+      <Source kind="gfc" name={answer.source.name} link={answer.source.link} detail={`version ${answer.source.version}, map year ${answer.source.date}`}>
+        © European Union, CC BY 4.0.
+      </Source>
       </div>
       </div>
       <p className="text-13 text-muted">{ONE_SPOT_ONLY}</p>

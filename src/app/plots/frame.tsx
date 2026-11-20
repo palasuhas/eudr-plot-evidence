@@ -32,14 +32,16 @@ import { myPlots } from "@/lib/plots";
 import { PlotTable } from "@/components/MyPlots";
 import { LINK, READING } from "@/components/ui";
 import { ACCOUNT_UNREACHABLE, MY_PLOTS, NO_SAVED_PLOTS, READING_PLOTS, SIGN_IN_FOR_PLOTS } from "@/lib/wording";
+import { OutlineIcon } from "@/components/icons";
+import styles from "../editorial.module.css";
 import { signInHref } from "@/lib/sign-in-path";
 
 /* back: the page a signed-out visitor's Sign in link returns to; a saved plot's page knows it only
  * once its address is read (review PR14-1). */
 export function PlotsFrame({ pane, preload, back }: { pane: ReactNode; preload?: () => void; back: string | Promise<string> }) {
   return (
-    <main id="main" className={`flex w-full max-w-[76rem] flex-col px-4 pt-6 pb-10 md:px-8 md:pt-8 md:h-full md:pb-6 ${READING}`}>
-      <h1 className="text-[clamp(1.625rem,2.4vw,2rem)] leading-tight font-semibold tracking-tight">{MY_PLOTS}</h1>
+    <main id="main" className={`${styles.page} flex flex-col md:h-full ${READING}`}>
+      <header className={styles.heading}><h1>{MY_PLOTS}</h1></header>
       <Suspense fallback={<p className="mt-1 text-body">{READING_PLOTS}</p>}>
         <Plots pane={pane} preload={preload} back={back} />
       </Suspense>
@@ -53,12 +55,13 @@ async function Plots({ pane, preload, back }: { pane: ReactNode; preload?: () =>
   if (plots === "unreachable") return <p className="mt-1 text-body" data-plots="unreachable">{ACCOUNT_UNREACHABLE}</p>;
   if (!plots) {
     return (
-      <p className="mt-1 text-body" data-plots="signed-out">
-        <Link href={signInHref(await back)} className={LINK}>Sign in</Link> {SIGN_IN_FOR_PLOTS}
-      </p>
+      <div className={styles.accountNotice} data-plots="signed-out">
+        <OutlineIcon aria-hidden="true" /><p>
+        <Link href={signInHref(await back)} className={LINK}>Sign in</Link> {SIGN_IN_FOR_PLOTS}</p>
+      </div>
     );
   }
-  if (plots.length === 0) return <p className="mt-1 text-body" data-plots="none">{NO_SAVED_PLOTS}</p>;
+  if (plots.length === 0) return <p className={styles.accountNotice} data-plots="none">{NO_SAVED_PLOTS}</p>;
   return (
     <div className="mt-4 grid min-h-0 flex-1 gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
       <PlotTable plots={plots} />

@@ -18,7 +18,7 @@ export default function Countries({ searchParams }: PageProps<"/countries">) {
     <main id="main" className={`${styles.page} ${styles.countryPage}`}>
       <header className={styles.heading}>
         <h1>Country overview</h1>
-        <p>Explore country-level tree cover loss since 2021 alongside regulatory background from {EU_RISK_SOURCE.name}.</p>
+        <p>Explore country-level tree cover loss since 2021 alongside the EU country classification, shown as regulatory background.</p>
       </header>
 
       <section aria-labelledby="findings" className={styles.countryBrief}>
@@ -29,7 +29,7 @@ export default function Countries({ searchParams }: PageProps<"/countries">) {
         <div>
           <h2 id="findings">Hansen tree cover loss</h2>
           <p className="text-body">Loss where canopy covered at least 30%. Tree cover loss can have several causes.</p>
-          <Source {...HANSEN_COUNTRY_SOURCE} detail={HANSEN_COUNTRY_SOURCE.version}>CC BY 4.0.</Source>
+          <Source kind="gfw" {...HANSEN_COUNTRY_SOURCE} detail={HANSEN_COUNTRY_SOURCE.version}>CC BY 4.0.</Source>
         </div>
       </section>
 
@@ -74,7 +74,7 @@ async function Directory({ searchParams }: Pick<PageProps<"/countries">, "search
                     <div className={styles.countryName}><span className={styles.code}>{code}</span><strong>{name}</strong></div>
                     <ResultLabel label={label} />
                     <span className={styles.classification}><span>EU classification (background) · </span>{risk}</span>
-                    <span aria-hidden="true" className={styles.arrow}>→</span>
+                    <span aria-hidden="true" className={styles.arrow}><span>View country</span> →</span>
                   </Link>
                 </li>
             ))}
@@ -82,7 +82,7 @@ async function Directory({ searchParams }: Pick<PageProps<"/countries">, "search
           {!countries.length && <p className="p-5">No countries match “{query}”. <Link className={LINK} href="/countries">Show all countries</Link></p>}
         </div>
         {countries.length > 0 && <div className={styles.directoryFoot}>
-          <Source {...EU_RISK_SOURCE} detail={EU_RISK_SOURCE.date}>Country classification.</Source>
+          <Source kind="eu" {...EU_RISK_SOURCE} detail={EU_RISK_SOURCE.date}>Country classification.</Source>
           <nav aria-label="Country list pages" className="flex flex-wrap items-center gap-2">
             {page > 1 && <Link className={GREY} href={href(page - 1)}>Previous</Link>}
             <span className="text-13 text-muted">Page {page} of {pages}</span>

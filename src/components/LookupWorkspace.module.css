@@ -158,8 +158,7 @@
   font-weight: 600;
 }
 .plotResult [data-source], .countryResult [data-source] {
-  border-top: 1px solid var(--color-line);
-  padding-top: .75rem;
+  padding-top: .4rem;
   color: var(--color-muted);
   overflow-wrap: anywhere;
 }
@@ -175,7 +174,6 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: .65rem 1rem;
-  border-block-end: 1px solid var(--color-line);
   padding: .35rem .1rem .85rem;
 }
 .countryHead h1 { font-size: clamp(2rem, 2.65vw, 2.65rem); }

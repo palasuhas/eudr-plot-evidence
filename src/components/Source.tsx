@@ -7,7 +7,8 @@
  *
  * SUMMARY
  *
- *   - Source: "Source: <name, linked>, <version and date>. <credit>", under each result.
+ *   - Source: "Source: <short name>" under each result, with an information button that opens
+ *     what the source shows and its full citation. On paper the full citation prints instead.
  *   - Label: the small heading above a result, "Evidence for this plot" or "Background for the
  *     country".
  *
@@ -16,22 +17,29 @@
  *   Source
  *     `detail` is optional because the satellite pictures name no version; `children` is the
  *     credit, a node so the pictures can link their terms. Replaces three copies (review RV3-2).
- *     The text matches what the browser scripts check, character for character.
+ *     The full citation also appears in the printed evidence sheet.
  *
  * → ./PlotLookup.tsx, ./CountryLookup.tsx, ./SatellitePictures.tsx
  */
 import type { ReactNode } from "react";
 import { LINK } from "@/components/ui";
 
-export function Source({ name, link, detail, children }: { name: string; link: string; detail?: string; children: ReactNode }) {
+import { SOURCE_EXPLANATIONS, SOURCE_NAMES } from "@/lib/wording";
+import { Note } from "./Note";
+
+export function Source({ kind, name, link, detail, children }: { kind: keyof typeof SOURCE_NAMES; name: string; link: string; detail?: string; children: ReactNode }) {
+  const citation = <><a href={link} className={LINK} target="_blank" rel="noreferrer">{name}</a>{detail ? `, ${detail}` : ""}. {children}</>;
   return (
-    <p data-source className="text-13">
-      Source:{" "}
-      <a href={link} className={LINK} target="_blank" rel="noreferrer">
-        {name}
-      </a>
-      {detail ? `, ${detail}` : ""}. {children}
-    </p>
+    <div data-source className="text-13">
+      <div className="flex items-center gap-1 print:hidden">
+        <span>Source: {SOURCE_NAMES[kind]}</span>
+        <Note name={`Source details for ${SOURCE_NAMES[kind]}`}>
+          <p>{SOURCE_EXPLANATIONS[kind]}</p>
+          <p className="mt-2">{citation}</p>
+        </Note>
+      </div>
+      <span className="hidden print:inline">Source: {citation}</span>
+    </div>
   );
 }
 

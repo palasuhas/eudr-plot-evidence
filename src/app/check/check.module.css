@@ -33,6 +33,22 @@
 .page input:hover::file-selector-button { background: var(--color-raised); }
 .page [data-file-check] { border-top: 1px solid var(--color-line); padding-top: 1.5rem; }
 .page [data-faults] { max-height: min(48vh, 28rem); }
+@media print {
+  body:has(.page [data-file-check]),
+  body :has(.page [data-file-check]) {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  body:has(.page [data-file-check]) > :not(:has(.page)) { display: none; }
+  .page [data-plot-check]::details-content {
+    content-visibility: visible;
+    block-size: auto;
+    overflow: visible;
+    transition: none;
+  }
+  .page [data-faults] { max-height: none; overflow: visible; }
+}
 @media (max-width: 35rem) {
   .page textarea { min-height: 8rem; }
 }

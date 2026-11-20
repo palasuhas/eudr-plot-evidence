@@ -53,8 +53,6 @@ async function drive(base) {
         box.form.querySelector('button[type=submit]').click()
       })()`)
       await page.wait('!!document.querySelector("[data-plot-answer] [data-print-sheet]")', { timeout: 60_000 })
-      const sources = await page.run(`[...document.querySelectorAll('[data-plot-answer] [data-source] a')].map((a) => a.innerText)`)
-      assert.equal(sources.length, 2, `expected the two map sources, saw ${sources}`)
 
       await page.run(`window.print = () => { window.__printed = true }; document.querySelector('[data-print-sheet]').click()`)
       assert.ok(await page.run('window.__printed === true'), 'the button did not open print')
@@ -67,7 +65,12 @@ async function drive(base) {
       assert.match(printed, /Sheet check plot/)
       assert.match(printed, /Looked up \d{1,2} \w+ \d{4}/)
       assert.match(printed, /\/method/)
-      for (const name of sources) assert.ok(printed.includes(name), `source ${name} missing from the printed page`)
+      const sources = await page.run(`[...document.querySelectorAll('[data-print-target] [data-source] a')]
+        .filter((link) => link.getClientRects().length).map((link) => link.innerText)`)
+      assert.deepEqual(sources, [
+        'JRC Global Forest Cover 2020 (GFC2020)',
+        'Hansen/UMD/Google/USGS/NASA Global Forest Change, tree cover loss year',
+      ])
       assert.doesNotMatch(printed, VERDICT)
       // The other ways in (plan 5 folded the three cards into one workspace) must not print.
       assert.ok(!printed.includes('Look up a plot') && !printed.includes('Radius, metres') && !printed.includes('Country'), 'the lookup forms show in print')

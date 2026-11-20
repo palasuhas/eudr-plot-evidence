@@ -148,7 +148,7 @@ export function Rail({ account }: { account: Account }) {
           {pageList("Workspace", tools, compact, inDrawer)}
           {pageList("Reference", REFERENCE, compact, inDrawer)}
         </div>
-        <div className="mx-1 flex shrink-0 flex-col gap-0.5 border-t border-line pt-2" data-account>
+        <div className="mx-1 flex shrink-0 flex-col gap-0.5 pt-3" data-account>
           <Tooltip text={compact ? "Settings" : ""} side="right" className="block">
             <Link href="/settings" aria-label="Settings" aria-current={current("/settings") ? "page" : undefined} onClick={close} className={ROW}>
               <SettingsIcon />
@@ -177,7 +177,7 @@ export function Rail({ account }: { account: Account }) {
 
   return (
     <>
-      <div className="app-mobile-nav flex min-h-14 shrink-0 items-center gap-2 border-b border-line bg-canvas md:hidden">
+      <div className="app-mobile-nav flex min-h-14 shrink-0 items-center gap-2 bg-surface md:hidden">
         <GlyphButton name="Pages" icon={<MenuIcon />} popoverTarget="drawer" />
         <Link href="/" className="inline-flex min-h-control items-center rounded-control">
           <span className="brand-signature" role="img" aria-label="Deforest Lens" />

@@ -20,6 +20,8 @@
  * → ./landing.module.css, ./lookup/page.tsx, ../components/Rail.tsx, ../components/AppFooter.tsx
  */
 import Link from "next/link";
+import { SOURCE_EXPLANATIONS, SOURCE_NAMES } from "@/lib/wording";
+import { Note } from "@/components/Note";
 import { FILLED } from "@/components/ui";
 import styles from "./landing.module.css";
 
@@ -69,14 +71,14 @@ export default function LandingPage() {
             <p>Each source answers a different question about the same plot.</p>
             <Link href="/method">Explore the sources and method</Link>
           </div>
-          <dl>
-            <dt>JRC Global Forest Cover</dt>
-            <dd>Which parts of the plot were mapped as forest at the end of 2020?</dd>
-            <dt>Hansen Global Forest Change</dt>
-            <dd>Where did the map record tree-cover loss, and in which year?</dd>
-            <dt>Copernicus Sentinel-2</dt>
-            <dd>What can you see when you compare satellite images from late 2020 and recent months?</dd>
-          </dl>
+          <ul>
+            {(["gfc", "hansen", "sentinel"] as const).map((kind) => (
+              <li key={kind}>
+                <span>{SOURCE_NAMES[kind]}</span>
+                <Note name={`About ${SOURCE_NAMES[kind]}`}>{SOURCE_EXPLANATIONS[kind]}</Note>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
       <footer className={styles.footer}>

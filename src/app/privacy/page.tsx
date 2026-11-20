@@ -33,6 +33,7 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
+import styles from "../editorial.module.css";
 import { LINK, READING } from "@/components/ui";
 import { INACTIVE_ERASED, PRIVACY } from "@/lib/wording";
 
@@ -47,8 +48,8 @@ const LIST = "mt-2 flex max-w-prose list-disc flex-col gap-1 pl-5 text-body";
 
 export default function Privacy() {
   return (
-    <main id="main" className={`w-full max-w-6xl px-6 pt-5 pb-10 ${READING}`} data-privacy>
-      <h1 className="text-24 font-semibold">{PRIVACY}</h1>
+    <main id="main" className={`${styles.page} ${styles.readingPage} ${READING}`} data-privacy>
+      <header className={styles.heading}><h1>{PRIVACY}</h1></header>
       <p className={P}>
         You can look up plots, check files and read the maps without an account. Then Deforest Lens keeps
         nothing about you or your plots once it has answered, except, for a short while, a count of

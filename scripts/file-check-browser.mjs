@@ -60,7 +60,7 @@ async function drive(base) {
       await page.wait('document.querySelectorAll("[data-plot-check]").length === 2', { timeout: 15_000 })
       // Plan 6, task 6: each plot is a fold, the first open; open the rest to read them.
       await page.run(`document.querySelectorAll('[data-plot-check]').forEach((d) => { d.open = true })`)
-      await page.wait(`[...document.querySelectorAll('[data-plot-check]')].every((d) => d.innerText.includes('Source:'))`)
+      await page.wait(`[...document.querySelectorAll('[data-plot-check]')].every((d) => d.innerText.includes('EU file guidance'))`)
       const plots = await page.run(`[...document.querySelectorAll('[data-plot-check]')].map((p) => ({
         name: p.querySelector('h3').innerText,
         faults: [...p.querySelectorAll('[data-fault]')].map((f) => f.dataset.fault),
@@ -70,7 +70,22 @@ async function drive(base) {
         ['Cocoa Farm 01', ['producer-country-not-iso2']],
         ['Cocoa Farm 02', ['coordinate-out-of-range']],
       ])
-      for (const p of plots) assert.match(p.text, /Source: EUDR GeoJSON File Description/, `${p.name}: no source line`)
+      const citations = [
+        ['EUDR GeoJSON File Description, Definitions', 'EUDR GeoJSON File Description, Common GeoJSON file errors, 12', 'EUDR API and UI Validation Rules, Production country'],
+        ['EUDR GeoJSON File Description, Common GeoJSON file errors, 11', 'EUDR API and UI Validation Rules, Geolocation invalid coordinates'],
+      ]
+      for (const [i, plot] of plots.entries()) {
+        assert.ok(!plot.text.includes(citations[i][0]), `${plot.name}: closed citation visible`)
+        await page.run(`document.querySelectorAll('[data-plot-check] [data-fault] button')[${i}].click()`)
+        assert.deepEqual(await page.run(`[...document.querySelectorAll(':popover-open li')].map((item) => item.innerText)`), citations[i])
+        await page.run(`document.querySelector(':popover-open').hidePopover()`)
+      }
+      await page.run(`document.querySelectorAll('[data-plot-check]')[1].open = false`)
+      await page.cdp('Emulation.setEmulatedMedia', { media: 'print' })
+      const paper = await page.run(`document.body.innerText`)
+      for (const citation of citations.flat()) assert.equal(paper.split(citation).length, 2, `expected one printed citation for ${citation}`)
+      await page.cdp('Emulation.setEmulatedMedia', { media: 'screen' })
+      await page.run(`document.querySelectorAll('[data-plot-check]')[1].open = true`)
       assert.match(await page.run('document.querySelector("[data-file-check]").innerText'), /The other 2 plots break none of those rules/)
       console.log('ok   the broken copy shows each planted fault by plot, with its EU source')
 

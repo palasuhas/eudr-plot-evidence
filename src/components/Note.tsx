@@ -40,7 +40,7 @@ export function Note({ name, children }: { name: string; children: ReactNode }) 
     const height = note.offsetHeight;
     const left = Math.max(GAP, Math.min(at.left, innerWidth - width - GAP));
     const below = at.bottom + GAP;
-    const top = below + height > innerHeight - GAP ? Math.max(GAP, at.top - height - GAP) : below;
+    const top = below + height > innerHeight - GAP ? Math.max(GAP, Math.min(at.top - height - GAP, innerHeight - height - GAP)) : Math.max(GAP, below);
     note.style.left = `${left}px`;
     note.style.top = `${top}px`;
   }

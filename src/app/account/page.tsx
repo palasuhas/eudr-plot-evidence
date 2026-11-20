@@ -25,6 +25,8 @@ import { orUnreachable, signedInUser } from "@/lib/auth";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { LINK, READING } from "@/components/ui";
 import { ACCOUNT, ACCOUNT_UNREACHABLE, DELETE_ACCOUNT, INACTIVE_ERASED, PRIVACY, SIGN_IN_FOR_ACCOUNT } from "@/lib/wording";
+import { LockIcon } from "@/components/icons";
+import styles from "../editorial.module.css";
 import { signInHref } from "@/lib/sign-in-path";
 
 export const metadata: Metadata = {
@@ -35,8 +37,8 @@ export const metadata: Metadata = {
 
 export default function AccountPage() {
   return (
-    <main id="main" className={`w-full max-w-3xl px-6 pt-5 pb-10 ${READING}`}>
-      <h1 className="text-24 font-semibold">{ACCOUNT}</h1>
+    <main id="main" className={`${styles.page} ${styles.readingPage} ${READING}`}>
+      <header className={styles.heading}><h1>{ACCOUNT}</h1></header>
       <Suspense fallback={<p className="mt-1 text-body">Reading your account…</p>}>
         <Account />
       </Suspense>
@@ -49,18 +51,19 @@ async function Account() {
   if (user === "unreachable") return <p className="mt-1 text-body" data-account-page="unreachable">{ACCOUNT_UNREACHABLE}</p>;
   if (!user) {
     return (
-      <p className="mt-1 text-body" data-account-page="signed-out">
-        <Link href={signInHref("/account")} className={LINK}>Sign in</Link> {SIGN_IN_FOR_ACCOUNT}
-      </p>
+      <div className={styles.accountNotice} data-account-page="signed-out">
+        <LockIcon aria-hidden="true" /><p>
+        <Link href={signInHref("/account")} className={LINK}>Sign in</Link> {SIGN_IN_FOR_ACCOUNT}</p>
+      </div>
     );
   }
   return (
     <div className="mt-2 flex flex-col gap-6" data-account-page="signed-in">
-      <p className="text-body">
+      <p className={styles.accountNotice}>
         Signed in as <span className="font-medium text-ink">{user.email}</span>. {INACTIVE_ERASED}{" "}
         <Link href="/privacy" className={LINK}>{PRIVACY}</Link>
       </p>
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-3 pt-5">
         <h2 className="text-17 font-semibold">{DELETE_ACCOUNT}</h2>
         <DeleteAccount />
       </section>

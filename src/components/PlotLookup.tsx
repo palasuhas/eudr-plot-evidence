@@ -114,7 +114,7 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
         ) : (
           <p className="font-medium">{gfc2020PlotSentence(gfc2020.value)}</p>
         )}
-        <Source name={gfc2020.source.name} link={gfc2020.source.link} detail={`version ${gfc2020.source.version}, ${gfc2020.source.date}`}>© European Union, CC BY 4.0.</Source>
+        <Source kind="gfc" name={gfc2020.source.name} link={gfc2020.source.link} detail={`version ${gfc2020.source.version}, ${gfc2020.source.date}`}>© European Union, CC BY 4.0.</Source>
       </div>
 
       <div data-line="hansen" className={TILE}>
@@ -144,7 +144,7 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
             {hansen.value.notCovered > 0 && <p className="text-13">{notCoveredSentence(hansen.value.notCovered)}</p>}
           </>
         )}
-        <Source name={hansen.source.name} link={hansen.source.link} detail={`version ${hansen.source.version}, ${hansen.source.date}`}>Credit: Hansen/UMD/Google/USGS/NASA, CC BY 4.0.</Source>
+        <Source kind="hansen" name={hansen.source.name} link={hansen.source.link} detail={`version ${hansen.source.version}, ${hansen.source.date}`}>Credit: Hansen/UMD/Google/USGS/NASA, CC BY 4.0.</Source>
       </div>
 
       {/* Code's categories only: no coordinate, area, share or year leaves for the AI (task 18).

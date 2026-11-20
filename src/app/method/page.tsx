@@ -6,7 +6,8 @@ import type { ReactNode } from "react";
 import { AI_JOBS, AI_SERVICE, NOTHING_KEPT, NOT_YET_READ, SERVICES, SOURCES } from "@/lib/method";
 import { LINK } from "@/components/ui";
 import { ChartIcon, GlobeIcon, LayersIcon, ScaleIcon, TreeIcon } from "@/components/icons";
-import { Label } from "@/components/Source";
+import { Note } from "@/components/Note";
+import { BACKGROUND_LABEL, EVIDENCE_LABEL, SOURCE_NAMES } from "@/lib/wording";
 import styles from "../editorial.module.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
   description: "Every map, picture and list Deforest Lens reads, and every outside service that learns roughly where a plot is.",
 };
 
-const SOURCE_ICONS = [null, null, null, <GlobeIcon key="eu" />, <TreeIcon key="tmf" />, <ChartIcon key="gfw" />];
+const GROUPS = [
+  { label: EVIDENCE_LABEL, title: "Plot evidence" },
+  { label: BACKGROUND_LABEL, title: "Country background" },
+];
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
@@ -27,44 +31,58 @@ function Fact({ icon, label, children }: { icon: ReactNode; label: string; child
 
 export default function Method() {
   return (
-    <main id="main" className={styles.page}>
-      <header className={styles.heading}>
+    <main id="main" className={`${styles.page} ${styles.methodPage}`}>
+      <header className={styles.methodHeader}>
         <h1>Sources and method</h1>
-        <p>Deforest Lens shows what named public sources say. It draws no conclusion: each line says what one source shows, and the reading is yours.</p>
+        <p>Explore the maps behind each result and see how a lookup uses your data.</p>
+        <nav aria-label="On this page" className={styles.contents}>
+          <a href="#sources">Data sources</a><a href="#services">Outside services</a><a href="#ai">AI requests</a>
+        </nav>
       </header>
-      <nav aria-label="On this page" className={styles.contents}>
-        <a href="#sources">Data sources</a><a href="#services">Outside services</a><a href="#ai">AI requests</a>
-      </nav>
 
-      <section aria-labelledby="sources">
-        <h2 id="sources" className={styles.subhead}>What Deforest Lens reads</h2>
-        <div className={styles.sourceList}>
-          {SOURCES.map((source, i) => (
-            <article key={source.name} data-method-source className={styles.source}>
-              {source.illustration ? (
-                <figure className={styles.illustration}>
-                  <Image src={`/sources/${source.illustration.file}.jpg`} width={1200} height={900} sizes="(max-width: 650px) 100vw, 200px" alt={source.illustration.alt} />
-                  <figcaption>Illustration</figcaption>
-                </figure>
-              ) : <div aria-hidden="true" data-stand-in className={styles.standIn}>{SOURCE_ICONS[i]}</div>}
-              <div className={styles.sourceText}>
-                <Label text={source.label} />
-                <h3><a href={source.link} target="_blank" rel="noreferrer">{source.name} <span aria-hidden="true">↗</span></a></h3>
-                <p>{source.answers}</p>
-              </div>
-              <dl className={styles.facts}>
-                <Fact icon={<LayersIcon />} label="Version">{source.version}</Fact>
-                <Fact icon={<GlobeIcon />} label="Coverage">{source.covers}</Fact>
-                <Fact icon={<ScaleIcon />} label="Licence">{source.licence}</Fact>
-              </dl>
-            </article>
-          ))}
-        </div>
+      <section id="sources" aria-labelledby="source-heading">
+        <h2 id="source-heading" className="sr-only">Data sources</h2>
+        {GROUPS.map(({ label, title }) => (
+          <section key={label} className={styles.sourceGroup} aria-label={title}>
+            <h3>{title}</h3>
+            <div className={styles.sourceList}>
+              {SOURCES.filter((source) => source.label === label).map((source) => (
+                <article key={source.name} data-method-source className={styles.source}>
+                  {source.illustration ? (
+                    <figure className={styles.illustration}>
+                      <Image
+                        src={`/sources/${source.illustration.file}.jpg`}
+                        alt={source.illustration.alt}
+                        width={1200}
+                        height={900}
+                        sizes="(max-width: 767px) 100px, (max-width: 1100px) 28vw, 360px"
+                        loading={source.illustration.file === "gfc2020" ? "eager" : "lazy"}
+                      />
+                      <figcaption>Illustration</figcaption>
+                    </figure>
+                  ) : <div aria-hidden="true" data-stand-in className={styles.standIn}>{source.shortName === SOURCE_NAMES.eu ? <ScaleIcon /> : source.shortName === SOURCE_NAMES.tmf ? <TreeIcon /> : <ChartIcon />}</div>}
+                  <div className={styles.sourceTitle}>
+                    <h4><a href={source.link} target="_blank" rel="noreferrer">{source.shortName}{"\u00a0"}<span aria-hidden="true">↗</span></a></h4>
+                    <Note name={`About ${source.shortName}`}>
+                      <strong>{source.name}</strong>
+                      <p className="mt-2">{source.answers}</p>
+                      <dl className={styles.facts}>
+                        <Fact icon={<LayersIcon />} label="Version">{source.version}</Fact>
+                        <Fact icon={<GlobeIcon />} label="Coverage">{source.covers}</Fact>
+                        <Fact icon={<ScaleIcon />} label="Licence">{source.licence}</Fact>
+                      </dl>
+                    </Note>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
         <p className={styles.note}>{NOT_YET_READ}</p>
       </section>
 
       <section aria-labelledby="services" className={styles.section}>
-        <h2 id="services" className={styles.subhead}>Who learns roughly where your plot is, and who keeps a copy</h2>
+        <h2 id="services" className={styles.subhead}>Which services see your plot location?</h2>
         <ol className={styles.services}>
           {SERVICES.map((service, i) => (
             <li key={service.name} data-method-service>
@@ -77,7 +95,7 @@ export default function Method() {
       </section>
 
       <section aria-labelledby="ai" className={styles.section} data-method-ai>
-        <h2 id="ai" className={styles.subhead}>The AI, and what it is sent</h2>
+        <h2 id="ai" className={styles.subhead}>What the AI receives</h2>
         <p className={styles.reading}><strong>{AI_SERVICE.name}</strong>{AI_SERVICE.says}</p>
         <ul className={styles.jobs}>
           {AI_JOBS.map((job) => (

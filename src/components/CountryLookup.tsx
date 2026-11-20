@@ -108,7 +108,7 @@ export function CountryResult({ answer, heading: Heading = "h2" }: { answer: Cou
       <div data-background className={TILE}>
         <TileHead icon={<GlobeIcon />} text={BACKGROUND_LABEL} />
         <p data-risk>{riskSentence(answer.sources.eu.name, answer.country.name, answer.country.euName, answer.risk)}</p>
-        <Source name={answer.sources.eu.name} link={answer.sources.eu.link} detail={answer.sources.eu.date}>Read from the Official Journal.</Source>
+        <Source kind="eu" name={answer.sources.eu.name} link={answer.sources.eu.link} detail={answer.sources.eu.date}>Read from the Official Journal.</Source>
       </div>
 
       <div className={styles.tables}>
@@ -143,7 +143,7 @@ export function CountryResult({ answer, heading: Heading = "h2" }: { answer: Cou
               </tbody>
             </table>
           )}
-          <Source name={answer.sources.tmf.name} link={answer.sources.tmf.link} detail={answer.sources.tmf.version}>Free of charge, without restriction of use.</Source>
+          <Source kind="tmf" name={answer.sources.tmf.name} link={answer.sources.tmf.link} detail={answer.sources.tmf.version}>Free of charge, without restriction of use.</Source>
         </div>
 
         <div data-table="hansen" className={TILE}>
@@ -175,7 +175,7 @@ export function CountryResult({ answer, heading: Heading = "h2" }: { answer: Cou
               </tbody>
             </table>
           )}
-          <Source name={answer.sources.hansen.name} link={answer.sources.hansen.link} detail={answer.sources.hansen.version}>CC BY 4.0.</Source>
+          <Source kind="gfw" name={answer.sources.hansen.name} link={answer.sources.hansen.link} detail={answer.sources.hansen.version}>CC BY 4.0.</Source>
         </div>
       </div>
     </section>

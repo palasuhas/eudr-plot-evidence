@@ -101,7 +101,7 @@ export function SatellitePictures({ place }: { place: PlaceSent }) {
               </figure>
             ))}
           </div>
-          <Source name={answer.source.name} link={answer.source.link}>
+          <Source kind="sentinel" name={answer.source.name} link={answer.source.link}>
             <a href={answer.source.terms} className={LINK} target="_blank" rel="noreferrer">
               {answer.source.licence}
             </a>

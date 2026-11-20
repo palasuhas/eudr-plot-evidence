@@ -368,3 +368,22 @@ export const CANCEL = 'Cancel'
 export const NOT_FOUND = 'There is no page at this address'
 export const NOTHING_LOST = 'Nothing you saved or looked up was lost.'
 export const GO_HOME = 'Go to Look up a plot'
+
+/** Short source names used beside the information buttons. Full citations stay with the evidence. */
+export const SOURCE_NAMES = {
+  gfc: 'JRC Global Forest Cover',
+  hansen: 'Hansen Global Forest Change',
+  sentinel: 'Copernicus Sentinel-2',
+  eu: 'EU country classification',
+  tmf: 'JRC Tropical Moist Forest',
+  gfw: 'Hansen country figures (Global Forest Watch)',
+} as const
+
+export const SOURCE_EXPLANATIONS: Record<keyof typeof SOURCE_NAMES, string> = {
+  gfc: 'Shows where the map recorded forest at the end of 2020.',
+  hansen: 'Shows where tree cover was lost and the year the loss was recorded.',
+  sentinel: 'Compares satellite images from late 2020 and recent months.',
+  eu: 'Gives the EU classification for the country as regulatory background.',
+  tmf: 'Tracks tropical moist forest loss and degradation by country and year.',
+  gfw: 'Reports yearly tree cover loss for a country where canopy cover was at least 30%.',
+}

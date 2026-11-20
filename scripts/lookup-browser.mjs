@@ -68,7 +68,11 @@ async function drive(base) {
           source: document.querySelector('[data-answer] [data-source]')?.innerText ?? '',
         })`)
         assert.ok(shown.answer.includes(EXPECT[spot.expect]), `${spot.name}: expected "${EXPECT[spot.expect]}", saw "${shown.answer}"`)
-        assert.match(shown.source, /GFC2020.*version 4, map year 2020/s, `${spot.name}: source line missing or wrong`)
+        assert.equal(shown.source.trim(), 'Source: JRC Global Forest Cover')
+        await page.run(`document.querySelector('[data-answer] [data-source] button').click()`)
+        const citation = await page.run(`document.querySelector('[data-answer] :popover-open').innerText`)
+        assert.match(citation, /GFC2020.*version 4, map year 2020/s)
+        await page.run(`document.querySelector('[data-answer] :popover-open').hidePopover()`)
         console.log(`ok   ${spot.name}: "${EXPECT[spot.expect]}" with the source line`)
       }
       assert.deepEqual(await page.run('window.__errors'), [], 'script errors or refused scripts')

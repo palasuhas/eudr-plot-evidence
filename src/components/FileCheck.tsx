@@ -52,6 +52,7 @@ import { MAX_BODY_BYTES, featuresOf } from "@/lib/geometry";
 import { decodeText } from "@/lib/file-text";
 import { PlotQueue } from "@/components/PlotQueue";
 import { EU_FILE_RULES, EU_PAGES, EU_PROPERTIES, TYPE_II_COUNTRY, type EuRuleCode, type EuSource } from "@/lib/eu-file-rules";
+import { Note } from "./Note";
 import { AiText } from "@/components/AiText";
 import { send } from "@/lib/send";
 import { applyCorrections, corrections } from "@/lib/file-correct";
@@ -90,21 +91,26 @@ import {
 
 
 /* An EU sentence's source line: each page it rests on, by name and section. */
-function Sources({ sources }: { sources: readonly EuSource[] }) {
+/* `rule` names the button, so a screen reader tells one rule's guidance from the next (review PR24-R3). */
+function Sources({ sources, rule }: { sources: readonly EuSource[]; rule: string }) {
+  const citations = (
+    <ul className="grid gap-2">
+      {sources.map(({ page, section }) => (
+        <li key={page + section}>
+          <a href={EU_PAGES[page].url} className={LINK} target="_blank" rel="noreferrer">{EU_PAGES[page].title}</a>
+          {", "}{section}
+        </li>
+      ))}
+    </ul>
+  );
   return (
-      <p className="text-13">
-        Source:{" "}
-        {sources.map(({ page, section }, i) => (
-          <span key={i}>
-            {i > 0 && "; "}
-            <a href={EU_PAGES[page].url} className={LINK} target="_blank" rel="noreferrer">
-              {EU_PAGES[page].title}
-            </a>
-            , {section}
-          </span>
-        ))}
-        .
-      </p>
+    <div className="text-13 text-muted">
+      <div className="flex items-center gap-1 print:hidden">
+        EU file guidance
+        <Note name={`EU guidance: ${rule}`}>{citations}</Note>
+      </div>
+      <div className="hidden print:block">{citations}</div>
+    </div>
   );
 }
 
@@ -116,8 +122,8 @@ function Rule({ code, where }: { code: EuRuleCode; where?: string }) {
         <p>{sentence}</p>
         {where && <p className="text-13 text-muted">{where}</p>}
       </div>
-      <div className="md:border-l md:border-line md:pl-4">
-        <Sources sources={sources} />
+      <div className="md:pl-4">
+        <Sources sources={sources} rule={sentence} />
       </div>
     </li>
   );
@@ -187,7 +193,7 @@ function Report({ result }: { result: Result }) {
       {result.withoutCountry > 0 && (
         <div data-type-ii className="flex flex-col gap-1">
           <p className="text-13">{TYPE_II_COUNTRY.sentence(result.withoutCountry)}</p>
-          <Sources sources={TYPE_II_COUNTRY.sources} />
+          <Sources sources={TYPE_II_COUNTRY.sources} rule={TYPE_II_COUNTRY.sentence(result.withoutCountry)} />
         </div>
       )}
     </div>
