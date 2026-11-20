@@ -12,7 +12,7 @@ is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 
 ![The Look up a plot page: a world map with tools to draw a boundary, drop a circle, upload GeoJSON, look up a single location or open the country overview](docs/images/lookup-page.png)
 
-*The Look up a plot page on the live site, 2026-11-20, at 1440 × 900.*
+*The Look up a plot page (`/lookup`) in light mode, 2026-11-20, at 1440 × 900, from a production build of `main` with PRs #21 to #23.*
 
 **Summary.**
 
