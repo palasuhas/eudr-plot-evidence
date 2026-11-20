@@ -1,6 +1,7 @@
 /** Browse country observations and their published regulatory background. */
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { countryDirectory, EU_RISK_SOURCE, HANSEN_COUNTRY_SOURCE } from "@/lib/countries";
 import { ResultLabel } from "@/components/ResultLabel";
 import { Source } from "@/components/Source";
@@ -10,17 +11,9 @@ import styles from "../editorial.module.css";
 export const metadata = { title: "Country overview · Deforest Lens" };
 const PAGE_SIZE = 15;
 
-export default async function Countries({ searchParams }: PageProps<"/countries">) {
-  const params = await searchParams;
-  const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
-  const countries = countryDirectory(query);
-  const pages = Math.max(1, Math.ceil(countries.length / PAGE_SIZE));
-  const requested = Number(params.page);
-  const page = Number.isSafeInteger(requested) ? Math.max(1, Math.min(requested, pages)) : 1;
-  const first = (page - 1) * PAGE_SIZE;
-  const last = Math.min(first + PAGE_SIZE, countries.length);
-  const href = (n: number) => ({ pathname: "/countries", query: { q: query, page: n } });
-
+/* The heading and the Hansen card never depend on the address, so they are built ahead of time;
+ * only the list, which reads ?q= and ?page=, waits inside Suspense (cacheComponents). */
+export default function Countries({ searchParams }: PageProps<"/countries">) {
   return (
     <main id="main" className={`${styles.page} ${styles.countryPage}`}>
       <header className={styles.heading}>
@@ -40,6 +33,25 @@ export default async function Countries({ searchParams }: PageProps<"/countries"
         </div>
       </section>
 
+      <Suspense fallback={<p className="text-body">Reading the country list…</p>}>
+        <Directory searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Directory({ searchParams }: Pick<PageProps<"/countries">, "searchParams">) {
+  const params = await searchParams;
+  const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
+  const countries = countryDirectory(query);
+  const pages = Math.max(1, Math.ceil(countries.length / PAGE_SIZE));
+  const requested = Number(params.page);
+  const page = Number.isSafeInteger(requested) ? Math.max(1, Math.min(requested, pages)) : 1;
+  const first = (page - 1) * PAGE_SIZE;
+  const last = Math.min(first + PAGE_SIZE, countries.length);
+  const href = (n: number) => ({ pathname: "/countries", query: { q: query, page: n } });
+
+  return (
       <section aria-label="Country directory" className={styles.directoryPanel}>
         <div className={styles.tools}>
           <form action="/countries" className="flex min-w-0 flex-wrap items-end gap-2">
@@ -78,6 +90,5 @@ export default async function Countries({ searchParams }: PageProps<"/countries"
           </nav>
         </div>}
       </section>
-    </main>
   );
 }
