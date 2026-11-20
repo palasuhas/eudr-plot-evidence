@@ -102,7 +102,7 @@ export default async function RootLayout({ children, modal }: LayoutProps<"/">) 
           <div data-pane className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-surface">
             <AccountProvider account={account}>{children}</AccountProvider>
           </div>
-          <AppFooter />
+          <AppFooter signedIn={!!account} />
         </div>
         {modal}
       </body>

@@ -85,21 +85,27 @@ export default function LandingPage() {
             <a href="#top" aria-label="Deforest Lens home" className={styles.logo}>
               <span className="brand-signature" aria-hidden="true" />
             </a>
-            <p>Plots are saved only when you choose.</p>
+            <p>Explore what public forest maps show about a farm plot, with a source for every finding.</p>
+            <small>Plots are saved only when you choose.</small>
           </div>
-          <nav aria-label="Tools">
-            <h2>Tools</h2>
+          <nav aria-label="Product">
+            <h2>Product</h2>
             <Link href="/lookup">Look up a plot</Link>
             <Link href="/check">Check a plot file</Link>
             <Link href="/countries">Country overview</Link>
           </nav>
           <nav aria-label="Learn">
             <h2>Learn</h2>
+            <a href="#how">How it works</a>
             <Link href="/method">Sources and method</Link>
             <Link href="/about">About Deforest Lens</Link>
             <Link href="/privacy">Privacy</Link>
           </nav>
         </div>
+        <div className={styles.credit}><div className={styles.creditInner}>
+          <p>© 2026 Deforest Lens · Sources: JRC Global Forest Cover, Hansen Global Forest Change and Copernicus Sentinel-2 · Developed by <a href="https://suhaspala.com">Suhas Pala</a></p>
+          <a href="#top">Back to top ↑</a>
+        </div></div>
       </footer>
     </div>
   );

@@ -15,13 +15,14 @@ import { PRIVACY } from "@/lib/wording";
 import { LockIcon } from "./icons";
 import { Note } from "./Note";
 
-export function AppFooter() {
+export function AppFooter({signedIn=false}:{signedIn?:boolean}) {
   const path = usePathname();
   if (path === "/") return null;
   return (
     <footer data-app-footer className="app-footer">
       <span aria-hidden="true"><LockIcon /></span>
       <span className="max-md:hidden">Plots are saved only when you choose.</span>
+      {!signedIn && <Link href="/sign-in" className="underline underline-offset-4">Sign in</Link>}
       <Link
         href="/privacy"
         aria-current={path === "/privacy" ? "page" : undefined}

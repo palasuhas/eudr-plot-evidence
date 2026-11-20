@@ -297,3 +297,8 @@ main.workspace {
 @media (width < 768px) {
   .workspace .map:has(.drawFooter) { min-height: max(18rem, 40svh); }
 }
+
+.workspace input[type="file"] { min-width:0; max-width:100%; }
+@media (width < 48rem) {
+  .workspace form:has(textarea[name="geojson"]) > label { flex-basis:100%; }
+}
