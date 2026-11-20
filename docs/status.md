@@ -27,7 +27,8 @@ is in [`archive/status.md`](archive/status.md).
 
 - **Neutral interface shipped** ([PR #22](https://github.com/palasuhas/eudr-plot-evidence/pull/22), `7f24aa2`, live on production). The page and sidebar have neutral surfaces in both themes, page introductions are centred, and rapid navigation, result dismissal and dialog exits finish cleanly. Review IDs PR22-R1 to R8 are on the PR; the lookup's storage line and the Method page's no-conclusion line were kept (owner, 2026-11-20).
 
-- **Two browser checks fail on `main`, not from these PRs.** `scripts/lookup-head-browser.mjs`: at 1440 the Draw map starts at 213 px, past its 210 budget. `scripts/result-text-browser.mjs`: its baseline `scripts/fixtures/result-text-before.json` still says "S3 draws no conclusion" where the page now says "Deforest Lens". Both await the owner.
+- **Lookup layout.** In the local production build of [PR #32](https://github.com/palasuhas/eudr-plot-evidence/pull/32) at `d768dab`, the desktop Draw map starts at 210 px at 1440 × 900, meeting its 210 px budget. The drawing controls stay centered on the map when results open at 768 and 1440 px. The privacy footer matches the workspace background at 390 and 1440 px.
+- **One browser check still awaits the owner.** The baseline for `scripts/result-text-browser.mjs`, `scripts/fixtures/result-text-before.json`, says "S3 draws no conclusion" where the page now says "Deforest Lens".
 
 - **Guided lookup is live.** [PR #18](https://github.com/palasuhas/eudr-plot-evidence/pull/18) merged into [PR #17](https://github.com/palasuhas/eudr-plot-evidence/pull/17), which shipped at `91cefa9`. Vercel completed the [production deployment](https://vercel.com/suhas-1596/eudr-plot-evidence/DtkUfA95LPzWDZfbLpymTpsbsPGX), and the public health endpoint returned HTTP 200 with `{"ok":true}`. [Browser verification](plans/6-redesign/redesign-tasks.md#guided-workspace-19-november-2026).
 

@@ -192,6 +192,7 @@ main.workspace {
 .workspace .map { min-height: 0; }
 
 @media (width >= 1024px) {
+  .statusSpace { min-height: calc(1.45rem - 3px); }
   .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -225,7 +226,12 @@ main.workspace {
 
 /* The preview pane can be narrow even on a desktop. Measure the drawing strip
  * itself so the map gains the same room as it does on a phone. */
-.drawStrip { container: drawing / inline-size; }
+.drawStrip { container: drawing / inline-size; justify-content: center; }
+.workspace:has(.resultPane) .drawStrip {
+  grid-column: 1;
+  margin-inline: var(--map-inset) .75rem;
+}
+.drawStrip [role="toolbar"] { justify-content: center; }
 .modeTools { display: flex; align-items: center; gap: inherit; }
 
 @container drawing (max-width: 49rem) {
@@ -259,6 +265,9 @@ main.workspace {
 @media (max-width: 26rem) {
   .workspace .drawStrip { padding-inline: .7rem; column-gap: .375rem; }
 }
+@container drawing (max-width: 22rem) {
+  .workspace .drawStrip [role="toolbar"] { flex-wrap: wrap; gap: 1px; }
+}
 /* Touch targets grow in the layout, so their hit areas never overlap. */
 @media (pointer: coarse) {
   .workspace { --tool: var(--control-touch); --choice: var(--control-touch); --action: var(--control-touch); }
@@ -267,7 +276,6 @@ main.workspace {
     .workspace .drawStrip { padding-inline: .25rem; }
   }
   @container drawing (max-width: 22rem) {
-    .workspace .drawStrip [role="toolbar"] { flex-wrap: wrap; gap: 1px; }
     .workspace .modeTools { padding: 0; border: 0; box-shadow: inset 0 0 0 1px var(--color-line); }
   }
 }

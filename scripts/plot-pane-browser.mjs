@@ -129,6 +129,25 @@ await withServer(
             assert.equal(seen.sideways, false, `the page scrolls sideways at ${width}`)
             console.log(`ok   ${theme} at ${width}: the plot is outlined with "${seen.tag}" beside it, the tiles lead with the forest map, each with its source`)
             if (SHOTS) await page.shot(path.join(SHOTS, `task-4-result-fixture-${theme}-${width}.png`))
+            if (width === 1440) {
+              await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
+              for (const splitWidth of [1440, 768]) {
+                await page.resize(splitWidth, height)
+                const bounds = await page.run(`(() => {
+                  const pane = document.querySelector('[data-result-pane]')
+                  const map = document.querySelector('.area-map:not([hidden])').getBoundingClientRect()
+                  const buttons = [...document.querySelectorAll('.area-strip [role="toolbar"] button')]
+                    .map(button => button.getBoundingClientRect()).filter(rect => rect.width)
+                  if (!pane?.offsetWidth || !buttons.length) throw new Error('expected the results and drawing tools together')
+                  const left = Math.min(...buttons.map(rect => rect.left)) - map.left
+                  const right = map.right - Math.max(...buttons.map(rect => rect.right))
+                  return { left, right }
+                })()`)
+                assert.ok(Math.min(bounds.left, bounds.right) >= 0, `drawing tools exceed the map at ${splitWidth}px`)
+                assert.ok(Math.abs(bounds.left - bounds.right) <= 4, `drawing tools off centre beside the result at ${splitWidth}px`)
+              }
+              await page.resize(width, height)
+            }
             // Another lookup taking the result leaves no old outline on the map (wrap-up M1). The
             // tag and the outline are drawn and cleared by the one effect, so the tag stands for both.
             if (width === 1440 && theme === 'light') {

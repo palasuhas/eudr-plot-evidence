@@ -46,6 +46,20 @@ await withServer(
             tops[way] = await page.run(`Math.round([...document.querySelectorAll('.area-map')].find((m) => !m.hidden).getBoundingClientRect().top)`)
           }
           await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
+          const layout = await page.run(`(() => {
+            const map = document.querySelector('.area-map:not([hidden])').getBoundingClientRect()
+            const tools = [...document.querySelectorAll('.area-strip [role="toolbar"] button')]
+              .map(button => button.getBoundingClientRect()).filter(rect => rect.width)
+            const left = Math.min(...tools.map(rect => rect.left))
+            const right = Math.max(...tools.map(rect => rect.right))
+            return {
+              offset: (left + right - map.left - map.right) / 2,
+              footer: getComputedStyle(document.querySelector('[data-app-footer]')).backgroundColor,
+              canvas: getComputedStyle(document.querySelector('[data-pane]')).backgroundColor,
+            }
+          })()`)
+          assert.ok(Math.abs(layout.offset) <= 2, `drawing tools off centre by ${layout.offset}px at ${width}px`)
+          assert.equal(layout.footer, layout.canvas, 'privacy footer shares the workspace background')
           console.log(`ok   at ${width}: the map starts at ${JSON.stringify(tops)} pixels`)
           if (width === 1440) assert.ok(tops.draw <= BUDGET, `the map starts at ${tops.draw}, past the budget of ${BUDGET}`)
           if (SHOTS) await page.shot(path.join(SHOTS, `task-4-head-light-${width}.png`))
