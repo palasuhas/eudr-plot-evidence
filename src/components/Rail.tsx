@@ -177,7 +177,7 @@ export function Rail({ account }: { account: Account }) {
 
   return (
     <>
-      <div className="app-mobile-nav flex min-h-14 shrink-0 items-center gap-2 bg-surface md:hidden">
+      <div className="app-mobile-nav flex min-h-14 shrink-0 items-center gap-2 border-b border-line bg-rail md:hidden">
         <GlyphButton name="Pages" icon={<MenuIcon />} popoverTarget="drawer" />
         <Link href="/" className="inline-flex min-h-control items-center rounded-control">
           <span className="brand-signature" role="img" aria-label="Deforest Lens" />
@@ -189,11 +189,11 @@ export function Rail({ account }: { account: Account }) {
         popover="auto"
         aria-label="Pages"
         data-drawer
-        className="rail-shell fixed inset-y-0 left-0 m-0 hidden h-dvh w-72 max-w-[85vw] flex-col overscroll-contain border-r border-line bg-canvas shadow-float open:flex md:hidden"
+        className="rail-shell fixed inset-y-0 left-0 m-0 hidden h-dvh w-72 max-w-[85vw] flex-col overscroll-contain border-r border-line bg-rail shadow-float open:flex md:hidden"
       >
         {contents(true)}
       </nav>
-      <nav aria-label="Pages" data-rail data-collapsed={collapsed} className="rail-shell hidden h-full w-56 shrink-0 flex-col border-r border-line bg-canvas md:flex">
+      <nav aria-label="Pages" data-rail data-collapsed={collapsed} className="rail-shell hidden h-full w-56 shrink-0 flex-col border-r border-line bg-rail md:flex">
         {contents(false)}
       </nav>
     </>

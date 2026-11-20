@@ -14,7 +14,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--color-ink);
-  background: var(--color-canvas);
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
   box-shadow: 0 20px 80px rgb(20 17 17 / .28);
@@ -56,7 +56,7 @@
   color: var(--color-muted);
   cursor: pointer;
 }
-.close:hover { color: var(--color-ink); background: var(--color-surface); }
+.close:hover { color: var(--color-ink); background: var(--color-hover); }
 .title {
   border-top: 1px solid var(--color-line);
   padding-top: 1.5rem;
@@ -66,7 +66,7 @@
   line-height: 1.15;
   letter-spacing: -.035em;
 }
-.content input { background: var(--color-surface); }
+.content input { background: var(--color-canvas); }
 .content form { gap: 1rem; }
 .content button[type="submit"] { align-self: stretch; }
 .content > p { font-size: var(--text-13); line-height: 1.55; }

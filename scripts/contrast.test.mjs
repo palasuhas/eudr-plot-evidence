@@ -10,7 +10,7 @@
  *
  *   - Reads the colour tokens out of the stylesheet itself, never out of a copy.
  *   - Asserts the contrast floor for each pair the project lists, light and dark.
- *   - Checks each layer steps darker in light mode and lighter in dark mode.
+ *   - Checks the rail, page, card and interaction fills in both themes.
  *   - Measures declared tokens, not painted pixels: a translucent layer still needs a browser.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -147,8 +147,8 @@ const AA = 4.5;
 /** A missing value, a placeholder, a glyph, and a field's outline (WCAG's 3 for a control's edge). */
 const NON_TEXT = 3;
 
-/** The four layers from the page up, each sitting on the one before. */
-const LAYERS = ["canvas", "surface", "raised", "overlay"];
+/** The five layers, the sidebar first, then the page and what sits on it. */
+const LAYERS = ["rail", "canvas", "surface", "raised", "overlay"];
 /** The text tiers and the colours that may carry words. Every one sits on every layer. */
 const TEXT = ["ink", "body", "muted", "faint", "accent", "error", "confirm", "result-green", "result-red"];
 /** The second-choice button's two edge colours (plan 6, task 1). */
@@ -233,13 +233,14 @@ for (const theme of ["light", "dark"]) {
   });
 }
 
-// The project's first convention: a layer on top is darker in light mode and lighter in dark
-// mode, at every depth. → ../docs/decisions/screens.md#a-layer-steps-darker-in-light-mode-and-lighter-in-dark-mode
-test("each layer steps darker in light mode and lighter in dark mode", () => {
+// In both themes the rail sits below the page and cards sit above it.
+// Interaction fills deepen in light mode and brighten in dark mode.
+test("rail, page, card and state fills follow the theme hierarchy", () => {
   const wrong = []
   for (let i = 1; i < LAYERS.length; i++) {
     const [under, over] = [LAYERS[i - 1], LAYERS[i]]
-    if (!(luminance(colour("light", over)) < luminance(colour("light", under)))) wrong.push(`light: ${over} is not darker than ${under}`)
+    const lighter = luminance(colour("light", over)) > luminance(colour("light", under))
+    if (lighter !== (over === "canvas" || over === "surface")) wrong.push(`light: ${over} steps the wrong way from ${under}`)
     if (!(luminance(colour("dark", over)) > luminance(colour("dark", under)))) wrong.push(`dark: ${over} is not lighter than ${under}`)
   }
   // A hover steps one further the same way, on every layer (plan 5: "in the right direction").

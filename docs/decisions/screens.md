@@ -7,11 +7,10 @@ way and nobody re-argues it from taste.
 
 **Summary.**
 
-- Every layer that sits on another steps one way only: darker in light mode, lighter in dark mode.
-- The step repeats however deep the layers go.
-- This is the owner's rule of 2026-11-10. In light mode it differs from the measured reference.
+- The sidebar, page and resting tiles each have a shared neutral surface, after Odyss.
+- Hover, selection and floating layers still step: darker in light mode, lighter in dark mode.
 
-Every entry is the same three things: **the decision, the reason, and what it cost.** The rules
+Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
 belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Conventions*.
 
 ---
@@ -31,38 +30,35 @@ a map's label.
 **What it cost.** The warm ivory page of plan 6 (P6D-10) is gone, and links on the reference pages
 are body-coloured and underlined rather than accent-coloured.
 
+## Resting surfaces follow Odyss; hover and selection keep the step
+
+**Decision.** The sidebar, the page and the cards resting on it take Odyss's surfaces. In light mode
+a warm grey sidebar frames an off-white page and white cards. In dark mode the charcoal sidebar is
+darkest and cards are lighter than the page. Two things still step: hover and selection darken in
+light mode and brighten in dark mode, and anything that floats over the page (a menu, a pop-up
+note) takes the overlay shade. A tile inside a white pane, such as the lookup's result pane or the
+phone sheet, takes the raised shade so it never blends into what holds it.
+
+**Why.** The owner asked for Odyss as the reference for the sidebar, page and tiles on 2026-11-20
+(PR #25), and approved this convention over the 2026-11-10 one the same day. The flat resting
+surfaces read calmer; keeping the step for hover, selection and floating layers keeps what the
+2026-11-10 convention was for: telling what is on top, and what can be pressed.
+
+**What it cost.** Resting cards on the page no longer step away from it in dark mode by shade alone.
+Text fields inside a card take the page shade, so they read as set into the card in dark mode. The
+review that found a pane's tiles blending into it (PR25-R2) added a check,
+`scripts/shared-pieces.test.mjs`, that a surface-coloured pane gives its tiles the raised shade.
+
 ## A layer steps darker in light mode and lighter in dark mode
 
-**Decision.** Whenever one part of a screen sits on top of another, the part on top is a visibly
-different shade from what is under it. In light mode it is darker. In dark mode it is lighter. The
-same step repeats at every level: a page, a card on the page, a button in the card, a menu opening
-from the button, a highlighted row in the menu.
+**Superseded on 2026-11-20** by the entry above, for resting surfaces only. Hover, selection and
+floating layers still follow it.
+
+**Decision.** Whenever one part of a screen sat on top of another, the part on top was a visibly
+different shade: darker in light mode, lighter in dark mode, at every level.
 
 **Why.** The owner set this on 2026-11-10, after the atlas page's idea menu opened in the same colour
-as the card beneath it and could not be told apart from it. One direction per mode means a reader
-learns it once: the darker thing in light mode, or the lighter thing in dark mode, is always the one
-in front. A rule with exceptions per component would have to be relearned on every screen.
-
-**How it is built.** A few solid shades cover the layers that must be opaque: the page, a panel, a
-pinned header, a floating menu. Everything smaller is a see-through wash of the text colour or of an
-accent: controls, hover rows, lines, labels. The text colour is dark in light mode and light in dark
-mode, so a wash of it steps the right way on whatever it sits on, at any depth, with no new shade to
-pick. On the atlas page, version 12, the solid steps measure 1.10 to 1.13 apart in light mode and
-1.17 to 1.26 in dark mode, and a wash adds about 1.12 in light and 1.2 in dark.
-
-**Where it differs from the reference.** In dark mode the rule matches
-[`../reference/theme-dark.md`](../reference/theme-dark.md), section 3. In light mode it does not.
-[`../reference/theme-light.md`](../reference/theme-light.md), section 3, measured two apps whose
-cards and inputs step towards white and whose menus take no step at all, relying on a rim and a
-shadow. The owner's rule beats it, by
-[`process.md`](process.md#a-convention-is-the-users-to-approve-and-their-latest-change-beats-it).
-The references stay as they are: they record other applications. Their step sizes, their hairlines
-and their floor for text contrast are still the numbers to build to.
-
-**Cost.** Light mode has little room: each step darker takes contrast away from the text on it, so
-the grey, green and amber text had to be darkened to stay readable three layers down, and a fourth or
-fifth solid layer would need that checked again. A see-through wash cannot be used on anything that
-content scrolls under, which is why the pinned layers keep solid shades that must be chosen by hand.
+as the card beneath it and could not be told apart from it.
 
 ## Guided workspace controls and sidebar
 

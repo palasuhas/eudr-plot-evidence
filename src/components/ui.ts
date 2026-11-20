@@ -16,7 +16,8 @@
  *     buttons so the arrow keys work with no code.
  *   - LINK: words that go somewhere, in the accent (plan 6, P6D-14).
  *   - TILE, FOLD, FACTS, STEPS and SUMMARY_TILE: the five pieces every redesigned page is built
- *     from (plan 6, task 3), each on `--tile`, the layer a step past its container.
+ *     from (plan 6, task 3), each on `--tile`: the card surface on a page, and one step past a
+ *     surface-coloured pane, so a tile never blends into what holds it (review PR25-R2).
  *   - ERROR: a refusal or failure. STRIP and STATUS: the lookup workspace's fields row and its
  *     refusal line.
  *
@@ -80,7 +81,7 @@ export const READING = "[&_p]:max-w-[70ch]";
 
 /** The reading pane beside a list or a map: the lookup's result, a saved plot. It scrolls inside
  *  itself; below 768 wide the same content goes in a bottom sheet instead (Workspace's Sheet). */
-export const PANE = "flex min-h-0 flex-col border-line bg-raised [--fill:var(--color-raised)] [--tile:var(--color-overlay)] md:w-100 md:rounded-panel md:border";
+export const PANE = "flex min-h-0 flex-col border-line bg-surface [--fill:var(--color-surface)] [--tile:var(--color-raised)] md:w-100 md:rounded-panel md:border";
 
 /** A list or table that scrolls inside itself when long, and is no taller than its rows when
  *  short. Callers add tabIndex={0}, role="region" and an aria-label, so a keyboard can scroll it. */
@@ -114,7 +115,7 @@ export const TOGGLE_ON = "bg-overlay font-medium text-ink shadow-(--shadow-card)
 export const TOGGLE_OFF = "text-muted hover:text-ink";
 
 /* The shared pieces of plan 6, task 3. The picked mockups repeat five things, built once here and
- * used by every page after. A tile takes `--tile`, the layer a step past the one it sits on, and
+ * used by every page after. A tile takes `--tile` (the card surface, or `raised` inside a pane), and
  * hands that layer to a second-choice button inside it through `--fill`. No tile sits inside a
  * tile: scripts/shared-pieces.test.mjs fails if one does. */
 

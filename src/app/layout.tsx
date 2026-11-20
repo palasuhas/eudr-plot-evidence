@@ -99,7 +99,7 @@ export default async function RootLayout({ children, modal }: LayoutProps<"/">) 
           <ThemeToggle />
         </div>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div data-pane className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-surface">
+          <div data-pane className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-canvas">
             <AccountProvider account={account}>{children}</AccountProvider>
           </div>
           <AppFooter signedIn={!!account} />

@@ -25,7 +25,7 @@
 .directory {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
-  background: var(--color-canvas);
+  background: var(--color-surface);
 }
 .countryBrief {
   display: grid;
@@ -51,7 +51,7 @@
   bottom: .4rem;
   padding: .08rem .4rem;
   border-radius: var(--radius-tip);
-  background: var(--color-canvas);
+  background: var(--color-surface);
   color: var(--color-ink);
   font-size: var(--text-12);
   line-height: 1.45;
@@ -156,7 +156,7 @@
   padding: 1.3rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
-  background: var(--color-canvas);
+  background: var(--color-surface);
 }
 .countryDetail [data-source] { margin-top: .4rem; color: var(--color-muted); }
 
@@ -169,7 +169,7 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   color: var(--color-body);
-  background: var(--color-canvas);
+  background: var(--color-surface);
   font-size: var(--text-13);
 }
 .contents a:hover, .readMore a:hover { background: var(--color-hover); }

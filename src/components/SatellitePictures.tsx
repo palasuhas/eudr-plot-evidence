@@ -77,7 +77,7 @@ export function SatellitePictures({ place }: { place: PlaceSent }) {
       )}
 
       {answer && (
-        <section aria-live="polite" data-pictures className="flex flex-col gap-3 rounded-control border border-line bg-raised p-4">
+        <section aria-live="polite" data-pictures className="flex flex-col gap-3 rounded-control border border-line bg-surface p-4">
           <p className="text-13 text-muted">{PICTURE_WORDS}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             {([

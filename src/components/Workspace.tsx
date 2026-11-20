@@ -230,7 +230,7 @@ export function Sheet({ pane, onClose, name, closeName, another, children }: { p
       }}
       /* A tap on the backdrop lands on the dialog itself, never on its contents. */
       onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
-      className="mx-0 mt-auto mb-0 hidden max-h-5/6 open:flex w-full max-w-none flex-col rounded-t-panel bg-raised [--fill:var(--color-raised)] [--tile:var(--color-overlay)] p-0 text-ink shadow-float backdrop:bg-ink/40"
+      className="mx-0 mt-auto mb-0 hidden max-h-5/6 open:flex w-full max-w-none flex-col rounded-t-panel bg-surface [--fill:var(--color-surface)] [--tile:var(--color-raised)] p-0 text-ink shadow-float backdrop:bg-ink/40"
     >
       {/* The mockup's handle: drawn only, since the sheet closes by its buttons, Escape or a tap above. */}
       <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-outline" />

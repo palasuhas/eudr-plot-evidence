@@ -7,8 +7,8 @@
  *
  * SUMMARY
  *
- *   - Colours are plan 5's measured palette as plan 6 changed it: four layers, each darker than
- *     the one under it in light mode and lighter in dark mode; four text tiers; a hairline and a
+ *   - Colours are plan 5's measured palette as plan 6 changed it: a quiet rail, page canvas, card surface
+ *     and two interaction fills; four text tiers; a hairline and a
  *     field's outline; the aubergine accent with its tint and the words on it; the error red; the
  *     green that confirms an action; the result green and red, for a label naming its map; the
  *     main button's two gradient ends and the second-choice button's edge; a hover wash.
@@ -55,8 +55,8 @@
   /* Layers, from the page up. */
   /* White cards, an off-white page and a quieter grey navigation rail. */
   --color-rail: #ecedea;
-  --color-canvas: #ffffff;
-  --color-surface: #f5f6f3;
+  --color-canvas: #f5f6f3;
+  --color-surface: #ffffff;
   --color-raised: #ecedea;
   --color-overlay: #dedfdd;
   /* Text, loudest first; every tier clears 4.5 on every layer. */
@@ -137,9 +137,8 @@
 }
 
 :root {
-  /* The layer a tile takes: a step up from the page's surface. A container on another layer sets
-   * it a step past its own, as the result pane does (plan 6, task 3). */
-  --tile: var(--color-raised);
+  /* Resting tiles and panels share one surface in either theme. */
+  --tile: var(--color-surface);
   /* Lets a fold's height run to and from `auto` (plan 6, task 3; libraries.md L-N4). */
   interpolate-size: allow-keywords;
   --duration-state: 120ms;
@@ -164,7 +163,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --brand-signature: url("/brand/night-moss.svg");
-    --color-rail: #131413;
+    --color-rail: #101110;
     --color-canvas: #171817;
     --color-surface: #202120;
     --color-raised: #2c2d2c;
@@ -198,7 +197,7 @@
 
 :root[data-theme="dark"] {
   --brand-signature: url("/brand/night-moss.svg");
-  --color-rail: #131413;
+  --color-rail: #101110;
   --color-canvas: #171817;
   --color-surface: #202120;
   --color-raised: #2c2d2c;
@@ -243,7 +242,7 @@
 @utility edge-gradient {
   background:
     linear-gradient(var(--wash, transparent), var(--wash, transparent)) padding-box,
-    linear-gradient(var(--fill, var(--color-surface)), var(--fill, var(--color-surface))) padding-box,
+    linear-gradient(var(--fill, var(--color-canvas)), var(--fill, var(--color-canvas))) padding-box,
     var(--background-image-action-edge) border-box;
 }
 
@@ -602,7 +601,6 @@ body {
   background: var(--brand-signature) left center / contain no-repeat;
 }
 
-.rail-shell { background-color: var(--color-rail); }
 .rail-shell {
   padding: 1.1rem .75rem max(1rem, env(safe-area-inset-bottom));
 }

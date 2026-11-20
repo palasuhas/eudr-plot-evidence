@@ -61,7 +61,15 @@ test('each piece is in the shared-style file, on the tile layer', () => {
   for (const name of ['TILES', 'FOLD_SUMMARY', 'FOLD_BODY', 'FACTS', 'FACT_LABEL', 'STEPS', 'COUNT'])
     assert.ok(shared(name), `${name} is missing`)
   assert.match(shared('STEPS'), /\bsteps\b/, 'the step strip lost the class its arrows hang on')
-  assert.match(CSS, /--tile:\s*var\(--color-raised\)/, 'the page-level tile layer is not raised')
+  assert.match(CSS, /--tile:\s*var\(--color-surface\)/, 'tiles must use the card surface')
+})
+
+test('a tile inside a surface-coloured pane steps off it (review PR25-R2)', () => {
+  for (const name of ['PANE']) {
+    assert.match(shared(name), /bg-surface/)
+    assert.match(shared(name), /\[--tile:var\(--color-raised\)\]/, `${name}'s tiles would blend into it`)
+  }
+  assert.match(CSS, /--tile:\s*var\(--color-surface\)/, 'the page-level tile (the control)')
 })
 
 test('a fold opens over the entrance length and shuts over the exit length, and nothing else', () => {

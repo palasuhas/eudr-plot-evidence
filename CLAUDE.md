@@ -177,7 +177,7 @@ stores signed-in people's saved plots and results (owner, 2026-11-15, reversing 
 
 ## Conventions
 
-- A layer that sits on another steps darker in light mode and lighter in dark mode, at every depth. → [`screens.md`](docs/decisions/screens.md#a-layer-steps-darker-in-light-mode-and-lighter-in-dark-mode)
+- Resting surfaces (sidebar, page, cards) follow Odyss. Hover, selection and floating layers step darker in light mode and lighter in dark mode, and a tile inside a white pane takes the raised shade (owner, 2026-11-20). → [`screens.md`](docs/decisions/screens.md#resting-surfaces-follow-odyss-hover-and-selection-keep-the-step)
 
 When this file passes about 300 lines, the conventions move to `.claude/rules/`,
 one file per topic, and this heading becomes their index. → [`process.md`](docs/decisions/process.md#claudemds-conventions-live-in-clauderules)

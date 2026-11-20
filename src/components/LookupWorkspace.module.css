@@ -16,7 +16,7 @@
   --action: var(--control-primary);
   --inset: clamp(1.25rem, 2.2vw, 2.5rem);
   --map-inset: clamp(1rem, 1.5vw, 1.75rem);
-  background: var(--color-surface);
+  background: var(--color-canvas);
   align-content: start;
 }
 
@@ -124,8 +124,8 @@
   margin: 0 var(--map-inset) var(--map-inset) 0;
   border-radius: 16px;
   background: var(--color-surface);
-  --tile: var(--color-raised);
   --fill: var(--color-surface);
+  --tile: var(--color-raised);
 }
 .resultPane > div:last-child { padding-inline: 1rem; }
 .resultPane {
@@ -182,7 +182,6 @@
 .tables h2, .tables h3 { color: var(--color-ink); font-size: var(--text-17); font-weight: 700; }
 .countryResult [data-table] > table { margin-block: .3rem; }
 .countryResult [data-table] [data-source] { margin-top: auto; }
-.countryScroll .countryResult { --tile: var(--color-surface); }
 
 /* Keep the map and its reading pane usable when browser chrome or the footer
  * takes up more room. In a short window the containing pane can scroll. */
