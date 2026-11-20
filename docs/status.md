@@ -8,7 +8,7 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
-- **Account Settings is ready for review** on `codex/account-settings`. The sidebar opens a dialog for the device theme, saved plots, password changes, sign-out and account deletion. The [review record and screenshots](plans/6-redesign/redesign-tasks.md#account-settings-20-november-2026) cover desktop and phone.
+- **Account Settings merged** ([PR #26](https://github.com/palasuhas/eudr-plot-evidence/pull/26), `04b8853`). The sidebar opens a dialog for the device theme, saved plots, password changes, sign-out and account deletion. A password change signs out other devices (owner, 2026-11-20, review PR26-1). `scripts/sign-in-check.mjs` and `scripts/shell-browser.mjs` cover it. The [review record and screenshots](plans/6-redesign/redesign-tasks.md#account-settings-20-november-2026) cover desktop and phone. Not yet seen on the live site.
 
 - **Map icons and the country overview fixed, live at `e38993f`** (2026-11-20). [PR #28](https://github.com/palasuhas/eudr-plot-evidence/pull/28) (`e0b1a75`): every map logged *"Invalid sprite URL … must be absolute"* and drew no icons; `PlotMap` now gives MapLibre a full address (`src/lib/sprite.ts`). [PR #30](https://github.com/palasuhas/eudr-plot-evidence/pull/30) (`e38993f`): `/countries` reads its search and page number inside `<Suspense>`, so the dev server's blocking-route warning is gone. Vercel marked both commits' deployments complete and `/api/health` answered 200. **Open:** `/countries/[code]` still logs the same warning. One `npm test` check twice reported neither pass nor fail and passed on rerun; it was not tracked down. Neither fix was looked at on the live site.
 
@@ -184,7 +184,7 @@ presentation itself is not recorded; if it is before 24 November, ranks 12 and 1
 | 9 | The owner reads the README and the architecture page (plan 4, task 22) | Graders read the README. The owner read and approved the README, with its new *How it meets the course brief* section, on 2026-11-19; the architecture page is still unread. |
 | 10 | GitHub's rule on `main` (plan 7, task 5) | Done: ruleset *Protect main*, proven, 2026-11-19. |
 | 11 | The three source pictures, then the review on a real screen and phone (plan 6, tasks 7 and 16) | Illustrations and automated browser checks are in PR #15. Physical-device and screen-reader review remain open. |
-| 12 | The Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14) | Next steps and Country overview are in PR #15. Their wording is available for review. Analysis and language settings need their own plan. Account Settings is in review. |
+| 12 | The Next steps, Settings and Country overview pages (plan 6, tasks 12 to 14) | Next steps and Country overview are in PR #15. Their wording is available for review. Analysis and language settings need their own plan. Account Settings merged in PR #26. |
 | 13 | The rest of plan 7, stronger fences for the coding agent | Eleven tasks, several the owner's. |
 | 14 | One request helper for the whole-file lookup; the unused `too-large` rule (plan 4, P4R-6 and P4R-11) | Done: merged through PR #14. |
 | 15 | Ask Neon how long a deleted file stays recoverable (plan 4, SA10-6) | One email, then one sentence on the privacy page. |
