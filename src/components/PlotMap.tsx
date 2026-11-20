@@ -50,7 +50,8 @@
  *     measured. Its area tag is a MapLibre marker pinned above the plot's northernmost corner.
  *   overviewStyle
  *     Reduces relief and local labels at world scale. The plot, its handles and
- *     the returned geometry are separate layers, added after the basemap.
+ *     the returned geometry are separate layers, added after the basemap. It also gives the
+ *     icon sheet a full address, which MapLibre needs before it loads (../lib/sprite.ts).
  *
  * → ./PlotLookup.tsx, ../lib/basemap.ts, ../proxy.ts
  */
@@ -60,6 +61,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 import type { Point, Polygon } from "@/lib/geometry";
+import { absoluteSprite } from "@/lib/sprite";
 import { DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FILE_NOT_SHOWN, MAP_LABEL } from "@/lib/wording";
 
 setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
@@ -105,6 +107,7 @@ const SPOT_ZOOM = 14;
  * the country names and boundaries are the landmarks, as in the lookup mockup. */
 const overviewStyle: TransformStyleFunction = (_previous, style) => ({
   ...style,
+  sprite: absoluteSprite(style.sprite, window.location.origin),
   layers: style.layers.map((layer) => {
     if (layer.type === "background") {
       return { ...layer, paint: { ...layer.paint, "background-color": "#f1ece2" } };
