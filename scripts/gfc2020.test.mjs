@@ -23,7 +23,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readGfc2020, readGfc2020Outline, GFC2020_SOURCE } from '@/lib/sources/gfc2020'
+import { readGfc2020, readGfc2020Outline, gfcReader, GFC2020_SOURCE } from '@/lib/sources/gfc2020'
 import { OUTLINES, replay as replayOutlines } from './gfc2020-outlines.mjs'
 import { SPOTS, replay } from './gfc2020-spots.mjs'
 
@@ -101,4 +101,23 @@ test('an outline wholly off the map reads Not available, beside one on it', asyn
   const south = { polygons: [[[[10, -70], [10.01, -70], [10.01, -70.01], [10, -70.01], [10, -70]]]] }
   assert.equal((await readGfc2020Outline(south, replayOutlines)).value, 'Not available')
   assert.equal((await readGfc2020Outline(OUTLINES[0].outline, replayOutlines)).value.forest, 1)
+})
+
+test('a caller out of time cannot end the shared header read, and the next lookup reuses it (task 10; PR34-SEC-1, SEC-2)', async (t) => {
+  const asked = []
+  t.mock.method(globalThis, 'fetch', async (url, { headers, signal }) => {
+    signal?.throwIfAborted()
+    const [start, end] = headers.Range.slice(6).split('-').map(Number)
+    asked.push(start)
+    return new Response(await replayOutlines(start, end - start + 1), { status: 206 })
+  })
+  // This caller's time is already up. The header is still read, under the read's own limit; only
+  // the caller's own pixel read is refused.
+  await assert.rejects(readGfc2020Outline(OUTLINES[0].outline, gfcReader(AbortSignal.abort())))
+  assert.ok(asked.includes(0), 'the header was read although the caller was out of time')
+  const before = asked.length
+  const { value } = await readGfc2020Outline(OUTLINES[0].outline, gfcReader(AbortSignal.timeout(60_000)))
+  assert.equal(value.forest, 1)
+  assert.ok(!asked.slice(before).includes(0), 'the next lookup did not read the header again')
+  assert.ok(asked.length > before, 'and it read its own pixels')
 })

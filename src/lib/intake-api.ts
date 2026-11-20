@@ -40,7 +40,7 @@ import { createHash } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { signedInUser, asSignedInUser, sameOrigin } from './auth'
 import { MAX_BODY_BYTES, parseGeoJson, parsePoint, readBody } from './geometry'
-import { isIso2 } from './file-check'
+import { isCountryCode } from './countries'
 import { extractPendingSource } from './intake-storage'
 import { runConfirmedLookup } from './intake-lookup'
 import { isRecordId as uuid, retrieve, retrievalInput } from './intake-retrieval'
@@ -107,7 +107,7 @@ async function snapshot(client: PoolClient, batch: string) {
 
 function correction(input: unknown) {
   if (!object(input)) return null
-  if (input.kind === 'country_mention' && isIso2(input.code)) return { kind: input.kind, code: input.code }
+  if (input.kind === 'country_mention' && isCountryCode(input.code)) return { kind: input.kind, code: input.code }
   if (input.kind === 'visit_point') {
     const checked = parsePoint(input)
     if ('point' in checked) return {kind: input.kind, ...checked.point}

@@ -16,8 +16,8 @@
  * THE DETAIL, FOR DEVELOPERS
  *
  *   lookupConfirmed
- *     Turns a confirmed place into the body lookupBody expects. Country codes go through
- *     intake-country-codes.json to lookupCountry. `spatial` lets the check pass a recorded reader.
+ *     Turns a confirmed place into the body lookupBody expects. A country's code is countries.ts's
+ *     own three-letter one, passed straight to lookupCountry. `spatial` lets the check pass a recorded reader.
  *   runConfirmedLookup
  *     Reserves in a short transaction by claiming an evidence row with a token, runs the slow
  *     map read outside any transaction, then publishes only if the token still matches and the
@@ -35,8 +35,7 @@ import 'server-only'
 import { randomUUID } from 'node:crypto'
 import { asSignedInUser } from './auth'
 import { lookupBody } from './lookup'
-import { lookupCountry } from './countries'
-import codes from './intake-country-codes.json' with { type: 'json' }
+import { isCountryCode, lookupCountry } from './countries'
 import { GAP_MS, TIMEOUT_MS, type Reply } from './plot-queue'
 import { BACKGROUND_LABEL } from './wording'
 import { gfcReader } from './sources/gfc2020'
@@ -49,8 +48,10 @@ type Place =
 
 export async function lookupConfirmed(place: Place, spatial?: typeof lookupBody): Promise<Reply> {
   if (place.kind === 'country_mention') {
-    const code = Object.hasOwn(codes,place.code) ? codes[place.code as keyof typeof codes] : ''
-    const result = lookupCountry(code)
+    // A code stored before the list's three-letter codes, or any other stranger, is said to be
+    // unknown, not looked up as a name (review CR34-7).
+    const result = isCountryCode(place.code) ? lookupCountry(place.code)
+      : {error:'Deforest Lens does not recognise this country code. Please choose the country again.'}
     return 'error' in result ? {status:400,body:result} :
       {status:200,body:{label:BACKGROUND_LABEL,...result.answer}}
   }

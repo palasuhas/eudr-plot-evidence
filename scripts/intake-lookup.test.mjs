@@ -30,10 +30,14 @@ test('visit, outline and country match the manual services', async t => {
   assert.deepEqual({...boundary.body,at:null},{...direct.body,at:null})
   assert.equal(boundary.body.hansen.unreachable,true)
   assert.equal(boundary.body.plot.name,'Orchard A')
-  for (const [code,name] of [['GH','Ghana'],['CD','DRC'],['CG','Congo']]) {
+  for (const [code,name] of [['GHA','Ghana'],['COD','DRC'],['COG','Congo']]) {
     const country = await lookupConfirmed({kind:'country_mention',code},spatial)
     assert.deepEqual(country.body,{label:BACKGROUND_LABEL,...lookupCountry(name).answer})
   }
+  // A two-letter code stored before task 9 is said to be unknown, not looked up as a name (CR34-7).
+  const old = await lookupConfirmed({kind:'country_mention',code:'GH'},spatial)
+  assert.equal(old.status,400)
+  assert.match(old.body.error,/does not recognise this country code/)
 })
 test('shipment queue rejects a run beyond the existing manual queue limit', () => {
   assert.throws(()=>runShipmentQueue('batch',Array(MAX_QUEUE_PLOTS+1),{nextStart:0},()=>{},()=>false),RangeError)

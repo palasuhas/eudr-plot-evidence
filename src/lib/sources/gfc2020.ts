@@ -47,7 +47,7 @@
 import 'server-only'
 import { NOT_AVAILABLE } from '../wording'
 import type { Outline } from '../geometry'
-import { readLayout, layoutOnce, readBlocks, pixelAt, blockOf, valueIn, tally, type Layout, type ReadRange } from './geotiff'
+import { readLayout, layoutOnce, HEADER_TIMEOUT_MS, readBlocks, pixelAt, blockOf, valueIn, tally, type Layout, type ReadRange } from './geotiff'
 
 export type { ReadRange } from './geotiff'
 
@@ -69,21 +69,33 @@ export type Gfc2020Source = typeof GFC2020_SOURCE
 /* Shares of the outline's area, from 0 to 1, adding up to 1. */
 export type Gfc2020Shares = { forest: number; notForest: number; notCovered: number }
 
-export const gfcReader = (signal?: AbortSignal): ReadRange => async (start, length) => {
-  const response = await fetch(GFC2020_URL, {
-    headers: { Range: `bytes=${start}-${start + length - 1}` },
-    signal,
-  })
-  if (response.status !== 206) {
-    throw new Error(`JRC's server answered ${response.status} to a range request`)
+/* Every reader of the live file, whatever deadline it carries, so they all share one layout.
+   Before task 10 only the reader with no deadline did, and a shipment lookup, which carries
+   one, read the header again every time (review PR29-C7). */
+const live = new WeakSet<ReadRange>()
+export const gfcReader = (signal?: AbortSignal): ReadRange => {
+  const read: ReadRange = async (start, length) => {
+    const response = await fetch(GFC2020_URL, {
+      headers: { Range: `bytes=${start}-${start + length - 1}` },
+      signal,
+    })
+    if (response.status !== 206) {
+      throw new Error(`JRC's server answered ${response.status} to a range request`)
+    }
+    return new Uint8Array(await response.arrayBuffer())
   }
-  return new Uint8Array(await response.arrayBuffer())
+  live.add(read)
+  return read
 }
 
-/* The live file's layout is read once per server instance; a recorded one every time. */
+/* The live file's layout is read once per server instance, kept by the file's address; a
+   recorded one every time. The shared read has a time limit of its own, not the caller's, so
+   one lookup running out of time cannot fail the others waiting on it. A read that fails is
+   forgotten, and the next lookup reads it again. */
 export const liveReadRange = gfcReader()
+const headerRead: ReadRange = (start, length) => gfcReader(AbortSignal.timeout(HEADER_TIMEOUT_MS))(start, length)
 const layoutFor = (readRange: ReadRange): Promise<Layout> =>
-  readRange === liveReadRange ? layoutOnce(GFC2020_URL, readRange) : readLayout(readRange)
+  live.has(readRange) ? layoutOnce(GFC2020_URL, headerRead) : readLayout(readRange)
 
 /**
  * The value the map holds at one coordinate. Callers pass a latitude and longitude already checked

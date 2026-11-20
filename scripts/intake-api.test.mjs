@@ -81,6 +81,11 @@ test('signed-in mixed intake, interruption, review and revision checks', async (
     assert.equal(historical.rows[0].parent_id,point.id)
     assert.equal(historical.rows[0].payload.footprint.latitude,6)
     assert.equal(historical.rows[0].payload.outcome.status,502)
+    // A country correction takes the list's three-letter code and refuses the old two-letter one (PR34-D5).
+    const recode = async code => send('selection',batch,JSON.stringify({candidateId:country.id,revision:(await review()).revision,correction:{kind:'country_mention',code}}))
+    assert.notEqual((await recode('GH')).status,200)
+    assert.equal((await recode('GHA')).status,200)
+    assert.equal((await review()).candidates.find(c=>c.id===country.id).confirmed.code,'GHA')
     const selected = await send('selection',batch,JSON.stringify({candidateId:country.id,revision:(await review()).revision}))
     const countryVersion = (await selected.json()).revision
     // Advance the stored timer in this disposable database without delaying the suite.

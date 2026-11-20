@@ -2,7 +2,7 @@
 
 **Purpose.** A desktop client can review each item in a shipment and ask about the selected farm even when another attachment cannot be read.
 
-**Summary.** On 2026-11-20 the owner chose signed-in access, deletion after 24 hours, and GeoJSON, CSV, paste and plain text for preview. Sorting and chat share the existing daily allowance of 20 model calls per account across helpers. Only fixed descriptors and opaque IDs may reach the model. Production release remains a separate decision.
+**Summary.** On 2026-11-20 the owner chose signed-in access, access that ends 24 hours after upload with the bytes normally erased within 6 hours more on production (owner, 2026-11-20; a late or dropped scheduled run can add to that, and the preview eraser, set to hourly, has not run yet), and GeoJSON, CSV, paste and plain text for preview. Sorting and chat share the existing daily allowance of 20 model calls per account across helpers. Only fixed descriptors and opaque IDs may reach the model. Production release remains a separate decision.
 
 ## Walk through the shipment
 
@@ -25,7 +25,7 @@ Create a batch with a UUID in the `Idempotency-Key` header. Upload each item to 
 
 Poll the batch to get its latest revision, receipts, fragment locations and candidate summaries. Fetch a fragment by ID for its full text. A pending receipt after an interrupted request can resume by resending the same upload. Reads never start extraction.
 
-To confirm a suggestion, POST JSON containing `candidateId` and the latest `revision`. Add `correction` to change the place. A correction contains `kind` and its validated place fields, either latitude and longitude, an ISO alpha-2 country code, or polygon geometry. For a row with no suggestion, send `fragmentId` with the correction instead. The response includes the confirmed candidate ID and new revision. On 409 reload the batch before applying the user's choice. Map lookup is a separate operation.
+To confirm a suggestion, POST JSON containing `candidateId` and the latest `revision`. Add `correction` to change the place. A correction contains `kind` and its validated place fields, either latitude and longitude, an ISO alpha-3 country code such as `GHA`, or polygon geometry. For a row with no suggestion, send `fragmentId` with the correction instead. The response includes the confirmed candidate ID and new revision. On 409 reload the batch before applying the user's choice. Map lookup is a separate operation.
 
 All operations require a session. Reads stop at expiry even if storage cleanup is still running. Failed extraction and quota exhaustion leave previously collected evidence readable. A follow-up about Orchard B can cite its visit row and supplier note. Orchard A's boundary cannot fill that gap. These files are examples of the API to implement in later tasks.
 

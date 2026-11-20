@@ -192,6 +192,11 @@ export async function readLayout(readRange: ReadRange): Promise<Layout> {
   }
 }
 
+/** How long a shared header read may take. The readers give that read this limit of its own and
+ * never a caller's: one caller's time limit must not end a read others wait on, and no caller
+ * may wait on a read with no limit at all (review PR34-SEC-1, PR34-SEC-2). */
+export const HEADER_TIMEOUT_MS = 30_000
+
 const known = new Map<string, Promise<Layout>>()
 
 /** A live file's layout, read once per server instance and forgotten if the read fails, so the

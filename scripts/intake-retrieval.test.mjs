@@ -100,7 +100,7 @@ test('labelled cocoa questions resolve only the intended shipment and map source
     const last = await retrieve({...next,revision:page.revision})
     assert.equal(last.records.length,1)
     assert.ok(!page.records.some(r=>r.id===last.records[0].id))
-    const shared = (await review()).candidates.find(c=>c.fragment===last.records[0].id && c.code==='GH')
+    const shared = (await review()).candidates.find(c=>c.fragment===last.records[0].id && c.code==='GHA')
     const sharedScope = await confirm(shared)
     assert.equal((await request({...next,revision:page.revision})).status,409)
     const sharedHit = (await retrieve({op:'search',query:'Brazil',...sharedScope})).records[0]

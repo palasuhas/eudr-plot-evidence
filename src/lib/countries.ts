@@ -15,6 +15,8 @@
  *   - A dataset that has no figures for the country says "Not available".
  *   - Every line is background for the country, never evidence about a plot.
  *   - An unknown name is refused in a plain sentence, with no suggestion applied.
+ *   - Finds the countries a supplier's note names, for shipment intake. Changing a name or an
+ *     alias in the list changes what those notes are sorted into.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -96,6 +98,43 @@ const unknown = (name: string) =>
 
 /** Whether a name or code names a country lookupCountry knows, without building its answer. */
 export const isCountry = (input: string) => INDEX.has(normalise(input))
+
+/** Whether this is one of the list's own three-letter codes, exactly as stored. */
+export const isCountryCode = (code: unknown): code is string =>
+  typeof code === 'string' && Object.hasOwn(COUNTRIES, code)
+
+/* Accents and curly apostrophes folded away, so "Cote d'Ivoire" matches the list's "Côte d'Ivoire". */
+const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[’‘]/g, "'")
+/* Every name and alias, longest first, so "Democratic Republic of the Congo" wins over "Congo".
+   Codes are left out: "AND", "CAN" and "PER" are also words. */
+const MENTION = new RegExp('(?<![\\p{L}\\p{N}])(' +
+  [...new Set(Object.values(COUNTRIES).flatMap(({ name, euName, aliases }) =>
+    [name, euName ?? '', ...aliases].filter(Boolean).map(fold)))]
+    .sort((a, b) => b.length - a.length)
+    .map((spelling) => spelling.replace(/[.*+?^$()|[\]\\]/g, '\\$&')).join('|') +
+  ')(?![\\p{L}\\p{N}])', 'giu')
+
+/** The codes of the countries a passage of free text names, in the order first met.
+ *  - A name counts only with a capital first letter (owner, 2026-11-20, review PR34-D2):
+ *    "turkey" and "cocos" are also goods. A note typed all in lowercase finds no country.
+ *  - An abbreviation such as "UK" or "DRC" counts only in capitals throughout.
+ *  - "Congo" on its own names both Congos, so the reader asks the person which (owner,
+ *    2026-11-20, review PR34-D1): "D.R. Congo" and "Congo (Kinshasa)" reach here as a bare
+ *    "Congo", and one confident answer sent them to the wrong country. */
+export function countryMentions(text: string): string[] {
+  const codes = new Set<string>()
+  for (const [spelling] of fold(text).matchAll(MENTION)) {
+    if (spelling[0] !== spelling[0].toUpperCase()) continue
+    if (spelling.length < 4 && spelling !== spelling.toUpperCase()) continue
+    const key = normalise(spelling)
+    // The pattern ignores case by Unicode's rules and the index by JavaScript's, and they differ
+    // on a few old letters such as the long s: no code, no suggestion (review PR34-SEC-3).
+    const code = INDEX.get(key)
+    if (!code) continue
+    for (const found of key === 'congo' ? ['COG', 'COD'] : [code]) codes.add(found)
+  }
+  return [...codes]
+}
 
 export function lookupCountry(input: unknown): { answer: CountryAnswer } | { error: string } {
   const name = typeof input === 'string' ? input.trim() : ''

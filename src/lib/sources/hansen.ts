@@ -38,7 +38,7 @@
 import 'server-only'
 import { NOT_AVAILABLE } from '../wording'
 import type { Outline } from '../geometry'
-import { readLayout, layoutOnce, tally, type Layout, type ReadRange } from './geotiff'
+import { readLayout, layoutOnce, HEADER_TIMEOUT_MS, tally, type Layout, type ReadRange } from './geotiff'
 
 const BASE = 'https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/Hansen_GFC-2025-v1.13_lossyear_'
 const FIRST_YEAR = 2021
@@ -80,18 +80,30 @@ export function filesFor(outline: Outline) {
 
 class Missing extends Error {}
 
-export const hansenReader = (signal?: AbortSignal): ReadFile => (file) => async (start, length) => {
-  const response = await fetch(`${BASE}${file}.tif`, { signal, headers: { Range: `bytes=${start}-${start + length - 1}` } })
-  if (response.status === 404) throw new Missing(file)
-  if (response.status !== 206) throw new Error(`Google's storage answered ${response.status} to a range request`)
-  return new Uint8Array(await response.arrayBuffer())
+/* Every reader of the live files, whatever deadline it carries, so they all share one layout per
+   file. Before task 10 a shipment lookup, which carries a deadline, read each header again
+   (review PR29-C7). */
+const liveReaders = new WeakSet<ReadFile>()
+export const hansenReader = (signal?: AbortSignal): ReadFile => {
+  const readFile: ReadFile = (file) => async (start, length) => {
+    const response = await fetch(`${BASE}${file}.tif`, { signal, headers: { Range: `bytes=${start}-${start + length - 1}` } })
+    if (response.status === 404) throw new Missing(file)
+    if (response.status !== 206) throw new Error(`Google's storage answered ${response.status} to a range request`)
+    return new Uint8Array(await response.arrayBuffer())
+  }
+  liveReaders.add(readFile)
+  return readFile
 }
 
 export const liveReadFile = hansenReader()
 
-/* Each live file's layout is read once per server instance; a file that does not exist is null. */
+/* Each live file's layout is read once per server instance, kept by the file's address; a file
+   that does not exist is null. The shared read has a time limit of its own, not the caller's,
+   so one lookup running out of time cannot fail the others waiting on it. */
+const headerRead = (file: string): ReadRange => (start, length) =>
+  hansenReader(AbortSignal.timeout(HEADER_TIMEOUT_MS))(file)!(start, length)
 const layoutFor = (file: string, readRange: ReadRange, live: boolean): Promise<Layout | null> =>
-  (live ? layoutOnce(file, readRange) : readLayout(readRange)).catch((error) => {
+  (live ? layoutOnce(BASE + file, headerRead(file)) : readLayout(readRange)).catch((error) => {
     if (error instanceof Missing) return null
     throw error
   })
@@ -100,7 +112,7 @@ export async function readHansenOutline(
   outline: Outline,
   readFile: ReadFile = liveReadFile,
 ): Promise<{ value: HansenLoss | typeof NOT_AVAILABLE; source: typeof HANSEN_SOURCE }> {
-  const live = readFile === liveReadFile
+  const live = liveReaders.has(readFile)
   const counts = new Map<number, number>()
   let total = 0
   let covered = 0

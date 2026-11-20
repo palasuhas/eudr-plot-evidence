@@ -31,7 +31,7 @@ test('mixed review accounts for each item and locates each suggestion', () => {
   assert.equal(point.text.split(/\r?\n/)[point.fragment.row - 1].split(',')[0], point.candidate.farm)
   const country = locate('country_mention')
   assert.match(country.text.split(/\r?\n\s*\r?\n/)[country.fragment.paragraph - 1], /Ghana/)
-  assert.equal(country.candidate.code, 'GH')
+  assert.equal(country.candidate.code, 'GHA')
   assert.equal(review.items.find(item => item.state === 'needs_review').reason, 'unsupported_format')
 })
 

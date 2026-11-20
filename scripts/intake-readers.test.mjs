@@ -40,6 +40,35 @@ test('country conflicts and coordinate errors remain visible for review', () => 
   assert.equal(read('note.txt','Ghana, 6.02, -1.52').fragments[0].reason,'confirm_coordinates')
   assert.deepEqual(read('note.txt','lat: 6, lon: -1\n\nGhana').fragments.map(f => f.locator.paragraph), [1,2])
 })
+test("a note finds the country page's own spellings (task 9, review PR29-C1)", () => {
+  const codes = text => read('note.txt', text).fragments[0].candidates.map(c => c.code)
+  for (const [text, code] of [['Cocoa from Ivory Coast.','CIV'], ["Lot from Cote d'Ivoire",'CIV'],
+    ['Beans, Côte d’Ivoire','CIV'], ['Shipped from DR Congo','COD'], ['Origin: DRC','COD'],
+    ['Democratic Republic of the Congo','COD'], ['Republic of the Congo','COG'], ['Nigeria','NGA'],
+    ['Sent via the UK','GBR'], ['GHANA','GHA']])
+    assert.deepEqual(codes(text), [code], text)
+  // A code that is also a word is not a country: "and", "can", "per".
+  assert.equal(read('note.txt','You AND us CAN ship PER lot').fragments[0].reason, 'no_recognised_place')
+})
+test('a name needs a capital, an abbreviation all capitals, beside the same words found (PR34-D2, D3)', () => {
+  const codes = text => read('note.txt', text).fragments[0].candidates.map(c => c.code)
+  for (const text of ['we ship cocos and turkey', 'cocoa from ghana', 'sent via the uk, drc or usa', 'Uk'])
+    assert.deepEqual(codes(text), [], text)
+  assert.deepEqual(codes('Cocos, Turkey, Ghana, UK, DRC, USA'), ['CCK','TUR','GHA','GBR','COD','USA'])
+})
+test('a bare Congo offers both Congos for the person to choose (PR34-D1)', () => {
+  for (const text of ['Origin Congo', 'D.R. Congo', 'Congo (Kinshasa)', 'Dem. Rep. Congo', 'Congo, DR']) {
+    const f = read('note.txt', text).fragments[0]
+    assert.deepEqual(f.candidates.map(c => c.code), ['COG','COD'], text)
+    assert.equal(f.reason, 'confirm_country', text)
+  }
+  assert.equal(read('note.txt','DR Congo').fragments[0].reason, undefined)
+})
+test('a letter the pattern and the index read differently gives no empty code (PR34-SEC-3)', () => {
+  const f = read('note.txt','Cocoa from Ruſſia and Ghana').fragments[0]
+  assert.deepEqual(f.candidates.map(c => c.code), ['GHA'])
+  assert.deepEqual(read('note.txt','Cocoa from Russia').fragments[0].candidates.map(c => c.code), ['RUS'])
+})
 test('a long run of spaces after a latitude is read in milliseconds (review PR29-S1)', () => {
   for (const sep of [', ', ' ; ', '  '])
     assert.deepEqual(read('note.txt',`lat: 6${sep}lon: -1`).fragments[0].candidates.map(c => c.kind), ['visit_point'])

@@ -23,7 +23,9 @@
  *     MAX_PARTS caps passages, rows, features and suggestions; MAX_TEXT caps a note. A nesting
  *     depth limit and a ring-size budget stop a deep or huge GeoJSON early (geometry_budget).
  *   note
- *     Country names come from Intl.DisplayNames over every valid ISO code. A point counts only
+ *     Country names come from countries.ts, the list the country page uses (task 9, review
+ *     PR29-C1). A note is stricter than the page: a capital first letter, no bare codes, and a
+ *     lone "Congo" offers both Congos, which sets confirm_country. A point counts only
  *     as an explicit lat/lon pair; a bare number pair is flagged confirm_coordinates. The pair
  *     pattern is written to avoid slow backtracking (review PR29-S1).
  *   locator
@@ -35,7 +37,7 @@
 import { MAX_BODY_BYTES, parseGeoJson, parsePoint, plotName } from './geometry'
 import { readCsv, toNumber } from './spreadsheet'
 import { decodeText } from './file-text'
-import { isIso2 } from './file-check'
+import { countryMentions } from './countries'
 
 type Candidate =
   | { kind: 'visit_point'; latitude: number; longitude: number; farm?: string }
@@ -53,18 +55,6 @@ const finish = (fragments: Fragment[]) => {
     { state: 'ready' as const, fragments, reason: undefined }
 }
 
-const countryCodes = new Map<string, string>()
-const names = new Intl.DisplayNames('en', { type: 'region' })
-for (let i = 65; i <= 90; i++) {
-  for (let j = 65; j <= 90; j++) {
-    const code = String.fromCharCode(i, j)
-    if (isIso2(code)) countryCodes.set(names.of(code)!.toLowerCase(), code)
-  }
-}
-const alternatives = [...countryCodes.keys()].sort((a,b) => b.length - a.length)
-  .map(name => name.replace(/[.*+?^$()|[\]\\]/g, '\\$&')).join('|')
-const countries = new RegExp('(?<![\\p{L}\\p{N}])(' + alternatives + ')(?![\\p{L}\\p{N}])', 'giu')
-
 function pointCandidate(lat: unknown, lon: unknown, farm?: string): Candidate[] {
   const checked = parsePoint({ latitude: lat, longitude: lon })
   return 'point' in checked ? [{ kind: 'visit_point', ...checked.point, farm }] : []
@@ -75,8 +65,8 @@ function note(text: string) {
   const paragraphs = text.trim().split(/\r?\n\s*\r?\n/, MAX_PARTS + 1)
   if (paragraphs.length > MAX_PARTS) return review('too_many_passages')
   return finish(paragraphs.map((passage, i) => {
-    const codes = new Set(Array.from(passage.matchAll(countries), m => countryCodes.get(m[0].toLowerCase())!))
-    const candidates: Candidate[] = Array.from(codes, code => ({ kind: 'country_mention', code }))
+    const codes = countryMentions(passage)
+    const candidates: Candidate[] = codes.map(code => ({ kind: 'country_mention', code }))
     // Each run of spaces has one owner: `\s*[,; ]+\s*` let three runs share the same spaces, and a
     // long run of them took minutes (review PR29-S1).
     const pair = /\blat(?:itude)?\s*[:=]\s*(-?\d+(?:\.\d+)?)\s*(?:[,;]\s*)?lon(?:gitude)?\s*[:=]\s*(-?\d+(?:\.\d+)?)(?![\w.])/gi
@@ -89,7 +79,7 @@ function note(text: string) {
       if (!points.length) invalid = true
       candidates.push(...points)
     }
-    const reason = codes.size > 1 ? 'confirm_country' :
+    const reason = codes.length > 1 ? 'confirm_country' :
       invalid || ambiguousCoordinates
         ? 'confirm_coordinates' : candidates.length ? undefined : 'no_recognised_place'
     return { locator: { paragraph: i + 1 }, text: passage, candidates, reason }

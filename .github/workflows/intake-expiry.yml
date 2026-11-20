@@ -1,0 +1,79 @@
+# PURPOSE
+#
+#   A shipment a person uploads stops being readable 24 hours later. This job then removes what is
+#   left of it from the live database, so the files do not sit there after the app said they
+#   were gone.
+#
+# SUMMARY
+#
+#   - Runs every 6 hours, and on demand from the Actions tab (owner, 2026-11-20).
+#   - Deletes each expired shipment with its files, passages and chat history, and logs how many,
+#     never whose.
+#   - Does nothing, and says so, until the owner has applied migration 0010 to production.
+#   - Uses the login that can delete only expired shipments and idle accounts, never the owner's.
+#
+# THE DETAIL, FOR DEVELOPERS
+#
+#   Every 6 hours, not hourly as on preview
+#     The repo is private, so each run takes at least a minute of GitHub's free 2,000 a month.
+#     The row rules already hide an expired shipment at 24 hours; this only frees the bytes,
+#     normally within 30 hours of upload. GitHub may start a scheduled run late or drop one, and
+#     a dropped run leaves no trace, so 30 hours is the usual case and not a promise (review
+#     SEC34-4).
+#   ERASER_DATABASE_URL, from the `backup` environment
+#     Production's account_eraser role, direct string, the one the nightly erasure uses
+#     (backup.yml). Migration 0010 lets that role see and delete expired shipments only. Only the
+#     `main` branch may use the environment, so no other branch's workflow can read the string.
+#   The check for the table
+#     Before migration 0010 there is no table and nothing to erase. Without the check the job
+#     would fail four times a day until the feature is switched on. The catalogue is asked, since
+#     account_eraser has no right to the app schema before that migration.
+#     The check has no red case: once 0010 is on production, a login pointed at the wrong
+#     database looks the same as "not switched on yet". So the check comes out once 0010 is
+#     live, as the owner's switch-on steps say (review SEC34-3).
+#   One SQL file for preview and production
+#     db/jobs/erase-expired-intake.sql is the file preview-intake-expiry.yml names, so there is
+#     one deletion to keep right. Neither job had run when this was written (review SEC34-5):
+#     the statement is proven by the lifecycle check on a disposable database only.
+#   No expression inside a shell script, a pinned action, a read-only token, no token left on disk
+#     As in backup.yml, and checked by scripts/intake-expiry-workflow.test.mjs.
+#
+# → ../../db/jobs/erase-expired-intake.sql, ../../db/migrations/0010_evidence_intake.sql
+# → ./preview-intake-expiry.yml, ./backup.yml
+# → ../../scripts/intake-expiry-workflow.test.mjs
+# → ../../docs/plans/9-evidence-intake/evidence-intake-tasks.md
+name: Erase expired shipments
+
+on:
+  schedule:
+    - cron: '47 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intake-expiry
+  cancel-in-progress: false
+
+jobs:
+  erase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: backup
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Remove expired shipments from production
+        env:
+          DATABASE_URL: ${{ secrets.ERASER_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$DATABASE_URL"
+          ready=$(psql --dbname="$DATABASE_URL" -X -At -v ON_ERROR_STOP=1 -c "select count(*) from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace where n.nspname = 'app' and c.relname = 'intake_batches'")
+          if [ "$ready" != 1 ]; then
+            echo "::notice::Migration 0010 is not on production, so there are no shipments to erase."
+            exit 0
+          fi
+          psql --dbname="$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f db/jobs/erase-expired-intake.sql

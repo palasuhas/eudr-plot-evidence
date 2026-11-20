@@ -21,7 +21,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readHansenOutline, HANSEN_SOURCE } from '@/lib/sources/hansen'
+import { readHansenOutline, hansenReader, HANSEN_SOURCE } from '@/lib/sources/hansen'
 import { OUTLINES, replay } from './hansen-outlines.mjs'
 
 const loss = (value) => Object.fromEntries(value.years.map(({ year, hectares }) => [year, hectares]))
@@ -65,4 +65,22 @@ test('a strip claiming a huge size is refused, beside the same strips read norma
   }
   await assert.rejects(readHansenOutline(OUTLINES[0].outline, damaged), /claims/)
   assert.equal(loss((await readHansenOutline(OUTLINES[0].outline, replay)).value)[2022], 0.84)
+})
+
+test('two live readers with their own deadlines share one file layout (task 10, review PR29-C7)', async (t) => {
+  const asked = []
+  t.mock.method(globalThis, 'fetch', async (url, { headers }) => {
+    const file = String(url).match(/lossyear_(.+).tif$/)[1]
+    const [start, end] = headers.Range.slice(6).split('-').map(Number)
+    asked.push(start)
+    const read = replay(file)
+    return read ? new Response(await read(start, end - start + 1), { status: 206 }) : new Response(null, { status: 404 })
+  })
+  const first = await readHansenOutline(OUTLINES[0].outline, hansenReader(AbortSignal.timeout(60_000)))
+  const afterFirst = asked.length
+  const second = await readHansenOutline(OUTLINES[0].outline, hansenReader(AbortSignal.timeout(60_000)))
+  assert.deepEqual(second.value, first.value)
+  assert.ok(asked.slice(0, afterFirst).includes(0), 'the first lookup read the header')
+  assert.ok(!asked.slice(afterFirst).includes(0), 'the second lookup did not read it again')
+  assert.ok(asked.length > afterFirst, 'the second lookup still read its own pixels')
 })
