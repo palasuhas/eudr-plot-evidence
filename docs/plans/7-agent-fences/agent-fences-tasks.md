@@ -119,6 +119,10 @@ a squash-merge through.
   refuses the same code commit;
 - the README names the one command a fresh clone needs.
 
+**Added 2026-11-20 (owner).** The same hook should also refuse a code commit made from the main
+folder, whatever branch it is on, and let the same commit through from a worktree. Its check shows
+both. → [`process.md`](../../decisions/process.md#each-task-gets-its-own-worktree)
+
 **Blocked by** nothing.
 
 ### 4. The alarm on GitHub

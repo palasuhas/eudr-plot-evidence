@@ -252,6 +252,36 @@ and an item is done when its branch is merged, not when its code is written.
 **Added here 2026-11-05.** `main` is merged into the plan branch at the start of each task.
 → [`installation.md`](../archive/claude-context-kit-2026-11-02/installation.md#a-plan-branch-takes-in-main-at-the-start-of-each-task)
 
+## Each task gets its own worktree
+
+**Decision.** Every task that writes files gets its own copy of the project, a git worktree, with
+its own branch and one writing session in it. The main folder stays a clean copy of `main` that
+nobody edits. So no session can stage, test or overwrite another's half-finished work. The rule
+lives in [`AGENTS.md`](../../AGENTS.md#one-worktree-per-task), because Codex reads only that file
+and `CLAUDE.md` already pulls it in (owner, 2026-11-20).
+
+**Why.** Sessions sharing one folder share one set of files and one staging area. On 2026-11-20 the
+main folder held 65 uncommitted changes on `main` and sat 23 commits behind GitHub. Neither running
+session had made them. 31 files were identical to the tip of some branch, mostly Codex's, and 34
+matched no branch at all, so nobody could say which were finished, which were stale copies and
+which existed nowhere else. Checking the branch at commit time
+([`#a-shared-checkout-has-one-head`](#a-shared-checkout-has-one-head)) stops a commit landing on
+the wrong branch. It does not stop a test running against a mix of changes that no pull request
+contains.
+
+**What a worktree does not fix.** A file every session edits, such as `docs/status.md`, still
+clashes, only later, at the merge. So asking the other sessions before editing a shared doc stays.
+
+**The keys file.** A fresh worktree has no `.env.local`, so the app and some checks cannot run
+there. A session may copy that file from the main folder into its own worktree, on the laptop,
+without opening or printing it (owner, 2026-11-20). The owner still creates every key and pastes
+it the first time. Waiting for a hand copy per task would have made the rule too slow to follow.
+
+**Cost.** Each worktree needs its own `npm install` and its own port, and takes disk space. A
+written rule binds only an agent that reads it. A guard that refuses a code commit from the main
+folder is left to [plan 7's commit check](../plans/7-agent-fences/agent-fences-tasks.md#3-the-commit-check-on-the-laptop)
+(owner, 2026-11-20). The 65 changes were listed for the owner, not cleaned up.
+
 ## A task's progress is written into its task list, before it merges
 
 **Decision.** Every task list opens with a table showing where each task stands: its status and
