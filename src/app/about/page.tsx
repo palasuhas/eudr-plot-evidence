@@ -1,6 +1,6 @@
 /** Lay out the approved About text from lib/about.ts. */
 import type { Metadata } from "next";
-import Link from "next/link";
+import { MoveLink } from "@/components/MoveLink";
 import type { ReactNode } from "react";
 import { ABOUT } from "@/lib/about";
 import { LINK } from "@/components/ui";
@@ -20,7 +20,7 @@ function Item({ icon, lead, text }: { icon: ReactNode; lead: string; text: strin
       <span aria-hidden="true" className={styles.symbol}>{icon}</span>
       <p>
         <strong>{lead}</strong>
-        {text.split(METHOD).flatMap((part, i) => (i ? [<Link key={i} href="/method" className={LINK}>{METHOD}</Link>, part] : [part]))}
+        {text.split(METHOD).flatMap((part, i) => (i ? [<MoveLink key={i} href="/method" className={LINK}>{METHOD}</MoveLink>, part] : [part]))}
       </p>
     </li>
   );

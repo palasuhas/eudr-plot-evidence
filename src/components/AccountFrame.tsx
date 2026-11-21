@@ -72,7 +72,7 @@ export function AccountFrame({ children, title, intercepted, compact = false }: 
         <div className={styles.content}>
           <div className={styles.masthead}>
             <span aria-hidden="true" className="brand-signature" />
-            <GlyphButton name="Close" icon={<CloseIcon />} onClick={dismiss} className={styles.close} />
+            <GlyphButton name="Close" icon={<CloseIcon />} onClick={dismiss} />
           </div>
           <Heading className={styles.title}>{title}</Heading>
           {children}

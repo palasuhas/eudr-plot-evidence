@@ -34,9 +34,9 @@
  *     and use. Both layouts keep the same reading and keyboard order.
  *   current
  *     A page is current on its own address and below it, so a later /check/... stays marked.
- *   go, arrived
+ *   go
  *     A page change slides through ../lib/transition.ts: down the rail from the right, up it from
- *     the left. The rail tells it when the new page has rendered.
+ *     the left, from the phone's drawer too. ./MoveLink.tsx tells it when the new page is drawn.
  *   Two renderings
  *     The rail and the phone's drawer draw the same contents; only one is ever displayed, so a
  *     screen reader meets one. A pop-over cannot also be a rail that is always shown.
@@ -45,8 +45,9 @@
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { arrived, go } from "@/lib/transition";
+import { useEffect, useRef, useState } from "react";
+import { go } from "@/lib/transition";
+import { MoveLink } from "./MoveLink";
 import { usePathname, useRouter, useSelectedLayoutSegment } from "next/navigation";
 import type { ReactNode } from "react";
 import { BookIcon, ChevronIcon, CloseIcon, LayersIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PinIcon, SettingsIcon, SignOutIcon, UsersIcon } from "./icons";
@@ -83,9 +84,6 @@ export function Rail({ account }: { account: Account }) {
   const pages = [...tools, ...REFERENCE];
   const [collapsed, setCollapsed] = useState(false);
   const at = pages.findIndex(({ href }) => current(href));
-  useLayoutEffect(() => {
-    arrived(path);
-  }, [path]);
 
   /* Choosing a page closes the drawer, the page already shown included (review CR5-3). The
    * account and sign-in rows close it on their click too, since a click on the page
@@ -96,7 +94,7 @@ export function Rail({ account }: { account: Account }) {
   useEffect(close, [path]);
   if (path === "/") return null;
 
-  const pageList = (title: string, items: Page[], compact: boolean, inDrawer: boolean) => (
+  const pageList = (title: string, items: Page[], compact: boolean) => (
     <div>
       <p aria-hidden="true" hidden={compact} className="mb-1.5 px-2.5 text-13 font-semibold text-muted">{title}</p>
       <ul aria-label={title} className="flex flex-col gap-0.5">
@@ -109,7 +107,7 @@ export function Rail({ account }: { account: Account }) {
                 aria-current={current(href) ? "page" : undefined}
                 onNavigate={(event) => {
                   close();
-                  if (current(href) || inDrawer) return;
+                  if (current(href)) return;
                   event.preventDefault();
                   go(() => router.push(href), pages.findIndex((p) => p.href === href) > at ? "forward" : "backward", href);
                 }}
@@ -133,9 +131,9 @@ export function Rail({ account }: { account: Account }) {
       <>
         <div className="rail-heading flex shrink-0 items-center justify-between">
           {!compact && (
-            <Link href="/" onClick={close} className="inline-flex min-h-control min-w-0 items-center rounded-control">
+            <MoveLink href="/" back onClick={close} className="inline-flex min-h-control min-w-0 items-center rounded-control">
               <span className="brand-signature" role="img" aria-label="Deforest Lens" />
-            </Link>
+            </MoveLink>
           )}
           {inDrawer ? <GlyphButton name="Close menu" icon={<CloseIcon />} popoverTarget="drawer" popoverTargetAction="hide" /> : (
             <Tooltip text={toggleLabel} side="right">
@@ -147,8 +145,8 @@ export function Rail({ account }: { account: Account }) {
           )}
         </div>
         <div id={inDrawer ? undefined : "desktop-pages"} className="rail-pages flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-1 py-5">
-          {pageList("Workspace", tools, compact, inDrawer)}
-          {pageList("Reference", REFERENCE, compact, inDrawer)}
+          {pageList("Workspace", tools, compact)}
+          {pageList("Reference", REFERENCE, compact)}
         </div>
         <div className="mx-1 mt-2 flex shrink-0 flex-col gap-0.5 border-t border-line pt-3" data-account>
           <Tooltip text={compact ? "Settings" : ""} side="right" className="block">
@@ -158,18 +156,15 @@ export function Rail({ account }: { account: Account }) {
             </Link>
           </Tooltip>
           <Tooltip text={compact || account ? accountLabel : ""} side="right" className="block">
-            <Link href={account ? "/account" : signInHref(path)} aria-label={accountLabel} aria-current={current(account ? "/account" : "/sign-in") ? "page" : undefined} onClick={close} className={ROW}>
+            <MoveLink href={account ? "/account" : signInHref(path)} aria-label={accountLabel} aria-current={current(account ? "/account" : "/sign-in") ? "page" : undefined} onClick={close} className={ROW}>
               <UsersIcon />
-              {!compact && <span className="truncate">{accountLabel}</span>}
+              {!compact && <span className="truncate py-0.5">{accountLabel}</span>}
               {!account && !compact && <span aria-hidden="true" className="ml-auto inline-flex -rotate-90 text-muted"><ChevronIcon /></span>}
-            </Link>
+            </MoveLink>
           </Tooltip>
           {account && (
             <Tooltip text={compact ? "Sign out" : ""} side="right" className="block">
-              <SignOutButton className={`${ROW} w-full text-left`}>
-                <SignOutIcon />
-                {!compact && "Sign out"}
-              </SignOutButton>
+              <SignOutButton className={`${ROW} w-full text-left`} icon={<SignOutIcon />} label={!compact} />
             </Tooltip>
           )}
         </div>
@@ -181,9 +176,9 @@ export function Rail({ account }: { account: Account }) {
     <>
       <div className="app-mobile-nav flex min-h-14 shrink-0 items-center gap-2 border-b border-line bg-rail md:hidden">
         <GlyphButton name="Pages" icon={<MenuIcon />} popoverTarget="drawer" />
-        <Link href="/" className="inline-flex min-h-control items-center rounded-control">
+        <MoveLink href="/" back className="inline-flex min-h-control items-center rounded-control">
           <span className="brand-signature" role="img" aria-label="Deforest Lens" />
-        </Link>
+        </MoveLink>
       </div>
       <nav
         ref={drawer}
@@ -200,13 +195,13 @@ export function Rail({ account }: { account: Account }) {
       </nav>
         {pageSegment === "lookup" && (
         <nav aria-label="Wide map navigation" className="lookup-top-nav">
-          <Link href="/" aria-label="Deforest Lens home"><span className="brand-signature" /></Link>
+          <MoveLink href="/" back aria-label="Deforest Lens home"><span className="brand-signature" /></MoveLink>
           {tools.map(({ href, label }) => (
-              <Link key={href} href={href} aria-current={href === "/lookup" ? "page" : undefined}>{label}</Link>
+              <MoveLink key={href} href={href} aria-current={href === "/lookup" ? "page" : undefined}>{label}</MoveLink>
           ))}
-          <Link href="/method">Sources and method</Link>
+          <MoveLink href="/method">Sources and method</MoveLink>
           <button type="button" popoverTarget="drawer">More pages <ChevronIcon /></button>
-          <Link className="ml-auto" href={account ? "/account" : signInHref(path)}>{account ? "Account" : "Sign in"}</Link>
+          <MoveLink className="ml-auto" href={account ? "/account" : signInHref(path)}>{account ? "Account" : "Sign in"}</MoveLink>
         </nav>
       )}
     </>

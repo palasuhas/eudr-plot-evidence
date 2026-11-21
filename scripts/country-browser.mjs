@@ -16,6 +16,9 @@
  *     not scroll; at 390 the second sits below the first and nothing scrolls sideways.
  *   - Each table's tile holds a source line, its figures are right-aligned, and the background
  *     tile is labelled as background.
+ *   - The country list, at 1440, 1024, 820 and 390 wide: a zero-loss country's figure reads 0, a
+ *     country with no data reads Not available, the widest figure (Canada's) fits its cell, and
+ *     on a wide screen each figure lines up with its column head (review PR37-1, PR37-3).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -52,7 +55,12 @@ await withServer(
                 stacked: hansen.top >= tmf.bottom,
                 sourced: ['tmf', 'hansen'].map((t) => !!document.querySelector('[data-table=' + t + '] [data-source]')),
                 right: [...document.querySelectorAll('[data-country] tbody td:last-child')].every((d) => getComputedStyle(d).textAlign === 'right'),
-                background: document.querySelector('[data-background]').textContent.includes('Background for the country'),
+                // Said once, above the three tiles, not in each (owner, 2026-11-21).
+                background: document.querySelector('[data-country] > h2')?.textContent === 'Background for the country' && !document.querySelector('[data-background]').textContent.includes('Background for the country'),
+                // The head leads with one figure box, its caption the map's label; the label also
+                // sits beside the Hansen table (owner, 2026-11-21).
+                figure: /hectares/.test(document.querySelector('[data-country-figure] strong')?.textContent ?? '') && !!document.querySelector('[data-country-figure] [data-label]'),
+                tableLabel: !!document.querySelector('[data-table=hansen] [data-label]'),
                 windowScrolls: document.scrollingElement.scrollHeight > innerHeight,
                 sideways: document.scrollingElement.scrollWidth > innerWidth,
                 errors: window.__errors,
@@ -65,11 +73,49 @@ await withServer(
             assert.deepEqual(seen.sourced, [true, true], 'each table carries its source line')
             assert.ok(seen.right, 'a figure is not right-aligned')
             assert.ok(seen.background, 'the background is not labelled as background')
+            assert.ok(seen.figure, "the head does not lead with the loss figure and its map's label")
+            assert.ok(seen.tableLabel, 'the label is not beside the Hansen table')
             assert.equal(seen.sideways, false, `the page scrolls sideways at ${width}`)
             assert.deepEqual(seen.errors, [], 'script errors')
             console.log(`ok   ${theme} at ${width}: the tables ${width === 1440 ? 'side by side' : 'stacked'}, each with its source, figures right-aligned`)
             if (SHOTS) await page.shot(path.join(SHOTS, `task-5-country-${theme}-${width}.png`))
           }
+        }
+
+        /* The list: Aruba's map shows no loss, Antarctica has no data, Canada's is the widest figure. */
+        for (const [width, height] of [[1440, 900], [1024, 768], [820, 1180], [390, 844]]) {
+          await page.theme('light')
+          await page.resize(width, height)
+          const rows = {}
+          for (const q of ['Aruba', 'Antarctica', 'Canada']) {
+            await page.go(`${base}/countries?q=${q}`)
+            await page.wait(`document.querySelector("[aria-label='Country results'] li")`, { timeout: 20_000 })
+            rows[q] = JSON.parse(await page.run(`JSON.stringify((() => {
+              const row = document.querySelector("[aria-label='Country results'] li a")
+              const loss = row.children[2], head = document.querySelector("[aria-label='Country results'] > div > span:nth-child(3)")
+              // The figure as drawn, without the unit read aloud or the phone's unit.
+              const drawn = loss.cloneNode(true)
+              drawn.querySelectorAll('.sr-only, [aria-hidden]').forEach((e) => e.remove())
+              const figure = drawn.textContent
+              return {
+                figure: figure.trim(),
+                fits: loss.scrollWidth <= loss.clientWidth + 1,
+                // The heads are hidden where the list folds to one column.
+                lined: !head.getClientRects().length || Math.abs(head.getBoundingClientRect().right - loss.getBoundingClientRect().right) < 2,
+                sideways: document.scrollingElement.scrollWidth > innerWidth,
+                errors: window.__errors,
+              }
+            })())`))
+            assert.deepEqual(rows[q].errors, [], `script errors on the list for ${q}`)
+            assert.equal(rows[q].sideways, false, `the list scrolls sideways at ${width}`)
+            assert.ok(rows[q].fits, `${q}'s figure is wider than its cell at ${width}`)
+            assert.ok(rows[q].lined, `${q}'s figure does not line up with its column head at ${width}`)
+          }
+          assert.equal(rows.Aruba.figure, '0', `a zero-loss country reads ${rows.Aruba.figure} at ${width}`)
+          assert.equal(rows.Antarctica.figure, 'Not available', `a country with no data reads ${rows.Antarctica.figure}`)
+          assert.match(rows.Canada.figure, /^[\d,]+$/, `Canada's figure reads ${rows.Canada.figure}`)
+          console.log(`ok   the list at ${width}: 0 for no loss, Not available for no data, ${rows.Canada.figure} fits its cell`)
+          if (SHOTS) await page.shot(path.join(SHOTS, `country-list-${width}.png`))
         }
       },
       { port: PORTS.chrome, width: 1440, height: 900 },

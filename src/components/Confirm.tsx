@@ -54,7 +54,7 @@ export function useConfirm(): [ReactNode, (question: string, action: string) => 
       /* The close event comes a moment after the dialog shuts: one that arrives after the dialog
        * was opened again belongs to the last question, not this one, and is ignored. */
       onClose={() => !dialog.current?.open && answer.current(dialog.current?.returnValue === "yes")}
-      className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-panel bg-surface p-6 text-ink shadow-float backdrop:bg-ink/40"
+      className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-panel bg-surface p-6 text-ink shadow-float"
     >
       <form method="dialog" className="flex flex-col gap-4">
         <p className="text-body">{asked.question}</p>

@@ -63,6 +63,7 @@ import type { Point, Polygon } from "@/lib/geometry";
 import { absoluteSprite } from "@/lib/sprite";
 import { basemapMode } from "@/lib/map-appearance";
 import { DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FILE_NOT_SHOWN, GFC2020_MAP_CREDIT, MAP_LABEL } from "@/lib/wording";
+import { RING } from "./ui";
 
 setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
 
@@ -194,14 +195,14 @@ function ForestBaseline({ map }: { map: MapLibre }) {
     };
   }, [map, shown, attempt]);
   return (
-    <div data-forest-baseline={shown ? far ? "zoom-in" : status : "hidden"} className="absolute top-2 left-2 z-1 max-w-[calc(100%-4rem)] rounded-control border border-line bg-surface px-2 py-1 text-12 text-ink shadow-card">
+    <div data-forest-baseline={shown ? far ? "zoom-in" : status : "hidden"} className="rounded-control border border-line bg-surface px-2 py-1 text-12 text-ink shadow-card">
       <label className="flex cursor-pointer items-center gap-1.5">
         <input type="checkbox" checked={shown} onChange={event => { setStatus("loading"); setShown(event.target.checked); }} />
         <span className="size-2.5 shrink-0 rounded-sm border border-ink/20 bg-[#4d9221]" aria-hidden="true" />
         JRC forest cover · 2020
       </label>
       {shown && <div role="status" className="text-muted">
-        {far ? "Zoom in to see this layer." : status === "loading" ? "Loading baseline…" : status === "unavailable"
+        {far ? "Zoom in to see this layer." : status === "loading" ? <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`${RING} size-3`} />Loading baseline…</span> : status === "unavailable"
           ? <>Baseline unavailable. <button type="button" className="underline" onClick={() => { setStatus("loading"); setAttempt(n => n + 1); }}>Retry</button></> : null}
       </div>}
     </div>
@@ -463,15 +464,19 @@ export default function PlotMap({
           if (event.key === "Enter") onFinish();
         }}
       />
-      {plot && readyMap && <ForestBaseline map={readyMap} />}
-      {!fileShown && (
-        <p className="absolute top-2 left-2 rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-float">{FILE_NOT_SHOWN}</p>
-      )}
-      {(mode === "polygon" || mode === "pan") && invalidDraft === corners && (
-        <p role="alert" className="absolute top-2 left-2 rounded-tip bg-overlay px-2 py-1 text-13 text-body">
-          Undo a corner and adjust the boundary before finishing.
-        </p>
-      )}
+      {/* The map's notes, one column in its top-left corner, so two never lie on one another;
+        * what asks for something comes first. Clear of the zoom buttons on the right. */}
+      <div data-map-notes className="pointer-events-none absolute top-2 left-2 z-1 flex max-w-[calc(100%-4rem)] flex-col items-start gap-1.5 *:pointer-events-auto">
+        {(mode === "polygon" || mode === "pan") && invalidDraft === corners && (
+          <p role="alert" className="rounded-tip bg-overlay px-2 py-1 text-13 text-body shadow-card">
+            Undo a corner and adjust the boundary before finishing.
+          </p>
+        )}
+        {!fileShown && (
+          <p className="rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-card">{FILE_NOT_SHOWN}</p>
+        )}
+        {plot && readyMap && <ForestBaseline map={readyMap} />}
+      </div>
     </div>
   );
 }

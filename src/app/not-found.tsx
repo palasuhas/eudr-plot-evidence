@@ -20,20 +20,23 @@
  * → ../../scripts/interface-browser.mjs
  */
 import type { Metadata } from "next";
-import Link from "next/link";
+import { MoveLink } from "@/components/MoveLink";
 import { GREY } from "@/components/ui";
 import { GO_HOME, NOTHING_LOST, NOT_FOUND } from "@/lib/wording";
+import editorial from "./editorial.module.css";
 
 export const metadata: Metadata = { title: "Page not found · Deforest Lens" };
 
 export default function NotFound() {
   return (
-    <main id="main" className="flex w-full max-w-6xl flex-col items-start gap-3 px-6 pt-5 pb-10" data-not-found>
-      <h1 className="text-24 font-semibold">{NOT_FOUND}</h1>
-      <p className="text-body">{NOTHING_LOST}</p>
-      <Link href="/lookup" className={GREY}>
+    <main id="main" className={editorial.page} data-not-found>
+      <header className={editorial.heading}>
+        <h1>{NOT_FOUND}</h1>
+        <p>{NOTHING_LOST}</p>
+      </header>
+      <MoveLink href="/lookup" className={GREY}>
         {GO_HOME}
-      </Link>
+      </MoveLink>
     </main>
   );
 }

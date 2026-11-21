@@ -19,7 +19,7 @@
  *
  * → ./landing.module.css, ./lookup/page.tsx, ../components/Rail.tsx, ../components/AppFooter.tsx
  */
-import Link from "next/link";
+import { MoveLink } from "@/components/MoveLink";
 import Image from "next/image";
 
 import { SOURCE_EXPLANATIONS, SOURCE_NAMES } from "@/lib/wording";
@@ -38,7 +38,7 @@ export default function LandingPage() {
             <span className="brand-signature" aria-hidden="true" />
           </a>
           <nav aria-label="Introduction">
-            <Link href="/lookup">Plot lookup</Link>
+            <MoveLink href="/lookup">Plot lookup</MoveLink>
             <a href="#how">How it works</a>
             <a href="#sources">Sources</a>
           </nav>
@@ -50,7 +50,7 @@ export default function LandingPage() {
             <h1 id="intro">What changed<br />on this plot?</h1>
             <p>Trace a farm boundary and see what public forest maps show there since the end of 2020.</p>
             <div className={styles.actions}>
-              <Link href="/lookup" className={FILLED}>Look up a plot <span aria-hidden="true">→</span></Link>
+              <MoveLink href="/lookup" className={FILLED}>Look up a plot <span aria-hidden="true">→</span></MoveLink>
             </div>
           </div>
           <figure className={styles.figure}>
@@ -72,7 +72,7 @@ export default function LandingPage() {
           <div>
             <h2 id="sources-title">What the maps show</h2>
             <p>Each source answers a different question about the same plot.</p>
-            <Link href="/method">Explore the sources and method</Link>
+            <MoveLink href="/method">Explore the sources and method</MoveLink>
           </div>
           <ul>
             {(["gfc", "hansen", "sentinel"] as const).map((kind) => (
@@ -95,16 +95,16 @@ export default function LandingPage() {
           </div>
           <nav aria-label="Product">
             <h2>Product</h2>
-            <Link href="/lookup">Look up a plot</Link>
-            <Link href="/check">Check a plot file</Link>
-            <Link href="/countries">Country overview</Link>
+            <MoveLink href="/lookup">Look up a plot</MoveLink>
+            <MoveLink href="/check">Check a plot file</MoveLink>
+            <MoveLink href="/countries">Country overview</MoveLink>
           </nav>
           <nav aria-label="Learn">
             <h2>Learn</h2>
             <a href="#how">How it works</a>
-            <Link href="/method">Sources and method</Link>
-            <Link href="/about">About Deforest Lens</Link>
-            <Link href="/privacy">Privacy</Link>
+            <MoveLink href="/method">Sources and method</MoveLink>
+            <MoveLink href="/about">About Deforest Lens</MoveLink>
+            <MoveLink href="/privacy">Privacy</MoveLink>
           </nav>
         </div>
         <div className={styles.credit}><div className={styles.creditInner}>

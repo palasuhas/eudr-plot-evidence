@@ -1,5 +1,5 @@
 /** A source-linked guide from a plot result to a reviewable evidence record. */
-import Link from "next/link";
+import { MoveLink } from "@/components/MoveLink";
 import { BookIcon, LayersIcon, PinIcon, PrinterIcon, ScaleIcon, WrenchIcon } from "@/components/icons";
 import { EU_PAGES } from "@/lib/eu-file-rules";
 import styles from "../editorial.module.css";
@@ -37,7 +37,7 @@ export default function NextSteps() {
               </div>
               <h3>{title}</h3>
               <p>{text}</p>
-              {path ? <Link className={styles.actionLink} href={path}>{action}<span aria-hidden="true">→</span></Link> :
+              {path ? <MoveLink className={styles.actionLink} href={path}>{action}<span aria-hidden="true">→</span></MoveLink> :
                 <a className={styles.actionLink} href={source.url}>EU due diligence guidance<span aria-hidden="true">↗</span></a>}
             </li>
           ))}

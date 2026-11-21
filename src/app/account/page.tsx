@@ -18,16 +18,17 @@
  * → ../../components/DeleteAccount.tsx, ../privacy/page.tsx, ../../lib/auth.ts
  */
 import type { Metadata } from "next";
-import Link from "next/link";
+import { MoveLink } from "@/components/MoveLink";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { orUnreachable, signedInUser } from "@/lib/auth";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { LINK, READING } from "@/components/ui";
-import { ACCOUNT, ACCOUNT_UNREACHABLE, DELETE_ACCOUNT, INACTIVE_ERASED, PRIVACY, SIGN_IN_FOR_ACCOUNT } from "@/lib/wording";
+import { ACCOUNT, ACCOUNT_UNREACHABLE, DELETE_ACCOUNT, INACTIVE_ERASED, PRIVACY, READING_ACCOUNT, SIGN_IN_FOR_ACCOUNT } from "@/lib/wording";
 import { LockIcon } from "@/components/icons";
 import styles from "../editorial.module.css";
 import { signInHref } from "@/lib/sign-in-path";
+import { Loading } from "@/components/Loading";
 
 export const metadata: Metadata = {
   title: "Your account · Deforest Lens",
@@ -39,7 +40,7 @@ export default function AccountPage() {
   return (
     <main id="main" className={`${styles.page} ${styles.readingPage} ${READING}`}>
       <header className={styles.heading}><h1>{ACCOUNT}</h1></header>
-      <Suspense fallback={<p className="mt-1 text-body">Reading your account…</p>}>
+      <Suspense fallback={<Loading>{READING_ACCOUNT}</Loading>}>
         <Account />
       </Suspense>
     </main>
@@ -53,7 +54,7 @@ async function Account() {
     return (
       <div className={styles.accountNotice} data-account-page="signed-out">
         <LockIcon aria-hidden="true" /><p>
-        <Link href={signInHref("/account")} className={LINK}>Sign in</Link> {SIGN_IN_FOR_ACCOUNT}</p>
+        <MoveLink href={signInHref("/account")} className={LINK}>Sign in</MoveLink> {SIGN_IN_FOR_ACCOUNT}</p>
       </div>
     );
   }
@@ -61,7 +62,7 @@ async function Account() {
     <div className="mt-2 flex flex-col gap-6" data-account-page="signed-in">
       <p className={styles.accountNotice}>
         Signed in as <span className="font-medium text-ink">{user.email}</span>. {INACTIVE_ERASED}{" "}
-        <Link href="/privacy" className={LINK}>{PRIVACY}</Link>
+        <MoveLink href="/privacy" className={LINK}>{PRIVACY}</MoveLink>
       </p>
       <section className="flex flex-col gap-3 pt-5">
         <h2 className="text-17 font-semibold">{DELETE_ACCOUNT}</h2>

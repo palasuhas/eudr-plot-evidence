@@ -23,6 +23,8 @@
  *   THEME_SCRIPT
  *     Inline in `<head>` and stamped with the nonce, because an effect runs after the first
  *     paint. `eudr:theme` is spelled here and in ThemeToggle.tsx, since a script cannot import.
+ *   KEYS_SCRIPT
+ *     Marks the page while the keyboard is in use, so a focus ring shows for keys only.
  *   suppressHydrationWarning
  *     The script sets `data-theme` on <html> before React hydrates.
  *
@@ -41,6 +43,8 @@ import { Public_Sans } from "next/font/google";
 import { AppFooter } from "@/components/AppFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Rail } from "@/components/Rail";
+import { Arrivals } from "@/components/MoveLink";
+import { RING } from "@/components/ui";
 import { AccountProvider } from "@/components/Account";
 import { signedInUser } from "@/lib/auth";
 import { SKIP_TO_PAGE } from "@/lib/wording";
@@ -71,6 +75,16 @@ const THEME_SCRIPT =
   `if(${JSON.stringify(Object.keys(PALETTES).filter((key) => key !== DEFAULT_PALETTE))}.includes(p))` +
   'document.documentElement.setAttribute("data-palette",p)}catch(e){}})()';
 
+/* Chrome's `:focus-visible` rings anything focused by script, so the ring keys on `data-keys`
+ * (globals.css): set by a key that moves or acts, cleared by a pointer press. In a text field
+ * Enter and the arrows are typing, so there only Tab and Escape count; in a radio group they move
+ * the choice and do count (review HM-6). Copied from Odyss. */
+const KEYS_SCRIPT =
+  "(function(){var d=document.documentElement;" +
+  'addEventListener("keydown",function(e){var t=e.target,k=e.key,f=t.tagName==="TEXTAREA"||t.tagName==="INPUT"&&!/^(radio|checkbox|button|submit|reset|file|range|color)$/.test(t.type);' +
+  'if(k==="Tab"||k==="Escape"||!f&&/^(Enter|Arrow| )/.test(k))d.setAttribute("data-keys","")},true);' +
+  'addEventListener("pointerdown",function(){d.removeAttribute("data-keys")},true)})()';
+
 export default async function RootLayout({ children, modal }: LayoutProps<"/">) {
   const requestHeaders = await headers();
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
@@ -89,7 +103,7 @@ export default async function RootLayout({ children, modal }: LayoutProps<"/">) 
       className={`${publicSans.variable} h-full antialiased`}
     >
       <head>
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ";" + KEYS_SCRIPT }} />
       </head>
       <body className="flex h-dvh overflow-hidden font-sans max-md:flex-col">
         {/* Hidden until focused: the first Tab stop takes a keyboard past the rail (task 20, W20-3). */}
@@ -99,8 +113,11 @@ export default async function RootLayout({ children, modal }: LayoutProps<"/">) 
         >
           {SKIP_TO_PAGE}
         </a>
+        <Arrivals />
         <Rail account={account} />
         <div data-theme-corner className="app-theme-corner">
+          {/* Shown only while a page is slow to arrive (../lib/transition.ts data-slow). */}
+          <span aria-hidden="true" data-slow-ring className={`${RING} size-4 self-center`} />
           <ThemeToggle />
         </div>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">

@@ -36,6 +36,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { branchLabels } from "@/lib/db";
 import { NOT_AVAILABLE } from "@/lib/wording";
+import { Loading } from "@/components/Loading";
+import editorial from "../editorial.module.css";
 
 export const metadata: Metadata = {
   title: "Setup check · Deforest Lens",
@@ -45,10 +47,10 @@ export const metadata: Metadata = {
 
 export default function SetupCheck() {
   return (
-    <main id="main" className="w-full max-w-6xl px-6 pt-5 pb-10">
-      <h1 className="text-24 font-semibold">Setup check</h1>
+    <main id="main" className={editorial.page}>
+      <header className={editorial.heading}><h1>Setup check</h1></header>
       <p className="mt-0.5 text-body">The database branch this copy of the app reached:</p>
-      <Suspense fallback={<p className="mt-1 text-body">Asking the database…</p>}>
+      <Suspense fallback={<Loading>Asking the database…</Loading>}>
         <Label />
       </Suspense>
     </main>

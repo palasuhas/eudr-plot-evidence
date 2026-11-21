@@ -23,11 +23,11 @@
  * → ../lib/countries.ts, ../lib/wording.ts, ../app/countries/[code]/page.tsx
  */
 import { TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
-import { ChartIcon, GlobeIcon, TreeIcon } from "@/components/icons";
+import { ChartIcon, TreeIcon } from "@/components/icons";
 import { NotAvailable } from "@/components/NotAvailable";
 import { ResultLabel } from "@/components/ResultLabel";
 import { resultLabels } from "@/lib/labels";
-import { Source, TileHead } from "@/components/Source";
+import { Source } from "@/components/Source";
 import type { CountryAnswer } from "@/lib/countries";
 import styles from "./LookupWorkspace.module.css";
 import {
@@ -36,37 +36,52 @@ import {
   HANSEN_COUNTRY_WORDS,
   NOT_AVAILABLE,
   TMF_COUNTRY_WORDS,
+  lossHectares,
   riskSentence,
 } from "@/lib/wording";
 
 const hectares = (n: number) => n.toLocaleString("en");
 
+/* A table tile's title, its map's glyph beside it in the colour of its words. */
+const TILE_TITLE = "flex items-center gap-2";
+
 /* The two datasets' tables, each in its own tile with its words and its source line under it:
  * side by side from 1024 wide, stacked below (plan 6, task 5). */
-export function CountryResult({ answer, heading: Heading = "h2" }: { answer: CountryAnswer; heading?: "h1" | "h2" }) {
+export function CountryResult({ answer }: { answer: CountryAnswer }) {
   /* Every year either dataset has, in both tables, so a year one lacks reads Not available rather
    * than vanishing (plan 6 wrap-up, M4: São Tomé and Príncipe has TMF for 2021 only). */
   const tmf = answer.tmf === NOT_AVAILABLE ? [] : answer.tmf;
   const hansen = answer.hansen === NOT_AVAILABLE ? [] : answer.hansen;
   const years = [...new Set([...tmf.map((r) => r.year), ...hansen.map((r) => r.year)])].sort();
-  const Subheading = Heading === "h1" ? "h2" : "h3";
+  const label = resultLabels({ country: answer.hansen }).hansen;
   return (
     <section data-country className={`${TILES} ${styles.countryResult}`}>
+      {/* The country's name, then its one figure in a box, as a plot's result leads: the loss
+        * since 2021 large, the label naming its map as the caption (owner, 2026-11-21). */}
       <div className={styles.countryHead}>
-        <Heading>{answer.country.name}</Heading>
-        <ResultLabel label={resultLabels({ country: answer.hansen }).hansen} />
+        <h1>{answer.country.name}</h1>
+        <div data-country-figure className={styles.kpi}>
+          {/* With no figure the caption alone says so: "Not available" twice read as an echo. */}
+          {label.hectares !== undefined && <strong className="print:hidden">{lossHectares(label.hectares)}</strong>}
+          <ResultLabel label={label} />
+        </div>
       </div>
 
-      <div data-background className={TILE}>
-        <TileHead icon={<GlobeIcon />} text={BACKGROUND_LABEL} />
+      {/* Said once, over all three tiles, in sentence case: three upper-case copies, one per
+       * tile, read as noise (owner's ChatGPT mockup "EUDR Evidence Lookup for Côte d'Ivoire",
+       * 2026-11-21). */}
+      <h2 className="text-15 font-semibold text-body">{BACKGROUND_LABEL}</h2>
+
+      {/* The EU's class is one sentence and its source, set as page text, not a tile: a box round a
+        * single sentence read as a card of its own (owner, 2026-11-21). */}
+      <div data-background className="flex max-w-[75ch] flex-col gap-3 text-body">
         <p data-risk>{riskSentence(answer.sources.eu.name, answer.country.name, answer.country.euName, answer.risk)}</p>
         <Source kind="eu" name={answer.sources.eu.name} link={answer.sources.eu.link} detail={answer.sources.eu.date}>Read from the Official Journal.</Source>
       </div>
 
       <div className={styles.tables}>
         <div data-table="tmf" className={TILE}>
-          <TileHead icon={<TreeIcon />} text={BACKGROUND_LABEL} />
-          <Subheading>Tropical moist forest</Subheading>
+          <h3 className={TILE_TITLE}><TreeIcon />Tropical moist forest</h3>
           <p className="text-13">{TMF_COUNTRY_WORDS}</p>
           {answer.tmf === NOT_AVAILABLE ? (
             <p data-tmf>
@@ -99,8 +114,9 @@ export function CountryResult({ answer, heading: Heading = "h2" }: { answer: Cou
         </div>
 
         <div data-table="hansen" className={TILE}>
-          <TileHead icon={<ChartIcon />} text={BACKGROUND_LABEL} />
-          <Subheading>Hansen tree-cover loss</Subheading>
+          <h3 className={TILE_TITLE}><ChartIcon />Hansen tree-cover loss</h3>
+          {/* The label sits with the table it is read from, too (owner, 2026-11-21). */}
+          <ResultLabel label={label} />
           <p className="text-13">{HANSEN_COUNTRY_WORDS}</p>
           {answer.hansen === NOT_AVAILABLE ? (
             <p data-hansen>

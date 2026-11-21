@@ -1,45 +1,62 @@
-.page {
-  width: min(100%, 75rem);
-  margin-inline: auto;
-  padding: clamp(1.75rem, 3.3vw, 3.5rem) clamp(1rem, 5vw, 5rem) 3rem;
-}
-:global([data-pane]) main.page > h1:first-child {
-  padding-inline: 0;
-  padding-right: 5rem;
-}
-.page h1 { font-size: clamp(1.75rem, 2.55vw, 2.65rem); line-height: 1.18; letter-spacing: -.045em; }
-.page > p { max-width: 65ch; line-height: 1.55; }
+/* PURPOSE
+ *
+ *   The file check's own pieces: the file's panel and its Choose file button, the box the file is
+ *   pasted into, and the table of what was found.
+ *
+ * SUMMARY
+ *
+ *   - The frame and the title are every page's (../editorial.module.css).
+ *   - Choose file takes the grey button's look; the table takes the app's one table look.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   .picker
+ *     A <label> over a hidden file input, so it is drawn here, not from ui.ts's GREY string.
+ *   @media print
+ *     The checked file prints alone, every plot's faults opened.
+ *
+ * → ./page.tsx, ../../components/FileCheck.tsx
+ */
 .source { position: relative; min-width: 0; }
-.page [data-file-section] { background: var(--color-surface); border: 1px solid var(--color-outline); border-radius: var(--radius-control); }
+.page [data-file-section] { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-panel); }
 .page [data-file-section] > summary { min-height: 3.75rem; padding: .75rem 8.75rem .75rem 1rem; gap: .7rem; }
 .page [data-file-section] > summary > svg { flex: none; }
-.page [data-file-section] > summary h2 { overflow-wrap: anywhere; }
+/* Its own line height: the row's icon sets the summary's to one (globals.css), and a long file
+ * name wraps here on a phone (review R4-2). */
+.page [data-file-section] > summary h2 { overflow-wrap: anywhere; line-height: 1.3; }
 .page [data-file-section] > summary [data-chevron] { width: 1rem; color: var(--color-muted); }
 .page [data-file-section] > div { padding-inline: clamp(1rem, 2vw, 1.5rem); }
+/* Choose file takes GREY's look (../../components/ui.ts): its height, edge, hover and press. */
 .picker {
-  position: absolute; right: .7rem; top: .53rem; display: grid; place-items: center;
-  min-height: 2.7rem; padding-inline: 1rem; border: 1px solid var(--color-muted); border-radius: var(--radius-control);
-  color: var(--color-ink); background: var(--color-surface); font-weight: 550; cursor: pointer;
+  position: absolute; right: .75rem; top: .75rem; display: grid; place-items: center;
+  min-height: var(--spacing-control); padding-inline: .75rem; border: 1px solid var(--color-outline); border-radius: var(--radius-control);
+  color: var(--color-body); font-size: var(--text-13); font-weight: 500; cursor: pointer;
+  transition: background-color var(--duration-state) var(--ease-out), color var(--duration-state) var(--ease-out), scale var(--duration-state) var(--ease-out);
 }
-.picker:hover { background: var(--color-raised); }
-.picker:focus-within { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.picker:hover { background: var(--color-hover); color: var(--color-ink); }
+.picker:active { scale: .98; }
+/* Its ring for the keyboard only, as every focus ring (globals.css `data-keys`, review PR37-5). */
+:global([data-keys]) .picker:focus-within { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .picker input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .page textarea {
   resize: vertical; min-height: 9rem; padding: 1rem; border-color: var(--color-outline);
   background: var(--color-canvas); line-height: 1.6; tab-size: 2;
 }
 .page [data-file-check] { min-width: 0; padding-top: 1.4rem; }
-.page [data-file-check] h2 { font-size: clamp(1.3rem, 1.8vw, 1.7rem); line-height: 1.2; letter-spacing: -.025em; }
+.page [data-file-check] h2 { font-size: var(--text-24); line-height: 1.2; }
 .summary { margin-bottom: 1rem; color: var(--color-body); }
 .tableScroll { max-width: 100%; max-height: min(50vh, 32rem); overflow: auto; }
-.table { width: 100%; min-width: 32rem; border-spacing: 0; font-size: .95rem; }
-.table th, .table td { padding: .72rem .7rem; text-align: left; border-bottom: 1px solid var(--color-line); overflow-wrap: anywhere; }
-.table th:first-child { padding-left: .25rem; }
-.table thead th { position: sticky; top: 0; z-index: 1; color: var(--color-muted); background: var(--color-canvas); font-size: .82rem; font-weight: 550; }
-.table tbody th { font-weight: 550; }
+/* The file's table in the app's one table look (ui.ts TABLE): a tinted head in ordinary weight at
+ * the cells' size, hairlines between rows. */
+.table { width: 100%; min-width: 32rem; border-spacing: 0; font-size: var(--text-13); }
+.table th, .table td { padding: .5rem; text-align: left; border-bottom: 1px solid var(--color-line); overflow-wrap: anywhere; }
+.table thead th { position: sticky; top: 0; z-index: 1; border-bottom: 0; color: var(--color-body); background: var(--color-raised); font-weight: 500; }
+.table thead th:first-child { border-radius: var(--radius-tip) 0 0 var(--radius-tip); }
+.table thead th:last-child { border-radius: 0 var(--radius-tip) var(--radius-tip) 0; }
+.table tbody th { font-weight: 500; }
 .clear { display: inline-flex; gap: .45rem; align-items: center; }
 .clear svg { width: 1.05rem; height: 1.05rem; flex: none; }
-.page [data-no-rule-broken] { font-size: .8125rem; color: var(--color-muted); font-weight: 400; }
+.page [data-no-rule-broken] { font-size: var(--text-13); color: var(--color-muted); font-weight: 400; }
 .page [data-faults] { max-height: min(48vh, 28rem); }
 @media print {
   body:has(.page [data-file-check]),
@@ -49,10 +66,7 @@
   .page [data-faults], .tableScroll { max-height: none; overflow: visible; }
   .picker { display: none; }
 }
-@media (max-width: 48rem) {
-  :global([data-pane]) main.page > h1:first-child { padding-right: 0; }
-}
 @media (max-width: 35rem) {
   .page textarea { min-height: 8rem; }
-  .table { min-width: 28rem; font-size: .85rem; }
+  .table { min-width: 28rem; }
 }

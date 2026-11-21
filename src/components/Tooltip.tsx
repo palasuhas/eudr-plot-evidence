@@ -135,13 +135,11 @@ export function Tooltip({
       onPointerDown={hide}
       onPointerLeave={hide}
       // The keyboard's focus only: a tap focuses the button after its `pointerleave`, which
-      // left the tooltip stuck on a phone.
-      onFocus={(event) => {
-        try {
-          if ((event.target as Element).matches(":focus-visible")) show();
-        } catch {
-          // A browser without `:focus-visible` shows nothing on focus rather than sticking.
-        }
+      // left the tooltip stuck on a phone. `data-keys`, not `:focus-visible`, which Chrome also
+      // matches on a script's focus, so a dialog opened with its close button's name showing
+      // (the focus ring's own rule, ../app/layout.tsx KEYS_SCRIPT).
+      onFocus={() => {
+        if (document.documentElement.hasAttribute("data-keys")) show();
       }}
       onBlur={hide}
     >

@@ -33,6 +33,7 @@ import { outlinePlace, type SavedAnswer, type ShownPlot } from "@/lib/saved";
 import { send } from "@/lib/send";
 import { useConfirm } from "./Confirm";
 import { BARE, CHOSEN, ERROR, GREY, LINK } from "./ui";
+import { Busy } from "./Waiting";
 import {
   DELETE_FAILED,
   DELETE_PLOT,
@@ -45,6 +46,7 @@ import {
   ranOn,
   savedOn,
   utcDate,
+  DELETING,
 } from "@/lib/wording";
 
 const PlotResult = dynamic(() => import("./PlotLookup").then((m) => m.PlotResult), { ssr: false });
@@ -102,10 +104,10 @@ export function SavedPlot({ plot }: { plot: ShownPlot }) {
       </nav>
       <div className="flex flex-wrap gap-3">
         <button type="button" disabled={busy !== null} onClick={again} className={GREY} data-look-up-again>
-          {busy === "again" ? LOOKING_UP : LOOK_UP_AGAIN}
+          <Busy since={busy === "again"} idle={LOOK_UP_AGAIN} busy={LOOKING_UP} />
         </button>
         <button type="button" disabled={busy !== null} onClick={remove} className={GREY} data-delete-plot>
-          {DELETE_PLOT}
+          <Busy since={busy === "delete"} idle={DELETE_PLOT} busy={DELETING} />
         </button>
       </div>
       {error && <p role="alert" className={ERROR}>{error}</p>}

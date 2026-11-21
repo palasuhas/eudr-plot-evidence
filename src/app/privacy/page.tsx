@@ -32,7 +32,7 @@
  * → ../../../docs/plans/4-finish/finish-tasks.md
  */
 import type { Metadata } from "next";
-import Link from "next/link";
+import { MoveLink } from "@/components/MoveLink";
 import styles from "../editorial.module.css";
 import { LINK, READING } from "@/components/ui";
 import { INACTIVE_ERASED, PRIVACY } from "@/lib/wording";
@@ -89,14 +89,14 @@ export default function Privacy() {
         <li>Neon stores the database. Vercel runs Deforest Lens&apos;s servers and sees every request to the site. Cloudflare stores the backups, and GitHub runs the nightly job that makes them.</li>
         <li>
           When you look up a plot, a few outside services learn roughly where it is, but never who
-          you are. <Link href="/method#services" className={LINK}>Sources and method</Link> names each one and what it learns.
+          you are. <MoveLink href="/method#services" className={LINK}>Sources and method</MoveLink> names each one and what it learns.
         </li>
         <li>
           If you press one of the AI buttons, OpenRouter and the AI model behind it receive what that
           button sends, which never includes your email. One button sends where a plot is: “Read
           with AI” on the lookup page sends the text you pasted or the file you dropped there. No other button sends a
           plot&apos;s location or its name.{" "}
-          <Link href="/method#ai" className={LINK}>Sources and method</Link> lists what each button sends.
+          <MoveLink href="/method#ai" className={LINK}>Sources and method</MoveLink> lists what each button sends.
         </li>
         <li>Nobody else. Deforest Lens does not sell, share or show your data to anyone.</li>
       </ul>
@@ -130,10 +130,10 @@ export default function Privacy() {
 
       <h2 className={H2}>How to delete it</h2>
       <p className={P}>
-        Sign in, open <Link href="/account" className={LINK}>your account</Link>, and press
+        Sign in, open <MoveLink href="/account" className={LINK}>your account</MoveLink>, and press
         &ldquo;Delete my account and data&rdquo;. It erases your account, your sign-in records, every
         saved plot, result and plot file, and your AI request counts, straight away. A single plot can be
-        deleted from <Link href="/plots" className={LINK}>My plots</Link>.
+        deleted from <MoveLink href="/plots" className={LINK}>My plots</MoveLink>.
       </p>
     </main>
   );

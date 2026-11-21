@@ -17,11 +17,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
-  box-shadow: 0 20px 80px rgb(20 17 17 / .28);
-}
-.dialog::backdrop {
-  background: rgb(22 24 23 / .48);
-  backdrop-filter: blur(3px);
+  box-shadow: var(--shadow-float);
 }
 .compact { width: min(36rem, calc(100% - 2rem)); padding: 0 1.5rem .5rem; }
 .settingsHead {
@@ -32,7 +28,7 @@
   padding-block: 1.25rem;
   border-bottom: 1px solid var(--color-line);
 }
-.settingsHead h1, .settingsHead h2 { font-size: var(--text-24); font-weight: 650; letter-spacing: -.035em; }
+.settingsHead h1, .settingsHead h2 { font-size: var(--text-24); font-weight: 600; letter-spacing: -.035em; }
 @media (max-width: 32rem) { .compact { padding-inline: 1rem; } }
 .card {
   display: grid;
@@ -46,22 +42,11 @@
   padding: clamp(1.5rem, 3.3vw, 3rem);
 }
 .masthead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.close {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  color: var(--color-muted);
-  cursor: pointer;
-}
-.close:hover { color: var(--color-ink); background: var(--color-hover); }
 .title {
   border-top: 1px solid var(--color-line);
   padding-top: 1.5rem;
   margin-top: .75rem;
-  font-size: clamp(1.625rem, 2.4vw, 2rem);
+  font-size: var(--text-24);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -.035em;

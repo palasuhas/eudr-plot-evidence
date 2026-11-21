@@ -11,8 +11,8 @@
  *     what the source shows and its full citation. On paper the full citation prints instead.
  *     In a plot result's box only the button is drawn, in the corner, unless the box's label
  *     cannot name the map (./LookupWorkspace.module.css).
- *   - Label: the small heading above a result, "Evidence for this plot" or "Background for the
- *     country".
+ *   - Label and TileHead: the small heading of a plot result's box, the name of its map, shown
+ *     on paper and to a screen reader.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -21,7 +21,7 @@
  *     credit, a node so the pictures can link their terms. Replaces three copies (review RV3-2).
  *     The full citation also appears in the printed evidence sheet.
  *
- * → ./PlotLookup.tsx, ./CountryResult.tsx, ./SatellitePictures.tsx
+ * → ./PlotLookup.tsx, ./CountryResult.tsx (Source only), ./SatellitePictures.tsx
  */
 import type { ReactNode } from "react";
 import { LINK } from "@/components/ui";

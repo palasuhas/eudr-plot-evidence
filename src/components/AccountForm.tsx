@@ -34,6 +34,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ERROR, FIELD, FILLED, LABEL } from "./ui";
+import { Busy } from "./Waiting";
+import { CREATING_ACCOUNT, SIGNING_IN } from "@/lib/wording";
 
 /* Also read by ChangePassword.tsx, so a password error reads the same everywhere. */
 export const SENTENCES: Record<string, string> = {
@@ -105,7 +107,7 @@ export function AccountForm({ mode, then = "/lookup", intercepted }: { mode: "si
         />
       </label>
       <button type="submit" disabled={busy} className={`${FILLED} self-start`}>
-        {mode === "sign-up" ? "Create account" : "Sign in"}
+        <Busy since={busy} idle={mode === "sign-up" ? "Create account" : "Sign in"} busy={mode === "sign-up" ? CREATING_ACCOUNT : SIGNING_IN} />
       </button>
       {error && (
         <p role="alert" className={ERROR}>

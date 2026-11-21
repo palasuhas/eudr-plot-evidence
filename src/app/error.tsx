@@ -33,6 +33,7 @@
 import { useEffect } from "react";
 import { GREY } from "@/components/ui";
 import { TRY_AGAIN } from "@/lib/wording";
+import editorial from "./editorial.module.css";
 
 export default function PageError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
@@ -40,10 +41,12 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
   }, [error]);
 
   return (
-    <main id="main" className="flex w-full max-w-6xl flex-col items-start gap-3 px-6 pt-5 pb-10" data-page-error>
+    <main id="main" className={editorial.page} data-page-error>
       <title>Something went wrong · Deforest Lens</title>
-      <h1 className="text-24 font-semibold">Something went wrong</h1>
-      <p className="text-body">This page could not be shown. Nothing you saved was lost.</p>
+      <header className={editorial.heading}>
+        <h1>Something went wrong</h1>
+        <p>This page could not be shown. Nothing you saved was lost.</p>
+      </header>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => retry()} className={GREY}>
           {TRY_AGAIN}

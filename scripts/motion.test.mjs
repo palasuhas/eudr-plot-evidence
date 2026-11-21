@@ -59,8 +59,9 @@ const ALLOWED_LENGTHS = { "--duration-state": "120ms", "--duration-enter": "240m
 /** The keyframes the stylesheet is allowed to declare, in order, and the token that uses the
  *  first of them. One entrance shape for the whole app: a second keyframe is the point at
  *  which "motion says a thing appeared" has become "motion decorates", so it should cost a
- *  decision entry rather than an edit. */
-const ALLOWED_KEYFRAMES = ["rise"];
+ *  decision entry rather than an edit. The second, `turn`, is the waiting ring's, the one loop
+ *  (owner, 2026-11-21; ../docs/decisions/screens.md#one-loading-look-a-ring-and-a-line). */
+const ALLOWED_KEYFRAMES = ["rise", "turn"];
 const ENTRANCE_TOKEN = /--animate-rise:\s*rise\s/;
 
 // ===========================================================================================

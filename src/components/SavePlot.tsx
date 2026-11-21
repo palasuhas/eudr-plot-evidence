@@ -21,13 +21,14 @@
  *
  * → ../lib/plots.ts, ./PlotLookup.tsx, ./Account.tsx
  */
-import Link from "next/link";
+import { MoveLink } from "./MoveLink";
 import { useEffect, useRef, useState } from "react";
 import { useAccount } from "./Account";
 import { ERROR, FIELD, LABEL, LINK, OUTLINE } from "./ui";
 import { send } from "@/lib/send";
 import type { SavedAnswer } from "@/lib/saved";
 import { PLOT_NAME, PLOT_NAME_LIMIT, SAVE_NOTE, SAVE_PLOT, SAVING, SIGN_IN_TO_SAVE, MY_PLOTS, savedAs } from "@/lib/wording";
+import { Busy } from "./Waiting";
 
 export function SavePlot({ place, name, onSaved }: { place: Record<string, unknown>; name: string | null; onSaved: (answer: SavedAnswer) => void }) {
   const account = useAccount();
@@ -43,7 +44,7 @@ export function SavePlot({ place, name, onSaved }: { place: Record<string, unkno
   if (!account) {
     return (
       <p data-save-plot="signed-out" className="text-13 text-body print:hidden">
-        <Link href="/sign-in" className={LINK}>Sign in</Link> {SIGN_IN_TO_SAVE}
+        <MoveLink href="/sign-in" className={LINK}>Sign in</MoveLink> {SIGN_IN_TO_SAVE}
       </p>
     );
   }
@@ -51,7 +52,7 @@ export function SavePlot({ place, name, onSaved }: { place: Record<string, unkno
     return (
       <p data-save-plot="saved" role="status" ref={savedLine} tabIndex={-1} className="text-13 text-body print:hidden">
         {savedAs(saved.name)}{" "}
-        <Link href={`/plots/${saved.plotId}`} className={LINK}>{MY_PLOTS}</Link>
+        <MoveLink href={`/plots/${saved.plotId}`} className={LINK}>{MY_PLOTS}</MoveLink>
       </p>
     );
   }
@@ -74,7 +75,7 @@ export function SavePlot({ place, name, onSaved }: { place: Record<string, unkno
           <input name="plot-name" required maxLength={PLOT_NAME_LIMIT} defaultValue={name ?? ""} autoComplete="off" className={FIELD} />
         </label>
         <button type="submit" disabled={busy} className={OUTLINE}>
-          {busy ? SAVING : SAVE_PLOT}
+          <Busy since={busy} idle={SAVE_PLOT} busy={SAVING} />
         </button>
       </div>
       <p className="text-12 text-muted">{SAVE_NOTE}</p>

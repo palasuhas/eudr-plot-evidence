@@ -31,13 +31,14 @@
  *
  * → ../lib/ai.ts, ../lib/ai-models.ts, ../app/api/ai/route.ts, ./Account.tsx
  */
-import Link from "next/link";
+import { MoveLink } from "./MoveLink";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAccount } from "./Account";
 import { ERROR, FIELD, GREY_SM, LINK } from "./ui";
 import { MODELS } from "@/lib/ai-models";
 import { send } from "@/lib/send";
 import { AI_ASKING, AI_MODEL_PICK, AI_NEEDS_ACCOUNT, aiModelOption } from "@/lib/wording";
+import { Busy } from "./Waiting";
 
 /* The model menu's options, shared with the plot chat's own menu so the two list models alike
  * (review R33-S2). */
@@ -74,7 +75,7 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
   if (!account) {
     return (
       <p data-ai={job} data-ai-state="signed-out" className="text-13 text-muted print:hidden">
-        {label}: {AI_NEEDS_ACCOUNT} <Link href="/sign-in" className={LINK}>Sign in</Link>
+        {label}: {AI_NEEDS_ACCOUNT} <MoveLink href="/sign-in" className={LINK}>Sign in</MoveLink>
       </p>
     );
   }
@@ -95,7 +96,7 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
       {text === null && (
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <button type="button" disabled={busy} onClick={askAi} className={GREY_SM}>
-            {busy ? AI_ASKING : label}
+            <Busy since={busy} idle={label} busy={AI_ASKING} />
           </button>
           {/* The label and its menu wrap as one, so a phone never leaves the label behind. FIELD
             * fills its box; the inner span gives the box a width the longest name fits in. */}

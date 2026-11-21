@@ -24,7 +24,7 @@
  * → ./page.tsx, ./[id]/page.tsx, ../../components/MyPlots.tsx
  * → ../../../docs/plans/6-redesign/redesign-tasks.md#10-saved-plots-and-sign-in
  */
-import Link from "next/link";
+import { MoveLink } from "@/components/MoveLink";
 import { headers } from "next/headers";
 import { Suspense, type ReactNode } from "react";
 import { orUnreachable } from "@/lib/auth";
@@ -35,6 +35,7 @@ import { ACCOUNT_UNREACHABLE, MY_PLOTS, NO_SAVED_PLOTS, READING_PLOTS, SIGN_IN_F
 import { OutlineIcon } from "@/components/icons";
 import styles from "../editorial.module.css";
 import { signInHref } from "@/lib/sign-in-path";
+import { Loading } from "@/components/Loading";
 
 /* back: the page a signed-out visitor's Sign in link returns to; a saved plot's page knows it only
  * once its address is read (review PR14-1). */
@@ -42,7 +43,7 @@ export function PlotsFrame({ pane, preload, back }: { pane: ReactNode; preload?:
   return (
     <main id="main" className={`${styles.page} flex flex-col md:h-full ${READING}`}>
       <header className={styles.heading}><h1>{MY_PLOTS}</h1></header>
-      <Suspense fallback={<p className="mt-1 text-body">{READING_PLOTS}</p>}>
+      <Suspense fallback={<Loading>{READING_PLOTS}</Loading>}>
         <Plots pane={pane} preload={preload} back={back} />
       </Suspense>
     </main>
@@ -57,7 +58,7 @@ async function Plots({ pane, preload, back }: { pane: ReactNode; preload?: () =>
     return (
       <div className={styles.accountNotice} data-plots="signed-out">
         <OutlineIcon aria-hidden="true" /><p>
-        <Link href={signInHref(await back)} className={LINK}>Sign in</Link> {SIGN_IN_FOR_PLOTS}</p>
+        <MoveLink href={signInHref(await back)} className={LINK}>Sign in</MoveLink> {SIGN_IN_FOR_PLOTS}</p>
       </div>
     );
   }

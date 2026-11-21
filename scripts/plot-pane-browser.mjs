@@ -170,6 +170,8 @@ await withServer(
             // The other result is a spot's now: the country way left this page (owner, 2026-11-21).
             if (width === 1440 && theme === 'light') {
               await page.run(`document.querySelector('input[name=way][value=coordinates]').click()`)
+              // Going back to the start page glides, so its box is drawn a frame after the click.
+              await page.wait('document.querySelector("main[data-start] form[data-intake=coordinates] [name=coordinates]")')
               await page.run(fill('-9.905, -63.005', ''))
               await page.wait(`${LOOK_UP}.disabled === false`)
               await page.run(`${LOOK_UP}.click()`)

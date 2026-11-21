@@ -99,6 +99,10 @@ export const STRIP = "area-strip flex flex-wrap items-end gap-3 px-6 pb-3";
  *  lets this one through. */
 export const LINK = "cursor-pointer text-accent underline underline-offset-2";
 
+/** The waiting ring, Odyss's: a hairline circle with one darker quarter, turning. Sized by the
+ *  caller (`size-3.5` in a button, `size-4` beside a page's loading line). → ./Loading.tsx */
+export const RING = "inline-block shrink-0 rounded-full border-2 border-line border-t-muted animate-turn";
+
 /** A refusal or failure, wherever it shows (review P5D-6). */
 export const ERROR = "text-13 text-error";
 

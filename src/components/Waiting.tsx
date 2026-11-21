@@ -10,12 +10,18 @@
  *
  *   - Runs the work and remembers when it started.
  *   - Swaps the button's words for what it is doing, without the button changing width.
+ *   - A small turning ring beside the words, Odyss's ring in a button (owner, 2026-11-21).
  *   - Past 3 seconds, the seconds count inside the button, and a screen reader hears once that
  *     it is taking longer than usual.
- *   - Adapted from Odyss's Waiting.tsx, without its minimum wait, held results and ring.
+ *   - Every button that waits uses it: a lookup, a file check, saving, signing in and out,
+ *     asking the AI, deleting.
+ *   - Adapted from Odyss's Waiting.tsx, without its minimum wait and held results.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
+ *   Busy's `since`
+ *     The moment the wait began, from useWaiting; or, for a component that keeps its own
+ *     `busy` flag, that flag, and the moment it turned on is taken as the wait's start.
  *   useWaiting
  *     Two state changes per wait, start and end. `turn` stops an earlier run's end from clearing
  *     a later run's wait.
@@ -31,6 +37,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { phaseAt } from "@/lib/waiting";
+import { RING } from "./ui";
 
 export function useWaiting() {
   const [since, setSince] = useState<number | null>(null);
@@ -73,7 +80,20 @@ export function announcer() {
   return line;
 }
 
-export function Busy({ since, idle, busy }: { since: number | null; idle: ReactNode; busy: string }) {
+type BusyProps = { idle: ReactNode; busy: string };
+
+export function Busy({ since, ...words }: BusyProps & { since: number | null | boolean }) {
+  if (since === true) return <Started {...words} />;
+  return <BusyAt since={since === false ? null : since} {...words} />;
+}
+
+/* A wait told only by a flag: it began when this mounted. */
+function Started(words: BusyProps) {
+  const [since] = useState(() => Date.now());
+  return <BusyAt since={since} {...words} />;
+}
+
+function BusyAt({ since, idle, busy }: BusyProps & { since: number | null }) {
   const elapsed = useElapsed(since);
   const phase = phaseAt(elapsed);
   const working = phase === "working" || phase === "long";
@@ -93,7 +113,8 @@ export function Busy({ since, idle, busy }: { since: number | null; idle: ReactN
   return (
     <span className="inline-grid">
       <span className={`col-start-1 row-start-1 ${working ? "invisible" : ""}`}>{idle}</span>
-      <span aria-hidden={!working} className={`col-start-1 row-start-1 text-center ${working ? "" : "invisible"}`}>
+      <span aria-hidden={!working} className={`col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 ${working ? "" : "invisible"}`}>
+        <span aria-hidden="true" data-ring className={`${RING} size-3.5`} />
         <span data-busy-word>{busy}</span>
         {long && elapsed !== null && (
           <span aria-live="off" className="tabular-nums">
@@ -102,7 +123,8 @@ export function Busy({ since, idle, busy }: { since: number | null; idle: ReactN
           </span>
         )}
       </span>
-      <span aria-hidden data-busy-reserve className="invisible col-start-1 row-start-1 tabular-nums">
+      <span aria-hidden data-busy-reserve className="invisible col-start-1 row-start-1 inline-flex gap-1.5 tabular-nums">
+        <span className="size-3.5" />
         {busy} 00s
       </span>
     </span>

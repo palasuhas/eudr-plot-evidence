@@ -10,6 +10,7 @@
  *   On a direct visit load the canonical page to avoid opening a second dialog over the first.
  */
 import Link from "next/link";
+import { MoveLink } from "./MoveLink";
 import { Suspense } from "react";
 import { PRIVACY } from "@/lib/wording";
 import { AccountFrame } from "./AccountFrame";
@@ -35,7 +36,7 @@ export function AccountEntry({ mode, searchParams, intercepted = false }: {
         </p>
         <p className="text-body" data-privacy-link>
           What is kept, where and for how long:{" "}
-          <Link href="/privacy" className={LINK}>{PRIVACY}</Link>.
+          <MoveLink href="/privacy" className={LINK}>{PRIVACY}</MoveLink>.
         </p>
       </>}
       <Suspense fallback={null}>

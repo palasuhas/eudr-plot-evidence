@@ -335,19 +335,19 @@ test("the dark theme overrides only tokens the light theme defines", () => {
 
 // --- two checks worth keeping if this project has a scrim and a popover --------------------
 //
-// Both are commented out because they name tokens this project may not have. The reasoning is
-// the transferable part: a scrim's job differs by theme, and a floating surface needs a rim.
+// The scrim check runs since the app has one scrim (2026-11-21); the popover check stays
+// commented out, since this app names no `--shadow-pop`. A scrim's job differs by theme.
 
-// test("the scrim removes the page from consideration, in both themes", () => {
-//   // Light: a bright page has to be darkened a long way, and there is room to.
-//   const ratio = contrast(flat("light", "scrim", "canvas"), flat("light", "canvas"));
-//   assert.ok(ratio >= 2.5, `light: the scrim is ${ratio.toFixed(2)} over the page, under 2.5`);
-//   // Dark: there is nothing to darken. Even a fully opaque black scrim barely moves a near-black
-//   // page, so a contrast floor here would be measuring the page rather than the scrim. The
-//   // question that means something is whether it is near-opaque.
-//   const alpha = parseColour(themes.dark[`${TOKEN_PREFIX}scrim`])[3];
-//   assert.ok(alpha >= 0.6, `dark: the scrim is ${alpha} opaque — it is a wash, not a scrim`);
-// });
+test("the scrim removes the page from consideration, in both themes", () => {
+  // Light: a bright page has to be darkened a long way, and there is room to.
+  const ratio = contrast(flat("light", "scrim", "canvas"), flat("light", "canvas"));
+  assert.ok(ratio >= 2.5, `light: the scrim is ${ratio.toFixed(2)} over the page, under 2.5`);
+  // Dark: there is nothing to darken. Even a fully opaque black scrim barely moves a near-black
+  // page, so a contrast floor here would be measuring the page rather than the scrim. The
+  // question that means something is whether it is near-opaque.
+  const alpha = parseColour(themes.dark[`${TOKEN_PREFIX}scrim`])[3];
+  assert.ok(alpha >= 0.6, `dark: the scrim is ${alpha} opaque — it is a wash, not a scrim`);
+});
 
 // test("the popover floats by a rim, in both themes", () => {
 //   // A darker rim in light and a lighter one in dark — the one edge treatment that flips.

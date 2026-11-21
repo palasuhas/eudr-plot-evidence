@@ -421,13 +421,18 @@ export function PlotLookup() {
             <input name="radius" inputMode="decimal" autoComplete="off" value={radius} onChange={(e) => setRadius(e.target.value)} placeholder="Radius in metres (optional)" className={FIELD} />
           </label>
         )}
+        {/* The app's grey button over the browser's own file input, as on the file check, rather
+          * than the browser's unstyled control and its "No file chosen". */}
         {way === "file" && (
-          <input
-            type="file"
-            aria-label="Choose a plot file to look up"
-            accept=".geojson,.json,.csv,.txt,application/geo+json,application/json,text/csv,text/plain"
-            onChange={(e) => void takeFile(e.target.files?.[0])}
-          />
+          <label className={`${GREY_SM} relative ${styles.filePick}`}>
+            Choose file
+            <input
+              type="file"
+              accept=".geojson,.json,.csv,.txt,application/geo+json,application/json,text/csv,text/plain"
+              onChange={(e) => void takeFile(e.target.files?.[0])}
+              className="absolute inset-0 cursor-pointer opacity-0"
+            />
+          </label>
         )}
         <div className="ml-auto">
           <LookUp since={since} disabled={!("place" in read)} />

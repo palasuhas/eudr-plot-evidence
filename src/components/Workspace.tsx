@@ -70,6 +70,7 @@ import { CloseIcon, FileCheckIcon, GlyphButton, OutlineIcon, PanelIcon, PanelTop
 import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION, TOGGLE_HALF, TOGGLE_OFF, TOGGLE_ON } from "./ui";
 import { Tooltip } from "./Tooltip";
 import { announcer, Busy } from "./Waiting";
+import { morph } from "@/lib/transition";
 import { CLOSE_RESULT, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN, START_HELP_COORDINATES, START_HELP_FILE } from "@/lib/wording";
 import styles from "./LookupWorkspace.module.css";
 import type { Point } from "@/lib/geometry";
@@ -108,6 +109,8 @@ export const useWorkspace = () => useContext(Context);
 
 export function Workspace({ head, children }: { head: ReactNode; children: ReactNode }) {
   const [way, chooseWay] = useState<Way>("coordinates");
+  /* The way shown as chosen, at once, while the layout follows inside the glide (review R3-2). */
+  const [picked, pick] = useState<Way>("coordinates");
   const [view, setView] = useState<"sidebar" | "wide">("sidebar");
   const [pane, setPane] = useState<{ owner: Owner | null; turn: number }>({ owner: null, turn: 0 });
   const [spot, setSpot] = useState<Point | null>(null);
@@ -117,22 +120,50 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
   const start = way !== "draw" && pane.owner === null;
   /* Choosing Coordinates or File upload goes back to the start page: the result on screen is put
    * away, and an answer still on its way no longer opens one. */
+  /* A change that opens the start page into the workspace, or closes it back, glides
+   * (../lib/transition.ts morph); any other change just happens. `heading` is where the page is
+   * going, and `chosen` the way last picked, kept apart from what is drawn, since a glide's change
+   * lands a frame later and a result's claim may run after later renders. While a glide is on its
+   * way, every change goes through one too, so they land in the order made (review R3-3). */
+  const heading = useRef(true);
+  const chosen = useRef<Way>("coordinates");
+  const gliding = useRef(0);
+  const shift = (toStart: boolean, change: () => void, after?: () => void) => {
+    if (heading.current === toStart && !gliding.current) {
+      change();
+      after?.();
+      return;
+    }
+    heading.current = toStart;
+    gliding.current++;
+    morph(change, () => {
+      gliding.current--;
+      after?.();
+    });
+  };
   const setWay = (value: Way) => {
-    chooseWay(value);
-    if (value === "draw") return;
-    asked.current++;
-    setPane(({ turn }) => ({ owner: null, turn: turn + 1 }));
+    pick(value);
+    chosen.current = value;
+    /* An answer still on its way loses its claim at the click, not when the glide lands, so it
+     * cannot open a result in between (review R4-1). */
+    if (value !== "draw") asked.current++;
+    shift(value !== "draw", () => {
+      chooseWay(value);
+      if (value === "draw") return;
+      setPane(({ turn }) => ({ owner: null, turn: turn + 1 }));
+    });
   };
   const setOwner = (owner: Owner | null) => {
-    setPane(({ turn }) => ({ owner, turn: turn + 1 }));
-    if (owner) {
-      // Emptied first, so the same words said twice are heard twice.
-      const line = announcer();
-      line.textContent = "";
-      requestAnimationFrame(() => (line.textContent = RESULT_SHOWN));
-    } else {
-      [...document.querySelectorAll<HTMLElement>("[data-look-up]")].find((button) => button.offsetParent)?.focus();
-    }
+    shift(chosen.current !== "draw" && owner === null, () => setPane(({ turn }) => ({ owner, turn: turn + 1 })), () => {
+      if (owner) {
+        // Emptied first, so the same words said twice are heard twice.
+        const line = announcer();
+        line.textContent = "";
+        requestAnimationFrame(() => (line.textContent = RESULT_SHOWN));
+      } else {
+        [...document.querySelectorAll<HTMLElement>("[data-look-up]")].find((button) => button.offsetParent)?.focus();
+      }
+    });
   };
   const ask = () => {
     const mine = ++asked.current;
@@ -171,7 +202,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
                   aria-label={label}
                   name="way"
                   value={value}
-                  checked={way === value}
+                  checked={picked === value}
                   onChange={() => setWay(value)}
                   className="sr-only"
                 />
@@ -269,7 +300,7 @@ export function Sheet({ pane, onClose, name, closeName, another, children }: { p
       }}
       /* A tap on the backdrop lands on the dialog itself, never on its contents. */
       onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
-      className="mx-0 mt-auto mb-0 hidden max-h-5/6 open:flex w-full max-w-none flex-col rounded-t-panel bg-surface [--fill:var(--color-surface)] [--tile:var(--color-raised)] p-0 text-ink shadow-float backdrop:bg-ink/40"
+      className="mx-0 mt-auto mb-0 hidden max-h-5/6 open:flex w-full max-w-none flex-col rounded-t-panel bg-surface [--fill:var(--color-surface)] [--tile:var(--color-raised)] p-0 text-ink shadow-float"
     >
       {/* The mockup's handle: drawn only, since the sheet closes by its buttons, Escape or a tap above. */}
       <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-outline" />

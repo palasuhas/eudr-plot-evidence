@@ -84,8 +84,7 @@ import {
   plotLabel,
   FILE_NOT_CHECKED,
   NOT_AVAILABLE,
-  plotCount,
-} from "@/lib/wording";
+  plotCount, BUILDING_FILE, CHECKING_FILE } from "@/lib/wording";
 
 
 /* An EU sentence's source line: each page it rests on, by name and section. */
@@ -372,7 +371,7 @@ function ColumnPicker({ columns, since, onBuild }: { columns: Column[]; since: n
         onClick={() => onBuild(choice)}
         className={`${GREY} self-start`}
       >
-        <Busy since={since} idle={BUILD_PLOTS} busy="Building…" />
+        <Busy since={since} idle={BUILD_PLOTS} busy={BUILDING_FILE} />
       </button>
     </section>
   );
@@ -389,6 +388,8 @@ export function FileCheck() {
   const [result, setResult] = useState<{ check: Result; file: unknown; text: string; problems?: RowProblem[] } | null>(null);
   const [sheet, setSheet] = useState<{ columns: Column[]; csv: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /* A refusal from the column picker's button, shown under the picker (review R3-6). */
+  const [buildError, setBuildError] = useState<string | null>(null);
   /* "The file" is open until a result is on screen, then shut; a person can open it again. */
   const [fileOpen, setFileOpen] = useState(true);
 
@@ -400,6 +401,7 @@ export function FileCheck() {
     setResult(null);
     setSheet(null);
     setError(null);
+    setBuildError(null);
     setFileOpen(true);
   }
 
@@ -420,6 +422,7 @@ export function FileCheck() {
     const current = ++revision.current;
     const geoJson = /\.(geojson|json)$/i.test(fileName) || (!/\.csv$/i.test(fileName) && isGeoJson(text));
     setError(null);
+    setBuildError(null);
     setResult(null);
     setSheet(null);
     if (tooLarge(geoJson ? { geojson: text } : { csv: text })) return setError(FILE_TOO_LARGE);
@@ -441,7 +444,7 @@ export function FileCheck() {
 
   async function build(csv: string, choice: Picked) {
     const current = ++revision.current;
-    setError(null);
+    setBuildError(null);
     await run(async () => {
       const sent = await send<Built>("/api/spreadsheet", { csv, choice });
       if (current !== revision.current) return;
@@ -450,7 +453,7 @@ export function FileCheck() {
         setResult({ check, file, text: JSON.stringify(file), problems });
         setFileOpen(false);
       }
-      setError("error" in sent ? sent.error : null);
+      setBuildError("error" in sent ? sent.error : null);
     });
   }
 
@@ -477,18 +480,20 @@ export function FileCheck() {
             className={`${FIELD} font-mono text-13`}
           />
         </label>
+        {/* A refusal sits on the button's row, beside what was pressed, and above it on a phone. */}
         <div className="flex flex-wrap items-center gap-3">
+          {error && (
+            <p role="alert" className={`${ERROR} min-w-0 flex-1 basis-60`}>
+              {error}
+            </p>
+          )}
           <button type="submit" disabled={since !== null || !text.trim()} className={`${FILLED} ml-auto self-start`}>
-            <Busy since={since} idle={CHECK_FILE} busy="Checking…" />
+            <Busy since={since} idle={CHECK_FILE} busy={CHECKING_FILE} />
           </button>
         </div>
       </form>
-      {error && (
-        <p role="alert" className={ERROR}>
-          {error}
-        </p>
-      )}
       {sheet && <ColumnPicker key={sheet.csv} columns={sheet.columns} since={since} onBuild={(choice) => build(sheet.csv, choice)} />}
+      {sheet && buildError && <p role="alert" className={ERROR}>{buildError}</p>}
       </div>
       </details>
       <label className={styles.picker}>

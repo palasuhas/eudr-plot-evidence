@@ -145,7 +145,7 @@ try {
     await go(`${target}/countries/CIV`)
     await page.wait('document.querySelector("[data-country] [data-table=hansen] table")', { timeout: 30_000 })
     assert.ok(await page.run(`['tmf', 'hansen'].every((t) => !!document.querySelector('[data-table=' + t + '] [data-source]'))
-      && document.querySelector('[data-background]').textContent.includes('Background for the country')`), 'a country table has no source, or the background is unlabelled')
+      && document.querySelector('[data-country] > h2')?.textContent === 'Background for the country' && !!document.querySelector('[data-background] [data-source]')`), 'a country table has no source, or the background is unlabelled')
     ok("Côte d'Ivoire's country page: both tables carry their source; the EU's class is labelled background")
 
     // Signed out, the AI buttons say they need an account.

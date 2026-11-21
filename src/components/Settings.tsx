@@ -11,9 +11,10 @@
 import { Suspense, type ReactNode } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { MoveLink } from "./MoveLink";
 import { orUnreachable, signedInUser } from "@/lib/auth";
 import { signInHref } from "@/lib/sign-in-path";
-import { ACCOUNT_UNREACHABLE, MY_PLOTS, PRIVACY } from "@/lib/wording";
+import { ACCOUNT_UNREACHABLE, MY_PLOTS, PRIVACY, READING_SETTINGS } from "@/lib/wording";
 import { AccountFrame } from "./AccountFrame";
 import { UsersIcon } from "./icons";
 import { SignOutButton } from "./SignOutButton";
@@ -21,6 +22,7 @@ import { ChangePassword } from "./ChangePassword";
 import { ThemeChoices } from "./ThemeToggle";
 import { PaletteChoices } from "./PaletteChoices";
 import { GREY_SM } from "./ui";
+import { Loading } from "./Loading";
 
 const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-13";
 const DETAIL = "mt-0.5 text-12 text-muted";
@@ -35,7 +37,7 @@ function Section({ title, children, intercepted }: { title: string; children: Re
 
 export function Settings({ intercepted = false }: { intercepted?: boolean }) {
   return <AccountFrame title="Settings" intercepted={intercepted} compact>
-    <Suspense fallback={<p role="status" className="py-4 text-13 text-muted">Reading settings…</p>}>
+    <Suspense fallback={<Loading>{READING_SETTINGS}</Loading>}>
       <SettingsContent intercepted={intercepted} />
     </Suspense>
   </AccountFrame>;
@@ -68,15 +70,15 @@ async function SettingsContent({ intercepted }: { intercepted: boolean }) {
       <PaletteChoices />
     </Section>
     <Section title="Your data" intercepted={intercepted}>
-      {account && <div className={ROW}><p>Saved plots and results</p><Link href="/plots" className={GREY_SM}>{MY_PLOTS}</Link></div>}
-      <div className={ROW}><p>What Deforest Lens keeps</p><Link href="/privacy" className={GREY_SM}>{PRIVACY}</Link></div>
+      {account && <div className={ROW}><p>Saved plots and results</p><MoveLink href="/plots" className={GREY_SM}>{MY_PLOTS}</MoveLink></div>}
+      <div className={ROW}><p>What Deforest Lens keeps</p><MoveLink href="/privacy" className={GREY_SM}>{PRIVACY}</MoveLink></div>
     </Section>
     {account && <Section title="Account" intercepted={intercepted}>
       <ChangePassword />
       <div className={ROW}><p>End this session</p><SignOutButton className={GREY_SM} /></div>
       <div className={ROW}>
         <div><p>Delete account</p><p className={DETAIL}>Erases your saved plots, files and results.</p></div>
-        <Link href="/account" className={GREY_SM}>Review deletion</Link>
+        <MoveLink href="/account" className={GREY_SM}>Review deletion</MoveLink>
       </div>
     </Section>}
   </>;

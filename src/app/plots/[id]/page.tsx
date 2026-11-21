@@ -36,6 +36,7 @@ import { SavedPlot } from "@/components/SavedPlot";
 import { SavedPane } from "@/components/MyPlots";
 import { PlotsFrame } from "../frame";
 import { ACCOUNT_UNREACHABLE, PLOT_NOT_SAVED, READING_PLOT } from "@/lib/wording";
+import { Loading } from "@/components/Loading";
 
 export const metadata: Metadata = {
   title: "Saved plot · Deforest Lens",
@@ -54,7 +55,7 @@ export default function SavedPlotPage({ params, searchParams }: PageProps<"/plot
       preload={() => void params.then(({ id }) => readPlot(id))}
       pane={
         <SavedPane>
-          <Suspense fallback={<p className="text-body">{READING_PLOT}</p>}>
+          <Suspense fallback={<Loading>{READING_PLOT}</Loading>}>
             <Plot params={params} searchParams={searchParams} />
           </Suspense>
         </SavedPane>

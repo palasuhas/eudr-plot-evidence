@@ -1,6 +1,6 @@
 /** The source catalogue, third-party services and AI disclosures use the readers' own metadata. */
 import type { Metadata } from "next";
-import Link from "next/link";
+import { MoveLink } from "@/components/MoveLink";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { AI_JOBS, AI_SERVICE, NOTHING_KEPT, NOT_YET_READ, SERVICES, SOURCES } from "@/lib/method";
@@ -32,7 +32,7 @@ function Fact({ icon, label, children }: { icon: ReactNode; label: string; child
 export default function Method() {
   return (
     <main id="main" className={`${styles.page} ${styles.methodPage}`}>
-      <header className={styles.methodHeader}>
+      <header className={`${styles.heading} ${styles.methodHeader}`}>
         <h1>Sources and method</h1>
         <p>Explore the maps behind each result and see how a lookup uses your data.</p>
         <nav aria-label="On this page" className={styles.contents}>
@@ -40,8 +40,8 @@ export default function Method() {
         </nav>
       </header>
 
-      <section id="sources" aria-labelledby="source-heading">
-        <h2 id="source-heading" className="sr-only">Data sources</h2>
+      <section id="sources" aria-labelledby="source-heading" className={styles.section}>
+        <h2 id="source-heading" className={styles.subhead}>Data sources</h2>
         {GROUPS.map(({ label, title }) => (
           <section key={label} className={styles.sourceGroup} aria-label={title}>
             <h3>{title}</h3>
@@ -106,7 +106,7 @@ export default function Method() {
           ))}
         </ul>
       </section>
-      <Link href="/lookup" className={LINK}>Back to the lookup</Link>
+      <MoveLink href="/lookup" back className={LINK}>Back to the lookup</MoveLink>
     </main>
   );
 }

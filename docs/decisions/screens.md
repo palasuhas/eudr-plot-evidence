@@ -10,11 +10,44 @@ way and nobody re-argues it from taste.
 - Paper and moss is the default palette. Settings also offers Shell and eucalyptus, Pine and stone and Fog and chalk.
 - Paper and moss alone marks a chosen thing with colour: its green in the sidebar, and the main buttons' aubergine and berry on the lookup's chosen method and drawing tool.
 - Hover, selection and floating layers still step: darker in light mode, lighter in dark mode.
+- Every page title sits at one spot, left-aligned; every move between pages slides; every wait shows one ring and a line.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
 belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Conventions*.
 
 ---
+
+## A message sits where it is met
+
+**Decision.** A refusal or failure sits beside what was pressed or typed: under the lookup's box, on the file check's button row (above the button on a phone), under a dialog's main button, under the result button that failed. A page that waits shows its loading line where its content will start, at the frame's left edge under the title; a button that waits shows its wait inside itself; a page slow to arrive shows a ring beside the theme switch, where the eye goes after a click in the sidebar. The map's own notes (a drawing warning, a file it cannot draw, the forest layer and its loading line) stack in one column in its top-left corner, clear of the zoom buttons, the warning first. A note opened from an information button opens beside the button, inside the window. The lookup's start page and its workspace glide into each other when Draw on map is chosen or a result arrives: the title and the way switch travel to their places and the rest crossfades. The start page's File upload way uses the app's grey "Choose file" button, not the browser's own control.
+
+**Why.** Suhas asked on 21 November 2026 for spinners, failure notes and workflow notes to be placed with thought, to be friendly and accessible, and for the lookup's start page to be reviewed. Odyss's rules: an error stays beside its field, a note takes the free space, and nothing jumps. Before this, three map notes could lie on top of one another in one corner, the file check's refusal sat a row below and across from its button, and the start page swapped for the workspace in one frame.
+
+**What it cost.** The way switch's change now lands a frame after the click, inside the glide, so a browser check must wait for the box rather than type at once. The "How to draw" note still opens over the map's top-right corner, its zoom buttons included, until it is closed.
+
+## Every page title sits at one spot
+
+**Decision.** Every page but the lookup shares one frame and one title: the same width (1280 pixels at most), the same gutter (40 pixels, 24 on a phone), and the title left-aligned at the frame's edge in the 32-pixel size at weight 700, its one line under it. A reading page such as Privacy narrows its text, never its frame. The not-found and error pages use the same frame; the page shown when the whole app fails (`global-error.tsx`) stays centred, since then the frame itself has failed (owner, 2026-11-21, review PR37-14). Section titles are 24 pixels and small titles 17, both at weight 600; Sources and method shows all three levels, its sections parted by hairlines. The lookup's start page stays centred. From the owner's ChatGPT mockups, five things came in: a country's "Background for the country" is said once, in sentence case, above its three tiles, where each tile repeated it in capitals; a map's label is one look everywhere, plain words behind a dot of its map's colour, its figure in that colour, with no pill (owner, 2026-11-21); the country list gives the label and the loss a column each, the loss a bare right-aligned figure in the map's colour; in a figure box the caption keeps the colour; a country's page leads with one figure box under its name, the loss since 2021 large and its label as the caption, as a plot's result leads, and the label sits beside the Hansen table it is read from too (owner's choice of two of three drawn options, 2026-11-21); "View country" is words and an arrow, not a boxed button, and its column lines up with its header; the file check's table takes the app's one table look; the empty and signed-out lines sit under the title at the frame's edge. Smaller things moved into line too: the sign-in's and Settings' close buttons are one shape; the sign-in's title is the 24-pixel size; the file check's panel takes the hairline and the panel's corner, and Choose file the grey button's look; the footer's Sign in and Privacy links look alike; a plot chat's error shows in the error red; and a country row loads its page's frame ahead of a click, so its loading line shows at once.
+
+**Why.** Suhas chose it on 21 November 2026, asking for the app's look to be made consistent with Odyss as the bar and the ChatGPT mockups where they help. Titles came in four sizes and two alignments, so a page sliding in after another moved its title. Odyss tried centring and dropped it because centred titles cannot line up page to page.
+
+**What it cost.** This reverses the centred titles and introductions of [Neutral page and sidebar](#neutral-page-and-sidebar) for every page but the lookup. Sources and method lost its larger title. A country page's text changed: the background heading shows once instead of three times, which `scripts/result-text-browser.mjs`'s saved copy does not know.
+
+## Every move between pages slides
+
+**Decision.** Every link inside the app slides the page as the sidebar did: the page left fades out and the next slides 24 pixels in, from the right going deeper or down the sidebar, from the left coming back. The browser's Back and Forward slide the same way, Back from the left where the browser says which way it went. Opening or closing the sign-in, sign-up or Settings over a page does not slide, and choosing a saved plot in My plots does not either, since the list stays and only the reading pane changes. Links go through one component, `MoveLink`, after Odyss's. The focus ring shows only once the keyboard is in use, so a dialog no longer opens with a ring round its close button or title. Every dialog, the phone's sheet and its drawer share one scrim, without blur.
+
+**Why.** Suhas chose it on 21 November 2026. Only the sidebar slid; every other move swapped the page in one frame, which felt like two apps.
+
+**What it cost.** A move holds the old page for up to one second while the new one comes from the server, as the sidebar's did. Back and Forward slide only in a browser with the Navigation API; elsewhere both slide from the right.
+
+## One loading look: a ring and a line
+
+**Decision.** A page or a part of one that waits for the server shows one block where its content will appear: a small turning ring and one line saying what is being read, such as "Reading your plots…". Nothing shows for the first 0.4 seconds, so a quick answer never flashes it. After 20 seconds the ring goes and the line says the page did not finish loading. Every button that waits uses the one busy look: its words swap for what it is doing after 0.4 seconds, with the ring beside them, and past 3 seconds the seconds count, in a space kept so the button never changes width. Signing in and out, saving, deleting, asking the AI and looking up again now do this too.
+
+**Why.** Suhas chose it on 21 November 2026, from three options: words with a ring, words alone, or grey placeholder shapes. Each page wrote its wait differently, some at another size, and several buttons changed width or said nothing while they worked.
+
+**What it cost.** The ring is the app's first loop, so the motion rules allow a second keyframe, `turn`, and `scripts/motion.test.mjs` names it. Its round is two screen lengths, so no fifth length is written. With reduced motion asked for, the ring stands still.
 
 ## The lookup opens as a start page, with three ways in
 

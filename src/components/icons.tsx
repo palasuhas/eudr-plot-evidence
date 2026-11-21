@@ -52,6 +52,7 @@ function Glyph({ children }: { children: ReactNode }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      data-glyph
       className="size-4 shrink-0"
     >
       {children}

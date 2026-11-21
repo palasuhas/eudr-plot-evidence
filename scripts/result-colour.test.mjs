@@ -152,8 +152,13 @@ test("the outline button's edge is let through in a result, beside an accent lin
 })
 
 test('the result green and red appear on a label and nowhere else in the app', () => {
-  const files = readdirSync(COMPONENTS).filter((f) => /\.tsx?$/.test(f))
-  assert.deepEqual(files.flatMap((f) => resultColourOutsideLabels(f, readFileSync(path.join(COMPONENTS, f), 'utf8'))), [])
+  /* The pages too: the country list draws its own labels (review PR37-2). */
+  const files = ['src/components', 'src/app'].flatMap((dir) =>
+    readdirSync(path.join(ROOT, dir), { recursive: true }).filter((f) => /\.tsx?$/.test(f)).map((f) => path.join(dir, f)))
+  assert.ok(files.some((f) => f.endsWith(path.join('countries', 'page.tsx'))), 'the country list is not read')
+  /* Only a file that names a result colour is split into labels; the rest have nothing to find. */
+  const painted = files.map((f) => [f, readFileSync(path.join(ROOT, f), 'utf8')]).filter(([, text]) => text.match(RESULT_PAINT))
+  assert.deepEqual(painted.flatMap(([f, text]) => resultColourOutsideLabels(f, text)), [])
 })
 
 test('a label may take the result green or red, beside a planted third colour failing', () => {

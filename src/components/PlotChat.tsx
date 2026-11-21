@@ -28,7 +28,7 @@
  * → ../../scripts/plot-chat.test.mjs, ../../scripts/lookup-views-browser.mjs
  */
 
-import Link from "next/link";
+import { MoveLink } from "./MoveLink";
 import { createPortal } from "react-dom";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { MODELS } from "@/lib/ai-models";
@@ -40,7 +40,8 @@ import { AI_ASKING, CHAT_EXPLAIN, SOURCE_NAMES } from "@/lib/wording";
 import { useAccount } from "./Account";
 import { ModelOptions } from "./AiText";
 import { useNarrow } from "./Workspace";
-import { LINK } from "./ui";
+import { ERROR, LINK } from "./ui";
+import { Busy } from "./Waiting";
 import styles from "./PlotChat.module.css";
 
 type Explanation = { label: string; text: string };
@@ -116,10 +117,10 @@ export function PlotChat({ answer, mobileHost }: { answer: PlotAnswer; mobileHos
                   </div>}
                   {account && turn.evidence.notes.length > 0 && !turn.explanation && (
                     <button type="button" data-plot-chat-explain className={styles.explain} disabled={busy} onClick={() => void explain(index)}>
-                      {turn.pending ? AI_ASKING : CHAT_EXPLAIN}
+                      <Busy since={turn.pending} idle={CHAT_EXPLAIN} busy={AI_ASKING} />
                     </button>
                   )}
-                  {turn.error && <p role="alert" className={styles.byline}>{turn.error}</p>}
+                  {turn.error && <p role="alert" className={ERROR}>{turn.error}</p>}
                   {turn.explanation && <div className={styles.explanation}>
                     <p className={styles.byline}>{turn.explanation.label}</p><p>{turn.explanation.text}</p>
                   </div>}
@@ -128,7 +129,7 @@ export function PlotChat({ answer, mobileHost }: { answer: PlotAnswer; mobileHos
             ))}
           </ol>}
       <form className={styles.form} onSubmit={submit}>
-        {!account && <p className={styles.guest}><Link href={signInHref("/lookup")} className={LINK}>Sign in</Link> for AI explanations.</p>}
+        {!account && <p className={styles.guest}><MoveLink href={signInHref("/lookup")} className={LINK}>Sign in</MoveLink> for AI explanations.</p>}
         <div className={styles.composer}>
           <input ref={input} aria-label="Question about this plot" maxLength={600} autoComplete="off" value={draft}
             placeholder={turns.length ? "Ask a follow-up…" : "Ask a question about this plot…"} onChange={event => setDraft(event.target.value)} />

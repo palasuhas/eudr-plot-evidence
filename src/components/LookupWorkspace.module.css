@@ -27,7 +27,7 @@
   padding: clamp(1.25rem, 2vw, 2rem) var(--inset) 0;
 }
 
-.title, .countryHead h1, .countryHead h2 {
+.title {
   color: var(--color-ink);
   font-weight: 750;
   letter-spacing: -.044em;
@@ -35,6 +35,9 @@
 }
 
 .title { font-size: clamp(1.75rem, 2.3vw, 2.15rem); }
+/* As wide as its words, so between the start page and the workspace the title itself travels,
+ * not a full-width box whose text only changes alignment (../lib/transition.ts morph). */
+.title { width: fit-content; max-width: 100%; margin-inline: auto; }
 .description { margin-top: .55rem; font-size: var(--text-15); color: var(--color-body); }
 .ways { min-width: 0; padding: 1rem var(--inset) .75rem; container: ways / inline-size; }
 
@@ -90,7 +93,7 @@
   font-size: .8125rem;
 }
 .workspace [data-look-up] { min-width: 5rem; }
-.workspace [data-look-up] [aria-hidden="true"] { display: none; }
+.workspace [data-look-up] [aria-hidden="true"]:not([data-ring]) { display: none; }
 .workspace :global(.area-strip) :is(input:not([type="file"]), select) { min-height: var(--choice); }
 /* A method's fields, at every width (owner, 2026-11-20): each is one box with its name inside,
  * and the box, the file button and "Look up" share one height, `--row`. So the things on a row
@@ -113,16 +116,15 @@
 .workspace form:global(.area-strip) > label textarea {
   overflow: hidden; line-height: calc(var(--row) - 2px); white-space: nowrap;
 }
-.workspace form:global(.area-strip) input[type="file"] {
-  flex: 0 1 16rem; font-size: var(--text-13); color: var(--color-muted);
+/* Choose file: the grey button (ui.ts GREY_SM) at the row's height. The form draws every other
+ * label in it as a text box, so this one says it is a button again. */
+.workspace form:global(.area-strip) > label.filePick {
+  flex: none; height: var(--row); padding-inline: .75rem;
+  background: transparent; color: var(--color-body); font-size: var(--text-13); font-weight: 500; cursor: pointer;
 }
-.workspace form:global(.area-strip) input[type="file"]::file-selector-button {
-  height: var(--row); margin-right: .6rem; padding-inline: .7rem;
-  border: 1px solid var(--color-line); border-radius: var(--radius-control);
-  background: var(--color-surface); color: var(--color-body);
-  font: inherit; font-weight: 500; cursor: pointer;
-}
-.workspace form:global(.area-strip) input[type="file"]::file-selector-button:hover { border-color: var(--color-outline); }
+/* The hidden input is focused, so the button draws the ring, for the keyboard only (review PR37-5). */
+:global([data-keys]) .filePick:focus-within { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.workspace form:global(.area-strip) > label.filePick:hover { border-color: var(--color-outline); background: var(--color-hover); color: var(--color-ink); }
 .workspace :global(.area-strip) [data-look-up] { height: var(--row); }
 .shortWay { display: none; }
 @container ways (max-width: 40rem) {
@@ -184,7 +186,7 @@
 .workspace:has(.resultPane) .map { margin-right: .75rem; }
 .plotResult { gap: .8rem; }
 .plotSize { font-weight: 600; font-size: var(--text-15); color: var(--color-ink); }
-.countryResult [data-table], .countryResult [data-background] {
+.countryResult [data-table] {
   min-width: 0;
   border: 1px solid var(--color-line);
   padding: clamp(.95rem, 1.4vw, 1.35rem);
@@ -244,7 +246,10 @@
     display: block; width: auto; padding: 0; border: 0; border-radius: 0;
     font-size: var(--text-13); font-weight: 600; line-height: 1.3;
   }
-  .kpi [data-label] span + span { display: none; }
+  .kpi [data-label] [data-hectares] { display: none; }
+  /* In a figure box the label is the figure's caption, in the map's colour, with no dot. */
+  .kpi [data-label] > span { color: inherit; font-size: inherit; font-weight: inherit; }
+  .kpi [data-label] [data-dot] { display: none; }
   /* The source's button sits in its box's corner. Its name is read aloud but not drawn, since
    * the label names the map; where the label cannot, the name is drawn (review R35-W1). */
   .kpi [data-source] { padding: 0; }
@@ -270,18 +275,27 @@
 }
 
 .countryResult { gap: .9rem; }
+/* The country's name as the page's title, its figure box under it (owner, 2026-11-21: every
+ * title at one spot, a country's page leads with one figure box). */
 .countryHead {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: .65rem 1rem;
-  padding: .35rem .1rem .85rem;
+  flex-direction: column;
+  align-items: start;
+  gap: .5rem;
+  padding-bottom: .5rem;
 }
-.countryHead h1 { font-size: clamp(2rem, 2.65vw, 2.65rem); }
-.countryHead h2 { font-size: var(--text-24); }
+/* The country's figure box: a card on the page, as wide as its figure, holding the plot result's
+ * figure and caption styles (.kpi). On screen only: paper prints the label in words, as a plot's
+ * result does (review PR37-4). */
+@media screen {
+  .countryHead .kpi {
+    display: flex; flex-direction: column; width: fit-content; max-width: 100%;
+    padding: .75rem 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+}
 .tables { display: grid; gap: 1rem; }
-.tables h2, .tables h3 { color: var(--color-ink); font-size: var(--text-17); font-weight: 700; }
+.tables h3 { color: var(--color-ink); font-size: var(--text-17); font-weight: 600; }
 .countryResult [data-table] > table { margin-block: .3rem; }
 .countryResult [data-table] [data-source] { margin-top: auto; }
 
@@ -306,7 +320,6 @@ main.workspace {
  * keeps the right edge of the last row. */
 @media (width < 64rem) {
   .workspace :global(.area-strip) label:has(input[inputmode="decimal"]) { flex: 1 1 8.5rem; }
-  .workspace form:global(.area-strip) input[type="file"] { flex: 1 1 10rem; }
 }
 
 @media (width < 768px) {
@@ -396,12 +409,12 @@ main.workspace {
   .workspace .map:has(.drawFooter) { min-height: max(18rem, 40svh); }
 }
 
-.workspace input[type="file"] { min-width:0; max-width:100%; }
 .viewPicker, .summaryStrip { display: none; }
 
 @media screen and (min-width: 64rem) {
   .workspace[data-lookup-view] .head { position: relative; text-align: left; padding: 1.25rem var(--map-inset) .85rem; }
   .workspace[data-lookup-view] .head h1 { padding-inline: 0; }
+  .workspace[data-lookup-view]:not([data-start]) .head h1 { margin-inline: 0; }
   .workspace[data-lookup-view] .head :is(h1,p) { max-width: calc(100% - 12rem); }
   /* The layout switch sits level with the theme switch in the window's corner, far enough left
    * that the theme switch can slide open without covering it. Its look is the theme switch's own,
@@ -455,7 +468,6 @@ main.workspace {
   .workspace form:global(.area-strip) > label { flex: 0 1 11.5rem; }
   .workspace form:global(.area-strip) > label:has(textarea) { flex: 1 1 12rem; }
   .workspace form:global(.area-strip) > label textarea { min-width: 5rem; }
-  .workspace form:global(.area-strip) input[type="file"] { min-width: 6.5rem; }
   .workspace form:global(.area-strip) > div:has(> [data-look-up]) { flex: none; margin-left: 0; }
   .workspace[data-lookup-view="wide"] .map { margin-inline: var(--map-inset); }
   .workspace[data-lookup-view="wide"] .resultPane { width: auto; max-height: none; margin: 0 var(--map-inset) .5rem; }
@@ -591,4 +603,6 @@ main.workspace[data-start] {
 .workspace[data-start] .intake > .radius { flex: 0 1 13rem; }
 /* "Look up" keeps the primary action's own height here, 36 pixels and 44 under a finger. */
 .workspace[data-start] .intake > div:has(> [data-look-up]) { margin-left: auto; }
-.workspace[data-start] .reading { min-height: 1.5rem; padding: .75rem .35rem 0; }
+/* The line under the box starts where the text inside it does: the card's padding and the
+ * text's own. */
+.workspace[data-start] .reading { min-height: 1.5rem; padding: .75rem 1.15rem 0; }

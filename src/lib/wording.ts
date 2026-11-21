@@ -380,6 +380,22 @@ export const SAVED_PLOT = 'Saved plot'
 export const CLOSE_SAVED_PLOT = 'Close the saved plot'
 export const READING_PLOTS = 'Reading your plots…'
 export const READING_PLOT = 'Reading the plot…'
+
+/* A page or a part of one waiting for the server, said in one shared look (../components/Loading.tsx). */
+export const READING_ACCOUNT = 'Reading your account…'
+export const READING_COUNTRIES = 'Reading the country list…'
+export const READING_COUNTRY = 'Reading the country…'
+export const READING_SETTINGS = 'Reading settings…'
+export const LOAD_STALLED = 'This is taking longer than it should. Reload the page to try again.'
+
+/* A button's words while it works (../components/Waiting.tsx). */
+export const SIGNING_IN = 'Signing in…'
+export const CREATING_ACCOUNT = 'Creating account…'
+export const SIGNING_OUT = 'Signing out…'
+export const CHECKING_FILE = 'Checking…'
+export const BUILDING_FILE = 'Building…'
+/* The country list's column heads (../app/countries/page.tsx); the loss in the plot result's own unit. */
+export const COUNTRY_COLUMNS = { country: 'Country', map: 'Hansen map', loss: 'Loss since 2021, ha', eu: 'EU classification (background)' } as const
 export const PLOTS_COLUMNS = { plot: 'Plot', size: 'Size, hectares', last: 'Last looked up', results: 'Saved results' } as const
 
 /* A confirmation the app asks in its own dialog, Cancel first (plan 5, task 6). */
