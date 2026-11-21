@@ -82,7 +82,6 @@ import {
   FILE_TOO_LARGE,
   READ_WITH_AI,
   SWAP_ORDER,
-  CLEAR_SHAPE,
   GFC2020_CREDIT,
   HANSEN_PLOT_WORDS,
   LABEL_PART_NOT_COVERED,
@@ -216,7 +215,7 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
 const unnamed = (text: string) => text === NOT_AVAILABLE || text === LABEL_PART_NOT_COVERED;
 
 /* A tool in use looks chosen, as every chosen thing does (review P5D-5); Paper and moss fills it
- * with the main buttons' colour instead (../app/palettes.css). */
+ * with the logo's rose-to-sage wash instead (../app/palettes.css). */
 const TOOL = `${GREY_SM} ${CHOSEN}`;
 const TOOL_ICONS = { polygon: <OutlineIcon />, pan: <PanIcon />, circle: <CircleIcon />, select: <PointerIcon /> };
 /* The mockup's thin upright rule between the tools, Clear and the note. */
@@ -351,33 +350,36 @@ export function PlotLookup() {
   return (
     <div className="contents">
       <div hidden={way !== "draw"} className={`${STRIP} ${styles.drawStrip}`}>
+        {/* Mockup B's rule before the tools went with their centring: at the row's right end it
+          * stood against the method box instead (owner, 2026-11-21, review PR38-5). */}
         <div className="relative flex flex-wrap items-center gap-2" role="toolbar" aria-label="Drawing tools">
-          {/* Mockup B's rule between the method box and the tools, only where the two share a row.
-            * Hung outside the row, so the tools stay centred (review R33-W6). */}
-          <span aria-hidden="true" className="absolute top-1/2 right-full mr-3 hidden h-5 w-px -translate-y-1/2 bg-line lg:block" />
           <div className={styles.modeTools}>
+            {/* Glyphs only: the tooltip names each, so words beside it said it twice (owner,
+              * 2026-11-21). The name is still read aloud. */}
             {MODES.map(([name, label]) => (
               <Tooltip key={name} text={label}>
                 <button type="button" aria-label={label} aria-pressed={mode === name} disabled={corners.length > 0 && (name === "circle" || name === "select")} onClick={() => setMode(name)} className={TOOL}>
-                  {TOOL_ICONS[name]}<span className={styles.toolLabel}>{label}</span>
+                  {TOOL_ICONS[name]}
                 </button>
               </Tooltip>
             ))}
           </div>
-          {DIVIDER}
-          <Tooltip text="Undo corner">
-            <button type="button" aria-label="Undo corner" disabled={!corners.length && !canReopen} onClick={undoCorner} className={`${BARE} ${styles.clearTool}`}>
-              <UndoIcon /><span className={styles.toolLabel}>Undo corner</span>
-            </button>
-          </Tooltip>
-          <Tooltip text="Clear drawing">
-            <button type="button" aria-label="Clear drawing" disabled={!drawn && !corners.length} onClick={clearDrawing} className={`${BARE} ${styles.clearTool}`}>
-              <EraserIcon />
-              <span className={styles.toolLabel}>{CLEAR_SHAPE}</span>
-            </button>
-          </Tooltip>
-          {DIVIDER}
-          <Note name="How to draw">{MAP_HINT}</Note>
+          {/* The whole toolbar sits at the row's right end; what acts on the drawing follows the
+            * tools' switch, glyphs only, each named by its tooltip (owner, 2026-11-21). */}
+          <div className={styles.drawActions}>
+            <Tooltip text="Undo corner">
+              <button type="button" aria-label="Undo corner" disabled={!corners.length && !canReopen} onClick={undoCorner} className={`${BARE} ${styles.clearTool}`}>
+                <UndoIcon />
+              </button>
+            </Tooltip>
+            <Tooltip text="Clear drawing">
+              <button type="button" aria-label="Clear drawing" disabled={!drawn && !corners.length} onClick={clearDrawing} className={`${BARE} ${styles.clearTool}`}>
+                <EraserIcon />
+              </button>
+            </Tooltip>
+            {DIVIDER}
+            <Note name="How to draw">{MAP_HINT}</Note>
+          </div>
         </div>
       </div>
 
@@ -480,6 +482,26 @@ export function PlotLookup() {
         * kept and only hidden, so where a person panned and zoomed survives a trip to the start
         * page (owner, 2026-11-21, review PR36 L5). */}
       {mapMade && <div hidden={start} className={`area-map relative min-h-80 overflow-hidden ${styles.map}`}>
+        {/* The drawing's count and its button sit above the map, where the tools are (owner,
+          * 2026-11-21), and come before it for the keyboard and a screen reader. */}
+        {way === "draw" && (
+          <div className={styles.drawBar}>
+            <div>
+              <p role="status" className="font-medium">{drawn && !corners.length ? "Boundary ready" : `${corners.length} ${corners.length === 1 ? "corner" : "corners"} placed`}</p>
+              <p data-draw-hint className="text-13 text-muted">
+                <span className="md:hidden">{phoneHint}</span>
+                <span className="hidden md:inline">{hint}</span>
+              </p>
+            </div>
+            {(corners.length > 0 || (!drawn && mode === "polygon")) ? (
+              <button type="button" disabled={corners.length < 3} onClick={() => editor.current?.finish()} className={FILLED}>
+                <FinishIcon /> Finish boundary
+              </button>
+            ) : (
+              <LookUp since={since} disabled={!drawn} onClick={() => drawn && lookUp({ geojson: drawn })} />
+            )}
+          </div>
+        )}
         <PlotMap
           file={"place" in onMap ? onMap.preview : ""}
           /* Only Draw draws: under any other way a click on the map starts nothing (review P5D-2). */
@@ -504,24 +526,6 @@ export function PlotLookup() {
             }
           }}
         />
-        {way === "draw" && (
-          <div className={styles.drawFooter}>
-            <div>
-              <p role="status" className="font-medium">{drawn && !corners.length ? "Boundary ready" : `${corners.length} ${corners.length === 1 ? "corner" : "corners"} placed`}</p>
-              <p data-draw-hint className="text-13 text-muted">
-                <span className="md:hidden">{phoneHint}</span>
-                <span className="hidden md:inline">{hint}</span>
-              </p>
-            </div>
-            {(corners.length > 0 || (!drawn && mode === "polygon")) ? (
-              <button type="button" disabled={corners.length < 3} onClick={() => editor.current?.finish()} className={FILLED}>
-                <FinishIcon /> Finish boundary
-              </button>
-            ) : (
-              <LookUp since={since} disabled={!drawn} onClick={() => drawn && lookUp({ geojson: drawn })} />
-            )}
-          </div>
-        )}
       </div>}
 
       {shown && !choices && (

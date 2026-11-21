@@ -9,10 +9,10 @@
  *
  *   - Applies to every visitor: the default palette's colours replace the older ones too.
  *   - The sidebar repaints its text in its own colours, so a dark pine sidebar keeps light words.
- *   - Paper and moss alone fills a chosen thing with colour (owner, 2026-11-20): the sidebar's
- *     current page with its green, as Mockup B draws it, and the lookup's chosen method and
- *     drawing tool with the aubergine and berry of the app's main buttons. The other three
- *     palettes mark a chosen thing a layer up, as before.
+ *   - Paper and moss alone fills a chosen thing with colour: the sidebar's current page and the
+ *     lookup's chosen method and drawing tool take the logo's rose-to-sage wash (owner,
+ *     2026-11-21, replacing Mockup B's green and the aubergine knobs). The other three palettes
+ *     mark a chosen thing a layer up, as before.
  *   - Paper is untouched: printing keeps the plain print colours.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -43,8 +43,15 @@
     --nav-hover: light-dark(#dfe5dc, #252b27);
     --nav-selected: light-dark(#d5ddd2, #303832);
     --nav-focus: light-dark(#56245d, #f4cbe4);
-    --chosen: light-dark(#1e5f2c, #a8d5b2);
-    --on-chosen: light-dark(#ffffff, #10231a);
+    /* A chosen thing, the sidebar's current page and the lookup's chosen method and drawing tool:
+     * the logo's rose-to-pine run left to right, a
+     * wash in light mode, a step stronger than the first and lighter than the deepest tried, and
+     * a pale glow in dark (owner, 2026-11-21, logo options 4 and 2). */
+    --knob-from: light-dark(#dbbbbf, #e0c3c5);
+    --knob-mid: light-dark(#c6c9c1, #bccdc4);
+    --knob-to: light-dark(#b3d0c2, #a7c0cf);
+    --knob-edge: light-dark(#a7bfb3, #bccdc4);
+    --on-knob: light-dark(#1a362f, #13201c);
   }
 
   [data-palette="eucalyptus"], [data-palette-swatch="eucalyptus"] {
@@ -110,10 +117,18 @@
     --color-result-green: light-dark(#315e2d, #9ed896);
     --color-result-red: light-dark(#9c3528, #ffac91);
     --color-confirm: light-dark(#276340, #7ad79b);
-    --color-gradient-from: light-dark(#803364, #e8b4d9);
-    --color-gradient-to: light-dark(#71325f, #daa7cd);
-    --color-on-gradient: light-dark(#ffffff, #281d29);
+    /* The main button is the same aubergine and berry, white words, in both modes (owner,
+     * 2026-11-21): the pale pink it had in dark mode read as a different button. */
+    --color-gradient-from: #803364;
+    --color-gradient-to: #71325f;
+    --color-on-gradient: #ffffff;
     --background-image-action: linear-gradient(90deg, var(--color-gradient-from), var(--color-gradient-to));
+    /* The second-choice button's edge is the logo's rose to pine, as the chosen things are (owner,
+     * 2026-11-21, secondary option 2), from its second rose stop, since the first is under 3 to 1
+     * on the grey layers; dark mode runs the logo's pale rose to blue-grey. */
+    --color-edge-from: light-dark(#85696d, #e0c3c5);
+    --color-edge-to: light-dark(#294a42, #a7c0cf);
+    --background-image-action-edge: linear-gradient(90deg, var(--color-edge-from), var(--color-edge-to));
   }
 
   /* A pine rail carries light labels even while the reading surface uses dark text. */
@@ -132,18 +147,20 @@
     --brand-signature: url("/brand/night-moss.svg");
   }
 
-  /* Paper and moss: green marks the sidebar's current page and nothing else. */
+  /* Paper and moss: the sidebar's current page takes the same logo wash as the lookup's chosen
+   * method (owner, 2026-11-21, replacing Mockup B's green fill). */
   :root:not([data-palette]) .rail-shell [aria-current="page"] {
-    background-color: var(--chosen);
-    color: var(--on-chosen);
+    background: linear-gradient(90deg, var(--knob-from), var(--knob-mid) 60%, var(--knob-to));
+    color: var(--on-knob);
   }
-  /* The sign-in row's arrow is drawn in the heading green, which is the fill's (review R35-S1). */
+  /* The sign-in row's arrow takes the row's own words colour (review R35-S1). */
   :root:not([data-palette]) .rail-shell [aria-current="page"] .text-muted { color: inherit; }
-  /* The lookup's chosen method and the drawing tool in use take the main buttons' own fill. */
+  /* The lookup's chosen method and the drawing tool in use take the logo's colours, so the main
+   * button's aubergine stays the one strong fill on the page. */
   :root:not([data-palette]) .workspace :is([role="toolbar"] button[aria-pressed="true"], .area-ways label:has(> input:checked)) {
-    border-color: var(--color-gradient-from);
-    background: var(--background-image-action);
-    color: var(--color-on-gradient);
+    border-color: var(--knob-edge);
+    background: linear-gradient(90deg, var(--knob-from), var(--knob-mid) 60%, var(--knob-to));
+    color: var(--on-knob);
   }
 }
 

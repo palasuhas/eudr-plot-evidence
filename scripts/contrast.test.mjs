@@ -294,13 +294,45 @@ for (const scenario of SCENARIOS) {
   });
 }
 
-// Paper and moss fills the sidebar's current page with its green (owner's Mockup B, 2026-11-20).
-// The words on that fill are held to the same floor as any other. Its chosen method and drawing
-// tool take the main button's fill, which every palette's text pairs already hold.
+// Paper and moss fills the sidebar's current page and the lookup's chosen method and drawing tool
+// with the logo's colours (owner, 2026-11-21). Their words clear the floor on every stop.
 for (const mode of ["light", "dark"]) {
-  test(`moss ${mode} palette: the words on the sidebar's green-filled current page clear their floor`, () => {
-    const [fill, words] = ["--chosen", "--on-chosen"].map((name) => parseColour(paletteValue(PALETTE_BASE[name], PALETTE_BASE, mode, {})));
-    assert.ok(contrast(words, fill) >= AA, `${mode}: ${contrast(words, fill).toFixed(2)}`);
+  test(`moss ${mode} palette: the words on the current page, chosen method and tool clear their floor on every stop`, () => {
+    const words = parseColour(paletteValue(PALETTE_BASE["--on-knob"], PALETTE_BASE, mode, {}));
+    for (const stop of ["--knob-from", "--knob-mid", "--knob-to"]) {
+      const fill = parseColour(paletteValue(PALETTE_BASE[stop], PALETTE_BASE, mode, {}));
+      assert.ok(contrast(words, fill) >= AA, `${mode} ${stop}: ${contrast(words, fill).toFixed(2)}`);
+    }
+  });
+}
+
+// The lookup's start box (owner, 2026-11-21, review PR38-10). In dark mode its fill and edge are
+// each palette's card and line mixed toward white, and it stands about 1.2 to 1 off the page (Odyss's
+// is 1.15) with its edge about 2 to 1 against it. Its example text is the faint tier, held to text's
+// 4.5 on the box in both modes (review PR38-3). The mixes and the example's colour are read from the
+// stylesheet, so the check measures what the page paints.
+const LOOKUP_CSS = readFileSync(fileURLToPath(new URL("../src/components/LookupWorkspace.module.css", import.meta.url)), "utf8")
+  .replace(/\/\*[\s\S]*?\*\//g, "");
+const START_BOX = block(LOOKUP_CSS, ".workspace[data-start] .intake {");
+const towardWhite = (name) => {
+  const mix = new RegExp(`color-mix\\(in srgb, var\\(--color-${name}\\), white (\\d+(?:\\.\\d+)?)%\\)`).exec(START_BOX);
+  assert.ok(mix, `the start box no longer mixes its ${name} toward white`);
+  return (theme) => colour(theme, name).slice(0, 3).map((c) => c + (255 - c) * Number(mix[1]) / 100);
+};
+const [boxFill, boxEdge] = [towardWhite("surface"), towardWhite("line")];
+const EXAMPLE = /::placeholder\s*\{[^}]*?color:\s*var\(--color-([a-z-]+)\)/.exec(LOOKUP_CSS)?.[1];
+for (const scenario of SCENARIOS) {
+  const dark = scenario.endsWith("dark");
+  test(`${scenario} palette: the start box's example text clears 4.5${dark ? ", and the box steps off the page" : ""}`, () => {
+    assert.ok(EXAMPLE, "the start box's example takes no palette token");
+    const box = dark ? boxFill(scenario) : colour(scenario, "surface");
+    const example = contrast(colour(scenario, EXAMPLE), box);
+    assert.ok(example >= AA, `example ${example.toFixed(2)}`);
+    if (!dark) return;
+    const step = contrast(box, colour(scenario, "canvas")), edge = contrast(boxEdge(scenario), box);
+    assert.ok(step >= 1.15, `box on the page ${step.toFixed(3)}`);
+    // "About 2": Pine and stone's dark edge is 1.87, the lowest of the four.
+    assert.ok(edge >= 1.8, `edge on the box ${edge.toFixed(2)}`);
   });
 }
 

@@ -10,7 +10,8 @@
  *
  *   - Run after `npm run build`: node scripts/lookup-start-browser.mjs
  *     Give SHOTS=<folder> to keep a screenshot of each state.
- *   - The start page shows three ways, the box and a disabled "Look up", and no map.
+ *   - The start page shows three ways, the box and a disabled "Look up", and no map. A mouse click
+ *     into the box changes nothing around it; the keyboard rings it.
  *   - Typed coordinates are read under the box; text code cannot read keeps "Look up" disabled and
  *     offers the AI, beside the same box made readable.
  *   - "Look up" sends the plot's corners as GeoJSON, opens the map and the result, and keeps the
@@ -95,6 +96,20 @@ await withServer(
         assert.match(start.help, /coordinates/i)
         await shot(page, 'start-coordinates-1440')
         console.log('ok   the start page shows three ways, the box and no map')
+
+        // Clicking into the box with a mouse changes nothing around it, as Odyss's box does; the
+        // keyboard still rings it (owner, 2026-11-21). A real mouse press, so the browser's own
+        // focus-visible rule runs as it does for a person.
+        const frame = `(() => { const c = getComputedStyle(document.querySelector('main[data-start] form[data-intake]')); return JSON.stringify({ border: c.borderTopColor, outline: c.outlineStyle }) })()`
+        const rest = JSON.parse(await page.run(frame))
+        const [x, y] = JSON.parse(await page.run(`(() => { const r = document.querySelector('main[data-start] form[data-intake] textarea').getBoundingClientRect(); return JSON.stringify([r.x + 40, r.y + 20]) })()`))
+        for (const type of ['mousePressed', 'mouseReleased']) await page.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
+        await page.wait(`document.activeElement === document.querySelector('main[data-start] form[data-intake] textarea')`)
+        assert.deepEqual(JSON.parse(await page.run(frame)), rest, 'clicking into the box changed its border or drew a ring')
+        await page.run(`(() => { const box = document.querySelector('main[data-start] form[data-intake] textarea'); box.blur(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })); box.focus() })()`)
+        assert.equal(JSON.parse(await page.run(frame)).outline, 'solid', 'the keyboard does not ring the box')
+        await page.run(`document.activeElement.blur()`)
+        console.log('ok   a mouse click into the box changes nothing around it; the keyboard rings it')
 
         // What the page says it read, and what it will not read.
         await page.run(type('The farm is at -9.9, -63.0'))

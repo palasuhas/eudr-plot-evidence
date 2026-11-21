@@ -127,7 +127,10 @@
 
   --shadow-*: initial;
   --shadow-card: 0 1px 2px rgb(46 30 34 / 0.05), 0 2px 8px rgb(46 30 34 / 0.04);
-  --shadow-float: 0 0 0 1px var(--color-rim), 0 8px 24px rgb(46 30 34 / 0.12);
+  /* A floating layer stands off whatever it covers, a map included: a hard rim, a close shadow
+   * for its edge and a wide soft one for its height (owner, 2026-11-21: the note had no contrast
+   * over the map). Odyss's single 0.12 blur read as flat. */
+  --shadow-float: 0 0 0 1px var(--color-rim), 0 4px 10px rgb(46 30 34 / 0.12), 0 16px 40px rgb(46 30 34 / 0.26);
 
   --default-transition-duration: var(--duration-state);
   --default-transition-timing-function: var(--ease-out);
@@ -200,9 +203,11 @@
     --background-image-action: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-gradient-from), var(--color-gradient-to));
     --background-image-action-edge: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-edge-from), var(--color-edge-to));
     --color-hover: rgb(241 242 240 / 0.06);
-    --color-rim: #484a46;
+    --color-rim: #5a5c57;
     --shadow-card: none;
-    --shadow-float: 0 0 0 1px var(--color-rim);
+    /* Odyss drops the blur in dark mode, but a note over the map sits on a lighter ground than the
+     * page, where a dark shadow does part the two (owner, 2026-11-21). */
+    --shadow-float: 0 0 0 1px var(--color-rim), 0 4px 12px rgb(0 0 0 / 0.55), 0 18px 48px rgb(0 0 0 / 0.75);
     --color-scrim: rgb(0 0 0 / 0.66);
     color-scheme: dark;
   }
@@ -235,9 +240,11 @@
   --background-image-action: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-gradient-from), var(--color-gradient-to));
   --background-image-action-edge: radial-gradient(ellipse 115% 170% at 12% 100%, var(--color-edge-from), var(--color-edge-to));
   --color-hover: rgb(241 242 240 / 0.06);
-  --color-rim: #484a46;
+  --color-rim: #5a5c57;
   --shadow-card: none;
-  --shadow-float: 0 0 0 1px var(--color-rim);
+  /* Odyss drops the blur in dark mode, but a note over the map sits on a lighter ground than the
+   * page, where a dark shadow does part the two (owner, 2026-11-21). */
+  --shadow-float: 0 0 0 1px var(--color-rim), 0 4px 12px rgb(0 0 0 / 0.55), 0 18px 48px rgb(0 0 0 / 0.75);
   --color-scrim: rgb(0 0 0 / 0.66);
   color-scheme: dark;
 }
@@ -484,7 +491,8 @@ html:is([data-motion="forward"], [data-motion="backward"]) [data-pane] .animate-
 }
 /* The lookup's start page opening into its workspace and back (transition.ts morph): its title
  * and its way switch glide to their new places on the travel curve, and the rest of the page
- * crossfades, the old quickly, the new over the entrance length. */
+ * crossfades, the old over the entrance length, the new over the whole glide, so the page settles
+ * as the title lands (owner, 2026-11-21: the exit and entrance lengths read as too fast). */
 html[data-motion="morph"] [data-pane] .area-head h1 {
   view-transition-name: lookup-title;
 }
@@ -495,10 +503,10 @@ html[data-motion="morph"]::view-transition-group(*) {
   animation-timing-function: var(--ease-travel);
 }
 html[data-motion="morph"]::view-transition-old(pane) {
-  animation-duration: var(--duration-exit);
+  animation-duration: var(--duration-enter);
 }
 html[data-motion="morph"]::view-transition-new(pane) {
-  animation-duration: var(--duration-enter);
+  animation-duration: var(--duration-screen);
 }
 /* The theme: the whole screen crossfades over the screen length. */
 html[data-motion="theme"]::view-transition-old(*),

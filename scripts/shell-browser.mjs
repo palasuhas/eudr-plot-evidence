@@ -68,12 +68,20 @@ async function checkDrawingToolbar(page, base) {
       const controls = [...bar.querySelectorAll('button')]
       const boxes = controls.map(b => b.getBoundingClientRect())
       return { names: controls.map(b => b.getAttribute('aria-label')),
-        hasLabels: bar.querySelector('[aria-pressed] span').getClientRects().length > 0,
+        glyphsOnly: controls.every(b => !b.textContent.trim()),
+        // The toolbar sits at its row's right end: the note ends at the strip's inner right edge
+        // (owner, 2026-11-21). Measured against the strip, not the toolbar itself (review PR38-9).
+        atEnds: (() => { const strip = bar.parentElement, r = strip.getBoundingClientRect()
+          return Math.abs(r.right - parseFloat(getComputedStyle(strip).paddingRight) - boxes.at(-1).right) <= 6 })(),
         sameLine: boxes.every(r => r.top < boxes[0].bottom && r.bottom > boxes[0].top),
-        fits: boxes.every(r => r.left >= 0 && r.right <= innerWidth && r.width >= 32 && r.height >= (innerWidth >= 1024 ? 24 : 32)) }
+        // The switch's knobs are the way switch's size, 28 with a mouse (owner, 2026-11-21);
+        // Undo, Clear and the note keep 32 below 1024. Both clear WCAG's 24.
+        fits: controls.every((b, i) => { const r = boxes[i], least = b.hasAttribute('aria-pressed') ? 28 : 32
+          return r.left >= 0 && r.right <= innerWidth && r.width >= least && r.height >= (innerWidth >= 1024 ? 24 : least) }) }
     })()`)
     assert.deepEqual(layout.names, ['Draw an outline', 'Pan map', 'Drop a circle', 'Move or reshape', 'Undo corner', 'Clear drawing', 'How to draw'])
-    assert.equal(layout.hasLabels, width === 1440, `drawing labels at ${width}px`)
+    assert.ok(layout.glyphsOnly, `the drawing tools, Undo and Clear show glyphs only at ${width}px`)
+    assert.ok(layout.atEnds, `the toolbar sits at its row's right end at ${width}px`)
     assert.ok(layout.sameLine && layout.fits, `drawing actions fit one row at ${width}px: ${JSON.stringify(layout)}`)
     if (width === 320) {
       await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
@@ -105,7 +113,7 @@ async function checkDrawingToolbar(page, base) {
       await page.wait(`document.querySelector('[aria-label="Move or reshape"]').getAttribute('aria-pressed') === 'true'`)
     }
   }
-  console.log('ok   drawing actions fit one row from 320 through 1440px; touch and keyboard select the labeled tools')
+  console.log('ok   drawing toolbar at the right end of its row, glyphs only, on one row from 320 through 1440px; touch and keyboard select the named tools')
 }
 
 

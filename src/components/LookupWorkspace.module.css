@@ -45,10 +45,11 @@
  * switch, which ./ThemeToggle.tsx copies (owner, 2026-11-21). A grey track with a hairline, and
  * the chosen choice raised on it as a knob a layer up with a soft shadow. A choice not chosen is
  * muted words on the bare track, and a hover only darkens its words, as Odyss's switch does
- * (ui.ts TOGGLE_OFF). Odyss's sizes: the switch is 32 pixels tall, as every control in a card or a
- * toolbar is; the knob is 26 inside a 1-pixel hairline and a 2-pixel gap; corners 9 outside and 7
- * inside, the outside less the gap. Under a finger the knob grows to the touch size and the track
- * with it. In Paper and moss the knob takes the main buttons' fill (../app/palettes.css). */
+ * (ui.ts TOGGLE_OFF). The switch is 34 pixels tall, between Odyss's 32 and the 38 the drawing
+ * tools had grown to (owner, 2026-11-21): the knob is 28 inside a 1-pixel hairline and a 2-pixel
+ * gap; corners 9 outside and 7 inside, the outside less the gap. The drawing tools are glyphs
+ * only, so their knobs are square. Under a finger the knob grows to the touch size and the track
+ * with it. In Paper and moss the knob takes the logo's rose-to-sage wash (../app/palettes.css). */
 .switcher, .modeTools {
   display: inline-flex;
   flex-wrap: nowrap;
@@ -62,8 +63,8 @@
 /* A block, not inline, so its auto margins centre it on the start page. */
 .switcher { display: flex; justify-content: center; width: fit-content; max-width: 100%; margin-inline: auto; }
 .workspace :is(.switcher label, .modeTools button) {
-  height: calc(var(--choice) - 6px);
-  min-width: calc(var(--choice) - 6px);
+  height: calc(var(--choice) - 4px);
+  min-width: calc(var(--choice) - 4px);
   min-height: 0;
   justify-content: center;
   gap: .35rem;
@@ -83,11 +84,12 @@
   background: var(--color-overlay); color: var(--color-ink); font-weight: 500; box-shadow: var(--shadow-card);
 }
 .workspace .modeTools button:disabled { color: var(--color-faint); }
+.workspace .modeTools button { width: calc(var(--choice) - 4px); padding: 0; }
 .workspace :global(.area-strip) { padding: 0 var(--inset); align-items: center; gap: .5rem; }
 .workspace :global(.area-strip) [role="toolbar"] { align-self: center; gap: .5rem; }
-.workspace [role="toolbar"] button { height: var(--tool); min-width: var(--choice); font-size: .8125rem; }
+.workspace [role="toolbar"] button:not([aria-pressed]) { height: var(--tool); min-width: var(--choice); font-size: .8125rem; }
 .workspace [role="toolbar"] svg, .switcher svg { width: .875rem; height: .875rem; }
-.workspace [data-look-up], .drawFooter button {
+.workspace [data-look-up], .drawBar button {
   height: var(--action);
   padding-inline: .75rem;
   font-size: .8125rem;
@@ -138,9 +140,9 @@
 .workspace :global(.area-status)[role="alert"] { padding-inline: var(--inset); }
 .statusSpace { min-height: 1.45rem; }
 
-/* The map is its own rounded frame; the drawing footer is a plain row under it (Mockup B). */
+/* The map is its own rounded frame; under Draw on map the drawing bar is a plain row above it. */
 .map { margin: 0 var(--map-inset) var(--map-inset); }
-.map > div:first-child {
+.map > div:not(.drawBar) {
   overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
@@ -330,7 +332,7 @@ main.workspace {
   .ways { padding-block: .6rem .45rem; }
   .workspace :global(.area-strip) [role="toolbar"] { gap: .35rem; }
   .statusSpace { min-height: .5rem; }
-  .map > div { position: absolute; inset: 0; }
+  .map > div:not(.drawBar) { position: absolute; inset: 0; }
   .hint { max-width: calc(100% - 1.4rem); left: .7rem; bottom: 3.35rem; padding: .55rem .75rem; }
   .countryResult { gap: .75rem; }
 }
@@ -343,39 +345,39 @@ main.workspace {
 
 /* The preview pane can be narrow even on a desktop. Measure the drawing strip
  * itself so the map gains the same room as it does on a phone. */
-.drawStrip { container: drawing / inline-size; justify-content: center; }
+.drawStrip { container: drawing / inline-size; }
 .workspace:has(.resultPane) .drawStrip {
   grid-column: 1;
   margin-inline: var(--map-inset) .75rem;
 }
-.drawStrip [role="toolbar"] { justify-content: center; }
+/* The toolbar fills its row and sits at its right end: the tools' switch, then Undo, Clear and the
+ * note (owner, 2026-11-21). Undo and Clear are Odyss's glyph buttons at every width, a square with
+ * the hover grey; their tooltips name them. */
+.drawStrip [role="toolbar"] { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
+.drawActions { display: flex; align-items: center; gap: .25rem; }
+.workspace .drawStrip [role="toolbar"] .clearTool {
+  width: var(--choice); height: var(--choice); padding: 0; justify-content: center; border-radius: var(--radius-control);
+}
+.workspace .clearTool:not(:disabled):hover { background: var(--color-hover); text-decoration: none; }
+.workspace .clearTool:disabled { color: var(--color-faint); }
 
-/* Narrower, the tools keep their glyphs only: each knob is a square, and Undo and Clear are
- * Odyss's glyph buttons, a square at the switch's height with the hover grey. */
 @container drawing (max-width: 49rem) {
-  .toolLabel { display: none; }
-  .workspace .drawStrip [role="toolbar"] button { height: var(--choice); }
+  .workspace .drawStrip [role="toolbar"] button:not([aria-pressed]) { height: var(--choice); }
   .workspace .drawStrip [role="toolbar"] { flex-wrap: nowrap; gap: .25rem; }
-  .drawStrip [role="toolbar"] > span[aria-hidden] { display: none; }
-  .workspace .modeTools button { width: calc(var(--choice) - 6px); padding: 0; }
-  .workspace .clearTool { width: var(--choice); height: var(--choice); justify-content: center; border-radius: var(--radius-control); }
-  .workspace .clearTool:not(:disabled):hover { background: var(--color-hover); text-decoration: none; }
-  .workspace .clearTool:disabled { color: var(--color-faint); }
+  .drawActions > span[aria-hidden] { display: none; }
 }
 
 @media (max-width: 26rem) {
   .workspace .drawStrip { padding-inline: .7rem; column-gap: .375rem; }
 }
 @container drawing (max-width: 22rem) {
-  .workspace .drawStrip [role="toolbar"] { flex-wrap: wrap; gap: 1px; }
+  .workspace .drawStrip [role="toolbar"], .drawActions { flex-wrap: wrap; gap: 1px; }
 }
 /* Touch targets grow in the layout, so their hit areas never overlap. */
 @media (pointer: coarse) {
   .workspace { --tool: var(--control-touch); --choice: var(--control-touch); --action: var(--control-touch); --row: var(--control-touch); }
   .workspace :is(.switcher label, .modeTools button) { height: var(--choice); min-width: var(--choice); }
-  @container drawing (max-width: 49rem) {
-    .workspace .modeTools button { width: var(--choice); }
-  }
+  .workspace .modeTools button { width: var(--choice); }
   .viewPicker label { min-width: var(--choice); min-height: var(--choice); }
   @media (width <= 22rem) {
     .workspace .drawStrip { padding-inline: .25rem; }
@@ -387,26 +389,26 @@ main.workspace {
   }
 }
 
-.workspace .map:has(.drawFooter) { display: flex; flex-direction: column; }
-.workspace .map:has(.drawFooter) > div:first-child { position: relative; inset: auto; flex: 1; min-height: 0; }
-.workspace .map:has(.drawFooter) [data-plot-map] { min-height: 0; }
-.workspace .drawFooter {
-  position: static;
+.workspace .map:has(.drawBar) { display: flex; flex-direction: column; }
+.workspace .map:has(.drawBar) > div:not(.drawBar) { position: relative; inset: auto; flex: 1; min-height: 0; }
+.workspace .map:has(.drawBar) [data-plot-map] { min-height: 0; }
+.workspace .drawBar {
   flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: .5rem 1rem;
-  padding: .7rem .75rem .75rem;
-  border-bottom: 1px solid var(--color-line);
+  /* The map's frame clips what spills from it, so the bar keeps room above its button for the
+   * keyboard's 4-pixel ring, the 44-pixel button under a finger included (review PR38-1). */
+  padding: .35rem .75rem .65rem;
 }
-.drawFooter > div { flex: 1 1 16rem; }
-.drawFooter button { display: inline-flex; align-items: center; gap: .45rem; }
+.drawBar > div { flex: 1 1 16rem; }
+.drawBar button { display: inline-flex; align-items: center; gap: .45rem; }
 
 
 @media (width < 768px) {
-  .workspace .map:has(.drawFooter) { min-height: max(18rem, 40svh); }
+  .workspace .map:has(.drawBar) { min-height: max(18rem, 40svh); }
 }
 
 .viewPicker, .summaryStrip { display: none; }
@@ -450,10 +452,12 @@ main.workspace {
     .workspace:not([data-start]) .shortWay { display: inline; }
   }
   .workspace :global(.area-strip) { padding-inline: .65rem var(--map-inset); }
-  /* Centred with its tool names, as PR #32 set it (owner, 2026-11-20, review R33-W6). In the
-   * sidebar layout the strip stops at the map's edge, so a result pane never pulls it past the map. */
-  main.workspace[data-lookup-view] .drawStrip { grid-area: strip; justify-content: center; margin: 0; }
-  .workspace .drawStrip button { min-height: var(--choice); }
+  /* The toolbar runs the strip's width and sits at its right end (owner, 2026-11-21, replacing
+   * PR #32's centring). In the sidebar layout the strip stops at the
+   * map's edge, so a result pane never pulls it past the map. */
+  main.workspace[data-lookup-view] .drawStrip { grid-area: strip; margin: 0; }
+  /* Undo, Clear and the note only: the switch's knobs keep the switch's size. */
+  .workspace .drawStrip button:not([aria-pressed]) { min-height: var(--choice); }
 
   /* On a desktop every method is one row beside the method box, at that box's height, so the
    * map starts at the same place under all five. A form's row runs on above the result pane,
@@ -583,12 +587,21 @@ main.workspace[data-start] {
 .workspace[data-start] .intake {
   flex-wrap: wrap; align-items: center; gap: .6rem;
   padding: .9rem .9rem .8rem;
-  border: 1px solid var(--color-line); border-radius: 1.1rem;
-  background: var(--color-surface); box-shadow: var(--shadow-card);
+  /* In dark mode the box stands a step off the page and its edge a step brighter, as Odyss's
+   * does: about 1.2 to 1 for the fill (Odyss's is 1.15) and 2 to 1 for the edge against it
+   * (owner, 2026-11-21). Mixed from each palette's own card and line, so every palette follows;
+   * scripts/contrast.test.mjs holds both (review PR38-10). */
+  border: 1px solid light-dark(var(--color-line), color-mix(in srgb, var(--color-line), white 8%));
+  border-radius: 1.1rem;
+  background: light-dark(var(--color-surface), color-mix(in srgb, var(--color-surface), white 2%));
+  box-shadow: var(--shadow-card);
 }
-/* The card is the box: the text's own frame and name are not drawn, and the card takes the ring. */
-.workspace[data-start] .intake:has(textarea:focus-visible) {
-  border-color: var(--color-accent); outline: 2px solid var(--color-accent); outline-offset: 2px;
+/* The card is the box: the text's own frame and name are not drawn. Clicking into it changes
+ * nothing around it but the cursor, as Odyss's box does (owner, 2026-11-21); the ring shows only
+ * while the keyboard is in use (globals.css `data-keys`). `:focus-visible` alone rings a text box
+ * clicked with a mouse. */
+:global([data-keys]) .workspace[data-start] .intake:has(textarea:focus-visible) {
+  outline: 2px solid var(--color-accent); outline-offset: 2px;
 }
 .workspace[data-start] .intake > label:has(textarea) {
   flex: 1 1 100%; flex-direction: column; align-items: stretch; height: auto; padding: 0;
@@ -599,6 +612,15 @@ main.workspace[data-start] {
   /* Five lines tall, measured in the text's own size, so the five-line example never scrolls. */
   flex: none; width: 100%; height: calc(5 * 1.55em + .5rem); padding: .15rem .25rem; overflow: auto;
   font-size: var(--text-15); line-height: 1.55; white-space: pre-wrap;
+  /* The text reads as the help line above it: its colour, and figures of their own width rather
+   * than the table figures set on the whole page (owner, 2026-11-21). */
+  color: var(--color-body); font-variant-numeric: normal;
+}
+/* The example sits back: smaller, in the faint tier, which clears WCAG's 4.5 to 1 for text on
+ * every palette (owner, 2026-11-21, review PR38-3, raising Odyss's 3 to 1). */
+.workspace[data-start] form.intake > label textarea::placeholder {
+  font-size: var(--text-13);
+  color: var(--color-faint);
 }
 .workspace[data-start] .intake > .radius { flex: 0 1 13rem; }
 /* "Look up" keeps the primary action's own height here, 36 pixels and 44 under a finger. */

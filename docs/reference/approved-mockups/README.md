@@ -26,7 +26,7 @@ The lookup offers a switch between the sidebar and wide-map views.
 
 ![Two mock-ups of the lookup page. Mockup A, "Refined and familiar", keeps the sage sidebar. Mockup B, "Spacious and focused", has a pale sidebar, a white page and a green fill on the current page.](lookup-comparison-2026-11-20.png)
 
-Suhas chose Mockup B the same day. It became the default palette, Paper and moss. Three things were then decided against the picture: the layout switch is two icons in the theme switch's design, a selected control is aubergine and berry while green stays in the sidebar, and the method box keeps a border dark enough to read. [The decision](../../decisions/screens.md#the-lighter-lookup-and-paper-and-moss-as-the-default)
+Suhas chose Mockup B the same day. It became the default palette, Paper and moss. Three things were then decided against the picture: the layout switch is two icons in the theme switch's design, a selected control is aubergine and berry while green stays in the sidebar, and the method box keeps a border dark enough to read. On 21 November the owner replaced the aubergine knobs and the sidebar's green with the logo's rose-to-sage wash for every chosen thing. [The decision](../../decisions/screens.md#the-lighter-lookup-and-paper-and-moss-as-the-default)
 
 ## Appearance in Settings
 

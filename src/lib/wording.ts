@@ -110,7 +110,6 @@ export const MAP_HINT =
 export const DRAW_OUTLINE = 'Draw an outline'
 export const DRAW_CIRCLE = 'Drop a circle'
 export const EDIT_SHAPE = 'Move or reshape'
-export const CLEAR_SHAPE = 'Clear'
 /* The one button on the lookup page, the same words for every way in (plan 5, task 4). */
 export const LOOK_UP = 'Look up'
 export const LOOKING_UP = 'Looking up…'

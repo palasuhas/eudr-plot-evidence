@@ -13,7 +13,8 @@
  *   - A note and the dialog arrive over 240 and leave over 160; the drawer and sheet travel 480.
  *   - A link inside a page, a back link, the browser's Back and Forward and the phone drawer slide
  *     too; opening the sign-in does not.
- *   - The lookup's start page glides into its workspace and back.
+ *   - The lookup's start page glides into its workspace and back, the rest of the page fading out
+ *     over 240 ms and in over 480.
  *   - A slow page, made by holding the server's answers back: the loading block shows, or the old
  *     page stays with no slide played on it and the corner ring turns until the new one lands.
  *   - With reduced motion asked for, no page transition starts and every length is 0.01 ms.
@@ -159,10 +160,14 @@ await withServer(
         assert.equal(open.motion, 'morph', 'choosing Draw on map does not glide')
         assert.equal(pick(open, '::view-transition-group(lookup-title)')?.length, 480, 'the title does not glide over 480')
         assert.ok(pick(open, '::view-transition-group(lookup-ways)'), 'the way switch does not glide')
+        // The rest fades slower than a page change, the old over 240 and the new over the whole
+        // glide (owner, 2026-11-21: 160 and 240 read as too fast).
+        assert.equal(pick(open, '::view-transition-old(pane)')?.length, 240, 'the start page does not fade out over 240')
+        assert.equal(pick(open, '::view-transition-new(pane)')?.length, 480, 'the workspace does not fade in over 480')
         const back = await page.run(watch(way('Coordinates')))
         await page.wait(`document.querySelector('main[data-start]') && !document.documentElement.dataset.motion`, { timeout: 5000 })
         assert.equal(back.motion, 'morph', 'going back to the start page does not glide')
-        console.log('ok   the lookup start page glides into the workspace and back: title and switch over 480')
+        console.log('ok   the lookup start page glides into the workspace and back: title and switch over 480, the rest fading over 240 and 480')
 
         // Two forward navigations can overlap before either snapshot has finished.
         await page.run(`${rail('Check a plot file')}; ${rail('Country overview')}`)
