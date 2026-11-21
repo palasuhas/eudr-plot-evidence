@@ -253,10 +253,10 @@ Waiting on the owner:
   until plan 7's task 6.
 - From plan 1, settled by the owner on 2026-11-19: Vercel's free plan is fine, and the code goes to
   the owner's submission repo, `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`, on the owner's word.
-  **Last submitted 2026-11-20** from `main` as of the commit that changed this line, with its whole
-  history, merged with the submission repo's own `CAP_afa.md`; it holds every PR merged by
-  then, up to #35. The README's screenshot is the redesigned lookup, light mode, from a local build of that `main`. A resubmit merges the latest `main` on top, never a force-push. The third-party PDFs and handbooks go too (owner,
-  2026-11-19). The README now maps the work to the brief's Case 2 steps and evaluation criteria.
+  **Last submitted 2026-11-21** from `main` as of the commit that changed this line, with its whole
+  history, merged on top of the submission repo's own history and its `CAP_afa.md`; it holds every
+  PR merged by then, up to #38. The README's screenshot is the lookup under Draw on map, light mode, from a local build of `542e4e4`. A resubmit merges the latest `main` on top, never a force-push. The third-party PDFs and handbooks go too (owner,
+  2026-11-19). The README maps the work to the brief's Case 2 steps and evaluation criteria, and explains the folders.
 - Left from PR #14's review: the rail's Sign in link returns to a saved plot's newest result, not the
   one open (CR14-1); three places still send JSON by hand rather than through `post` (PR14-6).
 - Plan 3's PR review left optional tidy-ups (RV3-4, 7, 8, 10, 12, 14, CR-6), listed in its task list.
