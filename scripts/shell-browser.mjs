@@ -58,6 +58,9 @@ async function checkTooltip(page, selector) {
 
 async function checkDrawingToolbar(page, base) {
   await page.go(`${base}/lookup`)
+  // The page opens as a start page with no map or drawing tools; Draw on map opens both.
+  await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
+  await page.wait(`document.querySelector('main:not([data-start]) [aria-label="Drawing tools"]')?.offsetParent`)
   for (const width of [320, 390, 694, 900, 1440]) {
     await page.resize(width, 844)
     const layout = await page.run(`(() => {
@@ -109,6 +112,8 @@ async function checkDrawingToolbar(page, base) {
 async function checkSidebar(page, base, key) {
   await page.resize(1440, 900)
   await page.go(`${base}/lookup`)
+  // The start page has no map; Draw on map opens it.
+  await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
   const canvas = 'document.querySelector("[data-plot-map] canvas")'
   await page.wait(canvas)
   const original = await page.run(`${canvas}.getBoundingClientRect().width`)

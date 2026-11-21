@@ -503,3 +503,33 @@ Measured source material is held to the same standard. The theme and type refere
 
 **Cost.** More questions, and sometimes a build that is deliberately wrong in a way the user has to
 resolve before it can be right.
+
+## The AI may point at coordinates in a person's own text
+
+**Decision.** One AI job is sent a person's own words and may see where a plot is: "Read with AI" on
+the lookup page. It shows only where the app's own reader could not read what was pasted or dropped,
+and nothing is sent until the person presses it. The AI answers by pointing: for each coordinate it
+copies the numbers as they are written, with a compass direction where the text gives one. Code
+keeps a number only if it finds it written in the person's text with its own sign, and a direction
+only if the text writes it beside that number, as N, S, E or W or the English word. It works out any
+minutes and seconds itself, and drops the whole answer if one number or direction fails. A number
+that touches a decimal comma is not taken as a whole number (owner, 2026-11-21, after review PR36). The page then shows what was read, and the
+person looks it up or not. It is for signed-in people, inside the same daily limit as the other AI
+buttons. Every other AI job is as before: it rewords what code found, and is never sent a location.
+
+**Why.** Suhas asked on 21 November 2026 for a box that takes whatever people paste, with code
+reading first and the AI stepping in only when needed, and chose this shape from three in the
+question panel. The two rules it bends exist for one reason each
+([plan 4](../plans/4-finish/finish.md#what-the-ai-is-sent-and-why-never-a-location)): the AI must
+not invent a figure, and a plot's location must not leave without the person choosing. Both reasons
+still hold here. The AI supplies no number of its own, since a number not in the text is refused,
+and the text leaves only on a button press, with the privacy page and the method page saying so.
+Asking by itself whenever code failed was the third shape offered, and was turned down because it
+would send a person's text without their choosing.
+
+**Cost.** The sentence "the AI never sees where a plot is" is no longer true of the whole app, and
+three places had to say so: `CLAUDE.md`, the privacy page and the method page. Code cannot check a
+direction the AI read from a word such as "south", only that the number beside it is in the text, so
+the line under the box is the last check and it is the person's. With a decimal comma, the first
+half of "52,52" passes as a whole number. A text over 6,000 characters is not sent. Not yet tried
+with a real model: the checks in `scripts/ai.test.mjs` answer with recorded text.

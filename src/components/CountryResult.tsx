@@ -3,37 +3,32 @@
 /**
  * PURPOSE
  *
- *   The form for a country name, and the background under it: how the EU's list classes the
- *   country, and two public datasets' yearly forest figures side by side, each named. None of it
- *   is about a plot, and each line says so.
+ *   A country's background: how the EU's list classes the country, and two public datasets'
+ *   yearly forest figures side by side, each named. None of it is about a plot, and each line
+ *   says so.
  *
  * SUMMARY
  *
- *   - Sends only the name typed; the server matches it and answers.
- *   - A name the server does not recognise is shown in the server's own words.
+ *   - Shown on a country's own page, reached from Country overview. The lookup page no longer
+ *     has a country form (owner, 2026-11-21).
  *   - A dataset with no figures for the country reads "Not available".
- *   - Laid out from the mockup of plan 6, task 5: the result takes the map's place at full width,
- *     the background in its own tile, then one tile per dataset, side by side from 1024 wide,
- *     each with its table and its source line under it.
+ *   - Laid out from the mockup of plan 6, task 5: the background in its own tile, then one tile
+ *     per dataset, side by side from 1024 wide, each with its table and its source line under it.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   CountryAnswer is imported as a type only, so the country data never reaches the browser.
  *   Every figure and source name comes in the server's answer, formatted here.
  *
- * → ../lib/countries.ts, ../lib/wording.ts, ./PointLookup.tsx
+ * → ../lib/countries.ts, ../lib/wording.ts, ../app/countries/[code]/page.tsx
  */
-import { FIELD, LABEL, STATUS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
+import { TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
 import { ChartIcon, GlobeIcon, TreeIcon } from "@/components/icons";
-import { LookUp, keepTyped, useWorkspace } from "@/components/Workspace";
-import { useState } from "react";
-import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import { ResultLabel } from "@/components/ResultLabel";
 import { resultLabels } from "@/lib/labels";
 import { Source, TileHead } from "@/components/Source";
 import type { CountryAnswer } from "@/lib/countries";
-import { send } from "@/lib/send";
 import styles from "./LookupWorkspace.module.css";
 import {
   BACKGROUND_LABEL,
@@ -45,49 +40,6 @@ import {
 } from "@/lib/wording";
 
 const hectares = (n: number) => n.toLocaleString("en");
-
-export function CountryLookup() {
-  const { way, ask, owner } = useWorkspace();
-  const { since, run } = useWaiting();
-  const [answer, setAnswer] = useState<CountryAnswer | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  async function submit(form: FormData) {
-    setError(null);
-    const claim = ask();
-    await run(async () => {
-      const sent = await send<CountryAnswer>("/api/country", { country: form.get("country") });
-      setAnswer("answer" in sent ? sent.answer : null);
-      setError("error" in sent ? sent.error : null);
-      if ("answer" in sent) claim("country");
-    });
-  }
-
-
-  return (
-    <div className="contents">
-      {/* A country needs no map, so the form and its result take the map's place, at its full
-       * width, as the mockup draws it (plan 6, task 5). */}
-      <form hidden={way !== "country"} onSubmit={(event) => keepTyped(event, submit)} className={STRIP}>
-        <label className={`${LABEL} ${styles.countryField}`}>
-          Country
-          <input name="country" autoComplete="off" required placeholder="Côte d'Ivoire" className={FIELD} />
-        </label>
-        <div className="ml-auto"><LookUp since={since} /></div>
-      </form>
-      <div hidden={way !== "country"} className={`area-map min-h-0 overflow-y-auto ${styles.countryScroll}`}>
-        {/* Shown while this lookup holds the result, so two results never show at once. */}
-        {answer && owner === "country" && <CountryResult answer={answer} />}
-      </div>
-
-      {way === "country" && error && (
-        <p role="alert" className={STATUS}>
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 /* The two datasets' tables, each in its own tile with its words and its source line under it:
  * side by side from 1024 wide, stacked below (plan 6, task 5). */

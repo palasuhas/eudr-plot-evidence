@@ -25,14 +25,14 @@
  *     own page with the sheet's title, time and method, and marked for print by the same
  *     PrintSheet button as a single sheet.
  *
- * → ../lib/plot-queue.ts, ./PlotLookup.tsx, ./PointLookup.tsx, ./EvidenceSheet.tsx
+ * → ../lib/plot-queue.ts, ./PlotLookup.tsx, ./SpotResult.tsx, ./EvidenceSheet.tsx
  * → ../../scripts/plot-queue.test.mjs, ../../scripts/file-check-browser.mjs
  */
 import { FILLED, FRAME, GREY_SM, LINK } from "@/components/ui";
 import { memo, useEffect, useRef, useState } from "react";
 import { NotAvailable } from "@/components/NotAvailable";
 import { PlotResult } from "@/components/PlotLookup";
-import { SpotResult } from "@/components/PointLookup";
+import { SpotResult } from "@/components/SpotResult";
 import { PrintSheet } from "@/components/EvidenceSheet";
 import { post } from "@/lib/send";
 import type { LookupAnswer, PlotAnswer } from "@/lib/lookup";

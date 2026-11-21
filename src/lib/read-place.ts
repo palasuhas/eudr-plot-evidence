@@ -1,0 +1,263 @@
+/**
+ * PURPOSE
+ *
+ *   Reads what a person pastes, types or drops on the lookup page and works out which place it
+ *   names: one location, a circle around one, a plot's corners, or a GeoJSON file. It reads only
+ *   what it fully understands. Anything else it hands back with a sentence saying why, so the
+ *   person can fix it or ask the AI to point at the coordinates, and nothing is ever guessed.
+ *
+ * SUMMARY
+ *
+ *   - One coordinate is a single location; one with a radius is a circle; three or more are a
+ *     plot's corners, closed into an outline. Two are refused.
+ *   - Reads plain decimals ("-9.9, -63.0"), compass letters or words ("9.9 S, 63 W"), degrees with
+ *     minutes and seconds, labelled values ("lat: -9.9 lon: -63.0"), and a table whose top row
+ *     names a latitude and a longitude column.
+ *   - Latitude is taken to come first unless a label, a compass letter or the numbers themselves
+ *     say otherwise. The page shows what was read and offers a swap where both orders fit.
+ *   - A GeoJSON file goes on as it is; a GeoJSON point becomes a single location.
+ *   - A word it does not know stops the reading, so "9.9 south of the river" is never read as a
+ *     bare 9.9.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   readPlace runs in the browser, for the line under the box, and in the checks. It shapes text
+ *   into the body /api/lookup takes; the server's geometry door still checks every number
+ *   (../../docs/decisions/code.md#untrusted-input-is-checked-by-the-parser-that-will-use-it).
+ *   placeIn
+ *     Shared with the AI's reading (./ai.ts, job "locate"), so pairs found either way become a
+ *     place by the same rules, and either reading can be swapped where both orders fit (review
+ *     PR36 M3).
+ *   LOCATE_TEXT_LIMIT
+ *     The most text "Read with AI" sends. Here because this file is safe in the browser and
+ *     ./ai.ts is not; both the page and the server read this one number (review PR36 L3).
+ *   TOKEN
+ *     One coordinate: an optional compass word, a number, optional minutes and seconds under 60,
+ *     an optional compass word. `(?![\w.])` stops it inside "1e5" or "12abc".
+ *
+ * → ../components/PlotLookup.tsx, ./geometry.ts
+ * → ../../scripts/read-place.test.mjs
+ */
+
+/** The most text "Read with AI" sends, in characters; ./ai.ts refuses more. */
+export const LOCATE_TEXT_LIMIT = 6000
+
+/** Latitude first, as people write a coordinate. GeoJSON's order is the other way round. */
+export type Pair = [latitude: number, longitude: number]
+
+export type Read =
+  | {
+      /** The body /api/lookup takes. */
+      place: Record<string, unknown>
+      /** GeoJSON text for the map to draw before anything is sent; "" when there is nothing to draw. */
+      preview: string
+      /** What was read, in a sentence for the person to check. */
+      found: string
+      /** Whether the other order of latitude and longitude would also be a real place. */
+      swappable: boolean
+    }
+  | { unread: string }
+
+export const NOTHING_TO_READ = 'Nothing to read yet.'
+export const NOT_READ =
+  'Deforest Lens could not read coordinates from this. It reads pairs such as "-9.9, -63.0", one per line, or a GeoJSON file.'
+export const BROKEN_JSON = 'This looks like a GeoJSON file, but it is cut off or has a mistake in it.'
+export const BINARY_FILE = 'This kind of file cannot be read. Deforest Lens reads GeoJSON, CSV and plain text files.'
+export const TWO_PAIRS =
+  'Two coordinates were found. Give one for a single location, or three or more for the corners of a plot.'
+export const OFF_THE_MAP =
+  'A coordinate lies outside the map: latitude runs from -90 to 90 and longitude from -180 to 180.'
+export const SAME_AXIS = 'Two values on one line are both a latitude, or both a longitude.'
+export const RADIUS_ONE_ONLY = 'A radius goes with one coordinate. Remove the radius to look up these corners as a plot.'
+export const BAD_RADIUS = 'The radius must be a number of metres above zero, such as 300.'
+export const SEVERAL_PLOTS =
+  'This table has more columns than latitude and longitude, so it may list several plots. To check a file of plots, use the file check.'
+
+const unread = (sentence: string) => ({ unread: sentence })
+const number = (n: number) => String(Number(n.toFixed(7)))
+
+const COMPASS = 'north|south|east|west|[nsew]'
+/* A number of degrees, then minutes and seconds where a degree sign opens them. Minutes and seconds
+ * run to 59: 99 is a typo, and reading it would move the place (review PR36 L2). */
+const DEGREES = String.raw`([-+]?\d{1,3}(?:\.\d+)?)(?:\s*°\s*(?:([0-5]?\d(?:\.\d+)?)\s*['′’]\s*)?(?:([0-5]?\d(?:\.\d+)?)\s*(?:"|″|”|'')\s*)?)?`
+/* The compass word leads ("S 9.9") or follows ("9.9 S"), never both, so "N 9.9 W 63" is two values. */
+const TOKEN = new RegExp(
+  String.raw`(?<![\w.])(?:(${COMPASS})\s*${DEGREES}|${DEGREES}(?:\s*(${COMPASS}))?)(?![\w.])`,
+  'gi',
+)
+const LABEL = /\b(lat(?:itude)?|lon(?:g(?:itude)?)?|lng)\b/gi
+const isLatitude = (label: string) => /^lat/i.test(label)
+
+type Value = { value: number; axis: 'lat' | 'lon' | null }
+
+/* Every coordinate in a stretch of text, or null when anything else is left over. */
+function values(text: string): Value[] | null {
+  const found: Value[] = []
+  let muddled = false
+  const rest = text.replace(TOKEN, (_, ...g: (string | undefined)[]) => {
+    const [word, degrees, minutes, seconds] = g[0] ? g : [g[7], g[4], g[5], g[6]]
+    const compass = word?.[0].toLowerCase()
+    const size = Math.abs(Number(degrees)) + Number(minutes ?? 0) / 60 + Number(seconds ?? 0) / 3600
+    /* A sign and a compass word together say the direction twice, perhaps two ways. */
+    if (compass && /^[-+]/.test(degrees!)) muddled = true
+    const negative = degrees!.startsWith('-') || compass === 's' || compass === 'w'
+    found.push({ value: negative ? -size : size, axis: compass ? (compass === 'n' || compass === 's' ? 'lat' : 'lon') : null })
+    return ' '
+  })
+  return muddled || /[^\s,;:=()[\]|/]/.test(rest.replace(LABEL, ' ')) ? null : found
+}
+
+/* Two values as [latitude, longitude] when a compass word or the order of labels says which is
+ * which; otherwise in the order written, with `known` false. */
+function pairOf([a, b]: Value[], labels: string[]): { pair: [number, number]; known: boolean } | string {
+  if (a.axis && a.axis === b.axis) return SAME_AXIS
+  const axis = a.axis ?? (b.axis ? (b.axis === 'lat' ? 'lon' : 'lat') : null)
+  if (axis) return { pair: axis === 'lat' ? [a.value, b.value] : [b.value, a.value], known: true }
+  if (labels.length === 2 && isLatitude(labels[0]) !== isLatitude(labels[1])) {
+    return { pair: isLatitude(labels[0]) ? [a.value, b.value] : [b.value, a.value], known: true }
+  }
+  return { pair: [a.value, b.value], known: false }
+}
+
+const onMap = ([latitude, longitude]: [number, number]) => Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+
+/* A table: a top row with no digits that names a latitude and a longitude column, and nothing
+ * else. A column more, such as a name or an id, usually means one plot per row, which the file
+ * check reads; here every row would become a corner of one plot (owner, 2026-11-21, review PR36 M4).
+ * ponytail: cells are split on the separator alone, so a quoted cell holding one is not handled;
+ * the file check's reader (./spreadsheet.ts) does that, on the server. */
+function table(lines: string[]): Ordered | string | null {
+  const [head, ...rows] = lines
+  if (/\d/.test(head) || !rows.length) return null
+  const separator = [',', ';', '\t'].find((s) => head.includes(s))
+  if (!separator) return null
+  const names = head.split(separator).map((cell) => cell.trim().replace(/^"|"$/g, '').toLowerCase())
+  const column = (wanted: string[]) => names.flatMap((name, i) => (wanted.includes(name) ? [i] : []))
+  const [lat, lon] = [column(['lat', 'latitude']), column(['lon', 'lng', 'long', 'longitude'])]
+  if (lat.length !== 1 || lon.length !== 1) return null
+  if (names.filter(Boolean).length > 2) return SEVERAL_PLOTS
+  const pairs = []
+  for (const row of rows) {
+    const cells = row.split(separator).map((cell) => cell.trim().replace(/^"|"$/g, ''))
+    const [a, b] = [values(cells[lat[0]] ?? ''), values(cells[lon[0]] ?? '')]
+    if (a?.length !== 1 || b?.length !== 1) return NOT_READ
+    if (a[0].axis === 'lon' || b[0].axis === 'lat') return SAME_AXIS
+    pairs.push({ pair: [a[0].value, b[0].value] as [number, number], known: true })
+  }
+  return pairs
+}
+
+/* Coordinates from text: a table, one pair on each line, or nothing but numbers in a row. */
+function pairsIn(text: string): Ordered | string {
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+  const fromTable = table(lines)
+  if (fromTable) return fromTable
+
+  const labels = [...text.matchAll(LABEL)].map((m) => m[0])
+  const byLine = lines.map(values)
+  /* A top row of labels alone ("lat, lon") names the order for the lines under it. */
+  const rows = byLine.filter((found) => found === null || found.length > 0)
+  let groups: Value[][]
+  if (rows.length && rows.every((found) => found?.length === 2)) {
+    groups = rows as Value[][]
+  } else {
+    /* One line holding nothing but numbers is read two by two. Several lines that are not each a
+     * pair are not: a column of plot numbers beside the pairs would be read as coordinates. */
+    const [all] = rows
+    if (rows.length !== 1 || !all || all.length % 2) return NOT_READ
+    groups = Array.from({ length: all.length / 2 }, (_, i) => all.slice(i * 2, i * 2 + 2))
+  }
+  const order = labels.slice(0, 2)
+  const pairs = []
+  for (const group of groups) {
+    const pair = pairOf(group, order)
+    if (typeof pair === 'string') return pair
+    pairs.push(pair)
+  }
+  return pairs
+}
+
+type Ordered = { pair: Pair; known: boolean }[]
+
+const latLon = ([latitude, longitude]: Pair) => `latitude ${number(latitude)}, longitude ${number(longitude)}`
+
+/** Pairs, latitude first, to the place they name. Shared by code's reading and the AI's. */
+export function placeOf(pairs: Pair[], radius: string, swappable = false): Read {
+  if (!pairs.length) return unread(NOT_READ)
+  if (!pairs.every(onMap)) return unread(OFF_THE_MAP)
+  if (pairs.length === 2) return unread(TWO_PAIRS)
+  const metres = radius.trim()
+  if (pairs.length === 1) {
+    const [[latitude, longitude]] = pairs
+    const preview = JSON.stringify({ type: 'Point', coordinates: [longitude, latitude] })
+    if (!metres) return { place: { latitude, longitude }, preview, found: `One location: ${latLon(pairs[0])}.`, swappable }
+    if (!/^\d+(\.\d+)?$/.test(metres) || Number(metres) <= 0) return unread(BAD_RADIUS)
+    return {
+      place: { latitude, longitude, radiusMetres: Number(metres) },
+      preview,
+      found: `A circle of ${metres} metres around ${latLon(pairs[0])}.`,
+      swappable,
+    }
+  }
+  if (metres) return unread(RADIUS_ONE_ONLY)
+  const ring = pairs.map(([latitude, longitude]) => [longitude, latitude])
+  const [first, last] = [ring[0], ring[ring.length - 1]]
+  if (first[0] !== last[0] || first[1] !== last[1]) ring.push(first)
+  const geojson = { type: 'Polygon', coordinates: [ring] }
+  return {
+    place: { geojson },
+    preview: JSON.stringify(geojson),
+    found: `A plot with ${ring.length - 1} corners, starting at ${latLon(pairs[0])}.`,
+    swappable,
+  }
+}
+
+/* A GeoJSON value that is one point and nothing else, as [longitude, latitude]. */
+function lonePoint(value: unknown): [number, number] | null {
+  const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
+  if (v.type === 'FeatureCollection') return Array.isArray(v.features) && v.features.length === 1 ? lonePoint(v.features[0]) : null
+  if (v.type === 'Feature') return lonePoint(v.geometry)
+  const c = v.coordinates
+  return v.type === 'Point' && Array.isArray(c) && typeof c[0] === 'number' && typeof c[1] === 'number' ? [c[0], c[1]] : null
+}
+
+/** What the text names. `radius` is the radius box as typed; `swap` reads longitude first where
+ *  nothing in the text says which comes first. */
+export function readPlace(text: string, radius = '', swap = false): Read {
+  const trimmed = text.trim()
+  if (!trimmed) return unread(NOTHING_TO_READ)
+  if (trimmed.includes('\0')) return unread(BINARY_FILE)
+
+  if (trimmed.startsWith('{')) {
+    let value: unknown
+    try {
+      value = JSON.parse(trimmed)
+    } catch {
+      return unread(BROKEN_JSON)
+    }
+    const point = lonePoint(value)
+    if (point) return placeOf([[point[1], point[0]]], radius)
+    if (radius.trim()) return unread(RADIUS_ONE_ONLY)
+    /* The server's geometry door reads the file and says what is wrong with it, if anything. */
+    return { place: { geojson: trimmed }, preview: trimmed, found: 'A GeoJSON file.', swappable: false }
+  }
+
+  const read = pairsIn(trimmed)
+  if (typeof read === 'string') return unread(read)
+  return placeIn(read, radius, swap, trimmed.startsWith('['))
+}
+
+/** Pairs to a place, in the order they were given where something settles it (`known`). Where
+ *  nothing does, numbers that only fit one way round are read that way, and where both fit the
+ *  reading may be swapped; `lonFirst` says which way round comes first then. */
+export function placeIn(read: Ordered, radius: string, swap = false, lonFirst = false): Read {
+  const known = read.every((p) => p.known)
+  const written = read.map((p) => p.pair as Pair)
+  const turned = read.map((p) => (p.known ? p.pair : [p.pair[1], p.pair[0]]) as Pair)
+  /* Where both fit, latitude comes first, except in a bracketed list, which is how GeoJSON writes
+   * its corners, longitude first. */
+  const [fits, turnedFits] = [written.every(onMap), turned.every(onMap)]
+  const swappable = !known && fits && turnedFits
+  const turn = swappable ? lonFirst !== swap : !fits && turnedFits
+  return placeOf(turn ? turned : written, radius, swappable)
+}

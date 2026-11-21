@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { lookupCountry } from "@/lib/countries";
-import { CountryResult } from "@/components/CountryLookup";
+import { CountryResult } from "@/components/CountryResult";
 import { LINK } from "@/components/ui";
 import styles from "../../editorial.module.css";
 

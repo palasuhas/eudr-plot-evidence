@@ -315,3 +315,134 @@ test('a sheet with no heading row sends none of its top row, beside real heading
   await aiRoute(request(COLUMNS), { post: kept.post, count: signedIn })
   assert.ok(JSON.stringify(kept.sent[0].body.messages).includes('Breitengrad'), 'real headings are still sent (the control)')
 })
+
+/* locate (owner, 2026-11-21): the one job sent a person's own text. Its answer is numbers by
+ * design, so what is proved here is code's check: a number is kept only if it is written in the
+ * text the person pasted, and one doubtful number drops the whole answer. */
+const NOTE = 'Hi, the new farm lies at 9.91 south and 63.02 west, near plot 99. The old one was at -9.95, -63.10.'
+const LOCATE = { job: 'locate', input: { text: NOTE } }
+const value = (deg, dir = null, min = null, sec = null) => ({ deg, min, sec, dir })
+const answerOf = (...points) => JSON.stringify({ points })
+const located = async (answer, body = LOCATE) => aiRoute(request(body), { post: recorded(answer).post, count: signedIn })
+const NEW_FARM = { lat: value('9.91', 'S'), lon: value('63.02', 'W') }
+
+test('locate keeps coordinates written in the text, with their directions and signs', async () => {
+  const reply = await located(answerOf(NEW_FARM, { lat: value('-9.95'), lon: value('-63.10') }))
+  assert.equal(reply.status, 200)
+  assert.deepEqual(reply.body.pairs, [[-9.91, -63.02], [-9.95, -63.1]])
+  assert.equal(reply.body.label, LABEL)
+  assert.equal(reply.body.text, undefined, 'the answer is never shown as text')
+})
+
+test('locate drops the whole answer for one number not written in the text, beside the same answer kept', async () => {
+  assert.equal((await located(answerOf(NEW_FARM))).status, 200)
+  const { AI_FOUND_NOTHING } = await import('@/lib/wording')
+  const refusedFor = {
+    'a number the AI made up': { lat: value('9.91', 'S'), lon: value('63.5', 'W') },
+    'a rounded number': { lat: value('9.9', 'S'), lon: value('63.02', 'W') },
+    'a dropped minus sign': { lat: value('9.95'), lon: value('-63.10') },
+    'a minus sign left behind, a direction put in its place': { lat: value('9.95', 'S'), lon: value('63.10', 'W') },
+    'a minus sign and a direction together': { lat: value('-9.95', 'S'), lon: value('-63.10') },
+    'a direction on the wrong axis': { lat: value('9.91', 'W'), lon: value('63.02', 'S') },
+    'a latitude off the map': { lat: value('99'), lon: value('-63.10') },
+    'a number given as a number': { lat: value(9.91, 'S'), lon: value('63.02', 'W') },
+  }
+  for (const [why, bad] of Object.entries(refusedFor)) {
+    const reply = await located(answerOf(NEW_FARM, bad))
+    assert.equal(reply.status, 502, why)
+    assert.equal(reply.body.error, AI_FOUND_NOTHING, why)
+    assert.equal(reply.body.pairs, undefined, why)
+  }
+  assert.equal((await located(answerOf())).status, 502, 'no coordinates')
+  assert.equal((await located('The farm is at 9.91 S, 63.02 W.')).status, 502, 'not the JSON asked for')
+})
+
+/* Review PR36 M1: a direction is kept only where the text writes it beside its number, and a
+ * direction the text writes may not be left out. Each refusal sits beside the same text read right. */
+test('locate keeps a direction only where the text writes it beside the number', async () => {
+  const bare = { job: 'locate', input: { text: 'Farm at 9.91, 63.02 per the survey' } }
+  assert.deepEqual((await located(answerOf({ lat: value('9.91'), lon: value('63.02') }), bare)).body.pairs, [[9.91, 63.02]])
+  const invented = await located(answerOf({ lat: value('9.91', 'S'), lon: value('63.02', 'W') }), bare)
+  assert.equal(invented.status, 502, 'directions the text never writes')
+  const flipped = { job: 'locate', input: { text: 'Farm at 9.91 N, 63.02 E per the survey' } }
+  assert.deepEqual((await located(answerOf({ lat: value('9.91', 'N'), lon: value('63.02', 'E') }), flipped)).body.pairs, [[9.91, 63.02]])
+  assert.equal((await located(answerOf({ lat: value('9.91', 'S'), lon: value('63.02', 'W') }), flipped)).status, 502, 'the other hemisphere')
+  assert.equal((await located(answerOf({ lat: value('9.91'), lon: value('63.02') }), flipped)).status, 502, 'a written direction left out')
+  const before = { job: 'locate', input: { text: 'Gate S 9.91 W 63.02' } }
+  assert.deepEqual((await located(answerOf({ lat: value('9.91', 'S'), lon: value('63.02', 'W') }), before)).body.pairs, [[-9.91, -63.02]])
+})
+
+/* Review PR36 M2: a minus sign in any dash, or with a space after it, still belongs to its number. */
+test('locate refuses a number whose minus sign, in any dash, was left behind', async () => {
+  for (const dash of ['-', '\u2013', '\u2212', '\uFF0D', '- ']) {
+    const body = { job: 'locate', input: { text: `Farm at ${dash}9.91, ${dash}63.02 per the survey` } }
+    const reply = await located(answerOf({ lat: value('9.91'), lon: value('63.02') }), body)
+    assert.equal(reply.status, 502, JSON.stringify(dash))
+  }
+  const plain = { job: 'locate', input: { text: 'Farm at 9.91, 63.02 per the survey' } }
+  assert.equal((await located(answerOf({ lat: value('9.91'), lon: value('63.02') }), plain)).status, 200)
+})
+
+/* Review PR36 L4: a number that touches a decimal comma is half of another number. */
+test('locate refuses half of a number written with a decimal comma, beside the whole one kept', async () => {
+  const body = { job: 'locate', input: { text: 'Feld bei 52,52 und 13,40 laut Karte' } }
+  assert.deepEqual((await located(answerOf({ lat: value('52,52'), lon: value('13,40') }), body)).body.pairs, [[52.52, 13.4]])
+  assert.equal((await located(answerOf({ lat: value('52'), lon: value('13') }), body)).status, 502, 'the heads')
+  assert.equal((await located(answerOf({ lat: value('52'), lon: value('40') }), body)).status, 502, 'a head and a tail')
+  const run = { job: 'locate', input: { text: 'Feld 10,20,30,40 laut Karte' } }
+  assert.equal((await located(answerOf({ lat: value('10,20'), lon: value('30,40') }), run)).status, 502, 'one run of commas')
+})
+
+/* Review PR36 L10: an answer cut off for room says so, beside the same answer whole. */
+test('locate says when the AI ran out of room, beside an answer that fit', async () => {
+  const { AI_TOO_MANY_COORDINATES, AI_FOUND_NOTHING } = await import('@/lib/wording')
+  const whole = answerOf(NEW_FARM)
+  const cut = whole.slice(0, -5)
+  const answering = (content, finish_reason) => async () => Response.json({ choices: [{ message: { content }, finish_reason }] })
+  assert.equal((await aiRoute(request(LOCATE), { post: answering(whole, 'stop'), count: signedIn })).status, 200)
+  assert.equal((await aiRoute(request(LOCATE), { post: answering(cut, 'length'), count: signedIn })).body.error, AI_TOO_MANY_COORDINATES)
+  assert.equal((await aiRoute(request(LOCATE), { post: answering(cut, 'stop'), count: signedIn })).body.error, AI_FOUND_NOTHING)
+})
+
+/* Review PR36 L1: the fences come off quickly even round a long run of spaces. */
+test('locate takes its JSON out of code fences quickly', async () => {
+  assert.equal((await located('```json\n' + answerOf(NEW_FARM) + '\n```')).status, 200)
+  const started = performance.now()
+  assert.equal((await located('x' + ' '.repeat(80_000) + 'x')).status, 502)
+  assert.ok(performance.now() - started < 500, `took ${Math.round(performance.now() - started)} ms`)
+})
+
+/* Review PR36 L3: the longest text allowed fits the request's size cap, whatever its letters. */
+test('locate takes the longest text allowed in any script', async () => {
+  const text = '北'.repeat(5990) + ' 9.91'
+  assert.equal((await aiRoute(request({ job: 'locate', input: { text } }), { post: recorded(answerOf()).post, count: signedIn })).body.error,
+    (await import('@/lib/wording')).AI_FOUND_NOTHING, 'reached the AI, which found nothing')
+})
+
+test('locate reads degrees with minutes and seconds only from numbers in the text', async () => {
+  const body = { job: 'locate', input: { text: 'Gate: 9 deg 54 min 36 sec south, 63 deg 1 min 30 sec west' } }
+  const gate = { lat: value('9', 'S', '54', '36'), lon: value('63', 'W', '1', '30') }
+  const reply = await located(answerOf(gate), body)
+  assert.equal(reply.status, 200)
+  const [[latitude, longitude]] = reply.body.pairs
+  assert.ok(Math.abs(latitude + 9.91) < 1e-9 && Math.abs(longitude + 63.025) < 1e-9, JSON.stringify(reply.body.pairs))
+  assert.equal((await located(answerOf({ ...gate, lat: value('9', 'S', '55', '36') }), body)).status, 502, 'minutes not in the text')
+  // Minutes run to 59 (review PR36 L2): "75" is written in the text, but as a plot number.
+  const plot = { job: 'locate', input: { text: 'Plot 75: 9 deg 54 min south, 63 deg west' } }
+  assert.equal((await located(answerOf({ lat: value('9', 'S', '54'), lon: value('63', 'W') }), plot)).status, 200)
+  assert.equal((await located(answerOf({ lat: value('9', 'S', '75'), lon: value('63', 'W') }), plot)).status, 502, 'minutes of 75')
+})
+
+test('locate sends the pasted text and nothing else, and refuses an empty or oversized one before counting', async () => {
+  const { post, sent } = recorded(answerOf(NEW_FARM))
+  await aiRoute(request({ ...LOCATE, input: { text: NOTE, email: 'someone@example.org' } }), { post, count: signedIn })
+  assert.equal(sent[0].body.messages[1].content, NOTE)
+  assert.ok(!JSON.stringify(sent[0].body).includes('someone@example.org'))
+  let counted = 0
+  const count = async () => (counted++, true)
+  for (const text of ['', '   ', 'x'.repeat(6001), 42]) {
+    assert.equal((await aiRoute(request({ job: 'locate', input: { text } }), { post, count })).status, 400, String(text).slice(0, 8))
+  }
+  assert.equal(counted, 0)
+  assert.equal((await aiRoute(request(LOCATE), { post, count })).status, 200, 'the same request with a real text is taken')
+})

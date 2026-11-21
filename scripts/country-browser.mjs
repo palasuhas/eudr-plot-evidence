@@ -8,9 +8,10 @@
  * SUMMARY
  *
  *   - Run after `npm run build`: node scripts/country-browser.mjs [folder for screenshots]
- *   - Looks up Côte d'Ivoire through the page's own form, in a sealed headless Chrome, at 1440 by
- *     900 and 390 by 844, light and dark. The country data is the app's own, so no live map is
- *     asked.
+ *   - Opens Côte d'Ivoire's own page, /countries/CIV, in a sealed headless Chrome, at 1440 by
+ *     900 and 390 by 844, light and dark. The country way left the lookup page (owner,
+ *     2026-11-21); a country's page draws the same result. The country data is the app's own, so
+ *     no live map is asked.
  *   - At 1440 the two tables' tiles start at the same height, side by side, and the window does
  *     not scroll; at 390 the second sits below the first and nothing scrolls sideways.
  *   - Each table's tile holds a source line, its figures are right-aligned, and the background
@@ -22,7 +23,7 @@
  *   sealed headless instance, torn down by process id. The words themselves are held by
  *   result-text-browser.mjs --only=country.
  *
- * → ../src/components/CountryLookup.tsx
+ * → ../src/components/CountryResult.tsx
  * → ./shoot.mjs, ./result-text-browser.mjs
  */
 import assert from 'node:assert/strict'
@@ -41,14 +42,7 @@ await withServer(
           for (const theme of ['light', 'dark']) {
             await page.theme(theme)
             await page.resize(width, height)
-            await page.go(`${base}/lookup`)
-            await page.run(`(() => {
-              document.querySelector('input[name=way][value=country]').click()
-              const input = document.querySelector('input[name=country]')
-              Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, "Côte d'Ivoire")
-              input.dispatchEvent(new Event('input', { bubbles: true }))
-              input.form.requestSubmit()
-            })()`)
+            await page.go(`${base}/countries/CIV`)
             await page.wait('document.querySelector("[data-country] [data-table=hansen] table")', { timeout: 20_000 })
             const seen = JSON.parse(await page.run(`JSON.stringify((() => {
               const box = (q) => document.querySelector(q).getBoundingClientRect()

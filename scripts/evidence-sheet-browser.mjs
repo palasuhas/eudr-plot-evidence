@@ -45,13 +45,16 @@ async function drive(base) {
     async (page) => {
       await page.onNewDocument(WATCH_ERRORS)
       await page.go(`${base}/lookup`)
+      // File upload first: the box takes the file's name only then. "Look up" works once the file is read.
+      await page.run(`document.querySelector('input[name=way][value=file]').click()`)
+      await page.wait('document.querySelector("form[data-intake=file] textarea[name=geojson]")')
       await page.run(`(() => {
         const box = document.querySelector('textarea[name=geojson]')
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(PLOT)})
         box.dispatchEvent(new Event('input', { bubbles: true }))
-        document.querySelector('input[name=way][value=file]').click(); 
-        box.form.querySelector('button[type=submit]').click()
       })()`)
+      await page.wait(`document.querySelector('[data-reading=read]')`)
+      await page.run(`document.querySelector('textarea[name=geojson]').form.querySelector('button[type=submit]').click()`)
       await page.wait('!!document.querySelector("[data-plot-answer] [data-print-sheet]")', { timeout: 60_000 })
 
       await page.run(`window.print = () => { window.__printed = true }; document.querySelector('[data-print-sheet]').click()`)

@@ -47,7 +47,7 @@ type Explanation = { label: string; text: string };
 type Turn = { question: string; evidence: PlotReply; explanation?: Explanation; error?: string; pending: boolean };
 
 /** Kept for the open plot only. Layout changes move the conversation without submitting a new request. */
-export function PlotChat({ answer, hidden, mobileHost }: { answer: PlotAnswer; hidden: boolean; mobileHost: HTMLElement | null }) {
+export function PlotChat({ answer, mobileHost }: { answer: PlotAnswer; mobileHost: HTMLElement | null }) {
   const account = useAccount();
   const narrow = useNarrow();
   const heading = useId();
@@ -90,7 +90,7 @@ export function PlotChat({ answer, hidden, mobileHost }: { answer: PlotAnswer; h
   }
   const busy = turns.some(turn => turn.pending);
   const chat = (
-    <section data-plot-chat={hidden ? undefined : ""} hidden={hidden} aria-labelledby={heading} className={styles.chat}>
+    <section data-plot-chat="" aria-labelledby={heading} className={styles.chat}>
       <div className={styles.header}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65"><path d="M20.5 11.4a8.7 8.7 0 0 1-8.8 8.5c-1.5 0-3-.4-4.2-1l-4.3 1.2 1.2-4.2a8.3 8.3 0 0 1-1.2-4.5 8.7 8.7 0 0 1 17.3 0Z" /></svg>
         <h2 id={heading}>Ask about this plot</h2>

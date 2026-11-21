@@ -9,9 +9,11 @@
  *
  *   - Run after `npm run build`: node scripts/lookup-head-browser.mjs [folder for screenshots]
  *   - Opens the lookup page at 1440 by 900 and 390 by 844 in a sealed headless Chrome and prints
- *     how far down the map starts, under each way.
+ *     how far down the map starts.
  *   - Fails if the map starts lower than the most the plan allows (BUDGET), so the head cannot
  *     quietly grow back.
+ *   - The page opens as a start page with no map (owner, 2026-11-21). The height is measured
+ *     under Draw on map, the one way that has the map with no result on screen.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -39,20 +41,17 @@ await withServer(
         for (const [width, height] of [[1440, 900], [390, 844]]) {
           await page.resize(width, height)
           await page.go(`${base}/lookup`)
-          await page.wait('document.querySelector("[data-plot-map] canvas")', { timeout: 30_000 })
-          const tops = {}
-          for (const way of ['draw', 'circle', 'file', 'spot']) {
-            await page.run(`document.querySelector('input[name=way][value=${way}]').click()`)
-            tops[way] = await page.run(`Math.round([...document.querySelectorAll('.area-map')].find((m) => !m.hidden).getBoundingClientRect().top)`)
-          }
+          await page.wait('document.querySelector("main[data-start] form[data-intake=coordinates]")')
           await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
+          await page.wait('document.querySelector("main:not([data-start]) [data-plot-map] canvas")', { timeout: 30_000 })
+          const tops = { draw: await page.run(`Math.round(document.querySelector('.area-map').getBoundingClientRect().top)`) }
           const layout = await page.run(`(() => {
             const map = document.querySelector('.area-map:not([hidden])').getBoundingClientRect()
             const tools = [...document.querySelectorAll('.area-strip [role="toolbar"] button')]
               .map(button => button.getBoundingClientRect()).filter(rect => rect.width)
             const left = Math.min(...tools.map(rect => rect.left))
             const right = Math.max(...tools.map(rect => rect.right))
-            const method = document.querySelector('[aria-label="Lookup method"]').getBoundingClientRect()
+            const method = document.querySelector('fieldset.area-ways > div').getBoundingClientRect()
             return {
               offset: (left + right - map.left - map.right) / 2,
               inset: method.left - map.left, stripOffset: (() => {
@@ -65,7 +64,7 @@ await withServer(
             }
           })()`)
           if (width >= 1024) {
-            // The method menu keeps the map's left edge; the tools stay centred in the room beside it,
+            // The switch of ways keeps the map's left edge; the tools stay centred in the room beside it,
             // as PR #32 centred them (owner, 2026-11-20, review R33-W6).
             assert.ok(Math.abs(layout.inset) <= 2, 'the desktop lookup method shares the map’s left edge')
             assert.ok(Math.abs(layout.stripOffset) <= 2, `drawing tools off centre by ${layout.stripOffset}px at ${width}px`)

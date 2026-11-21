@@ -24,7 +24,7 @@
  *     LOOKUP_NOT_SENT; the queue counts it as a try that timed out. The signal lets the queue
  *     give up a request at its deadline.
  *
- * → ../components/PointLookup.tsx, ../components/PlotLookup.tsx, ../components/CountryLookup.tsx,
+ * → ../components/PlotLookup.tsx,
  *   ../components/SatellitePictures.tsx, ../components/PlotQueue.tsx
  */
 import { LOOKUP_NOT_SENT, SERVER_DID_NOT_ANSWER } from "./wording";

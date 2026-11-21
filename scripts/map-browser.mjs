@@ -68,6 +68,9 @@ await withServer(
         await page.go(`${base}/lookup`)
 
         const basemap = () => [...requests.values()].filter((r) => r.url.includes('/api/basemap/'))
+        /* The page opens as a start page with no map; Draw on map opens it, on the same first view. */
+        await page.wait(`document.querySelector('main[data-start] input[name=way][value=draw]')`)
+        await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
         await page.wait(`document.querySelector('[data-plot-map] canvas')`, { timeout: 30_000 })
         for (let seen = -1; seen !== basemap().length; ) {
           seen = basemap().length
@@ -92,13 +95,19 @@ await withServer(
         console.log('ok   no sideways scroll at 400 px')
         await page.resize(1280)
 
-        /* A pasted file shows on the map before it is sent: the map moves to it. */
+        /* A pasted file shows on the map before it is sent: the map moves to it. The file's box is
+         * under File upload; the map, opened by Draw above, stays open, and still shows the file
+         * back under Draw, where the square is drawn. */
+        await page.run(`document.querySelector('input[name=way][value=file]').click()`)
+        await page.wait(`document.querySelector('form[data-intake=file] textarea[name=geojson]')`)
         await page.run(`(() => {
           const area = document.querySelector('textarea[name=geojson]')
           const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set
           set.call(area, ${JSON.stringify(JSON.stringify(IVORY))})
           area.dispatchEvent(new Event('input', { bubbles: true }))
         })()`)
+        await page.wait(`document.querySelector('[data-reading=read]')`)
+        await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
         await sleep(2500)
         if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-file.png'))}`)
 

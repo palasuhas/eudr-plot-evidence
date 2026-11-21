@@ -46,7 +46,10 @@ await withServer(async (base) => {
       }
     })
     await page.onNewDocument(WATCH_ERRORS)
+    /* The page opens as a start page with no map; Draw on map opens it. */
     await page.go(`${base}/lookup`)
+    await page.wait('document.querySelector("main[data-start] input[name=way][value=draw]")')
+    await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
     await page.wait('document.querySelector("[data-plot-map] canvas")', { timeout: 20_000 })
 
     /* A real click on the rail, so the page change goes through Rail.tsx's own handler. */

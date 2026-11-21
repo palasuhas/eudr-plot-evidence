@@ -55,15 +55,17 @@ async function withAccount(page, base, check) {
 
 await withServer(async (base) => {
   await withChrome(async (page) => withAccount(page, base, async () => {
+    // The page opens as a start page with no map; the lookup below opens the map.
     await page.go(`${base}/lookup`)
-    await page.wait("document.querySelector('[data-plot-map] canvas')")
+    await page.wait("document.querySelector('main[data-start] form[data-intake]')")
+    const chooseWay = (way) => page.run(`document.querySelector('input[name=way][value=${way}]').click()`)
     const chooseLayout = (name) => page.run(`document.querySelector('input[name="lookup-layout"][value="${name}"]').click()`)
     const dimensions = () => page.run(`(() => {
       const rect = selector => document.querySelector(selector).getBoundingClientRect()
       const map = rect('.area-map:not([hidden])'), pane = rect('[data-result-pane]')
       return { below: pane.top >= map.bottom - 1, beside: pane.left >= map.right - 1,
         overflow: document.documentElement.scrollWidth > innerWidth,
-        toolbarFits: rect('[aria-label="Lookup method"]').right <= rect('[role="toolbar"]').left + 1 }
+        toolbarFits: rect('fieldset.area-ways > div').right <= rect('[role="toolbar"]').left + 1 }
     })()`)
     assert.equal(await page.run("document.querySelector('main').dataset.lookupView"), 'sidebar')
     await page.run(`(() => {
@@ -82,15 +84,17 @@ await withServer(async (base) => {
         if (url === '/api/ai') window.plotRequests.push(JSON.parse(init.body))
         return originalFetch(url, init)
       }
-      const method = document.querySelector('[aria-label="Lookup method"]')
-      method.value = 'file'
-      method.dispatchEvent(new Event('change', { bubbles: true }))
+    })()`)
+    // The box takes the File way's name only once File is chosen, so it is filled a step later.
+    await chooseWay('file')
+    await page.run(`(() => {
       const box = document.querySelector('textarea[name=geojson]')
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(file)})
       box.dispatchEvent(new Event('input', { bubbles: true }))
     })()`)
     await page.run("document.querySelector('textarea[name=geojson]').form.requestSubmit()")
     await page.wait("document.querySelector('[data-plot-answer]')")
+    await page.wait("document.querySelector('main:not([data-start]) [data-plot-map] canvas')", { timeout: 30_000 })
     assert.equal((await dimensions()).beside, true)
     assert.equal(await page.run(`(() => {
       const map = document.querySelector('.area-map:not([hidden])').getBoundingClientRect()
@@ -112,10 +116,9 @@ await withServer(async (base) => {
       assert.ok(await page.run("document.querySelector('[data-plot-chat] a[href*=\"sign-in\"]') !== null"))
     }
     if (process.env.LOOKUP_REVIEW_SCREENSHOT) await page.shot(process.env.LOOKUP_REVIEW_SCREENSHOT)
-    for (const selected of ['country', 'file']) {
-      await page.run(`(() => { const select = document.querySelector('[aria-label="Lookup method"]')
-        select.value = ${JSON.stringify(selected)}; select.dispatchEvent(new Event('change', { bubbles: true })) })()`)
-    }
+    // Draw on map keeps the result and its conversation. Coordinates and File upload put the
+    // result away and go back to the start page (owner, 2026-11-21): ./lookup-start-browser.mjs.
+    await chooseWay('draw')
     await page.wait("document.querySelector('[data-plot-chat] ol')?.innerText.includes('3.98 ha')")
     await chooseLayout('wide')
     await page.wait("document.querySelector('.lookup-top-nav').offsetHeight > 0")
@@ -143,13 +146,11 @@ await withServer(async (base) => {
     await page.run("document.querySelector('.lookup-top-nav button').click()")
     await page.wait("document.querySelector('[data-drawer]:popover-open')?.offsetWidth > 0")
     await page.run("document.querySelector('[data-drawer]').hidePopover()")
-    await page.run(`const method = document.querySelector('[aria-label="Lookup method"]')
-      method.value = 'draw'; method.dispatchEvent(new Event('change', { bubbles: true }))`)
     for (const mode of ['sidebar', 'wide']) {
+      await chooseWay('draw')
       await chooseLayout(mode)
       const bounds = await dimensions()
       assert.ok(bounds.toolbarFits && !bounds.overflow, `drawing controls fit the ${mode} view`)
-      assert.equal(await page.run("document.querySelector('textarea[name=geojson]').value"), file)
     }
     await page.resize(390, 844)
     await page.wait("document.querySelector('dialog[data-sheet]')?.open")
@@ -161,6 +162,11 @@ await withServer(async (base) => {
       await page.wait("document.querySelector('[data-save-plot=saved]')")
       assert.equal(await page.run("document.querySelector('[data-plot-chat] ol')"), null, 'saving a new reading clears the previous conversation')
     }
+    // The pasted file is still in the File way's box, which Draw does not show. Choosing File
+    // puts the result away, so it is read back last.
+    await chooseWay('file')
+    await page.wait("document.querySelector('form[data-intake=file] textarea[name=geojson]')")
+    assert.equal(await page.run("document.querySelector('textarea[name=geojson]').value"), file)
     console.log('Desktop controls, both result positions, plot state, top navigation and phone sheet verified.')
   }), { port: live ? 9735 : 9728, width: 1440, height: 900 })
 }, { port: live ? 3735 : 3728 })

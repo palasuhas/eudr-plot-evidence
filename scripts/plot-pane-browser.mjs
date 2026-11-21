@@ -13,7 +13,7 @@
  *     inside the browser: no live map is asked, and the server's answer is not what is tested.
  *   - Checks the zoom (the map asks for street-level tiles once the answer is in), the area tag, the order of the
  *     tiles and a source line in each, that the window does not scroll at 1440 by 900, that
- *     nothing scrolls sideways at 390, where the result is the phone's sheet, and that a country
+ *     nothing scrolls sideways at 390, where the result is the phone's sheet, and that a spot's
  *     result takes the old plot off the map. The outline itself is drawn on the map's canvas,
  *     which this does not read: the effect that pins the tag draws it (review P6V-2).
  *   - Screenshots are named `fixture`, because their figures are made up.
@@ -61,6 +61,14 @@ const FIXTURE = {
     },
   },
 }
+/** A lone coordinate's answer, made up too: only that it takes the pane from the plot matters. */
+const SPOT_FIXTURE = { at: FIXTURE.at, point: { latitude: -9.905, longitude: -63.005 }, value: 'forest', source: FIXTURE.gfc2020.source }
+
+/** Fills the Coordinates box and the radius box the way typing does, so React sees it. */
+const fill = (coordinates, radius) => `(() => {
+  const set = (name, value) => { const box = document.querySelector('form[data-intake] [name="' + name + '"]'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
+  set('coordinates', '${coordinates}'); set('radius', '${radius}') })()`
+const LOOK_UP = `[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent)`
 
 await withServer(
   async (base) => {
@@ -70,11 +78,13 @@ await withServer(
         await page.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/api/lookup*', requestStage: 'Request' }] })
         page.on((message) => {
           if (message.method !== 'Fetch.requestPaused') return
+          // A circle gets the plot's answer; a coordinate with no radius gets a spot's.
+          const plot = (message.params.request.postData ?? '').includes('"radiusMetres"')
           page.cdp('Fetch.fulfillRequest', {
             requestId: message.params.requestId,
             responseCode: 200,
             responseHeaders: [{ name: 'content-type', value: 'application/json' }],
-            body: Buffer.from(JSON.stringify(FIXTURE)).toString('base64'),
+            body: Buffer.from(JSON.stringify(plot ? FIXTURE : SPOT_FIXTURE)).toString('base64'),
           })
         })
         // The zoom of every background tile the map asks for, read from its path's z/x/y. The
@@ -97,14 +107,13 @@ await withServer(
             await page.theme(theme)
             await page.resize(width, height)
             await page.go(`${base}/lookup`)
-            await page.wait('document.querySelector("[data-plot-map] canvas")', { timeout: 30_000 })
-            await page.run(`document.querySelector('input[name=way][value=circle]').click()`)
+            // The start page has no map: "Look up" opens it, on a circle typed as a coordinate and a radius.
+            await page.wait('document.querySelector("main[data-start] form[data-intake=coordinates]")')
             tiles.length = 0
-            await page.run(`(() => {
-              const set = (name, value) => { const input = document.querySelector('[name=' + name + ']'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })) }
-              set('circle-latitude', '-9.905'); set('circle-longitude', '-63.005'); set('circle-radius', '600')
-              ;[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent).click()
-            })()`)
+            await page.run(fill('-9.905, -63.005', '600'))
+            await page.wait(`${LOOK_UP}.disabled === false`)
+            await page.run(`${LOOK_UP}.click()`)
+            await page.wait('document.querySelector("[data-plot-map] canvas")', { timeout: 30_000 })
             await page.wait('document.querySelector("[data-plot-answer] [data-line=hansen] table")', { timeout: 20_000 })
             await page.wait('document.querySelector("[data-area-tag]")', { timeout: 10_000 })
             // The marker and the fit settle a frame after the answer.
@@ -158,18 +167,16 @@ await withServer(
             }
             // Another lookup taking the result leaves no old outline on the map (wrap-up M1). The
             // tag and the outline are drawn and cleared by the one effect, so the tag stands for both.
+            // The other result is a spot's now: the country way left this page (owner, 2026-11-21).
             if (width === 1440 && theme === 'light') {
-              await page.run(`(() => {
-                document.querySelector('input[name=way][value=country]').click()
-                const input = document.querySelector('[name=country]')
-                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'Brazil')
-                input.form.requestSubmit()
-              })()`)
-              await page.wait('document.querySelector("[data-country]")', { timeout: 20_000 })
-              await page.run(`document.querySelector('input[name=way][value=circle]').click()`)
+              await page.run(`document.querySelector('input[name=way][value=coordinates]').click()`)
+              await page.run(fill('-9.905, -63.005', ''))
+              await page.wait(`${LOOK_UP}.disabled === false`)
+              await page.run(`${LOOK_UP}.click()`)
+              await page.wait('document.querySelector("[data-result-pane] [data-answer]")', { timeout: 20_000 })
               await new Promise((resolve) => setTimeout(resolve, 300))
-              assert.equal(await page.run(`!!document.querySelector('[data-area-tag]')`), false, 'the old plot stays on the map under a country result')
-              console.log('ok   a country result takes the plot, its outline and area tag off the map')
+              assert.equal(await page.run(`!!document.querySelector('[data-area-tag]')`), false, "the old plot stays on the map under a spot's result")
+              console.log("ok   a spot's result takes the plot, its outline and area tag off the map")
             }
           }
         }

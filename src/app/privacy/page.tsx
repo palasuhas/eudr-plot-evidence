@@ -93,7 +93,9 @@ export default function Privacy() {
         </li>
         <li>
           If you press one of the AI buttons, OpenRouter and the AI model behind it receive what that
-          button sends, which never includes your email, a plot&apos;s location or its name.{" "}
+          button sends, which never includes your email. One button sends where a plot is: “Read
+          with AI” on the lookup page sends the text you pasted or the file you dropped there. No other button sends a
+          plot&apos;s location or its name.{" "}
           <Link href="/method#ai" className={LINK}>Sources and method</Link> lists what each button sends.
         </li>
         <li>Nobody else. Deforest Lens does not sell, share or show your data to anyone.</li>

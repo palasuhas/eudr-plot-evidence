@@ -11,7 +11,7 @@
  *   - Run: node --conditions=react-server --import ./scripts/bundler-resolve.mjs --env-file=.env.local
  *     scripts/preview-browser.mjs https://<preview>.vercel.app
  *     with VERCEL_AUTOMATION_BYPASS_SECRET in .env.local, as for ./lookup-browser.mjs.
- *   - A country looked up (plan 3, task 11), then, signed out, the AI buttons say they need an
+ *   - A country's page opened (plan 3, task 11), then, signed out, the AI buttons say they need an
  *     account.
  *   - Then a throwaway account: a square drawn in the Amazon, looked up, saved, looked up again
  *     (two dated results), its first result's plot file downloaded and its evidence sheet printed,
@@ -141,18 +141,12 @@ try {
     }
 
     // Plan 3, task 11: a country, its two tables each with its source and the background labelled.
-    await go(`${target}/lookup`)
-    await page.run(`(() => {
-      document.querySelector('input[name=way][value=country]').click()
-      const input = document.querySelector('input[name=country]')
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, "Côte d'Ivoire")
-      input.dispatchEvent(new Event('input', { bubbles: true }))
-      input.form.requestSubmit()
-    })()`)
+    // The country way left the lookup page (owner, 2026-11-21): a country's own page draws the same result.
+    await go(`${target}/countries/CIV`)
     await page.wait('document.querySelector("[data-country] [data-table=hansen] table")', { timeout: 30_000 })
     assert.ok(await page.run(`['tmf', 'hansen'].every((t) => !!document.querySelector('[data-table=' + t + '] [data-source]'))
       && document.querySelector('[data-background]').textContent.includes('Background for the country')`), 'a country table has no source, or the background is unlabelled')
-    ok("Côte d'Ivoire looked up as a country: both tables carry their source; the EU's class is labelled background")
+    ok("Côte d'Ivoire's country page: both tables carry their source; the EU's class is labelled background")
 
     // Signed out, the AI buttons say they need an account.
     await go(`${target}/check`)
@@ -174,8 +168,11 @@ try {
 
     // Draw a square in the Amazon: a pasted outline moves the map there, then the corners are clicked.
     await go(`${target}/lookup`)
-    await page.run(`document.querySelector('input[name=way][value=draw]')?.click()`)
+    // The outline is pasted under File upload; Draw on map then opens the map, still showing it.
+    await page.run(`document.querySelector('input[name=way][value=file]')?.click()`)
+    await page.wait(`document.querySelector('form[data-intake=file] textarea[name=geojson]')`)
     await page.run(setText('textarea[name=geojson]', JSON.stringify(AMAZON)))
+    await page.run(`document.querySelector('input[name=way][value=draw]')?.click()`)
     await page.wait(`document.querySelector('[data-plot-map] canvas')`, { timeout: 30_000 })
     await sleep(3000)
     await page.run(`document.querySelector('[data-plot-map]').scrollIntoView({ block: 'center' })`)

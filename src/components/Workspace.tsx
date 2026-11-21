@@ -2,14 +2,19 @@
 /**
  * PURPOSE
  *
- *   The lookup page as one workspace: pick how to give the plot, fill in a slim strip, press the
- *   one "Look up", and read the result in a pane beside the map, which stays in view. Five ways in
- *   share one place and one button instead of five cards with five buttons.
+ *   The lookup page. It opens as a start page with little on it: a title, three ways to give a
+ *   place and one box to paste or drop it into. A result opens the workspace, where it is read in
+ *   a pane beside the map, which stays in view.
  *
  * SUMMARY
  *
- *   - One choice of five ways: Draw, Circle, File, Spot and Country.
- *   - Each lookup keeps its own form and result; this file only says which way is chosen, and
+ *   - One choice of three ways, always on the page as one switch: Coordinates, File upload and
+ *     Draw on map (owner, 2026-11-21). Coordinates covers a single location, a circle and a
+ *     plot's corners; a country has its own page, Country overview.
+ *   - The start page shows no map. Under Coordinates and File upload the map is there only while
+ *     a result is: closing the result, or choosing one of those two ways from another, goes back
+ *     to the start page. Draw on map always has the map, since drawing needs it.
+ *   - The lookup keeps its own form and result; this file only says which way is chosen, and
  *     whose result the pane shows: the latest one, until it is closed.
  *   - The pane opens with a result and its close button gives the map its room back.
  *   - On a phone the result is a sheet rising from the bottom edge over the map, the browser's
@@ -27,13 +32,14 @@
  *   ask
  *     A lookup asks as it starts and gets back its claim. Only the latest ask may claim the pane,
  *     so a slow answer to an older question never covers a newer one's (review CR5-1).
+ *   start
+ *     Worked out, not stored: the page is the start page under Coordinates or File upload while
+ *     no result is in the pane. `data-start` is then on the page's <main>, and
+ *     ./LookupWorkspace.module.css lays the same title, choice and form out as the start page, so
+ *     what was typed there is still in its box beside the result.
  *   spot
- *     The last spot looked up. PointLookup sets it and PlotLookup hands it to the one map, which
- *     the two share, so the map zooms to a spot and pins it as it does a plot (review SPOT-1).
- *   keepTyped
- *     Every lookup form sends through it, not React's form `action`, which empties the boxes it
- *     does not control once the action ends; so what a person typed stays beside the result
- *     (review SPOT-2, PR19-2).
+ *     The last spot looked up, which PlotLookup hands to the map, so the map zooms to a spot and
+ *     pins it as it does a plot (review SPOT-1).
  *   LookUp
  *     The page's one loud button, the same for every way in (review P5D-4).
  *   closing, turn
@@ -56,27 +62,27 @@
  *     2026-11-20), so the two switches in the corner read as a pair. Radio buttons too; each
  *     says its name to a screen reader and in a small label on hover.
  *
- * → ./PlotLookup.tsx, ./PointLookup.tsx, ./CountryLookup.tsx, ../app/page.tsx, ../app/globals.css
+ * → ./PlotLookup.tsx, ../app/lookup/page.tsx, ../app/globals.css
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
-import { CircleIcon, CloseIcon, FileCheckIcon, GlobeIcon, GlyphButton, OutlineIcon, PanelIcon, PanelTopIcon, PinIcon } from "./icons";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { CloseIcon, FileCheckIcon, GlyphButton, OutlineIcon, PanelIcon, PanelTopIcon, PinIcon } from "./icons";
 import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION, TOGGLE_HALF, TOGGLE_OFF, TOGGLE_ON } from "./ui";
 import { Tooltip } from "./Tooltip";
 import { announcer, Busy } from "./Waiting";
-import { CLOSE_RESULT, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN } from "@/lib/wording";
+import { CLOSE_RESULT, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN, START_HELP_COORDINATES, START_HELP_FILE } from "@/lib/wording";
 import styles from "./LookupWorkspace.module.css";
 import type { Point } from "@/lib/geometry";
 
-export type Way = "draw" | "circle" | "file" | "spot" | "country";
-export type Owner = "plot" | "spot" | "country";
+export type Way = "coordinates" | "file" | "draw";
+export type Owner = "plot" | "spot";
 
-const WAYS: [Way, string, string, ReactNode][] = [
-  ["draw", "Draw a boundary", "Draw", <OutlineIcon key="draw" />],
-  ["circle", "Circle by radius", "Circle", <CircleIcon key="circle" />],
-  ["file", "Upload GeoJSON", "Upload", <FileCheckIcon key="file" />],
-  ["spot", "Single location", "Location", <PinIcon key="spot" />],
-  ["country", "Country overview", "Country", <GlobeIcon key="country" />],
+/* Each way: its name, its short name where room is tight, its icon, and the start page's one line
+ * of help. Draw has none, since choosing it opens the map. */
+const WAYS: [Way, string, string, ReactNode, string][] = [
+  ["coordinates", "Coordinates", "Coordinates", <PinIcon key="coordinates" />, START_HELP_COORDINATES],
+  ["file", "File upload", "File", <FileCheckIcon key="file" />, START_HELP_FILE],
+  ["draw", "Draw on map", "Draw", <OutlineIcon key="draw" />, ""],
 ];
 
 const VIEWS = [
@@ -86,23 +92,37 @@ const VIEWS = [
 
 const Context = createContext<{
   way: Way;
+  /* True while the page is the start page, with no map. */
+  start: boolean;
   owner: Owner | null;
   turn: number;
   setOwner: (owner: Owner | null) => void;
-  ask: () => (owner: Owner) => void;
+  ask: () => { claim: (owner: Owner) => void; latest: () => boolean };
   /* The last spot looked up, for the map that PlotLookup draws (review SPOT-1). */
   spot: Point | null;
   setSpot: (spot: Point | null) => void;
-}>({ way: "draw", owner: null, turn: 0, setOwner: () => {}, ask: () => () => {}, spot: null, setSpot: () => {} });
+}>({ way: "coordinates", start: true, owner: null, turn: 0, setOwner: () => {}, ask: () => ({ claim: () => {}, latest: () => true }), spot: null, setSpot: () => {} });
 
 export const useWorkspace = () => useContext(Context);
 
 
 export function Workspace({ head, children }: { head: ReactNode; children: ReactNode }) {
-  const [way, setWay] = useState<Way>("draw");
+  const [way, chooseWay] = useState<Way>("coordinates");
   const [view, setView] = useState<"sidebar" | "wide">("sidebar");
   const [pane, setPane] = useState<{ owner: Owner | null; turn: number }>({ owner: null, turn: 0 });
   const [spot, setSpot] = useState<Point | null>(null);
+  const asked = useRef(0);
+  /* Drawing needs the map, so Draw on map always has it. Coordinates and File upload have it
+   * only while a result is on screen; without one they are the start page (owner, 2026-11-21). */
+  const start = way !== "draw" && pane.owner === null;
+  /* Choosing Coordinates or File upload goes back to the start page: the result on screen is put
+   * away, and an answer still on its way no longer opens one. */
+  const setWay = (value: Way) => {
+    chooseWay(value);
+    if (value === "draw") return;
+    asked.current++;
+    setPane(({ turn }) => ({ owner: null, turn: turn + 1 }));
+  };
   const setOwner = (owner: Owner | null) => {
     setPane(({ turn }) => ({ owner, turn: turn + 1 }));
     if (owner) {
@@ -114,17 +134,15 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
       [...document.querySelectorAll<HTMLElement>("[data-look-up]")].find((button) => button.offsetParent)?.focus();
     }
   };
-  const asked = useRef(0);
   const ask = () => {
     const mine = ++asked.current;
-    return (owner: Owner) => {
-      if (mine === asked.current) setOwner(owner);
-    };
+    const latest = () => mine === asked.current;
+    return { claim: (owner: Owner) => { if (latest()) setOwner(owner); }, latest };
   };
 
   return (
-    <Context value={{ way, owner: pane.owner, turn: pane.turn, setOwner, ask, spot, setSpot }}>
-      <main id="main" data-lookup-view={view} className={`workspace ${styles.workspace}`}>
+    <Context value={{ way, start, owner: pane.owner, turn: pane.turn, setOwner, ask, spot, setSpot }}>
+      <main id="main" data-lookup-view={view} data-start={start || undefined} className={`workspace ${styles.workspace}`}>
         <div className={`area-head ${styles.head}`}>
           {head}
           <fieldset className={styles.viewPicker}>
@@ -145,10 +163,6 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
         </div>
         <fieldset className={`area-ways ${styles.ways}`}>
           <legend className="sr-only">How to give the plot</legend>
-          <select className={styles.methodSelect} aria-label="Lookup method" value={way}
-            onChange={(event) => setWay(event.target.value as Way)}>
-            {WAYS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
           <div className={`${SEGMENTED} ${styles.switcher}`}>
             {WAYS.map(([value, label, shortLabel, icon]) => (
               <label key={value} className={SEGMENTED_OPTION}>
@@ -166,6 +180,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
             ))}
           </div>
         </fieldset>
+        {start && <p className={styles.help}>{WAYS.find(([value]) => value === way)![4]}</p>}
         {/* Holds the status line's height, so a refusal appearing moves nothing below it. */}
         <div aria-hidden="true" className={`area-status ${styles.statusSpace}`} />
         {children}
@@ -173,14 +188,6 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
     </Context>
   );
 }
-
-/** A lookup form's submit. Sent without React's form `action`, which empties every box it does not
- *  control once the action ends, so the numbers or name a person typed stay where they typed them
- *  beside the result (review SPOT-2). The browser's own `required` check still runs first. */
-export const keepTyped = (event: FormEvent<HTMLFormElement>, send: (form: FormData) => unknown) => {
-  event.preventDefault();
-  void send(new FormData(event.currentTarget));
-};
 
 /** The one "Look up": a submit button in a form, or a plain one given `onClick`. */
 export function LookUp({ since, disabled = false, onClick }: { since: number | null; disabled?: boolean; onClick?: () => void }) {

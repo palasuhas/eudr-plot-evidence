@@ -121,6 +121,18 @@ export const RESULT_SHOWN = 'The result is shown.'
 export const RESULT = 'Result'
 export const CLOSE_RESULT = 'Close the result'
 export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can still be looked up.'
+/* The lookup's start page (owner, 2026-11-21): one line of help under the chosen way. */
+export const START_HELP_COORDINATES = 'Paste or type coordinates: one for a single location, three or more for the corners of a plot.'
+export const START_HELP_FILE = 'Drop in a plot file, or paste what it holds: GeoJSON, or a list of coordinates.'
+export const SWAP_ORDER = 'Swap latitude and longitude'
+/* The one AI job that reads a person's own text (owner, 2026-11-21): the AI points at the
+ * coordinates, and code keeps only numbers it finds written in that text. */
+export const READ_WITH_AI = 'Read with AI'
+export const AI_READ_DONE = 'The AI pointed at the coordinates in your text, and Deforest Lens checked that each is written there. Check the place on the line above before you look it up.'
+export const AI_FOUND_NOTHING = 'The AI found no coordinates in this text that Deforest Lens could confirm.'
+export const AI_TOO_MANY_COORDINATES =
+  'This text holds more coordinates than the AI can point at in one go. A plot with many corners reads best as a GeoJSON file.'
+export const AI_TEXT_TOO_LONG = 'This is too long for the AI to read. Paste only the part that holds the coordinates.'
 
 /* The EU file check (plan 4, task 11). The rules' own sentences live beside their sources in
  * eu-file-rules.ts; these are the card's words around them. None calls a file valid or accepted. */

@@ -1,0 +1,199 @@
+/**
+ * PURPOSE
+ *
+ *   The lookup opens as a start page with one box and no map, and "Look up" opens the map
+ *   (owner, 2026-11-21). This walks that in a browser: the start page, what the page says it read
+ *   from the box, the map opening on a lookup, a dropped file, and Draw on map opening the map by
+ *   itself. The map answers are made up inside the browser, so the live forest maps are not needed.
+ *
+ * SUMMARY
+ *
+ *   - Run after `npm run build`: node scripts/lookup-start-browser.mjs
+ *     Give SHOTS=<folder> to keep a screenshot of each state.
+ *   - The start page shows three ways, the box and a disabled "Look up", and no map.
+ *   - Typed coordinates are read under the box; text code cannot read keeps "Look up" disabled and
+ *     offers the AI, beside the same box made readable.
+ *   - "Look up" sends the plot's corners as GeoJSON, opens the map and the result, and keeps the
+ *     typed text. One coordinate gets a spot's result and a pin. The three ways stay a switch
+ *     beside the result, and no drop-down is on the page.
+ *   - Closing the result goes back to the start page with the text kept.
+ *   - A dropped file fills the box. Draw on map opens the map without a lookup, and choosing
+ *     Coordinates again goes back to the start page.
+ *   - At a phone's width the start page does not scroll sideways.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   /api/lookup is answered by Fetch.fulfillRequest, as ./spot-map-browser.mjs does. Signed out,
+ *   the AI's offer is its sign-in line; the AI's own check is in ./ai.test.mjs.
+ *   Not in `npm test`: it needs a build and Chrome. It uses scripts/shoot.mjs.
+ *
+ * → ../src/components/Workspace.tsx, ../src/components/PlotLookup.tsx, ../src/lib/read-place.ts
+ * → ./shoot.mjs, ./read-place.test.mjs
+ */
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+
+const PORTS = { server: 3197, chrome: 9397 }
+const SHOTS = process.env.SHOTS
+
+const SOURCE = { name: 'JRC Global Forest Cover 2020 (GFC2020)', version: '4', date: '2020', link: 'https://forobs.jrc.ec.europa.eu/GFC' }
+const SPOT = { latitude: -7.57488, longitude: -63.04779 }
+const SPOT_ANSWER = { at: '2026-11-21T12:00:00.000Z', point: SPOT, value: 'forest', source: SOURCE }
+const SQUARE = [[[-63.0, -9.9], [-62.991, -9.9], [-62.991, -9.909], [-63.0, -9.909], [-63.0, -9.9]]]
+const PLOT_ANSWER = {
+  at: '2026-11-21T12:00:00.000Z',
+  plot: { name: null, hectares: 98.6, polygons: [SQUARE] },
+  gfc2020: { label: 'Evidence for this plot', value: { forest: 1, notForest: 0, notCovered: 0 }, unreachable: false, source: SOURCE },
+  hansen: {
+    label: 'Evidence for this plot',
+    value: { years: [{ year: 2021, hectares: 0 }], notCovered: 0 },
+    unreachable: false,
+    source: { name: 'Hansen/UMD/Google/USGS/NASA Global Forest Change, tree cover loss year', version: 'GFC-2025-v1.13', date: '2001–2025', link: 'https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/download.html' },
+  },
+}
+const CORNERS = '-9.900, -63.000\\n-9.900, -62.991\\n-9.909, -62.991\\n-9.909, -63.000'
+const FILE = JSON.stringify({ type: 'Polygon', coordinates: SQUARE })
+
+/** Fills the box the way typing does, so React sees it. */
+const type = (text) => `(() => { const box = document.querySelector('form[data-intake] textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '${text}'); box.dispatchEvent(new Event('input', { bubbles: true })) })()`
+const lookUp = `[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent)`
+const reading = `document.querySelector('[data-reading]')?.textContent ?? ''`
+const shot = async (page, name) => SHOTS && page.shot(path.join(SHOTS, `${name}.png`))
+
+await withServer(
+  async (base) => {
+    await withChrome(
+      async (page) => {
+        await page.onNewDocument(WATCH_ERRORS)
+        const sent = []
+        await page.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/api/lookup*', requestStage: 'Request' }] })
+        page.on((message) => {
+          if (message.method !== 'Fetch.requestPaused') return
+          const body = message.params.request.postData ?? ''
+          sent.push(body)
+          page.cdp('Fetch.fulfillRequest', {
+            requestId: message.params.requestId,
+            responseCode: 200,
+            responseHeaders: [{ name: 'content-type', value: 'application/json' }],
+            body: Buffer.from(JSON.stringify(body.includes('"geojson"') ? PLOT_ANSWER : SPOT_ANSWER)).toString('base64'),
+          })
+        })
+
+        // The start page.
+        await page.go(`${base}/lookup`)
+        await page.wait('document.querySelector("main[data-start] form[data-intake=coordinates]")')
+        const start = JSON.parse(await page.run(`JSON.stringify({
+          ways: [...document.querySelectorAll('input[name=way]')].map((r) => r.value + (r.checked ? '*' : '')),
+          map: !!document.querySelector('[data-plot-map]'),
+          disabled: ${lookUp}.disabled,
+          help: document.querySelector('main[data-start] fieldset + p')?.textContent ?? '',
+        })`))
+        assert.deepEqual(start.ways, ['coordinates*', 'file', 'draw'], 'three ways, Coordinates chosen')
+        assert.equal(start.map, false, 'the start page draws a map')
+        assert.equal(start.disabled, true, '"Look up" is enabled with nothing in the box')
+        assert.match(start.help, /coordinates/i)
+        await shot(page, 'start-coordinates-1440')
+        console.log('ok   the start page shows three ways, the box and no map')
+
+        // What the page says it read, and what it will not read.
+        await page.run(type('The farm is at -9.9, -63.0'))
+        await page.wait(`document.querySelector('[data-reading=unread]')`)
+        assert.equal(await page.run(`${lookUp}.disabled`), true, '"Look up" is enabled for text that was not read')
+        assert.equal(await page.run(`!!document.querySelector('[data-ai=locate]')`), true, 'the AI is not offered for unread text')
+        await shot(page, 'start-unread-1440')
+        await page.run(type(`${SPOT.latitude}, ${SPOT.longitude}`))
+        await page.wait(`document.querySelector('[data-reading=read]')`)
+        assert.match(await page.run(reading), /^One location: latitude -7\.57488, longitude -63\.04779\./)
+        assert.equal(await page.run(`!!document.querySelector('[data-ai=locate]')`), false, 'the AI is offered for text code read')
+        assert.equal(await page.run(`${lookUp}.disabled`), false, '"Look up" stays disabled for a read coordinate')
+        console.log('ok   a coordinate is read under the box; unread text keeps "Look up" disabled and offers the AI')
+
+        // The swap belongs to the text it was pressed for: a new text is read latitude first again (review PR36 M5).
+        await page.run(type('-9.9, -63.0'))
+        await page.wait(`/^One location: latitude -9\.9,/.test(${reading})`)
+        await page.run(`[...document.querySelectorAll('[data-reading=read] button')].find((b) => b.textContent === 'Swap latitude and longitude').click()`)
+        await page.wait(`/^One location: latitude -63,/.test(${reading})`)
+        await page.run(type('-9.8, -63.0'))
+        await page.wait(`/^One location: latitude -9\.8,/.test(${reading})`)
+        console.log('ok   the swap is undone for a new text')
+
+        // A plot's corners: "Look up" opens the map and the result, and the text stays.
+        await page.run(type(CORNERS))
+        await page.wait(`/^A plot with 4 corners/.test(${reading})`)
+        await shot(page, 'start-corners-1440')
+        await page.run(`${lookUp}.click()`)
+        await page.wait('document.querySelector("main:not([data-start]) [data-plot-map] canvas")', { timeout: 30_000 })
+        await page.wait('document.querySelector("[data-result-pane] [data-plot-answer]")', { timeout: 20_000 })
+        const corners = JSON.parse(sent.at(-1)).geojson
+        assert.equal(corners.type, 'Polygon')
+        assert.deepEqual(corners.coordinates[0], [[-63, -9.9], [-62.991, -9.9], [-62.991, -9.909], [-63, -9.909], [-63, -9.9]], 'the corners are sent longitude first and closed')
+        assert.match(await page.run(`document.querySelector('form[data-intake] textarea').value`), /^-9\.900, -63\.000\n/, 'the typed corners left the box')
+        await page.wait('document.querySelector("[data-area-tag]")', { timeout: 20_000 })
+        await new Promise((resolve) => setTimeout(resolve, 1500))
+        await shot(page, 'opened-plot-1440')
+        // Beside the result the three ways are still the switch, and there is no drop-down.
+        assert.equal(await page.run(`[...document.querySelectorAll('input[name=way]')].filter((r) => r.closest('label').offsetParent).length`), 3, 'the switch is not shown beside a result')
+        assert.equal(await page.run(`document.querySelectorAll('main select').length`), 0, 'a drop-down is on the lookup page')
+        console.log('ok   "Look up" sends the corners as a closed outline, opens the map and the result, and keeps the text and the switch')
+
+        // One coordinate: a spot's result and a pin, in the open workspace.
+        await page.run(type(`${SPOT.latitude}, ${SPOT.longitude}`))
+        await page.run(`${lookUp}.click()`)
+        await page.wait('document.querySelector("[data-result-pane] [data-answer] [data-line=gfc2020]")', { timeout: 20_000 })
+        await page.wait('document.querySelector("[data-spot-pin]")', { timeout: 10_000 })
+        assert.deepEqual(JSON.parse(sent.at(-1)), SPOT, 'a lone coordinate is sent as a spot')
+        console.log('ok   one coordinate gets a spot\'s result and a pin')
+
+        // Closing the result goes back to the start page, with the text still in the box.
+        await page.run(`document.querySelector('[data-result-pane] button[aria-label="Close the result"]').click()`)
+        // The map is kept, hidden, so its view survives (owner, 2026-11-21, review PR36 L5).
+        await page.wait('document.querySelector("main[data-start]") && !document.querySelector("[data-plot-map]").offsetParent', { timeout: 10_000 })
+        assert.equal(await page.run(`document.querySelector('textarea[name=coordinates]').value`), `${SPOT.latitude}, ${SPOT.longitude}`, 'closing the result emptied the box')
+        console.log('ok   closing the result goes back to the start page and keeps the text')
+
+        // A fresh page: a dropped file, then Draw on map.
+        await page.go(`${base}/lookup`)
+        await page.wait('document.querySelector("main[data-start]")')
+        await page.run(`document.querySelector('input[name=way][value=file]').click()`)
+        await page.wait('document.querySelector("form[data-intake=file] textarea[name=geojson]")')
+        await page.run(`(() => { const data = new DataTransfer(); data.items.add(new File(['${FILE}'], 'plot.geojson', { type: 'application/geo+json' }))
+          document.querySelector('form[data-intake]').dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true })) })()`)
+        await page.wait(`${reading} === 'A GeoJSON file.'`)
+        assert.equal(await page.run(`document.querySelector('textarea[name=geojson]').value`), FILE, 'the dropped file is not in the box')
+        await shot(page, 'start-file-1440')
+        console.log('ok   a dropped file fills the box and is read')
+
+        await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
+        await page.wait('document.querySelector("main:not([data-start]) [data-plot-map] canvas")', { timeout: 30_000 })
+        assert.equal(await page.run(`[...document.querySelectorAll('input[name=way]')].filter((r) => r.closest('label').offsetParent).length`), 3, 'the switch is not shown under Draw')
+        await page.run(`document.querySelector('input[name=way][value=coordinates]').click()`)
+        await page.wait('document.querySelector("main[data-start] form[data-intake=coordinates]")')
+        assert.equal(await page.run(`!!document.querySelector('[data-plot-map]')?.offsetParent`), false, 'the map stays under Coordinates with no result')
+        // Back to Draw, the same map comes back, so where it was panned and zoomed to is kept (review PR36 L5).
+        await page.run(`void (window.__map = document.querySelector('[data-plot-map]'))`)
+        await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
+        await page.wait('document.querySelector("main:not([data-start]) [data-plot-map]")?.offsetParent')
+        assert.equal(await page.run(`window.__map === document.querySelector('[data-plot-map]')`), true, 'the map was made again')
+        await page.run(`document.querySelector('input[name=way][value=coordinates]').click()`)
+        await page.wait('document.querySelector("main[data-start] form[data-intake=coordinates]")')
+        // Each way keeps its own text: the dropped file stays in the File box.
+        assert.equal(await page.run(`document.querySelector('textarea[name=coordinates]').value`), '', 'the Coordinates box took the file box\'s text')
+        console.log('ok   Draw on map opens the map by itself; choosing Coordinates goes back to the start page')
+
+        // A phone's width.
+        await page.resize(390, 844)
+        await page.go(`${base}/lookup`)
+        await page.wait('document.querySelector("main[data-start] form[data-intake=coordinates]")')
+        const overflow = await page.run('document.documentElement.scrollWidth - innerWidth')
+        assert.ok(overflow <= 0, `the start page scrolls sideways by ${overflow}px at 390 wide`)
+        await shot(page, 'start-coordinates-390')
+        console.log('ok   the start page fits a phone 390 wide')
+
+        assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
+      },
+      { port: PORTS.chrome, width: 1440, height: 900 },
+    )
+  },
+  { port: PORTS.server },
+)

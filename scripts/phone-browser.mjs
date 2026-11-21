@@ -114,11 +114,14 @@ await withServer(
         console.log('ok   the drawer opens from the menu button, closes on Escape, and closes on choosing a page')
 
         await page.go(`${base}/lookup`)
-        const ask = `(() => {
-          document.querySelector('input[name=way][value=spot]').click()
-          const set = (name, value) => { const i = document.querySelector('input[name=' + name + ']'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, value); i.dispatchEvent(new Event('input', { bubbles: true })) }
-          set('latitude', '-4.5'); set('longitude', '-64.0')
-          document.querySelector('input[name=latitude]').form.requestSubmit()
+        // A spot is one coordinate in the Coordinates box. React takes the typing in before the
+        // form is sent, so the send waits for the reading under the box.
+        const ask = `(async () => {
+          const box = document.querySelector('textarea[name=coordinates]')
+          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '-4.5, -64.0'); box.dispatchEvent(new Event('input', { bubbles: true }))
+          // Waits for the reading under the box, not a set time (review PR36 L10).
+          while (!document.querySelector('[data-reading=read]')) await new Promise((resolve) => requestAnimationFrame(resolve))
+          box.form.requestSubmit()
         })()`
         const open = `document.querySelector('dialog[data-sheet][open] [data-answer]')`
         const shut = `!document.querySelector('dialog[data-sheet]')`

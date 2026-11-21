@@ -52,7 +52,7 @@ import { EVIDENCE_LABEL, NOT_AVAILABLE, mapUnreachable } from './wording'
  * server log, and a person can only try again either way (owner, 2026-11-13, finding D4). */
 export const MAP_UNREACHABLE = mapUnreachable("JRC's forest map")
 
-/* What the browser receives for a good spot lookup. PointLookup.tsx imports it as a type only. */
+/* What the browser receives for a good spot lookup. SpotResult.tsx imports it as a type only. */
 export type LookupAnswer = { point: Point; value: Gfc2020Value; source: Gfc2020Source; at: string }
 
 /* One line of a plot's result: one map, its answer or Not available, and its label. */

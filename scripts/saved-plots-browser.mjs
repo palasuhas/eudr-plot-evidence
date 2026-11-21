@@ -45,11 +45,13 @@ const CANCEL_FIRST = '(() => { const d = document.querySelector("[data-confirm][
 /** In the open confirmation: whether it shows a question, and its action button's words. */
 const ASKED = '(() => { const d = document.querySelector("[data-confirm][open]"); return { question: d.querySelector("p").textContent.trim().length > 0, action: d.querySelector("[data-confirm-yes]").textContent.trim() } })()'
 const railLinks = '[...document.querySelectorAll("[data-rail] a")].map(a => a.textContent.trim())'
-const lookUpCircle = `(() => {
-  const set = (name, value) => (document.querySelector('input[name=' + name + ']').value = value)
-  set('circle-latitude', '-9.9'); set('circle-longitude', '-63.0'); set('circle-radius', '300')
-  document.querySelector('input[name=way][value=circle]').click()
-  document.querySelector('input[name=circle-latitude]').form.querySelector('button[type=submit]').click()
+/** A circle is one coordinate and a radius in the Coordinates box. React takes the typing in
+ *  before "Look up" works, so the press waits for the reading under the box (review PR36 L10). */
+const lookUpCircle = `(async () => {
+  const set = (name, value) => { const box = document.querySelector('form[data-intake] [name=' + name + ']'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
+  set('coordinates', '-9.9, -63.0'); set('radius', '300')
+  while (!/^A circle/.test(document.querySelector('[data-reading=read]')?.textContent ?? '')) await new Promise((resolve) => requestAnimationFrame(resolve))
+  document.querySelector('form[data-intake] button[type=submit]').click()
 })()`
 
 try {

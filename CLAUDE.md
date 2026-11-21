@@ -127,6 +127,11 @@ This project's own defect classes go here as they are found. Name any you know.
   words. → [`foundation.md`](docs/plans/1-foundation/foundation.md#deliberately-not-in-this-plan)
 - Code finds every file error and every map reading. The AI only rewords what code found, and never
   finds, clears or judges anything itself.
+- One exception to the two rules above (owner, 2026-11-21): on the lookup page, "Read with AI" may
+  send the text a person pasted, and the AI may point at the coordinates in it. It shows only where
+  code could not read the text and sends nothing until pressed. Code keeps a number, its sign and its
+  direction only as written in that text, and the person sees the reading before looking it up. No other AI job is
+  sent a location. → [`code.md`](docs/decisions/code.md#the-ai-may-point-at-coordinates-in-a-persons-own-text)
 - Every AI-written text carries a visible "AI-generated" label.
 - A result may carry a coloured label or a tick that says what one named map shows, such as
   "Tree-cover loss detected" (owner, 2026-11-16, lifting the earlier ban on any label). Code sets

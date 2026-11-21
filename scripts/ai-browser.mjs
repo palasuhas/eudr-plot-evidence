@@ -143,12 +143,13 @@ try {
 
       /* Task 18: "Sum up in words" under a plot's result, kept inside the part that prints. */
       await page.go(`${origin}/lookup`)
+      // A circle is one coordinate and a radius in the Coordinates box; "Look up" works once the page has read them.
       await page.run(`(() => {
-        const set = (name, value) => (document.querySelector('input[name=' + name + ']').value = value)
-        set('circle-latitude', '-9.9'); set('circle-longitude', '-63.0'); set('circle-radius', '300')
-        document.querySelector('input[name=way][value=circle]').click()
-        document.querySelector('input[name=circle-latitude]').form.querySelector('button[type=submit]').click()
+        const set = (name, value) => { const box = document.querySelector('form[data-intake] [name=' + name + ']'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
+        set('coordinates', '-9.9, -63.0'); set('radius', '300')
       })()`)
+      await page.wait(`document.querySelector('[data-reading=read]')`)
+      await page.run(`document.querySelector('form[data-intake] button[type=submit]').click()`)
       await page.wait('!!document.querySelector("[data-plot-answer] [data-ai=summary] button")', { timeout: 60_000 })
       await page.run(pick('summary', OTHER.id))
       await page.wait(`document.querySelector("[data-ai=summary] select").value === ${JSON.stringify(OTHER.id)}`)

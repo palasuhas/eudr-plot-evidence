@@ -23,7 +23,7 @@
  *   SPOTS
  *     Shared with the map checks, less the spot outside the map, which the offline checks cover.
  *
- * → ../src/components/PointLookup.tsx, ../src/lib/lookup.ts
+ * → ../src/components/PlotLookup.tsx, ../src/components/SpotResult.tsx, ../src/lib/lookup.ts
  * → ./gfc2020-spots.mjs, ./shoot.mjs
  */
 import assert from 'node:assert/strict'
@@ -52,13 +52,16 @@ async function drive(base) {
       await page.wait('document.querySelector("main h1")?.textContent.includes("What changed")')
       await page.run('document.querySelector("main a[href=\'/lookup\']").click()')
       await page.wait('location.pathname === "/lookup" && !!document.querySelector("[data-rail]")')
-      assert.ok(await page.run('!!document.querySelector("input[name=latitude]")'), `no lookup form at ${base}`)
+      assert.ok(await page.run('!!document.querySelector("form[data-intake=coordinates] textarea[name=coordinates]")'), `no lookup form at ${base}`)
       for (const spot of SPOTS.filter((s) => s.expect in EXPECT)) {
+        // A spot is one coordinate in the Coordinates box; "Look up" works once the page has read it.
         await page.run(`(() => {
-          document.querySelector('input[name=way][value=spot]').click(); document.querySelector('input[name=latitude]').value = ${JSON.stringify(String(spot.latitude))}
-          document.querySelector('input[name=longitude]').value = ${JSON.stringify(String(spot.longitude))}
-          document.querySelector('input[name=latitude]').form.querySelector('button[type=submit]').click()
+          const box = document.querySelector('textarea[name=coordinates]')
+          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(`${spot.latitude}, ${spot.longitude}`)})
+          box.dispatchEvent(new Event('input', { bubbles: true }))
         })()`)
+        await page.wait(`document.querySelector('[data-reading=read]')`)
+        await page.run(`document.querySelector('form[data-intake] button[type=submit]').click()`)
         const here = `At latitude ${spot.latitude}, longitude ${spot.longitude}`
         await page.wait(`document.querySelector("[data-answer]")?.innerText.includes(${JSON.stringify(here)})`, {
           timeout: 20_000,

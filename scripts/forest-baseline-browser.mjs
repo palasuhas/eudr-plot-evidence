@@ -64,14 +64,18 @@ await withServer(async base => withChrome(async page => {
   await page.onNewDocument(WATCH_ERRORS)
   await page.cdp('Network.enable')
   await page.cdp('Network.setCacheDisabled', { cacheDisabled: true })
+  // The page opens as a start page with no map; the lookup below opens the map.
   await page.go(base + '/lookup')
-  await page.wait("document.querySelector('[data-plot-map] canvas')")
+  await page.wait("document.querySelector('main[data-start] form[data-intake]')")
   assert.equal(await page.run("!!document.querySelector('[data-forest-baseline]')"), false)
   await page.run(`(() => {
     const original = window.fetch.bind(window)
     window.fetch = (url, init) => url === '/api/lookup' ? Promise.resolve(Response.json(${JSON.stringify(evidence)})) : original(url, init)
-    const method = document.querySelector('[aria-label="Lookup method"]')
-    method.value = 'file'; method.dispatchEvent(new Event('change', {bubbles:true}))
+    document.querySelector('input[name=way][value=file]').click()
+  })()`)
+  // The box takes the File way's name only once File is chosen, so it is filled a step later.
+  await page.wait("document.querySelector('form[data-intake=file] textarea[name=geojson]')")
+  await page.run(`(() => {
     const box = document.querySelector('textarea[name=geojson]')
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(JSON.stringify(geometry))})
     box.dispatchEvent(new Event('input', {bubbles:true}))

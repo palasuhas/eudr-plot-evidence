@@ -21,7 +21,7 @@
  *     credit, a node so the pictures can link their terms. Replaces three copies (review RV3-2).
  *     The full citation also appears in the printed evidence sheet.
  *
- * → ./PlotLookup.tsx, ./CountryLookup.tsx, ./SatellitePictures.tsx
+ * → ./PlotLookup.tsx, ./CountryResult.tsx, ./SatellitePictures.tsx
  */
 import type { ReactNode } from "react";
 import { LINK } from "@/components/ui";

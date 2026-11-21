@@ -54,7 +54,7 @@ flowchart TB
 
     subgraph vercel["Vercel, Frankfurt: Next.js"]
         landing("Landing page, /<br/>What the app is for, one button into the look-up")
-        page("Look-up page, /lookup<br/>Map; plot, spot and country forms")
+        page("Look-up page, /lookup<br/>Coordinates, a file or drawing; the map with a result")
         checkpage("File check page, /check<br/>Plot file or CSV, then every plot looked up")
         method("Method page, /method<br/>Sources, from the readers' own details")
         countries("Country overview, /countries<br/>Built-in country figures, searchable")
@@ -62,7 +62,7 @@ flowchart TB
         filecheck("File check route<br/>Checks a plot file against the EU's rules")
         sheet("Spreadsheet route<br/>Reads a CSV, builds a plot file")
         pictures("Picture route<br/>Asks for two pictures, on request")
-        country("Country route<br/>Answers from built-in data")
+        country("Country route<br/>Answers from built-in data; no page calls it now")
         basemap("Basemap relay<br/>Fetches the map's tiles")
         health("Health route<br/>Calls nothing outside")
     end
@@ -85,7 +85,6 @@ flowchart TB
     checkpage --> sheet
     checkpage --> lookup
     page --> pictures
-    page --> country
     page --> basemap
     uptime --> health
     lookup --> jrc
@@ -173,7 +172,7 @@ flowchart TB
         bucket("Private storage bucket<br/>Each saved result's plot file")
     end
 
-    openrouter("OpenRouter<br/>Model behind the four AI jobs")
+    openrouter("OpenRouter<br/>Model behind the five AI jobs")
     r2("Cloudflare R2, owner's bucket<br/>Nightly backups, kept 30 days")
 
     person --> auth
@@ -238,7 +237,7 @@ the firewall. **GET** only fetches; **POST** sends something in, such as a coord
 | `/api/pictures` | POST | Look-up page, on request | Copernicus, with the key | Yes |
 | `/api/file-check` | POST | File check page | No | Yes |
 | `/api/spreadsheet` | POST | File check page | No | Yes |
-| `/api/country` | POST | Look-up page | No, built-in data | No |
+| `/api/country` | POST | No page since the look-up's country form left (2026-11-21); kept for two checks, `countries.test.mjs` and `intake-preview-browser.mjs` (owner, 2026-11-21) | No, built-in data | No |
 | `/api/basemap/...` | GET | The map on the page | OpenFreeMap; JRC for the forest layer | No |
 | `/api/health` | GET | An uptime check | No | No |
 

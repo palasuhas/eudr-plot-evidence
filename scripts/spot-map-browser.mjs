@@ -12,22 +12,25 @@
  *   - In a sealed headless Chrome, the page's request to /api/lookup is answered by a fixed
  *     answer inside the browser, as ./plot-pane-browser.mjs does for a plot.
  *   - Checks that a spot lookup zooms the map to street level and pins the spot, that the
- *     latitude and longitude boxes keep what was typed, and that a plot's result then takes the
- *     pin off the map. The Circle and Country boxes are checked to keep their values too.
+ *     Coordinates box keeps what was typed, and that a plot's result then takes the pin off the
+ *     map. A circle's coordinate and radius are checked to keep their values too.
  *   - Beside each "kept" check, the same box is shown empty before typing, so a box that was
  *     never filled cannot pass as one that kept its value.
  *   - The pin takes the theme's accent and changes with a switch to dark (PR19-5), and a refused
  *     spot takes the pin off with its result, beside the accepted spot that put it there (PR19-1).
+ *   - The country box this once checked left the lookup page with the country way (owner,
+ *     2026-11-21), so that check is gone with it.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   The zoom is read from the background tiles the map's worker asks for, as plot-pane-browser
- *   does: the opening view of the world asks for zoom 2 at most. The pin is MapLibre's marker,
- *   tagged `data-spot-pin` by PlotMap. The answer's shape follows lib/lookup.ts: a spot's
- *   LookupAnswer, a plot's PlotAnswer, or a country's.
+ *   does: the opening view of the world asks for zoom 2 at most. The start page has no map, so
+ *   that opening view is read from the map Draw on map opens, before any lookup. The pin is
+ *   MapLibre's marker, tagged `data-spot-pin` by PlotMap. The answer's shape follows
+ *   lib/lookup.ts: a spot's LookupAnswer or a plot's PlotAnswer.
  *   Not in `npm test`: it needs a build and Chrome. It uses scripts/shoot.mjs.
  *
- * → ../src/components/PointLookup.tsx, ../src/components/PlotMap.tsx, ../src/components/Workspace.tsx
+ * → ../src/components/PlotLookup.tsx, ../src/components/PlotMap.tsx, ../src/components/Workspace.tsx
  * → ./plot-pane-browser.mjs, ./shoot.mjs
  */
 import assert from 'node:assert/strict'
@@ -58,12 +61,15 @@ const PLOT_ANSWER = {
   },
 }
 
-/** A latitude the made-up server refuses, as the real one refuses one off the globe. */
-const REFUSED = '99'
+/** A latitude the made-up server refuses. One off the globe is not read by the box, so it is never sent. */
+const REFUSED = '89'
 
-/** Fills a box the way typing does, so React sees it. */
-const SET = `const set = (name, value) => { const input = document.querySelector('[name="' + name + '"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })) }`
+/** Fills the Coordinates box and the radius box the way typing does, so React sees it. */
+const fill = (coordinates, radius) => `(() => {
+  const set = (name, value) => { const box = document.querySelector('form[data-intake] [name="' + name + '"]'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
+  set('coordinates', '${coordinates}'); set('radius', '${radius}') })()`
 const value = (name) => `document.querySelector('[name="${name}"]').value`
+const LOOK_UP = `[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent)`
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 await withServer(
@@ -71,15 +77,14 @@ await withServer(
     await withChrome(
       async (page) => {
         await page.onNewDocument(WATCH_ERRORS)
-        // A spot gets the spot's answer and a circle the plot's. A country goes to /api/country,
-        // which is not held: its answer comes from the app's own country figures.
+        // A spot gets the spot's answer and a circle the plot's.
         await page.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/api/lookup*', requestStage: 'Request' }] })
         page.on((message) => {
           if (message.method !== 'Fetch.requestPaused') return
           const sent = message.params.request.postData ?? ''
           const [code, body] = sent.includes('"radiusMetres"')
             ? [200, PLOT_ANSWER]
-            : sent.includes(`"latitude":"${REFUSED}"`)
+            : sent.includes(`"latitude":${REFUSED},`)
               ? [400, { error: 'Made-up refusal for the check.' }]
               : [200, SPOT_ANSWER]
           page.cdp('Fetch.fulfillRequest', {
@@ -102,45 +107,51 @@ await withServer(
         await page.cdp('Network.enable')
         await page.cdp('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true })
 
+        // The start page has no map. Draw on map opens one with nothing looked up: the opening view.
         await page.go(`${base}/lookup`)
+        await page.wait('document.querySelector("main[data-start] form[data-intake=coordinates]")')
+        await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
         await page.wait('document.querySelector("[data-plot-map] canvas")', { timeout: 30_000 })
         await pause(1500)
         const opening = Math.max(0, ...tiles)
         assert.ok(opening <= 3, `the opening map is already zoomed in (zoom ${opening}), so the check below would prove nothing`)
         assert.equal(await page.run(`!!document.querySelector('[data-spot-pin]')`), false, 'a pin shows before any lookup')
 
-        // The spot.
-        await page.run(`document.querySelector('input[name=way][value=spot]').click()`)
-        assert.equal(await page.run(value('latitude')), '', 'the latitude box starts empty')
+        // The spot: one coordinate in the Coordinates box, the radius left empty.
+        await page.run(`document.querySelector('input[name=way][value=coordinates]').click()`)
+        await page.wait('document.querySelector("form[data-intake=coordinates]")')
+        assert.equal(await page.run(value('coordinates')), '', 'the Coordinates box starts empty')
         tiles.length = 0
-        await page.run(`(() => { ${SET}; set('latitude', '${SPOT.latitude}'); set('longitude', '${SPOT.longitude}')
-          ;[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent).click() })()`)
+        await page.run(fill(`${SPOT.latitude}, ${SPOT.longitude}`, ''))
+        await page.wait(`${LOOK_UP}.disabled === false`)
+        await page.run(`${LOOK_UP}.click()`)
         await page.wait('document.querySelector("[data-answer] [data-line=gfc2020]")', { timeout: 20_000 })
         await page.wait('document.querySelector("[data-spot-pin]")', { timeout: 10_000 })
         await pause(1500)
         const zoom = Math.max(0, ...tiles)
         assert.ok(zoom >= 12, `the map is not zoomed to the spot: its deepest tile after the answer is zoom ${zoom}`)
-        const kept = JSON.parse(await page.run(`JSON.stringify([${value('latitude')}, ${value('longitude')}])`))
-        assert.deepEqual(kept, [String(SPOT.latitude), String(SPOT.longitude)], 'the spot boxes keep what was typed')
-        console.log(`ok   a spot lookup zooms the map to street level (zoom ${zoom}, from ${opening}), pins the spot and keeps ${kept.join(', ')} in the boxes`)
+        const kept = await page.run(value('coordinates'))
+        assert.equal(kept, `${SPOT.latitude}, ${SPOT.longitude}`, 'the Coordinates box keeps what was typed')
+        console.log(`ok   a spot lookup zooms the map to street level (zoom ${zoom}, from ${opening}), pins the spot and keeps ${kept} in the box`)
 
-        // The circle's boxes, the same way.
-        await page.run(`document.querySelector('input[name=way][value=circle]').click()`)
-        assert.equal(await page.run(value('circle-radius')), '', 'the radius box starts empty')
-        await page.run(`(() => { ${SET}; set('circle-latitude', '-9.905'); set('circle-longitude', '-63.005'); set('circle-radius', '600')
-          ;[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent).click() })()`)
+        // A circle: the same box and the radius box, the same way.
+        assert.equal(await page.run(value('radius')), '', 'the radius box starts empty')
+        await page.run(fill('-9.905, -63.005', '600'))
+        await page.wait(`${LOOK_UP}.disabled === false`)
+        await page.run(`${LOOK_UP}.click()`)
         await page.wait('document.querySelector("[data-area-tag]")', { timeout: 20_000 })
-        const circle = JSON.parse(await page.run(`JSON.stringify(['circle-latitude', 'circle-longitude', 'circle-radius'].map((n) => document.querySelector('[name="' + n + '"]').value))`))
-        assert.deepEqual(circle, ['-9.905', '-63.005', '600'], 'the circle boxes keep what was typed')
+        const circle = JSON.parse(await page.run(`JSON.stringify([${value('coordinates')}, ${value('radius')}])`))
+        assert.deepEqual(circle, ['-9.905, -63.005', '600'], 'the circle boxes keep what was typed')
         // The plot took the result, so the spot's pin left the map with the spot's result.
         assert.equal(await page.run(`!!document.querySelector('[data-spot-pin]')`), false, "the spot's pin stays on the map under a plot's result")
         console.log("ok   the circle boxes keep what was typed, and the plot's result takes the spot's pin off the map")
 
-        // The kept spot numbers can be looked up again as they stand, and the pin comes back.
-        await page.run(`document.querySelector('input[name=way][value=spot]').click()`)
-        await page.run(`[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent).click()`)
+        // With the radius emptied, the kept coordinate looks up as it stands, and the pin comes back.
+        await page.run(fill('-9.905, -63.005', ''))
+        await page.wait(`${LOOK_UP}.disabled === false`)
+        await page.run(`${LOOK_UP}.click()`)
         await page.wait('document.querySelector("[data-spot-pin]")', { timeout: 10_000 })
-        console.log('ok   the kept spot numbers look up again and the pin comes back')
+        console.log('ok   the kept coordinate looks up again as a spot and the pin comes back')
 
         // The pin's fill follows the theme (PR19-5): MapLibre paints it in currentColor, from text-accent.
         const pinColour = `getComputedStyle(document.querySelector('[data-spot-pin] [fill=currentColor]')).fill`
@@ -154,17 +165,11 @@ await withServer(
 
         // A refused spot takes the pin off with its result (PR19-1). The accepted spot just above
         // put the pin there, so its leaving is the refusal's doing.
-        await page.run(`(() => { ${SET}; set('latitude', '${REFUSED}')
-          ;[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent).click() })()`)
+        await page.run(fill(`${REFUSED}, ${SPOT.longitude}`, ''))
+        await page.wait(`${LOOK_UP}.disabled === false`)
+        await page.run(`${LOOK_UP}.click()`)
         await page.wait('!document.querySelector("[data-spot-pin]")', { timeout: 10_000 })
         console.log("ok   a refused spot takes the earlier spot's pin off the map")
-
-        await page.run(`document.querySelector('input[name=way][value=country]').click()`)
-        assert.equal(await page.run(value('country')), '', 'the country box starts empty')
-        await page.run(`(() => { ${SET}; set('country', 'Brazil'); document.querySelector('[name=country]').form.requestSubmit() })()`)
-        await page.wait('document.querySelector("[data-country]")', { timeout: 20_000 })
-        assert.equal(await page.run(value('country')), 'Brazil', 'the country box keeps what was typed')
-        console.log('ok   the country box keeps what was typed after a lookup')
 
         assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
       },

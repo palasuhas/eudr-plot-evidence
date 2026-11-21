@@ -3,10 +3,9 @@
  * Keep the map, the way into a lookup and the returned evidence legible together.
  *
  * SUMMARY
- * The picker has five equal places, and each method's fields are one row of boxes
- * at one height. On a wide screen a result shares the map's width. A plot's result
- * leads with one box per map and repeats nothing. The country view uses the same
- * space for its source tables.
+ * The page opens as a start page with one card and no map. Once the map is open, the
+ * picker has three places and the chosen method's fields are one row of boxes at one height. On a wide screen a result shares the map's width. A plot's result
+ * leads with one box per map and repeats nothing.
  *
  * THE DETAIL, FOR DEVELOPERS
  * The workspace keeps globals.css's named grid areas. CountryResult also appears
@@ -39,41 +38,50 @@
 .description { margin-top: .55rem; font-size: var(--text-15); color: var(--color-body); }
 .ways { min-width: 0; padding: 1rem var(--inset) .75rem; container: ways / inline-size; }
 
-.switcher {
-  justify-content: center;
-  margin-inline: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: .375rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
+/* The lookup's two switches, the three ways and the drawing tools, are one design: Odyss's theme
+ * switch, which ./ThemeToggle.tsx copies (owner, 2026-11-21). A grey track with a hairline, and
+ * the chosen choice raised on it as a knob a layer up with a soft shadow. A choice not chosen is
+ * muted words on the bare track, and a hover only darkens its words, as Odyss's switch does
+ * (ui.ts TOGGLE_OFF). Odyss's sizes: the switch is 32 pixels tall, as every control in a card or a
+ * toolbar is; the knob is 26 inside a 1-pixel hairline and a 2-pixel gap; corners 9 outside and 7
+ * inside, the outside less the gap. Under a finger the knob grows to the touch size and the track
+ * with it. In Paper and moss the knob takes the main buttons' fill (../app/palettes.css). */
+.switcher, .modeTools {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--color-line);
+  border-radius: 9px;
+  background: var(--color-raised);
 }
-
-.switcher label {
-  min-width: 0;
-  min-height: var(--choice);
+/* A block, not inline, so its auto margins centre it on the start page. */
+.switcher { display: flex; justify-content: center; width: fit-content; max-width: 100%; margin-inline: auto; }
+.workspace :is(.switcher label, .modeTools button) {
+  height: calc(var(--choice) - 6px);
+  min-width: calc(var(--choice) - 6px);
+  min-height: 0;
   justify-content: center;
   gap: .35rem;
-  padding-inline: .55rem;
-  border: 1px solid var(--color-line);
-  font-size: .8125rem;
+  padding-inline: .7rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-muted);
+  font-size: var(--text-13);
+  font-weight: 400;
+  white-space: nowrap;
+  transition: color var(--duration-state, 120ms) var(--ease-out), background-color var(--duration-state, 120ms) var(--ease-out);
 }
-
-.switcher label:has(:checked) { font-weight: 650; border-color: var(--color-outline); background: var(--color-raised); }
+.workspace :is(.switcher label, .modeTools button):hover:not(:disabled) { background: transparent; color: var(--color-ink); text-decoration: none; }
+.workspace :is(.switcher label:has(> input:checked), .modeTools button[aria-pressed="true"]) {
+  background: var(--color-overlay); color: var(--color-ink); font-weight: 500; box-shadow: var(--shadow-card);
+}
+.workspace .modeTools button:disabled { color: var(--color-faint); }
 .workspace :global(.area-strip) { padding: 0 var(--inset); align-items: center; gap: .5rem; }
 .workspace :global(.area-strip) [role="toolbar"] { align-self: center; gap: .5rem; }
-.workspace [role="toolbar"] button[aria-pressed] {
-  padding-inline: .7rem;
-  gap: .3rem;
-  border-color: var(--color-line);
-  background-color: var(--color-surface);
-}
-.workspace [role="toolbar"] button[aria-pressed="true"] {
-  background-color: var(--color-raised);
-  border-color: var(--color-outline);
-}
-.workspace [role="toolbar"] button[aria-pressed]:hover { border-color: var(--color-outline); }
 .workspace [role="toolbar"] button { height: var(--tool); min-width: var(--choice); font-size: .8125rem; }
 .workspace [role="toolbar"] svg, .switcher svg { width: .875rem; height: .875rem; }
 .workspace [data-look-up], .drawFooter button {
@@ -101,8 +109,6 @@
   flex: 1 1 0; width: 0; min-width: 2.75rem; min-height: 0; height: calc(var(--row) - 2px); padding: 0;
   border: 0; border-radius: 0; background: transparent; outline: 0; resize: none;
 }
-/* A box's name shortens with an ellipsis before its typing room gives way (review R35-W4). */
-.workspace form:global(.area-strip) > label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* A pasted file shows its first line here; the map draws the whole of it. */
 .workspace form:global(.area-strip) > label textarea {
   overflow: hidden; line-height: calc(var(--row) - 2px); white-space: nowrap;
@@ -124,9 +130,7 @@
   .shortWay { display: inline; }
 }
 @container ways (max-width: 25rem) {
-  .switcher { display: grid; grid-template-columns: repeat(5, auto); gap: .125rem; width: fit-content; }
-  .switcher label { padding-inline: .25rem; }
-  .switcher svg { display: none; }
+  .switcher label { padding-inline: .55rem; }
 }
 .workspace [data-look-up]:disabled { background-color: var(--color-overlay); }
 .workspace :global(.area-status)[role="alert"] { padding-inline: var(--inset); }
@@ -265,8 +269,6 @@
   .kpi [data-source] { order: 1; }
 }
 
-.countryField { width: min(100%, 21rem); }
-.countryScroll { padding: 0 var(--map-inset) var(--map-inset); }
 .countryResult { gap: .9rem; }
 .countryHead {
   display: flex;
@@ -305,7 +307,6 @@ main.workspace {
 @media (width < 64rem) {
   .workspace :global(.area-strip) label:has(input[inputmode="decimal"]) { flex: 1 1 8.5rem; }
   .workspace form:global(.area-strip) input[type="file"] { flex: 1 1 10rem; }
-  .countryField { flex: 1 1 10rem; }
 }
 
 @media (width < 768px) {
@@ -314,8 +315,6 @@ main.workspace {
   .title { font-size: 1.55rem; }
   .description { margin-top: .15rem; line-height: 1.35; }
   .ways { padding-block: .6rem .45rem; }
-  .switcher label { min-height: 2.75rem; flex-direction: column; gap: .1rem; font-size: var(--text-13); }
-  .switcher label svg { display: block; width: 1rem; height: 1rem; }
   .workspace :global(.area-strip) [role="toolbar"] { gap: .35rem; }
   .statusSpace { min-height: .5rem; }
   .map > div { position: absolute; inset: 0; }
@@ -337,33 +336,17 @@ main.workspace {
   margin-inline: var(--map-inset) .75rem;
 }
 .drawStrip [role="toolbar"] { justify-content: center; }
-.modeTools { display: flex; align-items: center; gap: inherit; }
 
+/* Narrower, the tools keep their glyphs only: each knob is a square, and Undo and Clear are
+ * Odyss's glyph buttons, a square at the switch's height with the hover grey. */
 @container drawing (max-width: 49rem) {
   .toolLabel { display: none; }
   .workspace .drawStrip [role="toolbar"] button { height: var(--choice); }
   .workspace .drawStrip [role="toolbar"] { flex-wrap: nowrap; gap: .25rem; }
   .drawStrip [role="toolbar"] > span[aria-hidden] { display: none; }
-  .modeTools {
-    gap: 0;
-    padding: 2px;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-control);
-    background: var(--color-surface);
-  }
-  .workspace .modeTools button[aria-pressed] {
-    width: var(--choice);
-    height: var(--choice);
-    padding: 0;
-    border-color: transparent;
-    background: transparent;
-  }
-  .workspace .modeTools button[aria-pressed="true"] {
-    border-color: var(--color-outline);
-    background: var(--color-raised);
-  }
-  .workspace .modeTools button:hover, .workspace .clearTool:not(:disabled):hover { background: var(--color-hover); }
-  .workspace .clearTool { width: var(--choice); height: var(--choice); justify-content: center; }
+  .workspace .modeTools button { width: calc(var(--choice) - 6px); padding: 0; }
+  .workspace .clearTool { width: var(--choice); height: var(--choice); justify-content: center; border-radius: var(--radius-control); }
+  .workspace .clearTool:not(:disabled):hover { background: var(--color-hover); text-decoration: none; }
   .workspace .clearTool:disabled { color: var(--color-faint); }
 }
 
@@ -376,13 +359,18 @@ main.workspace {
 /* Touch targets grow in the layout, so their hit areas never overlap. */
 @media (pointer: coarse) {
   .workspace { --tool: var(--control-touch); --choice: var(--control-touch); --action: var(--control-touch); --row: var(--control-touch); }
-  .workspace .switcher label { min-width: var(--choice); }
+  .workspace :is(.switcher label, .modeTools button) { height: var(--choice); min-width: var(--choice); }
+  @container drawing (max-width: 49rem) {
+    .workspace .modeTools button { width: var(--choice); }
+  }
   .viewPicker label { min-width: var(--choice); min-height: var(--choice); }
   @media (width <= 22rem) {
     .workspace .drawStrip { padding-inline: .25rem; }
   }
+  /* On the narrowest touch screens seven 44-pixel tools only fit one row when the track gives
+   * up its gap and padding and draws its hairline inside. */
   @container drawing (max-width: 22rem) {
-    .workspace .modeTools { padding: 0; border: 0; box-shadow: inset 0 0 0 1px var(--color-line); }
+    .workspace .modeTools { gap: 0; padding: 0; border: 0; box-shadow: inset 0 0 0 1px var(--color-line); }
   }
 }
 
@@ -409,7 +397,7 @@ main.workspace {
 }
 
 .workspace input[type="file"] { min-width:0; max-width:100%; }
-.viewPicker, .methodSelect, .summaryStrip { display: none; }
+.viewPicker, .summaryStrip { display: none; }
 
 @media screen and (min-width: 64rem) {
   .workspace[data-lookup-view] .head { position: relative; text-align: left; padding: 1.25rem var(--map-inset) .85rem; }
@@ -443,11 +431,10 @@ main.workspace {
   }
   .workspace[data-lookup-view="sidebar"] .viewPicker { right: 7rem; }
   .workspace .ways { container-type: normal; padding: 0 0 0 var(--map-inset); align-self: center; }
-  .workspace .switcher { display: none; }
-  .workspace .methodSelect {
-    display: block; min-width: 11rem; min-height: var(--choice); padding: .25rem .6rem;
-    border: 1px solid var(--color-outline); border-radius: var(--radius-control);
-    background: var(--color-surface); color: var(--color-ink); font-size: var(--text-13);
+  /* Beside the fields the switch takes its short names until the window has room for the long ones. */
+  @media (width < 80rem) {
+    .workspace:not([data-start]) .longWay { display: none; }
+    .workspace:not([data-start]) .shortWay { display: inline; }
   }
   .workspace :global(.area-strip) { padding-inline: .65rem var(--map-inset); }
   /* Centred with its tool names, as PR #32 set it (owner, 2026-11-20, review R33-W6). In the
@@ -466,7 +453,6 @@ main.workspace {
   /* The boxes are one width, and give way together rather than wrap when the row is short. */
   .workspace form:global(.area-strip) { flex-wrap: nowrap; }
   .workspace form:global(.area-strip) > label { flex: 0 1 11.5rem; }
-  .workspace form:global(.area-strip) > label.countryField { flex-basis: 21rem; }
   .workspace form:global(.area-strip) > label:has(textarea) { flex: 1 1 12rem; }
   .workspace form:global(.area-strip) > label textarea { min-width: 5rem; }
   .workspace form:global(.area-strip) input[type="file"] { min-width: 6.5rem; }
@@ -491,10 +477,23 @@ main.workspace {
   .workspace[data-lookup-view="wide"] [data-satellite-control] > :is(section, p) { grid-area: 3 / 1 / auto / -1; }
 }
 @media (width < 48rem) {
-  .workspace form:has(textarea[name="geojson"]) > label { flex-basis:100%; }
+  .workspace form.intake > label:has(textarea) { flex-basis:100%; }
 }
 
 .annualCaption { text-align: left; font-size: var(--text-13); font-weight: 650; padding-block: .25rem; }
+
+/* The text in the lookup's boxes is Odyss's (owner, 2026-11-21): the page's own typeface, and a
+ * soft grey example standing in for the box's name, which is kept for screen readers only. */
+.workspace .intake > label > span {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.workspace .intake :is(textarea, input)::placeholder { color: var(--color-muted); opacity: 1; }
+
+/* What was read from the box, under it: a line, and the AI's offer where code could not read. */
+.reading { display: flex; flex-direction: column; gap: .4rem; min-width: 0; padding-inline: var(--inset); }
+@media (width >= 64rem) {
+  .reading { padding-inline: var(--map-inset); }
+}
 
 @media screen and (min-width: 48rem) {
   .workspace [data-plot-chat] { grid-area: chat; margin: 0 .75rem var(--map-inset) var(--map-inset); }
@@ -538,3 +537,58 @@ main.workspace {
     .workspace[data-lookup-view="sidebar"] .plotResult > [data-print-sheet] { grid-column: 1 / -1; }
   }
 }
+
+/* The start page (owner, 2026-11-21, after Odyss's lookup): with no result on screen, Coordinates
+ * and File upload are one centred column, the title, the three ways as one switch, a line of
+ * help, and the box as a card. It is the workspace's own title, choice and form laid out
+ * differently, so nothing typed is lost when a result opens the map. Every rule here is under
+ * `[data-start]`, which Workspace.tsx sets; they come last so they beat the layouts above. */
+main.workspace[data-start] {
+  height: auto;
+  min-height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "ways" "help" "strip" "status";
+  grid-template-rows: none;
+  align-content: start;
+  padding-block: clamp(1.5rem, 11vh, 7rem) 2rem;
+}
+.workspace[data-start] .head { position: static; padding: 0 var(--inset); text-align: center; }
+.workspace[data-start] .head :is(h1, p) { max-width: none; }
+.workspace[data-start] .title { font-size: clamp(1.75rem, 3.2vw, 2.6rem); }
+.workspace[data-start] :is(.description, .viewPicker, .statusSpace) { display: none; }
+
+/* The switch is the same size here as beside a result (owner, 2026-11-21). */
+.workspace[data-start] .ways { align-self: auto; padding: 1.25rem var(--inset) 0; container: ways / inline-size; }
+
+.help {
+  grid-area: help; padding: 1rem var(--inset) .85rem;
+  text-align: center; text-wrap: balance; color: var(--color-body); font-size: var(--text-15);
+}
+
+.workspace[data-start] .intake, .workspace[data-start] .reading {
+  width: min(100% - 2 * var(--inset), 38rem); margin-inline: auto;
+}
+.workspace[data-start] .intake {
+  flex-wrap: wrap; align-items: center; gap: .6rem;
+  padding: .9rem .9rem .8rem;
+  border: 1px solid var(--color-line); border-radius: 1.1rem;
+  background: var(--color-surface); box-shadow: var(--shadow-card);
+}
+/* The card is the box: the text's own frame and name are not drawn, and the card takes the ring. */
+.workspace[data-start] .intake:has(textarea:focus-visible) {
+  border-color: var(--color-accent); outline: 2px solid var(--color-accent); outline-offset: 2px;
+}
+.workspace[data-start] .intake > label:has(textarea) {
+  flex: 1 1 100%; flex-direction: column; align-items: stretch; height: auto; padding: 0;
+  border: 0; background: transparent; white-space: normal;
+}
+.workspace[data-start] .intake > label:has(textarea):has(:focus-visible) { outline: 0; }
+.workspace[data-start] form.intake > label textarea {
+  /* Five lines tall, measured in the text's own size, so the five-line example never scrolls. */
+  flex: none; width: 100%; height: calc(5 * 1.55em + .5rem); padding: .15rem .25rem; overflow: auto;
+  font-size: var(--text-15); line-height: 1.55; white-space: pre-wrap;
+}
+.workspace[data-start] .intake > .radius { flex: 0 1 13rem; }
+/* "Look up" keeps the primary action's own height here, 36 pixels and 44 under a finger. */
+.workspace[data-start] .intake > div:has(> [data-look-up]) { margin-left: auto; }
+.workspace[data-start] .reading { min-height: 1.5rem; padding: .75rem .35rem 0; }

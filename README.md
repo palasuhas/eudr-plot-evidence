@@ -16,11 +16,11 @@ is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 
 **Summary.**
 
-- A plot drawn on a map, given as a circle around a point, or pasted or uploaded as GeoJSON is
-  looked up in two maps: JRC's 2020 forest map (the share labelled forest) and the Hansen tree
+- A plot typed or pasted as coordinates (its corners, or a circle around a point), dropped in as a
+  file, or drawn on the map is looked up in two maps: JRC's 2020 forest map (the share labelled forest) and the Hansen tree
   cover loss map (hectares lost each year since 2021). Each line names its map.
 - Satellite pictures from late 2020 and the last 90 days load only when asked for.
-- A country lookup shows the EU's own country list and two datasets' yearly loss, as background. The searchable Country overview links to each country’s findings and sources.
+- The searchable Country overview shows, for each country, the EU's own country list and two datasets' yearly loss, as background, with their sources.
 - A single coordinate can still be looked up on its own.
 - A plot file, or a spreadsheet saved as CSV, is checked against every rule on the EU's own GeoJSON
   page. Each fault is listed by plot with the EU page that states it; faults with one right fix can
@@ -29,9 +29,9 @@ is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 - Nothing about a plot is stored unless a signed-in person saves it. Every map read happens on the
   server. With an account (Better Auth, on Neon), a person can save a plot with each dated result and
   the file it came from, look it up again, delete it or the whole account, and ask an AI, through
-  OpenRouter, to explain a file's errors, find a spreadsheet's location columns, sum up a plot or
-  explain a reply in the plot chat;
-  every AI text is labelled AI-generated. The privacy page says what is kept.
+  OpenRouter, to explain a file's errors, find a spreadsheet's location columns, sum up a plot,
+  explain a reply in the plot chat, or point at the coordinates in pasted text the app's own reader
+  could not read; every AI text is labelled AI-generated. The privacy page says what is kept.
 - How far the results can be trusted, ten known plots against the map makers' own layers, is in
   [`docs/evaluation.md`](docs/evaluation.md).
 - Where things stand is in [`docs/status.md`](docs/status.md); the current plan is in
@@ -48,7 +48,7 @@ The course rubric is omitted from the publication copy. The project capabilities
 |---|---|
 | Gather the public map evidence an EUDR plot file needs, and check the file against the EU's format rules | The Purpose above; [`docs/presentation.md`](docs/presentation.md) |
 | Reads three outside sources on the server: JRC's 2020 forest map, Hansen's tree cover loss map and Copernicus Sentinel-2 pictures. The Copernicus key never reaches the browser | `src/lib/sources/`, each file marked `server-only` |
-| Four helpers through OpenRouter: explain a file's errors, find a spreadsheet's location columns, sum up a plot, explain a plot chat reply (only when Explain is pressed). The person picks the model (Gemma 4 or GPT-6 Luna) | `src/lib/ai.ts`, `src/lib/ai-models.ts`, `src/app/api/ai/` |
+| Five helpers through OpenRouter: explain a file's errors, find a spreadsheet's location columns, sum up a plot, explain a plot chat reply (only when Explain is pressed), and read the coordinates in pasted text the app's own reader could not read (only when Read with AI is pressed). The person picks the model (Gemma 4 or GPT-6 Luna) | `src/lib/ai.ts`, `src/lib/ai-models.ts`, `src/app/api/ai/` |
 | A map workspace with a result pane and a printable evidence sheet. A signed-in person saves a plot, and every lookup of it is kept as a dated result | `/`, `/check`, `/plots`; `db/migrations/` |
 | A nightly job backs the database up to Cloudflare R2 and then erases accounts unused for 12 months. It runs on GitHub Actions, not the `schedule` skill, because a scheduled call must never go through the app to the database | [`.github/workflows/backup.yml`](.github/workflows/backup.yml) |
 | Deployed on Vercel in Frankfurt; security scans before every merge to `main`, keys only in Vercel and `.env.local` | The live address above; [plan 4's task 23](docs/plans/4-finish/finish-tasks.md#task-23-security-scan-and-the-reviewed-pull-request) |
@@ -74,7 +74,10 @@ The course rubric is omitted from the publication copy. The project capabilities
 One limit is deliberate: **the AI never finds, counts or judges anything.** Code makes every map
 reading and finds every file error; the AI only rewords what code found, holds no digits, and is
 labelled "AI-generated" with its model's name. A tool that people may show to an EU authority cannot
-let a language model invent a hectare figure.
+let a language model invent a hectare figure. The one helper that handles numbers, Read with AI,
+only points at coordinates already in the person's text: the app keeps a number only if it finds it
+written there, and the person sees what was read before looking it up
+([the decision](docs/decisions/code.md#the-ai-may-point-at-coordinates-in-a-persons-own-text)).
 
 ### Project choices
 

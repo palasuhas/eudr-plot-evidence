@@ -38,6 +38,7 @@ import { EU_RISK_SOURCE, TMF_COUNTRY_SOURCE, HANSEN_COUNTRY_SOURCE } from './cou
 import { EVIDENCE_LABEL, BACKGROUND_LABEL, GFC2020_CREDIT, SOURCE_NAMES } from './wording'
 
 import { MODELS } from './ai-models'
+import { LOCATE_TEXT_LIMIT } from './read-place'
 
 export const SERVERS_IN = 'Frankfurt'
 
@@ -161,9 +162,13 @@ export const NOTHING_KEPT =
 const MENU = MODELS.map(m => `${m.name} (${m.id}), made by ${m.maker}`).join(', or ')
 export const AI_SERVICE = {
   name: 'OpenRouter',
-  says: ` passes Deforest Lens's AI requests to the model a person picks beside each AI button: ${MENU}. ${MODELS[0].name} is picked unless the person changes it. OpenRouter is told to use only providers that do not keep or train on what is sent. The AI only rewords what Deforest Lens's code already found; every AI text is labelled AI-generated, with the name of the model that wrote it, and Deforest Lens refuses any AI text holding a number or a verdict. It is for signed-in people only, a limited number of times a day.`,
+  says: ` passes Deforest Lens's AI requests to the model a person picks beside each AI button: ${MENU}. ${MODELS[0].name} is picked unless the person changes it. OpenRouter is told to use only providers that do not keep or train on what is sent. The AI only rewords what Deforest Lens's code already found; every AI text is labelled AI-generated, with the name of the model that wrote it, and Deforest Lens refuses any AI text holding a number or a verdict. One button is different: "Read with AI" on the lookup page sends the text you pasted, so the AI can point at the coordinates in it. Its answer is never shown, and Deforest Lens keeps a number only if it is written in your own text. It is for signed-in people only, a limited number of times a day.`,
 }
 export const AI_JOBS = [
+  {
+    button: 'Read with AI',
+    sends: `The text you pasted or the file you dropped on the lookup page, as it is, up to ${LOCATE_TEXT_LIMIT.toLocaleString('en')} characters. That text can hold a plot's location and anything else you put in it. It is sent only when you press the button, which shows only where Deforest Lens's own code could not read the text.`,
+  },
   {
     button: 'Ask about this plot',
     sends: "The question is matched to the open plot on your device. Signed-in requests send only fixed descriptions of the evidence to explain. Your question, conversation, years, measurements, plot name and location stay out of the model request. The conversation is kept only while the plot is open.",

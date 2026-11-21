@@ -22,8 +22,8 @@ spreadsheet and lookup code, without a browser.
 | File | Where to use it | What you should see |
 |---|---|---|
 | `clean-plots.geojson` | **Check a plot file** | No faults in any of the 5 plots. "Look up every plot" is offered. |
-| `clean-plots.geojson` | **Look up a plot**, GeoJSON file | A list of 4 outlines to pick from, each about 14.5 ha. The fifth plot, a point, isn't in the list. |
-| `one-plot.geojson` | **Look up a plot**, GeoJSON file | One outline of about 14.5 ha in Pará, Brazil, looked up directly with no list. |
+| `clean-plots.geojson` | **Look up a plot**, File upload | A list of 4 outlines to pick from, each about 14.5 ha. The fifth plot, a point, isn't in the list. |
+| `one-plot.geojson` | **Look up a plot**, File upload | One outline of about 14.5 ha in Pará, Brazil, looked up directly with no list. |
 | `broken-plots.geojson` | **Check a plot file** | 22 plots. Each plot's name says which fault it should show. The first and last plots show none. |
 | `not-json.geojson` | **Check a plot file** | The whole file is refused as not readable JSON. |
 | `farms.csv` | **Check a plot file** | A column picker. Choose farm, latitude, longitude and area_ha. That builds 6 point plots with no faults, and lists rows 8 to 11 as not used. |
