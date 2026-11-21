@@ -22,7 +22,7 @@
 | 8 | Preview and release | Synthetic preview verified | Production rollout |
 | 9 | Find common country names (PR29-C1) | Done, merged into main (PR #34) | Preview not rerun; real supplier wording |
 | 10 | Intake lookups use the map-layout cache (PR29-C7) | Done, merged into main (PR #34) | Live map servers; time saved |
-| 11 | Production eraser schedule (PR29-S3) | Done, merged into main (PR #34) | The job has never run |
+| 11 | Production eraser schedule (PR29-S3) | Done, merged into main (PR #34) | Deleting an expired batch |
 
 **Merged switched off (owner, 2026-11-20).** The plan merged into `main` as `3a475a4` ([PR #29](https://github.com/palasuhas/eudr-plot-evidence/pull/29)). Every intake route answers `unavailable` unless `EVIDENCE_INTAKE_ENABLED` is `1`; nobody has checked that Vercel's production settings leave it unset. Migration `0010_evidence_intake.sql` is not on production; the owner applies it when switching the feature on, after task 11 is merged.
 
