@@ -10,9 +10,9 @@ and nothing on screen reads as a verdict.
 **Live at https://eudr-plot-evidence.vercel.app.** How each requirement of the course brief was met
 is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 
-![The Look up a plot page: a world map under a menu of lookup methods and the drawing tools, with the sidebar on the left](docs/images/lookup-page.png)
+![The Look up a plot page under Draw on map: the three ways in on the left, the drawing tools at the right, the corner count and Finish boundary above a world map, with the sidebar on the left](docs/images/lookup-page.png)
 
-*The Look up a plot page (`/lookup`) in light mode, 2026-11-20, at 1440 × 900, from a production build of `main` with PRs up to #35, in the default Paper and moss palette.*
+*The Look up a plot page (`/lookup`) under Draw on map, in light mode, 2026-11-21, at 1440 × 900, from a production build of `main` at `542e4e4` (PRs up to #38), in the default Paper and moss palette.*
 
 **Summary.**
 
@@ -55,21 +55,21 @@ The course rubric is omitted from the publication copy. The project capabilities
 
 | How it is met | Where to see it |
 |---|---|
-| Live on Vercel, from `main`. Lookups work without an account | https://eudr-plot-evidence.vercel.app |
-| One workspace with a map and a reading pane, built in two planned rounds and reviewed page by page against the web interface guidelines | [plan 5](docs/plans/5-interface/interface.md), [plan 6](docs/plans/6-redesign/redesign.md), their `screenshots/` folders |
-| This file: goal, problem and how it works at the top | — |
-| Every change came from a written plan and task list, run by Claude Code sessions the owner directed and, at times, left to run unattended | [`docs/plans/`](docs/plans/README.md) |
-| Next.js 16 with Better Auth; Neon Postgres in place of Supabase (the owner's choice, below) with row-level security forced on every table | [*Accounts, the database and deleting your data*](#accounts-the-database-and-deleting-your-data) |
-| Vercel, with separate production, preview and local databases | [*Three environments, three databases*](#three-environments-three-databases) |
-| All four, each named with where it was used | [*How it was built*](#how-it-was-built) |
-| Every plan reached `main` through a pull request reviewed by subagents; each finding and its fix is recorded with an id | [*How it was built*](#how-it-was-built); the review sections of each plan's task list |
-| Keys live only in `.env.local` (ignored by git) and Vercel; code that holds one is marked `server-only` | [`.env.example`](.env.example) lists the names without values |
-| Forced on every table; the app's database role cannot bypass it. A check proves two people cannot read, change or delete each other's plots | `scripts/row-rules-check.mjs`; [`docs/evaluation.md`](docs/evaluation.md#row-security-and-delete-my-data) |
-| The Next.js and Vercel scanners, a database audit and a diff review ran over the whole of plan 4 before it shipped. Nothing was Critical or High; every finding was fixed or decided by the owner | [plan 4's task 23](docs/plans/4-finish/finish-tasks.md#task-23-security-scan-and-the-reviewed-pull-request) |
-| Every AI answer carries a visible "AI-generated" label and its model's name, on screen and on the printed sheet | `src/components/AiText.tsx` |
-| A button on the account page deletes the person's files, account, plots and results; tested on the live site | `/account`; [`/privacy`](src/app/privacy/page.tsx); [`docs/evaluation.md`](docs/evaluation.md#row-security-and-delete-my-data) |
-| The outline uses SCR for the order and a SMART goal | [`docs/presentation.md`](docs/presentation.md) |
-| Ten plots with known answers agree with both map makers' own viewers; the EU's example files read as its rules predict | [`docs/evaluation.md`](docs/evaluation.md) |
+| On Vercel from `main`; no account needed to look up | https://eudr-plot-evidence.vercel.app |
+| One map workspace, two planned design rounds, reviewed page by page | [plan 5](docs/plans/5-interface/interface.md), [plan 6](docs/plans/6-redesign/redesign.md) |
+| This file | — |
+| Every change came from a written plan, run by directed Claude Code sessions | [`docs/plans/`](docs/plans/README.md) |
+| Next.js 16, Neon Postgres (not Supabase, below), Better Auth | [*Accounts*](#accounts-the-database-and-deleting-your-data) |
+| Vercel; separate production, preview and local databases | [*Three environments*](#three-environments-three-databases) |
+| All four, each with where it was used | [*How it was built*](#how-it-was-built) |
+| Every plan merged through a subagent-reviewed PR, findings recorded | [*How it was built*](#how-it-was-built) |
+| Keys only in `.env.local` and Vercel; their code is `server-only` | [`.env.example`](.env.example) |
+| Forced on every table; a check proves people can't touch each other's plots | `scripts/row-rules-check.mjs`, [evaluation](docs/evaluation.md#row-security-and-delete-my-data) |
+| Next.js, Vercel, database and diff scans; no Critical or High left | [plan 4, task 23](docs/plans/4-finish/finish-tasks.md#task-23-security-scan-and-the-reviewed-pull-request) |
+| "AI-generated" and the model's name on every AI text | `src/components/AiText.tsx` |
+| One button deletes files, account, plots and results | `/account`, [`/privacy`](src/app/privacy/page.tsx) |
+| SCR order and a SMART goal | [`docs/presentation.md`](docs/presentation.md) |
+| Ten known plots agree with the map makers' own viewers | [`docs/evaluation.md`](docs/evaluation.md) |
 
 One limit is deliberate: **the AI never finds, counts or judges anything.** Code makes every map
 reading and finds every file error; the AI only rewords what code found, holds no digits, and is
@@ -90,6 +90,54 @@ written there, and the person sees what was read before looking it up
 - **The pull requests live in the development repository,** `palasuhas/eudr-plot-evidence`, which is
   private. Their reviews are also written into each plan's task list, so they can be read from this
   repository.
+
+## What's in the repository
+
+The app's code is in `src/`, the database's in `db/`, and every check in `scripts/`. `docs/` holds
+the record of how it was planned, decided and built.
+
+```text
+.
+├── src/
+│   ├── app/              Pages and server routes (Next.js App Router)
+│   │   ├── lookup/       Look up a plot: coordinates, a file or a drawing, on the map
+│   │   ├── check/        Check a plot file against the EU's rules
+│   │   ├── countries/    Country overview
+│   │   ├── plots/        A signed-in person's saved plots and results
+│   │   ├── account/, sign-in/, sign-up/, settings/, privacy/, method/, about/ …
+│   │   ├── api/          Server routes: lookup, file check, pictures, AI, plots, sign-in, health
+│   │   ├── globals.css   The app's design tokens: type, space, motion, light and dark
+│   │   └── palettes.css  The four colour palettes
+│   ├── components/       The screens' parts: the lookup workspace, map, result, file check, evidence sheet
+│   ├── lib/              Code with no screen: reading coordinates and files, the EU file rules, map
+│   │   │                 labels, the AI helpers, the database, storage and sign-in
+│   │   └── sources/      The three outside sources (JRC forest map, Hansen loss, Sentinel-2), server only
+│   └── proxy.ts          The script policy every page is sent with
+├── db/
+│   ├── migrations/       Hand-written SQL migrations, applied in number order
+│   ├── jobs/             The scheduled jobs: erasing unused accounts and expired evidence uploads
+│   └── roles.sql         The app's least-privilege database roles
+├── scripts/              Checks. `*.test.mjs` run offline with `npm test`; `*-browser.mjs` drive a
+│                         sealed headless Chrome over a local build; `*-check.mjs` and `*-live.mjs`
+│                         reach a database branch or a live source
+├── samples/              Plot files and a spreadsheet to try by hand, each with what it should show
+├── public/               The logo and the source pictures
+├── docs/
+│   ├── status.md         Read first: what is live, what is open, what is not verified
+│   ├── plans/            One folder per body of work: the plan, its task list and its reviews
+│   ├── decisions/        Why each rule in CLAUDE.md exists
+│   ├── evaluation.md     How far the results can be trusted
+│   ├── architecture.md   How the pieces connect
+│   ├── presentation.md   The capstone presentation
+│   ├── reference/        Pinned docs, design references and approved mock-ups
+│   ├── images/           The picture at the top of this file
+│   ├── 1_Idea and Research/ … 4_Tool Guides/   The idea, the owner's briefs, the course brief
+│   └── archive/          Superseded records
+├── .github/workflows/    CI checks on every pull request, the nightly backup, upload expiry
+├── .claude/              The Claude Code agents, slash commands and skills it was built with
+├── CLAUDE.md, AGENTS.md  The rules every Claude Code (or other agent) session follows
+└── .env.example          The names of the keys `.env.local` needs, without values
+```
 
 ## Running it
 
