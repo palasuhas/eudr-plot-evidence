@@ -21,7 +21,8 @@ map is read, and why nothing about the spot is kept, without reading any code.
 - **Drawn from [plan 2, the scaffold](plans/2-scaffold/scaffold.md) before the code, and checked
   against the code once it was built** (2026-11-13). "The pieces" was redrawn for
   [plan 3](plans/3-plot-lookup/plot-lookup.md) at its unattended run the same day, and again on
-  2026-11-17 for the three pages plans 5 and 6 made; the step-by-step
+  2026-11-17 for the three pages plans 5 and 6 made, and on 2026-11-21 for the landing page,
+  `/lookup` and the country overview; the step-by-step
   pictures below still follow plan 2's single spot. Where the build changed the design, the text
   below says so. GitHub draws the diagrams by itself, so the project needs no extra package.
 
@@ -52,9 +53,11 @@ flowchart TB
     uptime("Uptime check<br/>Asks if the app is up")
 
     subgraph vercel["Vercel, Frankfurt: Next.js"]
-        page("Look-up page, /<br/>Map; plot, spot and country forms")
+        landing("Landing page, /<br/>What the app is for, one button into the look-up")
+        page("Look-up page, /lookup<br/>Map; plot, spot and country forms")
         checkpage("File check page, /check<br/>Plot file or CSV, then every plot looked up")
         method("Method page, /method<br/>Sources, from the readers' own details")
+        countries("Country overview, /countries<br/>Built-in country figures, searchable")
         lookup("Lookup route<br/>Checks the plot, reads both maps")
         filecheck("File check route<br/>Checks a plot file against the EU's rules")
         sheet("Spreadsheet route<br/>Reads a CSV, builds a plot file")
@@ -72,7 +75,9 @@ flowchart TB
         tmf("JRC TMF for plots<br/>Countries only for now")
     end
 
+    person --> landing
     person --> page
+    person --> countries
     person --> checkpage
     person --> method
     page --> lookup
@@ -95,7 +100,7 @@ flowchart TB
     classDef used fill:#E1F5EE,stroke:#0F6E56,color:#085041
     classDef later fill:#FFFFFF,stroke:#888780,color:#5F5E5A,stroke-dasharray: 5 4
     class person,uptime person
-    class page,checkpage,method,lookup,filecheck,sheet,pictures,country,basemap,health own
+    class landing,page,checkpage,method,countries,lookup,filecheck,sheet,pictures,country,basemap,health own
     class jrc,hansen,sentinel,ofm used
     class tmf later
     style vercel fill:#EEEDFE,stroke:#534AB7,color:#3C3489
@@ -119,7 +124,9 @@ flowchart TB
   lookup route as any plot.
 - **The method page calls nothing.** It is built on the server from the same source details the
   map readers use, so its versions and licences cannot drift from theirs. The About page, `/about`
-  (plan 6, task 11), calls nothing either: its words are fixed text the owner approved.
+  (plan 6, task 11), calls nothing either: its words are fixed text the owner approved. The landing page, the country
+  overview and the Next steps guide, `/next-steps`, call nothing either: the country figures are
+  built into the app.
 - **The health route touches nothing outside the app,** so an uptime check never wakes a map
   server or spends an allowance.
 - **The server runs in Frankfurt,** set in `vercel.json` as `fra1`, near the users in Germany.
@@ -226,7 +233,7 @@ the firewall. **GET** only fetches; **POST** sends something in, such as a coord
 
 | Address | Kind | Asked by | Calls outside the app | Counted by the firewall |
 |---|---|---|---|---|
-| `/` , `/check`, `/method`, `/about` | Pages | A person's browser | No | No |
+| `/`, `/lookup`, `/check`, `/countries`, `/method`, `/about`, `/next-steps` | Pages | A person's browser | No | No |
 | `/api/lookup` | POST | Look-up and file check pages | JRC and Hansen maps | Yes |
 | `/api/pictures` | POST | Look-up page, on request | Copernicus, with the key | Yes |
 | `/api/file-check` | POST | File check page | No | Yes |

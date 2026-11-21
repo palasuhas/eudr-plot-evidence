@@ -77,7 +77,9 @@ is in [`archive/status.md`](archive/status.md).
   the `eudr-plot-evidence` one, and the GitHub repo and Vercel project keep their old names. The
   slides on `task/finish/25-presentation` were renamed the same day; the private explainer
   artifact was renamed "Inside Deforest Lens" and rewritten in plain words on 2026-11-21; the
-  atlas's project section still says S3.
+  atlas's project section still says S3. The full brand kit and its design history (226 files) are
+  on the branch `codex/deforest-lens-brand-kit`, pushed to GitHub on 2026-11-21 as a backup and not
+  merged; `main` holds only the logos in `public/brand`.
 - **Previous release:** [PR #15](https://github.com/palasuhas/eudr-plot-evidence/pull/15) shipped at `c5e9427`. Vercel marked the [production deployment](https://vercel.com/suhas-1596/eudr-plot-evidence/YNtLsANJEmui4sEH27YqYiLBRuoJ) complete and the public health endpoint returned HTTP 200. Earlier, Vercel reported its deployment of `e5a995d` (PR #14, after PR #13 at `5476923`)
   complete on 2026-11-19. Before PR #15, production ran `0f19f6c` (Vercel's status on the commit,
   2026-11-19), `/api/health` answers 200, and the owner looked at the live site the same evening. Before that, production ran `4201094`'s app code, and the commits
