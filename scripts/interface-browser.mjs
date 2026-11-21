@@ -24,7 +24,9 @@
  *     scrolling box at least half the window wide are measured.
  *   Shows focus
  *     The focused element, or a parent within two levels for a visually hidden radio inside its
- *     label, has an outline or a box shadow that is not none. A ring drawn some other way would be
+ *     label, has an outline or a box shadow that is not none. For a text box that draws no ring of
+ *     its own, its label or frame within two levels counts, but only if that ring changes when the
+ *     box is blurred (it is focused again straight after). A ring drawn some other way would be
  *     reported as missing: read the page before changing the check.
  *   Reaches every control
  *     Tab is pressed until focus comes back round to the first element it reached, or 200 presses. Controls inside
@@ -83,7 +85,20 @@ const FOCUSED = `(() => {
   const el = document.activeElement
   if (!el || el === document.body) return null
   const ring = (n) => { const s = getComputedStyle(n); return (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none' }
-  const shows = ring(el) || (el.type === 'radio' && [el.parentElement, el.parentElement?.parentElement].some((n) => n && ring(n)))
+  const near = [el.parentElement, el.parentElement?.parentElement].filter((n) => n && ring(n))
+  // Some text boxes draw no ring of their own: their label or frame does (the radius row's label,
+  // the start box's form, the plot chat's composer). Such a ring counts only if it changes when the
+  // box loses focus, so a card's resting shadow or an outline that is always there does not pass.
+  const framed = () => {
+    const look = (n) => { const s = getComputedStyle(n); return s.outlineStyle + s.outlineWidth + s.boxShadow }
+    const before = near.map(look)
+    el.blur()
+    const after = near.map(look)
+    el.focus({ preventScroll: true })
+    return before.some((was, i) => was !== after[i])
+  }
+  const text = el.matches('textarea') || (el.matches('input') && /^(text|search|email|password|number|tel|url)$/.test(el.type))
+  const shows = ring(el) || (el.type === 'radio' && near.length > 0) || (text && near.length > 0 && framed())
   const name = el.type === 'radio' ? 'radio:' + el.name : el.tagName.toLowerCase() + ':' + (el.getAttribute('aria-label') || el.textContent.trim() || el.name || el.getAttribute('href') || '').slice(0, 40)
   const back = el.hasAttribute('data-first-tab')
   if (!document.querySelector('[data-first-tab]')) el.setAttribute('data-first-tab', '')
