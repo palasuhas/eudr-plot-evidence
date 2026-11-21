@@ -108,6 +108,8 @@ Checked: [`intake-expiry-workflow.test.mjs`](../../../scripts/intake-expiry-work
 
 **Not verified:** the job has never run. A schedule runs only from `main`, so it starts after the merge. Nobody ran it against production or a development branch, and the runner's `psql` against Neon's Postgres 18 has never been tried: the preview eraser has no runs either, and its secret `PREVIEW_INTAKE_ERASER_URL` does not exist. No page in the app states the promise yet. The owner chose the wording on 2026-11-20: access ends at 24 hours and the bytes are erased within 6 hours more; the [contract](preview-contract.md) says so, and any later privacy text must match.
 
+**2026-11-21, after the merge.** Production's job ran on schedule twice (runs 44842629277 and 44881504584) and ended green with the notice that migration 0010 is not on production, which is what step 2 below expects of a hand run. The preview eraser failed every scheduled run because its secret was missing; the owner added `PREVIEW_INTAKE_ERASER_URL` as a repository secret and a manual run passed with `DELETE 0` (run 44884560908), so the runner's `psql` works against Neon. Still not seen: either job deleting an expired batch and its children.
+
 **The owner's steps to switch the feature on, in order.** (1) Merge these tasks. (2) In the Actions tab, run *Erase expired shipments* once by hand; it should end green with the notice that migration 0010 is not on production. (3) Apply migration `0010` to production. (4) Run the job by hand again; it should print `DELETE 0`. (5) Only then set `EVIDENCE_INTAKE_ENABLED` to `1` in Vercel. (6) Ask a session to remove the job's table check, so that a missing table turns the run red from then on (review SEC34-3).
 
 ### Review of PR #34, 2026-11-20
