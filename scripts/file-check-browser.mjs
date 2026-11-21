@@ -186,8 +186,7 @@ async function drive(base) {
       // The height's own length: the first of the transition's lengths.
       const length = async () => (await page.run(`getComputedStyle(document.querySelector('${fold}'), '::details-content').transitionDuration`)).split(',')[0]
       await page.run(`document.querySelector('${fold} > summary').focus()`)
-      await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' })
-      await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+      await page.key('Enter')
       assert.equal(await page.run(`document.querySelector('${fold}').open`), true, 'Enter on a summary does not open its fold')
       const opening = await length()
       await page.run(`document.querySelector('${fold}').open = false`)

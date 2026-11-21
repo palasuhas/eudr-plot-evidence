@@ -96,8 +96,7 @@ async function tabThrough(page, address) {
   const reached = new Set()
   const noRing = new Set()
   for (let press = 0; press < 200; press++) {
-    await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
-    await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+    await page.key('Tab')
     const focused = await page.run(FOCUSED)
     if (!focused || focused.inMap) continue
     // Round once: stop when focus is back on the same element, not on another with the same name.
@@ -113,15 +112,10 @@ async function tabThrough(page, address) {
 
 /* W20-3: the first Tab stop is the skip link, and following it puts the next Tab inside the page. */
 async function skipLink(page, address) {
-  const tab = async () => {
-    await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
-    await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
-  }
-  await tab()
+  await page.key('Tab')
   const first = await page.run('document.activeElement?.getAttribute("href")')
-  await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' })
-  await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-  await tab()
+  await page.key('Enter')
+  await page.key('Tab')
   const inside = await page.run('!!document.activeElement?.closest("main") && !document.activeElement.closest("[data-rail]")')
   check(first === '#main' && inside, `${address}: the first Tab stop skips to the page, and the next Tab lands inside it`)
 }

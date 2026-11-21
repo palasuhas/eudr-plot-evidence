@@ -182,7 +182,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
             <div className="inline-flex items-center gap-0.5 rounded-control border border-line bg-raised/60">
               {VIEWS.map(([value, label, icon]) => (
                 <Tooltip key={value} text={label} className="inline-flex">
-                  <label className={`${TOGGLE_HALF} flex cursor-pointer items-center justify-center p-1.5 leading-none has-focus-visible:outline-2 has-focus-visible:outline-accent ${view === value ? TOGGLE_ON : TOGGLE_OFF}`}>
+                  <label className={`${TOGGLE_HALF} flex cursor-pointer items-center justify-center p-1.5 leading-none key-focus:outline-2 key-focus:outline-accent ${view === value ? TOGGLE_ON : TOGGLE_OFF}`}>
                     <input type="radio" name="lookup-layout" value={value} aria-label={label} checked={view === value}
                       onChange={() => setView(value)} className="sr-only" />
                     {icon}

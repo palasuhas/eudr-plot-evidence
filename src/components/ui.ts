@@ -112,7 +112,7 @@ export const STATUS = `area-status self-center px-6 ${ERROR}`;
 export const SEGMENTED = "inline-flex max-w-full flex-wrap gap-0.5 rounded-control border border-line bg-raised p-1";
 
 export const SEGMENTED_OPTION =
-  `inline-flex min-h-control-sm cursor-pointer items-center gap-1.5 rounded-tip px-3 text-13 text-muted transition hover:bg-hover hover:text-ink ${CHOSEN} chosen:shadow-card has-focus-visible:outline-2 has-focus-visible:outline-accent`;
+  `inline-flex min-h-control-sm cursor-pointer items-center gap-1.5 rounded-tip px-3 text-13 text-muted transition hover:bg-hover hover:text-ink ${CHOSEN} chosen:shadow-card key-focus:outline-2 key-focus:outline-accent`;
 
 /** The theme switch's halves, copied from Odyss's ui.ts with this app's names (plan 6, P6D-9):
  *  `rounded-md` is `rounded-tip`, `text-caption` is `text-12`, and Odyss's `knob` is `overlay`,

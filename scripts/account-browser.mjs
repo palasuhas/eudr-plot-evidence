@@ -63,8 +63,7 @@ try {
       // Escape answers no: the dialog shuts, nothing is sent, and the visitor is still signed in (PR12-A2).
       await page.run(deleteWith(password))
       await page.wait('!!document.querySelector("[data-confirm][open]")')
-      await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
-      await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+      await page.key('Escape')
       await page.wait('!document.querySelector("[data-confirm][open]")')
       await new Promise((done) => setTimeout(done, 1500))
       assert.equal(await page.run('location.pathname'), '/account', 'Escape deleted nothing')

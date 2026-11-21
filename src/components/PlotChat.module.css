@@ -59,7 +59,9 @@
 .explanation { margin-top: .45rem; padding-left: .65rem; border-left: 2px solid var(--color-outline); }
 .guest { margin-bottom: .3rem; }
 .composer { display: flex; align-items: center; padding: .12rem .25rem .12rem .7rem; border: 1px solid var(--color-outline); border-radius: .75rem; background: var(--color-surface); }
-.composer:focus-within { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+/* Clicked into, the accent edge; the ring for the keyboard only (owner, 2026-11-21; globals.css `data-keys`). */
+.composer:focus-within { border-color: var(--color-accent); }
+:global([data-keys]) .composer:focus-within { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 .composer input { flex: 1; min-width: 0; min-height: 2.25rem; background: transparent; color: var(--color-ink); }
 .composer input:focus { outline: none; }
 .composer button { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); }

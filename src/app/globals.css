@@ -49,6 +49,10 @@
   }
 }
 
+/* A label whose hidden radio has the focus draws the ring, for the keyboard only, as every focus
+ * ring (`data-keys` below). `has-focus-visible:` alone rings a choice focused by a click or script. */
+@custom-variant key-focus (:where([data-keys]) &:has(:focus-visible));
+
 @theme {
   --brand-signature: url("/brand/pine-rose.svg");
   --color-*: initial;
@@ -291,6 +295,14 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+/* MapLibre draws its own blue glow on its zoom and credit buttons, the credit's on any focus, so a
+ * mouse click drew it, and the keyboard got the glow and the ring together. The ring above stands
+ * alone (owner, 2026-11-21, review PR40-R1). `!important` because MapLibre's stylesheet arrives
+ * with the map, after this one, with selectors as strong. The credit control is a <summary>, so it
+ * is named beside `button`. */
+.maplibregl-ctrl :is(.maplibregl-ctrl-attrib-button, button):focus { box-shadow: none !important; }
+/* The zoom buttons' box clips what spills out of it, so their ring is drawn inside them (PR40-R3). */
+.maplibregl-ctrl-group button:focus-visible { outline-offset: -4px; }
 
 /* The lookup workspace (plan 5, task 4): the title, the way in, the chosen way's fields and a
  * status line run the full width, so nothing above a result moves when it arrives; below them

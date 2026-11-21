@@ -11,11 +11,20 @@ way and nobody re-argues it from taste.
 - Paper and moss alone marks a chosen thing with colour: the logo's rose-to-sage wash on the sidebar's current page and on the lookup's chosen method and drawing tool.
 - Hover, selection and floating layers still step: darker in light mode, lighter in dark mode.
 - Every page title sits at one spot, left-aligned; every move between pages slides; every wait shows one ring and a line.
+- A focus ring shows only for the keyboard; a clicked text box takes its accent edge, the start box nothing.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
 belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Conventions*.
 
 ---
+
+## A focus ring is the keyboard's alone
+
+**Decision.** No control draws a ring around itself after a mouse click or a tap; the ring shows only once the keyboard is in use. A small text box clicked into still turns its own edge the accent colour, as Odyss's does, so it shows where typing goes: the lookup's radius box, the other boxes on its row and the plot chat's box. The lookup's big start box stays as it was chosen: a click changes nothing around it. The rings this covers are the lookup's way switch and layout switch, the radius row, the plot chat's box, the map's zoom and credit buttons and Settings' palette choices. Each now keys on the app's one keyboard signal, `data-keys`, as the global ring already did; a label in Tailwind uses the `key-focus:` variant. The map's buttons show the app's accent ring alone, without MapLibre's blue glow, and the zoom buttons draw it just inside themselves, since their box cuts off anything outside it.
+
+**Why.** Suhas asked on 21 November 2026, after seeing the radius box ringed after a click, the same fault fixed for the start box earlier that day. Chrome's own rule for a focus ring, `:focus-visible`, matches any text box clicked with a mouse and anything focused by script, so rules written against it alone ringed on a click. MapLibre's credit button drew its blue glow on any focus. Asked whether a clicked text box keeps its accent edge or shows no change, Suhas chose to keep the edge. The review of the change (PR #40) found the credit button showing the glow and the ring together and the zoom buttons' ring cut to a stripe; Suhas chose the app's ring alone, drawn where it can be seen.
+
+**What it cost.** A rule that draws a ring must now name `data-keys` (or use `key-focus:`); one that names only `:focus-visible` brings the fault back, and `scripts/focus-ring-browser.mjs` catches it only for the controls it lists. MapLibre's glow is switched off with `!important`, as its stylesheet loads after the app's; a MapLibre update that moves its glow to another property would bring it back, and the check would catch that only on the zoom and credit buttons.
 
 ## A message sits where it is met
 

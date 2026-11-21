@@ -20,6 +20,9 @@
  *   CONFIGURE
  *     Where Chrome is, and the command that serves a production build. Run the build first; this
  *     serves, it does not build.
+ *   page.press, page.key
+ *     The one real mouse click and the one real key press every browser check shares, so the
+ *     browser's own focus rules run as they do for a person (review PR40-R6).
  *   WebSocket
  *     Chrome speaks the DevTools Protocol over one, and node has had a client since 22, so there
  *     is no dependency.
@@ -40,6 +43,9 @@ const CHROME =
   process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** The keys `page.key` presses: each one's `code` and Windows key code, which CDP needs to act. */
+const KEYS = { Tab: ['Tab', 9], Enter: ['Enter', 13], Escape: ['Escape', 27] }
 
 /**
  * Run in a page with `onNewDocument`, before any of the page's own code: collects uncaught errors,
@@ -216,6 +222,20 @@ async function attach(port, { width, height }) {
      * file does not grow a wrapper per verb. A third argument sends it to another
      * session, such as a worker's from Target.attachedToTarget. */
     cdp: (method, params, session = sessionId) => call(method, params, session),
+
+    /** A real left click at (x, y). Through the Input domain, so the browser's own pointer, focus
+     * and `:focus-visible` rules run as they do for a person; a script's click() would not. */
+    async press(x, y) {
+      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
+    },
+
+    /** A real key press: Tab, Enter or Escape, Shift held if asked (8 in CDP's modifiers). Enter
+     * carries its character, or the browser presses nothing. */
+    async key(name, { shift = false } = {}) {
+      const [code, vk] = KEYS[name], modifiers = shift ? 8 : 0
+      await send('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: vk, modifiers, ...(name === 'Enter' ? { text: '\r' } : {}) })
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode: vk, modifiers })
+    },
 
     /** Every DevTools event, as { method, params, sessionId }, after the domain is enabled. */
     on: (listen) => listeners.push(listen),

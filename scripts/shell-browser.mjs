@@ -108,8 +108,7 @@ async function checkDrawingToolbar(page, base) {
       await page.wait(`document.querySelector('${selector}').getAttribute('aria-pressed') === 'true'`)
       await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
       await page.run(`document.querySelector('[aria-label="Move or reshape"]').focus()`)
-      await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key:'Enter', code:'Enter', windowsVirtualKeyCode:13, text:'\r' })
-      await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key:'Enter', code:'Enter', windowsVirtualKeyCode:13 })
+      await page.key('Enter')
       await page.wait(`document.querySelector('[aria-label="Move or reshape"]').getAttribute('aria-pressed') === 'true'`)
     }
   }
@@ -117,7 +116,7 @@ async function checkDrawingToolbar(page, base) {
 }
 
 
-async function checkSidebar(page, base, key) {
+async function checkSidebar(page, base) {
   await page.resize(1440, 900)
   await page.go(`${base}/lookup`)
   // The start page has no map; Draw on map opens it.
@@ -127,7 +126,7 @@ async function checkSidebar(page, base, key) {
   const original = await page.run(`${canvas}.getBoundingClientRect().width`)
   const toggle = 'document.querySelector("[data-rail] .rail-toggle")'
   await page.run(`${toggle}.focus()`)
-  await key('Enter', 'Enter', 13)
+  await page.key('Enter')
   await page.wait(`${toggle}.getAttribute("aria-expanded") === "false" && ${canvas}.getBoundingClientRect().width === ${original + 152}`)
   assert.equal(await page.run(`document.activeElement === ${toggle}`), true)
   await checkTooltip(page, '[data-rail] a[href="/check"]')
@@ -137,16 +136,16 @@ async function checkSidebar(page, base, key) {
   await page.resize(390, 844)
   await page.run(`document.querySelector('button[aria-label=Pages]').click()`)
   await page.wait(`document.querySelector('[data-drawer]:popover-open a[href="/check"]').innerText === 'Check a plot file'`)
-  await key('Escape', 'Escape', 27)
+  await page.key('Escape')
   await page.resize(1440, 900)
   await page.run(`${toggle}.focus()`)
-  await key('Enter', 'Enter', 13)
+  await page.key('Enter')
   await page.wait(`document.querySelector('[data-rail]').offsetWidth === 208`)
   console.log('ok   sidebar returns 152px to the map, names its icons, survives navigation and expands with the keyboard')
 }
 
 /** Leave an unfinished search behind the dialog, and verify the same input survives dismissal. */
-async function checkAccountDialog(page, base, key, width) {
+async function checkAccountDialog(page, base, width) {
   await page.resize(width, width < 768 ? 740 : 900)
   await page.go(`${base}/countries`)
   await page.run(`document.querySelector('input[name=q]').value = 'Ghana'`)
@@ -197,13 +196,11 @@ async function checkAccountDialog(page, base, key, width) {
     await page.wait(`document.querySelector('dialog:modal [data-account-form="${mode}"]')`)
     assert.equal(await page.run(`document.querySelectorAll('dialog:modal').length`), 1)
   }
-  await key('Escape', 'Escape', 27)
+  await page.key('Escape')
   await returned()
   await openSignIn()
   // The corner outside the centered dialog is its native backdrop.
-  for (const type of ['mousePressed', 'mouseReleased']) {
-    await page.cdp('Input.dispatchMouseEvent', { type, x: 2, y: 2, button: 'left', clickCount: 1 })
-  }
+  await page.press(2, 2)
   await returned()
   await openSignIn()
   await page.run('history.back()')
@@ -219,7 +216,7 @@ async function checkAccountDialog(page, base, key, width) {
 /** Settings (review PR26-2): opens over the page from the rail or the phone menu, its theme
  *  choice agrees with the corner switch, Escape and Back return to the unfinished page, and a
  *  direct visit closes to the lookup. Signed out; the password change is in sign-in-check.mjs. */
-async function checkSettingsDialog(page, base, key, width) {
+async function checkSettingsDialog(page, base, width) {
   await page.resize(width, width < 768 ? 740 : 900)
   await page.go(`${base}/countries`)
   await page.run(`document.querySelector('input[name=q]').value = 'Ghana'`)
@@ -241,7 +238,7 @@ async function checkSettingsDialog(page, base, key, width) {
   await page.run(`[...document.querySelectorAll('${dialog} [aria-label="Display mode"] button')].find(b => b.textContent.trim() === 'Dark').click()`)
   await page.wait(`document.documentElement.dataset.theme === 'dark'`, { timeout: 3000 })
   await page.wait(`document.querySelector('[data-theme-corner] button[aria-pressed=true]')?.getAttribute('aria-label') === 'Dark'`)
-  await key('Escape', 'Escape', 27)
+  await page.key('Escape')
   await returned()
   assert.equal(await page.run(`document.documentElement.dataset.theme`), 'dark', 'the theme chosen in Settings stays after closing')
   await openSettings()
@@ -261,7 +258,7 @@ async function checkSettingsDialog(page, base, key, width) {
     await page.wait(`document.querySelector('${dialog}')`)
     assert.ok(await page.run(`document.querySelector('.lookup-top-nav')?.offsetHeight > 0 && !document.querySelector('[data-rail]').offsetWidth`),
       'opening Settings preserves the wide map behind the dialog')
-    await key('Escape', 'Escape', 27)
+    await page.key('Escape')
     await page.wait(`location.pathname === '/lookup' && !document.querySelector('dialog:modal')`)
     assert.ok(await page.run(`document.querySelector('input[name=lookup-layout][value=wide]').checked`))
   }
@@ -358,8 +355,7 @@ await withServer(
         // Tab is sent through the DevTools protocol, as a person's key press would be.
         const reached = []
         for (let i = 0; i < 6; i++) {
-          await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
-          await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+          await page.key('Tab')
           reached.push(await page.run(`document.activeElement?.closest('[data-rail]') || document.activeElement?.getAttribute('href') === '#main' ? (document.activeElement.textContent.trim() || document.activeElement.getAttribute('aria-label') || document.activeElement.querySelector('[role=img]')?.getAttribute('aria-label')) : ''`))
         }
         // The skip link first (task 20, W20-3), then the rail.
@@ -368,20 +364,15 @@ await withServer(
 
         // The theme switch (plan 6, task 2): Tab reaches each of its three glyphs, and Enter on
         // one applies it. Tab on from the rail's last page until a theme glyph holds focus.
-        // Enter carries its character, as a real key press does, or the browser presses nothing.
-        const key = async (name, code, vk) => {
-          await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: vk, ...(name === 'Enter' ? { text: '\r' } : {}) })
-          await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode: vk })
-        }
         const themes = []
         for (let i = 0; i < 100 && themes.length < 3; i++) {
           const label = await page.run(`document.activeElement?.closest('[data-theme-corner] [aria-label="Display mode"]') ? document.activeElement.getAttribute('aria-label') : ''`)
           if (label && !themes.includes(label)) themes.push(label)
-          if (themes.length < 3) await key('Tab', 'Tab', 9)
+          if (themes.length < 3) await page.key('Tab')
         }
         assert.deepEqual([...themes].sort(), ['Dark', 'Light', 'System'], 'the theme switch by Tab')
         await page.run(`document.querySelector('[data-theme-corner] button[aria-label=Light]').focus()`)
-        await key('Enter', 'Enter', 13)
+        await page.key('Enter')
         await page.wait(`document.documentElement.dataset.theme === 'light'`, { timeout: 3000 })
         console.log('ok   the theme switch is reached by Tab, and Enter on a glyph applies it')
 
@@ -389,15 +380,13 @@ await withServer(
         await page.run(`document.querySelector('[data-app-footer] a[href="/privacy"]').focus()`)
         for (let i = 0; i < 6; i++) {
           if (await page.run(`document.activeElement?.getAttribute('aria-label') === 'About this app'`)) break
-          await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
-          await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+          await page.key('Tab')
         }
         assert.ok(await page.run(`document.activeElement?.getAttribute('aria-label') === 'About this app'`), 'Tab never reached the note button')
         await page.wait(`[...document.querySelectorAll('[role=tooltip]')].some(t => t.textContent === 'About this app' && getComputedStyle(t).opacity === '1')`, { timeout: 2000 })
         console.log('ok   a glyph button names itself on keyboard focus, and the name takes no focus')
 
-        await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' })
-        await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+        await page.key('Enter')
         await page.wait(`!!document.querySelector('[data-app-footer] [popover=auto]:popover-open')`, { timeout: 2000 })
         const placed = await page.run(`(() => {
           const note = document.querySelector('[data-app-footer] [popover=auto]:popover-open').getBoundingClientRect()
@@ -406,14 +395,13 @@ await withServer(
         })()`)
         assert.ok(placed.inside, 'the note leaves the window')
         assert.ok(placed.below || placed.above, 'the note covers its button')
-        await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
-        await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+        await page.key('Escape')
         await page.wait(`!document.querySelector('[data-app-footer] [popover=auto]:popover-open')`, { timeout: 2000 })
         console.log(`ok   the note opens ${placed.below ? 'below' : 'above'} its button inside the window, and Escape closes it`)
-        await checkSidebar(page, base, key)
+        await checkSidebar(page, base)
         await checkDrawingToolbar(page, base)
-        for (const width of [1440, 390]) await checkAccountDialog(page, base, key, width)
-        for (const width of [1440, 390]) await checkSettingsDialog(page, base, key, width)
+        for (const width of [1440, 390]) await checkAccountDialog(page, base, width)
+        for (const width of [1440, 390]) await checkSettingsDialog(page, base, width)
         await page.resize(1440, 900)
         if (SHOTS) {
           for (const theme of ['light', 'dark']) {

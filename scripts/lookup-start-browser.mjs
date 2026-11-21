@@ -103,11 +103,12 @@ await withServer(
         const frame = `(() => { const c = getComputedStyle(document.querySelector('main[data-start] form[data-intake]')); return JSON.stringify({ border: c.borderTopColor, outline: c.outlineStyle }) })()`
         const rest = JSON.parse(await page.run(frame))
         const [x, y] = JSON.parse(await page.run(`(() => { const r = document.querySelector('main[data-start] form[data-intake] textarea').getBoundingClientRect(); return JSON.stringify([r.x + 40, r.y + 20]) })()`))
-        for (const type of ['mousePressed', 'mouseReleased']) await page.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
+        await page.press(x, y)
         await page.wait(`document.activeElement === document.querySelector('main[data-start] form[data-intake] textarea')`)
         assert.deepEqual(JSON.parse(await page.run(frame)), rest, 'clicking into the box changed its border or drew a ring')
         await page.run(`(() => { const box = document.querySelector('main[data-start] form[data-intake] textarea'); box.blur(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })); box.focus() })()`)
         assert.equal(JSON.parse(await page.run(frame)).outline, 'solid', 'the keyboard does not ring the box')
+        assert.equal(await page.run(`getComputedStyle(document.querySelector('main[data-start] form[data-intake] > label:has(textarea)')).outlineStyle`), 'none', 'the keyboard rings the label inside the box as well (review PR40-R5)')
         await page.run(`document.activeElement.blur()`)
         console.log('ok   a mouse click into the box changes nothing around it; the keyboard rings it')
 

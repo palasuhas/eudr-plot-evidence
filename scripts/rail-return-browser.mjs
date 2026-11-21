@@ -58,9 +58,7 @@ await withServer(async (base) => {
         const r = [...document.querySelectorAll('[data-rail] a')].find((a) => a.textContent.trim() === ${JSON.stringify(label)}).getBoundingClientRect()
         return { x: r.left + 20, y: r.top + r.height / 2 }
       })()`)
-      for (const type of ['mousePressed', 'mouseReleased']) {
-        await page.cdp('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 })
-      }
+      await page.press(at.x, at.y)
       /* innerText, not textContent: the lookup's heading holds a phone wording that is hidden here. */
       const shown = `document.querySelector('h1')?.innerText.trim()`
       await page.wait(
@@ -87,9 +85,7 @@ await withServer(async (base) => {
     }
     const near = (a, b) => a.every((value, i) => Math.abs(value - b[i]) <= 12)
     const click = async ({ x, y }) => {
-      for (const type of ['mousePressed', 'mouseReleased']) {
-        await page.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
-      }
+      await page.press(x, y)
       await new Promise((resolve) => setTimeout(resolve, 300))
     }
 

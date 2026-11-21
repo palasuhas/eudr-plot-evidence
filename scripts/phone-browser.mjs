@@ -51,13 +51,6 @@ await withServer(
   async (base) => {
     await withChrome(
       async (page) => {
-        const key = async (k, code, vk) => {
-          await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: vk })
-          await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk })
-        }
-        const tap = async (x, y) => {
-          for (const type of ['mousePressed', 'mouseReleased']) await page.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
-        }
         await page.onNewDocument(WATCH_ERRORS)
         await page.theme('light')
         if (USE_FIXTURE) {
@@ -104,7 +97,7 @@ await withServer(
         // The drawer slides in over 480 ms; shoot it where it comes to rest.
         await page.wait(`document.getAnimations().every((a) => a.playState !== 'running')`)
         if (SHOTS) await page.shot(path.join(SHOTS, 'task-9-drawer-light-390.png'))
-        await key('Escape', 'Escape', 27)
+        await page.key('Escape')
         await page.wait(`!document.querySelector('[data-drawer]').matches(':popover-open')`)
         await page.run(`document.querySelector('[popovertarget=drawer]').click()`)
         await page.wait(`document.querySelector('[data-drawer]').matches(':popover-open')`)
@@ -138,9 +131,9 @@ await withServer(
             const look = await page.run(`(() => { const b = document.querySelector('dialog[data-sheet] [data-sheet-second]'); return { second: b.classList.contains('edge-gradient'), filled: b.classList.contains('bg-gradient-main'), wide: b.getBoundingClientRect().width > innerWidth - 48 } })()`)
             assert.deepEqual(look, { second: true, filled: false, wide: false }, '"Look up another" is not a second-choice button')
             await page.run(`document.querySelector('dialog[data-sheet] [data-sheet-second]').click()`)
-          } else if (how === 'Escape') await key('Escape', 'Escape', 27)
+          } else if (how === 'Escape') await page.key('Escape')
           else if (how === 'its close button') await page.run(`document.querySelector('dialog[data-sheet] [aria-label="Close the result"]').click()`)
-          else await tap(195, Math.max(10, sheet.top - 40))
+          else await page.press(195, Math.max(10, sheet.top - 40))
           await page.wait(shut, { timeout: 3000 })
         }
         console.log(`ok   a result rises as a sheet on the bottom edge, and Escape, its close button, a tap above it and its second-choice "Look up another" each close it${USE_FIXTURE ? ' (answers from the fixture)' : ''}`)
