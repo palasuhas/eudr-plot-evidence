@@ -75,8 +75,9 @@ is in [`archive/status.md`](archive/status.md).
   plot evidence" across the repo. "S3" left in the repo means Amazon's S3 storage protocol only. The
   owner bought `deforestlens.eu`; it is not yet connected to Vercel, so the live address is still
   the `eudr-plot-evidence` one, and the GitHub repo and Vercel project keep their old names. The
-  slides on `task/finish/25-presentation` were renamed the same day; the private "Inside S3"
-  artifact and the atlas's project section still say S3.
+  slides on `task/finish/25-presentation` were renamed the same day; the private explainer
+  artifact was renamed "Inside Deforest Lens" and rewritten in plain words on 2026-11-21; the
+  atlas's project section still says S3.
 - **Previous release:** [PR #15](https://github.com/palasuhas/eudr-plot-evidence/pull/15) shipped at `c5e9427`. Vercel marked the [production deployment](https://vercel.com/suhas-1596/eudr-plot-evidence/YNtLsANJEmui4sEH27YqYiLBRuoJ) complete and the public health endpoint returned HTTP 200. Earlier, Vercel reported its deployment of `e5a995d` (PR #14, after PR #13 at `5476923`)
   complete on 2026-11-19. Before PR #15, production ran `0f19f6c` (Vercel's status on the commit,
   2026-11-19), `/api/health` answers 200, and the owner looked at the live site the same evening. Before that, production ran `4201094`'s app code, and the commits
@@ -90,7 +91,8 @@ is in [`archive/status.md`](archive/status.md).
   erasure, which can only delete accounts unused for 12 months) and the owner role, on production
   and on dev `main`, `local` and `preview` (`db/roles.sql`).
 - **Backups:** the `backup` workflow ran on demand on 2026-11-19 and its test restore matched every
-  table; its first scheduled run is 02:30 UTC on 2026-11-20. A restore needs the three roles made
+  table; its first scheduled run passed on 2026-11-20, started by GitHub at 10:13 UTC, not 02:30
+  (run 44717452147). A restore needs the three roles made
   first and Neon's two `cloud_admin` default-privilege entries skipped (plan 4, task 10).
 - **Plan 4** (`plan/finish`): tasks 1–24 and 26–29 done and merged; task 25 (the presentation) started:
   outline approved; the slides rebuilt the evening of 2026-11-19 as a PowerPoint in the approved
@@ -242,7 +244,8 @@ Waiting on the owner:
 
 ## Not verified
 
-- Tonight's first scheduled backup (02:30 UTC, 2026-11-20).
+- The scheduled backup of 2026-11-21: not started by 08:50 UTC. The one before began at 10:13 UTC,
+  so a late start is likely and not yet a fault.
 - The AI's live answers were read only by sessions; no person has used the live pages; nothing was
   tried with a screen reader, a real phone, Safari or Firefox.
 - Whether an uptime monitor exists to call `/api/health`.
