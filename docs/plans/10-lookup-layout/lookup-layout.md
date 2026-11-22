@@ -1,7 +1,7 @@
 # Plan 10: the lookup's panes, drawing and guide
 
-*Written 2026-11-22 from the owner's nine points and answers in the question panel. Not yet
-approved. Tasks: [`lookup-layout-tasks.md`](lookup-layout-tasks.md). Nothing here is repeated there.*
+*Written 2026-11-22 from the owner's nine points and answers in the question panel. Approved by the
+owner on 2026-11-22, in asking for it to be run unattended. Tasks: [`lookup-layout-tasks.md`](lookup-layout-tasks.md). Nothing here is repeated there.*
 
 **Purpose.** The lookup is where a person draws or gives a plot and reads what the maps say about it.
 Today the result, the map and the chat compete for the same room: the chat is always open under the

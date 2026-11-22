@@ -6,7 +6,7 @@ below is there.*
 **Purpose.** These are the steps that give the lookup's map, result and chat each their own place,
 make drawing work the way map tools do, and guide a person who hesitates while drawing.
 
-**Summary.** Written 2026-11-22, not yet approved; nothing started. To be built before the
+**Summary.** Written 2026-11-22 and approved by the owner the same day, who asked for an unattended run in a new session; nothing started when this was written. To be built before the
 presentation on 24 November (P10D-1), in two tracks that can run in separate sessions: drawing
 (tasks 4 to 7) and panes (tasks 8 to 11).
 
