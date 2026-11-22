@@ -19,7 +19,7 @@ merged into the plan branch.
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
 | 1 | Pictures of the result pane's faults | done, not merged into main (on `plan/lookup-layout`) | Q1 answered without you; scroll bars as headless Chrome draws them |
-| 2 | The footer without its i button | not started | — |
+| 2 | The footer without its i button | done, not merged into main (on `plan/lookup-layout`) | the footer at 390 measured at 400; signed in not seen |
 | 3 | The map's credit folds after 3 seconds | not started | — |
 | 4 | The circle on a phone, and Clear | not started | — |
 | 5 | The outline drawn with Terra Draw | blocked by 4 | — |
@@ -49,6 +49,19 @@ twelve pictures and the measurements the script prints.
 - **Not verified:** scroll bars as a real Windows Chrome, Safari or Firefox draws them (headless
   Chrome draws a classic 15-pixel bar); the phone's sheet, which the task did not ask for; the other
   three palettes.
+
+### Task 2: The footer without its i button
+
+Landed 2026-11-22 on `plan/lookup-layout`. `AppFooter.tsx` no longer renders the "About this app"
+note. `shell-browser.mjs` now asserts the footer holds the lock, its line (from 768 wide), Sign in
+and Privacy and nothing else, at 1440 and 400 wide in light and dark; its keyboard and placement
+check for a note moved to the first note on Sources and method, and a tooltip check of the
+footer's button went. `motion-browser.mjs` reads a note's timing on Sources and method, then goes
+back to the lookup so its drawer step still moves forward. Both passed on a local production build
+of the task branch.
+
+- **Not verified:** the footer at 390 wide (the check runs at 400); signed in, where Sign in goes;
+  any browser but headless Chrome.
 
 ## Tasks
 
