@@ -101,6 +101,7 @@ import {
   lossSince2021,
   plotArea,
   plotSize,
+  FINISH_BOUNDARY,
 } from "@/lib/wording";
 
 /* MapLibre needs `window`, so the map is never rendered on the server. */
@@ -297,9 +298,9 @@ export function PlotLookup() {
   const hint = mode === "pan" ? "Hand: drag to pan. Use the wheel or the zoom buttons to zoom."
     : mode === "circle" ? "Circle: click the centre, then click the edge of the circle."
     : mode === "select" ? "Pointer: drag the shape or its handles to adjust it."
-    : "Outline: click each corner. Finish with a double-click, Enter, the first corner or the button; Backspace takes back a corner.";
+    : "Outline: click each corner, then the tick to finish or the cross to discard. Backspace takes back a corner.";
 
-  const phoneHint = mode === "polygon" ? "Outline: tap each corner. Tap the first or Finish boundary to finish."
+  const phoneHint = mode === "polygon" ? "Outline: tap each corner, then the tick to finish."
     : mode === "circle" ? "Circle: tap the centre, then the edge."
     : mode === "select" ? "Pointer: drag the shape or its handles to adjust it."
     : "Hand: drag to pan. Pinch or use the buttons to zoom.";
@@ -541,7 +542,7 @@ export function PlotLookup() {
           <div className={styles.drawFoot}>
             {(corners > 0 || (!drawn && mode === "polygon")) ? (
               <button type="button" disabled={corners < 3} onClick={() => editor.current?.finish()} className={FILLED}>
-                <FinishIcon /> Finish boundary
+                <FinishIcon /> {FINISH_BOUNDARY}
               </button>
             ) : (
               <LookUp since={since} disabled={!drawn} onClick={() => drawn && lookUp({ geojson: drawn })} />

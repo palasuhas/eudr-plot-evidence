@@ -185,18 +185,24 @@
   padding-inline: 1rem .7rem; margin: 0 .3rem .5rem 0;
   scrollbar-gutter: stable; scrollbar-width: thin;
 }
-/* The chat opened under the result (owner, plan 10, P10D-6): the result about 60, the chat about
- * 40, each scrolling on its own, so the typing box stays in view. The chat keeps room for its
+/* The chat opened under the result (owner, plan 10, P10D-6): the result about 55, the chat about
+ * 45, each scrolling on its own, so the typing box stays in view (owner, 2026-11-22, from 60 and
+ * 40). The chat keeps room for its
  * header, both "Try asking" questions and its typing box, so in a short pane it takes a little
- * more than 40. In the phone's sheet too
+ * more than 45; that floor rose from 16rem to 17rem with the 45 (owner's round of 2026-11-22; the
+ * reason for the exact figure was not recorded, review PR43-9). In the phone's sheet too
  * (P10D-12), which then takes its full height, so the split has a height to divide. */
 .workspace dialog[data-sheet]:has([data-plot-chat]) > [data-pane-scroll],
-.resultPane:has([data-plot-chat]) > .resultCard { flex: 3 1 0; }
+.resultPane:has([data-plot-chat]) > .resultCard { flex: 5 1 0; }
 /* Expanded (owner, plan 10, P10D-5): the result's column takes half the page, the chat too. */
 @media (width >= 768px) {
   main.workspace[data-expanded] .resultPane { width: calc(50vw - var(--map-inset)); }
+  /* For the satellite pictures, about two thirds, and never narrower than half (owner,
+   * 2026-11-22). It leaves 26rem of the window where the window allows, which the map shares with
+   * the folded sidebar and the margins, so the map itself gets a little less (review PR43-8). */
+  main.workspace[data-expanded="wide"] .resultPane { width: calc(max(50vw, min(66vw, 100vw - 26rem)) - var(--map-inset)); }
 }
-.workspace [data-plot-chat] { flex: 2 1 0; min-height: 16rem; margin: 0 .75rem .75rem; }
+.workspace [data-plot-chat] { flex: 4 1 0; min-height: 17rem; margin: 0 .75rem .75rem; }
 .resultPane [data-plot-chat] { margin: 0; }
 .workspace dialog[data-sheet]:has([data-plot-chat]) { height: calc(100% * 5 / 6); }
 /* The sheet grows to that height over its own travel, as it rises, where the browser can run a
@@ -274,10 +280,14 @@ main.workspace[data-sliding] .resultPane {
   .summaryStrip p + small::before { content: " · "; }
 
   .plotResult [data-line] { display: contents; }
+  /* A step deeper than the raised shade, with an edge, so the boxes stand off the white card and
+   * never read as the page showing through it (owner, 2026-11-22). Mixed with the ink, so dark
+   * mode steps lighter. */
   .plotResult [data-line] > .kpi {
     position: relative; order: -3; grid-column: auto; align-self: stretch;
     padding: .7rem 2.3rem .75rem .8rem;
-    border-radius: var(--radius-panel); background: var(--color-raised);
+    border: 1px solid var(--color-line); border-radius: var(--radius-panel);
+    background: color-mix(in srgb, var(--color-raised), var(--color-ink) 5%);
   }
   .kpi strong {
     display: block; margin: 0 0 .3rem; color: var(--color-ink); overflow-wrap: anywhere;
@@ -477,26 +487,31 @@ main.workspace {
 
 @media screen and (min-width: 48rem) {
   main.workspace .head { text-align: left; padding: 1.25rem var(--map-inset) .85rem; }
+  /* The result's column starts beside the title, just under the theme switch in the window's
+   * corner (globals.css .app-theme-corner), so it takes the room there (owner, 2026-11-22). */
+  .resultPane { margin-top: 4rem; }
   /* On a tablet the workspace's title is a line, not the start page's heading and sentence, so the
    * map keeps the room (owner, 2026-11-23, review R42). */
   @media (width < 64rem) {
-    /* Tall enough that the result's column, which starts under it, clears the theme switch in the
-     * window's corner (globals.css .app-theme-corner). */
+    /* One line's height, whatever the title's size. */
     main.workspace:not([data-start]) .head { padding-block: .75rem .25rem; min-height: 3.75rem; }
     main.workspace:not([data-start]) .title { font-size: 1.55rem; }
     main.workspace:not([data-start]) .description { display: none; }
   }
   main.workspace .head h1 { padding-inline: 0; }
   main.workspace:not([data-start]) .head h1 { margin-inline: 0; }
-  /* Clear of the theme switch in the window's corner, which slides open to the left. */
+  /* Clear of the theme switch in the window's corner, which slides open to the left. Beside a
+   * result the switch is over the result's column, so the title keeps its full width. */
   main.workspace .head :is(h1,p) { max-width: calc(100% - 12rem); }
+  main.workspace:has(.resultPane) .head :is(h1,p) { max-width: none; }
   /* One arrangement (owner, plan 10, P10D-3): the map in the middle, the result's column on its
    * right. The way switch, then the drawing tools or the form on a row of their own at the map's
-   * width, so the tools keep one row; the result's column runs up beside them from the switch's
-   * row, so the room above it is the result's (owner, 2026-11-23, review R42). */
+   * width, so the tools keep one row; the result's column runs up beside them from the title's
+   * row, so the room above it is the result's (owner, 2026-11-23, review R42; 2026-11-22, from
+   * the switch's row). */
   main.workspace {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "head head" "ways pane" "strip pane" "status pane" "map pane";
+    grid-template-areas: "head pane" "ways pane" "strip pane" "status pane" "map pane";
     grid-template-rows: auto auto auto auto minmax(16rem, 1fr);
   }
   .workspace .ways { container-type: normal; padding: 0 0 0 var(--map-inset); align-self: center; }

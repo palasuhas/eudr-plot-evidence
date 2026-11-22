@@ -8,7 +8,8 @@
  * SUMMARY
  *
  *   - accentPixels(page): pixels in the map's box near the page's accent colour, the colour of
- *     the plot, its drawing and its handles. The background map draws a few dozen near it at most.
+ *     the plot, its drawing and its handles, with the map's controls and the tick and cross
+ *     hidden. The background map draws a few dozen near it at most.
  *   - accentBox(page, within): the same count, and the box round those pixels in page coordinates,
  *     over the whole map or only the part `within`.
  *   - decode(png): an 8-bit RGB or RGBA PNG, as Chrome's screenshots are, as raw bytes.
@@ -59,7 +60,18 @@ export async function accentBox(page, within) {
     accent: getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim(),
   })`))
   const box = within ?? map
-  const { data } = await page.cdp('Page.captureScreenshot', { format: 'png', clip: { ...box, scale: 1 } })
+  /* The map's own controls (zoom buttons, zoom bar, layer box) and the tick and cross beside an
+   * open outline are not the drawing, so they are hidden for the picture: the zoom bar's greys come
+   * within reach of some palettes' accent, and the tick is filled with it (review PR43-5). Shown
+   * again even if the picture fails, so later steps see them. */
+  const SHOW = (visibility) => `document.querySelectorAll('[data-plot-map] .maplibregl-control-container, [data-draw-actions]').forEach((e) => { e.style.visibility = '${visibility}' })`
+  await page.run(SHOW('hidden'))
+  let data
+  try {
+    ({ data } = await page.cdp('Page.captureScreenshot', { format: 'png', clip: { ...box, scale: 1 } }))
+  } finally {
+    await page.run(SHOW(''))
+  }
   const { width, height, channels, pixels } = decode(Buffer.from(data, 'base64'))
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16))
   let count = 0, left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity

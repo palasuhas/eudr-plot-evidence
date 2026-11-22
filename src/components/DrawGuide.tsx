@@ -11,8 +11,10 @@
  *   - It waits: 6 seconds without a click before the first corner, 8 between corners (owner,
  *     P10D-10). Moving or zooming the map starts the wait again.
  *   - It plays the step in hand: a click for the first corner; a dashed line growing from the last
- *     corner for the next; the first corner pulsing once three are placed; for a circle, a click at
- *     the centre and a ring growing out.
+ *     corner for the next; a click on the tick beside the last corner once three are placed, which
+ *     finishes the outline (owner, 2026-11-22); for a circle, a click at the centre and a ring
+ *     growing out. The cursor is large and the map dims round it while it plays, until the pointer
+ *     moves: the dimming is for an idle person only (owner, 2026-11-22).
  *   - Each play ends within 5 seconds (WCAG 2.2.2), shows at most twice for a step, and stops at
  *     once at any press, key or wheel. It never takes a click.
  *   - Once a shape is finished with a tool, the guide stops for that tool for the rest of the visit.
@@ -28,7 +30,7 @@
  *
  * → ./PlotMap.tsx, ../../docs/plans/10-lookup-layout/lookup-layout.md#the-shape
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Map as MapLibre } from "maplibre-gl";
 import { announcer } from "./Waiting";
 import styles from "./DrawGuide.module.css";
@@ -38,7 +40,8 @@ type At = [number, number];
 export type GuideStep =
   | { kind: "first" }
   | { kind: "next"; from: At }
-  | { kind: "close"; first: At }
+  /* `at` in pixels within the map's box: where the tick is, which the map knows. */
+  | { kind: "close"; at: At }
   | { kind: "centre" }
   | { kind: "edge"; centre: At };
 
@@ -51,7 +54,7 @@ const PLAYS = 2;
 const WORDS: Record<GuideStep["kind"], (tap: boolean) => string> = {
   first: (tap) => `${tap ? "Tap" : "Click"} the map to place the first corner.`,
   next: (tap) => `${tap ? "Tap" : "Click"} to place the next corner.`,
-  close: (tap) => tap ? "Tap the first corner, or Finish boundary, to finish." : "Click the first corner, double-click or press Enter to finish.",
+  close: (tap) => `${tap ? "Tap" : "Click"} the tick to finish, or the cross to discard.`,
   centre: (tap) => `${tap ? "Tap" : "Click"} the centre of the circle, then its edge.`,
   edge: (tap) => `${tap ? "Tap" : "Click"} where the circle's edge should be.`,
 };
@@ -70,6 +73,9 @@ export function markFinished(tool: string) {
 export function DrawGuide({ map, tool, stepKey, where }: { map: MapLibre; tool: string | null; stepKey: string; where: () => GuideStep | null }) {
   /* The play on screen, for the step it was played for: a new step or tool hides it. */
   const [play, setPlay] = useState<{ key: string; step: GuideStep; n: number } | null>(null);
+  /* The map dims only while the person is idle: a move of the pointer lifts it, while the cursor
+   * and the words finish their play (owner, 2026-11-22). */
+  const [still, setStill] = useState(true);
   const key = `${tool}:${stepKey}`;
   const plays = useRef(new Map<string, number>());
   /* The steps already said to a screen reader. */
@@ -91,6 +97,7 @@ export function DrawGuide({ map, tool, stepKey, where }: { map: MapLibre; tool: 
       if (!step) return;
       const count = (plays.current.get(key) ?? 0) + 1;
       plays.current.set(key, count);
+      setStill(true);
       setPlay({ key, step, n: Date.now() });
       // Said once a step, emptied first, so the same words said twice are heard twice; only while
       // the map has the focus, as a screen reader elsewhere on the page has no map to click
@@ -108,6 +115,8 @@ export function DrawGuide({ map, tool, stepKey, where }: { map: MapLibre; tool: 
       arm();
     };
     const box = map.getContainer();
+    const moving = () => setStill(false);
+    box.addEventListener("pointermove", moving);
     for (const type of ["pointerdown", "keydown", "wheel"]) box.addEventListener(type, stop, { capture: true });
     const moved = map.on("move", stop);
     arm();
@@ -115,6 +124,7 @@ export function DrawGuide({ map, tool, stepKey, where }: { map: MapLibre; tool: 
       clearTimeout(timer);
       /* A play belongs to this run: leaving the tool and coming back starts a fresh wait (review DR-5). */
       setPlay(null);
+      box.removeEventListener("pointermove", moving);
       for (const type of ["pointerdown", "keydown", "wheel"]) box.removeEventListener(type, stop, { capture: true });
       moved.unsubscribe();
     };
@@ -127,17 +137,20 @@ export function DrawGuide({ map, tool, stepKey, where }: { map: MapLibre; tool: 
   const middle: At = [box.clientWidth / 2, box.clientHeight / 2];
   const project = (at: At): At => { const p = map.project(at); return [p.x, p.y]; };
   /* Where the cursor ends, and what it draws on the way. */
-  const anchor = step.kind === "next" ? project(step.from) : step.kind === "close" ? project(step.first) : step.kind === "edge" ? project(step.centre) : middle;
+  const anchor = step.kind === "next" ? project(step.from) : step.kind === "close" ? step.at : step.kind === "edge" ? project(step.centre) : middle;
   const target: At = step.kind === "next" ? [anchor[0] + 90, anchor[1] + 40] : step.kind === "edge" ? [anchor[0] + 70, anchor[1]] : anchor;
   return (
-    <div key={play.n} aria-hidden="true" data-draw-guide={step.kind} className={styles.guide}>
+    <div key={play.n} aria-hidden="true" data-draw-guide={step.kind} className={styles.guide}
+      style={{ "--x": `${target[0]}px`, "--y": `${target[1]}px` } as CSSProperties}>
+      {/* The map dims round the step, so the eye goes where the cursor does, until the pointer
+        * moves (owner, 2026-11-22). */}
+      {still && <div data-guide-shade className={styles.shade} />}
       <svg className={styles.drawing} width="100%" height="100%">
         {step.kind === "next" && <line className={styles.line} x1={anchor[0]} y1={anchor[1]} x2={target[0]} y2={target[1]} />}
-        {step.kind === "close" && <circle className={styles.pulse} cx={anchor[0]} cy={anchor[1]} r="9" />}
         {(step.kind === "centre" || step.kind === "edge") && <circle className={styles.ring} cx={anchor[0]} cy={anchor[1]} r="70" />}
-        {(step.kind === "first" || step.kind === "centre") && <circle className={styles.press} cx={anchor[0]} cy={anchor[1]} r="14" />}
+        {(step.kind === "first" || step.kind === "centre" || step.kind === "close") && <circle className={styles.press} cx={anchor[0]} cy={anchor[1]} r="20" />}
       </svg>
-      <svg className={styles.cursor} style={{ left: target[0], top: target[1] }} width="22" height="22" viewBox="0 0 24 24">
+      <svg className={styles.cursor} style={{ left: target[0], top: target[1] }} width="40" height="40" viewBox="0 0 24 24">
         <path d="M4 2.5 19.5 13l-7 1.2-3.7 6.6Z" />
       </svg>
       <p className={styles.words}>{WORDS[step.kind](tap)}</p>

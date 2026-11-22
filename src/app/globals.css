@@ -303,6 +303,34 @@
 .maplibregl-ctrl :is(.maplibregl-ctrl-attrib-button, button):focus { box-shadow: none !important; }
 /* The zoom buttons' box clips what spills out of it, so their ring is drawn inside them (PR40-R3). */
 .maplibregl-ctrl-group button:focus-visible { outline-offset: -4px; }
+/* The forest layer's box above the zoom buttons (PlotMap.tsx): drawn only with a lookup, in the
+ * app's own type rather than the map's. */
+[data-layer-box]:empty { display: none; }
+[data-layer-box] { font: var(--text-12) / 1.5 var(--font-sans); }
+/* The zoom bar under the zoom buttons (PlotMap.tsx ZoomBar): upright, zoomed in at the top, as
+ * wide as the buttons above it (owner, 2026-11-22). Drawn in greys, not the browser's own slider:
+ * Chrome fills that with a colour near the accent, which on the map is the person's plot alone. */
+[data-zoom-bar] { display: flex; justify-content: center; padding-block: .5rem; }
+[data-zoom-bar] input {
+  writing-mode: vertical-lr; direction: rtl; appearance: none;
+  width: 29px; height: 12rem; margin: 0; background: transparent; cursor: pointer;
+}
+/* Long, so a small move of the knob is a small zoom (owner, 2026-11-22); shorter on a phone,
+ * whose map is short, so it fits under the buttons. */
+@media (width < 768px) { [data-zoom-bar] input { height: 8rem; } }
+[data-zoom-bar] input::-webkit-slider-runnable-track { width: 4px; border-radius: 2px; background: var(--color-outline); }
+[data-zoom-bar] input::-moz-range-track { width: 4px; border-radius: 2px; background: var(--color-outline); }
+[data-zoom-bar] input::-webkit-slider-thumb {
+  appearance: none; width: 14px; height: 14px; margin-left: -5px;
+  border: 2px solid var(--color-body); border-radius: 50%; background: var(--color-surface);
+}
+[data-zoom-bar] input::-moz-range-thumb {
+  width: 10px; height: 10px; border: 2px solid var(--color-body); border-radius: 50%; background: var(--color-surface);
+}
+[data-zoom-bar] input:focus-visible { outline-offset: -2px; }
+/* A drag pans the map under every tool, so the pointer is a closed hand while it does, over a
+ * drawing tool's crosshair, which Terra Draw sets on the canvas itself (owner, 2026-11-22). */
+[data-plot-map][data-panning] .maplibregl-canvas { cursor: grabbing !important; }
 
 /* The lookup workspace (plan 5, task 4): the title, the way in, the chosen way's fields and a
  * status line run the full width, so nothing above a result moves when it arrives; below them

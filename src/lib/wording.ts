@@ -106,7 +106,7 @@ export const BASEMAP_UNREACHABLE = 'The background map could not be reached just
 export const BASEMAP_REFUSED = 'Not a basemap file.'
 export const MAP_LABEL = 'Map for drawing a plot'
 export const MAP_HINT =
-  'Click to add corners, and drag one to move it. After three corners, finish with a double-click, Enter, Finish boundary or a click on the first corner. Undo corner, Backspace or Ctrl+Z takes back a corner; Escape drops the outline. Drag the map to pan and use the wheel to zoom. To draw a circle, click its centre and then its edge.'
+  'Click to add corners, and drag one to move it. After three corners, finish with the tick beside the last corner, a double-click, Enter, Finish boundary or a click on the first corner; the cross or Escape discards the outline. Undo corner, Backspace or Ctrl+Z takes back a corner. Drag the map to pan; zoom with the wheel, the buttons or the bar under them. To draw a circle, click its centre and then its edge.'
 /* The drawing tools' names, the owner's words for the two switches [Hand | Pointer] and
  * [Outline | Circle]: the tooltips, the names read aloud and the hint line all use them (owner,
  * 2026-11-23, review PR42-3). */
@@ -114,6 +114,10 @@ export const DRAW_OUTLINE = 'Outline'
 export const DRAW_CIRCLE = 'Circle'
 export const EDIT_SHAPE = 'Pointer'
 export const PAN_MAP = 'Hand'
+/* Finishing or dropping an open outline: the button below the map and the tick and cross beside
+ * its last corner (owner, 2026-11-22; review PR43-14). */
+export const FINISH_BOUNDARY = 'Finish boundary'
+export const DISCARD_OUTLINE = 'Discard outline'
 /* The one button on the lookup page, the same words for every way in (plan 5, task 4). */
 export const LOOK_UP = 'Look up'
 export const LOOKING_UP = 'Looking up…'

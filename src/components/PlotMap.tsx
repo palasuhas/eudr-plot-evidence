@@ -12,6 +12,10 @@
  *
  *   - Three tools, chosen in the strip above the map: draw an outline, drop a circle, and move
  *     or reshape what is drawn. One plot at a time: finishing a new shape replaces the old one.
+ *   - While an outline is open, each corner placed is a dot, and a tick and a cross beside the last
+ *     one finish or discard it (owner, 2026-11-22).
+ *   - A bar under the zoom buttons zooms far in or out in one drag, and a drag of the map shows a
+ *     closed hand whatever tool is chosen (owner, 2026-11-22).
  *   - The drawn shape is handed to the lookup, whose one "Look up" sends it through the same door
  *     as a pasted file.
  *   - The plot and its handles take the accent, so the plot reads as the person's own mark, drawn
@@ -57,15 +61,18 @@
  * → ./PlotLookup.tsx, ../lib/basemap.ts, ../proxy.ts
  */
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
-import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type TransformStyleFunction } from "maplibre-gl";
+import { createPortal } from "react-dom";
+import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type IControl, type TransformStyleFunction } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode, ValidateNotSelfIntersecting, type TerraDrawMouseEvent } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 import type { Point, Polygon } from "@/lib/geometry";
 import { absoluteSprite } from "@/lib/sprite";
 import { basemapMode } from "@/lib/map-appearance";
-import { DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, PAN_MAP, FILE_NOT_SHOWN, GFC2020_MAP_CREDIT, MAP_LABEL } from "@/lib/wording";
+import { DISCARD_OUTLINE, DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FINISH_BOUNDARY, PAN_MAP, FILE_NOT_SHOWN, GFC2020_MAP_CREDIT, MAP_LABEL } from "@/lib/wording";
 import { RING } from "./ui";
+import { CloseIcon, FinishIcon } from "./icons";
+import { Tooltip } from "./Tooltip";
 import { DrawGuide, markFinished, type GuideStep } from "./DrawGuide";
 
 setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
@@ -134,8 +141,12 @@ class OutlineMode extends TerraDrawPolygonMode {
   /** Closes the open outline, as a click on its first corner does. */
   finish() { this.inside.close(); }
   /** The outline's corners in the order they were placed, kept after it is finished. Terra Draw
-   *  rewinds an outline's ring as it goes, so the ring does not say which corner came last. */
-  placed: [number, number][] = [];
+   *  rewinds an outline's ring as it goes, so the ring does not say which corner came last. Each
+   *  change is told to `onPlaced`, after Terra Draw's own change events, which come too early. */
+  private corners: [number, number][] = [];
+  onPlaced?: () => void;
+  get placed() { return this.corners; }
+  set placed(corners: [number, number][]) { this.corners = corners; this.onPlaced?.(); }
   /** The last finished outline's corners in the order placed, for Undo to reopen it, kept apart
    *  so a new outline begun and dropped does not overwrite them. */
   finishedOrder: [number, number][] = [];
@@ -213,6 +224,42 @@ class OutlineMode extends TerraDrawPolygonMode {
     setDraggable(true);
   }
 }
+
+/** A bar under the zoom buttons, dragged to zoom far in or out at once (owner, 2026-11-22). The
+ *  browser's own range input, so arrow keys and a screen reader work with no code. It stops at
+ *  street level: past that the basemap only enlarges, and the bar's travel would be wasted. */
+const ZOOM_BAR_MAX = 18;
+class ZoomBar implements IControl {
+  private box = document.createElement("div");
+  private stop?: () => void;
+  onAdd(map: MapLibre) {
+    const bar = document.createElement("input");
+    Object.assign(bar, { type: "range", min: String(map.getMinZoom()), max: String(ZOOM_BAR_MAX), step: "0.1" });
+    bar.setAttribute("aria-label", "Zoom");
+    const show = () => { bar.value = String(map.getZoom()); };
+    show();
+    map.on("zoom", show);
+    bar.addEventListener("input", () => map.jumpTo({ zoom: Number(bar.value) }));
+    this.stop = () => map.off("zoom", show);
+    this.box.className = "maplibregl-ctrl maplibregl-ctrl-group";
+    this.box.dataset.zoomBar = "";
+    this.box.append(bar);
+    return this.box;
+  }
+  onRemove() {
+    this.stop?.();
+    this.box.remove();
+  }
+}
+
+/** Where the tick and cross sit beside the outline's last corner, in pixels up and to the right,
+ *  clear of the corner so a click near it still places one. */
+const ACTIONS_OFFSET: [number, number] = [14, -14];
+/* The tick and cross: round, floating, and a step larger on a phone as the app's other icon
+ * buttons are (ui.ts GLYPH; review PR43-13), and under a finger as the lookup's controls are. */
+const ROUND_ACTION = "grid size-8 max-md:size-9 pointer-coarse:size-9 place-items-center rounded-full shadow-float";
+/* No open outline: one empty list, so a check for a change of corners can hold (review PR43-3). */
+const NO_CORNERS: [number, number][] = [];
 
 /** How long the map's credit stays open after the map loads, before it folds behind its i button
  *  (owner, P10D-11). OpenStreetMap's attribution guidelines name five seconds; see plan 10, task 3. */
@@ -322,10 +369,11 @@ function ForestBaseline({ map }: { map: MapLibre }) {
   }, [map, shown, attempt]);
   return (
     <div data-forest-baseline={shown ? far ? "zoom-in" : status : "hidden"} className="rounded-control border border-line bg-surface px-2 py-1 text-12 text-ink shadow-card">
+      {/* The swatch and the name first, the tick box at the row's right end (owner, 2026-11-22). */}
       <label className="flex cursor-pointer items-center gap-1.5">
-        <input type="checkbox" checked={shown} onChange={event => { setStatus("loading"); setShown(event.target.checked); }} />
         <span className="size-2.5 shrink-0 rounded-sm border border-ink/20 bg-[#4d9221]" aria-hidden="true" />
         JRC forest cover · 2020
+        <input type="checkbox" className="ml-1" checked={shown} onChange={event => { setStatus("loading"); setShown(event.target.checked); }} />
       </label>
       {shown && <div role="status" className="text-muted">
         {far ? "Zoom in to see this layer." : status === "loading" ? <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`${RING} size-3`} />Loading baseline…</span> : status === "unavailable"
@@ -367,7 +415,8 @@ export default function PlotMap({
   const circleMode = useRef<TapCircleMode | null>(null);
   /* The drawing's progress, a corner count and whether a shape is half drawn, so the guide
    * restarts its wait at each step. */
-  const [progress, setProgress] = useState("0:false");
+  const [placedCount, setPlacedCount] = useState(0);
+  const [drawing, setDrawing] = useState(false);
   const [readyMap, setReadyMap] = useState<MapLibre | null>(null);
   const ready = !!readyMap;
   /* An outline refused as it was closed, crossing itself: said until the next change to it. */
@@ -382,6 +431,19 @@ export default function PlotMap({
     reportDrawing.current = onDrawing;
     reportCorners.current = onCorners;
     input.current = { mode, drawn };
+  });
+  /* The tick and cross beside the open outline's last corner: a MapLibre marker, so it follows the
+   * map as it moves, holding buttons React draws into it. A marker sits beside the map's canvas,
+   * where Terra Draw listens, so a click on them places no corner. */
+  const [actions] = useState(() => document.createElement("div"));
+  /* The forest layer's box, in the map's top-right corner above the zoom buttons (owner,
+   * 2026-11-22): a MapLibre control, so the buttons stack under it, that React draws into. Empty
+   * before a lookup, and then not drawn (globals.css). */
+  const [layerBox] = useState(() => {
+    const box = document.createElement("div");
+    box.className = "maplibregl-ctrl";
+    box.dataset.layerBox = "";
+    return box;
   });
   useImperativeHandle(editor, () => ({
     clear() { draw.current?.clear(); },
@@ -418,7 +480,14 @@ export default function PlotMap({
       zoom: Math.max(1, Math.log2(container.current!.clientWidth / 512) + 0.03),
       transformRequest: (url) => ({ url: url.startsWith("/") ? origin + url : url }),
     });
+    created.addControl({ onAdd: () => layerBox, onRemove: () => layerBox.remove() }, "top-right");
     created.addControl(new NavigationControl({ showCompass: false }), "top-right");
+    created.addControl(new ZoomBar(), "top-right");
+    /* While the map is dragged the pointer is a closed hand, whatever tool is chosen: a drawing
+     * tool's crosshair is set on the canvas itself, so globals.css overrides it while this mark is
+     * on (owner, 2026-11-22). */
+    created.on("dragstart", () => { container.current?.setAttribute("data-panning", ""); });
+    created.on("dragend", () => { container.current?.removeAttribute("data-panning"); });
     /* The credit opens with the map and folds behind its i button after a few seconds, or at the
      * first drag as MapLibre does. Once the person opens it themselves, the timer leaves it open. */
     let fold: number | undefined, creditKept = false;
@@ -479,6 +548,28 @@ export default function PlotMap({
       });
       terra.start();
       terra.setMode("static");
+      /* Every corner placed on the open outline is a dot, so the corners already fixed read apart
+       * from the edge still following the pointer, which has none; Terra Draw marks only the first
+       * and last (owner, 2026-11-22). Added after Terra Draw's layers, so the dots sit on top. */
+      created.addSource("corners", { type: "geojson", data: EMPTY });
+      created.addLayer({ id: "corners", type: "circle", source: "corners", paint: {
+        "circle-radius": 5, "circle-color": accent, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2,
+      } });
+      const actionsMarker = new Marker({ element: actions, anchor: "bottom-left", offset: ACTIONS_OFFSET });
+      /* Redrawn only when the corners change: Terra Draw tells a change at every move of a drag
+       * (review PR43-3), and the marker is moved, not taken off and put back (PR43-4). */
+      let cornersShown = NO_CORNERS, actionsShown = false;
+      const showCorners = () => {
+        const now = polygon.state === "drawing" ? polygon.placed : NO_CORNERS;
+        if (now === cornersShown) return;
+        cornersShown = now;
+        created.getSource<GeoJSONSource>("corners")?.setData({ type: "MultiPoint", coordinates: now });
+        if (now.length) actionsMarker.setLngLat(now.at(-1)!);
+        if (now.length && !actionsShown) actionsMarker.addTo(created);
+        if (!now.length && actionsShown) actionsMarker.remove();
+        actionsShown = now.length > 0;
+      };
+      polygon.onPlaced = showCorners;
       const preference = matchMedia("(prefers-color-scheme: dark)");
       const syncAppearance = () => {
         const style = getComputedStyle(document.documentElement);
@@ -486,6 +577,7 @@ export default function PlotMap({
         const color = style.getPropertyValue("--color-accent").trim() as `#${string}`;
         for (const id of ["file-line", "plot-line"]) created.setPaintProperty(id, "line-color", color);
         created.setPaintProperty("plot-fill", "fill-color", color);
+        created.setPaintProperty("corners", "circle-color", color);
         const drawing = { ...mark, fillColor: color, outlineColor: color };
         terra.updateModeOptions<typeof TerraDrawCircleMode>("circle", { styles: drawing });
         terra.updateModeOptions<typeof TerraDrawPolygonMode>("polygon", {
@@ -508,6 +600,7 @@ export default function PlotMap({
       if (kept) terra.addFeatures([{ type: "Feature", geometry: kept as GeoJSON.Polygon, properties: { mode: "polygon" } }]);
       /* One plot at a time: a finished shape replaces any earlier one. */
       terra.on("finish", (id, context) => {
+        showCorners();
         if (context.action === "draw") markFinished(context.mode);
         if (context.action === "draw" && context.mode === "polygon") polygon.finishedOrder = polygon.placed;
         const others = terra.getSnapshot().filter((f) => f.id !== id && isPlot(f));
@@ -521,6 +614,8 @@ export default function PlotMap({
        * mode's own counters move, copying that one shape rather than all of them (review LL-R5). */
       let drawingNow = false, cornersNow = 0;
       terra.on("change", (ids, type) => {
+        /* An outline finished, dropped or cleared takes its dots and its tick and cross with it. */
+        showCorners();
         if (type === "delete") tell();
         const shape = type === "delete" ? undefined
           : ids.map((id) => terra.getSnapshotFeature(id)).find((f) => f?.geometry.type === "Polygon");
@@ -532,7 +627,8 @@ export default function PlotMap({
           setRefused(false);
         }
         if (now !== drawingNow) reportDrawing.current((drawingNow = now));
-        setProgress(`${cornersNow}:${drawingNow}`);
+        setPlacedCount(cornersNow);
+        setDrawing(drawingNow);
       });
       function tell(completed?: "circle" | "polygon") {
         const shape = terra.getSnapshot().find(isPlot);
@@ -569,13 +665,18 @@ export default function PlotMap({
       /* The map rebuilt on return starts empty, so nothing is half drawn any more (review LL-R2). */
       reportDrawing.current(false);
       reportCorners.current(0);
+      /* Here too, so no tick or guide step outlives the old map, and no closed hand a drag cut
+       * short (review PR43-6). */
+      setPlacedCount(0);
+      setDrawing(false);
+      box.removeAttribute("data-panning");
       /* Nor is anything refused: the old warning would stand over an empty map (review PR42-2). */
       setRefused(false);
       created.remove();
       map.current = null;
       setReadyMap(null);
     };
-  }, []);
+  }, [actions, layerBox]);
 
   /* A pasted or chosen file shows on the map as it is typed, before anything is sent. */
   const preview = useMemo(() => {
@@ -671,7 +772,12 @@ export default function PlotMap({
     const polygon = outline.current, circle = circleMode.current;
     if (mode === "polygon" && polygon) {
       const placed = polygon.state === "drawing" ? polygon.placed : [];
-      return !placed.length ? { kind: "first" } : placed.length < 3 ? { kind: "next", from: placed.at(-1)! } : { kind: "close", first: placed[0] };
+      if (placed.length < 3) return !placed.length ? { kind: "first" } : { kind: "next", from: placed.at(-1)! };
+      /* The tick's centre in the map's box, which this component draws, so the guide need not
+       * know the markup (review PR43-15); the last corner if it is not drawn yet. */
+      const tick = actions.querySelector("[data-draw-finish]")?.getBoundingClientRect(), frame = container.current!.getBoundingClientRect();
+      const last = map.current!.project(placed.at(-1)!);
+      return { kind: "close", at: tick ? [tick.left + tick.width / 2 - frame.left, tick.top + tick.height / 2 - frame.top] : [last.x, last.y] };
     }
     if (mode === "circle" && circle) {
       // ponytail: the circle's centre is Terra Draw's private state, pinned to 1.39 as OutlineMode is.
@@ -687,8 +793,9 @@ export default function PlotMap({
       {/* `data-map-ready` once the drawing tool listens, for the browser checks: a click before it is lost. */}
       <div ref={container} role="region" aria-label={MAP_LABEL} data-plot-map data-map-ready={ready || undefined} className="size-full min-h-80" />
       {/* The map's notes, one column in its top-left corner, so two never lie on one another;
-        * what asks for something comes first. Clear of the zoom buttons on the right. */}
-      <div data-map-notes className="pointer-events-none absolute top-2 left-2 z-1 flex max-w-[calc(100%-4rem)] flex-col items-start gap-1.5 *:pointer-events-auto">
+        * what asks for something comes first. Clear of the zoom buttons on the right, and of the
+        * forest layer's box above them once a plot is looked up (review PR43-2). */}
+      <div data-map-notes className={`pointer-events-none absolute top-2 left-2 z-1 flex ${plot ? "max-w-[calc(100%-13rem)]" : "max-w-[calc(100%-4rem)]"} flex-col items-start gap-1.5 *:pointer-events-auto`}>
         {refused && (
           <p role="alert" className="rounded-tip bg-overlay px-2 py-1 text-13 text-body shadow-card">
             Undo a corner and adjust the boundary before finishing.
@@ -697,9 +804,29 @@ export default function PlotMap({
         {!fileShown && (
           <p className="rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-card">{FILE_NOT_SHOWN}</p>
         )}
-        {plot && readyMap && <ForestBaseline map={readyMap} />}
       </div>
-      {readyMap && <DrawGuide map={readyMap} tool={mode === "polygon" || mode === "circle" ? mode : null} stepKey={progress} where={where} />}
+      {plot && readyMap && createPortal(<ForestBaseline map={readyMap} />, layerBox)}
+      {readyMap && <DrawGuide map={readyMap} tool={mode === "polygon" || mode === "circle" ? mode : null} stepKey={`${placedCount}:${drawing}`} where={where} />}
+      {/* The tick finishes the open outline once it has three corners; the cross drops it, as
+        * Escape does, keeping any outline finished before. A person need not find the first
+        * corner or know the keys (owner, 2026-11-22). */}
+      {placedCount > 0 && createPortal(
+        <div data-draw-actions className="flex gap-1.5">
+          <Tooltip text={FINISH_BOUNDARY}>
+            <button type="button" data-draw-finish aria-label={FINISH_BOUNDARY} disabled={placedCount < 3} onClick={() => outline.current?.finish()}
+              className={`${ROUND_ACTION} bg-accent text-on-accent disabled:bg-overlay disabled:text-faint`}>
+              <FinishIcon />
+            </button>
+          </Tooltip>
+          <Tooltip text={DISCARD_OUTLINE}>
+            <button type="button" data-draw-discard aria-label={DISCARD_OUTLINE} onClick={() => outline.current?.cleanUp()}
+              className={`${ROUND_ACTION} border border-line bg-surface text-ink hover:bg-hover`}>
+              <CloseIcon />
+            </button>
+          </Tooltip>
+        </div>,
+        actions,
+      )}
     </div>
   );
 }

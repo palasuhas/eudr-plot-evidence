@@ -15,9 +15,10 @@
  *   - Between corners: nothing at 7 seconds, the next-corner step by 9; a key ends it, it comes
  *     back once more, and not a third time.
  *   - A wheel turn restarts the wait.
- *   - Three corners placed: the first corner is the step; a circle: the centre.
+ *   - Three corners placed: the tick beside the last corner is the step; a circle: the centre.
  *   - Under Hand or Pointer, and once a shape is finished with a tool, there is none.
  *   - Under reduced motion it is still: no animation runs.
+ *   - The map dims round the guide only until the pointer moves.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -78,6 +79,12 @@ await withServer(async (base) => {
     const said = await page.run(`document.getElementById('waits')?.textContent ?? ''`)
     assert.match(said, /first corner/, 'the guide is said to a screen reader')
     assert.equal(await page.run(`getComputedStyle(document.querySelector('[data-draw-guide]')).pointerEvents`), 'none', 'the guide takes clicks')
+    // The map dims only while the person is idle: a move of the pointer lifts it, and the guide
+    // plays on (owner, 2026-11-22).
+    assert.ok(await page.run(`!!document.querySelector('[data-guide-shade]')`), 'the map did not dim while the guide played')
+    await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: c.x + 30, y: c.y + 20 })
+    await sleep(100)
+    assert.deepEqual(await page.run(`[!!document.querySelector('[data-guide-shade]'), ${GUIDE}]`), [false, 'first'], 'a move of the pointer')
     await click(c.x - 80, c.y - 60)
     assert.equal(await page.run(GUIDE), null, 'a click did not end the guide')
     console.log('ok   before the first corner the guide comes after 6 seconds, not before, is said once, takes no click, and a click ends it')
@@ -109,13 +116,21 @@ await withServer(async (base) => {
     await page.wait(`${GUIDE} === 'first'`, { timeout: turned + 8000 - Date.now() })
     console.log('ok   moving the map starts the wait again')
 
-    // Three corners: the first corner is the step.
+    // Three corners: the tick beside the last one is the step (owner, 2026-11-22). The cursor's
+    // point ends on the tick.
     await click(c.x - 80, c.y - 60)
     await click(c.x + 80, c.y - 60)
     await click(c.x + 80, c.y + 60)
     await page.wait(`${GUIDE} === 'close'`, { timeout: 10_000 })
-    if (SHOTS) { await sleep(2200); await page.shot(path.join(SHOTS, 'guide-close.png')) }
-    console.log('ok   with three corners placed, the guide points at the first corner')
+    await sleep(2200)
+    if (SHOTS) await page.shot(path.join(SHOTS, 'guide-close.png'))
+    const gap = await page.run(`(() => {
+      const tick = document.querySelector('[data-draw-finish]').getBoundingClientRect()
+      const cursor = document.querySelector('[data-draw-guide] svg:last-of-type').getBoundingClientRect()
+      return Math.hypot(cursor.left + 7 - (tick.left + tick.width / 2), cursor.top + 4 - (tick.top + tick.height / 2))
+    })()`)
+    assert.ok(gap < 6, `the guide's cursor ended ${gap} pixels from the tick`)
+    console.log('ok   with three corners placed, the guide points at the tick')
 
     // Finished with the outline tool: none for it again; a circle still has its own.
     await page.run(`[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Finish boundary')).click()`)

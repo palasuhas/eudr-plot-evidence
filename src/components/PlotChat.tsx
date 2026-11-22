@@ -11,11 +11,11 @@
  * SUMMARY
  *
  *   - Closed at first, as one button (owner, plan 10, P10D-2). Opened, it shares the pane with the
- *     result, about 60/40, each scrolling on its own, the typing box always in view (P10D-6); on a
+ *     result, about 55/45, each scrolling on its own, the typing box always in view (P10D-6); on a
  *     phone the same, inside the result's sheet (P10D-12).
  *   - The open panel is a header with its title and a close button, an empty screen with two "Try
  *     asking" questions, the conversation and the typing box; no history, new chat or usage bar
- *     (P10D-4).
+ *     (P10D-4), the questions as small pills (owner, 2026-11-22).
  *   - Every reply comes from ../lib/plot-chat.ts, in this browser. Typing a question sends nothing.
  *   - The AI is asked only when Explain is pressed, so the daily AI allowance is never spent without
  *     the person choosing to (review R33-W2). Its text carries the AI-generated label and model name.
@@ -27,7 +27,7 @@
  *   host
  *     The element ./Workspace.tsx's ResultPane keeps under the result's scrolling part, in the pane
  *     and the phone's sheet alike; the chat is portalled into it. It lives in PlotLookup, outside
- *     the pane, so the conversation outlasts the pane turning into the sheet. The 60/40 split is
+ *     the pane, so the conversation outlasts the pane turning into the sheet. The 55/45 split is
  *     ./LookupWorkspace.module.css's.
  *   open
  *     Closed, the component draws only the button but keeps its state, so the conversation

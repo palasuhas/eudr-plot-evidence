@@ -54,11 +54,11 @@
 .history, .empty { min-height: 0; padding: .6rem .85rem; overflow: auto; overscroll-behavior: contain; }
 .history { flex: 1 1 12rem; scrollbar-width: thin; }
 .empty { flex: 1 1 auto; color: var(--color-muted); }
-/* Odyss's "Try asking" card: its name, then one row per question (owner, P10D-4). */
-.try { display: flex; flex-direction: column; border: 1px solid var(--color-line); border-radius: var(--radius-panel); overflow: hidden; }
-.try p { padding: .45rem .75rem; border-bottom: 1px solid var(--color-line); font-size: var(--text-12); }
-.try button { padding: .5rem .75rem; text-align: left; color: var(--color-ink); }
-.try button + button { border-top: 1px solid var(--color-line); }
+/* "Try asking" and its questions as small pills on one line, wrapping where narrow, rather than a
+ * card of rows (owner, 2026-11-22, replacing P10D-4's card). */
+.try { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.try p { margin-inline-end: .1rem; font-size: var(--text-12); }
+.try button { padding: .25rem .7rem; border: 1px solid var(--color-line); border-radius: 999px; color: var(--color-ink); font-size: var(--text-12); }
 .try button, .explain, .composer button { transition: background-color var(--duration-state) var(--ease-out), color var(--duration-state) var(--ease-out); }
 .try button:hover { background: var(--color-hover); }
 .turn { display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; overflow-wrap: anywhere; }

@@ -19,6 +19,10 @@
  *     was undone, and also when the outline is small on screen.
  *   - An outline crossing itself is refused with its message, beside a good one finishing.
  *   - Look up sends the outline drawn, corner for corner.
+ *   - The cross beside the last corner drops the outline, and the tick waits for three corners,
+ *     then finishes; neither places a corner (owner, 2026-11-22).
+ *   - The zoom bar follows the zoom buttons, and moving it zooms the map.
+ *   - A drag under a drawing tool shows the closed hand while it lasts.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -215,6 +219,66 @@ await withServer(async (base) => {
     const refused = await page.run(`JSON.stringify({ status: ${STATUS}, alert: document.querySelector('[data-map-notes] [role=alert]')?.textContent ?? null })`)
     assert.deepEqual(JSON.parse(refused), { status: '4 corners placed', alert: 'Undo a corner and adjust the boundary before finishing.' }, 'a crossing outline')
     console.log('ok   an outline crossing itself is not finished, and the map says to adjust it')
+
+    // The tick and cross beside the last corner (owner, 2026-11-22). A press on either places no
+    // corner, or the cross would leave one behind; the tick waits for three corners.
+    await open()
+    await corners(BOX.slice(0, 2))
+    assert.equal(await page.run(`document.querySelector('[data-draw-finish]')?.disabled`), true, 'the tick, with two corners')
+    if (SHOTS) await page.shot(path.join(SHOTS, 'outline-actions.png'))
+    let at = await page.run(centre('[data-draw-discard]'))
+    await page.press(at.x, at.y)
+    await page.wait(`${STATUS} === '0 corners placed' && !document.querySelector('[data-draw-actions]')`, { timeout: 2000 })
+    await corners(BOX)
+    at = await page.run(centre('[data-draw-finish]'))
+    await page.press(at.x, at.y)
+    await page.wait(`${STATUS} === 'Boundary ready' && !document.querySelector('[data-draw-actions]')`, { timeout: 2000 })
+    console.log('ok   the cross drops an outline half drawn, and the tick waits for three corners, then finishes')
+
+    // A double-click on the tick, as a person used to double-clicking to finish might: it finishes
+    // once, and the second click, landing on the map where the tick was, neither zooms the map
+    // nor drops the outline (review PR43-11).
+    await open()
+    await corners(BOX)
+    const zoomAt = `document.querySelector('[data-zoom-bar] input').value`
+    const zoomed = await page.run(zoomAt)
+    at = await page.run(centre('[data-draw-finish]'))
+    await click(at.x, at.y)
+    await click(at.x, at.y, 2)
+    await page.wait(`${STATUS} === 'Boundary ready'`, { timeout: 2000 })
+    await sleep(700)
+    const doubled = { zoom: await page.run(zoomAt), pixels: await accentPixels(page), status: await status() }
+    assert.ok(doubled.zoom === zoomed && doubled.pixels > 400 && doubled.status === 'Boundary ready', `a double-click on the tick: ${JSON.stringify({ zoomed, ...doubled })}`)
+    console.log(`ok   a double-click on the tick finishes the outline once, without zooming (${doubled.pixels} pixels)`)
+
+    // The zoom bar under the zoom buttons follows the map, and moving it zooms the map.
+    const BAR = `document.querySelector('[data-zoom-bar] input')`
+    const zoomBefore = Number(await page.run(`${BAR}.value`))
+    const plus = await page.run(centre('.maplibregl-ctrl-zoom-in'))
+    await page.press(plus.x, plus.y)
+    await page.wait(`Number(${BAR}.value) > ${zoomBefore + 0.5}`, { timeout: 3000 })
+    const big = await accentPixels(page)
+    await page.run(`(() => { const bar = ${BAR}; bar.value = String(Number(bar.value) - 2); bar.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+    await sleep(600)
+    const small = await accentPixels(page)
+    assert.ok(small < big * 0.6, `the zoom bar did not zoom out: ${small} outline pixels against ${big}`)
+    console.log(`ok   the zoom bar follows the zoom buttons, and moving it zooms the map (${big} pixels to ${small})`)
+
+    // A drag shows the closed hand, over the drawing tool's crosshair, and only while it lasts.
+    await tool('Outline')
+    const CURSOR = `getComputedStyle(document.querySelector('[data-plot-map] canvas')).cursor`
+    await move(c.x + 150, c.y + 100)
+    await page.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: c.x + 150, y: c.y + 100, button: 'left', clickCount: 1 })
+    for (let step = 1; step <= 6; step++) {
+      await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: c.x + 150 + step * 10, y: c.y + 100, button: 'left', buttons: 1 })
+      await sleep(30)
+    }
+    const dragging = await page.run(CURSOR)
+    await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: c.x + 210, y: c.y + 100, button: 'left', clickCount: 1 })
+    await sleep(250)
+    assert.equal(dragging, 'grabbing', 'the cursor while the map is dragged')
+    assert.notEqual(await page.run(CURSOR), 'grabbing', 'the cursor after the drag')
+    console.log('ok   a drag under a drawing tool shows the closed hand, and only while it lasts')
     assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
   }, { port: PORTS.chrome, width: 1280, height: 900 })
 }, { port: PORTS.server })

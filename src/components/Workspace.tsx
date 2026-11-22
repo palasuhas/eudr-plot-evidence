@@ -19,7 +19,8 @@
  *   - The pane opens with a result and its close button gives the map its room back. Beside it,
  *     Expand widens a plot's result to half the page and folds the sidebar; Shrink, closing the
  *     result or leaving the page gives the sidebar back as it was (plan 10, P10D-5, P10D-13).
- *     Pressing Satellite pictures expands it too. Not on a phone. On a tablet any result folds
+ *     Pressing Satellite pictures widens it further, to about two thirds, and the map shrinks
+ *     beside it (owner, 2026-11-22). Not on a phone. On a tablet any result folds
  *     the sidebar, where the map beside it would be too narrow (owner, 2026-11-23).
  *   - On a desktop there is one arrangement: the map in the middle and the result in a pane on its
  *     right (owner, plan 10, P10D-3, which dropped the Wide map layout and its switch).
@@ -79,6 +80,8 @@ import type { Point } from "@/lib/geometry";
 
 export type Way = "coordinates" | "file" | "draw";
 export type Owner = "plot" | "spot";
+/** Half the page, or "wide": about two thirds, for the satellite pictures (owner, 2026-11-22). */
+type Expanded = boolean | "wide";
 
 /* Each way: its name, its short name where room is tight, its icon, and the start page's one line
  * of help. Draw has none, since choosing it opens the map. */
@@ -99,10 +102,11 @@ const Context = createContext<{
   /* The last spot looked up, for the map that PlotLookup draws (review SPOT-1). */
   spot: Point | null;
   setSpot: (spot: Point | null) => void;
-  /* The result widened to half the page, the sidebar folded for it (plan 10, task 10). Outside
-   * the lookup, as on a saved plot, it does nothing. */
-  expanded: boolean;
-  setExpanded: (expanded: boolean, slide?: boolean) => void;
+  /* The result widened to half the page, the sidebar folded for it (plan 10, task 10), or wider
+   * still for the satellite pictures ("wide"). Outside the lookup, as on a saved plot, it does
+   * nothing. */
+  expanded: Expanded;
+  setExpanded: (expanded: Expanded, slide?: boolean) => void;
   /* The pane's width slide has ended (plan 10, task 15). */
   slid: () => void;
 }>({ way: "coordinates", start: true, owner: null, turn: 0, setOwner: () => {}, ask: () => ({ claim: () => {}, latest: () => true }), spot: null, setSpot: () => {}, expanded: false, setExpanded: () => {}, slid: () => {} });
@@ -116,14 +120,14 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
   const [picked, pick] = useState<Way>("coordinates");
   const [pane, setPane] = useState<{ owner: Owner | null; turn: number }>({ owner: null, turn: 0 });
   const [spot, setSpot] = useState<Point | null>(null);
-  const [expanded, setExpandedState] = useState(false);
+  const [expanded, setExpandedState] = useState<Expanded>(false);
   /* True while Expand or Shrink slides the pane's width, so only they slide it: the pane's width
    * also follows the window's, and a resize should not trail (review T15R-1). */
   const [sliding, setSliding] = useState(false);
   /* Expand folds the sidebar and Shrink gives it back as the person had it (P10D-5); a phone has
    * no Expand (P10D-12). Leaving the page shrinks too, so the sidebar is not left folded. */
   /* `slide` is false where the pane is going away, which then ends no slide (review code-review). */
-  const setExpanded = (next: boolean, slide = true) => {
+  const setExpanded = (next: Expanded, slide = true) => {
     if (next && matchMedia(NARROW).matches) return;
     if (next !== expanded && slide) setSliding(true);
     /* A pane going away ends no slide, so its mark must not outlive it (review PR42-5). */
@@ -136,7 +140,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
    * Only a change folds or gives back: Satellite pictures pressed while expanded leaves a sidebar
    * the person opened since as it is (review PR-6). */
   const tablet = useMedia(TABLET);
-  const fold = expanded || (tablet && pane.owner !== null);
+  const fold = !!expanded || (tablet && pane.owner !== null);
   useEffect(() => {
     if (fold) foldForRoom();
     else giveRoomBack();
@@ -277,6 +281,16 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
   const [closedTurn, setClosedTurn] = useState(-1);
   const closing = closedTurn === turn;
   const aside = useRef<HTMLElement>(null);
+  /* A change of size that moves no edge, as Satellite pictures pressed while expanded on a window
+   * under about 832 pixels, where two thirds is still half, starts no slide, so nothing would end
+   * the slide mark and a later resize would trail (review PR43-1). Ended here instead. */
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const widening = aside.current?.getAnimations().some((animation) => (animation as CSSTransition).transitionProperty === "width");
+      if (!widening) slid();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [expanded, slid]);
   useEffect(() => {
     if (!closing || owner !== id || narrow || !aside.current) return;
     let current = true;
@@ -305,7 +319,7 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
         <PaneBody onClose={() => setClosedTurn(turn)} closeName={CLOSE_RESULT} foot={foot} tools={id === "plot" && (
           /* Beside the close button, a plot's result only (P10D-13). */
           <GlyphButton name={expanded ? SHRINK_RESULT : EXPAND_RESULT} icon={expanded ? <ShrinkIcon /> : <ExpandIcon />}
-            aria-pressed={expanded} data-expand onClick={() => setExpanded(!expanded)} />
+            aria-pressed={!!expanded} data-expand onClick={() => setExpanded(!expanded)} />
         )}>{children}</PaneBody>
       </div>
       {beside && <div ref={beside} data-pane-beside className="contents" />}
