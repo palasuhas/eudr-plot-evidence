@@ -157,3 +157,128 @@ earlier one pinches the outline. Keep it?
 
 **Why.** The task's own line asks for it, and the finish still refuses a crossing outline.
 
+## Q20. Task 9: what colours should the chat's button take?
+
+**The question.** The chat now waits behind an "Ask about this plot" button at the foot of the
+result (P10D-2). Odyss's button is a blue-to-orange gradient. The task asks the owner to choose
+Deforest Lens's colours from pictures. Each picture shows the foot of the result in light mode on the
+left and dark mode on the right, in Paper and moss. Which colours?
+
+**The options.**
+
+1. **The app's second-choice button: a thin edge in the logo's rose-to-pine run, the words in ink**
+   *(Recommended)*. [Picture](pictures/q20-chat-button-outline.webp). It is the app's usual
+   second-choice button, the one "Look up another" uses on a phone, so the main button's aubergine
+   stays the one strong fill on the page, as the palette's own note asks. Every palette follows by itself.
+2. **The main button's fill: aubergine and berry, white words.**
+   [Picture](pictures/q20-chat-button-filled.webp). Closest to Odyss's loud button, but a second
+   strong fill beside "Print evidence sheet" and "Look up".
+3. **The logo's rose-to-sage wash.** [Picture](pictures/q20-chat-button-wash.webp). Soft and
+   eye-catching, but in Paper and moss that wash means "this is the one chosen" (the sidebar's
+   current page, the chosen method and tool), so a button wearing it would read as already pressed.
+
+**Taken:** 1.
+
+**Why.** It breaks no convention and needs no new colour, and it still carries the logo's gradient
+as Odyss's button carries its own. Changing it is one class in `PlotChat.tsx`.
+
+## Q21. Task 10: what does the open chat do when the result is expanded?
+
+**The question.** Expand widens the result to half the page (P10D-5, P10D-13). The chat, once
+opened, sits under the result in the same pane (task 9). The plan left open whether the open chat
+widens with the result or closes while it is expanded. Which?
+
+**The options.**
+
+1. **It stays open and widens with the result, still under it** *(Recommended)*. Nothing the person
+   opened is taken away, and the conversation keeps about 40 per cent of the pane at the wider width.
+2. **It closes while the result is expanded**, and opens again on Shrink. More room for the result,
+   but a press on Satellite pictures, which expands too, would hide a conversation in progress.
+3. **It moves beside the result**, in a column of its own. Uses the width, but the result's half
+   of the page would then be split again, and it is a second layout to build and check.
+
+**Taken:** 1.
+
+**Why.** It is what the pane already does, so it adds no code and no second layout, and it never
+hides something the person opened. Option 2 is a few lines if the owner prefers it.
+
+## Q22. Task 10: where do the drawing tools go beside an expanded result?
+
+**The question.** Under Draw on map, the drawing tools sit in a strip that stops at the map's edge.
+With the result expanded to half the page, at 1024 pixels wide that strip shrinks to 172 pixels and
+the tools wrap onto a second row, pushing the map down (found by the diff review, T10R-3, and
+measured). What should happen?
+
+**The options.**
+
+1. **While expanded, the strip runs on over the result's column**, so the tools keep one row at the
+   window's right end *(Recommended)*. Layout only; it changes nothing else, and shrinking puts the
+   strip back at the map's edge.
+2. **Choosing Draw on map shrinks the result**, giving the map its room back for drawing. Also
+   sensible, but a second rule about when the result shrinks, and pressing Expand while drawing
+   would still wrap the tools.
+3. **Leave the tools wrapping.** No change, but the map moves down when the result expands.
+
+**Taken:** 1.
+
+**Why.** It fixes the wrap wherever it happens with two lines of style and no new behaviour to
+learn; option 2 can be added later if drawing beside a wide result feels cramped.
+
+## Q23. Task 10: should the Expand glyph change its name as well as its pressed state?
+
+**The question.** The task asks for the glyph to say "Expand" or "Shrink" to a screen reader and to
+be a pressed button. Built as written, a screen reader reads "Shrink the result, pressed" once it is
+expanded. The accessibility guidance for toggle buttons (WAI-ARIA's practices) advises keeping one
+name and letting the pressed state say which way it is, since a changing name and a pressed state
+together can read as a contradiction (diff review, T10R-4). Which?
+
+**The options.**
+
+1. **Both, as the task says** *(Recommended)*: "Expand the result" when not pressed, "Shrink the
+   result, pressed" when expanded. The tooltip says the same.
+2. **One name, "Expand the result", and the pressed state**, as the guidance prefers. The tooltip
+   would then say "Expand" while the result is already expanded.
+3. **A changing name and no pressed state**, the other pattern the guidance allows.
+
+**Taken:** 1.
+
+**Why.** It is what the task's own text asks for, and the tooltip a sighted person reads stays true.
+Options 2 and 3 are each a one-line change in `Workspace.tsx` if the owner prefers the guidance's
+pattern.
+
+## Q24. Task 10: does a new plot result open expanded if the last one was?
+
+**The question.** A person who expanded the result and then looks up another plot: does the new
+result open at half the page, or at its usual width? The plan does not say (diff review, T10R-6).
+
+**The options.**
+
+1. **It stays expanded** *(Recommended)*. The person chose the wide view; a new plot keeps it, and
+   the Shrink glyph is right there.
+2. **It opens at its usual width**, the sidebar back. Each result starts the same way, but a
+   person comparing plots would press Expand every time.
+
+**Taken:** 1.
+
+**Why.** It keeps what the person chose and needs no code. A lone coordinate's result, which has no
+Expand, always opens at its usual width with the sidebar back (T10R-1).
+
+## Q9. Task 12: should the Expand glyph change its name and its pressed state both?
+
+**The question.** Task 10's line asks the glyph to say Expand or Shrink to a screen reader and to
+carry a pressed state. The plan-wide review (PR-5) noted that WAI-ARIA's guidance for a toggle is
+one or the other: a name that changes, or a fixed name with a pressed state, since both together
+read as "Shrink the result, pressed", which contradicts itself. Change it?
+
+**The options.**
+
+1. **Keep both, as task 10's line says** *(Recommended)*. It is what the plan asks, and
+   `expand-browser.mjs` checks it.
+2. **Keep the changing name and drop the pressed state**, as the guidance prefers.
+3. **Keep a fixed name, "Expand the result", with the pressed state.**
+
+**Taken:** 1.
+
+**Why.** The run does what the plan's text says; the owner can choose option 2 in a line, with its
+check edited to match.
+

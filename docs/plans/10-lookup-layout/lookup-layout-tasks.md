@@ -26,12 +26,13 @@ merged into the plan branch.
 | 6 | Two toggles | done, not merged into main (on `plan/lookup-layout`) | a real phone; screen-reader wording of the two groups |
 | 7 | The drawing guide | done, not merged into main (on `plan/lookup-layout`) | a screen reader hearing it; a real phone; whether it helps a first-timer |
 | 8 | One layout: map in the middle, result on the right | done, not merged into main (on `plan/lookup-layout`) | widths between 768, 1024, 1440 and 1920; the title's wider clearance (T8R-3) |
-| 9 | The chat behind its button | blocked by 8 | — |
-| 10 | Expand to half the screen | blocked by 8 | — |
-| 11 | The result pane's faults fixed | blocked by 1, 8, 9, 10 | — |
-| 12 | Checks, reviews and the pull request | blocked by 1 to 11, 13, 14 | — |
+| 9 | The chat behind its button | done, not merged into main (on `plan/lookup-layout`) | Q20 answered without you; a real phone and its keyboard |
+| 10 | Expand to half the screen | done, not merged into main (on `plan/lookup-layout`) | Q21 to Q24 answered without you; a screen reader on the glyph |
+| 11 | The result pane's faults fixed | done, not merged into main (on `plan/lookup-layout`) | a Mac's overlay scroll bar; the saved plot's pane (T11R-5) |
+| 12 | Checks, reviews and the pull request | done, not merged into main (on `plan/lookup-layout`); PR to `main` open, waiting on the owner | Q9 answered without you; `palettes` and `lookup-head` fail as on `main` |
 | 13 | Shorter, square controls and buttons | done, not merged into main (on `plan/lookup-layout`) | Q3 answered without you; a real phone |
 | 14 | Finish boundary below the map, centred | done, not merged into main (on `plan/lookup-layout`) | Q5 answered without you; a real phone |
+| 15 | Page transitions and micro animations | done, not merged into main (on `plan/lookup-layout`) | how it feels; Safari and Firefox; `motion` failed once, not reproduced |
 
 ## Progress notes
 
@@ -250,33 +251,6 @@ rewound and the kept order is what the checks pass on.
   helps a first-time user (no one has tried it); the other three palettes and dark mode by eye;
   the new review steps were not run against the code before their fixes.
 
-### Task 13: Shorter, square controls and buttons
-
-Added 2026-11-22 at the owner's request in chat, during the run: on a phone the drawing tools'
-toggles look like upright rectangles and should be square, and the controls and Look up should be
-shorter; the owner asked for the other buttons to be checked too. Landed 2026-11-22 on
-`plan/lookup-layout`, built before task 5 so it does not wait on the drawing track.
-
-Measured first, under touch at 390 and 768 wide: every switch, tool, Undo, Clear, the note, Look up
-and Finish boundary were 44 tall and the tools 44 square, so square by the numbers, but a
-14-pixel glyph in a 44-pixel knob reads as a tall box. Under a finger the lookup's controls are now
-36 pixels, the primary button's own height, the tools 36 square
-([Q3](lookup-layout-questions.md#q3-task-13-how-tall-should-the-lookups-controls-be-under-a-finger)).
-The other buttons checked: on a phone the result sheet's Show satellite pictures, Print evidence
-sheet and Look up another were 40, from the app's phone step, and are now 36 on the lookup; the
-chat's buttons were 44 under a finger and are now 36. Checked, no action: the map's own zoom buttons
-(MapLibre's 29, above WCAG's 24), the inline "Swap latitude and longitude" link (exempt as text in a
-sentence), and the result's close and source buttons (the app's glyph square, 32 on a tablet and 36
-on a phone). Other pages keep a phone's 40. [Picture at 390](pictures/task-13-phone-tools-after.webp).
-
-The new `scripts/touch-size-browser.mjs` measures every control on the start page, under Draw on
-map and on a plot's result, under touch at 390 and 768, and the mouse's 28-pixel knobs at 1440.
-`shell-browser.mjs` and `phone-browser.mjs` now expect 36 where they expected 44. All three passed on
-a local production build of the task branch.
-
-- **Not verified:** a real phone or tablet; the chat's buttons under a finger (the chat was closed
-  in the check, and task 9 rebuilds it); the other three palettes.
-
 ### Task 8: One layout: map in the middle, result on the right
 
 Built 2026-11-22 on `task/lookup-layout/8-one-layout`, off `plan/lookup-layout` at `7144176`, in a
@@ -321,6 +295,184 @@ which the owner replaced on 2026-11-21 with the tools at the strip's right end; 
   `docs/decisions/screens.md` still describes the Wide map layout (task 12 writes the plan's
   decisions there).
 
+### Task 9: The chat behind its button
+
+Built 2026-11-22 on `task/lookup-layout/9-chat-button`, off task 8's branch; pushed, not merged.
+With a plot result open the chat is now one "Ask about this plot" button at the foot of the result
+pane (P10D-2), in the app's second-choice style: a thin edge in the logo's rose-to-pine run
+([Q20](lookup-layout-questions.md#q20-task-9-what-colours-should-the-chats-button-take), with
+pictures of the three options). Pressed, it opens under the result in the same pane, the result
+about 60 and the chat about 40 (P10D-6), each scrolling on its own, the typing box always in view.
+The panel holds a header with its title and a close button, a "Try asking" card with two questions
+("What do the maps show?", "Where do these figures come from?"), the conversation and the typing
+box, and no history, new chat or usage bar (P10D-4). The sentence that used to stand above the
+suggestion ("Ask about the forest baseline, …") went, since the header says what the panel is for
+and the room is short. Opening puts the keyboard in the typing box; closing puts it back on the
+button; closing and opening again keeps the conversation. An AI explanation keeps its label. On a
+phone the same button opens the chat inside the result's sheet (P10D-12), which then takes its full
+height.
+
+How: `PlotChat` stays mounted in `PlotLookup` and is drawn into an element the pane keeps under its
+scrolling part (`foot` in `Workspace.tsx`'s `ResultPane`, `Sheet` and `PaneBody`), so the
+conversation outlasts the pane turning into the phone's sheet; the old phone-only path went. The
+pane's scrolling part is marked `data-pane-scroll`, and the styles and checks that found it as the
+pane's last child now use the mark. The chat keeps at least 16rem, room for its header, both
+questions and the typing box (11rem in a window under 47rem tall, where its empty screen scrolls
+instead). Between 768 and 1023 wide the chat no longer takes a row under the map; it is in the pane.
+
+The new `scripts/chat-button-browser.mjs` covers closed by default, the button at the pane's foot,
+opening, the panel's contents, the split at 768, 1024, 1440 and 1920 wide and in 1280 by 650 and
+1024 by 600 windows, each part scrolling on its own, closing and the conversation kept, and the
+phone's sheet. `plot-chat.test.mjs` gained a test that both "Try asking" questions get an answer
+from the maps. `lookup-views` and `focus-ring` now open the chat before using it.
+
+**Review.** `tc-diff-reviewer` read the diff. Fixed: `result-text-browser.mjs` still took the
+pane's last child as its scrolling part, which is now the chat's place (T9R-1); the chat's close
+button told a screen reader it was "expanded" (T9R-2); in short windows the chat's floor squeezed
+the result to a third (T9R-3, now measured and held above half); two leftovers (T9R-6, T9R-7).
+Checked, no action: the button names a panel that is not drawn while closed (the accepted pattern
+with "collapsed"), the keyboard leaving the typing box when the window crosses phone width, and
+the saved plots page, which uses the same pane with no chat.
+
+**Checked,** by Claude, on a local production build of `e4fd020` in a sealed headless Chrome:
+`chat-button`, `lookup-views`, `focus-ring`,
+`touch-size`, `shell`, `circle`, `lookup-start`, `rail-return`, `icon-align`, `motion`,
+`responsive`, `credit`, `map` and `phone --fixture` passed; `plot-pane` still stops at its known
+step (task 11). `npm test` (328), the type check, lint and the build passed.
+
+- **Not verified:** Q20 answered without you (the button's colours); `result-text-browser`, which
+  asks the live maps, was fixed but not run; a real phone, its on-screen keyboard over the typing
+  box, and a phone held sideways; how a screen reader announces the button and panel; the other
+  three palettes.
+
+### Task 10: Expand to half the screen
+
+Built 2026-11-22 on `task/lookup-layout/10-expand`, off task 9's branch; pushed, not merged. A glyph
+beside a plot result's close button, "Expand the result", widens the result's pane to half the page
+and folds the sidebar to its icons; pressed again, "Shrink the result", it gives the pane its width
+back and opens the sidebar again, unless the person had folded it before (P10D-5, P10D-13). The
+glyph is a pressed button that also changes its name
+([Q23](lookup-layout-questions.md#q23-task-10-should-the-expand-glyph-change-its-name-as-well-as-its-pressed-state)).
+Pressing Satellite pictures expands the result too. An open chat widens with it, still under the
+result ([Q21](lookup-layout-questions.md#q21-task-10-what-does-the-open-chat-do-when-the-result-is-expanded)).
+Closing the result, choosing Coordinates or File upload, a lone coordinate's result (which has no
+Expand), a refused lookup and leaving the page each give the sidebar back. A new plot result opens
+expanded if the last one was
+([Q24](lookup-layout-questions.md#q24-task-10-does-a-new-plot-result-open-expanded-if-the-last-one-was)).
+Beside an expanded result the drawing strip runs on over the result's column, so its tools keep one
+row ([Q22](lookup-layout-questions.md#q22-task-10-where-do-the-drawing-tools-go-beside-an-expanded-result)).
+There is no Expand on a phone.
+
+How: the sidebar's fold moved out of `Rail.tsx` into a small shared store, `src/lib/sidebar-fold.ts`,
+which remembers how the person had the sidebar when Expand folded it. `Workspace.tsx` keeps whether
+the result is expanded and marks `<main>` with `data-expanded`; the pane then takes
+`calc(50vw - var(--map-inset))`. `scripts/sidebar-fold.test.mjs` checks the store's three cases: an
+open sidebar comes back open, a folded one stays folded, one opened while expanded stays open.
+
+The new `scripts/expand-browser.mjs` covers Expand and Shrink with the sidebar coming back, a
+sidebar folded by hand staying folded, the chat widening, Satellite pictures expanding, closing the
+result, the drawing tools on one row at 1440, 1024 and 800, choosing File upload, a lone coordinate
+and a refused lookup each giving the sidebar back, the same half at 1024, and no glyph on a phone.
+
+**Review.** `tc-diff-reviewer` read the diff. Fixed: a lone coordinate looked up while expanded
+opened wide with the sidebar folded and no glyph to undo it (T10R-1); a refused lookup left the page
+expanded with nothing on it (T10R-2); the drawing tools wrapped onto a second row at 1024 (T10R-3,
+measured: the strip shrank to 172 pixels; Q22); a guard and its note in the store said more than
+they did (T10R-5); the check now covers choosing File upload (T10R-8). Checked, no action: React's
+strict mode running the leave-the-page clean-up twice, the window crossing phone width while
+expanded, the pane's width at 768 to 1023 and with the sidebar folded, the choices list also having
+Expand.
+
+**Checked,** by Claude, on a local production build of `68d81e2` in a sealed headless Chrome:
+`expand`, `chat-button`, `lookup-views`,
+`focus-ring`, `touch-size`, `shell`, `circle`, `lookup-start`, `rail-return`, `icon-align`,
+`motion`, `responsive`, `credit`, `map` and `phone --fixture` passed. `npm test` (331), the type check, lint and the build passed.
+
+- **Not verified:** Q21 to Q24 answered without you; how a screen reader reads the glyph's
+  changing name with its pressed state; leaving the page while expanded (the clean-up is in the
+  code, not in a check); a real browser other than headless Chrome; the other three palettes.
+
+### Task 11: The result pane's faults fixed
+
+Built 2026-11-22 on `task/lookup-layout/11-pane-faults`, off task 10's branch; pushed, not merged.
+All five faults from task 1 are fixed, each with a new picture at the same width and theme beside the
+old one in the table under task 1 (eighteen `after-*` pictures in [`pictures/`](pictures/), as the
+`before-*` ones, plus the pictures shrunk back from expanded):
+
+- **LP-1, the squeezed pictures.** They now span the result's full width, and stand side by side
+  only where each keeps about 240 pixels, one above the other below that. Measured: 263 to 419
+  pixels wide in the expanded result, 357 to 482 at its usual width (they were 73 to 104).
+- **LP-2, the scroll bar against the edge.** The result's scroll bar is thin, starts under the row of
+  glyphs, and sits a few pixels in from the pane's edge and above its rounded corner, clear of the
+  boxes.
+- **LP-3, the result under the close button.** The rules that pulled the result up under the glyphs
+  are gone: the close and Expand glyphs have a row of their own, and the result scrolls below it.
+- **LP-4, the sideways shift.** The scroll bar's room is always kept, so nothing moves when the
+  pictures make the result scroll; `plot-pane` checks the width stays the same.
+- **LP-5, the tall Satellite pictures button.** The cause was the button's hidden placeholder for
+  its busy words ("Asking Copernicus… 00s"), which wrapped onto a second line at 1280. Both actions
+  now keep one line, and stack, at full width, in a result narrower than 26rem (at 1280, they do).
+
+`plot-pane-browser.mjs` passes. Its step that failed on `main` expected the drawing tools centred,
+which the owner replaced on 2026-11-21 with the tools at the strip's right end; it now checks the
+right end, and still checks the tools stay inside the map. It also gained a check, at 1440 and 1280,
+that the faults stay fixed: the result under its glyphs, a scroll bar kept inside the pane's edge,
+the two actions one height with their words inside, and the pictures 240 pixels or more, expanded
+and not. `pane-shots-browser.mjs` waits for the glide before its first picture and takes one more,
+shrunk back from expanded.
+
+**Review.** `tc-diff-reviewer` read the diff. Fixed: the actions' check compared outer heights,
+which were equal even with the fault, and ran only at 1440; it now checks the words fit inside the
+button, at 1280 too (T11R-2); the pictures' switch to one column sat a few pixels from the pane's
+width at 1440, so a scroll bar's presence decided the layout; moved to 33rem and the check raised to
+240 pixels (T11R-3); two comments over the wrong rule and a selector that also matched the source
+line (T11R-7, T11R-8). Found wrong: the claim that `plot-pane`'s Chrome, started with
+`--hide-scrollbars`, measures no scroll bar (T11R-1); the run measured a 10-pixel bar, so the check
+reads a real one. Not done: the saved plot's pane on My plots has the same scroll bar against its
+edge (T11R-5), since this task is the lookup's pane; a follow-up. Checked, no action: the pictures
+also go one per row on a saved plot (an improvement), the spot result's pane gets the same scroll
+bar, and printing is unchanged.
+
+**Checked,** by Claude, in a sealed headless Chrome. On a local production build of `52eedce`:
+`plot-pane`, `expand`, `lookup-views`, `focus-ring`, `touch-size`, `shell`, `circle`,
+`lookup-start`, `rail-return`, `icon-align`, `motion`, `responsive`, `credit`, `map` and
+`phone --fixture` passed; `chat-button` found the result's share at 46% in a 1024 by 600 window,
+since the glyphs' own row takes height from the result, so the chat's floor in short windows went
+from 11rem to 9.5rem. On a build of `8a143f2`: `chat-button` (54% there), `responsive`,
+`touch-size`, `plot-pane`, `expand`, `lookup-views` and `phone --fixture` passed. `npm test`
+(331), the type check, lint and the build passed.
+
+- **Not verified:** a Mac's overlay scroll bar, which takes no room, so the pictures' layout at
+  1440 there is reasoned, not seen; the saved plot's pane (T11R-5); the check of the faults was not
+  run against a build from before the fix (the faults were measured there by task 1's pictures);
+  the other three palettes; a real browser other than headless Chrome.
+
+### Task 13: Shorter, square controls and buttons
+
+Added 2026-11-22 at the owner's request in chat, during the run: on a phone the drawing tools'
+toggles look like upright rectangles and should be square, and the controls and Look up should be
+shorter; the owner asked for the other buttons to be checked too. Landed 2026-11-22 on
+`plan/lookup-layout`, built before task 5 so it does not wait on the drawing track.
+
+Measured first, under touch at 390 and 768 wide: every switch, tool, Undo, Clear, the note, Look up
+and Finish boundary were 44 tall and the tools 44 square, so square by the numbers, but a
+14-pixel glyph in a 44-pixel knob reads as a tall box. Under a finger the lookup's controls are now
+36 pixels, the primary button's own height, the tools 36 square
+([Q3](lookup-layout-questions.md#q3-task-13-how-tall-should-the-lookups-controls-be-under-a-finger)).
+The other buttons checked: on a phone the result sheet's Show satellite pictures, Print evidence
+sheet and Look up another were 40, from the app's phone step, and are now 36 on the lookup; the
+chat's buttons were 44 under a finger and are now 36. Checked, no action: the map's own zoom buttons
+(MapLibre's 29, above WCAG's 24), the inline "Swap latitude and longitude" link (exempt as text in a
+sentence), and the result's close and source buttons (the app's glyph square, 32 on a tablet and 36
+on a phone). Other pages keep a phone's 40. [Picture at 390](pictures/task-13-phone-tools-after.webp).
+
+The new `scripts/touch-size-browser.mjs` measures every control on the start page, under Draw on
+map and on a plot's result, under touch at 390 and 768, and the mouse's 28-pixel knobs at 1440.
+`shell-browser.mjs` and `phone-browser.mjs` now expect 36 where they expected 44. All three passed on
+a local production build of the task branch.
+
+- **Not verified:** a real phone or tablet; the chat's buttons under a finger (the chat was closed
+  in the check, and task 9 rebuilds it); the other three palettes.
 
 ### Task 14: Finish boundary below the map, centred
 
@@ -342,6 +494,104 @@ task branch, with `shell`, `touch-size` and `outline` beside it.
 - **Not verified:** a real phone; a very short window, where the row below the map takes height
   from the map.
 
+### Task 15: Page transitions and micro animations
+
+Added 2026-11-22 at the owner's request in chat, during the run: "make sure the page transitions and
+micro animations are in place wherever required." Built the same day on
+`task/lookup-layout/15-motion`, off task 11's branch with `plan/lookup-layout` merged in (tasks 5,
+6, 7 and 14 included), so the audit covers both tracks; pushed, not merged. Every movement uses the
+app's own timings in `globals.css` (the one entrance `rise`, 240 ms in, 160 ms out, 120 ms for a
+state, 480 ms for travel, and its one curve), so `motion.test.mjs` passes unchanged, and the global
+reduced-motion rule cuts each to 0.01 ms.
+
+Every surface plan 10 adds or changes:
+
+| Surface | Verdict |
+| --- | --- |
+| The chat's panel opening (task 9) | Now moving: it rises in. |
+| The chat's button coming back after the panel closes | Now moving: it rises in. As the result first opens it comes with the pane's own entrance, not a second one. |
+| The chat's "Try asking", Explain and Send buttons | Now moving: their hover colour fades over 120 ms, as the app's other buttons do. |
+| The phone's sheet growing when the chat opens | Now moving, where the browser can run a height to and from its content (Chrome); elsewhere it jumps rather than wait and then jump. |
+| Expand and Shrink: the result's width (task 10) | Now moving: it slides over 240 ms. A window resize does not slide it. |
+| Expand and Shrink: the sidebar folding | Now moving: its width slides, its words keep their line while it does. The sidebar's own button slides it too. |
+| The satellite pictures arriving | Now moving: they rise in. |
+| The result pane opening and closing | Already moving: it rose in and sank out before this plan. |
+| Page changes and the start page's glide | Already moving, unchanged (`motion-browser`). |
+| The two toggles (task 6) | Already moving: their colour fades on the app's state timing. |
+| The drawing guide (task 7) | Already moving: its own steps, each under 5 seconds, and a still picture under reduced motion (`guide-browser`). |
+| Finish boundary turning into Look up below the map (task 14) | Left still: the same button in the same place changing its words; a movement would read as a new control. |
+| The map's credit folding (task 3) | Left still: MapLibre's own control, which folds by a class with no movement; restyling it is MapLibre's. |
+| A chat question and its reply appearing | Left still: the log scrolls to the latest reply, which marks it; a rise per reply would replay on every reopen. |
+| The satellite pictures' error line, the Expand glyph's icon | Left still: a line of words and an icon changing, as elsewhere in the app. |
+| The pane's inner layout during the width slide | Accepted: the pictures and actions switch columns partway through the slide, as any width change does. |
+
+The new `scripts/panes-motion-browser.mjs` reads each new movement from the browser's own list of
+running animations and transitions, with its length, beside the same presses under reduced motion
+moving nothing; it also checks the chat's button has no entrance of its own as the result opens, and
+that a window resize slides nothing.
+
+**Review.** `tc-diff-reviewer` read the diff. Fixed: the pane's width, which follows the window's,
+trailed every resize (T15R-1; now only Expand and Shrink slide it); the chat's button doubled the
+pane's entrance and replayed on every new result (T15R-2); the sheet's height would wait and then
+jump in a browser that cannot run a height to its content (T15R-3; gated); the sidebar's words
+wrapped word by word while it slid open (T15R-4); the sheet's copied list of properties now has a
+pointer from the list it copies (T15R-8); the check gained the resize and first-open cases (T15R-9).
+Accepted, as above: the inner layout switching mid-slide (T15R-6). Not looked at closely: the map
+redrawing itself on every frame of the slide (T15R-7).
+
+**Checked,** by Claude, on a local production build of `47276bc` in a sealed headless Chrome:
+`panes-motion`, `chat-button`, `lookup-views`, `focus-ring`, `touch-size`, `shell`, `circle`,
+`lookup-start`, `rail-return`, `icon-align`, `responsive`, `credit`, `map`, `finish-place`, `guide`,
+`outline` and `phone --fixture` passed. `expand` and `plot-pane` measured the pane while its width
+was still sliding; both now wait for the slide to end, and passed. `motion` failed once at "a slow
+page shows no wait", a step that waits 1.5 seconds for the slow-page ring, and passed on a second
+run against the same build; the failure was not reproduced or explained. `npm test` (331), the type
+check, lint and the build passed.
+
+- **Not verified:** how the movements feel to a person; Safari and Firefox (the sheet's height
+  is gated by a feature test, reasoned, not seen); the map's redraw during the width slide on a slow
+  machine; the sheet's height movement and the hover fades are in no check; a real phone.
+
+### Task 12: Checks, reviews and the pull request
+
+Done 2026-11-23 on `plan/lookup-layout`, after the panes session's tasks 9, 10, 11 and 15 were
+merged at the owner's word in chat (task 8 had been merged earlier without asking, which the run
+told the owner). The merges clashed only in this list and the questions file, resolved by keeping
+both sides; the notes were put back in task order and one doubled note removed.
+
+**Reviews.** Three ran on the whole plan, beside the two run earlier on parts of it (LL- and DR-
+ids, recorded under tasks 5 and 7). The Next.js and Vercel security scans found nothing in scope:
+plan 10 adds no route, server action, environment variable, outside host or header change. A
+plan-wide diff review (PR-1 to PR-9) and `/code-review` (five findings) both found that leaving the
+page with the result expanded brought it back half the page wide beside an open sidebar (PR-1), and
+that closing an expanded result left the pane's slide mark on, so a later window resize trailed
+(PR-2). Fixed: leaving the page shrinks the result; callers that take the pane away start no slide;
+the chat no longer takes the keyboard on a return to the page (PR-4); the sidebar's own button now
+outranks Expand's memory, and Satellite pictures pressed while expanded no longer refold it (PR-6,
+with a new case in `sidebar-fold.test.mjs`); the guide is said on the first play that finds the
+focus in the map; stale drawing-bar rules and a comment saying 44 pixels were trimmed (PR-7). New
+steps in `expand-browser.mjs` check the return to the page, the keyboard staying put and no slide
+mark after closing. Left: PR-3, a fast Expand then Shrink may jump rather than slide (not seen);
+PR-5, the Expand glyph changes both its name and its pressed state
+([Q9](lookup-layout-questions.md#q9-task-12-should-the-expand-glyph-change-its-name-and-its-pressed-state-both));
+`/code-review`'s per-move redraw, which React already drops; and two faults older than plan 10, a
+chat Explain cut off by leaving the page stays "Asking…" (PR-8) and a phone sheet left open while
+following a sign-in link inside it (PR-9, not seen), named for a follow-up.
+
+**Checks**, on a local production build of the task branch with everything merged: 332 automated
+checks, lint, the type check and the build pass. Browser checks passing: `outline`, `circle`,
+`guide`, `shell`, `touch-size`, `finish-place`, `credit`, `rail-return`, `lookup-views`, `motion`,
+`plot-pane` (failing on `main`, fixed by task 11), `map` (with live lookups), `expand`,
+`focus-ring`, `responsive`, `lookup-start`, `spot-map`, `icon-align`, `csp`, `country`,
+`file-check`, `phone --fixture`, and the panes session's `chat-button` and `panes-motion`. Two fail exactly as they do on a fresh build of `main` (`779f77f`,
+checked the same day), so they are older than plan 10: `palettes` ("moss light selected link") and
+`lookup-head` (it still expects the drawing tools centred, which PR #38 moved to the right end).
+`motion` failed once on each build at its slow-page step and passed on a rerun of this branch.
+
+- **Not verified:** a real phone, tablet or mouse, Safari and Firefox; a screen reader; anything
+  signed in; the checks that need a database or live accounts; the live site and the Vercel
+  preview of the pull request at the time of writing.
+
 ## Tasks
 
 ### 1. Pictures of the result pane's faults
@@ -359,13 +609,13 @@ this folder; and the owner has confirmed the list in chat.
 The faults found (2026-11-22, a build of `779f77f`, pictures in [`pictures/`](pictures/), named
 `before-<width>-<theme>[-pictures]`):
 
-| Id | What goes wrong for a person | Picture |
-| --- | --- | --- |
-| LP-1 | The satellite pictures are squeezed into half the pane, 73 to 104 pixels wide, so nothing in them can be made out; their captions wrap into narrow columns and "Sentinel-2" breaks over two lines. | [1440, light](pictures/before-1440-light-pictures.webp) |
-| LP-2 | The scroll bar runs the pane's whole height, from the rounded top corner beside the close button to the bottom corner, hard against the pane's edge and the boxes. | [1280, light](pictures/before-1280-light.webp) |
-| LP-3 | Scrolled, the result passes under the close button and is cut at the pane's top edge: no row of its own holds the close button. | [1440, dark](pictures/before-1440-dark-pictures.webp) |
-| LP-4 | The scroll bar appears only once the result outgrows the pane, so everything in it narrows and shifts sideways by 15 pixels when the pictures open (87 to 83 pixels at 1440). | [1440, light](pictures/before-1440-light-pictures.webp) |
-| LP-5 | At 1280 "Show satellite pictures" is taller than its words, which sit at its top edge, and it does not match "Print evidence sheet" beside it. | [1280, light](pictures/before-1280-light.webp) |
+| Id | What goes wrong for a person | Picture | After task 11 |
+| --- | --- | --- | --- |
+| LP-1 | The satellite pictures are squeezed into half the pane, 73 to 104 pixels wide, so nothing in them can be made out; their captions wrap into narrow columns and "Sentinel-2" breaks over two lines. | [1440, light](pictures/before-1440-light-pictures.webp) | [1440, light, expanded](pictures/after-1440-light-pictures.webp), [at its usual width](pictures/after-1440-light-pictures-shrunk.webp) |
+| LP-2 | The scroll bar runs the pane's whole height, from the rounded top corner beside the close button to the bottom corner, hard against the pane's edge and the boxes. | [1280, light](pictures/before-1280-light.webp) | [1280, light](pictures/after-1280-light.webp) |
+| LP-3 | Scrolled, the result passes under the close button and is cut at the pane's top edge: no row of its own holds the close button. | [1440, dark](pictures/before-1440-dark-pictures.webp) | [1440, dark](pictures/after-1440-dark-pictures.webp) |
+| LP-4 | The scroll bar appears only once the result outgrows the pane, so everything in it narrows and shifts sideways by 15 pixels when the pictures open (87 to 83 pixels at 1440). | [1440, light](pictures/before-1440-light-pictures.webp) | [1440, light](pictures/after-1440-light-pictures.webp) |
+| LP-5 | At 1280 "Show satellite pictures" is taller than its words, which sit at its top edge, and it does not match "Print evidence sheet" beside it. | [1280, light](pictures/before-1280-light.webp) | [1280, light](pictures/after-1280-light.webp) |
 
 ### 2. The footer without its i button
 
@@ -504,6 +754,23 @@ the map's frame; it fits at 768, 1024, 1440 and 1920 wide and on a phone; and a 
 measures it centred under the map.
 **Blocked by** 8, which rebuilds the layout round the map.
 
+### 15. Page transitions and micro animations
+
+Asked for by the owner in chat on 2026-11-22, during the run: "make sure the page transitions and
+micro animations are in place wherever required."
+
+**Done when** every surface plan 10 adds or changes that appears, goes or changes size moves with
+the app's own timings (`src/app/globals.css`: the one entrance `rise`, `--duration-enter`,
+`--duration-exit`, `--ease-out`), and stands still under reduced motion: at least the chat's panel
+and its button, Expand and Shrink (the pane's width and the sidebar's fold), and, if tasks 5 to 7
+have landed, the drawing strip's toggles and the guide; the page changes and the start page's glide
+still play as before; each surface is listed in this task's note as moving, already moving, or
+checked and left still, with the reason; `scripts/motion.test.mjs` still passes (no new duration,
+curve or keyframe); and a browser check shows each new movement running, beside the same surface
+standing still under reduced motion.
+**Blocked by** 11. The drawing strip's surfaces are covered here if tasks 5 to 7 have merged into
+the branch this task starts from; otherwise by the session building them.
+
 ### 12. Checks, reviews and the pull request
 
 **Done when** `npm test`, lint, the type check and the build pass on the plan branch; every browser
@@ -512,5 +779,5 @@ check this plan touched passes on a fresh local production build, its commit nam
 decided by the owner; `docs/decisions/screens.md` holds the plan's decisions; the pull request from
 `plan/lookup-layout` to `main` is open with what was not verified; and the owner has said in chat
 whether to merge.
-**Blocked by** 1 to 11, 13, 14.
+**Blocked by** 1 to 11, 13, 14, 15.
 **This one is the user's** at its last step: the merge.
