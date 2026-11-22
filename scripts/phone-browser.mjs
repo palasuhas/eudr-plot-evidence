@@ -87,9 +87,11 @@ await withServer(
         })`)
         assert.equal(phone.rail, false, 'the rail shows on a phone')
         assert.equal(phone.menu, 36, `the menu button is ${phone.menu} wide, not 36`)
-        assert.equal(phone.filled, phone.coarse ? 44 : 36, 'primary action height for the active pointer')
+        // 36 with a mouse; under a finger too since plan 10's task 13 (owner, 2026-11-22), which
+        // scripts/touch-size-browser.mjs checks, since this script turns no touch on.
+        assert.equal(phone.filled, 36, `primary action height ${phone.filled} for the ${phone.coarse ? 'coarse' : 'fine'} pointer`)
         assert.deepEqual(phone.wide, [], 'a button spans the width')
-        console.log('ok   at 390 the rail is folded away, the menu button is 36, the main action uses the pointer-specific height, no button spans the width')
+        console.log('ok   at 390 the rail is folded away, the menu button is 36, the main action is 36 with a mouse (touch-size-browser checks touch), no button spans the width')
 
         await page.run(`document.querySelector('[popovertarget=drawer]').click()`)
         await page.wait(`document.querySelector('[data-drawer]').matches(':popover-open')`)

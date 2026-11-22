@@ -10,9 +10,9 @@ and nothing on screen reads as a verdict.
 **Live at https://eudr-plot-evidence.vercel.app.** How each requirement of the course brief was met
 is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 
-![The Look up a plot page under Draw on map: the three ways in on the left, the drawing tools at the right, the corner count and Finish boundary above a world map, with the sidebar on the left](docs/images/lookup-page.png)
+![The Look up a plot page under Draw on map: the three ways in on the left, the drawing tools at the right as two switches, the corner count and hint above a world map, Finish boundary centred below it, with the sidebar on the left](docs/images/lookup-page.png)
 
-*The Look up a plot page (`/lookup`) under Draw on map, in light mode, 2026-11-21, at 1440 × 900, from a production build of `main` at `3694521` (PRs up to #41), in the default Paper and moss palette.*
+*The Look up a plot page (`/lookup`) under Draw on map, in light mode, 2026-11-23, at 1440 × 900, from a production build of `plan/lookup-layout` at `fb723c9` (plan 10, PR #42), in the default Paper and moss palette.*
 
 **Summary.**
 

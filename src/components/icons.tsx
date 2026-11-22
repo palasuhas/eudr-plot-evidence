@@ -126,22 +126,6 @@ export const InfoIcon = () => (
   </Glyph>
 );
 
-/** The lookup's sidebar layout: the pages down the left. */
-export const PanelIcon = () => (
-  <Glyph>
-    <rect x="3" y="4" width="18" height="16" rx="2" />
-    <path d="M9 4v16" />
-  </Glyph>
-);
-
-/** The lookup's wide-map layout: the pages along the top. */
-export const PanelTopIcon = () => (
-  <Glyph>
-    <rect x="3" y="4" width="18" height="16" rx="2" />
-    <path d="M3 9h18" />
-  </Glyph>
-);
-
 /** Sign out of the current account. */
 export const SignOutIcon = () => (
   <Glyph>
@@ -168,6 +152,27 @@ export const SettingsIcon = () => (
 export const CloseIcon = () => (
   <Glyph>
     <path d="M6 6l12 12M18 6 6 18" />
+  </Glyph>
+);
+
+/** Widen the result to half the page. Lucide "maximize-2". */
+export const ExpandIcon = () => (
+  <Glyph>
+    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+  </Glyph>
+);
+
+/** Give the result its usual width back. Lucide "minimize-2". */
+export const ShrinkIcon = () => (
+  <Glyph>
+    <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
+  </Glyph>
+);
+
+/** The plot's chat: a speech bubble, the shape the chat's header drew before it had a button. */
+export const ChatIcon = () => (
+  <Glyph>
+    <path d="M20.5 11.4a8.7 8.7 0 0 1-8.8 8.5c-1.5 0-3-.4-4.2-1l-4.3 1.2 1.2-4.2a8.3 8.3 0 0 1-1.2-4.5 8.7 8.7 0 0 1 17.3 0Z" />
   </Glyph>
 );
 

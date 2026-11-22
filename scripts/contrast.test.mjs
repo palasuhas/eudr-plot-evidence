@@ -104,7 +104,7 @@ const PALETTE_SETS = {
   fog: { ...PALETTE_BASE, ...paletteBlock('[data-palette="fog"]') },
 };
 const ON_SCREEN = paletteBlock("html:root:not([data-printing])");
-const ON_SIDEBAR = paletteBlock(":is(.rail-shell, .app-mobile-nav, .lookup-top-nav, [data-palette-rail])");
+const ON_SIDEBAR = paletteBlock(":is(.rail-shell, .app-mobile-nav, [data-palette-rail])");
 
 /** A palettes.css value as a colour string, for one palette and one mode. */
 function paletteValue(value, set, mode, tokens) {

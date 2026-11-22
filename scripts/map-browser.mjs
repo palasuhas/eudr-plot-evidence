@@ -132,7 +132,9 @@ await withServer(
         for (const [dx, dy] of corners) await clickCorner(dx, dy)
         const lookUp = `[...document.querySelectorAll('button')].find((b) => b.offsetParent && b.innerText.trim() === 'Look up')`
         await page.wait(`!${lookUp}.disabled`, { timeout: 5000 })
-        assert.match(await page.run(`document.querySelector('[data-draw-hint]').textContent`), /Drag to pan/)
+        // A finished shape chooses the pointer, so it can be reshaped at once (owner, P10D-8).
+        assert.match(await page.run(`document.querySelector('[data-draw-hint]').textContent`), /Pointer: /)
+        assert.equal(await page.run(`document.querySelector('[aria-label="Pointer"]').getAttribute('aria-pressed')`), 'true')
         await page.run(`document.querySelector('[aria-label="Undo corner"]').click()`)
         const status = "document.querySelector('.area-map [role=status]:has(+ [data-draw-hint])').textContent"
         await page.wait(`${status} === '3 corners placed'`)
@@ -145,7 +147,7 @@ await withServer(
           await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name })
         }
 
-        await page.run(`${tool('Draw an outline')}.click()`)
+        await page.run(`${tool('Outline')}.click()`)
         await clickCorner(-90, -90)
         await page.wait(`${status} === '1 corner placed'`)
         await page.run(`${tool('Undo corner')}.click()`)
@@ -165,9 +167,10 @@ await withServer(
         await page.wait(`${status} === 'Boundary ready'`)
         console.log('ok   undo and Escape preserve the completed boundary when cancelling a replacement; Enter finishes the reopened boundary')
 
-        // Select the triangle and reshape two of its vertices without selecting the tool again.
-        await page.run(`${tool('Move or reshape')}.click()`)
-        await clickCorner(20, -20)
+        // Reshape two of the triangle's vertices without selecting the tool again. Finishing chose
+        // the pointer and picked the triangle up (plan 10, task 6), so no click selects it first:
+        // one inside it now lands on a middle handle and adds a corner.
+        assert.equal(await page.run(`${tool('Pointer')}.getAttribute('aria-pressed')`), 'true', 'finishing chose the pointer')
         for (const [dx, east, north] of [[-60, 0, 15], [60, 20, 0]]) {
           const x = cx + dx
           const y = cy - 60
@@ -179,9 +182,9 @@ await withServer(
           await sleep(100)
           await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x + east, y: y - north, button: 'left', clickCount: 1 })
           await sleep(200)
-          assert.equal(await page.run(`${tool('Move or reshape')}.getAttribute('aria-pressed')`), 'true')
+          assert.equal(await page.run(`${tool('Pointer')}.getAttribute('aria-pressed')`), 'true')
         }
-        await page.run(`${tool('Pan map')}.click()`)
+        await page.run(`${tool('Hand')}.click()`)
         if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-drawn.png'))}`)
 
         await page.run(`${lookUp}.click()`)
@@ -191,8 +194,12 @@ await withServer(
           size: document.querySelector('[data-area-tag]')?.textContent ?? '',
         })`)
         assert.equal(lookupRing?.length, 4, 'the restored triangle was submitted')
-        assert.ok(lookupRing[0][1] > lookupRing[1][1], 'the first vertex moved north of the second')
-        assert.ok(lookupRing[1][0] > lookupRing[2][0], 'the second vertex moved east of the third')
+        // Found by place, not by order: Terra Draw winds the ring its own way since plan 10's task 5.
+        // The first corner (the west one) was dragged north of the second, the second east of the third.
+        const [west, ...rest] = [...lookupRing.slice(0, 3)].sort((a, b) => a[0] - b[0])
+        const [third, second] = rest.sort((a, b) => a[0] - b[0])
+        assert.ok(west[1] > second[1], 'the first vertex moved north of the second')
+        assert.ok(second[0] > third[0], 'the second vertex moved east of the third')
         console.log('ok   two successive edits reach the lookup without reselecting the shape')
         assert.equal(shown.alert, null, `the page showed "${shown.alert}"`)
         assert.match(await readPlotSource(page, 'gfc2020'), /GFC2020/)

@@ -1,9 +1,10 @@
 /**
  * PURPOSE
  *
- *   Checks, in a real browser, that a plot result works in both desktop layouts: beside the map
- *   and under a wide map. The plot, the conversation and the drawn shape must survive switching
- *   between them and shrinking to a phone.
+ *   Checks, in a real browser, that a plot result works in the lookup's one layout from 768 pixels
+ *   wide, the map in the middle and the result on its right (plan 10, P10D-3): at 768 (the tablet's
+ *   grid) and at 1024, 1440 and 1920 (the desktop's), and that the plot and its conversation survive switching to Draw on map and
+ *   shrinking to a phone.
  *
  * SUMMARY
  *
@@ -59,15 +60,21 @@ await withServer(async (base) => {
     await page.go(`${base}/lookup`)
     await page.wait("document.querySelector('main[data-start] form[data-intake]')")
     const chooseWay = (way) => page.run(`document.querySelector('input[name=way][value=${way}]').click()`)
-    const chooseLayout = (name) => page.run(`document.querySelector('input[name="lookup-layout"][value="${name}"]').click()`)
     const dimensions = () => page.run(`(() => {
       const rect = selector => document.querySelector(selector).getBoundingClientRect()
       const map = rect('.area-map:not([hidden])'), pane = rect('[data-result-pane]')
-      return { below: pane.top >= map.bottom - 1, beside: pane.left >= map.right - 1,
-        overflow: document.documentElement.scrollWidth > innerWidth,
-        toolbarFits: rect('fieldset.area-ways > div').right <= rect('[role="toolbar"]').left + 1 }
+      return { beside: pane.left >= map.right - 1,
+        mapWidth: map.width, overflow: document.documentElement.scrollWidth > innerWidth,
+        toolbarClear: (() => {
+          const ways = rect('fieldset.area-ways > div'), tools = rect('[role="toolbar"]')
+          // The tools have a row of their own under the way switch, starting at its left edge (owner,
+          // 2026-11-23), so they keep one row beside a result.
+          const under = tools.top >= ways.bottom - 1 && Math.abs(tools.left - ways.left) <= 2
+          return under && tools.right <= innerWidth && tools.height <= 40
+        })() }
     })()`)
-    assert.equal(await page.run("document.querySelector('main').dataset.lookupView"), 'sidebar')
+    // One layout: no switch, no attribute naming a layout, no top navigation (P10D-3).
+    assert.deepEqual(await page.run(`[document.querySelector('input[name=lookup-layout]'), document.querySelector('main').dataset.lookupView ?? null, document.querySelector('.lookup-top-nav')]`), [null, null, null])
     await page.run(`(() => {
       window.lookupRequests = 0
       window.plotRequests = []
@@ -96,12 +103,11 @@ await withServer(async (base) => {
     await page.wait("document.querySelector('[data-plot-answer]')")
     await page.wait("document.querySelector('main:not([data-start]) [data-plot-map] canvas')", { timeout: 30_000 })
     assert.equal((await dimensions()).beside, true)
-    assert.equal(await page.run(`(() => {
-      const map = document.querySelector('.area-map:not([hidden])').getBoundingClientRect()
-      const chat = document.querySelector('[data-plot-chat]').getBoundingClientRect()
-      return chat.top >= map.bottom && Math.abs(chat.left - map.left) <= 1 && chat.height > 150
-    })()`), true, 'conversation is directly below the map')
-    await page.run("document.querySelector('[data-plot-chat] button[type=button]').click()")
+    // The chat waits behind its button at the result's foot, and opens in the pane (plan 10, task 9).
+    assert.equal(await page.run("document.querySelector('[data-plot-chat]')"), null, 'the chat starts closed')
+    await page.run("document.querySelector('aside[data-result-pane] [data-plot-chat-open]').click()")
+    await page.wait("document.querySelector('aside[data-result-pane] [data-plot-chat]')")
+    await page.run("document.querySelector('[data-plot-chat] [data-chat-suggestion]').click()")
     await page.wait("document.querySelector('[aria-label=\"Plot conversation\"]')?.innerText.includes('3.98 ha')")
     assert.equal(await page.run("document.querySelectorAll('[data-plot-chat] ol a').length"), 2)
     // Asking sends nothing: the AI is asked only when Explain is pressed (review R33-W2).
@@ -120,10 +126,7 @@ await withServer(async (base) => {
     // result away and go back to the start page (owner, 2026-11-21): ./lookup-start-browser.mjs.
     await chooseWay('draw')
     await page.wait("document.querySelector('[data-plot-chat] ol')?.innerText.includes('3.98 ha')")
-    await chooseLayout('wide')
-    await page.wait("document.querySelector('.lookup-top-nav').offsetHeight > 0")
-    assert.equal(await page.run("document.querySelector('[data-plot-chat]').offsetHeight"), 0)
-    assert.equal((await dimensions()).below, true)
+    assert.equal((await dimensions()).beside, true)
     assert.equal(await page.run("document.querySelector('[data-plot-answer]').innerText.includes('93%')"), true)
     assert.equal(await page.run("document.querySelector('[data-plot-answer]').innerText.includes('Tree-cover loss since 2021')"), true)
     // Each map's box holds its figure, its label and its source's button (review R35-W6), and the
@@ -143,19 +146,18 @@ await withServer(async (base) => {
           result.querySelector('[data-save-plot="signed-out"]').textContent.includes('summed up in words')]
       })()`), [false, true, true])
     }
-    await page.run("document.querySelector('.lookup-top-nav button').click()")
-    await page.wait("document.querySelector('[data-drawer]:popover-open')?.offsetWidth > 0")
-    await page.run("document.querySelector('[data-drawer]').hidePopover()")
-    for (const mode of ['sidebar', 'wide']) {
-      await chooseWay('draw')
-      await chooseLayout(mode)
+    // The page fits at every desktop width: the result beside the map, the map keeping room, the
+    // drawing tools clear of the way switch, and nothing wider than the window.
+    for (const width of [768, 1024, 1440, 1920]) {
+      await page.resize(width, 900)
+      await page.wait(`innerWidth === ${width} && !!document.querySelector('aside[data-result-pane]')`)
       const bounds = await dimensions()
-      assert.ok(bounds.toolbarFits && !bounds.overflow, `drawing controls fit the ${mode} view`)
+      assert.ok(bounds.beside && bounds.mapWidth >= 200 && bounds.toolbarClear && !bounds.overflow,
+        `the page fits at ${width}px: ${JSON.stringify(bounds)}`)
     }
     await page.resize(390, 844)
     await page.wait("document.querySelector('dialog[data-sheet]')?.open")
     await page.wait("document.querySelector('dialog[data-sheet] [data-plot-chat] ol')?.innerText.includes('3.98 ha')")
-    assert.equal(await page.run("document.querySelector('.lookup-top-nav').offsetHeight"), 0)
     assert.equal(await page.run('window.lookupRequests'), 1)
     if (live) {
       await page.run("document.querySelector('[data-save-plot=form]').requestSubmit()")
@@ -167,6 +169,6 @@ await withServer(async (base) => {
     await chooseWay('file')
     await page.wait("document.querySelector('form[data-intake=file] textarea[name=geojson]')")
     assert.equal(await page.run("document.querySelector('textarea[name=geojson]').value"), file)
-    console.log('Desktop controls, both result positions, plot state, top navigation and phone sheet verified.')
+    console.log('One desktop layout at 768, 1024, 1440 and 1920, plot state and phone sheet verified.')
   }), { port: live ? 9735 : 9728, width: 1440, height: 900 })
 }, { port: live ? 3735 : 3728 })

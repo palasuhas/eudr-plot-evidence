@@ -31,12 +31,15 @@
  *     to sign out while the account stays signed in.
  *   Navigation groups
  *     The workspace holds the tools. A separate list holds the pages explaining their sources
- *     and use. Both layouts keep the same reading and keyboard order.
+ *     and use. The rail and the drawer keep the same reading and keyboard order.
  *   current
  *     A page is current on its own address and below it, so a later /check/... stays marked.
  *   go
  *     A page change slides through ../lib/transition.ts: down the rail from the right, up it from
  *     the left, from the phone's drawer too. ./MoveLink.tsx tells it when the new page is drawn.
+ *   collapsed
+ *     Folded to its icons by its own button, or by the lookup result's Expand, which gives it back
+ *     on Shrink (../lib/sidebar-fold.ts). The drawer on a phone never folds.
  *   Two renderings
  *     The rail and the phone's drawer draw the same contents; only one is ever displayed, so a
  *     screen reader meets one. A pop-over cannot also be a rail that is always shown.
@@ -45,10 +48,11 @@
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { isFolded, setFolded, subscribe } from "@/lib/sidebar-fold";
 import { go } from "@/lib/transition";
 import { MoveLink } from "./MoveLink";
-import { usePathname, useRouter, useSelectedLayoutSegment } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { BookIcon, ChevronIcon, CloseIcon, LayersIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PinIcon, SettingsIcon, SignOutIcon, UsersIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
@@ -76,13 +80,13 @@ const ROW = `flex min-h-control-sm items-center gap-2.5 rounded-control px-2.5 p
 
 export function Rail({ account }: { account: Account }) {
   const path = usePathname();
-  const pageSegment = useSelectedLayoutSegment();
   const current = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   const drawer = useRef<HTMLElement>(null);
   const router = useRouter();
   const tools = WORKSPACE.filter((page) => account || !page.signedInOnly);
   const pages = [...tools, ...REFERENCE];
-  const [collapsed, setCollapsed] = useState(false);
+  /* Shared, so the lookup's Expand can fold it and give it back (plan 10, task 10). */
+  const collapsed = useSyncExternalStore(subscribe, isFolded, () => false);
   const at = pages.findIndex(({ href }) => current(href));
 
   /* Choosing a page closes the drawer, the page already shown included (review CR5-3). The
@@ -137,7 +141,7 @@ export function Rail({ account }: { account: Account }) {
           )}
           {inDrawer ? <GlyphButton name="Close menu" icon={<CloseIcon />} popoverTarget="drawer" popoverTargetAction="hide" /> : (
             <Tooltip text={toggleLabel} side="right">
-              <button type="button" className="rail-toggle" aria-label={toggleLabel} aria-controls="desktop-pages" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
+              <button type="button" className="rail-toggle" aria-label={toggleLabel} aria-controls="desktop-pages" aria-expanded={!collapsed} onClick={() => setFolded(!collapsed)}>
                 {compact && <span className="rail-mark" aria-hidden="true" />}
                 <ChevronIcon />
               </button>
@@ -193,17 +197,6 @@ export function Rail({ account }: { account: Account }) {
       <nav aria-label="Pages" data-rail data-collapsed={collapsed} className="rail-shell hidden h-full w-52 shrink-0 flex-col border-r border-line bg-rail md:flex">
         {contents(false)}
       </nav>
-        {pageSegment === "lookup" && (
-        <nav aria-label="Wide map navigation" className="lookup-top-nav">
-          <MoveLink href="/" back aria-label="Deforest Lens home"><span className="brand-signature" /></MoveLink>
-          {tools.map(({ href, label }) => (
-              <MoveLink key={href} href={href} aria-current={href === "/lookup" ? "page" : undefined}>{label}</MoveLink>
-          ))}
-          <MoveLink href="/method">Sources and method</MoveLink>
-          <button type="button" popoverTarget="drawer">More pages <ChevronIcon /></button>
-          <MoveLink className="ml-auto" href={account ? "/account" : signInHref(path)}>{account ? "Account" : "Sign in"}</MoveLink>
-        </nav>
-      )}
     </>
   );
 }

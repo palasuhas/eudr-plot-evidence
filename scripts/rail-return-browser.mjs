@@ -116,7 +116,7 @@ await withServer(async (base) => {
     assert.ok(near(back, outlined), `the outline is on the map again: ${outlined} before leaving, ${back} after`)
 
     /* Each drawing tool can be picked on it. */
-    for (const name of ['Drop a circle', 'Move or reshape', 'Draw an outline']) {
+    for (const name of ['Circle', 'Pointer', 'Outline']) {
       await page.run(`document.querySelector('[aria-label=${JSON.stringify(name)}]').click()`)
       await new Promise((resolve) => setTimeout(resolve, 300))
     }

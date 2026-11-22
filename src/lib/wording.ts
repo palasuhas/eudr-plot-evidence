@@ -106,10 +106,14 @@ export const BASEMAP_UNREACHABLE = 'The background map could not be reached just
 export const BASEMAP_REFUSED = 'Not a basemap file.'
 export const MAP_LABEL = 'Map for drawing a plot'
 export const MAP_HINT =
-  'Click to add corners. Use Undo corner to revise your boundary. After three corners, choose Finish boundary or click the first corner. Use Pan map to drag and the wheel to zoom. To draw a circle, click its centre and then its edge.'
-export const DRAW_OUTLINE = 'Draw an outline'
-export const DRAW_CIRCLE = 'Drop a circle'
-export const EDIT_SHAPE = 'Move or reshape'
+  'Click to add corners, and drag one to move it. After three corners, finish with a double-click, Enter, Finish boundary or a click on the first corner. Undo corner, Backspace or Ctrl+Z takes back a corner; Escape drops the outline. Drag the map to pan and use the wheel to zoom. To draw a circle, click its centre and then its edge.'
+/* The drawing tools' names, the owner's words for the two switches [Hand | Pointer] and
+ * [Outline | Circle]: the tooltips, the names read aloud and the hint line all use them (owner,
+ * 2026-11-23, review PR42-3). */
+export const DRAW_OUTLINE = 'Outline'
+export const DRAW_CIRCLE = 'Circle'
+export const EDIT_SHAPE = 'Pointer'
+export const PAN_MAP = 'Hand'
 /* The one button on the lookup page, the same words for every way in (plan 5, task 4). */
 export const LOOK_UP = 'Look up'
 export const LOOKING_UP = 'Looking up…'
@@ -119,6 +123,9 @@ export const LOOK_UP_ANOTHER = 'Look up another'
 export const RESULT_SHOWN = 'The result is shown.'
 export const RESULT = 'Result'
 export const CLOSE_RESULT = 'Close the result'
+/* The result's Expand glyph, beside its close button (plan 10, P10D-13). */
+export const EXPAND_RESULT = 'Expand the result'
+export const SHRINK_RESULT = 'Shrink the result'
 export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can still be looked up.'
 /* The lookup's start page (owner, 2026-11-21): one line of help under the chosen way. */
 export const START_HELP_COORDINATES = 'Paste or type coordinates: one for a single location, three or more for the corners of a plot.'
@@ -433,6 +440,12 @@ export const chatLoss = (hectares: string, when: string) => `Hansen mapped ${hec
 export const chatLossPeak = (hectares: string, years: number[]) => `The largest annual reading was ${hectares} ha (${years.join(', ')}).`
 /* The chat asks the AI only when this is pressed, as every other AI button does (review R33-W2). */
 export const CHAT_EXPLAIN = 'Explain'
+/* The chat's button and its panel (plan 10, P10D-2, P10D-4). The button names the plot, not the AI,
+ * since most replies come from code. */
+export const CHAT_TITLE = 'Ask about this plot'
+export const CHAT_CLOSE = 'Close the chat'
+export const CHAT_TRY = 'Try asking'
+export const CHAT_SUGGESTIONS = ['What do the maps show?', 'Where do these figures come from?'] as const
 
 /** Short source names used beside the information buttons. Full citations stay with the evidence. */
 export const SOURCE_NAMES = {

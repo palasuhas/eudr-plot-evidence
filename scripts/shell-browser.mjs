@@ -14,7 +14,8 @@
  *   - The frame (plan 5, task 3): every page sits beside the rail, the current page is marked
  *     without the accent, the window does not scroll at 1440 by 900, each page shows at most one
  *     filled button at a time, the rail is reached by Tab alone, a glyph's name shows on keyboard focus
- *     without taking focus, and the footer note opens beside its button and closes on Escape.
+ *     without taking focus, and a note on Sources and method opens beside its button and closes on
+ *     Escape. The footer holds the lock, its line, Sign in while signed out and Privacy, nothing else.
  *   - The theme switch (plan 6, task 2): each of its glyphs is reached by Tab, and Enter applies one.
  *   - Settings (review PR26-2): opens over the page at both widths, its theme choice agrees with
  *     the corner switch, Escape and Back keep the page's unfinished work, a direct link closes.
@@ -61,17 +62,24 @@ async function checkDrawingToolbar(page, base) {
   // The page opens as a start page with no map or drawing tools; Draw on map opens both.
   await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
   await page.wait(`document.querySelector('main:not([data-start]) [aria-label="Drawing tools"]')?.offsetParent`)
-  for (const width of [320, 390, 694, 900, 1440]) {
+  for (const width of [320, 390, 694, 768, 900, 1024, 1440]) {
     await page.resize(width, 844)
     const layout = await page.run(`(() => {
       const bar = document.querySelector('[aria-label="Drawing tools"]')
       const controls = [...bar.querySelectorAll('button')]
       const boxes = controls.map(b => b.getBoundingClientRect())
       return { names: controls.map(b => b.getAttribute('aria-label')),
+        // Two switches, [Hand | Pointer] and [Outline | Circle], one tool chosen across both (plan 10, task 6).
+        groups: [...bar.querySelectorAll('[role=group]')].map(g => [...g.querySelectorAll('button')].map(b => b.getAttribute('aria-label'))),
+        chosen: controls.filter(b => b.getAttribute('aria-pressed') === 'true').length,
+        chosenName: controls.find(b => b.getAttribute('aria-pressed') === 'true')?.getAttribute('aria-label'),
+        hint: [...document.querySelectorAll('[data-draw-hint] span')].find(span => span.offsetParent)?.textContent ?? '',
         glyphsOnly: controls.every(b => !b.textContent.trim()),
-        // The toolbar sits at its row's right end: the note ends at the strip's inner right edge
-        // (owner, 2026-11-21). Measured against the strip, not the toolbar itself (review PR38-9).
+        // On a phone the toolbar sits at its row's right end (owner, 2026-11-21); from 768, on a row
+        // of its own under the way switch, it starts at the switch's left edge (owner, 2026-11-23).
+        // Measured against the strip, not the toolbar itself (review PR38-9).
         atEnds: (() => { const strip = bar.parentElement, r = strip.getBoundingClientRect()
+          if (innerWidth >= 768) return Math.abs(document.querySelector('fieldset.area-ways > div').getBoundingClientRect().left - boxes[0].left) <= 6
           return Math.abs(r.right - parseFloat(getComputedStyle(strip).paddingRight) - boxes.at(-1).right) <= 6 })(),
         sameLine: boxes.every(r => r.top < boxes[0].bottom && r.bottom > boxes[0].top),
         // The switch's knobs are the way switch's size, 28 with a mouse (owner, 2026-11-21);
@@ -79,9 +87,13 @@ async function checkDrawingToolbar(page, base) {
         fits: controls.every((b, i) => { const r = boxes[i], least = b.hasAttribute('aria-pressed') ? 28 : 32
           return r.left >= 0 && r.right <= innerWidth && r.width >= least && r.height >= (innerWidth >= 1024 ? 24 : least) }) }
     })()`)
-    assert.deepEqual(layout.names, ['Draw an outline', 'Pan map', 'Drop a circle', 'Move or reshape', 'Undo corner', 'Clear drawing', 'How to draw'])
+    assert.deepEqual(layout.names, ['Hand', 'Pointer', 'Outline', 'Circle', 'Undo corner', 'Clear drawing', 'How to draw'])
+    assert.deepEqual(layout.groups, [['Hand', 'Pointer'], ['Outline', 'Circle']], `the two switches at ${width}px`)
+    assert.equal(layout.chosen, 1, `one tool chosen across both switches at ${width}px`)
+    const short = layout.chosenName
+    assert.ok(layout.hint.startsWith(`${short}: `), `the hint names the chosen tool, ${short}, at ${width}px: "${layout.hint}"`)
     assert.ok(layout.glyphsOnly, `the drawing tools, Undo and Clear show glyphs only at ${width}px`)
-    assert.ok(layout.atEnds, `the toolbar sits at its row's right end at ${width}px`)
+    assert.ok(layout.atEnds, `the toolbar sits at its row's right end on a phone, under the way switch from 768, at ${width}px`)
     assert.ok(layout.sameLine && layout.fits, `drawing actions fit one row at ${width}px: ${JSON.stringify(layout)}`)
     if (width === 320) {
       await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
@@ -89,30 +101,31 @@ async function checkDrawingToolbar(page, base) {
       for (const selector of ['.area-ways label', '[role=toolbar] button']) {
         assert.ok(await page.run(`(() => {
           const boxes = [...document.querySelectorAll('${selector}')].map(el => el.getBoundingClientRect())
-          return boxes.every(box => box.width >= 44 && box.height >= 44 && box.top < boxes[0].bottom && box.right <= 320)
+          // 36 square under a finger (owner, 2026-11-22, plan 10 task 13); the way switch's words make its labels wider.
+          return boxes.every(box => box.width >= 36 && Math.round(box.height) === 36 && box.top < boxes[0].bottom && box.right <= 320)
         })()`), `320px touch layout: ${selector}`)
       }
       await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
     }
     if (width === 390) {
-      const selector = '[aria-label="Drop a circle"]'
+      const selector = '[aria-label="Circle"]'
       await checkTooltip(page, selector)
       await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
       await page.wait(`matchMedia('(pointer: coarse)').matches`)
       assert.ok(await page.run(`[...document.querySelectorAll('[role=toolbar] button, .area-ways label')]
-        .every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44)`), 'touch targets are at least 44px')
+        .every(el => el.offsetHeight === 36 && (el.matches('label') || el.offsetWidth === 36))`), 'touch targets are 36px, the tools square')
       const point = await page.run(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect()
         return {x:r.left+r.width/2,y:r.top+r.height/2} })()`)
       await page.cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
       await page.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
       await page.wait(`document.querySelector('${selector}').getAttribute('aria-pressed') === 'true'`)
       await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
-      await page.run(`document.querySelector('[aria-label="Move or reshape"]').focus()`)
+      await page.run(`document.querySelector('[aria-label="Pointer"]').focus()`)
       await page.key('Enter')
-      await page.wait(`document.querySelector('[aria-label="Move or reshape"]').getAttribute('aria-pressed') === 'true'`)
+      await page.wait(`document.querySelector('[aria-label="Pointer"]').getAttribute('aria-pressed') === 'true'`)
     }
   }
-  console.log('ok   drawing toolbar at the right end of its row, glyphs only, on one row from 320 through 1440px; touch and keyboard select the named tools')
+  console.log('ok   drawing toolbar at the right end of its row on a phone and under the way switch from 768, glyphs only, on one row from 320 through 1440px; touch and keyboard select the named tools')
 }
 
 
@@ -150,7 +163,6 @@ async function checkAccountDialog(page, base, width) {
   await page.go(`${base}/countries`)
   await page.run(`document.querySelector('input[name=q]').value = 'Ghana'`)
   await checkTooltip(page, '[data-theme-corner] button[aria-pressed=true]')
-  await checkTooltip(page, '[data-app-footer] button')
   if (width < 768) await checkTooltip(page, 'button[aria-label=Pages]')
   async function openSignIn() {
     if (width < 768) {
@@ -250,18 +262,6 @@ async function checkSettingsDialog(page, base, width) {
   await page.run(`document.querySelector('${dialog} button[aria-label*="Close" i]').click()`)
   await page.wait(`location.pathname === '/lookup' && !document.querySelector('dialog:modal')`)
   assert.deepEqual(await page.run('window.__errors'), [], 'opening and closing Settings')
-  if (width >= 1024) {
-    await page.run(`document.querySelector('input[name=lookup-layout][value=wide]').click()`)
-    await page.wait(`document.querySelector('.lookup-top-nav')?.offsetHeight > 0`)
-    await page.run(`document.querySelector('.lookup-top-nav button').click()`)
-    await page.run(`document.querySelector('[data-drawer]:popover-open a[href="/settings"]').click()`)
-    await page.wait(`document.querySelector('${dialog}')`)
-    assert.ok(await page.run(`document.querySelector('.lookup-top-nav')?.offsetHeight > 0 && !document.querySelector('[data-rail]').offsetWidth`),
-      'opening Settings preserves the wide map behind the dialog')
-    await page.key('Escape')
-    await page.wait(`location.pathname === '/lookup' && !document.querySelector('dialog:modal')`)
-    assert.ok(await page.run(`document.querySelector('input[name=lookup-layout][value=wide]').checked`))
-  }
   console.log(`ok   ${width}px: Settings opens over the page, its theme choice agrees with the corner, Escape and Back keep unfinished work; a direct link closes to the lookup`)
 }
 
@@ -284,7 +284,7 @@ await withServer(
               themeRect: document.querySelector('[data-theme-corner] [aria-pressed=true]').getBoundingClientRect().toJSON(),
               footer: document.querySelector('footer[data-app-footer]')?.getBoundingClientRect().toJSON(),
               privacy: document.querySelector('[data-app-footer] a[href="/privacy"]')?.innerText.trim(),
-              note: !!document.querySelector('[data-app-footer] button[aria-label="About this app"]'),
+              footerParts: [...document.querySelector('[data-app-footer]').children].filter((part) => part.offsetParent).map((part) => part.querySelector('svg') && !part.textContent.trim() ? 'lock' : part.textContent.trim()),
               duplicatePrivacy: !!document.querySelector('[data-rail] a[href="/privacy"], [data-drawer] a[href="/privacy"]'),
 
             })`)
@@ -294,7 +294,9 @@ await withServer(
             assert.ok(state.themeRect.top >= 0 && state.themeRect.top <= 40 && state.themeRect.right >= width - 48 && state.themeRect.right <= width, `${width}: theme outside the top-right corner`)
             assert.ok(state.footer?.height > 0 && Math.abs(900 - state.footer.bottom) <= 2, `${width}: footer outside the viewport`)
             assert.equal(state.privacy, 'Privacy')
-            assert.ok(state.note)
+            // The lock, its line (not on a phone), Sign in while signed out, and Privacy: nothing else,
+            // since the "About this app" note went (owner, 2026-11-22, plan 10 task 2).
+            assert.deepEqual(state.footerParts, ['lock', ...(width >= 768 ? ['Plots are saved only when you choose.'] : []), 'Sign in', 'Privacy'], `${width}: the footer's parts`)
             assert.equal(state.duplicatePrivacy, false)
             if (SHOTS) await page.shot(path.join(SHOTS, `shell-${theme}-${width}.png`))
             console.log(`ok   ${theme} at ${width}: no script error, no sideways scroll, page ${state.background}`)
@@ -376,27 +378,31 @@ await withServer(
         await page.wait(`document.documentElement.dataset.theme === 'light'`, { timeout: 3000 })
         console.log('ok   the theme switch is reached by Tab, and Enter on a glyph applies it')
 
-        // Start at the footer link so this remains independent of the number of controls in a page.
-        await page.run(`document.querySelector('[data-app-footer] a[href="/privacy"]').focus()`)
+        // A note: the first on Sources and method, since the footer's went (plan 10, task 2).
+        await page.go(`${base}/method`)
+        const NOTE = `document.querySelector('main button[popovertarget][aria-label^="About "]')`
+        const noteName = await page.run(`${NOTE}.getAttribute('aria-label')`)
+        // Start at the source's own link just before it, so Tab is what reaches the note.
+        await page.run(`${NOTE}.closest('div').querySelector('h4 a').focus()`)
         for (let i = 0; i < 6; i++) {
-          if (await page.run(`document.activeElement?.getAttribute('aria-label') === 'About this app'`)) break
+          if (await page.run(`document.activeElement?.getAttribute('aria-label') === ${JSON.stringify(noteName)}`)) break
           await page.key('Tab')
         }
-        assert.ok(await page.run(`document.activeElement?.getAttribute('aria-label') === 'About this app'`), 'Tab never reached the note button')
-        await page.wait(`[...document.querySelectorAll('[role=tooltip]')].some(t => t.textContent === 'About this app' && getComputedStyle(t).opacity === '1')`, { timeout: 2000 })
+        assert.ok(await page.run(`document.activeElement?.getAttribute('aria-label') === ${JSON.stringify(noteName)}`), 'Tab never reached the note button')
+        await page.wait(`[...document.querySelectorAll('[role=tooltip]')].some(t => t.textContent === ${JSON.stringify(noteName)} && getComputedStyle(t).opacity === '1')`, { timeout: 2000 })
         console.log('ok   a glyph button names itself on keyboard focus, and the name takes no focus')
 
         await page.key('Enter')
-        await page.wait(`!!document.querySelector('[data-app-footer] [popover=auto]:popover-open')`, { timeout: 2000 })
+        await page.wait(`!!document.querySelector('main [popover=auto]:popover-open')`, { timeout: 2000 })
         const placed = await page.run(`(() => {
-          const note = document.querySelector('[data-app-footer] [popover=auto]:popover-open').getBoundingClientRect()
+          const note = document.querySelector('main [popover=auto]:popover-open').getBoundingClientRect()
           const button = document.activeElement.getBoundingClientRect()
           return { inside: note.left >= 0 && note.right <= innerWidth && note.top >= 0 && note.bottom <= innerHeight, below: note.top >= button.bottom, above: note.bottom <= button.top }
         })()`)
         assert.ok(placed.inside, 'the note leaves the window')
         assert.ok(placed.below || placed.above, 'the note covers its button')
         await page.key('Escape')
-        await page.wait(`!document.querySelector('[data-app-footer] [popover=auto]:popover-open')`, { timeout: 2000 })
+        await page.wait(`!document.querySelector('main [popover=auto]:popover-open')`, { timeout: 2000 })
         console.log(`ok   the note opens ${placed.below ? 'below' : 'above'} its button inside the window, and Escape closes it`)
         await checkSidebar(page, base)
         await checkDrawingToolbar(page, base)

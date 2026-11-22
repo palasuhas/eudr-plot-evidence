@@ -132,7 +132,7 @@
   }
 
   /* A pine rail carries light labels even while the reading surface uses dark text. */
-  :is(.rail-shell, .app-mobile-nav, .lookup-top-nav, [data-palette-rail]) {
+  :is(.rail-shell, .app-mobile-nav, [data-palette-rail]) {
     --color-ink: var(--nav-ink);
     --color-body: var(--nav-body);
     --color-muted: var(--nav-muted);
@@ -143,7 +143,7 @@
     --color-accent: var(--nav-focus);
     color: var(--nav-body);
   }
-  [data-palette="pine"] :is(.rail-shell, .app-mobile-nav, .lookup-top-nav, [data-palette-rail]) {
+  [data-palette="pine"] :is(.rail-shell, .app-mobile-nav, [data-palette-rail]) {
     --brand-signature: url("/brand/night-moss.svg");
   }
 

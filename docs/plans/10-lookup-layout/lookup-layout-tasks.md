@@ -592,6 +592,12 @@ checked the same day), so they are older than plan 10: `palettes` ("moss light s
   signed in; the checks that need a database or live accounts; the live site and the Vercel
   preview of the pull request at the time of writing.
 
+**The PR's review** (2026-11-23, a fresh session, ids R42-) is in
+[`review/review-pr42.md`](review/review-pr42.md): five faults fixed (R42-1, R42-4 to R42-6 and the
+tools' names, R42-7, chosen by the owner), two of its own findings found wrong, and eight layout
+changes the owner asked for from its pictures (R42-8 to R42-15's list). The tools now have a row of
+their own under the way switch, which replaces Q22 and the right end of 2026-11-21.
+
 ## Tasks
 
 ### 1. Pictures of the result pane's faults

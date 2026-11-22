@@ -89,7 +89,7 @@ async function refuseOccupied(port, probe, what) {
  * `run` is handed a page object with the four verbs a screenshot session needs:
  * `go`, `run`, `wait` and `shot`.
  */
-export async function withChrome(drive, { port = 9333, width = 1280, height = 900 } = {}) {
+export async function withChrome(drive, { port = 9333, width = 1280, height = 900, scrollbars = false } = {}) {
   await refuseOccupied(port, '/json/version', 'headless Chrome')
 
   const profile = mkdtempSync(path.join(tmpdir(), 'shoot-'))
@@ -104,7 +104,8 @@ export async function withChrome(drive, { port = 9333, width = 1280, height = 90
       '--no-first-run',
       '--no-default-browser-check',
       '--disable-extensions',
-      '--hide-scrollbars',
+      /* Hidden for steady pictures, unless a check is about a scroll bar. */
+      ...(scrollbars ? [] : ['--hide-scrollbars']),
       '--force-device-scale-factor=1',
       'about:blank',
     ],

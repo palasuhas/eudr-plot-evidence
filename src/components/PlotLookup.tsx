@@ -61,7 +61,7 @@ import { Note } from "@/components/Note";
 import { LookUp, ResultPane, useWorkspace, type Way } from "@/components/Workspace";
 import { SpotResult } from "@/components/SpotResult";
 import { BINARY_FILE, LOCATE_TEXT_LIMIT, placeIn, readPlace, type Pair } from "@/lib/read-place";
-import { MODES, type BoundaryEditor, type Corner, type Drawn, type Mode } from "@/components/PlotMap";
+import { MODES, type BoundaryEditor, type Drawn, type Mode } from "@/components/PlotMap";
 import dynamic from "next/dynamic";
 import { useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
@@ -218,6 +218,10 @@ const unnamed = (text: string) => text === NOT_AVAILABLE || text === LABEL_PART_
  * with the logo's rose-to-sage wash instead (../app/palettes.css). */
 const TOOL = `${GREY_SM} ${CHOSEN}`;
 const TOOL_ICONS = { polygon: <OutlineIcon />, pan: <PanIcon />, circle: <CircleIcon />, select: <PointerIcon /> };
+const TOOL_NAMES = Object.fromEntries(MODES) as Record<Mode, string>;
+/* Two switches (owner, P10D-8): what the mouse does to the map and what is on it, then what the
+ * next click draws. One tool is chosen across both. */
+const SWITCHES: [string, Mode[]][] = [["What the mouse does", ["pan", "select"]], ["What to draw", ["polygon", "circle"]]];
 /* The mockup's thin upright rule between the tools, Clear and the note. */
 const DIVIDER = <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />;
 
@@ -228,7 +232,7 @@ const PLACEHOLDER = {
 };
 
 export function PlotLookup() {
-  const { way, start, ask, owner, spot, setSpot } = useWorkspace();
+  const { way, start, ask, owner, spot, setSpot, setExpanded } = useWorkspace();
   const { since, run } = useWaiting();
   const [spotAnswer, setSpotAnswer] = useState<LookupAnswer | null>(null);
   /* Each way keeps its own text, so switching between them loses nothing typed. */
@@ -240,7 +244,9 @@ export function PlotLookup() {
   /* `n` counts lookups, so each new answer gets a fresh result card even for the same place, and an
    * earlier save line or AI summary never shows under it (DR3-3); a save keeps the same `n`. */
   const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent; n: number } | null>(null);
-  const [mobileChatHost, setMobileChatHost] = useState<HTMLDivElement | null>(null);
+  const [chatHost, setChatHost] = useState<HTMLDivElement | null>(null);
+  /* Where the opened chat goes on a desktop: a card of its own under the result's (review R42). */
+  const [chatPanelHost, setChatPanelHost] = useState<HTMLDivElement | null>(null);
   const lookups = useRef(0);
   const [choices, setChoices] = useState<PlotChoices["choices"] | null>(null);
   /* A refusal belongs to the way it was given under, so it never shows under another way's box
@@ -248,9 +254,15 @@ export function PlotLookup() {
   const [refusal, setRefusal] = useState<{ way: Way; says: string } | null>(null);
   const [mode, setMode] = useState<Mode>("polygon");
   const editor = useRef<BoundaryEditor>(null);
-  const [corners, setCorners] = useState<Corner[]>([]);
+  /* Corners placed on the outline still open, as the map's drawing tool counts them. */
+  const [corners, setCorners] = useState(0);
   const [canReopen, setCanReopen] = useState(false);
   const [drawn, setDrawn] = useState<Drawn | null>(null);
+  /* A shape half drawn on the map, such as a circle with only its centre, which Clear must reach. */
+  const [drawing, setDrawing] = useState(false);
+  /* The lookup whose outline Clear took off the map: the result stays in the pane, but the map
+   * shows only what is drawn now (owner's report, plan 10 task 4). */
+  const [clearedLookup, setClearedLookup] = useState(-1);
   const [mapMade, setMapMade] = useState(!start);
   if (!start && !mapMade) setMapMade(true);
 
@@ -281,43 +293,44 @@ export function PlotLookup() {
     setText(await file.text());
   }
 
-  const hint = mode === "pan" ? "Drag to pan. Use the wheel or the zoom buttons to zoom."
-    : mode === "circle" ? "Click the centre, then click the edge of the circle."
-    : mode === "select" ? "Select the shape, then drag it or its handles to adjust it."
-    : "Click each corner. Finish the boundary with the button or by clicking the first corner again.";
+  /* Each hint names the tool it is for, as the switch shows it only as a glyph (review PR38-2). */
+  const hint = mode === "pan" ? "Hand: drag to pan. Use the wheel or the zoom buttons to zoom."
+    : mode === "circle" ? "Circle: click the centre, then click the edge of the circle."
+    : mode === "select" ? "Pointer: drag the shape or its handles to adjust it."
+    : "Outline: click each corner. Finish with a double-click, Enter, the first corner or the button; Backspace takes back a corner.";
 
-  const phoneHint = mode === "polygon" ? "Tap each corner. Tap the first or Finish boundary to finish."
-    : mode === "circle" ? "Tap the centre, then the edge."
-    : mode === "select" ? "Tap a shape to edit it."
-    : "Drag to pan. Pinch or use the buttons to zoom.";
+  const phoneHint = mode === "polygon" ? "Outline: tap each corner. Tap the first or Finish boundary to finish."
+    : mode === "circle" ? "Circle: tap the centre, then the edge."
+    : mode === "select" ? "Pointer: drag the shape or its handles to adjust it."
+    : "Hand: drag to pan. Pinch or use the buttons to zoom.";
 
   function clearDrawing() {
     editor.current?.clear();
+    setDrawing(false);
+    if (shown) setClearedLookup(shown.n);
     setDrawn(null);
     setCanReopen(false);
-    setCorners([]);
+    setCorners(0);
   }
 
+  /* The open outline's last corner, or with none open, the finished outline reopened without its
+   * last corner (./PlotMap.tsx). */
   function undoCorner() {
-    if (corners.length) {
-      setCorners(corners.slice(0, -1));
-    } else if (canReopen && drawn) {
-      const ring = (drawn.coordinates as Corner[][])[0];
-      setCorners(ring.slice(0, -2));
-    }
+    editor.current?.undo();
     setMode("polygon");
   }
 
   /* Made once per answer, so the map zooms to the plot when it arrives and not on every redraw, and
    * drawn only while this plot's result holds the pane (wrap-up, M1). */
   const shown = owner === "plot" ? answer : null;
+  const outlined = shown && shown.n !== clearedLookup ? shown : null;
   const looked = useMemo(
-    () => (shown ? {
-      polygons: shown.result.plot.polygons,
-      area: plotArea(shown.result.plot.hectares),
-      name: shown.result.plot.name,
+    () => (outlined ? {
+      polygons: outlined.result.plot.polygons,
+      area: plotArea(outlined.result.plot.hectares),
+      name: outlined.result.plot.name,
     } : null),
-    [shown],
+    [outlined],
   );
 
   /* A failed pick keeps the list, so another plot can be picked; a failed new file clears it. */
@@ -344,6 +357,8 @@ export function PlotLookup() {
       if (body || !pick) setChoices(body && "choices" in body ? body.choices : null);
       setAnswer(body && !("choices" in body) ? { result: body, place, n: ++lookups.current } : null);
       if (body) claim("plot");
+      /* A refusal takes the result away, so an expanded pane gives its room back (review T10R-2). */
+      else setExpanded(false, false);
     });
   }
 
@@ -353,27 +368,30 @@ export function PlotLookup() {
         {/* Mockup B's rule before the tools went with their centring: at the row's right end it
           * stood against the method box instead (owner, 2026-11-21, review PR38-5). */}
         <div className="relative flex flex-wrap items-center gap-2" role="toolbar" aria-label="Drawing tools">
-          <div className={styles.modeTools}>
-            {/* Glyphs only: the tooltip names each, so words beside it said it twice (owner,
-              * 2026-11-21). The name is still read aloud. */}
-            {MODES.map(([name, label]) => (
-              <Tooltip key={name} text={label}>
-                <button type="button" aria-label={label} aria-pressed={mode === name} disabled={corners.length > 0 && (name === "circle" || name === "select")} onClick={() => setMode(name)} className={TOOL}>
-                  {TOOL_ICONS[name]}
-                </button>
-              </Tooltip>
-            ))}
-          </div>
+          {/* Glyphs only: the tooltip names each, so words beside it said it twice (owner,
+            * 2026-11-21). The name is still read aloud. While an outline is open, Circle and Pointer
+            * wait for it to be finished or dropped. */}
+          {SWITCHES.map(([group, tools]) => (
+            <div key={group} role="group" aria-label={group} className={styles.modeTools}>
+              {tools.map((name) => (
+                <Tooltip key={name} text={TOOL_NAMES[name]}>
+                  <button type="button" aria-label={TOOL_NAMES[name]} aria-pressed={mode === name} disabled={corners > 0 && (name === "circle" || name === "select")} onClick={() => setMode(name)} className={TOOL}>
+                    {TOOL_ICONS[name]}
+                  </button>
+                </Tooltip>
+              ))}
+            </div>
+          ))}
           {/* The whole toolbar sits at the row's right end; what acts on the drawing follows the
             * tools' switch, glyphs only, each named by its tooltip (owner, 2026-11-21). */}
           <div className={styles.drawActions}>
             <Tooltip text="Undo corner">
-              <button type="button" aria-label="Undo corner" disabled={!corners.length && !canReopen} onClick={undoCorner} className={`${BARE} ${styles.clearTool}`}>
+              <button type="button" aria-label="Undo corner" disabled={!corners && !canReopen} onClick={undoCorner} className={`${BARE} ${styles.clearTool}`}>
                 <UndoIcon />
               </button>
             </Tooltip>
             <Tooltip text="Clear drawing">
-              <button type="button" aria-label="Clear drawing" disabled={!drawn && !corners.length} onClick={clearDrawing} className={`${BARE} ${styles.clearTool}`}>
+              <button type="button" aria-label="Clear drawing" disabled={!drawn && !corners && !drawing && !looked} onClick={clearDrawing} className={`${BARE} ${styles.clearTool}`}>
                 <EraserIcon />
               </button>
             </Tooltip>
@@ -482,24 +500,17 @@ export function PlotLookup() {
         * kept and only hidden, so where a person panned and zoomed survives a trip to the start
         * page (owner, 2026-11-21, review PR36 L5). */}
       {mapMade && <div hidden={start} className={`area-map relative min-h-80 overflow-hidden ${styles.map}`}>
-        {/* The drawing's count and its button sit above the map, where the tools are (owner,
-          * 2026-11-21), and come before it for the keyboard and a screen reader. */}
+        {/* The drawing's count and hint sit above the map, where the tools are (owner, 2026-11-21),
+          * and come before it for the keyboard and a screen reader. */}
         {way === "draw" && (
           <div className={styles.drawBar}>
             <div>
-              <p role="status" className="font-medium">{drawn && !corners.length ? "Boundary ready" : `${corners.length} ${corners.length === 1 ? "corner" : "corners"} placed`}</p>
+              <p role="status" className="font-medium">{drawn && !corners ? "Boundary ready" : `${corners} ${corners === 1 ? "corner" : "corners"} placed`}</p>
               <p data-draw-hint className="text-13 text-muted">
                 <span className="md:hidden">{phoneHint}</span>
                 <span className="hidden md:inline">{hint}</span>
               </p>
             </div>
-            {(corners.length > 0 || (!drawn && mode === "polygon")) ? (
-              <button type="button" disabled={corners.length < 3} onClick={() => editor.current?.finish()} className={FILLED}>
-                <FinishIcon /> Finish boundary
-              </button>
-            ) : (
-              <LookUp since={since} disabled={!drawn} onClick={() => drawn && lookUp({ geojson: drawn })} />
-            )}
           </div>
         )}
         <PlotMap
@@ -507,32 +518,45 @@ export function PlotLookup() {
           /* Only Draw draws: under any other way a click on the map starts nothing (review P5D-2). */
           mode={way === "draw" ? mode : "static"}
           editor={editor}
-          corners={corners}
-          onCorner={(corner) => setCorners((previous) => [...previous, corner])}
-          onCancel={() => setCorners([])}
-          onFinish={() => editor.current?.finish()}
+          onCorners={setCorners}
           plot={looked}
           drawn={drawn}
           /* The spot's lookup has no map of its own: it shares this one (review SPOT-1). */
           spot={owner === "spot" ? spot : null}
+          onDrawing={setDrawing}
           onDrawn={(shape, completed) => {
             setDrawn(shape);
             if (completed) {
-              setCorners([]);
               setCanReopen(completed === "polygon");
-              setMode("pan");
+              /* The pointer, so the shape can be reshaped at once (owner, P10D-8). */
+              setMode("select");
             } else if (!shape) {
               setCanReopen(false);
             }
           }}
         />
+        {/* Its one button below the map, centred, the next step after the map (owner, 2026-11-22,
+          * plan 10 task 14): Finish boundary, then the Look up that takes its place (Q5). */}
+        {way === "draw" && (
+          <div className={styles.drawFoot}>
+            {(corners > 0 || (!drawn && mode === "polygon")) ? (
+              <button type="button" disabled={corners < 3} onClick={() => editor.current?.finish()} className={FILLED}>
+                <FinishIcon /> Finish boundary
+              </button>
+            ) : (
+              <LookUp since={since} disabled={!drawn} onClick={() => drawn && lookUp({ geojson: drawn })} />
+            )}
+          </div>
+        )}
       </div>}
 
-      {shown && !choices && (
-        <PlotChat key={`${shown.n}/${shown.result.at}`} answer={shown.result} mobileHost={mobileChatHost} />
-      )}
       <ResultPane id="spot">{spotAnswer && <SpotResult answer={spotAnswer} />}</ResultPane>
-      <ResultPane id="plot">
+      {/* The chat is drawn under the result, behind its button (plan 10, task 9), but lives here, so
+        * it outlasts the pane turning into the phone's sheet; a new reading starts a new one. */}
+      {shown && !choices && (
+        <PlotChat key={`${shown.n}/${shown.result.at}`} answer={shown.result} host={chatHost} panelHost={chatPanelHost} />
+      )}
+      <ResultPane id="plot" foot={setChatHost} beside={setChatPanelHost}>
         {choices ? (
           <section data-choices className="flex flex-col gap-2">
             <p>{ONE_PLOT_PER_LOOKUP}</p>
@@ -572,8 +596,7 @@ export function PlotLookup() {
           /* Keyed per lookup, so a new answer never shows the last one's pictures, save line or
            * summary (wrap-up, P3R-2; DR3-3). */
           answer && (
-            <>
-              <PlotResult
+            <PlotResult
                 key={answer.n}
                 answer={answer.result}
                 place={answer.place}
@@ -586,8 +609,6 @@ export function PlotLookup() {
                   />
                 }
               />
-              <div ref={setMobileChatHost} className="md:hidden print:hidden" />
-            </>
           )
         )}
       </ResultPane>

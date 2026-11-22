@@ -4,7 +4,7 @@
  *
  * SUMMARY
  * The page opens as a start page with one card and no map. Once the map is open, the
- * picker has three places and the chosen method's fields are one row of boxes at one height. On a wide screen a result shares the map's width. A plot's result
+ * picker has three places and the chosen method's fields are one row of boxes at one height. On a desktop the result opens in a pane on the map's right. A plot's result
  * leads with one box per map and repeats nothing.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -89,7 +89,7 @@
 .workspace :global(.area-strip) [role="toolbar"] { align-self: center; gap: .5rem; }
 .workspace [role="toolbar"] button:not([aria-pressed]) { height: var(--tool); min-width: var(--choice); font-size: .8125rem; }
 .workspace [role="toolbar"] svg, .switcher svg { width: .875rem; height: .875rem; }
-.workspace [data-look-up], .drawBar button {
+.workspace [data-look-up], .drawFoot button {
   height: var(--action);
   padding-inline: .75rem;
   font-size: .8125rem;
@@ -144,9 +144,10 @@
 .workspace :global(.area-status)[role="alert"] { padding-inline: var(--inset); }
 .statusSpace { min-height: 1.45rem; }
 
-/* The map is its own rounded frame; under Draw on map the drawing bar is a plain row above it. */
+/* The map is its own rounded frame; under Draw on map the drawing bar is a plain row above it and
+ * the drawing's one button a plain row below it. */
 .map { margin: 0 var(--map-inset) var(--map-inset); }
-.map > div:not(.drawBar) {
+.map > div:not(.drawBar, .drawFoot) {
   overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
@@ -169,17 +170,54 @@
 .map :global(.maplibregl-ctrl-top-right) { top: .3rem; right: .3rem; }
 .map :global(.maplibregl-ctrl-group) { overflow: hidden; border-radius: var(--radius-control); }
 
+/* The right column: the result's card and, opened, the chat's card under it, each a card of its
+ * own (owner, 2026-11-23, review R42). */
 .resultPane {
+  display: flex; flex-direction: column; gap: .75rem; min-height: 0;
   width: clamp(18rem, 34vw, 35rem);
   margin: 0 var(--map-inset) var(--map-inset) 0;
-  border-radius: 16px;
-  background: var(--color-surface);
-  --fill: var(--color-surface);
-  --tile: var(--color-raised);
 }
-.resultPane > div:last-child { padding-inline: 1rem; }
+.resultCard { flex: 1 1 auto; width: auto; border-radius: 16px; }
+/* The result scrolls under its own row of glyphs, never under them (LP-3). Its scroll bar is
+ * always kept, so nothing shifts when the result outgrows the pane (LP-4), and sits thin and
+ * inset from the pane's edge and rounded corner, clear of the boxes (LP-2) (plan 10, task 11). */
+.resultCard > [data-pane-scroll] {
+  padding-inline: 1rem .7rem; margin: 0 .3rem .5rem 0;
+  scrollbar-gutter: stable; scrollbar-width: thin;
+}
+/* The chat opened under the result (owner, plan 10, P10D-6): the result about 60, the chat about
+ * 40, each scrolling on its own, so the typing box stays in view. The chat keeps room for its
+ * header, both "Try asking" questions and its typing box, so in a short pane it takes a little
+ * more than 40. In the phone's sheet too
+ * (P10D-12), which then takes its full height, so the split has a height to divide. */
+.workspace dialog[data-sheet]:has([data-plot-chat]) > [data-pane-scroll],
+.resultPane:has([data-plot-chat]) > .resultCard { flex: 3 1 0; }
+/* Expanded (owner, plan 10, P10D-5): the result's column takes half the page, the chat too. */
+@media (width >= 768px) {
+  main.workspace[data-expanded] .resultPane { width: calc(50vw - var(--map-inset)); }
+}
+.workspace [data-plot-chat] { flex: 2 1 0; min-height: 16rem; margin: 0 .75rem .75rem; }
+.resultPane [data-plot-chat] { margin: 0; }
+.workspace dialog[data-sheet]:has([data-plot-chat]) { height: calc(100% * 5 / 6); }
+/* The sheet grows to that height over its own travel, as it rises, where the browser can run a
+ * height to and from its content's (`interpolate-size`, globals.css); elsewhere it would wait,
+ * then jump, so it simply jumps (plan 10, task 15, review T15R-3). The list repeats the dialog's
+ * own, in globals.css, with `height` added. */
+@supports (interpolate-size: allow-keywords) {
+  .workspace dialog[data-sheet] { transition-property: opacity, transform, overlay, display, height; }
+}
+/* A short window keeps the result its share: the chat's empty screen scrolls instead (review T9R-3;
+ * lowered by task 11, whose row of glyphs takes height from the result). */
+@media (height < 47rem) {
+  .workspace [data-plot-chat] { min-height: 9.5rem; }
+}
 .resultPane {
   transition: opacity var(--duration-enter) var(--ease-out), translate var(--duration-enter) var(--ease-out);
+}
+/* Expand and Shrink slide the width rather than jump; a window resize does not (plan 10, task 15). */
+main.workspace[data-sliding] .resultPane {
+  transition: opacity var(--duration-enter) var(--ease-out), translate var(--duration-enter) var(--ease-out),
+    width var(--duration-enter) var(--ease-out);
 }
 .resultPane[data-closing] {
   transition-duration: var(--duration-exit);
@@ -209,7 +247,7 @@
 
 /* A plot's result on every screen (owner, 2026-11-20): its name and size, then one box for each
  * map, the result's only boxes, so the two figures are what the eye lands on: beside the map,
- * under a wide map, in the phone's sheet and on a saved plot. A box holds the figure, the label
+ * in the phone's sheet and on a saved plot. A box holds the figure, the label
  * naming its map and, in its corner, the button that opens the map's source. What follows the
  * boxes is only what they do not say: the reading in words and the yearly table.
  *
@@ -269,6 +307,10 @@
   /* Signed out, the save line asks for the sign-in once, for saving and for the summary alike. */
   .plotResult:has([data-save-plot="signed-out"]) [data-ai-state="signed-out"] { display: none; }
 
+  /* The satellite pictures side by side only where each keeps about 240 pixels or more (LP-1). */
+  @container result (max-width: 33rem) {
+    .plotResult [data-pictures] > div:has(> figure) { grid-template-columns: minmax(0, 1fr); }
+  }
   /* A narrow result stacks the two boxes. */
   @container result (max-width: 19rem) {
     .plotResult [data-line] > .kpi { grid-column: 1 / -1; }
@@ -336,7 +378,7 @@ main.workspace {
   .ways { padding-block: .6rem .45rem; }
   .workspace :global(.area-strip) [role="toolbar"] { gap: .35rem; }
   .statusSpace { min-height: .5rem; }
-  .map > div:not(.drawBar) { position: absolute; inset: 0; }
+  .map > div:not(.drawBar, .drawFoot) { position: absolute; inset: 0; }
   .hint { max-width: calc(100% - 1.4rem); left: .7rem; bottom: 3.35rem; padding: .55rem .75rem; }
   .countryResult { gap: .75rem; }
 }
@@ -345,6 +387,8 @@ main.workspace {
   main.workspace { height: auto; grid-template-rows: auto auto auto auto auto; }
   .workspace .map { min-height: 18rem; }
   .resultPane { max-height: 21rem; }
+  /* Room for the chat's header, a line of it and its typing box under the result. */
+  .resultPane:has([data-plot-chat]) { max-height: 34rem; }
 }
 
 /* The preview pane can be narrow even on a desktop. Measure the drawing strip
@@ -377,124 +421,123 @@ main.workspace {
 @container drawing (max-width: 22rem) {
   .workspace .drawStrip [role="toolbar"], .drawActions { flex-wrap: wrap; gap: 1px; }
 }
-/* Touch targets grow in the layout, so their hit areas never overlap. */
+/* Under a finger the controls grow in the layout, so their hit areas never overlap: to 36 pixels,
+ * the primary button's own height, not the 44 of Apple's guidance, since at 44 the switches' knobs
+ * read as tall boxes round a small glyph (owner, 2026-11-22, plan 10 task 13). 36 is half again
+ * WCAG 2.5.8's 24, and the knobs stay square. */
+/* A phone steps every button up to 40 (globals.css); the lookup's, the result sheet's included,
+ * keep the 36 its controls take under a finger, so the page's buttons are one height. */
+@media (width < 768px) {
+  .workspace { --spacing-control: var(--control-primary); }
+}
 @media (pointer: coarse) {
-  .workspace { --tool: var(--control-touch); --choice: var(--control-touch); --action: var(--control-touch); --row: var(--control-touch); }
+  .workspace { --tool: var(--control-primary); --choice: var(--control-primary); }
   .workspace :is(.switcher label, .modeTools button) { height: var(--choice); min-width: var(--choice); }
   .workspace .modeTools button { width: var(--choice); }
-  .viewPicker label { min-width: var(--choice); min-height: var(--choice); }
   @media (width <= 22rem) {
     .workspace .drawStrip { padding-inline: .25rem; }
   }
-  /* On the narrowest touch screens seven 44-pixel tools only fit one row when the track gives
-   * up its gap and padding and draws its hairline inside. */
+  /* On the narrowest touch screens seven tools only fit one row when the track gives up its gap
+   * and padding and draws its hairline inside. */
   @container drawing (max-width: 22rem) {
     .workspace .modeTools { gap: 0; padding: 0; border: 0; box-shadow: inset 0 0 0 1px var(--color-line); }
   }
 }
 
 .workspace .map:has(.drawBar) { display: flex; flex-direction: column; }
-.workspace .map:has(.drawBar) > div:not(.drawBar) { position: relative; inset: auto; flex: 1; min-height: 0; }
+.workspace .map:has(.drawBar) > div:not(.drawBar, .drawFoot) { position: relative; inset: auto; flex: 1; min-height: 0; }
 .workspace .map:has(.drawBar) [data-plot-map] { min-height: 0; }
+/* Beside a result, on a tablet or a narrow desktop, the map is narrow: the drawing's long hint
+ * folds away so the map keeps its height, and "How to draw" beside the tools holds the same
+ * words (owner, 2026-11-23, review R42). The corner count stays. */
+.workspace .map:has(.drawBar) { container: drawmap / inline-size; }
+@media (width >= 48rem) {
+  @container drawmap (max-width: 30rem) {
+    .workspace [data-draw-hint] { display: none; }
+  }
+}
 .workspace .drawBar {
   flex: none;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: .5rem 1rem;
-  /* The map's frame clips what spills from it, so the bar keeps room above its button for the
-   * keyboard's 4-pixel ring, the 44-pixel button under a finger included (review PR38-1). */
   padding: .35rem .75rem .65rem;
 }
-.drawBar > div { flex: 1 1 16rem; }
-.drawBar button { display: inline-flex; align-items: center; gap: .45rem; }
+/* Finish boundary, and the Look up that takes its place once a shape is finished, below the map
+ * and centred under it (owner, 2026-11-22, plan 10 task 14). The map's frame clips what spills
+ * from it, so the row keeps room round the button for the keyboard's 4-pixel ring (review PR38-1). */
+.workspace .drawFoot { flex: none; display: flex; justify-content: center; padding: .65rem .75rem .4rem; }
+.drawFoot button { display: inline-flex; align-items: center; gap: .45rem; }
 
 
 @media (width < 768px) {
   .workspace .map:has(.drawBar) { min-height: max(18rem, 40svh); }
 }
 
-.viewPicker, .summaryStrip { display: none; }
+.summaryStrip { display: none; }
 
-@media screen and (min-width: 64rem) {
-  .workspace[data-lookup-view] .head { position: relative; text-align: left; padding: 1.25rem var(--map-inset) .85rem; }
-  .workspace[data-lookup-view] .head h1 { padding-inline: 0; }
-  .workspace[data-lookup-view]:not([data-start]) .head h1 { margin-inline: 0; }
-  .workspace[data-lookup-view] .head :is(h1,p) { max-width: calc(100% - 12rem); }
-  /* The layout switch sits level with the theme switch in the window's corner, far enough left
-   * that the theme switch can slide open without covering it. Its look is the theme switch's own,
-   * set in Workspace.tsx. */
-  .viewPicker {
-    display: inline-flex;
-    position: absolute;
-    top: 1.25rem;
-    right: var(--map-inset);
-    border-radius: var(--radius-control);
-    background: var(--color-surface);
+@media screen and (min-width: 48rem) {
+  main.workspace .head { text-align: left; padding: 1.25rem var(--map-inset) .85rem; }
+  /* On a tablet the workspace's title is a line, not the start page's heading and sentence, so the
+   * map keeps the room (owner, 2026-11-23, review R42). */
+  @media (width < 64rem) {
+    /* Tall enough that the result's column, which starts under it, clears the theme switch in the
+     * window's corner (globals.css .app-theme-corner). */
+    main.workspace:not([data-start]) .head { padding-block: .75rem .25rem; min-height: 3.75rem; }
+    main.workspace:not([data-start]) .title { font-size: 1.55rem; }
+    main.workspace:not([data-start]) .description { display: none; }
   }
-
-  main.workspace[data-lookup-view="sidebar"] {
-    grid-template-columns: max-content minmax(0, 1fr) auto;
-    grid-template-areas: "head head head" "ways strip ." "status status status" "map map pane";
-    grid-template-rows: auto auto auto minmax(16rem, 1fr);
+  main.workspace .head h1 { padding-inline: 0; }
+  main.workspace:not([data-start]) .head h1 { margin-inline: 0; }
+  /* Clear of the theme switch in the window's corner, which slides open to the left. */
+  main.workspace .head :is(h1,p) { max-width: calc(100% - 12rem); }
+  /* One arrangement (owner, plan 10, P10D-3): the map in the middle, the result's column on its
+   * right. The way switch, then the drawing tools or the form on a row of their own at the map's
+   * width, so the tools keep one row; the result's column runs up beside them from the switch's
+   * row, so the room above it is the result's (owner, 2026-11-23, review R42). */
+  main.workspace {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "head head" "ways pane" "strip pane" "status pane" "map pane";
+    grid-template-rows: auto auto auto auto minmax(16rem, 1fr);
   }
-  main.workspace[data-lookup-view="wide"] {
-    grid-template-columns: max-content minmax(0, 1fr);
-    grid-template-areas: "head head" "ways strip" "status status" "map map";
-    grid-template-rows: auto auto auto minmax(16rem, 1fr);
-  }
-  main.workspace[data-lookup-view="wide"]:has(.resultPane) {
-    grid-template-areas: "head head" "ways strip" "status status" "map map" "pane pane";
-    grid-template-rows: auto auto auto minmax(16rem, 1fr) clamp(15rem, 30vh, 24rem);
-  }
-  .workspace[data-lookup-view="sidebar"] .viewPicker { right: 7rem; }
   .workspace .ways { container-type: normal; padding: 0 0 0 var(--map-inset); align-self: center; }
+  /* The switch starts at the map's left edge, above the tools' row, not centred over the map. */
+  main.workspace:not([data-start]) .switcher { margin-inline: 0; }
   /* Beside the fields the switch takes its short names until the window has room for the long ones. */
   @media (width < 80rem) {
     .workspace:not([data-start]) .longWay { display: none; }
     .workspace:not([data-start]) .shortWay { display: inline; }
   }
-  .workspace :global(.area-strip) { padding-inline: .65rem var(--map-inset); }
-  /* The toolbar runs the strip's width and sits at its right end (owner, 2026-11-21, replacing
-   * PR #32's centring). In the sidebar layout the strip stops at the
-   * map's edge, so a result pane never pulls it past the map. */
-  main.workspace[data-lookup-view] .drawStrip { grid-area: strip; margin: 0; }
+  .workspace :global(.area-strip) { padding-inline: var(--map-inset); margin-top: .5rem; }
+  .workspace:has(.resultPane) :global(.area-strip) { padding-right: .75rem; }
+  /* The strip has a row of its own and stops at the map's edge, so a result's column never pulls
+   * it past the map. `:not([data-start])` keeps it above the rule that puts it in the map's column
+   * when a pane is open on a narrower screen; drawing is never the start page. */
+  main.workspace:not([data-start]) .drawStrip { grid-area: strip; margin: .5rem 0 0; }
+  /* On their own row under the way switch, the tools start at the same left edge as the switch, so
+   * the two rows line up (owner, 2026-11-23, review R42, replacing the right end of 2026-11-21,
+   * when the tools shared the switch's row). */
+  main.workspace:not([data-start]) .drawStrip [role="toolbar"] { justify-content: flex-start; }
   /* Undo, Clear and the note only: the switch's knobs keep the switch's size. */
   .workspace .drawStrip button:not([aria-pressed]) { min-height: var(--choice); }
 
-  /* On a desktop every method is one row beside the method box, at that box's height, so the
-   * map starts at the same place under all five. A form's row runs on above the result pane,
-   * so its fields never wrap when a result opens, and "Look up" follows the last field. */
+  /* On a desktop every method is one row under the method box, at that box's height, so the
+   * map starts at the same place under all five, and "Look up" follows the last field. */
   @media not (pointer: coarse) {
     .workspace { --row: var(--choice); }
   }
   .workspace :global(.area-strip) { min-height: var(--row); }
-  main.workspace[data-lookup-view="sidebar"] form:global(.area-strip) { grid-column-end: -1; }
   /* The boxes are one width, and give way together rather than wrap when the row is short. */
   .workspace form:global(.area-strip) { flex-wrap: nowrap; }
   .workspace form:global(.area-strip) > label { flex: 0 1 11.5rem; }
   .workspace form:global(.area-strip) > label:has(textarea) { flex: 1 1 12rem; }
   .workspace form:global(.area-strip) > label textarea { min-width: 5rem; }
   .workspace form:global(.area-strip) > div:has(> [data-look-up]) { flex: none; margin-left: 0; }
-  .workspace[data-lookup-view="wide"] .map { margin-inline: var(--map-inset); }
-  .workspace[data-lookup-view="wide"] .resultPane { width: auto; max-height: none; margin: 0 var(--map-inset) .5rem; }
-  .workspace[data-lookup-view="wide"] .plotResult {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) max-content; gap: .65rem 1rem;
-  }
-  .workspace[data-lookup-view="wide"] .plotResult .summaryStrip { grid-area: 1 / 1 / 3 / 2; }
-  .workspace[data-lookup-view="wide"] .plotResult [data-line="gfc2020"] > .kpi { grid-area: 1 / 2 / 3 / 3; }
-  .workspace[data-lookup-view="wide"] .plotResult [data-line="hansen"] > .kpi { grid-area: 1 / 3 / 3 / 4; }
-  .workspace[data-lookup-view="wide"] .plotResult > [data-print-sheet] { grid-area: 1 / 4; justify-self: start; }
-  .workspace[data-lookup-view] .plotResult > [data-print-sheet] {
+  main.workspace .plotResult > [data-print-sheet] {
     color: var(--color-on-gradient);
     background: var(--background-image-action);
     font-weight: 600;
   }
-  .workspace[data-lookup-view] .plotResult > [data-print-sheet]:hover { filter: brightness(1.06); }
-  .workspace[data-lookup-view="wide"] .plotResult > [data-satellite-control] { display: contents; }
-  .workspace[data-lookup-view="wide"] [data-satellite-control] > button { grid-area: 2 / 4; justify-self: start; }
-  .workspace[data-lookup-view="wide"] [data-satellite-control] > :is(section, p) { grid-area: 3 / 1 / auto / -1; }
+  main.workspace .plotResult > [data-print-sheet]:hover { filter: brightness(1.06); }
 }
 @media (width < 48rem) {
   .workspace form.intake > label:has(textarea) { flex-basis:100%; }
@@ -516,45 +559,21 @@ main.workspace {
 }
 
 @media screen and (min-width: 48rem) {
-  .workspace [data-plot-chat] { grid-area: chat; margin: 0 .75rem var(--map-inset) var(--map-inset); }
-  .workspace:has([data-plot-chat]) .map { margin-bottom: .6rem; }
-}
-
-@media screen and (min-width: 48rem) and (max-width: 63.999rem) {
-  main.workspace:has([data-plot-chat]) {
-    grid-template-areas: "head head" "ways ways" "strip strip" "status status" "map pane" "chat pane";
-    grid-template-rows: auto auto auto auto minmax(13.5rem, 3fr) minmax(12.5rem, 2fr);
+  /* The pane beside the map: the two actions share the row under the boxes. */
+  main.workspace .plotResult [data-satellite-control] { display: contents; }
+  /* The two actions keep one line each, so both are the control's height with their words in the
+   * middle: a wrapped placeholder for the busy words made Satellite pictures taller (LP-5). */
+  main.workspace [data-satellite-control] > button { order: -2; grid-column: auto; padding-inline: .5rem; white-space: nowrap; }
+  main.workspace .plotResult > [data-print-sheet] {
+    order: -2; grid-column: auto; align-self: start; justify-self: stretch; padding-inline: .5rem; white-space: nowrap;
   }
-}
-
-@media screen and (min-width: 64rem) {
-  main.workspace[data-lookup-view="sidebar"]:has([data-plot-chat]) {
-    grid-template-areas: "head head head" "ways strip ." "status status status" "map map pane" "chat chat pane";
-    grid-template-rows: auto auto auto minmax(14rem, 3fr) minmax(12.5rem, 2fr);
-  }
-  .workspace[data-lookup-view="wide"] [data-plot-chat] { display: none; }
-  /* The pane beside the map: the heading starts level with the close button, not under a row
-   * kept empty for it, and the two actions share the row under the boxes. */
-  .workspace[data-lookup-view="sidebar"] .resultPane:has(.plotResult) > div:first-child {
-    position: relative; z-index: 2; width: fit-content; margin-left: auto;
-  }
-  .workspace[data-lookup-view="sidebar"] .resultPane:has(.plotResult) > div:first-child button:not(:hover) {
-    background-color: var(--color-surface);
-  }
-  .workspace[data-lookup-view="sidebar"] .resultPane:has(.plotResult) > div:last-child {
-    margin-top: -2.5rem; padding-top: 1rem;
-  }
-  .workspace[data-lookup-view="sidebar"] .summaryStrip { padding-right: 2.25rem; }
-  .workspace[data-lookup-view="sidebar"] .plotResult [data-satellite-control] { display: contents; }
-  .workspace[data-lookup-view="sidebar"] [data-satellite-control] > button { order: -2; grid-column: auto; padding-inline: .5rem; }
-  .workspace[data-lookup-view="sidebar"] .plotResult > [data-print-sheet] {
-    order: -2; grid-column: auto; align-self: start; justify-self: stretch; padding-inline: .5rem;
-  }
-  .workspace[data-lookup-view="sidebar"] [data-satellite-control] > :is(section, p) { order: -1; }
-  /* Narrower, the two actions stack. */
-  @container result (max-width: 23rem) {
-    .workspace[data-lookup-view="sidebar"] [data-satellite-control] > button,
-    .workspace[data-lookup-view="sidebar"] .plotResult > [data-print-sheet] { grid-column: 1 / -1; }
+  /* The pictures take the result's full width, not half of it (LP-1). */
+  main.workspace [data-satellite-control] > :is(section, p) { order: -1; grid-column: 1 / -1; }
+  /* Side by side wherever both keep one line (owner, 2026-11-23, review R42); only in the
+   * narrowest result, on a tablet, do they stack, before their words would wrap inside them. */
+  @container result (max-width: 22rem) {
+    main.workspace [data-satellite-control] > button,
+    main.workspace .plotResult > [data-print-sheet] { grid-column: 1 / -1; }
   }
 }
 
@@ -572,10 +591,10 @@ main.workspace[data-start] {
   align-content: start;
   padding-block: clamp(1.5rem, 11vh, 7rem) 2rem;
 }
-.workspace[data-start] .head { position: static; padding: 0 var(--inset); text-align: center; }
+.workspace[data-start] .head { padding: 0 var(--inset); text-align: center; }
 .workspace[data-start] .head :is(h1, p) { max-width: none; }
 .workspace[data-start] .title { font-size: clamp(1.75rem, 3.2vw, 2.6rem); }
-.workspace[data-start] :is(.description, .viewPicker, .statusSpace) { display: none; }
+.workspace[data-start] :is(.description, .statusSpace) { display: none; }
 
 /* The switch is the same size here as beside a result (owner, 2026-11-21). */
 .workspace[data-start] .ways { align-self: auto; padding: 1.25rem var(--inset) 0; container: ways / inline-size; }
@@ -629,7 +648,7 @@ main.workspace[data-start] {
   color: var(--color-faint);
 }
 .workspace[data-start] .intake > .radius { flex: 0 1 13rem; }
-/* "Look up" keeps the primary action's own height here, 36 pixels and 44 under a finger. */
+/* "Look up" keeps the primary action's own height here, 36 pixels, under a finger too (plan 10, task 13). */
 .workspace[data-start] .intake > div:has(> [data-look-up]) { margin-left: auto; }
 /* The line under the box starts where the text inside it does: the card's padding and the
  * text's own. */

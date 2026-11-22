@@ -390,6 +390,7 @@ details.fold[open] > summary [data-chevron] {
 /* A dialog or a pop-over rises in and sinks out; a dialog also grows from 98%, and its backdrop
  * only fades. `overlay` and allow-discrete keep it in the top layer and displayed for its whole
  * exit. */
+/* LookupWorkspace.module.css repeats this list for the lookup's sheet, with `height` added. */
 dialog,
 [popover]:where(:not([role="tooltip"], [data-drawer])) {
   transition-property: opacity, transform, overlay, display;
@@ -705,6 +706,11 @@ body {
   cursor: pointer;
 }
 .rail-toggle:hover, .rail-toggle:focus-visible { color: var(--color-ink); background: var(--color-hover); }
+/* Folding, by its own button or the lookup's Expand, slides the rail's width (plan 10, task 15). */
+[data-rail] { transition: width var(--duration-enter) var(--ease-out); }
+/* While it slides open its words keep their line and are clipped, not wrapped word by word into a
+ * narrow column (review T15R-4). Tooltips are portalled, so the clip never cuts them. */
+[data-rail] { white-space: nowrap; overflow-x: clip; }
 [data-rail][data-collapsed="true"] {
   width: 3.5rem;
   padding-inline: .25rem;
@@ -771,30 +777,6 @@ html[data-slow] [data-pane] {
   padding-inline: max(.75rem, env(safe-area-inset-left)) 6.5rem;
 }
 .app-mobile-nav .brand-signature { width: clamp(7rem, 36vw, 10rem); }
-.lookup-top-nav { display: none; }
-@media screen and (min-width: 64rem) {
-  body:has(.lookup-top-nav):has(main[data-lookup-view="wide"]) { flex-direction: column; }
-  body:has(.lookup-top-nav):has(main[data-lookup-view="wide"]) [data-rail] { display: none; }
-  body:has(.lookup-top-nav):has(main[data-lookup-view="wide"]) [data-drawer]:popover-open { display: flex; }
-  body:has(main[data-lookup-view="wide"]) .lookup-top-nav {
-    display: flex;
-    align-items: center;
-    gap: clamp(.4rem, 1.1vw, 1.4rem);
-    min-height: 3.8rem;
-    padding: .4rem 7.5rem .4rem clamp(1rem, 2vw, 2.5rem);
-    border-bottom: 1px solid var(--color-line);
-    background: var(--color-rail);
-    font-size: var(--text-13);
-  }
-  .lookup-top-nav :is(a, button) {
-    display: inline-flex; align-items: center; gap: .25rem;
-    min-height: var(--control-standard); padding-inline: .25rem;
-  }
-  .lookup-top-nav [aria-current="page"] { box-shadow: 0 2px var(--color-accent); font-weight: 650; }
-  .lookup-top-nav a:hover, .lookup-top-nav button:hover { text-decoration: underline; }
-  .lookup-top-nav .brand-signature { width: 8.5rem; margin-right: .6rem; }
-  .lookup-top-nav svg { width: .875rem; height: .875rem; }
-}
 .app-footer {
   display: flex;
   flex: none;

@@ -21,7 +21,9 @@
  *     it, whichever way it was given: drawn, a circle by numbers or a file (plan 6, task 4). A
  *     looked-up spot is zoomed to and pinned the same way (review SPOT-1).
  *   - The background map comes through Deforest Lens's own server, never straight from OpenFreeMap, and
- *     carries OpenFreeMap's, OpenMapTiles' and OpenStreetMap's credit in its corner.
+ *     carries OpenFreeMap's, OpenMapTiles' and OpenStreetMap's credit in its corner. The credit
+ *     is open when the map loads and folds behind its i button 3 seconds later, or at the first
+ *     drag (owner, P10D-11); the i button opens it again, and then it stays open.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -37,7 +39,7 @@
  *     MapLibre's worker cannot resolve a bare path.
  *   A circle
  *     Terra Draw draws a circle as a polygon of many corners, so it is sent as an outline; the
- *     server's area cap limits its radius.
+ *     server's area cap limits its radius. TapCircleMode lets two taps on a phone draw one.
  *   The file preview
  *     Shown read-only and parsed loosely: the server's geometry door is the one that judges the
  *     file, so a file the map cannot show may still be looked up.
@@ -57,26 +59,26 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type TransformStyleFunction } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode } from "terra-draw";
+import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode, ValidateNotSelfIntersecting, type TerraDrawMouseEvent } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 import type { Point, Polygon } from "@/lib/geometry";
 import { absoluteSprite } from "@/lib/sprite";
 import { basemapMode } from "@/lib/map-appearance";
-import { DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FILE_NOT_SHOWN, GFC2020_MAP_CREDIT, MAP_LABEL } from "@/lib/wording";
+import { DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, PAN_MAP, FILE_NOT_SHOWN, GFC2020_MAP_CREDIT, MAP_LABEL } from "@/lib/wording";
 import { RING } from "./ui";
+import { DrawGuide, markFinished, type GuideStep } from "./DrawGuide";
 
 setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
 
 export const MODES = [
   ["polygon", DRAW_OUTLINE],
-  ["pan", "Pan map"],
+  ["pan", PAN_MAP],
   ["circle", DRAW_CIRCLE],
   ["select", EDIT_SHAPE],
 ] as const;
 export type Mode = (typeof MODES)[number][0];
 export type Drawn = { type: "Polygon"; coordinates: unknown };
-export type Corner = [number, number];
-export type BoundaryEditor = { finish: () => void; clear: () => void };
+export type BoundaryEditor = { finish: () => void; undo: () => void; clear: () => void };
 
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
@@ -99,6 +101,130 @@ const isPlot = (f: { geometry: { type: string }; properties: Record<string, unkn
 
 /** The plot's outline, thicker than any line the background map draws. */
 const PLOT_LINE = 3;
+
+/** Terra Draw's circle takes its size from the pointer's movement between the two clicks, and a
+ *  finger tapping a phone sends none, so a tapped circle finished about a centimetre wide (owner's
+ *  report, plan 10 task 4). The second click now counts as a move to where it lands first. */
+class TapCircleMode extends TerraDrawCircleMode {
+  override onClick(event: TerraDrawMouseEvent) {
+    this.onMouseMove(event);
+    super.onClick(event);
+  }
+}
+
+/* Terra Draw's own polygon mode, with what map and CAD tools also do (owner, P10D-7): a corner
+ * placed can be dragged while the outline is still open, Finish boundary closes it, and a finished
+ * outline can be reopened at its last corner. Terra Draw offers none of the three, so they use its
+ * private parts; ponytail: pinned to terra-draw 1.39 by the lockfile, recheck on an upgrade.
+ * → ../../docs/plans/10-lookup-layout/lookup-layout.md#the-shape */
+type Inside = {
+  close(): void;
+  currentId?: string | number;
+  currentCoordinate: number;
+  pushHistorySnapshot(id: string | number, count: number): void;
+  syncClosingPoints(coordinates: number[][][]): void;
+};
+class OutlineMode extends TerraDrawPolygonMode {
+  private dragged: number | undefined;
+  /* Each corner dragged while drawing, from where to where, so Undo of the move puts `placed`
+   * back too (review DR-2). */
+  private moves: { from: [number, number]; to: [number, number] }[] = [];
+  private move: { from: [number, number]; to: [number, number] } | undefined;
+  private get inside() { return this as unknown as Inside; }
+  /** Closes the open outline, as a click on its first corner does. */
+  finish() { this.inside.close(); }
+  /** The outline's corners in the order they were placed, kept after it is finished. Terra Draw
+   *  rewinds an outline's ring as it goes, so the ring does not say which corner came last. */
+  placed: [number, number][] = [];
+  /** The last finished outline's corners in the order placed, for Undo to reopen it, kept apart
+   *  so a new outline begun and dropped does not overwrite them. */
+  finishedOrder: [number, number][] = [];
+  /** True while resume() replays corners, which the hand tool's click filter lets through. */
+  resuming = false;
+  /** Starts a new outline through these corners, as if each were clicked. With no screen point,
+   *  so no replayed corner counts as a click on the first or last one, which would finish a plot
+   *  drawn small on screen early (review DR-1). */
+  resume(corners: [number, number][]) {
+    this.resuming = true;
+    for (const [lng, lat] of corners) {
+      this.onClick({ lng, lat, containerX: NaN, containerY: NaN, button: "left", heldKeys: [], isContextMenu: false });
+    }
+    this.resuming = false;
+  }
+  /* Under the hand an open outline only waits: no line follows the pointer and no corner can be
+   * dragged, so a drag pans the map (review DR-7). The click filter says which tool is chosen. */
+  override onMouseMove(event: TerraDrawMouseEvent) {
+    if (this.allowPointerEvent(this.pointerEvents.leftClick, event)) super.onMouseMove(event);
+  }
+  override onClick(event: TerraDrawMouseEvent) {
+    const before = this.inside.currentCoordinate;
+    super.onClick(event);
+    const { currentId, currentCoordinate } = this.inside;
+    if (this.state !== "drawing" || currentId === undefined || currentCoordinate !== before + 1) return;
+    /* The corner as stored, snapped or rounded: the ring's point nearest the click. */
+    const ring = (this.store.getGeometryCopy(currentId) as GeoJSON.Polygon).coordinates[0] as [number, number][];
+    const corner = ring.reduce((best, point) => Math.hypot(point[0] - event.lng, point[1] - event.lat) < Math.hypot(best[0] - event.lng, best[1] - event.lat) ? point : best);
+    if (before === 0) this.moves = [];
+    this.placed = before === 0 ? [corner] : [...this.placed, corner];
+  }
+  override undo() {
+    const before = this.inside.currentCoordinate;
+    super.undo();
+    if (this.inside.currentCoordinate === before - 1) this.placed = this.placed.slice(0, -1);
+    else {
+      /* A drag taken back, not a corner. */
+      const move = this.moves.pop();
+      if (move) this.placed = this.placed.map((corner) => (corner[0] === move.to[0] && corner[1] === move.to[1] ? move.from : corner));
+    }
+  }
+  override onDragStart(event: TerraDrawMouseEvent, setDraggable: (enabled: boolean) => void) {
+    const { currentId, currentCoordinate } = this.inside;
+    if (this.state !== "drawing" || currentId === undefined || !this.allowPointerEvent(this.pointerEvents.leftClick, event)) return super.onDragStart(event, setDraggable);
+    const ring = (this.store.getGeometryCopy(currentId) as GeoJSON.Polygon).coordinates[0];
+    const near = ring.slice(0, currentCoordinate).findIndex(([lng, lat]) => {
+      const { x, y } = this.project(lng, lat);
+      return Math.hypot(x - event.containerX, y - event.containerY) <= this.pointerDistance;
+    });
+    if (near < 0) return;
+    this.dragged = near;
+    this.move = { from: ring[near] as [number, number], to: ring[near] as [number, number] };
+    setDraggable(false);
+  }
+  override onDrag(event: TerraDrawMouseEvent, setDraggable: (enabled: boolean) => void) {
+    const { currentId } = this.inside;
+    if (this.dragged === undefined || currentId === undefined) return super.onDrag(event, setDraggable);
+    const ring = (this.store.getGeometryCopy(currentId) as GeoJSON.Polygon).coordinates[0];
+    const [x, y] = ring[this.dragged];
+    this.placed = this.placed.map((corner) => (corner[0] === x && corner[1] === y ? [event.lng, event.lat] : corner));
+    if (this.move) this.move.to = [event.lng, event.lat];
+    ring[this.dragged] = [event.lng, event.lat];
+    if (this.dragged === 0) ring[ring.length - 1] = [event.lng, event.lat];
+    this.store.updateGeometry([{ id: currentId, geometry: { type: "Polygon", coordinates: [ring] } }]);
+    this.inside.syncClosingPoints([ring]);
+  }
+  override onDragEnd(event: TerraDrawMouseEvent, setDraggable: (enabled: boolean) => void) {
+    const { currentId, currentCoordinate } = this.inside;
+    if (this.dragged === undefined || currentId === undefined) return super.onDragEnd(event, setDraggable);
+    this.dragged = undefined;
+    if (this.move) this.moves.push(this.move);
+    this.move = undefined;
+    /* So Undo takes back the move before it takes a corner. */
+    this.inside.pushHistorySnapshot(currentId, currentCoordinate);
+    setDraggable(true);
+  }
+}
+
+/** How long the map's credit stays open after the map loads, before it folds behind its i button
+ *  (owner, P10D-11). OpenStreetMap's attribution guidelines name five seconds; see plan 10, task 3. */
+const CREDIT_OPEN_MS = 3000;
+
+/** A shape picked up by the pointer, in the plot's own colour like every other drawing state:
+ *  Terra Draw's default is its own blue. Its corner and middle handles are white-ringed dots. */
+const selection = (color: `#${string}`) => ({
+  selectedPolygonColor: color, selectedPolygonFillOpacity: 0.15, selectedPolygonOutlineColor: color, selectedPolygonOutlineWidth: PLOT_LINE,
+  selectionPointColor: color, selectionPointOutlineColor: "#ffffff" as const, selectionPointWidth: 5, selectionPointOutlineWidth: 2,
+  midPointColor: color, midPointOutlineColor: "#ffffff" as const, midPointWidth: 3, midPointOutlineWidth: 1,
+});
 
 /** A spot has no size to fit, so the map shows it at street level, a little short of the plot's
  *  deepest zoom (16), so the roads round it give it a place. */
@@ -212,8 +338,8 @@ function ForestBaseline({ map }: { map: MapLibre }) {
 export default function PlotMap({
   file,
   mode,
-  editor, corners, onCorner, onFinish, onCancel,
-  onDrawn,
+  editor, onCorners,
+  onDrawn, onDrawing,
   drawn = null,
   plot = null,
   spot = null,
@@ -228,40 +354,57 @@ export default function PlotMap({
   /** "static" draws nothing and leaves the drawn shape as it is. */
   mode: Mode | "static";
   editor: Ref<BoundaryEditor>;
-  corners: Corner[];
-  onCorner: (corner: Corner) => void;
-  onFinish: () => void;
-  onCancel: () => void;
+  /** Told the number of corners placed on the outline still open, 0 when none is. */
+  onCorners: (count: number) => void;
   onDrawn: (shape: Drawn | null, completed?: "polygon" | "circle") => void;
+  /** Told when a shape starts and stops being drawn on the map, so Clear can reach one half drawn. */
+  onDrawing: (drawing: boolean) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const draw = useRef<TerraDraw | null>(null);
+  const outline = useRef<OutlineMode | null>(null);
+  const circleMode = useRef<TapCircleMode | null>(null);
+  /* The drawing's progress, a corner count and whether a shape is half drawn, so the guide
+   * restarts its wait at each step. */
+  const [progress, setProgress] = useState("0:false");
   const [readyMap, setReadyMap] = useState<MapLibre | null>(null);
   const ready = !!readyMap;
-  const [invalidDraft, setInvalidDraft] = useState<Corner[] | null>(null);
+  /* An outline refused as it was closed, crossing itself: said until the next change to it. */
+  const [refused, setRefused] = useState(false);
   /* The latest callback, read by Terra Draw's listeners, which are set once. */
   const report = useRef(onDrawn);
-  const input = useRef({ mode, corners, onCorner, onFinish, drawn });
+  const reportDrawing = useRef(onDrawing);
+  const reportCorners = useRef(onCorners);
+  const input = useRef({ mode, drawn });
   useEffect(() => {
     report.current = onDrawn;
-    input.current = { mode, corners, onCorner, onFinish, drawn };
+    reportDrawing.current = onDrawing;
+    reportCorners.current = onCorners;
+    input.current = { mode, drawn };
   });
   useImperativeHandle(editor, () => ({
     clear() { draw.current?.clear(); },
-    finish() {
-      if (!draw.current || corners.length < 3) return;
-      const geometry = { type: "Polygon" as const, coordinates: [[...corners, corners[0]]] };
-      const previous = draw.current.getSnapshot().filter(isPlot);
-      const [added] = draw.current.addFeatures([{ type: "Feature", geometry, properties: { mode: "polygon" } }]);
-      if (added.valid) {
-        if (previous.length) draw.current.removeFeatures(previous.map((feature) => feature.id!));
-        report.current(geometry, "polygon");
-      } else {
-        setInvalidDraft(corners);
-      }
+    finish() { outline.current?.finish(); },
+    /* The last corner of the outline still open goes; with none open, the finished outline opens
+     * again as a copy without its last corner, as Undo did before (P10D-7). */
+    undo() {
+      const terra = draw.current, mode = outline.current;
+      if (!terra || !mode) return;
+      if (terra.getMode() === "polygon" && mode.state === "drawing") return mode.undo();
+      const shape = terra.getSnapshot().find((f) => isPlot(f) && f.properties.mode === "polygon");
+      if (!shape) return;
+      /* In the order they were drawn, unless the outline was reshaped since. */
+      const ring = (shape.geometry.coordinates as [number, number][][])[0].slice(0, -1);
+      const order = mode.finishedOrder;
+      const drawn = order.length === ring.length && order.every(([x, y]) => ring.some(([a, b]) => a === x && b === y));
+      const corners = (drawn ? order : ring).slice(0, -1);
+      /* The finished outline stays until the reopened one is finished, which replaces it, so
+       * Escape gives it back as it was. */
+      if (terra.getMode() !== "polygon") terra.setMode("polygon");
+      mode.resume(corners);
     },
-  }), [corners]);
+  }), []);
 
   useEffect(() => {
     const origin = window.location.origin;
@@ -276,26 +419,57 @@ export default function PlotMap({
       transformRequest: (url) => ({ url: url.startsWith("/") ? origin + url : url }),
     });
     created.addControl(new NavigationControl({ showCompass: false }), "top-right");
+    /* The credit opens with the map and folds behind its i button after a few seconds, or at the
+     * first drag as MapLibre does. Once the person opens it themselves, the timer leaves it open. */
+    let fold: number | undefined, creditKept = false;
+    let undoKeys: ((event: KeyboardEvent) => void) | undefined;
+    const box = container.current!;
+    /* Pressed before the map has loaded, the timer is not set yet, so it is told not to fold. */
+    const keepCredit = (event: MouseEvent) => {
+      if (!(event.target as Element).closest(".maplibregl-ctrl-attrib-button")) return;
+      creditKept = true;
+      clearTimeout(fold);
+    };
+    container.current!.addEventListener("click", keepCredit);
     created.on("load", () => {
+      if (!creditKept) fold = window.setTimeout(() => container.current?.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"), CREDIT_OPEN_MS);
       const setBasemapMode = basemapMode(created);
       created.addSource("file", { type: "geojson", data: EMPTY });
       created.addSource("plot", { type: "geojson", data: EMPTY });
-      created.addSource("draft", { type: "geojson", data: EMPTY });
       const accent = getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() as `#${string}`;
       const mark = { fillColor: accent, fillOpacity: 0.15, outlineColor: accent, outlineWidth: PLOT_LINE };
       created.addLayer({ id: "file-line", type: "line", source: "file", paint: { "line-color": accent, "line-width": PLOT_LINE } });
       created.addLayer({ id: "plot-fill", type: "fill", source: "plot", paint: { "fill-color": accent, "fill-opacity": 0.12 } });
       created.addLayer({ id: "plot-line", type: "line", source: "plot", paint: { "line-color": accent, "line-width": PLOT_LINE } });
-      created.addLayer({ id: "draft-line", type: "line", source: "draft", filter: ["==", "$type", "LineString"], paint: { "line-color": accent, "line-width": PLOT_LINE } });
-      created.addLayer({ id: "draft-corners", type: "circle", source: "draft", filter: ["==", "$type", "Point"], paint: { "circle-color": accent, "circle-radius": 4, "circle-stroke-width": 1.5, "circle-stroke-color": "#fff" } });
+      const polygon: OutlineMode = new OutlineMode({
+        styles: { ...mark, closingPointColor: accent, closingPointOutlineColor: accent, editedPointColor: accent },
+        /* A new corner snaps to the open outline's own corners, and only to them: Terra Draw's own
+         * coordinate snapping also reaches other shapes, and a corner placed on a finished
+         * outline's corner was then lost. */
+        snapping: {
+          toCustom: (event) => polygon.state !== "drawing" ? undefined : polygon.placed.find(([lng, lat]) => {
+            const { x, y } = created.project([lng, lat]);
+            return Math.hypot(x - event.containerX, y - event.containerY) <= 8;
+          }),
+        },
+        /* Under the hand tool an outline left open stays, and a click adds no corner to it. */
+        pointerEvents: { leftClick: (): boolean => input.current.mode === "polygon" || polygon.resuming, rightClick: false, contextMenu: false, onDragStart: true, onDrag: true, onDragEnd: true },
+        /* An outline crossing itself is not closed: the map says so instead. */
+        validation: (feature, { updateType }) => {
+          if (updateType !== "finish") return { valid: true };
+          const result = ValidateNotSelfIntersecting(feature);
+          if (!result.valid) setRefused(true);
+          return result;
+        },
+      });
+      outline.current = polygon;
       const terra = new TerraDraw({
         adapter: new TerraDrawMapLibreGLAdapter({ map: created, coordinatePrecision: 9 }),
         modes: [
-          new TerraDrawPolygonMode({
-            styles: { ...mark, closingPointColor: accent, closingPointOutlineColor: accent, editedPointColor: accent },
-          }),
-          new TerraDrawCircleMode({ styles: mark }),
+          polygon,
+          (circleMode.current = new TapCircleMode({ styles: mark })),
           new TerraDrawSelectMode({
+            styles: selection(accent),
             flags: {
               polygon: { feature: { draggable: true, coordinates: { draggable: true, midpoints: true, deletable: true } } },
               circle: { feature: { draggable: true, coordinates: { resizable: "center" } } },
@@ -310,14 +484,14 @@ export default function PlotMap({
         const style = getComputedStyle(document.documentElement);
         setBasemapMode(style.colorScheme === "dark");
         const color = style.getPropertyValue("--color-accent").trim() as `#${string}`;
-        for (const id of ["file-line", "plot-line", "draft-line"]) created.setPaintProperty(id, "line-color", color);
+        for (const id of ["file-line", "plot-line"]) created.setPaintProperty(id, "line-color", color);
         created.setPaintProperty("plot-fill", "fill-color", color);
-        created.setPaintProperty("draft-corners", "circle-color", color);
         const drawing = { ...mark, fillColor: color, outlineColor: color };
         terra.updateModeOptions<typeof TerraDrawCircleMode>("circle", { styles: drawing });
         terra.updateModeOptions<typeof TerraDrawPolygonMode>("polygon", {
           styles: { ...drawing, closingPointColor: color, closingPointOutlineColor: color, editedPointColor: color },
         });
+        terra.updateModeOptions<typeof TerraDrawSelectMode>("select", { styles: selection(color) });
       };
       syncAppearance();
       const observer = new MutationObserver(syncAppearance);
@@ -332,29 +506,47 @@ export default function PlotMap({
        * reshape can still reach it (review PR21-1). Added, not finished, so nothing is reported. */
       const kept = input.current.drawn;
       if (kept) terra.addFeatures([{ type: "Feature", geometry: kept as GeoJSON.Polygon, properties: { mode: "polygon" } }]);
-      created.on("click", (event) => {
-        const current = input.current;
-        if (current.mode !== "polygon") return;
-        if (current.corners.length >= 3 && created.project(current.corners[0]).dist(event.point) <= 10) {
-          current.onFinish();
-        } else {
-          const { lng, lat } = event.lngLat.wrap();
-          current.onCorner([Number(lng.toFixed(9)), Number(lat.toFixed(9))]);
-        }
-      });
       /* One plot at a time: a finished shape replaces any earlier one. */
       terra.on("finish", (id, context) => {
+        if (context.action === "draw") markFinished(context.mode);
+        if (context.action === "draw" && context.mode === "polygon") polygon.finishedOrder = polygon.placed;
         const others = terra.getSnapshot().filter((f) => f.id !== id && isPlot(f));
         if (others.length) terra.removeFeatures(others.map((f) => f.id!));
-        tell(context.action === "draw" && context.mode === "circle" ? "circle" : undefined);
+        tell(context.action === "draw" && (context.mode === "circle" || context.mode === "polygon") ? context.mode : undefined);
       });
-      /* A drag ends in "finish" too, so "change" is needed only for a deleted shape; reporting
-       * every change redrew the lookup on each mouse move (review P5R-10). */
-      terra.on("change", (_ids, type) => type === "delete" && tell());
-      function tell(completed?: "circle") {
+      /* A drag ends in "finish" too, so of the shape itself "change" reports only a deletion;
+       * reporting every change redrew the lookup on each mouse move (review P5R-10). Whether a
+       * shape is half drawn, and how many corners an open outline has, are each told only when
+       * they change. They are read from the shape that changed, which carries both before the
+       * mode's own counters move, copying that one shape rather than all of them (review LL-R5). */
+      let drawingNow = false, cornersNow = 0;
+      terra.on("change", (ids, type) => {
+        if (type === "delete") tell();
+        const shape = type === "delete" ? undefined
+          : ids.map((id) => terra.getSnapshotFeature(id)).find((f) => f?.geometry.type === "Polygon");
+        if (!shape && type !== "delete") return;
+        const now = shape ? !!shape.properties.currentlyDrawing : terra.getModeState() === "drawing";
+        const count = now && shape?.properties.mode === "polygon" ? Number(shape.properties.committedCoordinateCount ?? 0) : now ? cornersNow : 0;
+        if (count !== cornersNow) {
+          reportCorners.current((cornersNow = count));
+          setRefused(false);
+        }
+        if (now !== drawingNow) reportDrawing.current((drawingNow = now));
+        setProgress(`${cornersNow}:${drawingNow}`);
+      });
+      function tell(completed?: "circle" | "polygon") {
         const shape = terra.getSnapshot().find(isPlot);
         report.current(shape ? { type: "Polygon", coordinates: shape.geometry.coordinates } : null, completed);
       }
+      /* Backspace or Ctrl+Z takes back the open outline's last corner, as in map and CAD tools. */
+      undoKeys = (event: KeyboardEvent) => {
+        if (terra.getMode() !== "polygon" || polygon.state !== "drawing") return;
+        if (event.key === "Backspace" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z")) {
+          event.preventDefault();
+          polygon.undo();
+        }
+      };
+      box.addEventListener("keydown", undoKeys);
       draw.current = terra;
       setReadyMap(created);
     });
@@ -365,9 +557,20 @@ export default function PlotMap({
      * not enabled" and takes the whole app to its error screen. `ready` returns to false, so the
      * effects below wait for the new map's load. → ../../scripts/rail-return-browser.mjs */
     return () => {
+      /* The page's map box outlives this map under <Activity>, so its key listener goes with the map (review DR-6). */
+      if (undoKeys) box.removeEventListener("keydown", undoKeys);
+      clearTimeout(fold);
+      box.removeEventListener("click", keepCredit);
       stopAppearance?.();
       draw.current?.stop();
       draw.current = null;
+      outline.current = null;
+      circleMode.current = null;
+      /* The map rebuilt on return starts empty, so nothing is half drawn any more (review LL-R2). */
+      reportDrawing.current(false);
+      reportCorners.current(0);
+      /* Nor is anything refused: the old warning would stand over an empty map (review PR42-2). */
+      setRefused(false);
       created.remove();
       map.current = null;
       setReadyMap(null);
@@ -436,38 +639,57 @@ export default function PlotMap({
     return () => void pin.remove();
   }, [spot, ready]);
 
+  /* Terra Draw's own mode for each tool. The hand keeps an outline left open on the map, with its
+   * clicks switched off, rather than dropping it. A mode is set only when it changes, since
+   * setting it again drops what is half drawn. */
   useEffect(() => {
-    if (!ready) return;
-    draw.current?.setMode(mode === "polygon" || mode === "pan" ? "static" : mode);
-    if (map.current && (mode === "polygon" || mode === "pan")) {
-      map.current.getCanvas().style.cursor = mode === "polygon" ? "crosshair" : "grab";
+    const terra = draw.current;
+    if (!ready || !terra) return;
+    const open = terra.getMode() === "polygon" && outline.current?.state === "drawing";
+    const wanted = mode === "polygon" || (mode === "pan" && open) ? "polygon" : mode === "pan" ? "static" : mode;
+    if (map.current && mode === "pan") map.current.getCanvas().style.cursor = "grab";
+    if (terra.getMode() !== wanted) {
+      terra.setMode(wanted);
+      /* The pointer picks up the shape at once, so a finished one can be reshaped straight away. */
+      const shape = wanted === "select" ? terra.getSnapshot().find(isPlot) : undefined;
+      if (shape) terra.selectFeature(shape.id!);
+      /* A drawing mode keeps a double-click from zooming, so it can finish an outline, and Terra
+       * Draw lets it zoom again the moment that mode stops. A finished outline switches the tool
+       * at once, so zoom is held off a moment more, or the double-click that finished it zooms
+       * in too. */
+      if (wanted === "static" && map.current) {
+        const held = map.current;
+        held.doubleClickZoom.disable();
+        const back = window.setTimeout(() => { if (draw.current === terra && terra.getMode() === "static") held.doubleClickZoom.enable(); }, 400);
+        return () => clearTimeout(back);
+      }
     }
   }, [mode, ready]);
 
-  useEffect(() => {
-    if (!ready) return;
-    const features: GeoJSON.Feature[] = [];
-    if (mode === "polygon" || mode === "pan") {
-      if (corners.length > 1) features.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: corners } });
-      for (const corner of corners) features.push({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: corner } });
+  /* What the guide would show now, read when it plays. */
+  const where = (): GuideStep | null => {
+    const polygon = outline.current, circle = circleMode.current;
+    if (mode === "polygon" && polygon) {
+      const placed = polygon.state === "drawing" ? polygon.placed : [];
+      return !placed.length ? { kind: "first" } : placed.length < 3 ? { kind: "next", from: placed.at(-1)! } : { kind: "close", first: placed[0] };
     }
-    map.current?.getSource<GeoJSONSource>("draft")?.setData({ type: "FeatureCollection", features });
-  }, [mode, corners, ready]);
+    if (mode === "circle" && circle) {
+      // ponytail: the circle's centre is Terra Draw's private state, pinned to 1.39 as OutlineMode is.
+      const centre = circle.state === "drawing" ? (circle as unknown as { center?: [number, number] }).center : undefined;
+      return centre ? { kind: "edge", centre } : { kind: "centre" };
+    }
+    return null;
+  };
 
   return (
     <div className="relative h-full min-h-80">
-      <div
-        ref={container} role="region" aria-label={MAP_LABEL} data-plot-map className="size-full min-h-80"
-        onKeyUp={(event) => {
-          if (mode !== "polygon" || event.target !== map.current?.getCanvas() || !corners.length) return;
-          if (event.key === "Escape") onCancel();
-          if (event.key === "Enter") onFinish();
-        }}
-      />
+      {/* Terra Draw takes Enter to finish an outline and Escape to drop it. */}
+      {/* `data-map-ready` once the drawing tool listens, for the browser checks: a click before it is lost. */}
+      <div ref={container} role="region" aria-label={MAP_LABEL} data-plot-map data-map-ready={ready || undefined} className="size-full min-h-80" />
       {/* The map's notes, one column in its top-left corner, so two never lie on one another;
         * what asks for something comes first. Clear of the zoom buttons on the right. */}
       <div data-map-notes className="pointer-events-none absolute top-2 left-2 z-1 flex max-w-[calc(100%-4rem)] flex-col items-start gap-1.5 *:pointer-events-auto">
-        {(mode === "polygon" || mode === "pan") && invalidDraft === corners && (
+        {refused && (
           <p role="alert" className="rounded-tip bg-overlay px-2 py-1 text-13 text-body shadow-card">
             Undo a corner and adjust the boundary before finishing.
           </p>
@@ -477,6 +699,7 @@ export default function PlotMap({
         )}
         {plot && readyMap && <ForestBaseline map={readyMap} />}
       </div>
+      {readyMap && <DrawGuide map={readyMap} tool={mode === "polygon" || mode === "circle" ? mode : null} stepKey={progress} where={where} />}
     </div>
   );
 }

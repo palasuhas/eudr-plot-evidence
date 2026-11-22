@@ -16,7 +16,13 @@
  *     to the start page. Draw on map always has the map, since drawing needs it.
  *   - The lookup keeps its own form and result; this file only says which way is chosen, and
  *     whose result the pane shows: the latest one, until it is closed.
- *   - The pane opens with a result and its close button gives the map its room back.
+ *   - The pane opens with a result and its close button gives the map its room back. Beside it,
+ *     Expand widens a plot's result to half the page and folds the sidebar; Shrink, closing the
+ *     result or leaving the page gives the sidebar back as it was (plan 10, P10D-5, P10D-13).
+ *     Pressing Satellite pictures expands it too. Not on a phone. On a tablet any result folds
+ *     the sidebar, where the map beside it would be too narrow (owner, 2026-11-23).
+ *   - On a desktop there is one arrangement: the map in the middle and the result in a pane on its
+ *     right (owner, plan 10, P10D-3, which dropped the Wide map layout and its switch).
  *   - On a phone the result is a sheet rising from the bottom edge over the map, the browser's
  *     own dialog, closed by its button, Escape or a tap outside.
  *
@@ -57,21 +63,17 @@
  *     own media query, so the two agree with the stylesheet's breakpoint.
  *   Ways are radio buttons
  *     So the arrow keys move between them with no code, and the choice is one form value.
- *   The layout switch
- *     Sidebar or Wide map, as two icons in the theme switch's own track and squares (owner,
- *     2026-11-20), so the two switches in the corner read as a pair. Radio buttons too; each
- *     says its name to a screen reader and in a small label on hover.
  *
  * → ./PlotLookup.tsx, ../app/lookup/page.tsx, ../app/globals.css
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { CloseIcon, FileCheckIcon, GlyphButton, OutlineIcon, PanelIcon, PanelTopIcon, PinIcon } from "./icons";
-import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION, TOGGLE_HALF, TOGGLE_OFF, TOGGLE_ON } from "./ui";
-import { Tooltip } from "./Tooltip";
+import { CloseIcon, ExpandIcon, FileCheckIcon, GlyphButton, OutlineIcon, PinIcon, ShrinkIcon } from "./icons";
+import { foldForRoom, giveRoomBack } from "@/lib/sidebar-fold";
+import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
 import { announcer, Busy } from "./Waiting";
 import { morph } from "@/lib/transition";
-import { CLOSE_RESULT, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN, START_HELP_COORDINATES, START_HELP_FILE } from "@/lib/wording";
+import { CLOSE_RESULT, EXPAND_RESULT, SHRINK_RESULT, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN, START_HELP_COORDINATES, START_HELP_FILE } from "@/lib/wording";
 import styles from "./LookupWorkspace.module.css";
 import type { Point } from "@/lib/geometry";
 
@@ -86,11 +88,6 @@ const WAYS: [Way, string, string, ReactNode, string][] = [
   ["draw", "Draw on map", "Draw", <OutlineIcon key="draw" />, ""],
 ];
 
-const VIEWS = [
-  ["sidebar", "Sidebar", <PanelIcon key="sidebar" />],
-  ["wide", "Wide map", <PanelTopIcon key="wide" />],
-] as const;
-
 const Context = createContext<{
   way: Way;
   /* True while the page is the start page, with no map. */
@@ -102,7 +99,13 @@ const Context = createContext<{
   /* The last spot looked up, for the map that PlotLookup draws (review SPOT-1). */
   spot: Point | null;
   setSpot: (spot: Point | null) => void;
-}>({ way: "coordinates", start: true, owner: null, turn: 0, setOwner: () => {}, ask: () => ({ claim: () => {}, latest: () => true }), spot: null, setSpot: () => {} });
+  /* The result widened to half the page, the sidebar folded for it (plan 10, task 10). Outside
+   * the lookup, as on a saved plot, it does nothing. */
+  expanded: boolean;
+  setExpanded: (expanded: boolean, slide?: boolean) => void;
+  /* The pane's width slide has ended (plan 10, task 15). */
+  slid: () => void;
+}>({ way: "coordinates", start: true, owner: null, turn: 0, setOwner: () => {}, ask: () => ({ claim: () => {}, latest: () => true }), spot: null, setSpot: () => {}, expanded: false, setExpanded: () => {}, slid: () => {} });
 
 export const useWorkspace = () => useContext(Context);
 
@@ -111,9 +114,40 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
   const [way, chooseWay] = useState<Way>("coordinates");
   /* The way shown as chosen, at once, while the layout follows inside the glide (review R3-2). */
   const [picked, pick] = useState<Way>("coordinates");
-  const [view, setView] = useState<"sidebar" | "wide">("sidebar");
   const [pane, setPane] = useState<{ owner: Owner | null; turn: number }>({ owner: null, turn: 0 });
   const [spot, setSpot] = useState<Point | null>(null);
+  const [expanded, setExpandedState] = useState(false);
+  /* True while Expand or Shrink slides the pane's width, so only they slide it: the pane's width
+   * also follows the window's, and a resize should not trail (review T15R-1). */
+  const [sliding, setSliding] = useState(false);
+  /* Expand folds the sidebar and Shrink gives it back as the person had it (P10D-5); a phone has
+   * no Expand (P10D-12). Leaving the page shrinks too, so the sidebar is not left folded. */
+  /* `slide` is false where the pane is going away, which then ends no slide (review code-review). */
+  const setExpanded = (next: boolean, slide = true) => {
+    if (next && matchMedia(NARROW).matches) return;
+    if (next !== expanded && slide) setSliding(true);
+    /* A pane going away ends no slide, so its mark must not outlive it (review PR42-5). */
+    if (!slide) setSliding(false);
+    setExpandedState(next);
+  };
+  /* The sidebar folds for an expanded result, and on a tablet for any result, where the map would
+   * be too narrow beside it (owner, 2026-11-23). Read from the state as it is now, not from the
+   * render an answer was asked in, so a late answer always gives the room back (review R42-1).
+   * Only a change folds or gives back: Satellite pictures pressed while expanded leaves a sidebar
+   * the person opened since as it is (review PR-6). */
+  const tablet = useMedia(TABLET);
+  const fold = expanded || (tablet && pane.owner !== null);
+  useEffect(() => {
+    if (fold) foldForRoom();
+    else giveRoomBack();
+  }, [fold]);
+  /* Leaving the page (Next keeps it hidden, its state kept) shrinks the result too, so it does not
+   * come back half the page wide beside an open sidebar (review code-review). */
+  useEffect(() => () => {
+    giveRoomBack();
+    setExpandedState(false);
+    setSliding(false);
+  }, []);
   const asked = useRef(0);
   /* Drawing needs the map, so Draw on map always has it. Coordinates and File upload have it
    * only while a result is on screen; without one they are the start page (owner, 2026-11-21). */
@@ -146,7 +180,10 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
     chosen.current = value;
     /* An answer still on its way loses its claim at the click, not when the glide lands, so it
      * cannot open a result in between (review R4-1). */
-    if (value !== "draw") asked.current++;
+    if (value !== "draw") {
+      asked.current++;
+      setExpanded(false, false);
+    }
     shift(value !== "draw", () => {
       chooseWay(value);
       if (value === "draw") return;
@@ -154,6 +191,8 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
     });
   };
   const setOwner = (owner: Owner | null) => {
+    /* Only a plot's result has Expand: any other, or none, gives the room back (review T10R-1). */
+    if (owner !== "plot") setExpanded(false, false);
     shift(chosen.current !== "draw" && owner === null, () => setPane(({ turn }) => ({ owner, turn: turn + 1 })), () => {
       if (owner) {
         // Emptied first, so the same words said twice are heard twice.
@@ -172,26 +211,9 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
   };
 
   return (
-    <Context value={{ way, start, owner: pane.owner, turn: pane.turn, setOwner, ask, spot, setSpot }}>
-      <main id="main" data-lookup-view={view} data-start={start || undefined} className={`workspace ${styles.workspace}`}>
-        <div className={`area-head ${styles.head}`}>
-          {head}
-          <fieldset className={styles.viewPicker}>
-            <legend className="sr-only">Desktop lookup layout</legend>
-            {/* The theme switch's track and squares. → ./ThemeToggle.tsx */}
-            <div className="inline-flex items-center gap-0.5 rounded-control border border-line bg-raised/60">
-              {VIEWS.map(([value, label, icon]) => (
-                <Tooltip key={value} text={label} className="inline-flex">
-                  <label className={`${TOGGLE_HALF} flex cursor-pointer items-center justify-center p-1.5 leading-none key-focus:outline-2 key-focus:outline-accent ${view === value ? TOGGLE_ON : TOGGLE_OFF}`}>
-                    <input type="radio" name="lookup-layout" value={value} aria-label={label} checked={view === value}
-                      onChange={() => setView(value)} className="sr-only" />
-                    {icon}
-                  </label>
-                </Tooltip>
-              ))}
-            </div>
-          </fieldset>
-        </div>
+    <Context value={{ way, start, owner: pane.owner, turn: pane.turn, setOwner, ask, spot, setSpot, expanded, setExpanded, slid: () => setSliding(false) }}>
+      <main id="main" data-start={start || undefined} data-expanded={expanded || undefined} data-sliding={sliding || undefined} className={`workspace ${styles.workspace}`}>
+        <div className={`area-head ${styles.head}`}>{head}</div>
         <fieldset className={`area-ways ${styles.ways}`}>
           <legend className="sr-only">How to give the plot</legend>
           <div className={`${SEGMENTED} ${styles.switcher}`}>
@@ -230,21 +252,27 @@ export function LookUp({ since, disabled = false, onClick }: { since: number | n
 }
 
 const NARROW = "(width < 768px)";
-export function useNarrow() {
+const TABLET = "(768px <= width < 1024px)";
+function useMedia(query: string) {
   return useSyncExternalStore(
     (changed) => {
-      const query = matchMedia(NARROW);
-      query.addEventListener("change", changed);
-      return () => query.removeEventListener("change", changed);
+      const list = matchMedia(query);
+      list.addEventListener("change", changed);
+      return () => list.removeEventListener("change", changed);
     },
-    () => matchMedia(NARROW).matches,
+    () => matchMedia(query).matches,
     () => false,
   );
 }
+export const useNarrow = () => useMedia(NARROW);
 
-/** The result pane, drawn by the lookup whose result it shows. */
-export function ResultPane({ id, children }: { id: Owner; children: ReactNode }) {
-  const { owner, turn, setOwner } = useWorkspace();
+/** The result pane, drawn by the lookup whose result it shows. `foot` is handed the element under
+ *  the result's scrolling part, in the pane and the phone's sheet alike, for the plot's chat button
+ *  to be drawn into (plan 10, task 9): the chat lives outside the pane, so it outlasts the pane
+ *  turning into the sheet. `beside` is handed the place under the result's card, on a desktop
+ *  only, where the opened chat is a card of its own. */
+export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: Foot; beside?: Foot; children: ReactNode }) {
+  const { owner, turn, setOwner, expanded, setExpanded, slid } = useWorkspace();
   const narrow = useNarrow();
   const [closedTurn, setClosedTurn] = useState(-1);
   const closing = closedTurn === turn;
@@ -259,7 +287,7 @@ export function ResultPane({ id, children }: { id: Owner; children: ReactNode })
     return () => { current = false; };
   }, [closing, id, narrow, owner, setOwner]);
   if (owner !== id || !children) return null;
-  if (narrow) return <Sheet key={turn} pane="result" onClose={() => setOwner(null)} name={RESULT} closeName={CLOSE_RESULT} another={LOOK_UP_ANOTHER}>{children}</Sheet>;
+  if (narrow) return <Sheet key={turn} pane="result" onClose={() => setOwner(null)} name={RESULT} closeName={CLOSE_RESULT} another={LOOK_UP_ANOTHER} foot={foot}>{children}</Sheet>;
   return (
     <aside
       aria-label={RESULT}
@@ -267,9 +295,20 @@ export function ResultPane({ id, children }: { id: Owner; children: ReactNode })
       ref={aside}
       inert={closing}
       data-closing={closing || undefined}
-      className={`area-pane ${PANE} ${styles.resultPane}`}
+      onTransitionEnd={(event) => event.propertyName === "width" && event.target === event.currentTarget && slid()}
+      onTransitionCancel={(event) => event.propertyName === "width" && event.target === event.currentTarget && slid()}
+      className={`area-pane ${styles.resultPane}`}
     >
-      <PaneBody onClose={() => setClosedTurn(turn)} closeName={CLOSE_RESULT}>{children}</PaneBody>
+      {/* The result is one card and the chat, opened, a card of its own under it in the same
+        * column (owner, 2026-11-23, review R42), so the two read as separate. */}
+      <div className={`${PANE} ${styles.resultCard}`}>
+        <PaneBody onClose={() => setClosedTurn(turn)} closeName={CLOSE_RESULT} foot={foot} tools={id === "plot" && (
+          /* Beside the close button, a plot's result only (P10D-13). */
+          <GlyphButton name={expanded ? SHRINK_RESULT : EXPAND_RESULT} icon={expanded ? <ShrinkIcon /> : <ExpandIcon />}
+            aria-pressed={expanded} data-expand onClick={() => setExpanded(!expanded)} />
+        )}>{children}</PaneBody>
+      </div>
+      {beside && <div ref={beside} data-pane-beside className="contents" />}
     </aside>
   );
 }
@@ -278,7 +317,7 @@ export function ResultPane({ id, children }: { id: Owner; children: ReactNode })
  *  second-choice button at the foot, which closes it; saved plots use it too (plan 6, task 10).
  *  `pane` gives it the same marker as the wide pane it stands in for, so a check for the lookup's
  *  pane never finds a saved plot's (review PR12-D7). */
-export function Sheet({ pane, onClose, name, closeName, another, children }: { pane: "result" | "saved"; onClose: () => void; name: string; closeName: string; another: string; children: ReactNode }) {
+export function Sheet({ pane, onClose, name, closeName, another, foot, children }: { pane: "result" | "saved"; onClose: () => void; name: string; closeName: string; another: string; foot?: Foot; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -304,7 +343,7 @@ export function Sheet({ pane, onClose, name, closeName, another, children }: { p
     >
       {/* The mockup's handle: drawn only, since the sheet closes by its buttons, Escape or a tap above. */}
       <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-outline" />
-      <PaneBody onClose={() => dialog.current?.close()} closeName={closeName}>{children}</PaneBody>
+      <PaneBody onClose={() => dialog.current?.close()} closeName={closeName} foot={foot}>{children}</PaneBody>
       {/* A second choice, never a second filled button beside the page's own (plan 6, task 9). */}
       <div className="shrink-0 border-t border-line px-6 py-3">
         <button type="button" data-sheet-second onClick={() => dialog.current?.close()} className={OUTLINE}>
@@ -315,14 +354,18 @@ export function Sheet({ pane, onClose, name, closeName, another, children }: { p
   );
 }
 
-/** The close row and the scrolling result, the same in the pane and the sheet. */
-export function PaneBody({ onClose, closeName, children }: { onClose: () => void; closeName: string; children: ReactNode }) {
+type Foot = (element: HTMLDivElement | null) => void;
+
+/** The close row, the scrolling result and what sits under it, the same in the pane and the sheet. */
+export function PaneBody({ onClose, closeName, foot, tools, children }: { onClose: () => void; closeName: string; foot?: Foot; tools?: ReactNode; children: ReactNode }) {
   return (
     <>
-      <div className="flex justify-end px-2 pt-2">
+      <div className="flex justify-end gap-1 px-2 pt-2">
+        {tools}
         <GlyphButton name={closeName} icon={<CloseIcon />} onClick={onClose} />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
+      <div data-pane-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
+      {foot && <div ref={foot} data-pane-foot className="contents" />}
     </>
   );
 }

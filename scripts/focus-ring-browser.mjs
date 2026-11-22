@@ -13,7 +13,7 @@
  *     does (owner, 2026-11-21).
  *   - The same control, reached with Shift+Tab then Tab: one ring, the app's, that nothing cuts
  *     off. MapLibre's own blue glow no longer shows beside it (owner, 2026-11-21).
- *   - Covered: the lookup's three ways, the radius box, the layout switch, the plot chat's box,
+ *   - Covered: the lookup's three ways, the radius box, the plot chat's box,
  *     the map's zoom and credit buttons, and Settings' palette choices. In dark mode, as the
  *     owner's screenshot was.
  *
@@ -139,7 +139,11 @@ await withServer(
 
         await check(page, 'the radius box (the owner\'s screenshot)', { target: 'input[name=radius]', focus: 'input[name=radius]', ring: 'form.area-strip > label:has(input[name=radius])', edge: true })
         await check(page, 'the way switch', { target: 'label:has(> input[name=way][value=coordinates])', focus: 'input[name=way]', ring: 'label:has(> input[name=way][value=coordinates])' })
-        await check(page, 'the layout switch', { target: 'label:has(> input[name=lookup-layout]:checked)', focus: 'input[name=lookup-layout]', ring: 'label:has(> input[name=lookup-layout]:checked)' })
+        // The chat waits behind its button (plan 10, task 9): opened first, so its box is there.
+        await page.run('document.querySelector("[data-plot-chat-open]").click()')
+        // Opening puts the keyboard in the box; it is let go, so its resting edge can be read.
+        await page.wait(`document.activeElement === document.querySelector('input[aria-label="Question about this plot"]')`)
+        await page.run('document.activeElement.blur()')
         await check(page, 'the plot chat\'s box', { target: 'input[aria-label="Question about this plot"]', focus: 'input[aria-label="Question about this plot"]', ring: 'div:has(> input[aria-label="Question about this plot"])', edge: true })
         await check(page, 'the map\'s zoom button', { target: '.maplibregl-ctrl-zoom-in', focus: '.maplibregl-ctrl-zoom-in', ring: '.maplibregl-ctrl-zoom-in' })
         await check(page, 'the map\'s credit button', { target: '.maplibregl-ctrl-attrib-button', focus: '.maplibregl-ctrl-attrib-button', ring: '.maplibregl-ctrl-attrib-button' })

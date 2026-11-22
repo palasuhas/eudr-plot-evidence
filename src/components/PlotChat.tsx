@@ -2,30 +2,43 @@
 /**
  * PURPOSE
  *
- *   A small conversation beside the open plot's result. A person types a question such as "how much
- *   loss in 2022?" and gets an answer built from the figures already on screen, each with a link to
- *   its map. A signed-in person can press Explain under a reply to have the AI say what that kind of
- *   evidence means, in words with no numbers.
+ *   A small conversation about the open plot's result. It waits behind an "Ask about this plot"
+ *   button at the foot of the result, and opens under the result in the same pane. A person types
+ *   a question such as "how much loss in 2022?" and gets an answer built from the figures already
+ *   on screen, each with a link to its map. A signed-in person can press Explain under a reply to
+ *   have the AI say what that kind of evidence means, in words with no numbers.
  *
  * SUMMARY
  *
+ *   - Closed at first, as one button (owner, plan 10, P10D-2). Opened, it shares the pane with the
+ *     result, about 60/40, each scrolling on its own, the typing box always in view (P10D-6); on a
+ *     phone the same, inside the result's sheet (P10D-12).
+ *   - The open panel is a header with its title and a close button, an empty screen with two "Try
+ *     asking" questions, the conversation and the typing box; no history, new chat or usage bar
+ *     (P10D-4).
  *   - Every reply comes from ../lib/plot-chat.ts, in this browser. Typing a question sends nothing.
  *   - The AI is asked only when Explain is pressed, so the daily AI allowance is never spent without
  *     the person choosing to (review R33-W2). Its text carries the AI-generated label and model name.
- *   - The conversation lasts while this plot is open. Switching between the sidebar and wide-map
- *     layouts moves it, without losing it.
+ *   - The conversation lasts while this plot is open: closing the panel and opening it again keeps
+ *     it, and so does shrinking to a phone.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
+ *   host
+ *     The element ./Workspace.tsx's ResultPane keeps under the result's scrolling part, in the pane
+ *     and the phone's sheet alike; the chat is portalled into it. It lives in PlotLookup, outside
+ *     the pane, so the conversation outlasts the pane turning into the sheet. The 60/40 split is
+ *     ./LookupWorkspace.module.css's.
+ *   open
+ *     Closed, the component draws only the button but keeps its state, so the conversation
+ *     survives. Opening puts the keyboard in the typing box; closing puts it back on the button.
  *   explain(index)
  *     Posts { job: 'plot-chat', input: notes, model } to /api/ai through ../lib/send.ts. Only the
  *     reply's fixed note keys go; ../lib/ai.ts checks them, the sign-in and the daily count again.
  *     One request at a time; leaving the plot aborts it.
- *   mobileHost
- *     On a phone the chat is portalled under the result sheet; on desktop it sits under the map.
  *
  * → ../lib/plot-chat.ts, ../lib/ai.ts, ./AiText.tsx
- * → ../../scripts/plot-chat.test.mjs, ../../scripts/lookup-views-browser.mjs
+ * → ../../scripts/plot-chat.test.mjs, ../../scripts/chat-button-browser.mjs
  */
 
 import { MoveLink } from "./MoveLink";
@@ -36,32 +49,50 @@ import type { PlotAnswer } from "@/lib/lookup";
 import { answerPlotQuestion, type PlotReply } from "@/lib/plot-chat";
 import { signInHref } from "@/lib/sign-in-path";
 import { send } from "@/lib/send";
-import { AI_ASKING, CHAT_EXPLAIN, SOURCE_NAMES } from "@/lib/wording";
+import { AI_ASKING, CHAT_CLOSE, CHAT_EXPLAIN, CHAT_SUGGESTIONS, CHAT_TITLE, CHAT_TRY, SOURCE_NAMES } from "@/lib/wording";
 import { useAccount } from "./Account";
 import { ModelOptions } from "./AiText";
-import { useNarrow } from "./Workspace";
-import { ERROR, LINK } from "./ui";
+import { ChatIcon, CloseIcon, GlyphButton } from "./icons";
+import { ERROR, LINK, OUTLINE } from "./ui";
 import { Busy } from "./Waiting";
 import styles from "./PlotChat.module.css";
 
 type Explanation = { label: string; text: string };
 type Turn = { question: string; evidence: PlotReply; explanation?: Explanation; error?: string; pending: boolean };
 
-/** Kept for the open plot only. Layout changes move the conversation without submitting a new request. */
-export function PlotChat({ answer, mobileHost }: { answer: PlotAnswer; mobileHost: HTMLElement | null }) {
+/** Kept for the open plot only. Closing it, or shrinking to a phone, keeps the conversation.
+ *  `host` holds the button, at the result's foot; `panelHost`, where there is one (a desktop's
+ *  result column), holds the opened chat as a card of its own, and the phone's sheet holds both. */
+export function PlotChat({ answer, host, panelHost }: { answer: PlotAnswer; host: HTMLElement | null; panelHost?: HTMLElement | null }) {
   const account = useAccount();
-  const narrow = useNarrow();
   const heading = useId();
+  const panel = useId();
+  const [open, setOpen] = useState(false);
+  const [returned, setReturned] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [model, setModel] = useState<string>(MODELS[0].id);
   const request = useRef<AbortController | null>(null);
   const log = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  /* The keyboard moves only after a press, never as the result first appears. */
+  const pressed = useRef(false);
   useEffect(() => () => { request.current?.abort(); }, []);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [turns]);
+  }, [turns, open, host]);
+  useEffect(() => {
+    /* Once: a return to the page re-runs this, and must not take the keyboard (review PR-4). */
+    if (!pressed.current) return;
+    pressed.current = false;
+    (open ? input : opener).current?.focus();
+  }, [open]);
+  const toggle = (next: boolean) => {
+    pressed.current = true;
+    setReturned(!next);
+    setOpen(next);
+  };
 
   function ask(question: string) {
     const text = question.trim();
@@ -79,7 +110,13 @@ export function PlotChat({ answer, mobileHost }: { answer: PlotAnswer; mobileHos
     request.current = controller;
     setTurns(history => history.map((entry, i) => i === index ? { ...entry, pending: true, error: undefined } : entry));
     const result = await send<Explanation>("/api/ai", { job: "plot-chat", input: turn.evidence.notes, model }, controller.signal);
-    if (controller.signal.aborted) return;
+    /* Cut off by leaving the page, which Next keeps with its state: the turn is put back as it was,
+     * so its Explain can be pressed again on return (review PR-8). */
+    if (controller.signal.aborted) {
+      request.current = null;
+      setTurns(history => history.map((entry, i) => i === index ? { ...entry, pending: false } : entry));
+      return;
+    }
     request.current = null;
     setTurns(history => history.map((entry, i) => i === index
       ? { ...entry, pending: false, ...("error" in result ? { error: result.error } : { explanation: result.answer }) } : entry));
@@ -90,20 +127,36 @@ export function PlotChat({ answer, mobileHost }: { answer: PlotAnswer; mobileHos
     ask(draft);
   }
   const busy = turns.some(turn => turn.pending);
-  const chat = (
-    <section data-plot-chat="" aria-labelledby={heading} className={styles.chat}>
+  if (!host) return null;
+  /* The phone's sheet has no place beside the result, so there the chat opens in its foot. */
+  const place = panelHost ?? host;
+  if (!open) return createPortal(
+    <div data-plot-chat-closed data-returned={returned || undefined} className={styles.foot}>
+      <button ref={opener} type="button" data-plot-chat-open aria-expanded="false" aria-controls={panel} onClick={() => toggle(true)} className={OUTLINE}>
+        <ChatIcon /> {CHAT_TITLE}
+      </button>
+    </div>,
+    host,
+  );
+  return createPortal(
+    <section id={panel} data-plot-chat="" aria-labelledby={heading} className={styles.chat}>
       <div className={styles.header}>
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65"><path d="M20.5 11.4a8.7 8.7 0 0 1-8.8 8.5c-1.5 0-3-.4-4.2-1l-4.3 1.2 1.2-4.2a8.3 8.3 0 0 1-1.2-4.5 8.7 8.7 0 0 1 17.3 0Z" /></svg>
-        <h2 id={heading}>Ask about this plot</h2>
+        <ChatIcon />
+        <h2 id={heading}>{CHAT_TITLE}</h2>
         {answer.plot.name && <span className={styles.plotName} title={answer.plot.name}>{answer.plot.name}</span>}
         {account && <select className={styles.model} aria-label="Plot chat AI model" value={model} disabled={busy} onChange={event => setModel(event.target.value)}>
           <ModelOptions />
         </select>}
+        <span className={styles.close}>
+          <GlyphButton name={CHAT_CLOSE} icon={<CloseIcon />} onClick={() => toggle(false)} />
+        </span>
       </div>
       {turns.length === 0
         ? <div className={styles.empty}>
-            <p>Ask about the forest baseline, a year of tree-cover loss, or the source behind a reading.</p>
-            <button type="button" onClick={() => ask("What do the maps show?")}>What do the maps show?</button>
+            <div className={styles.try}>
+              <p>{CHAT_TRY}</p>
+              {CHAT_SUGGESTIONS.map(question => <button key={question} type="button" data-chat-suggestion onClick={() => ask(question)}>{question}</button>)}
+            </div>
           </div>
         : <ol ref={log} className={styles.history} aria-label="Plot conversation" aria-live="polite" aria-relevant="additions text" tabIndex={0}>
             {turns.map((turn, index) => (
@@ -138,7 +191,7 @@ export function PlotChat({ answer, mobileHost }: { answer: PlotAnswer; mobileHos
           </button>
         </div>
       </form>
-    </section>
+    </section>,
+    place,
   );
-  return narrow ? mobileHost && createPortal(chat, mobileHost) : chat;
 }

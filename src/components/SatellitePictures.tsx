@@ -11,6 +11,8 @@
  *
  *   - Sends the place it is given, as the lookup sends it; the server checks it again.
  *   - A picture Copernicus could not give reads "Not available"; the other one still shows.
+ *   - On the lookup, pressing it widens the result to half the page (plan 10, P10D-13); on a saved
+ *     plot or a phone nothing moves.
  *   - A refusal is shown in the server's own words. A request that never left, or that the
  *     server could not answer, says which.
  *
@@ -31,6 +33,7 @@ import { Busy, useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import type { PlaceSent } from "@/components/PlotLookup";
 import { Source } from "@/components/Source";
+import { useWorkspace } from "@/components/Workspace";
 import { send } from "@/lib/send";
 import {
   BEFORE_PICTURE,
@@ -54,8 +57,11 @@ export function SatellitePictures({ place }: { place: PlaceSent }) {
   const { since, run } = useWaiting();
   const [answer, setAnswer] = useState<Pictures | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { setExpanded } = useWorkspace();
 
   async function show() {
+    /* On the lookup the result widens first, so the pictures have room (plan 10, P10D-13). */
+    setExpanded(true);
     setError(null);
     await run(async () => {
       const sent = await send<Pictures>("/api/pictures", place);
@@ -77,7 +83,7 @@ export function SatellitePictures({ place }: { place: PlaceSent }) {
       )}
 
       {answer && (
-        <section aria-live="polite" data-pictures className="flex flex-col gap-3 rounded-control border border-line bg-surface p-4">
+        <section aria-live="polite" data-pictures className="flex animate-rise flex-col gap-3 rounded-control border border-line bg-surface p-4">
           <p className="text-13 text-muted">{PICTURE_WORDS}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             {([

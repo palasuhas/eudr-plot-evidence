@@ -200,6 +200,14 @@ two. Each passed the plan's five checks, recorded below as run on 2026-11-13.
 **Why.** A map that pans, zooms and draws vector tiles is many thousands of lines of WebGL, and
 drawing and reshaping a polygon with corner handles is thousands more. Neither is a few lines.
 
+**Since plan 10 (2026-11-22).** The outline is drawn with Terra Draw's polygon mode too, as the
+circle was, where until then the app placed corners itself and drew them on a layer of its own
+(owner, P10D-7). Terra Draw draws the line to the cursor, marks the corner that would close the
+outline, and takes Enter, Escape and undo. Three things map and CAD tools do that it lacks, dragging
+a corner while the outline is open, closing it from Finish boundary, and reopening a finished
+outline at its last corner, reach into its private parts in `OutlineMode` (`src/components/PlotMap.tsx`),
+so an upgrade past 1.39 rechecks them with `scripts/outline-browser.mjs`.
+
 ### maplibre-gl 6.16.0
 
 - **Licence:** BSD-3-Clause. Its 23 new dependencies are each MIT, ISC, BSD-2-Clause, BSD-3-Clause

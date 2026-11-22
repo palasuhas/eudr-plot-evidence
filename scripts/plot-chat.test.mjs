@@ -20,7 +20,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { answerPlotQuestion } from '@/lib/plot-chat'
-import { lossSince2021, NOT_AVAILABLE } from '@/lib/wording'
+import { CHAT_GUIDANCE, CHAT_SUGGESTIONS, lossSince2021, NOT_AVAILABLE } from '@/lib/wording'
 
 const answer = {
   plot: { hectares: 4 },
@@ -145,4 +145,15 @@ test('the summary strip adds every year of loss since 2021, and says Not availab
   assert.equal(lossSince2021({ years: [{ year: 2021, hectares: 0 }], notCovered: 0 }), '0 ha')
   assert.equal(lossSince2021(NOT_AVAILABLE), NOT_AVAILABLE)
   assert.equal(lossSince2021({ ...answer.hansen.value, notCovered: 1 }), NOT_AVAILABLE)
+})
+
+// The chat's "Try asking" questions (plan 10, task 9) are read like any other: each gets an answer
+// from the maps, never the line that asks to rephrase, beside a question that does get that line.
+test('each "Try asking" question gets an answer from the maps', () => {
+  for (const question of CHAT_SUGGESTIONS) {
+    const reply = answerPlotQuestion(question, answer)
+    assert.notDeepEqual(reply.lines, [CHAT_GUIDANCE], question)
+    assert.ok(reply.sources.length > 0, `${question} names its map`)
+  }
+  assert.deepEqual(answerPlotQuestion('Hello there', answer).lines, [CHAT_GUIDANCE])
 })

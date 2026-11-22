@@ -117,7 +117,7 @@ await withServer(
           console.log(`read ${c.name}: ${seen[c.name].slice(0, 90)}…`)
           // A country's own page is a reading page and scrolls as one.
           if (SAVE || c.page) continue
-          const pane = await page.run(`({ overflow: getComputedStyle(document.querySelector('[data-result-pane] > div:last-child')).overflowY, windowStill: document.scrollingElement.scrollHeight <= innerHeight })`)
+          const pane = await page.run(`({ overflow: getComputedStyle(document.querySelector('[data-result-pane] [data-pane-scroll]')).overflowY, windowStill: document.scrollingElement.scrollHeight <= innerHeight })`)
           assert.equal(pane.overflow, 'auto', `${c.name}: the result does not scroll by itself`)
           assert.ok(pane.windowStill, `${c.name}: the window scrolls`)
           if (c.name === 'plot') {

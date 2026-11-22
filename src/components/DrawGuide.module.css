@@ -1,0 +1,103 @@
+/*
+ * PURPOSE
+ *
+ *   The look of the drawing guide: a see-through cursor and the stroke it would draw, played once
+ *   in under 5 seconds, then gone, leaving a line of words.
+ *
+ * SUMMARY
+ *
+ *   - Drawn in the accent, the colour of the person's own plot, at half strength, so it reads as a
+ *     hint and never as part of the plot.
+ *   - The movement takes 4.2 seconds, the fade ends by 4.8, inside WCAG 2.2.2's 5.
+ *   - Under reduced motion nothing moves: the end of the step is shown still, with the words.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   One timeline, `--play`, shared by every part; each part's keyframes are percentages of it.
+ *   `pointer-events: none` throughout, so the guide never takes a click.
+ *
+ * → ./DrawGuide.tsx
+ */
+.guide {
+  --play: 4.8s;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  color: var(--color-accent);
+}
+.drawing, .cursor { position: absolute; overflow: visible; animation: fade var(--play) linear both; }
+.drawing { inset: 0; }
+.cursor {
+  translate: -4px -3px;
+  fill: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  stroke: currentColor;
+  stroke-width: 1.6;
+  animation: fade var(--play) linear both, travel var(--play) var(--ease-out) both;
+}
+.line { stroke: currentColor; stroke-width: 3; stroke-dasharray: 6 5; opacity: .6; animation: grow var(--play) var(--ease-out) both; }
+.ring, .pulse, .press { fill: none; stroke: currentColor; transform-box: fill-box; transform-origin: center; }
+.ring { stroke-width: 3; stroke-dasharray: 6 5; opacity: .6; animation: swell var(--play) var(--ease-out) both; }
+.pulse { stroke-width: 3; animation: pulse var(--play) ease-in-out both; }
+.press { stroke-width: 2; opacity: 0; animation: press var(--play) var(--ease-out) both; }
+.words {
+  position: absolute;
+  left: 50%;
+  bottom: 2.5rem;
+  translate: -50% 0;
+  max-width: calc(100% - 2rem);
+  padding: .3rem .7rem;
+  border-radius: var(--radius-tip);
+  background: var(--color-overlay);
+  box-shadow: var(--shadow-card);
+  color: var(--color-body);
+  font-size: var(--text-13);
+  text-align: center;
+  animation: words var(--play) linear both;
+}
+
+/* The cursor travels in from the top left and comes to rest on its point. */
+@keyframes travel {
+  0% { transform: translate(-70px, -55px); }
+  35%, 100% { transform: none; }
+}
+/* The click it makes there: a ring that opens and fades. */
+@keyframes press {
+  0%, 35% { opacity: 0; transform: scale(.4); }
+  42% { opacity: .9; }
+  55%, 100% { opacity: 0; transform: scale(1.4); }
+}
+/* A dashed line drawn out from the last corner as the cursor goes. */
+@keyframes grow {
+  0% { clip-path: inset(0 100% 100% 0); }
+  35%, 100% { clip-path: inset(0); }
+}
+/* A circle drawn out from its centre. */
+@keyframes swell {
+  0%, 40% { transform: scale(0); }
+  75%, 100% { transform: scale(1); }
+}
+/* The first corner, ringed twice to say a click there finishes. */
+@keyframes pulse {
+  0%, 35% { transform: scale(1); opacity: 0; }
+  45% { transform: scale(1.8); opacity: .9; }
+  55% { transform: scale(1); opacity: .5; }
+  65% { transform: scale(1.8); opacity: .9; }
+  75%, 100% { transform: scale(1); opacity: 0; }
+}
+/* Every moving part is gone by the end; the words stay. */
+@keyframes fade {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes words {
+  0%, 30% { opacity: 0; }
+  40%, 100% { opacity: 1; }
+}
+
+/* Still: the step as it ends, and the words, with nothing moving. */
+@media (prefers-reduced-motion: reduce) {
+  .drawing, .cursor, .line, .ring, .pulse, .press, .words { animation: none; }
+  .press { opacity: 0; }
+  .pulse { opacity: .9; }
+}

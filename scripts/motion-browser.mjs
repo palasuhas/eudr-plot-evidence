@@ -180,10 +180,11 @@ await withServer(
         await page.run(`localStorage.removeItem('eudr:theme')`)
         console.log('ok   the theme crossfades over 480')
 
-        await page.go(`${base}/lookup`)
+        // A note on Sources and method, since the footer's went (plan 10, task 2).
+        await page.go(`${base}/method`)
         const lengths = await page.run(`(() => {
           const len = (e) => getComputedStyle(e).transitionDuration
-          const note = document.querySelector('[data-app-footer] [popover]')
+          const note = document.querySelector('main [popover]')
           const closed = len(note)
           note.showPopover()
           const open = len(note)
@@ -196,6 +197,8 @@ await withServer(
           { closed: '0.16s', open: '0.24s', drawer: '0.48s', button: '0.12s' },
         )
         console.log('ok   a note arrives over 240 and leaves over 160, the drawer travels 480, a hover takes 120')
+        // Back to the lookup, so the drawer's page below lies forward of it, as before.
+        await page.go(`${base}/lookup`)
 
         // On a phone, opening the drawer runs one movement: its slide, with no fade.
         await page.resize(390, 844)
