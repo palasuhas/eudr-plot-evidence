@@ -18,21 +18,21 @@ merged into the plan branch.
 
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
-| 1 | Pictures of the result pane's faults | done, not merged into main (on `plan/lookup-layout`) | Q1 answered without you; scroll bars as headless Chrome draws them |
-| 2 | The footer without its i button | done, not merged into main (on `plan/lookup-layout`) | the footer at 390 measured at 400; signed in not seen |
-| 3 | The map's credit folds after 3 seconds | done, not merged into main (on `plan/lookup-layout`) | Q2 answered without you: 3 s, where OSM names 5 s |
-| 4 | The circle on a phone, and Clear | done, not merged into main (on `plan/lookup-layout`) | a real phone; the check not run against the old build |
-| 5 | The outline drawn with Terra Draw | done, not merged into main (on `plan/lookup-layout`) | snapping not checked; a real mouse, touch screen or Safari |
-| 6 | Two toggles | done, not merged into main (on `plan/lookup-layout`) | a real phone; screen-reader wording of the two groups |
-| 7 | The drawing guide | done, not merged into main (on `plan/lookup-layout`) | a screen reader hearing it; a real phone; whether it helps a first-timer |
-| 8 | One layout: map in the middle, result on the right | done, not merged into main (on `plan/lookup-layout`) | widths between 768, 1024, 1440 and 1920; the title's wider clearance (T8R-3) |
-| 9 | The chat behind its button | done, not merged into main (on `plan/lookup-layout`) | Q20 answered without you; a real phone and its keyboard |
-| 10 | Expand to half the screen | done, not merged into main (on `plan/lookup-layout`) | Q21 to Q24 answered without you; a screen reader on the glyph |
-| 11 | The result pane's faults fixed | done, not merged into main (on `plan/lookup-layout`) | a Mac's overlay scroll bar; the saved plot's pane (T11R-5) |
-| 12 | Checks, reviews and the pull request | done, not merged into main (on `plan/lookup-layout`); PR to `main` open, waiting on the owner | Q9 answered without you; `palettes` and `lookup-head` fail as on `main` |
-| 13 | Shorter, square controls and buttons | done, not merged into main (on `plan/lookup-layout`) | Q3 answered without you; a real phone |
-| 14 | Finish boundary below the map, centred | done, not merged into main (on `plan/lookup-layout`) | Q5 answered without you; a real phone |
-| 15 | Page transitions and micro animations | done, not merged into main (on `plan/lookup-layout`) | how it feels; Safari and Firefox; `motion` failed once, not reproduced |
+| 1 | Pictures of the result pane's faults | merged (PR #42, `ac59871`) | Q1 answered without you; scroll bars as headless Chrome draws them |
+| 2 | The footer without its i button | merged (PR #42, `ac59871`) | the footer at 390 measured at 400; signed in not seen |
+| 3 | The map's credit folds after 3 seconds | merged (PR #42, `ac59871`) | Q2 answered without you: 3 s, where OSM names 5 s |
+| 4 | The circle on a phone, and Clear | merged (PR #42, `ac59871`) | a real phone; the check not run against the old build |
+| 5 | The outline drawn with Terra Draw | merged (PR #42, `ac59871`) | snapping not checked; a real mouse, touch screen or Safari |
+| 6 | Two toggles | merged (PR #42, `ac59871`) | a real phone; screen-reader wording of the two groups |
+| 7 | The drawing guide | merged (PR #42, `ac59871`) | a screen reader hearing it; a real phone; whether it helps a first-timer |
+| 8 | One layout: map in the middle, result on the right | merged (PR #42, `ac59871`) | widths between 768, 1024, 1440 and 1920; the title's wider clearance (T8R-3) |
+| 9 | The chat behind its button | merged (PR #42, `ac59871`) | Q20 answered without you; a real phone and its keyboard |
+| 10 | Expand to half the screen | merged (PR #42, `ac59871`) | Q21 to Q24 answered without you; a screen reader on the glyph |
+| 11 | The result pane's faults fixed | merged (PR #42, `ac59871`) | a Mac's overlay scroll bar; the saved plot's pane (T11R-5) |
+| 12 | Checks, reviews and the pull request | merged (PR #42, `ac59871`) | Q9 answered without you; `palettes` and `lookup-head` fail as on `main` |
+| 13 | Shorter, square controls and buttons | merged (PR #42, `ac59871`) | Q3 answered without you; a real phone |
+| 14 | Finish boundary below the map, centred | merged (PR #42, `ac59871`) | Q5 answered without you; a real phone |
+| 15 | Page transitions and micro animations | merged (PR #42, `ac59871`) | how it feels; Safari and Firefox; `motion` failed once, not reproduced |
 
 ## Progress notes
 
