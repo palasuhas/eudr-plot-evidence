@@ -18,7 +18,7 @@ merged into the plan branch.
 
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
-| 1 | Pictures of the result pane's faults | not started | — |
+| 1 | Pictures of the result pane's faults | done, not merged into main (on `plan/lookup-layout`) | Q1 answered without you; scroll bars as headless Chrome draws them |
 | 2 | The footer without its i button | not started | — |
 | 3 | The map's credit folds after 3 seconds | not started | — |
 | 4 | The circle on a phone, and Clear | not started | — |
@@ -33,7 +33,22 @@ merged into the plan branch.
 
 ## Progress notes
 
-None yet.
+### Task 1: Pictures of the result pane's faults
+
+Landed 2026-11-22 on `plan/lookup-layout`. A new photographer, `scripts/pane-shots-browser.mjs`,
+looks up a circle on a local production build of `main` (`779f77f`), answers it and the satellite
+pictures with made-up figures (`scripts/fixtures/plot-answer.mjs`, now shared with
+`plot-pane-browser.mjs`), and photographs the pane at 1280, 1440 and 1920 pixels wide in light and
+dark, as it opens and scrolled to the pictures. `scripts/shoot.mjs` gained a `scrollbars` option,
+since it hides scroll bars by default and one fault is a scroll bar. Five faults, LP-1 to LP-5, are
+listed under task 1 with their pictures in [`pictures/`](pictures/). Checked by Claude, reading the
+twelve pictures and the measurements the script prints.
+
+- **The owner's confirmation** was not given: the owner is away, so the list was taken as found
+  ([Q1](lookup-layout-questions.md#q1-task-1-is-the-list-of-the-result-panes-faults-right)).
+- **Not verified:** scroll bars as a real Windows Chrome, Safari or Firefox draws them (headless
+  Chrome draws a classic 15-pixel bar); the phone's sheet, which the task did not ask for; the other
+  three palettes.
 
 ## Tasks
 
@@ -48,6 +63,17 @@ without satellite pictures, at 1280, 1440 and 1920 pixels wide in light and dark
 listed under this task with an id (LP-1, LP-2, …), what goes wrong for a person and its picture in
 this folder; and the owner has confirmed the list in chat.
 **Blocked by** nothing.
+
+The faults found (2026-11-22, a build of `779f77f`, pictures in [`pictures/`](pictures/), named
+`before-<width>-<theme>[-pictures]`):
+
+| Id | What goes wrong for a person | Picture |
+| --- | --- | --- |
+| LP-1 | The satellite pictures are squeezed into half the pane, 73 to 104 pixels wide, so nothing in them can be made out; their captions wrap into narrow columns and "Sentinel-2" breaks over two lines. | [1440, light](pictures/before-1440-light-pictures.webp) |
+| LP-2 | The scroll bar runs the pane's whole height, from the rounded top corner beside the close button to the bottom corner, hard against the pane's edge and the boxes. | [1280, light](pictures/before-1280-light.webp) |
+| LP-3 | Scrolled, the result passes under the close button and is cut at the pane's top edge: no row of its own holds the close button. | [1440, dark](pictures/before-1440-dark-pictures.webp) |
+| LP-4 | The scroll bar appears only once the result outgrows the pane, so everything in it narrows and shifts sideways by 15 pixels when the pictures open (87 to 83 pixels at 1440). | [1440, light](pictures/before-1440-light-pictures.webp) |
+| LP-5 | At 1280 "Show satellite pictures" is taller than its words, which sit at its top edge, and it does not match "Print evidence sheet" beside it. | [1280, light](pictures/before-1280-light.webp) |
 
 ### 2. The footer without its i button
 
