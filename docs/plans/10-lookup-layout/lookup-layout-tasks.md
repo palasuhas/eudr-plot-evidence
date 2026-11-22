@@ -20,7 +20,7 @@ merged into the plan branch.
 | --- | --- | --- | --- |
 | 1 | Pictures of the result pane's faults | done, not merged into main (on `plan/lookup-layout`) | Q1 answered without you; scroll bars as headless Chrome draws them |
 | 2 | The footer without its i button | done, not merged into main (on `plan/lookup-layout`) | the footer at 390 measured at 400; signed in not seen |
-| 3 | The map's credit folds after 3 seconds | not started | — |
+| 3 | The map's credit folds after 3 seconds | done, not merged into main (on `plan/lookup-layout`) | Q2 answered without you: 3 s, where OSM names 5 s |
 | 4 | The circle on a phone, and Clear | not started | — |
 | 5 | The outline drawn with Terra Draw | blocked by 4 | — |
 | 6 | Two toggles | blocked by 5 | — |
@@ -62,6 +62,27 @@ of the task branch.
 
 - **Not verified:** the footer at 390 wide (the check runs at 400); signed in, where Sign in goes;
   any browser but headless Chrome.
+
+### Task 3: The map's credit folds after 3 seconds
+
+Landed 2026-11-22 on `plan/lookup-layout`. `PlotMap.tsx` folds the credit 3 seconds after the map
+loads (`CREDIT_OPEN_MS`); MapLibre already folds it at the first drag; a press on its i button stops
+the timer, so a credit the person opened stays open. The new `scripts/credit-browser.mjs` shows it
+open a second after the map appears, folded by itself about 3.7 seconds after it opened (the timer
+starts at the map's load), still open 4 seconds after the i button, and folded by a drag half a
+second in. It passed on a local production build of the task branch.
+
+**What OpenStreetMap's guidelines allow.** The OSM Foundation's attribution guidelines (adopted
+2021-06-25, read 2026-11-22), under *Interactive maps*, let a credit fold "automatically on map
+interaction such as panning, clicking, or zooming" or "automatically after five seconds", provided
+it can still be found, for example behind an "(i)" button. Under *Attribution text* the text must be
+readable for "the amount of time that it is visible". They name no shorter time and do not forbid 3
+seconds, so the owner's choice was built
+([Q2](lookup-layout-questions.md#q2-task-3-may-the-maps-credit-fold-after-3-seconds)). Raising it to
+5 seconds is one number.
+
+- **Not verified:** a real mouse, touch or phone; the credit's keyboard ring after folding; whether
+  OSM would read 3 seconds as readable enough.
 
 ## Tasks
 

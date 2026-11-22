@@ -29,3 +29,24 @@ fixed. Is it the right list?
 **Why.** Every fault on the list is one a person would meet, the owner asked for the rest ("etc"),
 and each fix is small and undone by reverting task 11. Waiting would hold task 11 past the
 presentation.
+
+## Q2. Task 3: may the map's credit fold after 3 seconds?
+
+**The question.** The owner chose to fold the map's credit 3 seconds after the map loads (P10D-11).
+The OpenStreetMap Foundation's attribution guidelines, read on 2026-11-22, say a credit may fold
+"automatically after five seconds" or on the first pan, click or zoom, and that a folded credit
+must still be findable, for example behind an "(i)" button. They name no shorter time, and say the
+text must be readable for the time it is shown. They do not forbid 3 seconds. Which time?
+
+**The options.**
+
+1. **3 seconds, as the owner chose** *(Recommended)*. The guidelines do not forbid it; the time is
+   one number in `PlotMap.tsx`, so the owner can raise it to 5 in a line.
+2. **5 seconds**, the one time the guidelines name. Safer against their wording, but not what the
+   owner chose.
+3. **Leave the credit open**, as today, until the owner decides.
+
+**Taken:** 1.
+
+**Why.** It does what the owner chose and the guidelines' text allows it. The doubt is recorded in
+task 3's note so the owner can decide on 5 seconds with the facts in hand.
