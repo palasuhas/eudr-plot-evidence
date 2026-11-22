@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-22._
+_Updated 2026-11-23._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only. Its history up to 2026-11-19, run by run,
@@ -8,7 +8,11 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
-- **Plan 10 written, not started** ([`plans/10-lookup-layout/`](plans/10-lookup-layout/lookup-layout.md), 2026-11-22). The owner's nine points on the lookup and two circle faults, with thirteen choices made in the question panel: one layout with the result on the right, the chat behind "Ask about this plot" and stacked under it, Expand to half the screen, the outline drawn with Terra Draw, two drawing toggles, a ghost-cursor guide, the footer's i button gone and the map credit folding after 3 seconds. Approved by the owner the same day, who asked for it to be built before the presentation by an unattended run in a new session.
+- **Plan 10 built, waiting on the owner's merge** ([PR #42](https://github.com/palasuhas/eudr-plot-evidence/pull/42), from `plan/lookup-layout`, 2026-11-22 and 23; [`plans/10-lookup-layout/`](plans/10-lookup-layout/lookup-layout.md)). Built in an unattended run across two sessions (drawing and panes), all fifteen tasks: one layout with the result on the right; the chat behind "Ask about this plot", stacked under the result; Expand to half the screen; the result pane's faults fixed; outlines drawn with Terra Draw as map tools draw them; two drawing switches; a ghost-cursor guide; the circle drawing by tap on a phone and cleared by Clear; the footer's i button gone; the map credit folding after 3 seconds; and, asked for during the run, 36-pixel square controls under a finger, Finish boundary below the map, and page transitions. The decision is in [`screens.md`](decisions/screens.md#the-lookups-panes-drawing-and-guide).
+  - **Questions answered without the owner**, each with its options and reason, in [the questions file](plans/10-lookup-layout/lookup-layout-questions.md) (Q1 to Q9 and Q20 onward), for the owner to review. Among them: 3 seconds for the credit where OpenStreetMap names 5 (Q2), and the chat button's colours (Q20).
+  - **Reviewed** five times: the drawing track twice while it was built, then the whole plan by a diff review, `/code-review` and the Next.js and Vercel security scans (nothing in scope). The real findings are fixed; what was left and why is in task 12's note.
+  - **Checked** on a local production build of the plan branch: 332 automated checks, lint, the type check, the build and 24 browser checks, `map` with live lookups. `palettes` and `lookup-head` fail exactly as on a fresh build of `main`, so they are older than plan 10; `motion` failed once and passed on a rerun.
+  - **Not verified:** a real phone, tablet or mouse; Safari and Firefox; a screen reader; anything signed in; whether the guide helps a first-time user; the PR's Vercel preview and the live site. Two older faults are named for a follow-up: a chat Explain cut off by leaving the page stays "Asking…", and a phone sheet left open after its sign-in link (not seen).
 
 - **Focus rings for the keyboard only merged** ([PR #40](https://github.com/palasuhas/eudr-plot-evidence/pull/40), `55a68ce`, and its check's follow-up [PR #41](https://github.com/palasuhas/eudr-plot-evidence/pull/41), `3694521`, 2026-11-21; GitHub's status, Vercel's included, reads success on both). Asked for by the owner after the lookup's radius field drew an outer ring when clicked: across the app an outer focus ring now shows only while the keyboard is in use, and a clicked text field keeps its own accent edge (owner's choice). The decision is in [`screens.md`](decisions/screens.md).
   - **Reviewed before merging** by a fresh session (ids FR- for the build, PR40- for the review): a diff review, `/code-review` and the Next.js and Vercel scans, which found nothing in scope. PR #41 makes `scripts/interface-browser.mjs` count a text box's keyboard ring when it is drawn on the frame around the box; its own review fixed three wording points.
