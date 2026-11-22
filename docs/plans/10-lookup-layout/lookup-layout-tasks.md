@@ -1,0 +1,170 @@
+# Plan 10: the lookup's panes, drawing and guide, tasks
+
+*Written 2026-11-22. Plan: [`lookup-layout.md`](lookup-layout.md). The argument for every choice
+below is there.*
+
+**Purpose.** These are the steps that give the lookup's map, result and chat each their own place,
+make drawing work the way map tools do, and guide a person who hesitates while drawing.
+
+**Summary.** Written 2026-11-22, not yet approved; nothing started. To be built before the
+presentation on 24 November (P10D-1), in two tracks that can run in separate sessions: drawing
+(tasks 4 to 7) and panes (tasks 8 to 11).
+
+**Branches.** `plan/lookup-layout` off `main`. Each task is `task/lookup-layout/<n>-<slug>` off
+the plan branch, merged back when its *done when* line is true. At the start of each task, `main` is
+merged into the plan branch.
+
+## Progress
+
+| # | Task | Status | Not verified |
+| --- | --- | --- | --- |
+| 1 | Pictures of the result pane's faults | not started | — |
+| 2 | The footer without its i button | not started | — |
+| 3 | The map's credit folds after 3 seconds | not started | — |
+| 4 | The circle on a phone, and Clear | not started | — |
+| 5 | The outline drawn with Terra Draw | blocked by 4 | — |
+| 6 | Two toggles | blocked by 5 | — |
+| 7 | The drawing guide | blocked by 5, 6 | — |
+| 8 | One layout: map in the middle, result on the right | not started | — |
+| 9 | The chat behind its button | blocked by 8 | — |
+| 10 | Expand to half the screen | blocked by 8 | — |
+| 11 | The result pane's faults fixed | blocked by 1, 8, 9, 10 | — |
+| 12 | Checks, reviews and the pull request | blocked by 1 to 11 | — |
+
+## Progress notes
+
+None yet.
+
+## Tasks
+
+### 1. Pictures of the result pane's faults
+
+The owner named the close button, the scroll bar and the squeezed satellite pictures, with "etc".
+This task finds the rest and records each before anything moves.
+
+**Done when** a local production build of `main`, given a made-up plot answer (as
+`scripts/plot-pane-browser.mjs` does), has been photographed with a plot result open, with and
+without satellite pictures, at 1280, 1440 and 1920 pixels wide in light and dark; each fault is
+listed under this task with an id (LP-1, LP-2, …), what goes wrong for a person and its picture in
+this folder; and the owner has confirmed the list in chat.
+**Blocked by** nothing.
+
+### 2. The footer without its i button
+
+**Done when** `src/components/AppFooter.tsx` no longer renders the "About this app" `Note`; no
+browser check looks for it; and the footer at 390 and 1440 pixels wide shows the lock, its line,
+Sign in when signed out, and Privacy, nothing else.
+**Blocked by** nothing.
+
+### 3. The map's credit folds after 3 seconds
+
+**Done when** the OSM Foundation's attribution guidelines have been read and what they allow is
+written in this task's note (the plan's first open question), and the owner told if they forbid it;
+the map's credit is open when the map loads and folded 3 seconds later (P10D-11), or sooner on the
+first drag, as MapLibre already does; the i button opens it again and the timer does not fold it
+after that; and one browser check shows all three, beside the credit open before 3 seconds.
+**Blocked by** nothing.
+
+### 4. The circle on a phone, and Clear
+
+Reported by the owner on 2026-11-22: drawing a circle does not work on a phone, and on a desktop a
+circle stays on the map after Clear.
+
+**Done when** the cause of each is found and written in this task's note before it is fixed (the
+plan's guess about touch is tested, not assumed); a circle can be drawn by tapping on a phone-sized
+touch screen and by clicking on a desktop, and is then looked up; Clear removes a finished circle,
+a circle half drawn, and an outline, and "Boundary ready" and Look up go with them; and a browser
+check covers the circle drawn by touch and by mouse and Clear removing it, beside Clear on an
+outline still working.
+**Blocked by** nothing.
+
+### 5. The outline drawn with Terra Draw
+
+**Done when** `PlotMap.tsx` draws outlines with Terra Draw's polygon mode, and its own click
+handler and `draft` layers are gone; a line stretches from the last corner to the cursor; the first
+corner is highlighted when a click would close the shape; a click on the first corner, a
+double-click or Enter finishes, and a double-click no longer zooms in while an outline is open;
+Backspace and Ctrl+Z remove the last corner, and Escape drops the outline; a dragged corner can be
+moved while drawing; a new corner snaps to the shape's own corners; dragging still pans the map;
+the corner count, Finish boundary, Undo and the reopen after finishing read from Terra Draw; the
+circle tool still works as task 4 left it; a shape refused as invalid still shows its message; the
+MapLibre and Terra Draw entry in `docs/decisions/code.md` notes that the outline now uses Terra
+Draw; and `map-browser`, `shell-browser`, `rail-return-browser` and `lookup-views-browser` pass
+against the new drawing.
+**Blocked by** 4.
+
+### 6. Two toggles
+
+**Done when** the drawing strip shows two switches, [Hand | Pointer] and [Outline | Circle], then
+Undo and Clear; exactly one tool is chosen across both; finishing a shape chooses Pointer (P10D-8);
+Circle and Pointer cannot be chosen while an outline is half drawn; each glyph keeps its tooltip
+and its spoken name; the hint line names the chosen tool; and the strip fits at 768, 1024 and 1440
+pixels wide and on a phone.
+**Blocked by** 5.
+
+### 7. The drawing guide
+
+**Done when** under Draw on map, with no click for 6 seconds before the first corner or 8 seconds
+between corners (P10D-10), a see-through ghost cursor plays the next step on the map: a click for
+the first corner, a dashed line growing from the last corner for the next, the first corner pulsing
+once three corners are placed, and for a circle a click at the centre and a ring growing out; each
+play ends within 5 seconds, fades, and leaves a line of text; moving or zooming the map restarts the
+wait; any press, key or wheel stops it at once; it never takes a click; it shows at most twice per
+step and stops for a tool once one shape is finished with it, for the rest of the visit; the same
+words are said once to the page's hidden status line; under reduced motion it is a still picture
+with the text; there is none under Hand or Pointer or once the shape is finished; and a browser
+check shows it appearing after the wait, not appearing before it, and leaving on a click.
+**Blocked by** 5, 6.
+
+### 8. One layout: map in the middle, result on the right
+
+**Done when** on a desktop the lookup has one arrangement, the map in the middle and the result in
+a pane on its right (P10D-3); the Wide map layout, its switch, `VIEWS` and the `data-lookup-view`
+rules are gone from `Workspace.tsx` and `LookupWorkspace.module.css`; the start page and its glide
+still work; the browser checks that chose a layout no longer do; and the page fits at 768, 1024,
+1440 and 1920 pixels wide.
+**Blocked by** nothing.
+
+### 9. The chat behind its button
+
+**Done when** with a plot result open, the chat shows only as an "Ask about this plot" button at
+the foot of the result pane (P10D-2); pressed, it opens under the result in the same column, about
+60/40 (P10D-6), each part scrolling on its own and the typing box always in view; the panel has a
+header with its title and a close button, an empty screen with one or two "Try asking" questions,
+the conversation and the typing box, and no history, new-chat or usage bar (P10D-4); closing and
+reopening keeps the conversation while the plot is open; an AI explanation keeps its AI-generated
+label; on a phone the same button opens the chat inside the result's sheet (P10D-12); the button's
+colours were chosen by the owner from pictures in chat (the plan's second open question); and a
+browser check covers closed by default, opening, the stacked layout and closing.
+**Blocked by** 8.
+
+### 10. Expand to half the screen
+
+**Done when** a glyph beside the result's close button widens the right column to half the page
+and folds the sidebar, and pressing it again shrinks it and opens the sidebar again unless the
+person had folded it before (P10D-5, P10D-13); pressing Satellite pictures expands the pane too;
+the sidebar's fold state is shared, not local to `Rail.tsx`; the glyph says Expand or Shrink to a
+screen reader and is pressed state; how the open chat behaves when expanded was asked of the owner
+(the plan's third open question) and built that way; there is no Expand on a phone; and a browser
+check covers expand, shrink and the sidebar returning, beside a sidebar folded by hand staying
+folded.
+**Blocked by** 8.
+
+### 11. The result pane's faults fixed
+
+**Done when** every fault listed in task 1 is fixed or struck by the owner, each with a new picture
+at the same width and theme beside the old one; the close button no longer covers the result's
+heading; the scroll bar sits clear of the content; the satellite pictures show at a readable size in
+the normal and the expanded pane; and `plot-pane-browser` passes.
+**Blocked by** 1, 8, 9, 10.
+
+### 12. Checks, reviews and the pull request
+
+**Done when** `npm test`, lint, the type check and the build pass on the plan branch; every browser
+check this plan touched passes on a fresh local production build, its commit named; the diff review,
+`/code-review` and the Next.js and Vercel security scans have run and their findings are fixed or
+decided by the owner; `docs/decisions/screens.md` holds the plan's decisions; the pull request from
+`plan/lookup-layout` to `main` is open with what was not verified; and the owner has said in chat
+whether to merge.
+**Blocked by** 1 to 11.
+**This one is the user's** at its last step: the merge.
