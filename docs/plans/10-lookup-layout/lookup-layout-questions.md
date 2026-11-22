@@ -73,3 +73,36 @@ for at least 24. How tall, and on which pages?
 with room to spare, and is two lines of style to undo. Whether the other pages should follow is the
 owner's to decide.
 
+## Q4. Task 4: should Clear also take the forest layer off the map?
+
+**The question.** Since task 4, Clear takes the looked-up outline and its area tag off the map,
+while the result stays in the pane. The JRC forest-cover layer, its little legend and its credit are
+drawn with that outline, so they go too. The diff review (LL-R1) asked whether they should.
+
+**The options.**
+
+1. **Yes, they go with the outline** *(Recommended)*. The layer is drawn for the plot looked up; with
+   that plot's outline cleared, the map shows only what is drawn now. The next lookup brings it back.
+2. **No, keep the forest layer after Clear**, though its outline is gone.
+
+**Taken:** 1.
+
+**Why.** The layer belongs to the outline, and option 1 is what task 4 built, so nothing changes.
+
+## Q5. Task 14: does Look up move below the map with Finish boundary?
+
+**The question.** The owner asked in chat for Finish boundary to move below the map, centred. Under
+Draw on map, Finish boundary and Look up share one place: once an outline or circle is finished,
+Look up takes Finish boundary's place. Does Look up move with it?
+
+**The options.**
+
+1. **Yes, the one place moves** *(Recommended)*. Finish boundary and the Look up that follows it sit
+   below the map, centred, so the next step is always in the same spot.
+2. **Only Finish boundary moves**, and Look up stays above the map, at the right.
+
+**Taken:** 1.
+
+**Why.** The two are one step after the other in one place; splitting them would make the button
+jump from below the map to above it the moment the shape is finished.
+

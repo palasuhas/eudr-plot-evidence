@@ -22,15 +22,16 @@ merged into the plan branch.
 | 2 | The footer without its i button | done, not merged into main (on `plan/lookup-layout`) | the footer at 390 measured at 400; signed in not seen |
 | 3 | The map's credit folds after 3 seconds | done, not merged into main (on `plan/lookup-layout`) | Q2 answered without you: 3 s, where OSM names 5 s |
 | 4 | The circle on a phone, and Clear | done, not merged into main (on `plan/lookup-layout`) | a real phone; the check not run against the old build |
-| 5 | The outline drawn with Terra Draw | blocked by 4 | — |
+| 5 | The outline drawn with Terra Draw | done, not merged into main (on `plan/lookup-layout`) | snapping not checked; a real mouse, touch screen or Safari |
 | 6 | Two toggles | blocked by 5 | — |
 | 7 | The drawing guide | blocked by 5, 6 | — |
 | 8 | One layout: map in the middle, result on the right | not started | — |
 | 9 | The chat behind its button | blocked by 8 | — |
 | 10 | Expand to half the screen | blocked by 8 | — |
 | 11 | The result pane's faults fixed | blocked by 1, 8, 9, 10 | — |
-| 12 | Checks, reviews and the pull request | blocked by 1 to 11, 13 | — |
+| 12 | Checks, reviews and the pull request | blocked by 1 to 11, 13, 14 | — |
 | 13 | Shorter, square controls and buttons | done, not merged into main (on `plan/lookup-layout`) | Q3 answered without you; a real phone |
+| 14 | Finish boundary below the map, centred | blocked by 8 | — |
 
 ## Progress notes
 
@@ -111,6 +112,62 @@ production build of the task branch, with made-up answers for the lookups.
 
 - **Not verified:** a real phone or a real mouse; the check was not run against the build before
   the fix (the faults were seen there by a probe, not by this check); Safari's touch events.
+
+### Task 5: The outline drawn with Terra Draw
+
+Landed 2026-11-22 on `plan/lookup-layout`. `PlotMap.tsx` draws outlines with Terra Draw's polygon
+mode, in a subclass `OutlineMode`; its own click handler and `draft` layers are gone, and
+`PlotLookup.tsx` keeps a corner count read from Terra Draw instead of its own corner list. What
+Terra Draw does itself: the line from the last corner to the cursor, the closing corners marked once
+three are placed, a click on the first or the last corner to finish (so a double-click on a new
+corner finishes), Enter to finish, Escape to drop, and its undo. What `OutlineMode` adds, through
+Terra Draw's private parts (pinned to 1.39 by the lockfile; noted in `docs/decisions/code.md`):
+dragging a placed corner while the outline is open, Finish boundary, and Undo after finishing,
+which opens the outline again without the corner placed last. Terra Draw rewinds an outline's ring
+as it is drawn, so the order the corners were placed is kept from the clicks. Backspace and Ctrl+Z
+take back a corner; snapping to the outline's own corners is on; an outline crossing itself is
+refused at the finish with the old message. Terra Draw holds double-click zoom off while a drawing
+mode runs and lets it back the moment that mode stops, which a finished outline does at once, so
+zoom is held off 400 ms more and the double-click that finished an outline no longer zooms in. The
+hand tool keeps an outline left open, with clicks switched off. The note "How to draw" and the hint
+line name the new ways to finish and undo.
+
+Folded in from the diff review of tasks 1 to 4 and 13 (ids LL-R1 to LL-R16, run 2026-11-22 by a
+fresh reviewer that read the branch's files but could not run git): LL-R2, a page left with a
+circle half drawn kept Clear pressable on return, fixed by telling the page nothing is drawn when
+the map is torn down; LL-R3 and LL-R4, the credit check now closes and reopens the credit inside the
+first 3 seconds and fails a fold after 5; LL-R5, one "change" listener that copies only the shape
+that changed; LL-R6, the credit timer in the map's one load handler; LL-R7, two touch sizes that
+repeated the defaults removed; LL-R8, the phone check's message says mouse only. LL-R1 (Clear also
+hides the forest layer drawn with the looked-up outline) is
+[Q4](lookup-layout-questions.md#q4-task-4-should-clear-also-take-the-forest-layer-off-the-map).
+LL-R9 (older duplicated fixtures in `phone-browser.mjs`) was left; LL-R10 to LL-R16 were checked and
+need nothing.
+
+The new `scripts/outline-browser.mjs` draws with real mouse and key presses: corners count up,
+Backspace and Ctrl+Z each take one back, Enter finishes, Look up sends the four corners closed, a
+double-click finishes without zooming (the same box gives the same outline, 1141 pixels both ways),
+Escape drops an outline, a corner dragged while drawing moves, a drag elsewhere pans and keeps the
+corners, Undo after finishing reopens at three corners, and a crossing outline is refused with its
+message. The shared pixel counting moved to `scripts/map-pixels.mjs`. These passed on a local
+production build of the task branch: `outline`, `circle`, `credit`, `touch-size`, `rail-return`,
+`lookup-views`, `map` (with a live lookup of the drawn plot, 17.7 hectares) and `shell`.
+
+What the checks found on the way, each fixed: the corner count lagged one behind (Terra Draw
+reports a change before it moves its own counter, so the count is read from the changed shape); a
+finished outline's double-click still zoomed (Terra Draw lets zoom back when its mode stops, so it
+is held off 400 ms); Undo reopened the wrong corners (the ring is rewound, so the placed order is
+kept, and kept apart for the finished outline so a new outline begun and dropped does not overwrite
+it); Undo used to delete the finished outline, where before it stayed until the reopened one was
+finished and Escape gave it back, which is restored; Terra Draw's own snapping reached other shapes,
+so it now snaps only to the open outline's own corners, within 8 pixels; and with the credit check
+made stricter (LL-R3), a credit opened before the map had loaded still folded, now fixed with a flag
+the timer reads. `map-browser.mjs` now finds the reshaped corners by place rather than by their
+order in the ring, which Terra Draw winds its own way; it checks the same two moves.
+
+- **Not verified:** snapping to the outline's own corners (set, not checked); a real mouse, a touch
+  screen drawing an outline, Safari and Firefox; how a dragged corner behaves after Undo takes the
+  drag back (the reopened order falls back to the ring's own when the two disagree).
 
 ### Task 13: Shorter, square controls and buttons
 
@@ -288,6 +345,19 @@ browser check measures them at 390 and 768 pixels wide under touch.
 **Blocked by** nothing. Built before task 5, on today's strip, so it ships even if the drawing track
 does not; task 6 keeps its sizes.
 
+### 14. Finish boundary below the map, centred
+
+Asked for by the owner in chat on 2026-11-22, during the run: "when in map view, move the finish
+boundary button below the map center aligned."
+
+**Done when** under Draw on map the Finish boundary button sits below the map, centred under it,
+and the Look up that takes its place once an outline or circle is finished sits there too
+([Q5](lookup-layout-questions.md#q5-task-14-does-look-up-move-below-the-map-with-finish-boundary));
+the corner count and the hint line stay above the map; the button keeps its keyboard ring clear of
+the map's frame; it fits at 768, 1024, 1440 and 1920 wide and on a phone; and a browser check
+measures it centred under the map.
+**Blocked by** 8, which rebuilds the layout round the map.
+
 ### 12. Checks, reviews and the pull request
 
 **Done when** `npm test`, lint, the type check and the build pass on the plan branch; every browser
@@ -296,5 +366,5 @@ check this plan touched passes on a fresh local production build, its commit nam
 decided by the owner; `docs/decisions/screens.md` holds the plan's decisions; the pull request from
 `plan/lookup-layout` to `main` is open with what was not verified; and the owner has said in chat
 whether to merge.
-**Blocked by** 1 to 11, 13.
+**Blocked by** 1 to 11, 13, 14.
 **This one is the user's** at its last step: the merge.
