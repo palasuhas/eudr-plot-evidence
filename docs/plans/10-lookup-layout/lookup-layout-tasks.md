@@ -25,13 +25,13 @@ merged into the plan branch.
 | 5 | The outline drawn with Terra Draw | done, not merged into main (on `plan/lookup-layout`) | snapping not checked; a real mouse, touch screen or Safari |
 | 6 | Two toggles | done, not merged into main (on `plan/lookup-layout`) | a real phone; screen-reader wording of the two groups |
 | 7 | The drawing guide | blocked by 5, 6 | — |
-| 8 | One layout: map in the middle, result on the right | not started | — |
+| 8 | One layout: map in the middle, result on the right | done, not merged into main (on `plan/lookup-layout`) | widths between 768, 1024, 1440 and 1920; the title's wider clearance (T8R-3) |
 | 9 | The chat behind its button | blocked by 8 | — |
 | 10 | Expand to half the screen | blocked by 8 | — |
 | 11 | The result pane's faults fixed | blocked by 1, 8, 9, 10 | — |
 | 12 | Checks, reviews and the pull request | blocked by 1 to 11, 13, 14 | — |
 | 13 | Shorter, square controls and buttons | done, not merged into main (on `plan/lookup-layout`) | Q3 answered without you; a real phone |
-| 14 | Finish boundary below the map, centred | blocked by 8 | — |
+| 14 | Finish boundary below the map, centred | done, not merged into main (on `plan/lookup-layout`) | Q5 answered without you; a real phone |
 
 ## Progress notes
 
@@ -224,6 +224,71 @@ a local production build of the task branch.
 
 - **Not verified:** a real phone or tablet; the chat's buttons under a finger (the chat was closed
   in the check, and task 9 rebuilds it); the other three palettes.
+
+### Task 8: One layout: map in the middle, result on the right
+
+Built 2026-11-22 on `task/lookup-layout/8-one-layout`, off `plan/lookup-layout` at `7144176`, in a
+session of its own beside the drawing track; pushed, not merged (the session running the plan merges
+it). On a desktop the lookup now has one arrangement, the map in the middle and the result's pane
+on its right (P10D-3). Gone: the Wide map layout, its switch and `VIEWS` in `Workspace.tsx`, every
+`data-lookup-view` rule in `LookupWorkspace.module.css` (the sidebar layout's rules now apply
+always), the top navigation only Wide map showed (`Rail.tsx`, `globals.css`, `palettes.css` and its
+mirror in `contrast.test.mjs`), and the two layout icons. The start page and its glide are
+unchanged.
+
+The browser checks that chose a layout no longer do: `lookup-views-browser.mjs` now asserts there is
+no layout switch, attribute or top navigation, and that the page fits at 768 (the tablet's grid),
+1024, 1440 and 1920 (the desktop's): the result beside the map, the map at least 200 pixels wide,
+the drawing tools clear of the way switch (beside it from 1024) and nothing wider than the window.
+`shell-browser.mjs` lost its Wide map step and `focus-ring-browser.mjs` its layout switch.
+
+**Review.** `tc-diff-reviewer` read the diff. Changing `.workspace[data-lookup-view="sidebar"] …`
+selectors to `main.workspace …` lowers their weight; it checked every one against the rules it
+competes with and found none that now loses (the one that did, the drawing strip, had already been
+given `:not([data-start])`). Fixed from its findings: the heading's `position` rules, which only
+placed the removed switch (T8R-4); the focus-ring check's header still naming the switch (T8R-5);
+the fit check now wants the tools beside the way switch from 1024 (T8R-6) and names 768 as the
+tablet's grid (T8R-7). Not changed: the title's 12rem clearance on its right, sized for the switch
+and the theme switch together (T8R-3), so a long title wraps a little early; a one-number change.
+
+**Checked,** by Claude, on local production builds in a sealed headless Chrome (ports 32xx and
+94xx). `npm test` (327), the type check, lint and the build passed. On a build of `534459a`:
+`lookup-views`, `shell`, `focus-ring`, `touch-size`, `circle`, `lookup-start`, `rail-return`,
+`responsive`, `icon-align`, `motion`, `map` and `credit` passed. After the review's fixes, on a
+build of `23cd0b9`: `lookup-views`, `shell`, `focus-ring`, `icon-align`, `lookup-start` and
+`touch-size` passed again.
+
+**Failing before and after, not this task's:** `plot-pane` and `lookup-head` both stop at "drawing
+tools off centre … at 1440px", and `palettes` at "moss light selected link"; each fails the same way
+on a build of `plan/lookup-layout` at `7144176`. The first two still expect the tools centred,
+which the owner replaced on 2026-11-21 with the tools at the strip's right end; task 11 makes
+`plot-pane` pass. `interface-browser` was not run: it needs a database.
+
+- **Not verified:** the page at widths between the four measured; a real browser other than
+  headless Chrome; the other three palettes; the title's wrap with the 12rem clearance (T8R-3);
+  `docs/decisions/screens.md` still describes the Wide map layout (task 12 writes the plan's
+  decisions there).
+
+
+### Task 14: Finish boundary below the map, centred
+
+Added at the owner's request in chat on 2026-11-22 and landed the same day on `plan/lookup-layout`,
+on top of task 8's layout. Under Draw on map the drawing's one button sits in a row of its own below
+the map, centred under it: Finish boundary, and the Look up that takes its place once an outline or
+circle is finished
+([Q5](lookup-layout-questions.md#q5-task-14-does-look-up-move-below-the-map-with-finish-boundary)).
+The corner count and the hint stay above the map; the button now comes after the map for the
+keyboard and a screen reader, as the next step after drawing. The row keeps 6 pixels round the
+button for its keyboard ring. Pictures: [1440](pictures/task-14-finish-below-1440.webp) and
+[390 under touch](pictures/task-14-finish-below-390.webp).
+
+The new `scripts/finish-place-browser.mjs` measures it at 390 under touch and at 768, 1024, 1440 and
+1920: below the map, its middle 0 pixels from the map's, 6.4 pixels of room, the count above; and
+once a circle is finished, Look up in the same place. It passed on a local production build of the
+task branch, with `shell`, `touch-size` and `outline` beside it.
+
+- **Not verified:** a real phone; a very short window, where the row below the map takes height
+  from the map.
 
 ## Tasks
 
