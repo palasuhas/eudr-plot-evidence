@@ -127,6 +127,8 @@ still work; the browser checks that chose a layout no longer do; and the page fi
 
 ### 9. The chat behind its button
 
+Odyss's chat, as the owner shared it, is in [`odyss/`](odyss/).
+
 **Done when** with a plot result open, the chat shows only as an "Ask about this plot" button at
 the foot of the result pane (P10D-2); pressed, it opens under the result in the same column, about
 60/40 (P10D-6), each part scrolling on its own and the typing box always in view; the panel has a

@@ -38,7 +38,11 @@ map and CAD tools do, and a quiet guide that shows on the map only when someone 
 
 The nine points were asked for in chat on 2026-11-22, and the two circle faults reported there the
 same day, with Odyss's results page as the picture of
-the chat button and its panel. The answers below were given in the question panel the same day,
+the chat button and its panel. The owner's four screenshots of it are kept in [`odyss/`](odyss/):
+[the closed chat and its button](odyss/1-chat-closed-button.webp),
+[the empty chat with "Try asking"](odyss/2-chat-empty.webp),
+[an answer with its source buttons](odyss/3-chat-answer.webp) and
+[a source opened from an answer](odyss/4-chat-source-popup.webp). The answers below were given in the question panel the same day,
 after two research briefings (summarised under *Why these choices*). Everything else in the plan is
 a proposal.
 
