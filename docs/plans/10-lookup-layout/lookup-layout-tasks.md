@@ -23,7 +23,7 @@ merged into the plan branch.
 | 3 | The map's credit folds after 3 seconds | done, not merged into main (on `plan/lookup-layout`) | Q2 answered without you: 3 s, where OSM names 5 s |
 | 4 | The circle on a phone, and Clear | done, not merged into main (on `plan/lookup-layout`) | a real phone; the check not run against the old build |
 | 5 | The outline drawn with Terra Draw | done, not merged into main (on `plan/lookup-layout`) | snapping not checked; a real mouse, touch screen or Safari |
-| 6 | Two toggles | blocked by 5 | — |
+| 6 | Two toggles | done, not merged into main (on `plan/lookup-layout`) | a real phone; screen-reader wording of the two groups |
 | 7 | The drawing guide | blocked by 5, 6 | — |
 | 8 | One layout: map in the middle, result on the right | not started | — |
 | 9 | The chat behind its button | blocked by 8 | — |
@@ -168,6 +168,35 @@ order in the ring, which Terra Draw winds its own way; it checks the same two mo
 - **Not verified:** snapping to the outline's own corners (set, not checked); a real mouse, a touch
   screen drawing an outline, Safari and Firefox; how a dragged corner behaves after Undo takes the
   drag back (the reopened order falls back to the ring's own when the two disagree).
+
+### Task 6: Two toggles
+
+Landed 2026-11-22 on `plan/lookup-layout`. The drawing strip shows two switches, [Hand | Pointer]
+("What the mouse does") and [Outline | Circle] ("What to draw"), each a group read out by that name,
+then Undo, Clear and the note "How to draw", which the task did not ask to remove. One tool is
+chosen across both. A finished outline or circle chooses the pointer and selects the shape, so it
+can be reshaped at once (P10D-8). Circle and Pointer stay greyed out while an outline is open; the
+hand is not, since under it an open outline stays and only its clicks stop. Each glyph keeps its
+tooltip and its spoken name, and the hint line now starts with the chosen tool's name ("Outline:",
+"Circle:", "Hand:", "Pointer:"). Pictures: [1440](pictures/task-6-toggles-1440.webp) and
+[390 under touch](pictures/task-6-toggles-390.webp).
+
+Choosing the pointer at once showed that Terra Draw draws a picked-up shape in its own blue, so the
+selected shape and its handles now take the plot's colour in every palette. The map's region gains
+`data-map-ready` once the drawing tool listens, which the outline and circle checks wait for: a run
+had clicked before the map loaded and lost the clicks.
+
+`shell-browser.mjs` now checks the two groups and their order, one tool chosen, and the hint naming
+the chosen tool at 320, 390, 694, 768, 900, 1024 and 1440 wide, on one row with every control at
+its size; `outline-browser.mjs` checks Circle and Pointer greyed out while an outline is open and
+the pointer chosen when it is finished; `map-browser.mjs` expects the pointer's hint after
+finishing, and no longer clicks inside the finished triangle to select it, since it is picked up
+already and a click there now lands on a middle handle and adds a corner. Passed on a local
+production build of the task branch: `shell`, `outline`, `circle`, `map` (with its live lookup),
+and, before the selection colours, `touch-size` and `rail-return`.
+
+- **Not verified:** a real phone or tablet; how a screen reader announces the two groups;
+  `touch-size` and `rail-return` were not rerun after the selection colours (a style change only).
 
 ### Task 13: Shorter, square controls and buttons
 
