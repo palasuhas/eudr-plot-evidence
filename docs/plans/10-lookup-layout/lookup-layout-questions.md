@@ -106,3 +106,54 @@ Look up takes Finish boundary's place. Does Look up move with it?
 **Why.** The two are one step after the other in one place; splitting them would make the button
 jump from below the map to above it the moment the shape is finished.
 
+## Q6. Task 7: when is the guide said to a screen reader?
+
+**The question.** The plan says the guide's words go once to the page's hidden status line, which a
+screen reader reads. The review (DR-8) found they were said after a few seconds idle wherever the
+focus was, though the guide is about clicking the map. When should they be said?
+
+**The options.**
+
+1. **Only while the map has the focus** *(Recommended)*. A screen-reader user who has moved into the
+   map hears the step; one reading the rest of the page is not interrupted.
+2. **Always**, as the plan's line reads, wherever the focus is.
+
+**Taken:** 1.
+
+**Why.** The words describe a click on the map; said elsewhere they interrupt someone doing
+something else. It is one condition to remove if the owner wants option 2.
+
+## Q7. Task 5: should Undo hide the finished outline while it is reopened?
+
+**The question.** Undo on a finished outline opens a copy without its last corner, and the finished
+outline stays under it until the copy is finished, so Escape can give it back. The review (DR-3,
+DR-4) noted that the corner just taken back still looks drawn underneath, and that Undo with
+nothing left reopens the same outline again. Both were so before Terra Draw. Change it?
+
+**The options.**
+
+1. **Leave it as it was** *(Recommended)*. Undo and Escape behave as before, and `map-browser.mjs`
+   checks that Escape gives the finished outline back.
+2. **Hide the finished outline while its copy is open**, and stop Undo at an empty map. Clearer to
+   look at, but a new behaviour nobody asked for, two days before the presentation.
+
+**Taken:** 1.
+
+**Why.** It is the behaviour the owner already had, and changing it is new work past the plan.
+
+## Q8. Task 5: should a new corner snap to the outline's own corners?
+
+**The question.** The task asks that a new corner snaps to the shape's own corners; the plan noted
+the target was assumed, not asked. The review (DR-10) pointed out that a corner snapped onto an
+earlier one pinches the outline. Keep it?
+
+**The options.**
+
+1. **Keep it, within 8 pixels of the open outline's own corners only** *(Recommended)*. It is what
+   the task asks; an outline that crosses itself is still refused when finished.
+2. **Remove snapping.**
+
+**Taken:** 1.
+
+**Why.** The task's own line asks for it, and the finish still refuses a crossing outline.
+

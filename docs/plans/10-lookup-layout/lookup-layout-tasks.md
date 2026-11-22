@@ -24,7 +24,7 @@ merged into the plan branch.
 | 4 | The circle on a phone, and Clear | done, not merged into main (on `plan/lookup-layout`) | a real phone; the check not run against the old build |
 | 5 | The outline drawn with Terra Draw | done, not merged into main (on `plan/lookup-layout`) | snapping not checked; a real mouse, touch screen or Safari |
 | 6 | Two toggles | done, not merged into main (on `plan/lookup-layout`) | a real phone; screen-reader wording of the two groups |
-| 7 | The drawing guide | blocked by 5, 6 | — |
+| 7 | The drawing guide | done, not merged into main (on `plan/lookup-layout`) | a screen reader hearing it; a real phone; whether it helps a first-timer |
 | 8 | One layout: map in the middle, result on the right | done, not merged into main (on `plan/lookup-layout`) | widths between 768, 1024, 1440 and 1920; the title's wider clearance (T8R-3) |
 | 9 | The chat behind its button | blocked by 8 | — |
 | 10 | Expand to half the screen | blocked by 8 | — |
@@ -197,6 +197,58 @@ and, before the selection colours, `touch-size` and `rail-return`.
 
 - **Not verified:** a real phone or tablet; how a screen reader announces the two groups;
   `touch-size` and `rail-return` were not rerun after the selection colours (a style change only).
+
+### Task 7: The drawing guide
+
+Landed 2026-11-22 on `plan/lookup-layout`. A new `src/components/DrawGuide.tsx` (with
+`DrawGuide.module.css`) draws a see-through cursor over the map, placed with the map's own
+projection, `aria-hidden` and letting every click through. Under Outline or Circle it waits 6
+seconds without a click before the first corner and 8 between corners (P10D-10), then plays the step
+in hand: a click for the first corner, a dashed line growing from the last corner for the next, the
+first corner pulsing once three are placed, and for a circle a click at the centre and a ring
+growing out (or, with the centre placed, the ring to its edge). Each play moves for 4.2 seconds and
+has faded by 4.8, inside WCAG 2.2.2's 5, leaving one line of words ("Click the map to place the
+first corner.", "Tap" under a finger). Any press, key or wheel ends it at once; moving or zooming the
+map restarts the wait; a step plays at most twice; the words go once a step to the page's hidden
+status line. Once a shape is finished with a tool there is no guide for that tool for the rest of
+the visit (this page load). There is none under the hand or the pointer. Under reduced motion it is
+the step's end, still, with its words. `PlotMap.tsx` hands it the step and its points, reading the
+outline's placed corners and the circle's centre from Terra Draw (the centre is private, pinned to
+1.39 like `OutlineMode`).
+
+The new `scripts/guide-browser.mjs` waits on purpose: nothing at 5 seconds and the click step by 7
+before the first corner, said to the screen reader's line and taking no click; a click ends it;
+between corners nothing at 7 seconds and the next step by 9; a key and the wheel end it; it plays
+twice, not three times; a wheel turn restarts the wait; with three corners it points at the first;
+after finishing an outline there is none for the outline tool, the circle has its own and the hand
+has none; under reduced motion no animation runs. It passed on a local production build of the task
+branch, as did `outline`, `circle` and `shell` beside it. Pictures:
+[before the first corner](pictures/task-7-guide-first.webp) and
+[with three corners](pictures/task-7-guide-close.webp).
+
+Reviewed before merging by a fresh reviewer over the whole drawing track, tasks 5 to 7 (ids DR-1
+to DR-10, 2026-11-22; it read Terra Draw's own code but ran nothing). Fixed, each with a new step in
+`outline-browser.mjs` or `guide-browser.mjs`: DR-1, Undo replayed a finished outline's corners as
+clicks, and on a plot small on screen a replayed corner counted as a click on the first or last one
+and finished it early (the replay now carries no screen point; checked by zooming a five-corner
+outline small and reopening it at four); DR-2, Undo of a dragged corner put the corner back but not
+the run's record of the order placed, so a later reopen could drop the wrong corner (each drag is
+now taken back with it); DR-5, leaving a drawing tool and coming back replayed the last guide at
+once; DR-6, a key listener was left on the map's box on each return to the page; DR-7, under the
+hand an open outline still drew its line to the cursor and let a corner be dragged (a drag there now
+pans); DR-8, the guide's words went to a screen reader with the focus elsewhere on the page
+([Q6](lookup-layout-questions.md#q6-task-7-when-is-the-guide-said-to-a-screen-reader)). Left as they
+were, with questions: DR-3 and DR-4, the finished outline under a reopened copy and Undo reopening
+it again and again, both as before Terra Draw
+([Q7](lookup-layout-questions.md#q7-task-5-should-undo-hide-the-finished-outline-while-it-is-reopened));
+DR-10, snapping to the outline's own corners, which the task asks for
+([Q8](lookup-layout-questions.md#q8-task-5-should-a-new-corner-snap-to-the-outlines-own-corners)).
+DR-9 (read the order from Terra Draw's ring rather than keep it) was not taken: the run saw the ring
+rewound and the kept order is what the checks pass on.
+
+- **Not verified:** a screen reader hearing the words; a real phone or mouse; whether the guide
+  helps a first-time user (no one has tried it); the other three palettes and dark mode by eye;
+  the new review steps were not run against the code before their fixes.
 
 ### Task 13: Shorter, square controls and buttons
 
