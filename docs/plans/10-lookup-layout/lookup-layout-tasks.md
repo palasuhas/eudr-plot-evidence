@@ -21,7 +21,7 @@ merged into the plan branch.
 | 1 | Pictures of the result pane's faults | done, not merged into main (on `plan/lookup-layout`) | Q1 answered without you; scroll bars as headless Chrome draws them |
 | 2 | The footer without its i button | done, not merged into main (on `plan/lookup-layout`) | the footer at 390 measured at 400; signed in not seen |
 | 3 | The map's credit folds after 3 seconds | done, not merged into main (on `plan/lookup-layout`) | Q2 answered without you: 3 s, where OSM names 5 s |
-| 4 | The circle on a phone, and Clear | not started | — |
+| 4 | The circle on a phone, and Clear | done, not merged into main (on `plan/lookup-layout`) | a real phone; the check not run against the old build |
 | 5 | The outline drawn with Terra Draw | blocked by 4 | — |
 | 6 | Two toggles | blocked by 5 | — |
 | 7 | The drawing guide | blocked by 5, 6 | — |
@@ -29,7 +29,8 @@ merged into the plan branch.
 | 9 | The chat behind its button | blocked by 8 | — |
 | 10 | Expand to half the screen | blocked by 8 | — |
 | 11 | The result pane's faults fixed | blocked by 1, 8, 9, 10 | — |
-| 12 | Checks, reviews and the pull request | blocked by 1 to 11 | — |
+| 12 | Checks, reviews and the pull request | blocked by 1 to 11, 13 | — |
+| 13 | Shorter, square controls and buttons | not started | — |
 
 ## Progress notes
 
@@ -83,6 +84,39 @@ seconds, so the owner's choice was built
 
 - **Not verified:** a real mouse, touch or phone; the credit's keyboard ring after folding; whether
   OSM would read 3 seconds as readable enough.
+
+### Task 4: The circle on a phone, and Clear
+
+Landed 2026-11-22 on `plan/lookup-layout`. The causes were found in a sealed headless Chrome on a
+build of the plan branch before anything was changed:
+
+- **The circle on a phone.** Terra Draw's circle takes its size from the pointer's movement between
+  the two clicks; a tapped second click with no movement before it leaves the starting size, a
+  hundredth of a metre. Two taps showed "Boundary ready" and a Look up for a circle too small to
+  see. The plan's guess was right. Fixed by `TapCircleMode` in `PlotMap.tsx`, which counts the
+  second click as a move to where it lands.
+- **A circle left after Clear.** A finished circle drawn and cleared without a lookup did go. Two
+  other ways left one: after Look up, Clear took the drawn circle away but not the looked-up outline
+  and its area tag, which the map draws on its own layer from the result (in the same colour, so it
+  looked like the circle staying); and under a circle half drawn, with only its centre placed, Clear
+  was greyed out. Fixed in `PlotLookup.tsx`: Clear now also takes the looked-up outline off the map
+  while the result stays in the pane, and is pressable while a shape is half drawn, which
+  `PlotMap.tsx` now reports.
+
+The new `scripts/circle-browser.mjs` counts the plot's colour on the map from screenshots: by mouse
+a circle draws, is looked up and Clear leaves nothing, with "Boundary ready", the area tag and Look
+up gone; a circle half drawn is cleared; Clear on a finished outline still works; and on a
+phone-sized touch screen two taps draw a circle that is then looked up. All four passed on a local
+production build of the task branch, with made-up answers for the lookups.
+
+- **Not verified:** a real phone or a real mouse; the check was not run against the build before
+  the fix (the faults were seen there by a probe, not by this check); Safari's touch events.
+
+### Task 13: Shorter, square controls and buttons
+
+Added 2026-11-22 at the owner's request in chat, during the run: on a phone the drawing tools'
+toggles look like upright rectangles and should be square, and the controls and Look up should be
+shorter; the owner asked for the other buttons to be checked too. Not started.
 
 ## Tasks
 
@@ -220,6 +254,19 @@ heading; the scroll bar sits clear of the content; the satellite pictures show a
 the normal and the expanded pane; and `plot-pane-browser` passes.
 **Blocked by** 1, 8, 9, 10.
 
+### 13. Shorter, square controls and buttons
+
+Asked for by the owner in chat on 2026-11-22, with a phone screenshot of the way switch, the drawing
+tools and Look up.
+
+**Done when** on a touch screen the drawing toggles are square and shorter, and the way switch,
+Undo, Clear, Look up, Finish boundary and the lookup's other buttons are shorter to match, each
+still at least 24 pixels with its neighbours clear (WCAG 2.5.8); every other button on the lookup
+was measured and any that stood out is listed and fixed; the mouse sizes are unchanged; and a
+browser check measures them at 390 and 768 pixels wide under touch.
+**Blocked by** nothing. Built before task 5, on today's strip, so it ships even if the drawing track
+does not; task 6 keeps its sizes.
+
 ### 12. Checks, reviews and the pull request
 
 **Done when** `npm test`, lint, the type check and the build pass on the plan branch; every browser
@@ -228,5 +275,5 @@ check this plan touched passes on a fresh local production build, its commit nam
 decided by the owner; `docs/decisions/screens.md` holds the plan's decisions; the pull request from
 `plan/lookup-layout` to `main` is open with what was not verified; and the owner has said in chat
 whether to merge.
-**Blocked by** 1 to 11.
+**Blocked by** 1 to 11, 13.
 **This one is the user's** at its last step: the merge.
