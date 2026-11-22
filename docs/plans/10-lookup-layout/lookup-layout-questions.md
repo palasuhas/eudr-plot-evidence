@@ -50,3 +50,26 @@ text must be readable for the time it is shown. They do not forbid 3 seconds. Wh
 
 **Why.** It does what the owner chose and the guidelines' text allows it. The doubt is recorded in
 task 3's note so the owner can decide on 5 seconds with the facts in hand.
+
+## Q3. Task 13: how tall should the lookup's controls be under a finger?
+
+**The question.** The owner asked in chat for shorter controls and Look up on a phone, with the
+drawing toggles square. They were 44 pixels, Apple's guidance for a touch target; WCAG 2.5.8 asks
+for at least 24. How tall, and on which pages?
+
+**The options.**
+
+1. **36 pixels, square toggles, on the lookup only** *(Recommended)*. 36 is the primary button's
+   own height with a mouse, so the lookup's controls are one height under a finger and a mouse.
+   The result sheet's buttons, which a phone steps up to 40 everywhere, come down to 36 on the
+   lookup too. Other pages keep their phone sizes.
+2. **36 pixels on every page**, the 40-pixel phone step removed app-wide. Wider than the owner
+   asked, and it changes the sign-in, Settings and file check too.
+3. **40 pixels**, the app's phone step: shorter than 44, but the knobs would still read as tall.
+
+**Taken:** 1.
+
+**Why.** It does what the owner asked on the page the owner showed, stays above WCAG's minimum
+with room to spare, and is two lines of style to undo. Whether the other pages should follow is the
+owner's to decide.
+

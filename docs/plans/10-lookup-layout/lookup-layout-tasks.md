@@ -30,7 +30,7 @@ merged into the plan branch.
 | 10 | Expand to half the screen | blocked by 8 | — |
 | 11 | The result pane's faults fixed | blocked by 1, 8, 9, 10 | — |
 | 12 | Checks, reviews and the pull request | blocked by 1 to 11, 13 | — |
-| 13 | Shorter, square controls and buttons | not started | — |
+| 13 | Shorter, square controls and buttons | done, not merged into main (on `plan/lookup-layout`) | Q3 answered without you; a real phone |
 
 ## Progress notes
 
@@ -116,7 +116,28 @@ production build of the task branch, with made-up answers for the lookups.
 
 Added 2026-11-22 at the owner's request in chat, during the run: on a phone the drawing tools'
 toggles look like upright rectangles and should be square, and the controls and Look up should be
-shorter; the owner asked for the other buttons to be checked too. Not started.
+shorter; the owner asked for the other buttons to be checked too. Landed 2026-11-22 on
+`plan/lookup-layout`, built before task 5 so it does not wait on the drawing track.
+
+Measured first, under touch at 390 and 768 wide: every switch, tool, Undo, Clear, the note, Look up
+and Finish boundary were 44 tall and the tools 44 square, so square by the numbers, but a
+14-pixel glyph in a 44-pixel knob reads as a tall box. Under a finger the lookup's controls are now
+36 pixels, the primary button's own height, the tools 36 square
+([Q3](lookup-layout-questions.md#q3-task-13-how-tall-should-the-lookups-controls-be-under-a-finger)).
+The other buttons checked: on a phone the result sheet's Show satellite pictures, Print evidence
+sheet and Look up another were 40, from the app's phone step, and are now 36 on the lookup; the
+chat's buttons were 44 under a finger and are now 36. Checked, no action: the map's own zoom buttons
+(MapLibre's 29, above WCAG's 24), the inline "Swap latitude and longitude" link (exempt as text in a
+sentence), and the result's close and source buttons (the app's glyph square, 32 on a tablet and 36
+on a phone). Other pages keep a phone's 40. [Picture at 390](pictures/task-13-phone-tools-after.webp).
+
+The new `scripts/touch-size-browser.mjs` measures every control on the start page, under Draw on
+map and on a plot's result, under touch at 390 and 768, and the mouse's 28-pixel knobs at 1440.
+`shell-browser.mjs` and `phone-browser.mjs` now expect 36 where they expected 44. All three passed on
+a local production build of the task branch.
+
+- **Not verified:** a real phone or tablet; the chat's buttons under a finger (the chat was closed
+  in the check, and task 9 rebuilds it); the other three palettes.
 
 ## Tasks
 
