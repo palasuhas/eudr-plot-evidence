@@ -289,3 +289,21 @@ export function placeIn(read: Ordered, radius: string, swap = false, lonFirst = 
   const turn = swappable ? lonFirst !== swap : !fits && turnedFits
   return placeOf(turn ? turned : written, radius, swappable)
 }
+
+/** The text with each pair's two numbers traded where they stand, everything else kept, or null
+ *  when the text names an axis anywhere (a label or a compass word), since then a pair's order is
+ *  not the person's to flip. Swap writes this into the box, so the box shows the order it will be
+ *  read in: a swap kept apart from the text changed nothing a person could see (owner, 2026-11-23,
+ *  plan 12, P12-2). Pairs are always neighbouring numbers, one pair a line or a row two by two. */
+export function swapPairs(text: string): string | null {
+  const found = [...text.matchAll(TOKEN)]
+  if (!found.length || found.length % 2 || text.search(LABEL) >= 0 || found.some((m) => m[1] || m[8])) return null
+  let swapped = ''
+  let at = 0
+  for (let i = 0; i < found.length; i += 2) {
+    const [a, b] = [found[i], found[i + 1]]
+    swapped += text.slice(at, a.index) + b[0] + text.slice(a.index + a[0].length, b.index) + a[0]
+    at = b.index + b[0].length
+  }
+  return swapped + text.slice(at)
+}

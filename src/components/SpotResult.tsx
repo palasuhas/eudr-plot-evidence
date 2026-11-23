@@ -31,7 +31,7 @@ import { NotAvailable } from "@/components/NotAvailable";
 import { ResultLabel } from "@/components/ResultLabel";
 import { resultLabels } from "@/lib/labels";
 import type { LookupAnswer } from "@/lib/lookup";
-import { GFC2020_CREDIT, GFC2020_WORDS, NOT_AVAILABLE, ONE_SPOT_ONLY } from "@/lib/wording";
+import { GFC2020_CREDIT, NOT_AVAILABLE, ONE_SPOT_ONLY } from "@/lib/wording";
 
 /* One spot's answer. Also shown for a point plot in a whole-file lookup (task 15), where it is given
  * the plot's name and prints as an evidence sheet like an outline's (review RV4-2). */
@@ -50,15 +50,13 @@ export function SpotResult({ answer, sheetName }: { answer: LookupAnswer; sheetN
       </span>
       <div className="flex flex-col gap-2">
       <ResultLabel label={resultLabels({ spot: answer.value }).gfc2020} />
-      <p className="text-17 font-medium">
-        {answer.value === NOT_AVAILABLE ? (
-          <>
-            <NotAvailable />: the map has no value for this spot.
-          </>
-        ) : (
-          GFC2020_WORDS[answer.value]
-        )}
-      </p>
+      {/* The label above names the reading and its map, so the reading is not said again (owner,
+        * 2026-11-23, plan 12, P12-10); only a missing value is explained. */}
+      {answer.value === NOT_AVAILABLE && (
+        <p className="text-17 font-medium">
+          <NotAvailable />: the map has no value for this spot.
+        </p>
+      )}
       <Source kind="gfc" name={answer.source.name} link={answer.source.link} detail={`version ${answer.source.version}, map year ${answer.source.date}`}>
         {GFC2020_CREDIT}
       </Source>

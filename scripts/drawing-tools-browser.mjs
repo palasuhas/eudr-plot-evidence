@@ -67,4 +67,30 @@ await withServer((origin) => withChrome(async (page) => {
   assert.equal(await page.run(`document.querySelector('${OUTLINE}').disabled`), true, 'Outline cannot be put down with corners placed')
   assert.equal(await page.run(`document.querySelector('[aria-label=Circle]').disabled`), true, 'Circle waits too')
   console.log('PASS neutral tool toggle, outline kept while drawing, and 320px touch toolbar containment')
+
+  /* No panel round the tools on a desktop: Outline and Circle keep their box, and Undo, Clear and
+   * the i each stand on a box of their own; pressing the i places no corner (plan 12, P12-9). */
+  await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
+  await page.resize(1440, 900)
+  await page.go(origin + '/lookup')
+  await page.run(`document.querySelector('[name=way][value=draw]').click()`)
+  await page.wait(`document.querySelector('[data-map-ready] canvas')`, { timeout: 30000 })
+  const look = JSON.parse(await page.run(`(() => {
+    const css = (el) => getComputedStyle(el)
+    const bar = css(document.querySelector('[data-draw-toolbar]'))
+    const pieces = ['[aria-label="Undo corner"]', '[aria-label="Clear drawing"]', '[aria-label="How to draw"]', '[role=group][aria-label="What to draw"]']
+      .map((s) => { const c = css(document.querySelector('[data-draw-toolbar] ' + s)); return { s, bg: c.backgroundColor, edge: c.borderTopWidth } })
+    return JSON.stringify({ bar: { bg: bar.backgroundColor, edge: bar.borderTopWidth, blur: bar.backdropFilter }, pieces })
+  })()`))
+  assert.deepEqual(look.bar, { bg: 'rgba(0, 0, 0, 0)', edge: '0px', blur: 'none' }, 'the tools still sit in a panel')
+  for (const piece of look.pieces) {
+    assert.notEqual(piece.bg, 'rgba(0, 0, 0, 0)', `${piece.s} has no box of its own`)
+    assert.equal(piece.edge, '1px', `${piece.s} has no edge`)
+  }
+  const [ix, iy] = await page.run(`(() => { const r = document.querySelector('[data-draw-toolbar] [aria-label="How to draw"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })()`)
+  await page.press(ix, iy)
+  await page.key('Escape')
+  assert.equal(await page.run(status), '0 corners placed', 'pressing the i placed a corner')
+  if (SHOTS) await page.shot(path.join(SHOTS, 'desktop-toolbar.png'))
+  console.log('PASS no panel round the tools; each piece has its own box; the i places no corner')
 }, { port: 9465 }), { port: 3265 })

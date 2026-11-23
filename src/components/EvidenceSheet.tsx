@@ -31,8 +31,8 @@
  * → ./PlotLookup.tsx, ../app/globals.css
  * → ../../scripts/evidence-sheet-browser.mjs
  */
-import { OUTLINE } from "@/components/ui";
-import { PrinterIcon } from "./icons";
+import { OUTLINE, OUTLINE_ICON } from "@/components/ui";
+import { GlyphButton, PrinterIcon } from "./icons";
 import type { ReactNode, RefObject } from "react";
 import type { Polygon } from "@/lib/geometry";
 import { OUTLINE_LABEL, PRINT_SHEET, SHEET_METHOD, SHEET_NOTE, SHEET_TITLE, lookedUpAt } from "@/lib/wording";
@@ -62,7 +62,9 @@ export function SheetFooter() {
   );
 }
 
-export function PrintSheet({ target, label = PRINT_SHEET }: { target: RefObject<HTMLElement | null>; label?: string }) {
+/** `glyph` draws the printer alone, named by its tooltip, for the result's row of actions (owner,
+ *  2026-11-23, plan 12, P12-11). */
+export function PrintSheet({ target, label = PRINT_SHEET, glyph = false }: { target: RefObject<HTMLElement | null>; label?: string; glyph?: boolean }) {
   function print() {
     const element = target.current;
     if (!element) return;
@@ -80,6 +82,7 @@ export function PrintSheet({ target, label = PRINT_SHEET }: { target: RefObject<
     window.print();
   }
 
+  if (glyph) return <GlyphButton name={label} icon={<PrinterIcon />} look={OUTLINE_ICON} data-print-sheet onClick={print} />;
   return (
     <button type="button" data-print-sheet onClick={print} className={`${OUTLINE} self-start print:hidden`}>
       <PrinterIcon /> {label}

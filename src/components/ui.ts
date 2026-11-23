@@ -51,24 +51,28 @@
 
 export const CHOSEN = "chosen:bg-overlay chosen:font-medium chosen:text-ink";
 
-const PRESS = "cursor-pointer transition active:scale-98 disabled:cursor-default disabled:active:scale-100";
+const PRESS = "cursor-pointer transition active:scale-98 off:cursor-default off:active:scale-100";
 
 export const FILLED =
-  `inline-flex h-control items-center justify-center gap-2 rounded-control border-t border-on-gradient/15 bg-gradient-main px-4 text-13 font-semibold text-on-gradient shadow-card hover:brightness-105 disabled:border-transparent disabled:bg-none disabled:bg-raised disabled:text-faint disabled:shadow-none disabled:brightness-100 ${PRESS}`;
+  `inline-flex h-control items-center justify-center gap-2 rounded-control border-t border-on-gradient/15 bg-gradient-main px-4 text-13 font-semibold text-on-gradient shadow-card hover:brightness-105 off:border-transparent off:bg-none off:bg-raised off:text-faint off:shadow-none off:brightness-100 ${PRESS}`;
 
 export const OUTLINE =
-  `inline-flex h-control items-center justify-center gap-2 rounded-control border border-transparent edge-gradient px-4 text-13 font-medium text-ink hover:[--wash:var(--color-hover)] disabled:border-line disabled:bg-none disabled:text-faint disabled:hover:[--wash:transparent] ${PRESS}`;
+  `inline-flex h-control items-center justify-center gap-2 rounded-control border border-transparent edge-gradient px-4 text-13 font-medium text-ink hover:[--wash:var(--color-hover)] off:border-line off:bg-none off:text-faint off:hover:[--wash:transparent] ${PRESS}`;
 
 export const GREY =
-  `inline-flex h-control items-center justify-center gap-2 rounded-control border border-outline px-3 text-13 font-medium text-body hover:bg-hover hover:text-ink disabled:border-line disabled:bg-raised disabled:text-faint ${PRESS}`;
+  `inline-flex h-control items-center justify-center gap-2 rounded-control border border-outline px-3 text-13 font-medium text-body hover:bg-hover hover:text-ink off:border-line off:bg-raised off:text-faint ${PRESS}`;
 export const GREY_SM =
-  `inline-flex h-control-sm items-center justify-center gap-2 rounded-control border border-outline px-3 text-13 font-medium text-body hover:bg-hover hover:text-ink disabled:border-line disabled:bg-raised disabled:text-faint ${PRESS}`;
+  `inline-flex h-control-sm items-center justify-center gap-2 rounded-control border border-outline px-3 text-13 font-medium text-body hover:bg-hover hover:text-ink off:border-line off:bg-raised off:text-faint ${PRESS}`;
 
 export const BARE =
-  "inline-flex h-control-sm cursor-pointer items-center gap-2 px-1 text-13 font-medium text-body hover:text-ink hover:underline disabled:cursor-default disabled:text-faint disabled:no-underline";
+  "inline-flex h-control-sm cursor-pointer items-center gap-2 px-1 text-13 font-medium text-body hover:text-ink hover:underline off:cursor-default off:text-faint off:no-underline";
+
+/* The second button as a square holding only its glyph, named by its tooltip (owner, 2026-11-23,
+ * plan 12: Print and Save are icons, in the second button's look). */
+export const OUTLINE_ICON = OUTLINE.replace("px-4", "w-control shrink-0 px-0");
 
 export const GLYPH =
-  `group relative grid size-8 shrink-0 max-md:size-9 place-items-center rounded-control text-body hover:bg-hover hover:text-ink disabled:text-faint ${PRESS}`;
+  `group relative grid size-8 shrink-0 max-md:size-9 place-items-center rounded-control text-body hover:bg-hover hover:text-ink off:text-faint ${PRESS}`;
 
 export const LABEL = "flex flex-col gap-1.5 text-12 font-medium text-muted";
 

@@ -31,13 +31,14 @@ import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
 import { withServer, withChrome, WATCH_ERRORS, CODE_READ } from './shoot.mjs'
 import { SPOTS } from './gfc2020-spots.mjs'
-import { GFC2020_WORDS } from '../src/lib/wording.ts'
+import { LABEL_FOREST_2020, LABEL_NOT_FOREST_2020 } from '../src/lib/wording.ts'
 
 const PORTS = { server: 3167, chrome: 9367 }
 const target = process.argv[2]
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
 
-const EXPECT = GFC2020_WORDS
+/* A spot's reading is said by its label alone since plan 12 (P12-10). */
+const EXPECT = { forest: LABEL_FOREST_2020, 'not forest': LABEL_NOT_FOREST_2020 }
 
 async function drive(base) {
   await withChrome(

@@ -49,7 +49,7 @@ test('every service that learns roughly where a plot is, or holds what a person 
 
 test('the AI line names every model on the menu, its id and its maker, and which is the default (plan 8)', () => {
   for (const m of MODELS) for (const part of [m.name, m.id, m.maker]) assert.ok(AI_SERVICE.says.includes(part), `${m.id}: ${part} is missing`)
-  assert.ok(AI_SERVICE.says.includes(`${MODELS[0].name} is picked unless`), 'the default is named')
+  assert.ok(AI_SERVICE.says.includes(`${MODELS[0].name} answers the first summary asked for`), 'the default is named (plan 12: the chat menu changes it after that)')
   assert.ok(!AI_SERVICE.says.includes('gpt-6.1-terra'), 'a model off the menu is not named')
 })
 

@@ -38,7 +38,7 @@ import { send } from "@/lib/send";
 import { useSignInAction } from "./useSignInAction";
 import { AI_TEXT_TOO_LONG } from "@/lib/wording";
 
-type Snapshot = { text: string; radius: string; swap: boolean; way: string };
+type Snapshot = { text: string; radius: string; way: string };
 type State = {
   key: string;
   phase: "extracting" | "confirm" | "error";
@@ -75,7 +75,7 @@ export function useLookupIntake(input: Snapshot, code: Read, lookup: Lookup) {
   const prose = extractionEligible(code);
   const tooLong = prose && input.text.length > LOCATE_TEXT_LIMIT;
   const willAskAi = prose && !tooLong;
-  const swapped = current?.swapped ?? input.swap;
+  const swapped = current?.swapped ?? false;
   const confirmation = current?.phase === "confirm" && current.pairs ? asPlace(current.pairs, input.radius, swapped) : null;
 
   async function run(place: Record<string, unknown>) {
@@ -110,7 +110,7 @@ export function useLookupIntake(input: Snapshot, code: Read, lookup: Lookup) {
         if (revision.signal.aborted || controller.signal.aborted || request.current !== controller) return;
         request.current = null;
         if ("error" in reply) return setState({ key, phase: "error", error: reply.error });
-        const read = asPlace(reply.answer.pairs, input.radius, input.swap);
+        const read = asPlace(reply.answer.pairs, input.radius, false);
         setState("place" in read
           ? { key, phase: "confirm", pairs: reply.answer.pairs, label: reply.answer.label }
           : { key, phase: "error", error: read.unread });
@@ -125,7 +125,7 @@ export function useLookupIntake(input: Snapshot, code: Read, lookup: Lookup) {
     await run(confirmation.place);
   }
   const swapConfirmation = () =>
-    setState((now) => (now?.key === key && now.phase === "confirm" ? { ...now, swapped: !(now.swapped ?? input.swap) } : now));
+    setState((now) => (now?.key === key && now.phase === "confirm" ? { ...now, swapped: !now.swapped } : now));
 
   return {
     submit,

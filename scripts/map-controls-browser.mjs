@@ -12,6 +12,10 @@
  *   - Checks: Zoom to plot is off with nothing drawn and on once a corner is; the layer panel folds
  *     by itself; turning the layer off sticks; after zooming far out, Zoom to plot puts the plot's
  *     area tag back inside the map without turning the layer back on; no location request.
+ *   - MapLibre's zoom buttons, their box, the credit and its i take the app's surface and ink in all
+ *     four palettes, light and dark, and the forest button's hover stays solid (plan 12, P12-3,
+ *     P12-4, P12-13). The credit's i stays in the map's corner, closed and opened, and the opened
+ *     credit stays clear of the drawing bar (P12-6).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -77,6 +81,62 @@ await withServer((origin) => withChrome(async (page) => {
   assert.equal(await page.run(`document.querySelector('[data-layer-panel] input').checked`), false, 'zooming keeps the layer choice')
   await page.key('Escape')
   if (SHOTS) await page.shot(path.join(SHOTS, 'map-controls.png'))
+
+  /* MapLibre's controls in the app's colours in every palette and mode, and a hover that stays
+   * solid, so the forest button never shows the map through it (plan 12, P12-3, P12-4, P12-13). */
+  const looks = `(() => {
+    const css = (el, p) => getComputedStyle(el)[p]
+    const surface = css(document.querySelector('[data-zoom-to-plot]'), 'backgroundColor')
+    const ink = css(document.querySelector('[data-zoom-to-plot]'), 'color')
+    return JSON.stringify({
+      surface, ink,
+      group: css(document.querySelector('.maplibregl-ctrl-group'), 'backgroundColor'),
+      credit: css(document.querySelector('.maplibregl-ctrl-attrib'), 'backgroundColor'),
+      plus: css(document.querySelector('.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon'), 'backgroundColor'),
+      plusMask: css(document.querySelector('.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon'), 'maskImage'),
+      i: css(document.querySelector('.maplibregl-ctrl-attrib-button'), 'backgroundColor'),
+      hovered: css(document.querySelector('[data-layer-toggle]'), 'backgroundColor'),
+    })
+  })()`
+  const [hx, hy] = await page.run(`(() => { const r = document.querySelector('[data-layer-toggle]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })()`)
+  await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hx, y: hy })
+  for (const palette of ['moss', 'eucalyptus', 'pine', 'fog']) {
+    for (const mode of ['light', 'dark']) {
+      await page.run(`document.documentElement.setAttribute('data-theme', '${mode}'); ${palette === 'moss' ? `document.documentElement.removeAttribute('data-palette')` : `document.documentElement.setAttribute('data-palette', '${palette}')`}`)
+      const seen = JSON.parse(await page.run(looks))
+      const where = `${palette} ${mode}`
+      assert.equal(seen.group, seen.surface, `${where}: the zoom buttons' box is not the surface`)
+      assert.equal(seen.credit, seen.surface, `${where}: the credit is not the surface`)
+      assert.equal(seen.plus, seen.ink, `${where}: the plus is not drawn in the ink`)
+      assert.equal(seen.i, seen.ink, `${where}: the credit's i is not drawn in the ink`)
+      assert.match(seen.plusMask, /^url\(/, `${where}: the plus is MapLibre's fixed picture`)
+      assert.doesNotMatch(seen.hovered, /rgba|\/ 0\.\d|, 0\.\d+\)$/, `${where}: the forest button turns see-through on hover (${seen.hovered})`)
+      assert.notEqual(seen.hovered, seen.surface, `${where}: the forest button shows no hover`)
+    }
+  }
+  await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 })
+  console.log('ok   the zoom buttons, the credit and its i take each palette\'s colours; hover stays solid')
+
+  /* The credit's i stays in the map's corner, open or closed, and the opened credit stays clear of
+   * the drawing bar (plan 12, P12-6). */
+  await page.run(`document.querySelector('[name=way][value=draw]').click()`)
+  await page.wait(`document.querySelector('[data-draw-toolbar]')`)
+  const corner = `(() => {
+    const map = document.querySelector('[data-plot-map]').getBoundingClientRect()
+    const i = document.querySelector('.maplibregl-ctrl-attrib-button').getBoundingClientRect()
+    const credit = document.querySelector('.maplibregl-ctrl-attrib').getBoundingClientRect()
+    const bar = document.querySelector('[data-draw-toolbar]').getBoundingClientRect()
+    return JSON.stringify({ right: map.right - i.right, bottom: map.bottom - i.bottom, overlap: credit.left < bar.right && credit.top < bar.bottom && credit.bottom > bar.top })
+  })()`
+  for (const open of [false, true]) {
+    await page.run(`(() => { const d = document.querySelector('.maplibregl-ctrl-attrib'); if (d.classList.contains('maplibregl-compact-show') !== ${open}) d.querySelector('.maplibregl-ctrl-attrib-button').click() })()`)
+    await page.wait(`document.querySelector('.maplibregl-ctrl-attrib').classList.contains('maplibregl-compact-show') === ${open}`)
+    const at = JSON.parse(await page.run(corner))
+    assert.ok(at.right >= 0 && at.right <= 16 && at.bottom >= 0 && at.bottom <= 16, `the credit's i is ${at.right}px from the right and ${at.bottom}px from the bottom (${open ? 'open' : 'closed'})`)
+    assert.equal(at.overlap, false, `the ${open ? 'opened' : 'closed'} credit runs under the drawing bar`)
+  }
+  if (SHOTS) await page.shot(path.join(SHOTS, 'map-credit-open.png'))
+  console.log('ok   the credit\'s i stays in the corner, and the opened credit stays clear of the drawing bar')
   assert.equal(await page.run('window.__gps'), 0, 'no location request')
   assert.deepEqual(await page.run('window.__errors'), [])
   console.log('PASS empty focus disabled, initial layer fold, toggle, return-to-plot, no geolocation')

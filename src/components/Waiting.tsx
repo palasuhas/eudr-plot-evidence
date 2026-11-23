@@ -16,6 +16,9 @@
  *   - Every button that waits uses it: a lookup, a file check, saving, signing in and out,
  *     asking the AI, deleting.
  *   - Adapted from Odyss's Waiting.tsx, without its minimum wait and held results.
+ *   - useReveal: when what a wait was for arrives, such as the satellite pictures or a summary,
+ *     the result scrolls it into view (owner, 2026-11-23, plan 12, P12-8); it jumps under reduced
+ *     motion. It moves no focus.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -38,6 +41,20 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { phaseAt } from "@/lib/waiting";
 import { RING } from "./ui";
+
+/** Scrolls `element` into view when `arrived` changes to something new, not when it is already
+ *  there as the component mounts, so coming back to the page moves nothing. */
+export function useReveal<T extends HTMLElement>(arrived: unknown) {
+  const element = useRef<T>(null);
+  const last = useRef(arrived);
+  useEffect(() => {
+    if (arrived && arrived !== last.current) {
+      element.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+    last.current = arrived;
+  }, [arrived]);
+  return element;
+}
 
 export function useWaiting() {
   const [since, setSince] = useState<number | null>(null);

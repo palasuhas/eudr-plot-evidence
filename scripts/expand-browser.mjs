@@ -8,7 +8,7 @@
  *
  * SUMMARY
  *
- *   - Run after `npm run build`: node scripts/expand-browser.mjs [folder for pictures]
+ *   - Run after `npm run build`: node --env-file=.env.local scripts/expand-browser.mjs [folder for pictures]
  *   - The lookup's answer and the pictures are made up (./fixtures/plot-answer.mjs).
  *   - At 1440 by 900: Expand, then Shrink with the sidebar coming back; the sidebar folded by hand
  *     staying folded through Expand and Shrink; the chat open while expanded; Satellite pictures
@@ -34,6 +34,11 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 import { fakeAnswers } from './fixtures/plot-answer.mjs'
+import { openChat, requireDevelopmentDatabase, signInForChat } from './dev-account.mjs'
+
+/* Checked before the server starts, so it never starts against production (review PR12-S1). */
+requireDevelopmentDatabase()
+let endAccount
 
 const SHOTS = process.argv[2]
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -68,10 +73,13 @@ async function lookUp(page, base) {
   await page.wait('document.querySelector("[data-area-tag]")', { timeout: 20_000 })
 }
 
+try {
 await withServer(async (base) => {
   await withChrome(async (page) => {
     await page.onNewDocument(WATCH_ERRORS)
     await fakeAnswers(page)
+    // The chat waits for a summary, which needs an account (plan 12).
+    endAccount = await signInForChat(page, base, 'expand')
     await lookUp(page, base)
     const before = await page.run(state)
     assert.deepEqual({ ...before, width: undefined }, { name: 'Expand the result', pressed: 'false', half: false, width: undefined, folded: false, overflow: false }, 'the result opens at its usual width beside an open sidebar')
@@ -84,7 +92,7 @@ await withServer(async (base) => {
     console.log(`ok   Expand: the result ${before.width} → ${wide.width} pixels of 1440, the sidebar folded, the glyph says Shrink and is pressed`)
 
     // The chat, opened while expanded, takes the wider pane with it.
-    await page.run(press('[data-plot-chat-open]'))
+    await openChat(page, 'aside[data-result-pane]')
     await page.wait(`!!document.querySelector('aside[data-result-pane] [data-plot-chat]')`)
     assert.ok(await page.run(`document.querySelector('[data-plot-chat]').getBoundingClientRect().width > innerWidth / 2 - 80`), 'the open chat widens with the result')
     if (SHOTS) await page.shot(path.join(SHOTS, 'expanded-chat-1440.png'))
@@ -109,7 +117,7 @@ await withServer(async (base) => {
     console.log('ok   a sidebar folded by hand stays folded after Expand and Shrink')
 
     // Satellite pictures expand the result; closing the result gives the sidebar back.
-    await page.run(`[...document.querySelectorAll('aside[data-result-pane] [data-satellite-control] > button')][0].click()`)
+    await page.run(`[...document.querySelectorAll('aside[data-result-pane] [data-show-pictures]')][0].click()`)
     await page.wait(`document.querySelector('${EXPAND}').getAttribute('aria-pressed') === 'true' && !document.querySelector('main[data-sliding]')`)
     await page.wait(`document.querySelectorAll('aside[data-result-pane] [data-pictures] img').length === 2`, { timeout: 20_000 })
     // Wider than Expand's half: about two thirds, leaving 26rem of the window (owner, 2026-11-22).
@@ -218,7 +226,7 @@ await withServer(async (base) => {
     // move, and the slide mark must not stay behind (review PR43-1); beside it, Expand's own slide ends.
     await page.run(press(EXPAND))
     await page.wait(`document.querySelector('${EXPAND}').getAttribute('aria-pressed') === 'true' && !document.querySelector('main[data-sliding]')`)
-    await page.run(`[...document.querySelectorAll('aside[data-result-pane] [data-satellite-control] > button')][0].click()`)
+    await page.run(`[...document.querySelectorAll('aside[data-result-pane] [data-show-pictures]')][0].click()`)
     await page.wait(`document.querySelector('main[data-expanded]')?.dataset.expanded === 'wide'`)
     await page.wait(`!document.querySelector('main[data-sliding]')`, { timeout: 3000 })
     console.log('ok   at 800 Satellite pictures pressed while expanded leaves no slide mark behind')
@@ -244,3 +252,6 @@ await withServer(async (base) => {
     console.log('ok   a phone\'s sheet has no Expand')
   }, { port: 9396, width: 1440, height: 900 })
 }, { port: 3196 })
+} finally {
+  await endAccount?.()
+}

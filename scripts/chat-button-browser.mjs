@@ -1,18 +1,21 @@
 /**
  * PURPOSE
  *
- *   Checks, in a real browser, that a plot's chat waits behind its "Ask about this plot" button in
- *   the action row at the foot of the result's card, and that pressed it opens under the result in
- *   the same column, a card of its own (owner, 2026-11-23), about 55/45, with its typing box in view
- *   (plan 10, task 9). Closing and opening it again keeps the conversation, and on a phone the same
- *   button opens it inside the result's sheet. Removed in plan 11 and brought back by the review of
- *   PR #50 (M4), once the button returned for opening the chat without a summary (M2).
+ *   Checks, in a real browser, that a plot's chat waits for a summary: the action row at the foot of
+ *   the result's card has no chat button, Summarise turns into Chat more, and that opens the chat
+ *   under the result in the same column, a card of its own (owner, 2026-11-23), about 55/45, with
+ *   its typing box in view (plan 10, task 9). Closing and opening it again keeps the conversation,
+ *   and on a phone the same button opens it inside the result's sheet. Since plan 12 (owner,
+ *   2026-11-23, P12D-2) the chat no longer opens without a summary, so this check signs in.
  *
  * SUMMARY
  *
- *   - Run after `npm run build`: node scripts/chat-button-browser.mjs [folder for pictures]
- *   - The lookup's answer is made up (./fixtures/plot-answer.mjs), so no live map is asked.
- *   - Checks closed by default, the button at the pane's foot, opening (the keyboard lands in the
+ *   - Run after `npm run build`:
+ *     node --env-file=.env.local scripts/chat-button-browser.mjs [folder for pictures]
+ *   - The lookup's answer and the summary are made up (./fixtures/plot-answer.mjs and a line here),
+ *     so no live map or AI is asked; sign-in is real, on the development database, with a
+ *     throwaway account deleted at the end (./dev-account.mjs).
+ *   - Checks closed by default with no chat button, Summarise then Chat more at the pane's foot, opening (the keyboard lands in the
  *     typing box), the header, the "Try asking" questions and nothing of Odyss's history, new
  *     chat or usage bar, the stacked 55/45 split at 768, 1024, 1440 and 1920 wide, the result's
  *     share in a short window (1280 by 650, 1024 by 600: at least 45%), each part scrolling on its own, closing (the keyboard back on the button) and the conversation kept,
@@ -32,6 +35,10 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 import { fakeAnswers } from './fixtures/plot-answer.mjs'
+import { requireDevelopmentDatabase, signInForChat } from './dev-account.mjs'
+
+requireDevelopmentDatabase()
+let endAccount
 
 const SHOTS = process.argv[2]
 const fill = (coordinates, radius) => `(() => {
@@ -60,10 +67,14 @@ const ask = (question) => `(() => {
   box.form.requestSubmit()
 })()`
 
+try {
 await withServer(async (base) => {
   await withChrome(async (page) => {
     await page.onNewDocument(WATCH_ERRORS)
+    // The maps and pictures are made up; signed in, the summary is too (./dev-account.mjs). The
+    // chat's own answers are code's.
     await fakeAnswers(page)
+    endAccount = await signInForChat(page, base, 'chat')
     await page.go(`${base}/lookup`)
     await page.wait('document.querySelector("main[data-start] form[data-intake=coordinates]")')
     await page.run(fill('-9.905, -63.005', '600'))
@@ -74,20 +85,23 @@ await withServer(async (base) => {
     await page.wait('document.querySelector("[data-area-tag]")', { timeout: 20_000 })
     await new Promise((resolve) => setTimeout(resolve, 1500))
 
-    // Closed by default: one button at the pane's foot, under the result's scrolling part.
+    // Closed by default, with no way in but a summary: Summarise at the pane's foot, under the
+    // result's scrolling part, and no chat button (owner, 2026-11-23, plan 12, P12D-2).
     const closed = await page.run(`(() => {
-      const pane = document.querySelector('aside${PANE}'), button = pane.querySelector('[data-plot-chat-open]'), card = pane.querySelector('[data-pane-scroll]').parentElement
+      const pane = document.querySelector('aside${PANE}'), button = pane.querySelector('[data-summary-action]'), card = pane.querySelector('[data-pane-scroll]').parentElement
       const scroll = pane.querySelector('[data-pane-scroll]').getBoundingClientRect(), at = button?.getBoundingClientRect()
-      return { panel: !!document.querySelector('[data-plot-chat]'), words: button?.getAttribute('aria-label'),
-        foot: !!at && card.contains(button) && at.top >= scroll.bottom - 1 && at.bottom <= card.getBoundingClientRect().bottom + 1,
-        expanded: button?.getAttribute('aria-expanded') }
+      return { panel: !!document.querySelector('[data-plot-chat]'), chatButton: !!pane.querySelector('[data-plot-chat-open]'), words: button?.textContent.trim(),
+        foot: !!at && card.contains(button) && at.top >= scroll.bottom - 1 && at.bottom <= card.getBoundingClientRect().bottom + 1 }
     })()`)
-    assert.deepEqual(closed, { panel: false, words: 'Ask about this plot', foot: true, expanded: 'false' }, 'the chat starts closed, as its button at the foot')
+    assert.deepEqual(closed, { panel: false, chatButton: false, words: 'Summarise', foot: true }, 'the chat starts closed, with Summarise at the foot and no chat button')
     if (SHOTS) await page.shot(path.join(SHOTS, 'chat-closed-1440.png'))
-    console.log('ok   closed by default: "Ask about this plot" at the foot of the result pane')
+    console.log('ok   closed by default: Summarise at the foot of the result pane, no chat button before a summary')
 
-    // Opened: the panel under the result, the keyboard in its typing box.
-    await page.run(`document.querySelector('[data-plot-chat-open]').click()`)
+    // Summarised, the button reads Chat more; pressed, the panel opens under the result, the
+    // keyboard in its typing box.
+    await page.run(`document.querySelector('${PANE} [data-summary-action]').click()`)
+    await page.wait(`document.querySelector('${PANE} [data-summary-action]').textContent.trim() === 'Chat more'`)
+    await page.run(`document.querySelector('${PANE} [data-summary-action]').click()`)
     await page.wait(`document.activeElement === document.querySelector('${PANE} [data-plot-chat] input')`)
     const panel = await page.run(`(() => {
       const chat = document.querySelector('${PANE} [data-plot-chat]')
@@ -157,8 +171,8 @@ await withServer(async (base) => {
 
     // Closed again: the button comes back with the keyboard on it; opened, the conversation is there.
     await page.run(`document.querySelector('${PANE} button[aria-label="Close the chat"]').click()`)
-    await page.wait(`!document.querySelector('[data-plot-chat]') && document.activeElement === document.querySelector('[data-plot-chat-open]')`)
-    await page.run(`document.querySelector('[data-plot-chat-open]').click()`)
+    await page.wait(`!document.querySelector('[data-plot-chat]') && document.activeElement === document.querySelector('[data-summary-action]')`)
+    await page.run(`document.querySelector('[data-summary-action]').click()`)
     await page.wait(`document.querySelectorAll('${PANE} [data-plot-chat] ol > li').length === 6`)
     console.log('ok   closing puts the keyboard on the button, and opening again keeps the conversation')
 
@@ -189,23 +203,27 @@ await withServer(async (base) => {
     // Closed while minimised and opened again, the chat arrives whole (review CR-3).
     await page.run(`document.querySelector('${PANE} [data-plot-chat] button[aria-label="Close the chat"]').click()`)
     await page.wait(`!document.querySelector('[data-plot-chat]')`)
-    await page.run(`document.querySelector('[data-plot-chat-open]').click()`)
+    await page.run(`document.querySelector('[data-summary-action]').click()`)
     await page.wait(`!!document.querySelector('${PANE} [data-plot-chat] input')`)
     await page.run(`document.querySelector('aside${PANE} [data-minimise]').click()`)
     await page.wait(`document.querySelector('aside${PANE} [data-pane-scroll]').offsetHeight === 0`)
     const resultFolded = await page.run(heights)
     assert.ok(resultFolded.typing && resultFolded.chat > open.chat, `a minimised result gives the chat the column: ${JSON.stringify({ open, resultFolded })}`)
-    // Its row names what it holds, and only while minimised (owner, 2026-11-23).
-    assert.equal(await page.run(`document.querySelector('aside${PANE} [data-minimised-title]')?.textContent`), 'Plot evidence', 'a minimised result names itself')
+    // Its row names what it holds (owner, 2026-11-23).
+    assert.equal(await page.run(`document.querySelector('aside${PANE} [data-pane-title]')?.textContent`), 'Plot evidence', 'a minimised result names itself')
     // The title and buttons sit in the folded card's middle, not low in it (owner, 2026-11-23).
     const offCentre = await page.run(`(() => { const button = document.querySelector('aside${PANE} [data-minimise]'), card = button.closest('[data-minimised]').getBoundingClientRect(),
-      title = document.querySelector('aside${PANE} [data-minimised-title]').getBoundingClientRect(), b = button.getBoundingClientRect(), mid = r => (r.top + r.bottom) / 2
+      title = document.querySelector('aside${PANE} [data-pane-title]').getBoundingClientRect(), b = button.getBoundingClientRect(), mid = r => (r.top + r.bottom) / 2
       return [mid(b) - mid(card), mid(title) - mid(card)].map(Math.abs) })()`)
     assert.ok(offCentre.every(gap => gap <= 1), `a minimised result's title and buttons sit in its middle: ${JSON.stringify(offCentre)}`)
     if (SHOTS) await page.shot(path.join(SHOTS, 'chat-result-minimised-1440.png'))
     await page.run(`document.querySelector('aside${PANE} [data-minimise]').click()`)
     await page.wait(`document.querySelector('aside${PANE} [data-pane-scroll]').offsetHeight > 0`)
-    assert.equal(await page.run(`!!document.querySelector('aside${PANE} [data-minimised-title]')`), false, 'restored, the title goes: the result shows its own heading')
+    // Restored, the title stays on the buttons' line, as every window's does (plan 12, P12-12).
+    const titleLine = await page.run(`(() => { const t = document.querySelector('aside${PANE} [data-pane-title]').getBoundingClientRect(), b = document.querySelector('aside${PANE} [data-minimise]').getBoundingClientRect(), mid = r => (r.top + r.bottom) / 2
+      return Math.abs(mid(t) - mid(b)) })()`)
+    assert.ok(titleLine <= 1, `restored, the result's title is off its buttons' line by ${titleLine}px`)
+    assert.equal(await page.run(`[...document.querySelectorAll('aside${PANE} [data-pane-scroll] h2')].some((h) => h.textContent === 'Plot evidence')`), false, 'the title is said again in the body')
     console.log('ok   Minimise folds the chat or the result to its buttons, the other takes the column, Restore opens it')
 
     // A phone: the same chat, inside the result's sheet, the conversation kept. Minimised on the
@@ -214,6 +232,7 @@ await withServer(async (base) => {
     await page.wait(`!document.querySelector('${PANE} [data-plot-chat] input')`)
     await page.resize(390, 844)
     await page.wait(`document.querySelector('dialog[data-sheet]')?.open && document.querySelectorAll('dialog[data-sheet] [data-plot-chat] ol > li').length === 7`)
+    assert.equal(await page.run(`document.querySelector('dialog[data-sheet] [data-pane-title]')?.textContent`), 'Plot evidence', 'the phone sheet names itself in its header (plan 12)')
     // The sheet rises in; measured once it has landed.
     await page.run(`Promise.allSettled(document.querySelector('dialog[data-sheet]').getAnimations().map(a => a.finished))`)
     const phone = await page.run(`(() => {
@@ -246,14 +265,20 @@ await withServer(async (base) => {
     assert.deepEqual(note, { names: true, link: true, inView: true }, `the tile names the map and links to it, in view: ${JSON.stringify(note)}`)
     if (SHOTS) await page.shot(path.join(SHOTS, 'chat-source-note-390.png'))
     // Tapped again, the tile shuts.
+    // Signed in, a reply also carries Explain, so the opened tile can push the number under the
+    // chat's header: brought back into view first, as a person scrolls to it.
+    await page.run(`document.querySelector('dialog[data-sheet] [data-chat-source-touch=hansen] button').scrollIntoView({ block: 'center' })`)
     await page.press(...await page.run(`(() => { const r = document.querySelector('dialog[data-sheet] [data-chat-source-touch=hansen] button').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()`))
     await page.wait(`!document.querySelector('dialog[data-sheet] [data-chat-source-note=hansen]')`)
     await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
     console.log('ok   on a touch screen a reply\'s map number opens a tile with the map\'s name and link, and shuts again')
     await page.run(`document.querySelector('dialog[data-sheet] button[aria-label="Close the chat"]').click()`)
-    await page.wait(`!!document.querySelector('dialog[data-sheet] [data-plot-chat-open]')`)
+    await page.wait(`!!document.querySelector('dialog[data-sheet] [data-summary-action]')`)
     if (SHOTS) await page.shot(path.join(SHOTS, 'chat-closed-390.png'))
     assert.deepEqual(await page.run('window.__errors'), [], 'no script error')
     console.log('ok   on a phone the chat opens and closes inside the result\'s sheet, the conversation kept')
   }, { port: 9387, width: 1440, height: 900 })
 }, { port: 3187 })
+} finally {
+  await endAccount?.()
+}

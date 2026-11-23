@@ -66,6 +66,9 @@ const brightness = (painted) => {
 await withServer(async (base) => {
   await withChrome(async (page) => {
     await page.onNewDocument(WATCH_ERRORS)
+    // "Follow my computer" starts in light here whatever the computer's own setting, since the
+    // light steps below assume it (plan 12: headless Chrome takes the system's dark mode).
+    await page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
     await fakeAnswers(page)
     await page.go(`${base}/lookup`)
     await page.wait(`document.querySelector('main[data-start] ${BOX}')`)
@@ -133,6 +136,40 @@ await withServer(async (base) => {
     assert.equal(await page.run(`!!document.querySelector('[data-tab-note]')`), false, 'and no note shows there')
     console.log('ok   beside a result, the strip\'s box takes Tab as any box does')
 
+    // The result fits without a scroll bar from a 1366x768 window up, before pictures or a summary
+    // are asked for (owner, 2026-11-23, plan 12, P12-7, P12D-3).
+    for (const [w, h] of [[1366, 768], [1440, 900]]) {
+      await page.resize(w, h)
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      const over = await page.run(`(() => { const s = document.querySelector('aside [data-pane-scroll]'); return s.scrollHeight - s.clientHeight })()`)
+      assert.ok(over <= 0, `at ${w}x${h} the result scrolls by ${over}px before anything is asked`)
+    }
+    await page.resize(1440, 900)
+    console.log('ok   signed out, the result fits 1366x768 and 1440x900 without a scroll bar')
+
+    // Beside a result the box is two rows tall with the radius on its right and Swap and Look up
+    // under the radius; under File upload, Choose file and Look up sit at the box's bottom edge
+    // (owner, 2026-11-23, plan 12, P12-5). Nothing spills at a narrow map column.
+    const rects = (selectors) => `JSON.stringify(Object.fromEntries(Object.entries(${JSON.stringify(selectors)}).map(([k, s]) => { const e = [...document.querySelectorAll(s)].find((x) => x.offsetParent); const r = e.getBoundingClientRect(); return [k, { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height, width: r.width }] })))`
+    const near = (a, b, what) => assert.ok(Math.abs(a - b) <= 2, `${what}: ${a} against ${b}`)
+    await page.run(`(() => { const box = document.querySelector('${BOX}'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '-9.900, -63.000\\n-9.900, -62.991\\n-9.909, -62.991'); box.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+    await page.wait(`document.querySelector('[data-swap-order]')`)
+    const row = JSON.parse(await page.run(rects({ box: 'form[data-intake] > label:has(textarea)', radius: 'form[data-intake] > label:has([name=radius])', swap: '[data-swap-order]', look: 'form[data-intake] [data-look-up]' })))
+    assert.ok(row.radius.left >= row.box.right, 'the radius sits right of the box')
+    near(row.radius.top, row.box.top, 'the radius starts level with the box')
+    for (const button of ['swap', 'look']) {
+      assert.ok(row[button].top >= row.radius.bottom, `${button} sits under the radius`)
+      near(row[button].bottom, row.box.bottom, `${button} ends level with the box`)
+      assert.ok(row[button].left >= row.radius.left - 1, `${button} sits in the radius's column`)
+    }
+    assert.ok(row.box.height >= 2 * row.radius.height, `the box is two rows tall: ${row.box.height} against ${row.radius.height}`)
+    // The radius is as wide as Swap and Look up together (owner, 2026-11-23).
+    near(row.radius.left, row.swap.left, 'the radius starts where Swap does')
+    near(row.radius.right, row.look.right, 'the radius ends where Look up does')
+    assert.ok(row.box.width > row.radius.width, 'the box takes the spare width')
+    if (SHOTS) await page.shot(path.join(SHOTS, 'result-row-coordinates.png'))
+    console.log('ok   beside a result the box is two rows tall, the radius on its right, Swap and Look up under it')
+
 
     const TILE = '[data-plot-answer] [data-line=gfc2020]', PANE_CARD = '[data-result-pane] > div:has(> [data-pane-scroll])'
     const light = { tile: await page.run(edgeOf(TILE)), pane: await page.run(edgeOf(PANE_CARD)), line: await page.run(lineColour) }
@@ -170,6 +207,31 @@ await withServer(async (base) => {
       else assert.equal(tile.colour, line, `${palette} light: the edge is the line`)
       if (SHOTS) await page.shot(path.join(SHOTS, `result-${palette}-${mode}.png`))
     }
+    // A file beside its result: Choose file and Look up in the right column, level with the box's
+    // bottom edge (plan 12, P12-5).
+    await page.go(`${base}/lookup`)
+    await page.run(`[...document.querySelectorAll('input[name=way]')].find(r => r.value === 'file').click()`)
+    await page.wait(`document.querySelector('main[data-start] form[data-intake=file] textarea')`)
+    await page.run(`(() => { const box = document.querySelector('${BOX}'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '{"type": "Polygon", "coordinates": [[[-63.0, -9.9], [-62.991, -9.9], [-62.991, -9.909], [-63.0, -9.9]]]}'); box.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+    await page.wait(`${LOOK_UP}.disabled === false`)
+    await page.run(`${LOOK_UP}.click()`)
+    await page.wait(`!document.querySelector('main[data-start]') && document.querySelector('[data-plot-answer]')`, { timeout: 20_000 })
+    await new Promise((resolve) => setTimeout(resolve, 1200))
+    const fileRow = JSON.parse(await page.run(rects({ box: 'form[data-intake=file] > label:has(textarea)', choose: 'form[data-intake=file] [aria-haspopup=menu]', look: 'form[data-intake=file] [data-look-up]' })))
+    assert.ok(fileRow.box.height >= 2 * fileRow.look.height, `the file box is two rows tall: ${fileRow.box.height} against ${fileRow.look.height}`)
+    // Choose file stands over Look up, the two as wide as each other (owner, 2026-11-23).
+    for (const button of ['choose', 'look']) assert.ok(fileRow[button].left >= fileRow.box.right, `${button} sits right of the file box`)
+    near(fileRow.choose.top, fileRow.box.top, 'Choose file starts level with the file box')
+    near(fileRow.look.bottom, fileRow.box.bottom, 'Look up ends level with the file box')
+    assert.ok(fileRow.look.top >= fileRow.choose.bottom, 'Look up sits under Choose file')
+    near(fileRow.choose.width, fileRow.look.width, 'Choose file and Look up are one width')
+    if (SHOTS) await page.shot(path.join(SHOTS, 'result-row-file.png'))
+    await page.resize(1024, 768)
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    assert.equal(await page.run(`(() => { const f = document.querySelector('form[data-intake]'); return f.scrollWidth <= f.clientWidth })()`), true, 'the row spills at 1024 wide')
+    await page.resize(1440, 900)
+    console.log('ok   beside a file\'s result, Choose file stands over Look up on the box right side')
+
     // A keyboard arrival keeps its focus cue when Tab accepts the example.
     await page.go(`${base}/lookup`)
     await page.wait(`document.querySelector('main[data-start] ${BOX}')`)

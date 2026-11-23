@@ -16,7 +16,10 @@
  *   - Coordinates code reads enable "Look up" with no AI line; text code cannot read shows the line
  *     saying "Look up" will send it to the AI. Plan 11 took away the reading line under the box and
  *     the disabled "Look up" for such text, so those two steps now check this instead.
- *   - The swap beside "Look up" belongs to the text it was pressed for: a new text is not swapped.
+ *   - Swap, beside "Look up", trades each pair's numbers in the box itself, so a person sees it work
+ *     with no map on screen, and a second press puts the text back. What the swapped text is read as
+ *     is in ./read-place.test.mjs
+ *     (owner, 2026-11-23, plan 12, P12-2: a swap kept apart from the text showed nothing).
  *   - "Look up" sends the plot's corners as GeoJSON, opens the map and the result, and keeps the
  *     typed text. One coordinate gets a spot's result and a pin. The three ways stay a switch
  *     beside the result, and no drop-down is on the page.
@@ -63,7 +66,7 @@ const FILE = JSON.stringify({ type: 'Polygon', coordinates: SQUARE })
 /** Fills the box the way typing does, so React sees it. */
 const type = (text) => `(() => { const box = document.querySelector('form[data-intake] textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '${text}'); box.dispatchEvent(new Event('input', { bubbles: true })) })()`
 const lookUp = `[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent)`
-const swapPressed = `document.querySelector('[data-swap-order]')?.getAttribute('aria-pressed')`
+const boxText = `document.querySelector('form[data-intake] textarea').value`
 const shot = async (page, name) => SHOTS && page.shot(path.join(SHOTS, `${name}.png`))
 
 await withServer(
@@ -102,6 +105,28 @@ await withServer(
         await shot(page, 'start-coordinates-1440')
         console.log('ok   the start page shows three ways, the box, the Tab shortcut and no map')
 
+        // The help line is wider than the way switch and no wider than the card it captions, at
+        // every desktop width (owner, 2026-11-23, plan 12, P12-1).
+        const widths = `JSON.stringify({ help: document.querySelector('#lookup-input-help').getBoundingClientRect().width, ways: document.querySelector('input[name=way]').closest('label').parentElement.getBoundingClientRect().width, card: document.querySelector('main[data-start] form[data-intake]').getBoundingClientRect().width })`
+        for (const width of [1024, 1366, 1920, 1440]) {
+          await page.resize(width, 900)
+          const { help, ways, card } = JSON.parse(await page.run(widths))
+          assert.ok(help > ways && help <= card + 0.5, `at ${width} wide the help line is ${help}px, the switch ${ways}px and the card ${card}px`)
+        }
+        console.log('ok   the help line sits between the switch\'s width and the card\'s')
+
+        // The title, switch and box sit near the window's middle, a little above it (owner,
+        // 2026-11-23, plan 12): their centre within 12% of the window's height above the middle.
+        const middle = `(() => { const top = document.querySelector('main[data-start] h1').getBoundingClientRect().top; const bottom = document.querySelector('main[data-start] form[data-intake]').getBoundingClientRect().bottom; return JSON.stringify({ centre: (top + bottom) / 2, height: innerHeight }) })()`
+        for (const height of [720, 768, 900, 1080]) {
+          await page.resize(1440, height)
+          const { centre, height: seen } = JSON.parse(await page.run(middle))
+          const above = seen / 2 - centre
+          assert.ok(above >= 0 && above <= seen * 0.12, `at 1440×${height} the start page's centre is ${Math.round(above)}px above the middle`)
+        }
+        await page.resize(1440, 900)
+        console.log('ok   the start page sits near the window\'s middle, a little above it')
+
         // Clicking into the box with a mouse changes nothing around it, as Odyss's box does; the
         // keyboard still rings it (owner, 2026-11-21). A real mouse press, so the browser's own
         // focus-visible rule runs as it does for a person.
@@ -131,14 +156,16 @@ await withServer(
         await page.wait(CODE_READ)
         console.log('ok   a coordinate code reads enables "Look up" with no AI line; unread text says it will go to the AI')
 
-        // The swap belongs to the text it was pressed for: a new text is not swapped (review PR36 M5).
+        // Swap trades the numbers in the box, with a real press, so the change is seen on the start
+        // page, which has no map; a second press puts the text back (plan 12, P12-2).
         await page.run(type('-9.9, -63.0'))
         await page.wait(CODE_READ)
-        await page.run(`document.querySelector('[data-swap-order]').click()`)
-        await page.wait(`${swapPressed} === 'true'`)
-        await page.run(type('-9.8, -63.0'))
-        await page.wait(`${swapPressed} === 'false'`)
-        console.log('ok   the swap is undone for a new text')
+        const swapAt = JSON.parse(await page.run(`(() => { const r = document.querySelector('[data-swap-order]').getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]) })()`))
+        await page.press(...swapAt)
+        await page.wait(`${boxText} === '-63.0, -9.9'`)
+        await page.press(...swapAt)
+        await page.wait(`${boxText} === '-9.9, -63.0'`)
+        console.log('ok   Swap trades the numbers in the box, and a second press puts them back')
 
         // A plot's corners: "Look up" opens the map and the result, and the text stays.
         await page.run(type(CORNERS))
@@ -165,6 +192,7 @@ await withServer(
         await page.wait('document.querySelector("[data-result-pane] [data-answer] [data-line=gfc2020]")', { timeout: 20_000 })
         await page.wait('document.querySelector("[data-spot-pin]")', { timeout: 10_000 })
         assert.deepEqual(JSON.parse(sent.at(-1)), SPOT, 'a lone coordinate is sent as a spot')
+        assert.equal(await page.run(`document.querySelector('[data-result-pane] [data-pane-title]')?.textContent`), 'Result', 'the spot window names itself in its header (plan 12, P12-12)')
         console.log('ok   one coordinate gets a spot\'s result and a pin')
 
         // Closing the result goes back to the start page, with the text still in the box.

@@ -2,8 +2,8 @@
 /**
  * PURPOSE
  *
- *   A small conversation about the open plot's result. It opens from "Ask about this plot" under the
- *   result, or from "Chat more about this plot" once a summary is in (./PlotConversation.tsx), under
+ *   A small conversation about the open plot's result. It opens from "Chat more" once a summary is
+ *   in, or from its own button when a summary failed (./PlotConversation.tsx; plan 12), under
  *   the result in the same pane. A person types
  *   a question such as "how much loss in 2022?" and gets an answer built from the figures already
  *   on screen, each with a link to its map. A signed-in person can press Explain under a reply to

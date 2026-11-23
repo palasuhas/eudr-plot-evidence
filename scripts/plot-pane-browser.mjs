@@ -110,7 +110,7 @@ await withServer(
               const look = () => page.run(`(() => {
                 const pane = document.querySelector('${PANE}'), scroll = pane.querySelector('[data-pane-scroll]')
                 const rect = (el) => el.getBoundingClientRect(), glyphs = [...scroll.previousElementSibling.querySelectorAll('button')].map(rect)
-                const buttons = [pane.querySelector('[data-satellite-control] > button'), pane.querySelector('[data-print-sheet]')], actions = buttons.map(rect)
+                const buttons = [pane.querySelector('[data-show-pictures]'), pane.querySelector('[data-print-sheet]')], actions = buttons.map(rect)
                 // LP-5 was the words' hidden placeholder wrapping inside a button of the right height.
                 const wordsFit = buttons.every((b) => [...b.querySelectorAll(':scope > span')].every((words) => rect(words).height <= b.clientHeight))
                 return { underGlyphs: rect(scroll).top >= Math.max(...glyphs.map((r) => r.bottom)),
@@ -121,7 +121,7 @@ await withServer(
               })()`)
               const shut = await look()
               assert.ok(shut.underGlyphs && shut.bar > 0 && shut.insideEdge && shut.oneHeight, `the pane's row of glyphs, scroll bar and actions: ${JSON.stringify(shut)}`)
-              await page.run(`document.querySelector('${PANE} [data-satellite-control] > button').click()`)
+              await page.run(`document.querySelector('${PANE} [data-show-pictures]').click()`)
               await page.wait(`document.querySelectorAll('${PANE} [data-pictures] img').length === 2 && !document.querySelector('main[data-sliding]')`, { timeout: 20_000 })
               const wide = await look()
               assert.ok(wide.pictures.every((w) => w >= 240), `the pictures in the expanded result: ${JSON.stringify(wide.pictures)}`)

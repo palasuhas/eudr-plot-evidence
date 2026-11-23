@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   The address the page asks when someone presses "Show satellite pictures". The browser sends
+ *   The address the page asks when someone presses "Satellite pictures". The browser sends
  *   only the place; the Copernicus key and the requests made with it stay on the server.
  *
  * SUMMARY

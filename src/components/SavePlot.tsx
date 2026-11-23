@@ -31,7 +31,7 @@ import { createPortal } from "react-dom";
 import { MoveLink } from "./MoveLink";
 import { useSignInAction } from "./useSignInAction";
 import { GlyphButton, SaveIcon } from "./icons";
-import { ERROR, FIELD, FILLED, GREY, LABEL, LINK } from "./ui";
+import { ERROR, FIELD, FILLED, GREY, LABEL, LINK, OUTLINE_ICON } from "./ui";
 import { send } from "@/lib/send";
 import type { SavedAnswer } from "@/lib/saved";
 import { CANCEL, MY_PLOTS, PLOT_NAME, PLOT_NAME_LIMIT, SAVE, SAVE_NOTE, SAVE_PLOT, SAVING, savedAs } from "@/lib/wording";
@@ -104,7 +104,7 @@ export function SavePlot({ place, name, onSaved, host }: {
       {savedAs(saved.name)} <MoveLink href={`/plots/${saved.plotId}`} className={LINK}>{MY_PLOTS}</MoveLink>
     </p>
   ) : (
-    <GlyphButton name={SAVE_PLOT} icon={<SaveIcon />} data-save-plot="open" onClick={(event) => open(event.currentTarget)} />
+    <GlyphButton name={SAVE_PLOT} icon={<SaveIcon />} look={OUTLINE_ICON} data-save-plot="open" onClick={(event) => open(event.currentTarget)} />
   );
 
   return (

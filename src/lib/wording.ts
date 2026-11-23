@@ -18,17 +18,9 @@
  *
  * → ../../docs/decisions/code.md#a-value-the-source-does-not-have-is-not-a-value
  */
-import type { Gfc2020Value } from './sources/gfc2020'
 import { EU_MAX_FILE_MB } from './eu-file-rules'
 
 export const NOT_AVAILABLE = 'Not available'
-
-/* What the forest map's value says, attributed to the map: evidence, never a verdict. */
-/* Typed by the reader's own values, so a value with no sentence fails the type check. */
-export const GFC2020_WORDS: Record<Exclude<Gfc2020Value, typeof NOT_AVAILABLE>, string> = {
-  forest: 'The map labels this spot Forest.',
-  'not forest': 'The map labels this spot Non-forest.',
-}
 
 export const ONE_SPOT_ONLY =
   'This is what one map shows at one spot. It says nothing about the rest of a plot, or about any change since 2020.'
@@ -59,8 +51,9 @@ export const COUNTRY_NOT_IN_DATASET = 'this dataset has no figures for the count
 export const ONE_PLOT_PER_LOOKUP = 'This file holds several plots. Pick one: a lookup covers one plot at a time.'
 /* Under the plot card's pick-one list: the whole-file lookup lives in the file check card (owner, 2026-11-16, Q8). */
 export const WHOLE_FILE_POINTER = 'To look up every plot at once, paste the same file into "Check a plot file" below.'
-export const SHOW_PICTURES = 'Show satellite pictures'
-export const PICTURES_BUSY = 'Asking Copernicus…'
+/* Short, beside its picture icon, in the result's one row of actions (owner, 2026-11-23, plan 12). */
+export const SHOW_PICTURES = 'Satellite pictures'
+export const PICTURES_BUSY = 'Fetching…'
 export const BEFORE_PICTURE = 'Late 2020'
 export const RECENT_PICTURE = 'Last 90 days'
 export const PICTURE_WORDS =
@@ -82,8 +75,10 @@ export function gfc2020PlotSentence({ forest, notForest, notCovered }: { forest:
 /* The tag beside the plot on the map once it is looked up (plan 6, task 4): the same figure as
  * plotSize, short enough to sit on the map. */
 export const plotArea = (hectares: number) => `About ${plotHectares(hectares)} hectares`
+/* The table's title says what it holds, so only the limit of the reading is said (owner,
+ * 2026-11-23, plan 12, P12-10). */
 export const HANSEN_PLOT_WORDS =
-  'Tree cover the map shows lost inside the plot in each year since 2021, in hectares. It counts trees removed or dead for any reason, in plantations too, so loss is not the same as deforestation.'
+  'The map counts trees removed or dead for any reason, in plantations too, so loss is not the same as deforestation.'
 /* The heading above a plot result (approved design DL-02B). The result's loss figure, lossSince2021
  * below, adds every year since 2021, so loss spread over several years never reads smaller than it
  * is (review R33-W7). */
@@ -364,8 +359,9 @@ export const COLUMNS_FILLED =
  * PR #50, M2). British spelling, as the rest of the app (owner, 2026-11-23). */
 export const SUMMARISE = 'Summarise'
 export const SUMMARISING = 'Summarising…'
-export const RETRY_SUMMARY = 'Try the summary again'
-export const CHAT_MORE = 'Chat more about this plot'
+export const RETRY_SUMMARY = 'Retry summary'
+/* Short, so the result's actions keep one row (owner, 2026-11-23, plan 12). */
+export const CHAT_MORE = 'Chat more'
 export const AI_MODEL = 'AI model'
 export const GFC2020_CATEGORIES = {
   forest: 'labels some or all of the plot as forest at the end of its reference year',

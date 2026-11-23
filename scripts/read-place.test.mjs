@@ -26,7 +26,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { extractionEligible, readPlace, placeOf, placeIn, steppedRadius, RADIUS_STEP, SEVERAL_PLOTS, TWO_PAIRS, NOT_READ, OFF_THE_MAP, RADIUS_ONE_ONLY, BAD_RADIUS, BROKEN_JSON, SAME_AXIS, BINARY_FILE } from '@/lib/read-place'
+import { extractionEligible, readPlace, placeOf, placeIn, steppedRadius, swapPairs, RADIUS_STEP, SEVERAL_PLOTS, TWO_PAIRS, NOT_READ, OFF_THE_MAP, RADIUS_ONE_ONLY, BAD_RADIUS, BROKEN_JSON, SAME_AXIS, BINARY_FILE } from '@/lib/read-place'
 import { MAX_RADIUS_METRES, RADIUS_TOO_LARGE, parsePlace, parsePoint } from '@/lib/geometry'
 
 const read = (...args) => {
@@ -131,6 +131,22 @@ test('numbers that fit only one way round are read that way; the swap is offered
   assert.equal(read('9.9 S, 63.0 W').swappable, false)
   assert.equal(read('lat: -9.9, lon: -63.0', '', true).place.latitude, -9.9)
   assert.equal(refused('120.5, 150.2'), OFF_THE_MAP)
+})
+
+test('Swap trades each pair\'s numbers in the text itself, so the box shows the order it is read in (plan 12, P12-2)', () => {
+  const corners = '-9.900, -63.000\n-9.900, -62.991\n-9.909, -62.991'
+  const swapped = swapPairs(corners)
+  assert.equal(swapped, '-63.000, -9.900\n-62.991, -9.900\n-62.991, -9.909', 'each line\'s two numbers trade places, spacing and figures kept')
+  // Read as written, the swapped text names what the old hidden swap named.
+  assert.deepEqual(readPlace(swapped).place, readPlace(corners, '', true).place)
+  assert.equal(swapPairs(swapped), corners, 'a second press puts the text back')
+  // A row read two by two, and GeoJSON's bracketed order, trade the same way.
+  assert.equal(swapPairs('-9.9 -63.0 -9.9 -62.9 -9.8 -62.9'), '-63.0 -9.9 -62.9 -9.9 -62.9 -9.8')
+  assert.deepEqual(readPlace(swapPairs('[-63.0, -9.9]')).place, readPlace('[-63.0, -9.9]', '', true).place)
+  // Where a label or a compass word names an axis, the order is not the person's to flip.
+  assert.equal(swapPairs('lat: -9.9, lon: -63.0'), null)
+  assert.equal(swapPairs('9.9 S, 63.0 W'), null)
+  assert.equal(swapPairs('-9.9, -63.0, 4'), null, 'an odd count of numbers has no pairs to trade')
 })
 
 test('a bracketed list is read longitude first, as GeoJSON writes corners', () => {

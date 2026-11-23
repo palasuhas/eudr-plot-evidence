@@ -90,7 +90,7 @@ export function SavedPane({ children }: { children: ReactNode }) {
   if (narrow) return <Sheet pane="saved" onClose={back} name={SAVED_PLOT} closeName={CLOSE_SAVED_PLOT} another={BACK_TO_PLOTS}>{children}</Sheet>;
   return (
     <aside aria-label={SAVED_PLOT} data-saved-pane className={`${PANE} animate-rise md:h-full`}>
-      <PaneBody onClose={back} closeName={CLOSE_SAVED_PLOT}>{children}</PaneBody>
+      <PaneBody title={SAVED_PLOT} onClose={back} closeName={CLOSE_SAVED_PLOT}>{children}</PaneBody>
     </aside>
   );
 }

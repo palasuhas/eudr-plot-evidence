@@ -278,9 +278,6 @@ main.workspace[data-sliding] .resultPane {
   .plotResult .plotSize { display: none; }
   .plotResult > :is(.summaryStrip, [data-saved-result]) { order: -4; }
   .plotResult .summaryStrip { display: block; }
-  .summaryStrip h2 {
-    margin: 0 0 .1rem; color: var(--color-muted); font-size: var(--text-12); font-weight: 600; line-height: 1.4;
-  }
   .summaryStrip :is(p, small) {
     display: inline; color: var(--color-ink); font-size: var(--text-17); font-weight: 650; line-height: 1.3;
   }
@@ -320,7 +317,6 @@ main.workspace[data-sliding] .resultPane {
   }
   .kpi[data-unnamed] [data-source] { margin-top: .3rem; font-size: var(--text-12); }
   .plotResult [data-line] > p { color: var(--color-body); font-size: var(--text-13); font-weight: 400; }
-  .plotResult > [data-print-sheet] { justify-self: start; }
   /* Signed out, the save line asks for the sign-in once, for saving and for the summary alike. */
   .plotResult:has([data-save-plot="signed-out"]) [data-ai-state="signed-out"] { display: none; }
 
@@ -428,7 +424,6 @@ main.workspace {
 @container drawing (max-width: 49rem) {
   .workspace .drawStrip [role="toolbar"] button:not([aria-pressed]) { height: var(--choice); }
   .workspace .drawStrip [role="toolbar"] { flex-wrap: nowrap; gap: .25rem; }
-  .drawActions > span[aria-hidden] { display: none; }
 }
 
 @media (max-width: 26rem) {
@@ -540,13 +535,6 @@ main.workspace {
   .workspace form:global(.area-strip) > label { flex: 0 1 11.5rem; }
   .workspace form:global(.area-strip) > label:has(textarea) { flex: 1 1 12rem; }
   .workspace form:global(.area-strip) > label textarea { min-width: 5rem; }
-  .workspace:not([data-start]) form:global(.area-strip) > div:has(> [data-look-up]) { flex: none; margin-left: 0; }
-  main.workspace .plotResult > [data-print-sheet] {
-    color: var(--color-on-gradient);
-    background: var(--background-image-action);
-    font-weight: 600;
-  }
-  main.workspace .plotResult > [data-print-sheet]:hover { filter: brightness(1.06); }
 }
 @media (width < 48rem) {
   .workspace form.intake > label:has(textarea) { flex-basis:100%; }
@@ -568,24 +556,6 @@ main.workspace {
   .reading { padding-inline: var(--map-inset); }
 }
 
-@media screen and (min-width: 48rem) {
-  /* The pane beside the map: the two actions share the row under the boxes. */
-  main.workspace .plotResult [data-satellite-control] { display: contents; }
-  /* The two actions keep one line each, so both are the control's height with their words in the
-   * middle: a wrapped placeholder for the busy words made Satellite pictures taller (LP-5). */
-  main.workspace [data-satellite-control] > button { order: -2; grid-column: auto; padding-inline: .5rem; white-space: nowrap; }
-  main.workspace .plotResult > [data-print-sheet] {
-    order: -2; grid-column: auto; align-self: start; justify-self: stretch; padding-inline: .5rem; white-space: nowrap;
-  }
-  /* The pictures take the result's full width, not half of it (LP-1). */
-  main.workspace [data-satellite-control] > :is(section, p) { order: -1; grid-column: 1 / -1; }
-  /* Side by side wherever both keep one line (owner, 2026-11-23, review R42); only in the
-   * narrowest result, on a tablet, do they stack, before their words would wrap inside them. */
-  @container result (max-width: 22rem) {
-    main.workspace [data-satellite-control] > button,
-    main.workspace .plotResult > [data-print-sheet] { grid-column: 1 / -1; }
-  }
-}
 
 /* The start page (owner, 2026-11-21, after Odyss's lookup): with no result on screen, Coordinates
  * and File upload are one centred column, the title, the three ways as one switch, a line of
@@ -599,7 +569,10 @@ main.workspace[data-start] {
   grid-template-areas: "head" "ways" "help" "strip" "status";
   grid-template-rows: none;
   align-content: start;
-  padding-block: clamp(1.5rem, 11vh, 7rem) 2rem;
+  /* The title, switch and box sit near the window's middle, a little above it, where the eye
+   * rests (owner, 2026-11-23, plan 12: "a bit more centered"). A fixed top room rather than
+   * centring, so a line appearing under the box never moves the title. */
+  padding-block: clamp(1.5rem, 24vh, 16rem) 2rem;
 }
 .workspace[data-start] .head { padding: 0 var(--inset); text-align: center; }
 .workspace[data-start] .head :is(h1, p) { max-width: none; }
@@ -609,8 +582,10 @@ main.workspace[data-start] {
 /* The switch is the same size here as beside a result (owner, 2026-11-21). */
 .workspace[data-start] .ways { align-self: auto; padding: 1.25rem var(--inset) 0; container: ways / inline-size; }
 
+/* Wider than the way switch and narrower than the card under it, so it reads as the card's caption
+ * rather than a line across the page; balanced over its lines (owner, 2026-11-23, plan 12, P12-1). */
 .help {
-  grid-area: help; padding: 1rem var(--inset) .85rem;
+  grid-area: help; justify-self: center; max-width: calc(32rem + 2 * var(--inset)); padding: 1rem var(--inset) .85rem;
   text-align: center; text-wrap: balance; color: var(--color-body); font-size: var(--text-13);
 }
 
@@ -696,17 +671,22 @@ main.workspace[data-start] {
 .confirmation { display: flex; flex-direction: column; gap: .65rem; padding: .9rem; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-raised); }
 .confirmation pre { max-height: 10rem; overflow: auto; font: inherit; white-space: pre-wrap; }
 
-/* The toolbar floats inside the canvas frame; only its own backdrop is blurred. */
+/* The tools float inside the canvas frame with no panel round them (owner, 2026-11-23, plan 12,
+ * P12-9): Outline and Circle keep their switch's box, and Undo, Clear and the i each stand on a box
+ * of the same surface, edge and corners, so each stays readable over any map. The rule between them
+ * had only the panel to divide. */
 .workspace .map .drawStrip {
   position: absolute; z-index: 4; bottom: .75rem; left: 50%; transform: translateX(-50%);
-  width: max-content; max-width: calc(100% - 1rem); margin: 0; padding: .35rem;
-  border: 1px solid var(--color-line); border-radius: var(--radius-control);
-  background: var(--color-overlay); box-shadow: var(--shadow-float); container-type: normal;
+  width: max-content; max-width: calc(100% - 1rem); margin: 0; padding: 0; container-type: normal;
 }
-@supports (backdrop-filter: blur(12px)) {
- .workspace .map .drawStrip { background: color-mix(in srgb, var(--color-overlay) 82%, transparent); backdrop-filter: blur(12px); }
+.workspace .map .drawStrip [role=toolbar] { justify-content: center; flex-wrap: nowrap; gap: .4rem; }
+.workspace .map .drawStrip :is(.modeTools, .drawActions button) { box-shadow: var(--shadow-float); }
+.workspace .map .drawActions { gap: .4rem; }
+.workspace .map .drawStrip .drawActions button {
+  display: grid; place-items: center; width: calc(var(--choice) + 2px); height: calc(var(--choice) + 2px); padding: 0;
+  border: 1px solid var(--color-line); border-radius: 9px; background: var(--color-raised);
 }
-.workspace .map .drawStrip [role=toolbar] { justify-content: center; flex-wrap: nowrap; gap: .25rem; }
+.workspace .map .drawStrip .drawActions button:not(:disabled):hover { background: color-mix(in srgb, var(--color-raised), var(--color-ink) 8%); }
 /* The floating strip is no size container, so the `drawing` rule above no longer reaches it: below
  * 1024 the note keeps Undo and Clear's height here (owner, 2026-11-21; restored 2026-11-23). */
 @media (width < 1024px) {
@@ -715,19 +695,37 @@ main.workspace[data-start] {
 .workspace .map .drawStrip .eraseTool:not(:disabled) { color: var(--color-error); }
 .workspace:has([data-draw-toolbar]) .statusSpace { min-height: 0; }
 
-/* Expanded attribution stays above the floating toolbar on narrow maps. */
+/* Opened, the credit keeps its i in the map's corner and wraps beside the drawing bar, as wide as
+ * the room right of the bar (owner, 2026-11-23, plan 12, P12-6). Where a map is too narrow for
+ * that, it stands above the bar instead. */
 .map:has([data-draw-toolbar]) :global(.maplibregl-ctrl-attrib.maplibregl-compact-show) { margin-bottom: 4.5rem; }
+@container drawmap (width >= 36rem) {
+  .map:has([data-draw-toolbar]) :global(.maplibregl-ctrl-attrib.maplibregl-compact-show) {
+    margin-bottom: 10px; max-width: calc(50cqw - 11rem);
+  }
+}
 
 /* Result figures borrow the logo wash; the colours carry no classification meaning. */
 @media screen {
  .plotResult [data-line] > .kpi { background: linear-gradient(110deg, light-dark(#ead8dc, #45373d), light-dark(#d7e6dd, #2b3c33)); }
- .resultUtilities { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
- .resultUtilities [data-satellite-control] { display: contents; }
- .resultUtilities :is(button, [data-print-sheet]) { width: auto; max-width: 100%; flex: none; white-space: normal; }
- .resultUtilities [data-satellite-control] > :is(section, p), main.workspace .resultUtilities [data-satellite-control] > :is(section, p) { flex: 1 0 100%; order: 1; }
 }
-.resultActions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem; width: 100%; }
-.resultActions > button { flex: none; }
+/* The pictures, once asked for, and any error, under the figures. Their button is in the row. */
+.resultUtilities:not(:has(section, p)) { display: none; }
+/* One row (owner, 2026-11-23, plan 12, P12-11): Satellite pictures, Summarise or Chat more, the
+ * chat's own glyph after a failed summary, then Print and Save. Each keeps one line. */
+.resultActions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem; width: 100%; container: actions / inline-size; }
+/* In a narrow result, as on a tablet, Satellite pictures keeps only its glyph, so the four keep one
+ * line and the result its share of the column; its tooltip names it. */
+@container actions (width < 25rem) {
+  .resultActions [data-show-pictures] { width: var(--spacing-control); padding: 0; }
+  .resultActions [data-show-pictures] [data-word] {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+}
+.resultActions button { flex: none; white-space: nowrap; }
+.resultActions [data-show-pictures] { order: -1; }
+.resultActions [data-print-sheet] { order: 1; }
+.resultActions [data-save-plot] { order: 2; }
 .resultActions [data-save-plot] { margin: 0; }
 /* Shared footer remains distinct from the scrollable evidence. */
 .resultCard [data-result-actions], .workspace [data-sheet] [data-result-actions] { flex: none; padding: .65rem 1rem; border-top: 1px solid var(--color-line); }
@@ -743,3 +741,32 @@ main.workspace[data-start] {
 .resultPane:has([data-plot-chat]) > .resultCard[data-minimised] [data-result-actions] { display: none; }
 
 @media print { .resultActions { display: none !important; } }
+
+/* Beside a result the box is two lines tall and takes the row's spare width; on its right the
+ * radius sits over Swap and Look up, and under File upload, Choose file and Look up sit at the
+ * box's bottom edge, where the coordinates' buttons sit (owner, 2026-11-23, plan 12, P12-5: the
+ * one-line box beside a result was too small). Phones keep their stacked row. */
+@media (width >= 48rem) {
+  main.workspace:not([data-start]) form.intake {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(10.75rem, max-content); grid-template-rows: minmax(var(--row), auto) auto;
+    column-gap: .5rem; row-gap: .4rem; align-items: stretch;
+  }
+  main.workspace:not([data-start]) form.intake > label:has(textarea) {
+    grid-column: 1; grid-row: 1 / 3; max-width: none; height: auto; align-items: stretch; padding-block: .35rem;
+  }
+  main.workspace:not([data-start]) form.intake > label:has(textarea) textarea {
+    height: 100%; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto;
+  }
+  /* The radius is as wide as Swap and Look up together under it (owner, 2026-11-23): its own width
+   * counts for nothing, so the buttons set the column, and 10.75rem keeps that width while Swap is
+   * not offered. */
+  main.workspace:not([data-start]) form.intake > label.radius { grid-column: 2; grid-row: 1; width: 0; min-width: 100%; }
+  main.workspace:not([data-start]) form.intake > .intakeActions { grid-column: 2; grid-row: 2; justify-content: flex-end; }
+  main.workspace:not([data-start]) form.intake > .reading { grid-column: 1 / -1; }
+  /* Under File upload, Choose file stands over Look up, each the column's width (owner, 2026-11-23). */
+  main.workspace:not([data-start]) form.intake[data-intake="file"] > .intakeActions {
+    grid-row: 1 / 3; flex-direction: column; align-items: stretch; justify-content: space-between; gap: .4rem;
+  }
+  main.workspace:not([data-start]) form.intake[data-intake="file"] > .intakeActions > *,
+  main.workspace:not([data-start]) form.intake[data-intake="file"] > .intakeActions > span > button { width: 100%; justify-content: center; }
+}

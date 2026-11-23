@@ -80,7 +80,7 @@ async function exercise(page, base) {
   await page.resize(1440, 900)
   await page.wait('innerWidth === 1440')
   await new Promise((resolve) => setTimeout(resolve, 400))
-  await page.run(`document.querySelector('${PANE} [data-satellite-control] > button').click()`)
+  await page.run(`document.querySelector('${PANE} [data-show-pictures]').click()`)
   await page.wait(`!!document.querySelector('${PANE} [data-pictures]')`, { timeout: 20_000 })
   seen.picturesRise = await page.run(`document.querySelector('${PANE} [data-pictures]').getAnimations().map((a) => [a.animationName, a.effect.getTiming().duration])`)
   return seen

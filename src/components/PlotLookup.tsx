@@ -57,11 +57,12 @@
 import { BARE, CHOSEN, ERROR, FIELD, FILLED, GREY_SM, LABEL, LINK, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
 import { ChartIcon, CircleIcon, EraserIcon, FinishIcon, OutlineIcon, TreeIcon, UndoIcon } from "@/components/icons";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Tooltip } from "@/components/Tooltip";
 import { Note } from "@/components/Note";
 import { LookUp, ResultPane, useWorkspace, type Way } from "@/components/Workspace";
 import { SpotResult } from "@/components/SpotResult";
-import { BINARY_FILE, RADIUS_STEP, readPlace, steppedRadius } from "@/lib/read-place";
+import { BINARY_FILE, RADIUS_STEP, readPlace, steppedRadius, swapPairs } from "@/lib/read-place";
 import { MODES, type BoundaryEditor, type Drawn, type Mode } from "@/components/PlotMap";
 import dynamic from "next/dynamic";
 import { useWaiting } from "@/components/Waiting";
@@ -94,7 +95,6 @@ import {
   mapUnreachable,
   notCoveredSentence,
   percent,
-  STRIP_HEADING,
   lossSince2021,
   plotArea,
   plotSize,
@@ -126,9 +126,13 @@ function Missing({ unreachable, map }: { unreachable: boolean; map: string }) {
   );
 }
 
-/* `head` sits under the plot's size (a saved result's date and version); `actions` above the print
- * button ("Save this plot", or a saved plot's own buttons). */
-export function PlotResult({ answer, place, head, actions, summarySlot }: { answer: PlotAnswer; place: PlaceSent; head?: ReactNode; actions?: ReactNode; summarySlot?: (element: HTMLDivElement | null) => void }) {
+/* `head` sits under the plot's size (a saved result's date and version). */
+export function PlotResult({ answer, place, head, summarySlot, utilitiesHost }: { answer: PlotAnswer; place: PlaceSent; head?: ReactNode; summarySlot?: (element: HTMLDivElement | null) => void; utilitiesHost?: HTMLElement | null }) {
+  /* Satellite pictures and Print sit in the row of actions under the result (plan 12, P12-11):
+   * on the lookup page that row is PlotLookup's, handed in as `utilitiesHost`; a saved plot's page
+   * draws the row here and the host is its own. */
+  const [ownUtilitiesHost, setOwnUtilitiesHost] = useState<HTMLSpanElement | null>(null);
+  const rowUtilitiesHost = summarySlot ? utilitiesHost ?? null : ownUtilitiesHost;
   const { gfc2020, hansen } = answer;
   const labels = resultLabels({ plot: answer });
   const sheet = useRef<HTMLElement>(null);
@@ -142,7 +146,6 @@ export function PlotResult({ answer, place, head, actions, summarySlot }: { answ
         <OutlineSketch polygons={answer.plot.polygons} />
       </SheetHeader>
       <div className={styles.summaryStrip}>
-        <h2>{STRIP_HEADING}</h2>
         {answer.plot.name && <p>{answer.plot.name}</p>}
         <small>{plotArea(answer.plot.hectares)}</small>
       </div>
@@ -208,8 +211,8 @@ export function PlotResult({ answer, place, head, actions, summarySlot }: { answ
       {/* The summary, the chat opener and Save (./PlotConversation.tsx). On the lookup page they
         * live in PlotLookup and are only shown here, through the slot, so a resize that turns the
         * pane into the phone's sheet keeps them; a saved plot's page has no slot and draws them in place. */}
-      {summarySlot ? <div data-summary-slot ref={summarySlot} /> : <PlotConversation answer={answer} actions={actions} />}
-      <div data-result-utilities className={styles.resultUtilities}><SatellitePictures place={place} /><PrintSheet target={sheet} /></div>
+      {summarySlot ? <div data-summary-slot ref={summarySlot} /> : <PlotConversation answer={answer} utilitiesHost={setOwnUtilitiesHost} />}
+      <div data-result-utilities className={styles.resultUtilities}><SatellitePictures place={place} utilitiesHost={rowUtilitiesHost} />{rowUtilitiesHost && createPortal(<PrintSheet target={sheet} glyph />, rowUtilitiesHost)}</div>
       <SheetFooter />
     </section>
   );
@@ -227,8 +230,6 @@ const TOOL_NAMES = Object.fromEntries(MODES) as Record<Mode, string>;
 /* Two switches (owner, P10D-8): what the mouse does to the map and what is on it, then what the
  * next click draws. One tool is chosen across both. */
 const SWITCHES: [string, ("polygon" | "circle")[]][] = [["What to draw", ["polygon", "circle"]]];
-/* The mockup's thin upright rule between the tools, Clear and the note. */
-const DIVIDER = <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />;
 
 const FILE_BYTES = 4 * 1024 * 1024;
 const PLACEHOLDER = {
@@ -254,12 +255,11 @@ export function PlotLookup() {
   const setFileError = (says: string | null) => setFileRefusal(says ? { way, says } : null);
   useEffect(() => () => { fileRevision.current++; }, [way]);
   const [radius, setRadius] = useState("");
-  /* The swap belongs to the text it was pressed for, so a new text is read afresh (review PR36 M5). */
-  const [swapped, setSwapped] = useState<string | null>(null);
   /* `n` counts lookups, so each new answer gets a fresh result card even for the same place, and an
    * earlier save line or AI summary never shows under it (DR3-3); a save keeps the same `n`. */
   const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent; n: number } | null>(null);
   const [saveHost, setSaveHost] = useState<HTMLSpanElement | null>(null);
+  const [utilitiesHost, setUtilitiesHost] = useState<HTMLSpanElement | null>(null);
   const [summaryHost, setSummaryHost] = useState<HTMLDivElement | null>(null);
   const [chatHost, setChatHost] = useState<HTMLDivElement | null>(null);
   /* Where the opened chat goes on a desktop: a card of its own under the result's (review R42). */
@@ -288,10 +288,12 @@ export function PlotLookup() {
   /* An empty box on the start page offers its example to Tab (owner, 2026-11-23). */
   const tryable = start && typed && !text;
   const boxRadius = way === "coordinates" ? radius : "";
-  const swap = swapped === text;
-  const code = useMemo(() => readPlace(text, boxRadius, swap), [text, boxRadius, swap]);
+  /* Swap rewrites the box itself (read-place.ts swapPairs), so the text is always read as written. */
+  const code = useMemo(() => readPlace(text, boxRadius), [text, boxRadius]);
+  /* Only where Swap is offered: a pasted file may run to megabytes (review PR12-D9). */
+  const swappedText = useMemo(() => ("place" in code && code.swappable ? swapPairs(text) : null), [code, text]);
   const read = code;
-  const intake = useLookupIntake({ text, radius: boxRadius, swap, way }, code, (place, signal) => lookUp(place, false, signal));
+  const intake = useLookupIntake({ text, radius: boxRadius, way }, code, (place, signal) => lookUp(place, false, signal));
   /* Under Draw the map still shows the file in the File box, as it did before the box moved, so
    * a person can paste a plot and then draw beside it. Under the other two ways the box's own
    * reading is already that (review PR36 L10). */
@@ -417,7 +419,6 @@ export function PlotLookup() {
                 <EraserIcon />
               </button>
             </Tooltip>
-            {DIVIDER}
             <Note name="How to draw"><p>{drawn && !corners ? "Boundary ready" : `${corners} corners placed`}</p><p>{hint}</p><p>{MAP_HINT}</p></Note>
             <p role="status" className="sr-only font-medium">{drawn && !corners ? "Boundary ready" : `${corners} ${corners === 1 ? "corner" : "corners"} placed`}</p>
           </div>
@@ -478,7 +479,8 @@ export function PlotLookup() {
                   e.preventDefault();
                   setRadius(steppedRadius(radius, e.key === "ArrowUp" ? 1 : -1));
                 }}
-                placeholder="Radius in metres (optional)" className={FIELD} />
+                /* Beside a result the box is only as wide as Swap and Look up (owner, 2026-11-23). */
+                placeholder={start ? "Radius in metres (optional)" : "Radius, metres"} className={FIELD} />
             {/* Out of the Tab order: the arrow keys step the box itself, as a number box's do. */}
             <span className={styles.steps}>
                 <button type="button" tabIndex={-1} aria-label={radiusUp(RADIUS_STEP)} data-radius-step="up" onClick={() => setRadius(steppedRadius(radius, 1))}>
@@ -491,10 +493,10 @@ export function PlotLookup() {
           </label>
         )}
         <div className={styles.intakeActions}>
-          {"place" in read && read.swappable && (
+          {"place" in read && read.swappable && swappedText !== null && (
             <Tooltip text={SWAP_ORDER}>
-              <button type="button" data-swap-order aria-label={SWAP_ORDER} aria-pressed={swap}
-                onClick={() => setSwapped(swap ? null : text)} className={GREY_SM}>
+              <button type="button" data-swap-order aria-label={SWAP_ORDER}
+                onClick={() => setText(swappedText)} className={GREY_SM}>
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4" /></svg>
                 <span>Swap</span>
               </button>
@@ -580,7 +582,7 @@ export function PlotLookup() {
         * it outlasts the pane turning into the phone's sheet; a new reading starts a new one. */}
       {shown && !choices && (
         <Fragment key={shown.n}><PlotConversation answer={shown.result} host={chatHost} summaryHost={summaryHost} panelHost={chatPanelHost}
-          saveHost={setSaveHost} />
+          saveHost={setSaveHost} utilitiesHost={setUtilitiesHost} />
         <SavePlot host={saveHost} place={shown.place} name={shown.result.plot.name} onSaved={result => setAnswer(now => now?.n === shown.n ? {...now, result} : now)} /></Fragment>
       )}
       <ResultPane id="plot" foot={setChatHost} beside={setChatPanelHost}>
@@ -628,6 +630,7 @@ export function PlotLookup() {
                 answer={answer.result}
                 place={answer.place}
                 summarySlot={setSummaryHost}
+                utilitiesHost={utilitiesHost}
               />
           )
         )}

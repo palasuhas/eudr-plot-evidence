@@ -56,7 +56,7 @@ async function drive(base) {
       })()`)
       await page.wait(CODE_READ)
       await page.run(`document.querySelector('textarea[name=geojson]').form.querySelector('button[type=submit]').click()`)
-      await page.wait('!!document.querySelector("[data-plot-answer] [data-print-sheet]")', { timeout: 60_000 })
+      await page.wait('!!document.querySelector("aside [data-print-sheet]")', { timeout: 60_000 })
 
       await page.run(`window.print = () => { window.__printed = true }; document.querySelector('[data-print-sheet]').click()`)
       assert.ok(await page.run('window.__printed === true'), 'the button did not open print')
@@ -81,7 +81,7 @@ async function drive(base) {
       // The result pane is 400 wide on screen; on paper the sheet takes the page (review P5R-2).
       const wide = await page.run(`document.querySelector('[data-print-target]').getBoundingClientRect().width / innerWidth`)
       assert.ok(wide > 0.9, `the printed sheet is ${Math.round(wide * 100)}% of the page wide`)
-      assert.ok(!printed.includes('Show satellite pictures'), 'a button shows in print')
+      assert.ok(!printed.includes('Satellite pictures'), 'a button shows in print')
       console.log(`ok   in print: title, date and time, ${sources.join(' and ')}, the method link; no verdict word, no form, the full page wide`)
 
       for (const [paper, size] of Object.entries(PAPER)) {

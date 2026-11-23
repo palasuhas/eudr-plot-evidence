@@ -68,7 +68,7 @@ await withServer(async (base) => {
         const name = `${PREFIX}-${width}-${theme}`
         await page.shot(path.join(SHOTS, `${name}.png`))
         console.log(name, await page.run(MEASURE))
-        await page.run(`[...document.querySelectorAll('[data-satellite-control] > button')].find((b) => b.offsetParent).click()`)
+        await page.run(`[...document.querySelectorAll('[data-show-pictures]')].find((b) => b.offsetParent).click()`)
         await page.wait('[...document.querySelectorAll("[data-pictures] img")].length === 2 && [...document.querySelectorAll("[data-pictures] img")].every((img) => img.complete)')
         await page.run(`document.querySelector('[data-pictures]').scrollIntoView({ block: 'start' })`)
         await new Promise((resolve) => setTimeout(resolve, 400))

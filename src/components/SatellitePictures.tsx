@@ -23,14 +23,18 @@
  *     The answer's shape lives here, not beside the Copernicus reader: scripts/secrets.test.mjs
  *     fails if a browser file imports that reader in any way, a type-only import included. The
  *     reader imports these types instead, which are erased before anything runs.
- *   Placed by PlotResult in PlotLookup.tsx, under each plot's result.
+ *   Placed by PlotResult in PlotLookup.tsx: the pictures in the result, the button in the row of
+ *   actions under it, through `utilitiesHost` (plan 12).
  *   The image is a data: URL, which the CSP's img-src already allows.
  *
  * → ../lib/sources/sentinel2.ts, ../lib/pictures.ts, ../lib/wording.ts
  */
-import { ERROR, GREY, LINK } from "@/components/ui";
+import { ERROR, FILLED, LINK } from "@/components/ui";
 import { useState } from "react";
-import { Busy, useWaiting } from "@/components/Waiting";
+import { createPortal } from "react-dom";
+import { ImageIcon } from "@/components/icons";
+import { Tooltip } from "@/components/Tooltip";
+import { Busy, useReveal, useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import type { PlaceSent } from "@/components/PlotLookup";
 import { Source } from "@/components/Source";
@@ -54,13 +58,19 @@ export type Pictures = {
   source: { name: string; link: string; licence: string; terms: string };
 };
 
-export function SatellitePictures({ place }: { place: PlaceSent }) {
+/** `utilitiesHost`, where given, is where the button goes: the result's one row of actions, while the
+ *  pictures stay in the result (owner, 2026-11-23, plan 12, P12-11). Null until that row is drawn. */
+export function SatellitePictures({ place, utilitiesHost }: { place: PlaceSent; utilitiesHost: HTMLElement | null }) {
   const { since, run } = useWaiting();
   const [answer, setAnswer] = useState<Pictures | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { setExpanded } = useWorkspace();
+  /* The pictures, or the reason there are none, scroll into view as they first arrive; pressed
+   * again with the pictures showing, the result stays put (plan 12, P12-8). */
+  const arrival = useReveal<HTMLDivElement>(answer ? "pictures" : error);
 
   async function show() {
+    if (since !== null) return;
     /* On the lookup the result widens first, to about two thirds of the page, so the pictures
      * have room (plan 10, P10D-13; owner, 2026-11-22). */
     setExpanded("wide");
@@ -72,11 +82,20 @@ export function SatellitePictures({ place }: { place: PlaceSent }) {
     });
   }
 
-  return (
-    <div data-satellite-control className="flex flex-col gap-3">
-      <button type="button" onClick={show} disabled={since !== null} className={`${GREY} self-start`}>
-        <Busy since={since} idle={SHOW_PICTURES} busy={PICTURES_BUSY} />
+  /* In a narrow result its words step aside for the picture glyph, named by the tooltip and still
+   * read aloud, so the row of actions keeps one line (./LookupWorkspace.module.css). */
+  const button = (
+    <Tooltip text={SHOW_PICTURES} className="contents">
+      {/* Switched off by aria-disabled, not disabled, so the keyboard stays on it while it waits
+        * (owner, 2026-11-23, review PR12-D2). */}
+      <button type="button" data-show-pictures onClick={show} aria-disabled={since !== null || undefined} className={FILLED}>
+        <ImageIcon /><span data-word><Busy since={since} idle={SHOW_PICTURES} busy={PICTURES_BUSY} /></span>
       </button>
+    </Tooltip>
+  );
+  return (
+    <div ref={arrival} className="flex flex-col gap-3">
+      {utilitiesHost && createPortal(button, utilitiesHost)}
 
       {error && (
         <p role="alert" className={ERROR}>

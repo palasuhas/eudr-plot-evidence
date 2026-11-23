@@ -5,7 +5,7 @@
 **Purpose.** Turn the owner's thirteen lookup points of 2026-11-23 into ten tasks, each checkable on
 its own.
 
-**Summary.** The owner gave the go on 2026-11-23. All eleven tasks are built and reviewed on `plan/lookup-fit`, waiting in a pull request for the owner to merge.
+**Summary.** The owner gave the go on 2026-11-23. All eleven tasks are built, reviewed and merged into `main` through PR #55 (2026-11-24).
 
 **Branches.** `plan/lookup-fit` off `main`. Each task is `task/lookup-fit/<n>-<slug>` off the plan
 branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -15,17 +15,17 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
-| 1 | Help line width | done, not merged into main (on plan/lookup-fit) | real browsers |
-| 2 | Swap works | done, not merged into main (on plan/lookup-fit) | real browsers |
-| 3 | Map controls in every mode | done, not merged into main (on plan/lookup-fit) | narrow maps' opened credit |
-| 4 | Drawing bar without its panel | done, not merged into main (on plan/lookup-fit) | clicks in the gaps |
-| 5 | Input row beside a result | done, not merged into main (on plan/lookup-fit) | owner's yes on the file layout |
-| 6 | Window titles in the corner row | done, not merged into main (on plan/lookup-fit) | saved plot's pane |
-| 7 | One row of result actions | done, not merged into main (on plan/lookup-fit) | real AI; four stale checks |
-| 8 | Result fits at 1366×768 | done, not merged into main (on plan/lookup-fit) | 1280×720 still scrolls |
-| 9 | Scroll to pictures or summary | done, not merged into main (on plan/lookup-fit) | phone sheet |
-| 10 | Review and deliver | done, pull request open (plan/lookup-fit) | real AI; four stale checks |
-| 11 | Start page nearer the middle | done, not merged into main (on plan/lookup-fit) | real screens |
+| 1 | Help line width | merged into main (PR #55) | real browsers |
+| 2 | Swap works | merged into main (PR #55) | real browsers |
+| 3 | Map controls in every mode | merged into main (PR #55) | narrow maps' opened credit |
+| 4 | Drawing bar without its panel | merged into main (PR #55) | clicks in the gaps |
+| 5 | Input row beside a result | merged into main (PR #55) | owner's yes on the file layout |
+| 6 | Window titles in the corner row | merged into main (PR #55) | saved plot's pane |
+| 7 | One row of result actions | merged into main (PR #55) | real AI; four stale checks |
+| 8 | Result fits at 1366×768 | merged into main (PR #55) | 1280×720 still scrolls |
+| 9 | Scroll to pictures or summary | merged into main (PR #55) | phone sheet |
+| 10 | Review and deliver | merged into main (PR #55) | real AI; four stale checks |
+| 11 | Start page nearer the middle | merged into main (PR #55) | real screens |
 
 ## Progress notes
 
@@ -135,7 +135,7 @@ beside the retry. The result's footer is one row: Satellite pictures (the main b
 glyph and word), Summarise (a second button, a new sparkles glyph and word; Chat more with the chat
 glyph once a summary is in), then Print and Save as glyphs in the second button's look
 (`OUTLINE_ICON` in `ui.ts`, a `look` on `GlyphButton`). The result keeps the pictures and puts
-their button and Print in the row through a slot (`utilitiesHost`, `actionsSlot` in
+their button and Print in the row through a slot (`utilitiesHost` in
 `PlotConversation.tsx` and `PlotLookup.tsx`); CSS orders the row. In a result narrower than 25rem
 Satellite pictures keeps only its glyph, its words still read aloud, so the row keeps one line;
 without it the chat check found the result fell to 42% of the column at 1024×600. Wordings
@@ -232,6 +232,19 @@ saved plot's window in a browser; the phone sheet's auto-scroll; that each new c
 change, except where a task's note says it was shown; the live site. **Follow-up:**
 `lookup-views-browser`, `panes-motion-browser`, and the drawing-tools step in `expand-browser` and
 `plot-pane-browser`.
+
+**Review of PR #55**, Claude, 2026-11-24. A diff review (PR55-R1 to R14), `/code-review` (PR55-C1) and
+the Next.js and Vercel security scans (nothing in scope) on the pull request. Fixed on the plan
+branch: the Sources and method page names Chat more and "the first summary asked for" (R1, R11); the
+grey, bare and glyph buttons use the `off` variant too (C1); one name, `utilitiesHost`, for the row's
+host, and the unused `actions` input and `data-satellite-control` marker gone (R3, R5, R7); the
+phone sheet's unused `title` option (R6); two stale comments (R14); closing the chat returns the
+keyboard to this plot's own Summarise, not the page's first (R12); and, at the owner's answer, the
+file check's table says a spot's reading in its label's words, so `GFC2020_WORDS` is gone (R4).
+Accepted by the owner: Swap no longer shows for text mixing compass words with bare numbers (R9),
+and the fake AI written twice in the checks (R13). R2, R8 and R10 checked, no action. Checked: 345
+automated checks, lint, the type check, a production build, and the `chat-button` and `file-check`
+browser checks. **Not verified:** the other browser checks after these fixes; real browsers.
 
 ### Task 11: Start page nearer the middle
 

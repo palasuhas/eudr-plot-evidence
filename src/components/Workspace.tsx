@@ -24,8 +24,10 @@
  *     the sidebar, where the map beside it would be too narrow (owner, 2026-11-23).
  *   - Minimise, beside Expand, folds the result's card to its row of buttons, so an opened chat
  *     under it takes the column; Restore opens it again, and a new result arrives open (owner,
- *     2026-11-23). Minimised, the row names what it holds: "Plot evidence", or "Result" for a
- *     spot (owner, 2026-11-23). Not on a phone, whose sheet is the result.
+ *     2026-11-23). Not on a phone, whose sheet is the result.
+ *   - Every window names itself at the left of its button row, on the buttons' line: "Plot
+ *     evidence", or "Result" for a spot, "Saved plot", on a phone's sheet too (owner, 2026-11-23,
+ *     plan 12, P12-12; minimised, the result showed it there already).
  *   - On a desktop there is one arrangement: the map in the middle and the result in a pane on its
  *     right (owner, plan 10, P10D-3, which dropped the Wide map layout and its switch).
  *   - On a phone the result is a sheet rising from the bottom edge over the map, the browser's
@@ -337,10 +339,12 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
     return () => { current = false; };
   }, [closing, id, narrow, owner, setOwner]);
   if (owner !== id || !children) return null;
-  if (narrow) return <Sheet key={turn} pane="result" onClose={() => setOwner(null)} name={RESULT} closeName={CLOSE_RESULT} another={LOOK_UP_ANOTHER} foot={foot}>{children}</Sheet>;
+  /* The window's name, in its header: a plot's evidence, or a spot's result. */
+  const title = id === "plot" ? STRIP_HEADING : RESULT;
+  if (narrow) return <Sheet key={turn} pane="result" onClose={() => setOwner(null)} name={title} closeName={CLOSE_RESULT} another={LOOK_UP_ANOTHER} foot={foot}>{children}</Sheet>;
   return (
     <aside
-      aria-label={RESULT}
+      aria-label={title}
       data-result-pane
       ref={paneRef}
       data-split-height={splitHeight || undefined}
@@ -357,8 +361,7 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
       {/* The result is one card and the chat, opened, a card of its own under it in the same
         * column (owner, 2026-11-23, review R42), so the two read as separate. */}
       <div data-minimised={minimised || undefined} className={`${PANE} ${styles.resultCard}`}>
-        <PaneBody onClose={() => setClosedTurn(turn)} closeName={CLOSE_RESULT} foot={foot} tools={<>
-          {minimised && <span data-minimised-title className="mr-auto self-center truncate px-3 text-15 font-bold text-ink">{id === "plot" ? STRIP_HEADING : RESULT}</span>}
+        <PaneBody title={title} onClose={() => setClosedTurn(turn)} closeName={CLOSE_RESULT} foot={foot} tools={<>
           <GlyphButton name={minimised ? RESTORE_RESULT : MINIMISE_RESULT} icon={minimised ? <RestoreIcon /> : <MinimiseIcon />}
             aria-pressed={minimised} data-minimise onClick={() => setMinimisedTurn(minimised ? -1 : turn)} />
           {/* Beside the close button, a plot's result only (P10D-13). */}
@@ -413,7 +416,7 @@ export function Sheet({ pane, onClose, name, closeName, another, foot, children 
     >
       {/* The mockup's handle: drawn only, since the sheet closes by its buttons, Escape or a tap above. */}
       <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-outline" />
-      <PaneBody onClose={() => dialog.current?.close()} closeName={closeName} foot={foot}>{children}</PaneBody>
+      <PaneBody title={name} onClose={() => dialog.current?.close()} closeName={closeName} foot={foot}>{children}</PaneBody>
       {/* A second choice, never a second filled button beside the page's own (plan 6, task 9). */}
       <div className="shrink-0 border-t border-line px-6 py-3">
         <button type="button" data-sheet-second onClick={() => dialog.current?.close()} className={OUTLINE}>
@@ -427,10 +430,13 @@ export function Sheet({ pane, onClose, name, closeName, another, foot, children 
 type Foot = (element: HTMLDivElement | null) => void;
 
 /** The close row, the scrolling result and what sits under it, the same in the pane and the sheet. */
-export function PaneBody({ onClose, closeName, foot, tools, children }: { onClose: () => void; closeName: string; foot?: Foot; tools?: ReactNode; children: ReactNode }) {
+/** A window's header and body. `title` names the window at the left of the button row, on the same
+ *  line as the corner buttons, as the chat's header does (owner, 2026-11-23, plan 12, P12-12). */
+export function PaneBody({ title, onClose, closeName, foot, tools, children }: { title?: string; onClose: () => void; closeName: string; foot?: Foot; tools?: ReactNode; children: ReactNode }) {
   return (
     <>
-      <div className="flex justify-end gap-1 px-2 pt-2">
+      <div className="flex items-center justify-end gap-1 px-2 pt-2">
+        {title && <h2 data-pane-title className="mr-auto min-w-0 truncate pl-4 text-15 font-bold text-ink">{title}</h2>}
         {tools}
         <GlyphButton name={closeName} icon={<CloseIcon />} onClick={onClose} />
       </div>

@@ -35,10 +35,10 @@ import { PlotResult } from "@/components/PlotLookup";
 import { SpotResult } from "@/components/SpotResult";
 import { PrintSheet } from "@/components/EvidenceSheet";
 import { post } from "@/lib/send";
+import { resultLabels } from "@/lib/labels";
 import type { LookupAnswer, PlotAnswer } from "@/lib/lookup";
 import { MAX_QUEUE_PLOTS, requestFor, runQueue, type Outcome, type Pacer, type Reply } from "@/lib/plot-queue";
 import {
-  GFC2020_WORDS,
   LOOK_UP_EVERY_PLOT,
   NOT_AVAILABLE,
   NOT_LOOKED_UP,
@@ -84,7 +84,7 @@ function Lines({ body }: { body: unknown }) {
     const spot = body as LookupAnswer;
     return (
       <>
-        <td className="py-1 pr-3">{spot.value === NOT_AVAILABLE ? <NotAvailable /> : GFC2020_WORDS[spot.value]}</td>
+        <td className="py-1 pr-3">{spot.value === NOT_AVAILABLE ? <NotAvailable /> : resultLabels({ spot: spot.value }).gfc2020.text}</td>
         <td className="py-1 pr-3 text-muted">{POINT_NOT_HANSEN}</td>
       </>
     );

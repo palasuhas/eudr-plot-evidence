@@ -1,10 +1,12 @@
 /**
  * PURPOSE
  *
- *   Checks, in a real browser, the row of actions under a plot's result: Summarise, the chat and
- *   Save. A visitor can open the chat with no summary and no account; a summary needs sign-in, says
- *   so when it fails and offers to try again; once in, the same button opens the chat. The model
- *   menu sits only in the chat, beside the AI use ring, and the summary uses the model picked there.
+ *   Checks, in a real browser, the one row of actions under a plot's result: Satellite pictures,
+ *   Summarise, Print and Save (owner, 2026-11-23, plan 12). The chat waits for a summary, which needs
+ *   sign-in; a failed summary says so, offers a retry and shows the chat's own button, since the chat
+ *   needs no AI; once a summary is in, the same button opens the chat. The model menu sits only in
+ *   the chat, beside the AI use ring; the first summary uses the default model, a later one the
+ *   model picked there.
  *
  * SUMMARY
  *
@@ -12,9 +14,11 @@
  *     node --env-file=.env.local scripts/result-actions-browser.mjs [folder for pictures]
  *   - The maps and the AI are answered by fixtures; sign-in is real, on the development database,
  *     with a throwaway account deleted at the end.
- *   - Checks: no AI asked on arrival; Ask about this plot opens the chat signed out, with no AI
- *     (review of PR #50, M2); Summarise signed out asks to sign in; a failed summary offers to try
- *     again (L6); a summary in flight survives leaving and coming back; Chat more opens the chat;
+ *   - Checks: no AI asked on arrival; the row's order and looks, one line at 1366 wide; no chat
+ *     button before a summary, signed out or in (plan 12, P12D-2, reversing review of PR #50, M2);
+ *     Summarise signed out asks to sign in; a failed summary offers a retry and the chat (L6, owner,
+ *     2026-11-23), the first one with the default model; a summary in flight survives leaving and
+ *     coming back; Chat more opens the chat;
  *     the row has no model menu and the chat's one serves both (owner, 2026-11-23); the chat survives the phone's sheet; a new lookup clears both.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -30,6 +34,7 @@ import path from 'node:path'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 import { FIXTURE, PICTURES_FIXTURE } from './fixtures/plot-answer.mjs'
 import { deleteAccount, requireDevelopmentDatabase, signUp, throwawayAccount } from './dev-account.mjs'
+import { MODELS } from '../src/lib/ai-models.ts'
 
 requireDevelopmentDatabase()
 const SHOTS = process.argv[2]
@@ -39,6 +44,11 @@ const has = (selector) => `!!document.querySelector(${JSON.stringify(selector)})
 const text = (selector) => `document.querySelector(${JSON.stringify(selector)}).textContent.trim()`
 const press = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`
 const go = (href) => press(`[data-rail] a[href="${href}"]`)
+/** Whether the element's top is inside the result's scrolling part, so a person sees it arrive. */
+const inView = (selector) => `(() => { const e = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(), s = document.querySelector('aside [data-pane-scroll]').getBoundingClientRect()
+  return e.top >= s.top - 1 && e.top < s.bottom - 20 })()`
+/** A real mouse press, so the keyboard lands where a person's click puts it. */
+const click = async (page, selector) => page.press(...await page.run(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()`))
 
 let made = false
 let fail = true
@@ -83,19 +93,30 @@ try {
       await page.wait(has('[data-summary-action]'), { timeout: 30000 })
     }
 
-    /* Signed out: nothing asked of the AI, and the chat opens without a summary (M2). */
+    /* Signed out: nothing asked of the AI, and no way into the chat before a summary (P12D-2). */
     await lookup()
     assert.equal(ai.length, 0)
     assert.equal(await page.run(text('[data-summary-action]')), 'Summarise')
     assert.equal(await page.run(has('[data-plot-chat]')), false, 'the chat starts closed')
-    await page.run(press('[data-plot-chat-open]'))
-    await page.wait(has('[data-plot-chat]'))
-    assert.equal(ai.length, 0, 'opening the chat asks no AI')
-    /* Signed out the chat has no model menu; signed in, below, it has one (review R52-5). */
-    assert.equal(await page.run(has('[data-plot-chat] select')), false, 'a signed-out chat shows the model menu')
-    await page.run(press('[data-plot-chat] [aria-label="Close the chat"]'))
-    await page.wait(`!document.querySelector('[data-plot-chat]')`)
-    await page.wait(`document.activeElement?.hasAttribute('data-plot-chat-open')`)
+    assert.equal(await page.run(has('[data-plot-chat-open]')), false, 'a chat button shows before a summary')
+
+    /* One row (plan 12, P12-11): Satellite pictures filled with its words, Summarise a second
+     * button with its words, then Print and Save as glyphs in the second button's look; one line
+     * at 1366 wide. */
+    await page.resize(1366, 768)
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    const row = JSON.parse(await page.run(`(() => {
+      const items = [...document.querySelector('aside [data-result-actions]').querySelectorAll('button')].filter((b) => b.offsetParent)
+        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)
+      const tops = new Set(items.map((b) => Math.round(b.getBoundingClientRect().top)))
+      return JSON.stringify({ order: items.map((b) => b.getAttribute('aria-label') || b.innerText.trim()), lines: tops.size,
+        looks: items.map((b) => b.className.includes('bg-gradient-main') ? 'filled' : b.className.includes('edge-gradient') ? 'second' : 'other') })
+    })()`))
+    assert.deepEqual(row.order, ['Satellite pictures', 'Summarise', 'Print evidence sheet', 'Save plot'], `the row's order: ${JSON.stringify(row)}`)
+    assert.deepEqual(row.looks, ['filled', 'second', 'second', 'second'], 'Satellite pictures is the main button, the rest second buttons')
+    assert.equal(row.lines, 1, 'the row keeps one line at 1366 wide')
+    if (SHOTS) await page.shot(path.join(SHOTS, 'results-row-1366.png'))
+    await page.resize(1440, 900)
 
     /* Summarise signed out asks to sign in; cancelling leaves the result. */
     await page.run(press('[data-summary-action]'))
@@ -105,12 +126,28 @@ try {
     assert.equal(await page.run(has('[data-plot-answer]')), true)
     assert.equal(ai.length, 0)
 
-    /* Signed in: a failed summary offers to try again (L6). */
+    /* Signed in: still no chat before a summary; the first summary, with the default model,
+     * fails, and the row offers a retry and the chat (L6; owner, 2026-11-23). */
     assert.equal(await signUp(page, account), 200)
     made = true
     await lookup()
-    /* The model is picked in the chat, the only menu; Summarise then uses it. */
     assert.equal(await page.run(`document.querySelectorAll('[data-result-actions] select').length`), 0, 'the action row has no model menu')
+    assert.equal(await page.run(has('[data-plot-chat-open]')), false, 'signed in, a chat button shows before a summary')
+    // Signed in too, the result fits without a scroll bar from a 1366x768 window up, before pictures or a summary
+    // are asked for (owner, 2026-11-23, plan 12, P12-7, P12D-3).
+    for (const [w, h] of [[1366, 768], [1440, 900]]) {
+      await page.resize(w, h)
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      const over = await page.run(`(() => { const s = document.querySelector('aside [data-pane-scroll]'); return s.scrollHeight - s.clientHeight })()`)
+      assert.ok(over <= 0, `at ${w}x${h} the result scrolls by ${over}px before anything is asked`)
+    }
+    await page.resize(1440, 900)
+    await page.run(press('[data-summary-action]'))
+    await page.wait(has('[data-ai=summary] [role=alert]'))
+    assert.equal(ai[0].model, MODELS[0].id, 'the first summary uses the default model')
+    assert.equal(await page.run(text('[data-summary-action]')), 'Retry summary')
+    assert.equal(await page.run(has('[data-plot-chat-open]')), true, 'the chat is reachable after a failed summary')
+    /* The model is picked in the chat, the only menu; the next summary uses it. */
     await page.run(press('[data-plot-chat-open]'))
     await page.wait(has('[data-plot-chat] select'))
     const picked = await page.run(`(() => {
@@ -119,31 +156,35 @@ try {
       menu.dispatchEvent(new Event('change', { bubbles: true }))
       return menu.value
     })()`)
+    assert.notEqual(picked, ai[0].model, 'the pick is another model than the default')
     await page.run(press('[data-plot-chat] [aria-label="Close the chat"]'))
     await page.wait(`!document.querySelector('[data-plot-chat]')`)
-    await page.run(press('[data-summary-action]'))
-    await page.wait(has('[data-ai=summary] [role=alert]'))
-    assert.equal(await page.run(text('[data-summary-action]')), 'Try the summary again')
-    assert.equal(await page.run(has('[data-plot-chat-open]')), true, 'the chat stays reachable after a failed summary')
 
     /* A summary in flight is dropped by leaving, and can be asked again on return. */
     hold = true
     await page.run(press('[data-summary-action]'))
-    await page.wait(`document.querySelector('[data-summary-action]').disabled`)
+    await page.wait(`document.querySelector('[data-summary-action]').getAttribute('aria-disabled') === 'true'`)
     await page.run(go('/check'))
     await page.wait(`location.pathname === '/check'`)
     await page.run(go('/lookup'))
-    await page.wait(`location.pathname === '/lookup' && !document.querySelector('[data-summary-action]').disabled`)
+    await page.wait(`location.pathname === '/lookup' && !document.querySelector('[data-summary-action]').hasAttribute('aria-disabled')`)
     if (held) await page.cdp('Fetch.failRequest', { requestId: held, errorReason: 'Aborted' }).catch(() => {})
     hold = false
 
-    /* The summary uses the chat's pick, then Chat more opens the chat, with that menu for both. */
+    /* The summary uses the chat's pick, then Chat more opens the chat, with that menu for both.
+     * In a 1366x768 window the summary falls below the result's fold, and scrolls into view as it
+     * arrives (plan 12, P12-8). */
+    await page.resize(1366, 768)
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    await page.run(`document.querySelector('aside [data-pane-scroll]').scrollTop = 0`)
     await page.run(press('[data-summary-action]'))
     await page.wait(has('[data-ai-text]'))
+    await page.wait(inView('[data-ai-text]'))
+    await page.resize(1440, 900)
     assert.equal(ai.length, 3)
     assert.equal(ai.at(-1).model, picked)
     assert.equal(await page.run(has('[data-plot-chat-open]')), false, 'with a summary, Chat more is the way in')
-    assert.equal(await page.run(text('[data-summary-action]')), 'Chat more about this plot')
+    assert.equal(await page.run(text('[data-summary-action]')), 'Chat more')
     await page.run(press('[data-summary-action]'))
     await page.wait(has('[data-plot-chat]'))
     assert.equal(await page.run(`document.querySelectorAll('[data-result-actions] select, [data-plot-chat] select').length`), 1)
@@ -166,14 +207,30 @@ try {
     await page.wait(`location.pathname === '/lookup' && !!document.querySelector('[data-plot-chat]')`)
     assert.notEqual(await page.run(`document.activeElement?.getAttribute('aria-label')`), 'Question about this plot', 'coming back does not take the keyboard')
 
-    /* Print stays above the satellite pictures. */
-    await page.run(press('[data-satellite-control] > button'))
+    /* The pictures appear in the result, not in the row that holds their button and Print, and
+     * scroll into view as they arrive (plan 12, P12-8). */
+    await page.run(`document.querySelector('aside [data-pane-scroll]').scrollTop = 0`)
+    // Back from another page, the page slides in first; a press during the slide reaches nothing.
+    await page.wait(`!document.documentElement.dataset.motion`)
+    await click(page, 'aside [data-show-pictures]')
     await page.wait(has('[data-pictures]'))
+    await page.wait(inView('[data-pictures]'))
+    // The keyboard stays on the button through the wait and the scroll (owner, 2026-11-23, review
+    // PR12-D2: it is switched off by aria-disabled, which keeps focus).
+    assert.equal(await page.run(`document.activeElement?.hasAttribute('data-show-pictures')`), true, 'the keyboard left the pictures button')
+    /* Pressed again with the pictures showing, the result stays where the person put it. Put
+     * there once the first glide has ended, or the glide carries on past it. */
+    await page.run(`new Promise((done) => { const s = document.querySelector('aside [data-pane-scroll]'); let last = -1
+      const look = () => { if (s.scrollTop === last) return done(); last = s.scrollTop; setTimeout(look, 150) }; look() })`)
+    await page.run(`document.querySelector('aside [data-pane-scroll]').scrollTop = 0`)
+    await click(page, 'aside [data-show-pictures]')
+    await page.wait(`!document.querySelector('aside [data-show-pictures]').hasAttribute('aria-disabled')`)
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    assert.equal(await page.run(`document.querySelector('aside [data-pane-scroll]').scrollTop`), 0, 'a second press scrolled the result')
     assert.equal(await page.run(`(() => {
-      const pictures = document.querySelector('[data-pictures]').getBoundingClientRect()
-      const print = document.querySelector('[data-print-sheet]').getBoundingClientRect()
-      return print.bottom <= pictures.top
-    })()`), true, 'print stays above the pictures')
+      const pictures = document.querySelector('[data-pictures]')
+      return !!pictures.closest('[data-pane-scroll] [data-plot-answer]') && !pictures.closest('[data-result-actions]')
+    })()`), true, 'the pictures sit in the result, not in the row')
     if (SHOTS) await page.shot(path.join(SHOTS, 'results-chat.png'))
 
     /* The phone's sheet keeps the conversation; a new lookup clears summary and chat. */
@@ -184,8 +241,16 @@ try {
     await page.wait(has('aside [data-plot-chat]'))
     await lookup()
     assert.equal(await page.run(has('[data-ai-text], [data-plot-chat]')), false)
+    /* Under reduced motion the pictures are there at once, with no glide (plan 12, P12-8). */
+    await page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+    await page.resize(1366, 768)
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    await page.run(`document.querySelector('aside [data-pane-scroll]').scrollTop = 0`)
+    await page.run(press('aside [data-show-pictures]'))
+    await page.wait(has('[data-pictures]'))
+    assert.equal(await page.run(`new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(${inView('[data-pictures]')}))))`), true, 'under reduced motion the pictures glide in')
     assert.deepEqual(await page.run('window.__errors'), [])
-    console.log('PASS result actions, chat without a summary, auth cancel, error/retry, shared model, summary/chat sequence, responsive state, new evidence reset')
+    console.log('PASS scroll to the summary and pictures, one row of result actions, no chat before a summary, auth cancel, error/retry with the chat, default then picked model, summary/chat sequence, responsive state, new evidence reset')
   }, { port: 9467 }), { port: 3267 })
 } finally {
   if (made) await deleteAccount(account.email)

@@ -52,6 +52,9 @@
   }
 }
 
+/* Switched off either way: the browser's own `disabled`, or `aria-disabled` on a button that waits
+ * and keeps the keyboard on it (owner, 2026-11-23, plan 12, review PR12-D2). */
+@custom-variant off (&:is(:disabled, [aria-disabled="true"]));
 /* A label whose hidden radio has the focus draws the ring, for the keyboard only, as every focus
  * ring (`data-keys` below). `has-focus-visible:` alone rings a choice focused by a click or script. */
 @custom-variant key-focus (:where([data-keys]) &:has(:focus-visible));
@@ -335,6 +338,31 @@
   width: 10px; height: 10px; border: 2px solid var(--color-body); border-radius: 50%; background: var(--color-surface);
 }
 [data-zoom-bar] input:focus-visible { outline-offset: -2px; }
+/* MapLibre's own controls in the app's colours, in every palette and mode (owner, 2026-11-23,
+ * plan 12, P12-3, P12-4, P12-13). MapLibre's stylesheet, which arrives with the map after this one,
+ * draws the zoom buttons' box and the credit in fixed white with black pictures, and covers any
+ * button inside a control with 5% black on hover, which let the map show through the forest
+ * layer's button. Each rule here is one attribute stronger (`[data-plot-map]`), the hover is a
+ * solid step from the surface, and the pictures become masks filled with the ink. */
+[data-plot-map] .maplibregl-ctrl-group:not(:empty) { background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line), var(--shadow-card); }
+[data-plot-map] .maplibregl-ctrl-group button + button { border-top-color: var(--color-line); }
+[data-plot-map] .maplibregl-ctrl button:not(:disabled):is(:hover, :active) { background-color: color-mix(in srgb, var(--color-surface), var(--color-ink) 9%); }
+[data-plot-map] .maplibregl-ctrl :is(.maplibregl-ctrl-zoom-in, .maplibregl-ctrl-zoom-out) .maplibregl-ctrl-icon,
+[data-plot-map] .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button {
+  background: var(--color-ink); mask: var(--map-icon) center / 18px no-repeat;
+}
+[data-plot-map] .maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon { --map-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
+[data-plot-map] .maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon { --map-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); }
+/* The credit: the surface and the body's ink, its i the app's own (icons.tsx InfoIcon's shape). */
+[data-plot-map] .maplibregl-ctrl-attrib.maplibregl-compact { background: var(--color-surface); color: var(--color-body); box-shadow: 0 0 0 1px var(--color-line), var(--shadow-card); }
+[data-plot-map] .maplibregl-ctrl-attrib a { color: var(--color-body); }
+[data-plot-map] .maplibregl-ctrl-attrib a:hover { color: var(--color-ink); }
+[data-plot-map] .maplibregl-ctrl-attrib-button {
+  --map-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6'/%3E%3Ccircle cx='12' cy='7.5' r='.6' fill='black'/%3E%3C/svg%3E");
+}
+/* Opened, the credit grows up and to the left from its i, which stays in the map's corner (owner,
+ * 2026-11-23, plan 12, P12-6). MapLibre puts the i at the box's top. */
+[data-plot-map] .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib-button { top: auto; bottom: 0; }
 /* A drag pans the map under every tool, so the pointer is a closed hand while it does, over a
  * drawing tool's crosshair, which Terra Draw sets on the canvas itself (owner, 2026-11-22). */
 [data-plot-map][data-panning] .maplibregl-canvas { cursor: grabbing !important; }

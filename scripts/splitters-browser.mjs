@@ -8,9 +8,10 @@
  *
  * SUMMARY
  *
- *   - Run after `npm run build`: node scripts/splitters-browser.mjs [folder for pictures]
- *   - The maps are answered by a fixture; the chat is opened with Ask about this plot, which needs
- *     no account or AI (review of PR #50, M2), so no database is touched.
+ *   - Run after `npm run build`: node --env-file=.env.local scripts/splitters-browser.mjs [folder for pictures]
+ *   - The maps are answered by a fixture; the chat waits for a summary since plan 12, so a
+ *     throwaway account on the development database is signed in and the summary made up in the
+ *     page (./dev-account.mjs), then deleted.
  *   - Checks: Home, End and Enter on the sidebar divider; an arrow on the pane divider, kept
  *     through Expand; Home and Shift+Down on the height divider; a mouse drag; the height kept
  *     through Minimise and the chat's own minimise; a lost pointer clearing the drag; no sideways
@@ -26,6 +27,11 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { openChat, requireDevelopmentDatabase, signInForChat } from './dev-account.mjs'
+
+/* Checked before the server starts, so it never starts against production (review PR12-S1). */
+requireDevelopmentDatabase()
+let endAccount
 import { FIXTURE } from './fixtures/plot-answer.mjs'
 
 const SHOTS = process.argv[2]
@@ -38,6 +44,7 @@ const has = (selector) => `!!document.querySelector(${JSON.stringify(selector)})
 const press = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
 
+try {
 await withServer((origin) => withChrome(async (page) => {
   await page.onNewDocument(WATCH_ERRORS)
   await page.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/api/lookup', requestStage: 'Request' }] })
@@ -62,6 +69,8 @@ await withServer((origin) => withChrome(async (page) => {
   })()`)
   const shot = async (name) => { if (SHOTS) await page.shot(path.join(SHOTS, name)) }
 
+  // The chat waits for a summary, which needs an account (plan 12).
+  endAccount = await signInForChat(page, origin, 'splitters')
   await page.go(origin + '/lookup')
   await page.run(`(() => {
     const box = document.querySelector('textarea')
@@ -69,7 +78,7 @@ await withServer((origin) => withChrome(async (page) => {
     box.dispatchEvent(new Event('input', { bubbles: true }))
   })()`)
   await page.run(press('form[data-intake] [data-look-up]'))
-  await page.wait(has('[data-plot-chat-open]'), { timeout: 30000 })
+  await page.wait(has('[data-summary-action]'), { timeout: 30000 })
 
   /* The sidebar: End, Home and Enter reach its limits and its usual width. */
   await page.wait(has(separator(RAIL)))
@@ -92,7 +101,7 @@ await withServer((origin) => withChrome(async (page) => {
   assert.equal(await value(WIDTH), before + 16)
 
   /* The height divider appears with the chat; keys, then a mouse drag. */
-  await page.run(press('[data-plot-chat-open]'))
+  await openChat(page, 'aside[data-result-pane]')
   await page.wait(has(separator(HEIGHT)))
   await key(HEIGHT, 'Home')
   assert.equal(await value(HEIGHT), 180)
@@ -153,3 +162,6 @@ await withServer((origin) => withChrome(async (page) => {
   assert.deepEqual(await page.run('window.__errors'), [])
   console.log('PASS all splitters, keyboard bounds/reset, pointer sizing, expand/minimise restoration, responsive containment and chat typing box')
 }, { port: 9469 }), { port: 3269 })
+} finally {
+  await endAccount?.()
+}
