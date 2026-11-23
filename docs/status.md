@@ -8,6 +8,11 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **The live address is now https://deforestlens.eu** (2026-11-23). The owner bought the domain at Spaceship and confirmed each step in the dashboards; a session filled the forms in through Claude in Chrome. In Vercel, `deforestlens.eu` serves Production, and `www.deforestlens.eu` and `eudr-plot-evidence.vercel.app` both forward to it with a permanent (308) redirect that keeps the page path. Spaceship holds two DNS records: `A @ 216.198.79.1` and `CNAME www 3cb25f67a8577c96.vercel-dns-017.com`. Production was redeployed from `a796df0` without code changes, so Vercel's `VERCEL_PROJECT_PRODUCTION_URL` names the new domain and sign-in (`src/lib/auth.ts`'s `allowedHosts`) trusts it. A sign-in made on the old address does not carry over, so people sign in once more.
+  - **Checked:** both records answer from a public resolver (1.1.1.1); Vercel shows all three domains as Valid Configuration; the certificates verify; in Chrome, `www.deforestlens.eu` and `eudr-plot-evidence.vercel.app/lookup` land on `deforestlens.eu` and `deforestlens.eu/lookup`; after the redeploy, `/api/auth/get-session` answered 200 on `deforestlens.eu` (500 before it).
+  - **Not verified:** an actual sign-in, sign-up or saved plot on the new address; that the uptime monitor and the nightly jobs still reach the site (if they use the old address, they now get a redirect); scripts that send requests (`curl`) meet Vercel's Bot Protection challenge on both addresses, as before.
+  - **Still naming the old address:** `src/app/layout.tsx`'s `metadataBase`, which sets the address link previews use, and the default address in `scripts/ai-repeat-live.mjs`, `scripts/known-plots-live.mjs` and `scripts/sprite.test.mjs`. Changing those is a code change, left for a pull request.
+
 - **The owner's map and result round merged** ([PR #43](https://github.com/palasuhas/eudr-plot-evidence/pull/43), squashed into `main` as `632efec` on 2026-11-22 at the owner's word, after GitHub's checks and Vercel's preview passed on the PR head `165805c`). Asked for by the owner in chat after using plan 10's lookup: each placed corner a dot, a tick and a cross beside the last corner to finish or discard an outline, a larger ghost cursor with the map dimmed round it only while the person is idle, a long zoom bar under the zoom buttons, a closed hand while the map is dragged, the forest layer's box above the zoom buttons; the result's column starting beside the title, the chat a little taller, "Try asking" as pills, figure boxes with an edge, and Satellite pictures widening the result to about two thirds. The decision is in [`screens.md`](decisions/screens.md#the-lookups-panes-drawing-and-guide).
   - **Reviewed before merging** by a fresh session (ids PR43-): a diff review, `/code-review` and the Next.js and Vercel security scans (nothing in scope). Fixed on the PR's branch: a slide mark left on the pane when Satellite pictures was pressed while expanded on a window 768 to 832 pixels wide (PR43-1, with an `expand-browser` step shown failing without the fix); the map's notes kept clear of the forest layer's box (PR43-2); the corner dots and the tick and cross no longer redrawn at every move (PR43-3, 4); the map-pixel counter hiding the tick (PR43-5); a rebuilt map resetting its corner count (PR43-6); comments, wording and small tidy-ups (PR43-8 to 15). The owner kept the guide's larger click ring, still under reduced motion (PR43-7), and confirmed the build's two readings of their words (PR43-16). A double-click on the tick finishes once without zooming (PR43-11, a new `outline-browser` step). The reviewing session wrote the fixes and nobody else read them.
   - **Checked** on a local production build of `165805c` in a sealed headless Chrome: 332 automated checks, lint, the type check, the build and 16 browser checks (`outline`, `circle`, `guide`, `expand`, `forest-baseline`, `plot-pane`, `map`, `rail-return`, `lookup-views`, `chat-button`, `pane-shots`, `csp`, `touch-size`, `finish-place`, `spot-map`, `phone --fixture`).
@@ -85,7 +90,7 @@ is in [`archive/status.md`](archive/status.md).
 
 - **Interface update ([PR #15](https://github.com/palasuhas/eudr-plot-evidence/pull/15)).** The app includes the selected brand kit, illustrated source cards, a searchable country overview and the Next steps guide. The local review includes compact drawing tools and a split account popup. Sign-up, saving a plot and finding its result after signing back in were verified on the local development database. See [the review record](plans/6-redesign/redesign-tasks.md#interface-autorun-19-november-2026) for checks and outstanding owner decisions.
 
-- **Deforest Lens v1 is live** at https://eudr-plot-evidence.vercel.app, from `main`: plan 4 through
+- **Deforest Lens v1 is live** at https://deforestlens.eu (first at https://eudr-plot-evidence.vercel.app, which now forwards to it), from `main`: plan 4 through
   [PR #9](https://github.com/palasuhas/eudr-plot-evidence/pull/9) at `4201094` and
   [PR #11](https://github.com/palasuhas/eudr-plot-evidence/pull/11) at `51a80e1` (2026-11-19),
   against production migrated through `0009`. A person can look up a point, a plot or a country,
@@ -108,8 +113,8 @@ is in [`archive/status.md`](archive/status.md).
 
 - **Name:** the app is called **Deforest Lens** (owner, 2026-11-19), renamed from "S3" and "EUDR
   plot evidence" across the repo. "S3" left in the repo means Amazon's S3 storage protocol only. The
-  owner bought `deforestlens.eu`; it is not yet connected to Vercel, so the live address is still
-  the `eudr-plot-evidence` one, and the GitHub repo and Vercel project keep their old names. The
+  live address is `deforestlens.eu` (2026-11-23, see the Summary); the GitHub repo and Vercel
+  project keep their old names. The
   slides on `task/finish/25-presentation` were renamed the same day; the private explainer
   artifact was renamed "Inside Deforest Lens" and rewritten in plain words on 2026-11-21; the
   atlas's project section still says S3. The full brand kit and its design history (226 files) are

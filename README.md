@@ -7,7 +7,7 @@ This app shows what public forest maps and satellite pictures say about a farm p
 2020, and checks the plot file against the EU's format rules. Every number traces to a public source,
 and nothing on screen reads as a verdict.
 
-**Live at https://eudr-plot-evidence.vercel.app.** How each requirement of the course brief was met
+**Live at https://deforestlens.eu.** How each requirement of the course brief was met
 is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 
 ![The Look up a plot page under Draw on map: the three ways in on the left, the drawing tools at the right as two switches, the corner count and hint above a world map, Finish boundary centred below it, with the sidebar on the left](docs/images/lookup-page.png)
@@ -55,7 +55,7 @@ The course rubric is omitted from the publication copy. The project capabilities
 
 | How it is met | Where to see it |
 |---|---|
-| On Vercel from `main`; no account needed to look up | https://eudr-plot-evidence.vercel.app |
+| On Vercel from `main`; no account needed to look up | https://deforestlens.eu |
 | One map workspace, two planned design rounds, reviewed page by page | [plan 5](docs/plans/5-interface/interface.md), [plan 6](docs/plans/6-redesign/redesign.md) |
 | This file | — |
 | Every change came from a written plan, run by directed Claude Code sessions | [`docs/plans/`](docs/plans/README.md) |
