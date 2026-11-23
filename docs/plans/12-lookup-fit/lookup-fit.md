@@ -1,6 +1,6 @@
 # Plan 12: a lookup that fits
 
-*Written 2026-11-23. Tasks: [lookup-fit-tasks.md](lookup-fit-tasks.md). Nothing here is repeated there. Not started: the owner asked for the plan first and will give the go for building.*
+*Written 2026-11-23. Tasks: [lookup-fit-tasks.md](lookup-fit-tasks.md). Nothing here is repeated there. Built on 2026-11-23 after the owner's go, all ten tasks and an eleventh the owner added (the start page nearer the middle); reviewed and waiting in a pull request. Answers given while it was built are in the task list's notes.*
 
 **Purpose.** After plan 11, the owner used the lookup and found it still asks too much of a person:
 the start page's help line runs wider than the box it explains, Swap does nothing, the map's

@@ -5,7 +5,7 @@
 **Purpose.** Turn the owner's thirteen lookup points of 2026-11-23 into ten tasks, each checkable on
 its own.
 
-**Summary.** The owner gave the go on 2026-11-23. Progress is in the table.
+**Summary.** The owner gave the go on 2026-11-23. All eleven tasks are built and reviewed on `plan/lookup-fit`, waiting in a pull request for the owner to merge.
 
 **Branches.** `plan/lookup-fit` off `main`. Each task is `task/lookup-fit/<n>-<slug>` off the plan
 branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -24,7 +24,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 7 | One row of result actions | done, not merged into main (on plan/lookup-fit) | real AI; four stale checks |
 | 8 | Result fits at 1366×768 | done, not merged into main (on plan/lookup-fit) | 1280×720 still scrolls |
 | 9 | Scroll to pictures or summary | done, not merged into main (on plan/lookup-fit) | phone sheet |
-| 10 | Review and deliver | blocked by 1–9, 11 | — |
+| 10 | Review and deliver | done, pull request open (plan/lookup-fit) | real AI; four stale checks |
 | 11 | Start page nearer the middle | done, not merged into main (on plan/lookup-fit) | real screens |
 
 ## Progress notes
@@ -191,6 +191,47 @@ pressing, and for the first glide to end before the second press. A run stopped 
 debugging may have left one throwaway `results-…@example.invalid` account on the development
 database. Not verified: the phone's sheet; real browsers; the check failing without the change (not
 run; at 1366×768 the summary and pictures land below the fold, which the wait would refuse).
+
+### Task 10: Review and deliver
+
+Claude, 2026-11-23, at the owner's "Yes, start task 10". `main` merged into the plan branch first
+(`849bcd9`). Three reviews of `origin/main...plan/lookup-fit`: a fresh diff review (ids PR12-D1 to
+D14), `/code-review` at medium (seven findings) and the Next.js security scan (PR12-S1; no data
+exposure, no server code changed). Every claim was checked against the code before acting on it.
+
+**The owner's answers, in the question panel:** keep the keyboard on Satellite pictures and
+Summarise while they wait (PR12-D2); "Radius, metres" as the radius's example beside a result; correct
+the Sources and method page's sentence about the model menu here; and leave `lookup-views-browser`
+and `panes-motion-browser` for a separate follow-up.
+
+**Fixed on `task/lookup-fit/10-review`:** the two waiting buttons are switched off by `aria-disabled`
+with a guard, so the keyboard stays on them, styled through a new `off` variant (`globals.css`) used
+by `PRESS`, `FILLED` and `OUTLINE` (D2); the default-model step compares with `MODELS[0]` (D1); check
+headers say they need `.env.local` (D3); the reduced-motion step runs at 1366×768, where the
+pictures land below the fold (D4); the chat check uses the shared `signInForChat` and `fakeAnswers`
+(D5); the unreachable branch and leftover class on the pictures button (D6); dead CSS and the hidden
+drawing-bar rule (D7); the intake's always-off swap (D8); Swap's text work only when Swap is offered
+(D9); stale comments (D10, and the code review's PlotChat one); each result window named by its
+title for a screen reader (D11); the database checked before a check's server starts (S1); the
+pictures button's stray space and the check's fixed wait (code review); the radius example; the
+Sources and method sentence, and its test. Left, with reason: D12 (the tooltip is needed when the
+button is a glyph), D13 (noted), D14 (the box's text shows the swap), and the code review's file row
+of three buttons when coordinate pairs are pasted under File upload (rare; the row grows taller
+rather than breaking).
+
+**Checked** on one fresh production build of this tree (committed unchanged as `a1beb0b`): 345
+automated checks, lint and the type check; `lookup-start`, `lookup-box`, `map-controls`,
+`drawing-tools`, `evidence-sheet`, `pane-shots`, `chat-button`, `result-actions`, `splitters` and
+`focus-ring` browser checks, all green, the signed-in ones against the development database with
+throwaway accounts. `expand` and `plot-pane` pass their plan 12 steps and stop at the drawing-tools
+step stale since plan 11. Screenshots at 1366×768 shown to the owner before this task. The README's
+paragraph on the result's actions was corrected in the same commit.
+
+**Not verified:** a real AI provider (fixtures only); real browsers, phones and screen readers; the
+saved plot's window in a browser; the phone sheet's auto-scroll; that each new check fails without its
+change, except where a task's note says it was shown; the live site. **Follow-up:**
+`lookup-views-browser`, `panes-motion-browser`, and the drawing-tools step in `expand-browser` and
+`plot-pane-browser`.
 
 ### Task 11: Start page nearer the middle
 
