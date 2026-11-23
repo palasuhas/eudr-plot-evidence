@@ -41,5 +41,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# browser checks: screenshots written to the default folder, kept out of git
+/shots/
+
 # brainstorming companion (superpowers): mockups and server state, kept out of git
 /.superpowers/

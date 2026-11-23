@@ -306,8 +306,10 @@ export async function withServer(drive, { port = 3100 } = {}) {
   return await start()
 
   async function start() {
-    /* CONFIGURE: the command that serves this project's production build on `port`. */
-    const server = spawn('npx', ['next', 'start', '--port', String(port)], {
+    /* CONFIGURE: the command that serves this project's production build on `port`.
+     * `-H 127.0.0.1` keeps it on this machine: Next's default listens on every
+     * network interface, and this build runs with `.env.local` loaded. */
+    const server = spawn('npx', ['next', 'start', '-H', '127.0.0.1', '--port', String(port)], {
       cwd: root,
       stdio: 'ignore',
       shell: true,
