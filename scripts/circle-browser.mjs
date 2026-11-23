@@ -14,6 +14,9 @@
  *   - A circle half drawn, with only its centre placed, can be cleared too.
  *   - Beside them, Clear on a finished outline still works.
  *   - A phone-sized touch screen: two taps draw a circle, which is then looked up.
+ *   - Picked up with the Pointer, a circle is one ring with no dot on its corners, and dragging
+ *     its edge still resizes it; an outline picked up beside it still shows its corner dots
+ *     (owner, 2026-11-23).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -33,7 +36,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 import { fakeAnswers } from './fixtures/plot-answer.mjs'
-import { accentPixels } from './map-pixels.mjs'
+import { accentBox, accentPixels } from './map-pixels.mjs'
 
 const PORTS = { server: 3175, chrome: 9375 }
 const SHOTS = process.argv[2]
@@ -85,6 +88,26 @@ await withServer(async (base) => {
     await page.wait(`${STATUS} === 'Boundary ready'`)
     const drawnCircle = await accentPixels(page)
     assert.ok(drawnCircle > 500, `a circle drawn by mouse does not show: ${drawnCircle} pixels`)
+    // Picked up: one ring, no dots, so hardly more of the accent than as drawn; its edge still
+    // resizes it, by a drag outward from where the ring crosses the centre's row.
+    await tool('Pointer')
+    await sleep(400)
+    const picked = await accentBox(page)
+    if (SHOTS) await page.shot(path.join(SHOTS, 'circle-picked-up.png'))
+    assert.ok(picked.count < drawnCircle * 1.3, `a picked-up circle draws dots on its corners: ${picked.count} accent pixels against ${drawnCircle} as drawn`)
+    await glide({ x: c.x + 40, y: c.y }, { x: c.x + 90, y: c.y })
+    await sleep(300)
+    const cursor = await page.run(`document.querySelector('[data-plot-map] canvas').style.cursor`)
+    await page.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: c.x + 90, y: c.y, button: 'left', clickCount: 1 })
+    await glide({ x: c.x + 90, y: c.y }, { x: c.x + 150, y: c.y })
+    await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: c.x + 150, y: c.y, button: 'left', clickCount: 1 })
+    await sleep(400)
+    const resized = await accentBox(page)
+    if (SHOTS) await page.shot(path.join(SHOTS, 'circle-resized.png'))
+    assert.ok(resized.box && picked.box && resized.box.right - resized.box.left > picked.box.right - picked.box.left + 80, `dragging the ring's edge does not resize it: ${JSON.stringify({ before: picked.box, after: resized.box })}`)
+    assert.equal(cursor, 'nwse-resize', 'the pointer turns to a resize arrow over the ring')
+    assert.equal(await page.run(STATUS), 'Boundary ready', 'the resized circle is still ready to look up')
+    console.log(`ok   picked up, a circle is one ring (${picked.count} accent pixels, ${drawnCircle} as drawn); its edge shows a resize arrow and a drag widens it from ${Math.round(picked.box.right - picked.box.left)} to ${Math.round(resized.box.right - resized.box.left)} pixels`)
     await page.run(`${LOOK_UP}.click()`)
     await page.wait(`document.querySelector('[data-area-tag]')`, { timeout: 15_000 })
     await sleep(600)
@@ -122,6 +145,16 @@ await withServer(async (base) => {
     await page.wait(`${STATUS} === 'Boundary ready'`)
     const outline = await accentPixels(page)
     assert.ok(outline > 300, `a finished outline does not show: ${outline} pixels`)
+    // The control for the circle's missing dots: an outline put down with the Hand, then picked up
+    // with the Pointer, still shows its corners.
+    await tool('Hand')
+    await sleep(400)
+    const outlineDown = await accentPixels(page)
+    await tool('Pointer')
+    await sleep(400)
+    const outlinePicked = await accentPixels(page)
+    assert.ok(outlinePicked > outlineDown + 40, `a picked-up outline shows no corner dots: ${outlinePicked} accent pixels against ${outlineDown} put down`)
+    console.log(`ok   beside it, a picked-up outline still shows its corner dots (${outlineDown} pixels put down, ${outlinePicked} picked up)`)
     await tool('Clear drawing')
     await sleep(300)
     const outlineCleared = await accentPixels(page)

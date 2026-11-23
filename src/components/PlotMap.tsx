@@ -44,6 +44,9 @@
  *   A circle
  *     Terra Draw draws a circle as a polygon of many corners, so it is sent as an outline; the
  *     server's area cap limits its radius. TapCircleMode lets two taps on a phone draw one.
+ *     Picked up, a circle shows no dot on its corners, so it reads as one ring; its edge still
+ *     resizes it, since Terra Draw finds a handle by the pointer's distance, not by the dot drawn,
+ *     and the pointer turns to a resize arrow there (owner, 2026-11-23).
  *   The file preview
  *     Shown read-only and parsed loosely: the server's geometry door is the one that judges the
  *     file, so a file the map cannot show may still be looked up.
@@ -64,7 +67,7 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } f
 import { createPortal } from "react-dom";
 import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type IControl, type TransformStyleFunction } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode, ValidateNotSelfIntersecting, type TerraDrawMouseEvent } from "terra-draw";
+import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode, ValidateNotSelfIntersecting, type GeoJSONStoreFeatures, type TerraDrawMouseEvent } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 import type { Point, Polygon } from "@/lib/geometry";
 import { absoluteSprite } from "@/lib/sprite";
@@ -266,12 +269,23 @@ const NO_CORNERS: [number, number][] = [];
 const CREDIT_OPEN_MS = 3000;
 
 /** A shape picked up by the pointer, in the plot's own colour like every other drawing state:
- *  Terra Draw's default is its own blue. Its corner and middle handles are white-ringed dots. */
-const selection = (color: `#${string}`) => ({
+ *  Terra Draw's default is its own blue. Its corner and middle handles are white-ringed dots, except
+ *  a circle's, which are hidden: a circle is one ring, resized from its edge. */
+const selection = (color: `#${string}`, onCircle: (point: GeoJSONStoreFeatures) => boolean) => ({
   selectedPolygonColor: color, selectedPolygonFillOpacity: 0.15, selectedPolygonOutlineColor: color, selectedPolygonOutlineWidth: PLOT_LINE,
-  selectionPointColor: color, selectionPointOutlineColor: "#ffffff" as const, selectionPointWidth: 5, selectionPointOutlineWidth: 2,
+  selectionPointColor: color, selectionPointOutlineColor: "#ffffff" as const,
+  /* A circle's handles are there but not drawn: one ring, still resized from its edge (owner, 2026-11-23). */
+  selectionPointWidth: (point: GeoJSONStoreFeatures) => onCircle(point) ? 0 : 5,
+  selectionPointOutlineWidth: (point: GeoJSONStoreFeatures) => onCircle(point) ? 0 : 2,
+  selectionPointOpacity: (point: GeoJSONStoreFeatures) => onCircle(point) ? 0 : 1,
+  selectionPointOutlineOpacity: (point: GeoJSONStoreFeatures) => onCircle(point) ? 0 : 1,
   midPointColor: color, midPointOutlineColor: "#ffffff" as const, midPointWidth: 3, midPointOutlineWidth: 1,
 });
+
+/** Over a circle's edge the pointer turns to a resize arrow, the cue its hidden handles no longer
+ *  give. Passed on every options update: Terra Draw puts back its own cursors when one leaves
+ *  them out. */
+const SELECT_CURSORS = { pointerOverResizeHandle: "nwse-resize" } as const;
 
 /** A spot has no size to fit, so the map shows it at street level, a little short of the plot's
  *  deepest zoom (16), so the roads round it give it a place. */
@@ -532,13 +546,21 @@ export default function PlotMap({
         },
       });
       outline.current = polygon;
-      const terra = new TerraDraw({
+      /* Whether a handle belongs to a circle: its shape's own mode. Read when Terra Draw paints, so
+       * after `terra` exists. ponytail: one store read per handle per paint; cache by id if a
+       * circle's drag ever stutters. */
+      const onCircle = (point: GeoJSONStoreFeatures) => {
+        const id = point.properties.selectionPointFeatureId;
+        return typeof id === "string" && terra.getSnapshotFeature(id)?.properties.mode === "circle";
+      };
+      const terra: TerraDraw = new TerraDraw({
         adapter: new TerraDrawMapLibreGLAdapter({ map: created, coordinatePrecision: 9 }),
         modes: [
           polygon,
           (circleMode.current = new TapCircleMode({ styles: mark })),
           new TerraDrawSelectMode({
-            styles: selection(accent),
+            styles: selection(accent, onCircle),
+            cursors: SELECT_CURSORS,
             flags: {
               polygon: { feature: { draggable: true, coordinates: { draggable: true, midpoints: true, deletable: true } } },
               circle: { feature: { draggable: true, coordinates: { resizable: "center" } } },
@@ -583,7 +605,7 @@ export default function PlotMap({
         terra.updateModeOptions<typeof TerraDrawPolygonMode>("polygon", {
           styles: { ...drawing, closingPointColor: color, closingPointOutlineColor: color, editedPointColor: color },
         });
-        terra.updateModeOptions<typeof TerraDrawSelectMode>("select", { styles: selection(color) });
+        terra.updateModeOptions<typeof TerraDrawSelectMode>("select", { styles: selection(color, onCircle), cursors: SELECT_CURSORS });
       };
       syncAppearance();
       const observer = new MutationObserver(syncAppearance);
