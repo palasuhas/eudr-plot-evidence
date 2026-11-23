@@ -14,7 +14,9 @@
  *   - Enter finishes; a double-click finishes without zooming the map in; Escape drops the outline.
  *   - A corner dragged while drawing moves, and a drag away from the corners pans the map and
  *     keeps the corners.
- *   - Under the hand, a drag on an open outline's corner pans the map instead.
+ *   - Plan 11 removed the Hand tool, and Outline cannot be put down while corners are placed, so
+ *     the old step "under the hand a drag on an open outline's corner pans the map" has no way
+ *     in any more and is dropped. A drag away from the corners still pans, as above.
  *   - Undo after finishing opens the outline again without its last corner, also after a drag
  *     was undone, and also when the outline is small on screen.
  *   - An outline crossing itself is refused with its message, beside a good one finishing.
@@ -101,8 +103,9 @@ await withServer(async (base) => {
     await open()
     await corners(BOX.slice(0, 3))
     assert.equal(await status(), '3 corners placed')
-    // While an outline is open, Circle and Pointer wait for it (plan 10, task 6).
-    assert.deepEqual(await page.run(`['Circle', 'Pointer', 'Hand'].map((name) => document.querySelector('[aria-label="' + name + '"]').disabled)`), [true, true, false], 'Circle and Pointer, not Hand, are greyed out while an outline is open')
+    // While an outline is open, Circle waits for it, and Outline cannot be put down, which would
+    // drop the corners (plan 10, task 6; review of PR #50, M3).
+    assert.deepEqual(await page.run(`['Circle', 'Outline'].map((name) => document.querySelector('[aria-label="' + name + '"]').disabled)`), [true, true], 'Circle and Outline are greyed out while an outline is open')
     await move(c.x - 80, c.y + 60)
     await sleep(200)
     if (SHOTS) await page.shot(path.join(SHOTS, 'outline-open.png'))
@@ -114,10 +117,21 @@ await withServer(async (base) => {
     assert.equal(await status(), '4 corners placed')
     await key(...ENTER)
     await page.wait(`${STATUS} === 'Boundary ready'`, { timeout: 2000 })
-    assert.equal(await page.run(`document.querySelector('[aria-label="Pointer"]').getAttribute('aria-pressed')`), 'true', 'a finished outline chooses the pointer')
+    // Finishing puts the drawing tool down, so the shape can be reshaped at once (owner, P10D-8);
+    // plan 11 took the Pointer button away, so no tool shows as chosen.
+    assert.equal(await page.run(`document.querySelectorAll('[data-draw-toolbar] [aria-pressed=true]').length`), 0, 'a finished outline leaves a tool chosen')
     const byEnter = await accentPixels(page)
     assert.ok(byEnter > 400, `the outline finished by Enter does not show: ${byEnter} pixels`)
-    console.log(`ok   corners count up as clicked, Backspace and Ctrl+Z each take one back, and Enter finishes and chooses the pointer (${byEnter} pixels)`)
+    console.log(`ok   corners count up as clicked, Backspace and Ctrl+Z each take one back, and Enter finishes and puts the tool down (${byEnter} pixels)`)
+
+    // Ready to reshape at once: a drag on a corner moves that corner, where with no tool chosen it
+    // would pan the map and move the whole outline (P10D-8, review R51-2).
+    const finished = (await accentBox(page, around())).box
+    await drag({ x: c.x + 80, y: c.y + 60 }, { x: c.x + 130, y: c.y + 100 })
+    const reshaped = (await accentBox(page, Object.assign({}, near, { width: 360, height: 300 }))).box
+    assert.ok(reshaped.right >= finished.right + 35 && reshaped.bottom >= finished.bottom + 25, `the finished outline's corner did not move: ${JSON.stringify({ finished, reshaped })}`)
+    assert.ok(Math.abs(reshaped.left - finished.left) < 10 && Math.abs(reshaped.top - finished.top) < 10, `the drag moved the whole outline, not its corner: ${JSON.stringify({ finished, reshaped })}`)
+    console.log('ok   a finished outline is ready to reshape: a drag on its corner moves that corner')
 
     // Look up sends the outline drawn, corner for corner.
     await page.run(`[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent && !b.disabled).click()`)
@@ -160,15 +174,6 @@ await withServer(async (base) => {
     // The right edge: the line to the cursor follows the pointer left, so the left edge does not.
     assert.ok(panned.right >= dragged.right + 40, `a drag away from the corners did not pan: ${JSON.stringify({ dragged, panned })}`)
     console.log('ok   a corner dragged while drawing moves, and a drag elsewhere pans the map and keeps the corners')
-
-    // Under the hand an open outline only waits: a drag on a corner pans the map (review DR-7).
-    await tool('Hand')
-    const resting = (await accentBox(page)).box
-    await drag({ x: resting.left + 2, y: resting.top + 2 }, { x: resting.left + 2 + 50, y: resting.top + 2 })
-    assert.equal(await status(), '3 corners placed', 'the hand lost the corners')
-    const handed = (await accentBox(page, { x: resting.left - 20, y: resting.top - 20, width: resting.right - resting.left + 100, height: resting.bottom - resting.top + 40 })).box
-    assert.ok(handed.left >= resting.left + 35 && handed.right >= resting.right + 35, `under the hand a drag on a corner moved the corner, not the map: ${JSON.stringify({ resting, handed })}`)
-    console.log('ok   under the hand a drag on a corner of an open outline pans the map')
 
     // Undo of a drag puts the corner back, and reopening later still drops the corner placed last (review DR-2).
     await open()

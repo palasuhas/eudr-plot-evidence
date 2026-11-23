@@ -59,6 +59,14 @@ export const WATCH_ERRORS =
   'addEventListener("securitypolicyviolation",e=>window.__errors.push("refused: "+e.violatedDirective))'
 
 /**
+ * True in the page once code has read what is in the lookup's box: "Look up" is enabled and no line
+ * says the text will go to the AI (plan 11). One copy, shared by every browser check that waits for
+ * it, so the next change to the lookup is one edit (review R51-5).
+ */
+export const CODE_READ =
+  "!document.querySelector('form[data-intake] [data-look-up]').disabled && !document.querySelector('[data-ai-notice]')"
+
+/**
  * Refuse a port somebody else is already answering on.
  *
  * A run that crashed leaves both its server and its headless Chrome alive, and

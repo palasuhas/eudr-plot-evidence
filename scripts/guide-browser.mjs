@@ -16,7 +16,9 @@
  *     back once more, and not a third time.
  *   - A wheel turn restarts the wait.
  *   - Three corners placed: the tick beside the last corner is the step; a circle: the centre.
- *   - Under Hand or Pointer, and once a shape is finished with a tool, there is none.
+ *   - With no tool chosen, and once a shape is finished with a tool, there is none. Plan 11 took
+ *     away Hand and Pointer; pressing the chosen tool again puts it down, which is how this
+ *     check now leaves a tool.
  *   - Under reduced motion it is still: no animation runs.
  *   - The map dims round the guide only until the pointer moves.
  *
@@ -63,7 +65,8 @@ await withServer(async (base) => {
     await page.wait(`${GUIDE} === 'first'`, { timeout: 9000 })
     assert.equal(await page.run(`document.getElementById('waits')?.textContent ?? ''`), '', 'the guide spoke with the focus away from the map')
     // Leaving the tool and coming back starts a fresh wait, not the play again at once (review DR-5).
-    await tool('Hand')
+    // Outline pressed twice: put down, then picked up again (plan 11).
+    await tool('Outline')
     await tool('Outline')
     await sleep(200)
     assert.equal(await page.run(GUIDE), null, 'the guide came straight back on returning to the tool')
@@ -139,10 +142,10 @@ await withServer(async (base) => {
     assert.equal(await page.run(GUIDE), null, 'the guide came back for a tool already used to finish a shape')
     await tool('Circle')
     await page.wait(`${GUIDE} === 'centre'`, { timeout: 8000 })
-    await tool('Hand')
+    await tool('Circle')
     await sleep(7000)
-    assert.equal(await page.run(GUIDE), null, 'the guide came under the hand')
-    console.log('ok   once an outline is finished there is none for the outline tool; the circle has its own; the hand has none')
+    assert.equal(await page.run(GUIDE), null, 'the guide came with no tool chosen')
+    console.log('ok   once an outline is finished there is none for the outline tool; the circle has its own; no tool chosen has none')
 
     // Reduced motion: still.
     await page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })

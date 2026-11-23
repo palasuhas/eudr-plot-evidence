@@ -2,38 +2,42 @@
  * PURPOSE
  *
  *   The lookup opens as a start page with one box and no map, and "Look up" opens the map
- *   (owner, 2026-11-21). This walks that in a browser: the start page, what the page says it read
- *   from the box, the map opening on a lookup, a dropped file, and Draw on map opening the map by
+ *   (owner, 2026-11-21). This walks that in a browser: the start page, what the page does with
+ *   what is typed in the box, the map opening on a lookup, a dropped file, and Draw on map opening the map by
  *   itself. The map answers are made up inside the browser, so the live forest maps are not needed.
  *
  * SUMMARY
  *
  *   - Run after `npm run build`: node scripts/lookup-start-browser.mjs
  *     Give SHOTS=<folder> to keep a screenshot of each state.
- *   - The start page shows three ways, the box and a disabled "Look up", and no map. A mouse click
- *     into the box changes nothing around it; the keyboard rings it.
- *   - Typed coordinates are read under the box; text code cannot read keeps "Look up" disabled and
- *     offers the AI, beside the same box made readable.
+ *   - The start page shows three ways, the box and a disabled "Look up", and no map; the help line
+ *     names the Tab shortcut. A mouse click into the box changes nothing around it; the keyboard
+ *     rings it.
+ *   - Coordinates code reads enable "Look up" with no AI line; text code cannot read shows the line
+ *     saying "Look up" will send it to the AI. Plan 11 took away the reading line under the box and
+ *     the disabled "Look up" for such text, so those two steps now check this instead.
+ *   - The swap beside "Look up" belongs to the text it was pressed for: a new text is not swapped.
  *   - "Look up" sends the plot's corners as GeoJSON, opens the map and the result, and keeps the
  *     typed text. One coordinate gets a spot's result and a pin. The three ways stay a switch
  *     beside the result, and no drop-down is on the page.
  *   - Closing the result goes back to the start page with the text kept.
- *   - A dropped file fills the box. Draw on map opens the map without a lookup, and choosing
+ *   - A dropped file fills the box and can be looked up. Draw on map opens the map without a lookup, and choosing
  *     Coordinates again goes back to the start page.
  *   - At a phone's width the start page does not scroll sideways.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   /api/lookup is answered by Fetch.fulfillRequest, as ./spot-map-browser.mjs does. Signed out,
- *   the AI's offer is its sign-in line; the AI's own check is in ./ai.test.mjs.
+ *   /api/lookup is answered by Fetch.fulfillRequest, as ./spot-map-browser.mjs does. Nothing here
+ *   presses Look up on text code cannot read; that path, sign-in included, is
+ *   ./lookup-intake-browser.mjs.
  *   Not in `npm test`: it needs a build and Chrome. It uses scripts/shoot.mjs.
  *
  * → ../src/components/Workspace.tsx, ../src/components/PlotLookup.tsx, ../src/lib/read-place.ts
- * → ./shoot.mjs, ./read-place.test.mjs
+ * → ./shoot.mjs, ./read-place.test.mjs, ./lookup-intake-browser.mjs
  */
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS, CODE_READ } from './shoot.mjs'
 
 const PORTS = { server: 3197, chrome: 9397 }
 const SHOTS = process.env.SHOTS
@@ -59,7 +63,7 @@ const FILE = JSON.stringify({ type: 'Polygon', coordinates: SQUARE })
 /** Fills the box the way typing does, so React sees it. */
 const type = (text) => `(() => { const box = document.querySelector('form[data-intake] textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '${text}'); box.dispatchEvent(new Event('input', { bubbles: true })) })()`
 const lookUp = `[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent)`
-const reading = `document.querySelector('[data-reading]')?.textContent ?? ''`
+const swapPressed = `document.querySelector('[data-swap-order]')?.getAttribute('aria-pressed')`
 const shot = async (page, name) => SHOTS && page.shot(path.join(SHOTS, `${name}.png`))
 
 await withServer(
@@ -88,14 +92,15 @@ await withServer(
           ways: [...document.querySelectorAll('input[name=way]')].map((r) => r.value + (r.checked ? '*' : '')),
           map: !!document.querySelector('[data-plot-map]'),
           disabled: ${lookUp}.disabled,
-          help: document.querySelector('main[data-start] fieldset + p')?.textContent ?? '',
+          help: document.querySelector('main[data-start] #lookup-input-help')?.textContent ?? '',
         })`))
         assert.deepEqual(start.ways, ['coordinates*', 'file', 'draw'], 'three ways, Coordinates chosen')
         assert.equal(start.map, false, 'the start page draws a map')
         assert.equal(start.disabled, true, '"Look up" is enabled with nothing in the box')
         assert.match(start.help, /coordinates/i)
+        assert.match(start.help, /Tab/, 'the help line names the Tab shortcut')
         await shot(page, 'start-coordinates-1440')
-        console.log('ok   the start page shows three ways, the box and no map')
+        console.log('ok   the start page shows three ways, the box, the Tab shortcut and no map')
 
         // Clicking into the box with a mouse changes nothing around it, as Odyss's box does; the
         // keyboard still rings it (owner, 2026-11-21). A real mouse press, so the browser's own
@@ -106,37 +111,38 @@ await withServer(
         await page.press(x, y)
         await page.wait(`document.activeElement === document.querySelector('main[data-start] form[data-intake] textarea')`)
         assert.deepEqual(JSON.parse(await page.run(frame)), rest, 'clicking into the box changed its border or drew a ring')
-        await page.run(`(() => { const box = document.querySelector('main[data-start] form[data-intake] textarea'); box.blur(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })); box.focus() })()`)
+        // Real keys, as ./focus-ring-browser.mjs does: Shift+Tab out and Tab back. A made-up Tab
+        // aimed at the document no longer counts as the keyboard, since layout.tsx's KEYS_SCRIPT
+        // reads the key's target to leave Tab in the empty box to the example (PR #47).
+        await page.key('Tab', { shift: true })
+        await page.key('Tab')
+        await page.wait(`document.activeElement === document.querySelector('main[data-start] form[data-intake] textarea')`)
         assert.equal(JSON.parse(await page.run(frame)).outline, 'solid', 'the keyboard does not ring the box')
         assert.equal(await page.run(`getComputedStyle(document.querySelector('main[data-start] form[data-intake] > label:has(textarea)')).outlineStyle`), 'none', 'the keyboard rings the label inside the box as well (review PR40-R5)')
         await page.run(`document.activeElement.blur()`)
         console.log('ok   a mouse click into the box changes nothing around it; the keyboard rings it')
 
-        // What the page says it read, and what it will not read.
+        // What code reads, and what it cannot: the second is announced before anything is sent.
         await page.run(type('The farm is at -9.9, -63.0'))
-        await page.wait(`document.querySelector('[data-reading=unread]')`)
-        assert.equal(await page.run(`${lookUp}.disabled`), true, '"Look up" is enabled for text that was not read')
-        assert.equal(await page.run(`!!document.querySelector('[data-ai=locate]')`), true, 'the AI is not offered for unread text')
+        await page.wait(`document.querySelector('[data-ai-notice]')`)
+        assert.equal(await page.run(`${lookUp}.disabled`), false, '"Look up" is disabled for text it would send to the AI')
         await shot(page, 'start-unread-1440')
         await page.run(type(`${SPOT.latitude}, ${SPOT.longitude}`))
-        await page.wait(`document.querySelector('[data-reading=read]')`)
-        assert.match(await page.run(reading), /^One location: latitude -7\.57488, longitude -63\.04779\./)
-        assert.equal(await page.run(`!!document.querySelector('[data-ai=locate]')`), false, 'the AI is offered for text code read')
-        assert.equal(await page.run(`${lookUp}.disabled`), false, '"Look up" stays disabled for a read coordinate')
-        console.log('ok   a coordinate is read under the box; unread text keeps "Look up" disabled and offers the AI')
+        await page.wait(CODE_READ)
+        console.log('ok   a coordinate code reads enables "Look up" with no AI line; unread text says it will go to the AI')
 
-        // The swap belongs to the text it was pressed for: a new text is read latitude first again (review PR36 M5).
+        // The swap belongs to the text it was pressed for: a new text is not swapped (review PR36 M5).
         await page.run(type('-9.9, -63.0'))
-        await page.wait(`/^One location: latitude -9\.9,/.test(${reading})`)
-        await page.run(`[...document.querySelectorAll('[data-reading=read] button')].find((b) => b.textContent === 'Swap latitude and longitude').click()`)
-        await page.wait(`/^One location: latitude -63,/.test(${reading})`)
+        await page.wait(CODE_READ)
+        await page.run(`document.querySelector('[data-swap-order]').click()`)
+        await page.wait(`${swapPressed} === 'true'`)
         await page.run(type('-9.8, -63.0'))
-        await page.wait(`/^One location: latitude -9\.8,/.test(${reading})`)
+        await page.wait(`${swapPressed} === 'false'`)
         console.log('ok   the swap is undone for a new text')
 
         // A plot's corners: "Look up" opens the map and the result, and the text stays.
         await page.run(type(CORNERS))
-        await page.wait(`/^A plot with 4 corners/.test(${reading})`)
+        await page.wait(CODE_READ)
         await shot(page, 'start-corners-1440')
         await page.run(`${lookUp}.click()`)
         await page.wait('document.querySelector("main:not([data-start]) [data-plot-map] canvas")', { timeout: 30_000 })
@@ -175,10 +181,10 @@ await withServer(
         await page.wait('document.querySelector("form[data-intake=file] textarea[name=geojson]")')
         await page.run(`(() => { const data = new DataTransfer(); data.items.add(new File(['${FILE}'], 'plot.geojson', { type: 'application/geo+json' }))
           document.querySelector('form[data-intake]').dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true })) })()`)
-        await page.wait(`${reading} === 'A GeoJSON file.'`)
+        await page.wait(`document.querySelector('textarea[name=geojson]').value.length > 0 && ${CODE_READ}`)
         assert.equal(await page.run(`document.querySelector('textarea[name=geojson]').value`), FILE, 'the dropped file is not in the box')
         await shot(page, 'start-file-1440')
-        console.log('ok   a dropped file fills the box and is read')
+        console.log('ok   a dropped file fills the box and can be looked up')
 
         await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
         await page.wait('document.querySelector("main:not([data-start]) [data-plot-map] canvas")', { timeout: 30_000 })

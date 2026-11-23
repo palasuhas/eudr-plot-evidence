@@ -7,8 +7,9 @@
  *
  * SUMMARY
  *
- *   - Local build: `npm run build`, then node scripts/lookup-browser.mjs
- *   - A preview: node scripts/lookup-browser.mjs https://<preview>.vercel.app
+ *   - Local build: `npm run build`, then node --conditions=react-server --import
+ *     ./scripts/bundler-resolve.mjs scripts/lookup-browser.mjs (it reads the app's own wording file).
+ *   - A preview: the same command with https://<preview>.vercel.app after it
  *     Previews sit behind Vercel's sign-in, so set VERCEL_AUTOMATION_BYPASS_SECRET first, from
  *     the project's Deployment Protection settings. The secret is sent as a header, never printed.
  *   - Fails on a wrong answer, a missing source line, a script error or a refused script.
@@ -28,7 +29,7 @@
  */
 import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
-import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS, CODE_READ } from './shoot.mjs'
 import { SPOTS } from './gfc2020-spots.mjs'
 import { GFC2020_WORDS } from '../src/lib/wording.ts'
 
@@ -54,13 +55,14 @@ async function drive(base) {
       await page.wait('location.pathname === "/lookup" && !!document.querySelector("[data-rail]")')
       assert.ok(await page.run('!!document.querySelector("form[data-intake=coordinates] textarea[name=coordinates]")'), `no lookup form at ${base}`)
       for (const spot of SPOTS.filter((s) => s.expect in EXPECT)) {
-        // A spot is one coordinate in the Coordinates box; "Look up" works once the page has read it.
+        // A spot is one coordinate in the Coordinates box; "Look up" works once code has read it,
+        // with no line saying the text would go to the AI.
         await page.run(`(() => {
           const box = document.querySelector('textarea[name=coordinates]')
           Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(`${spot.latitude}, ${spot.longitude}`)})
           box.dispatchEvent(new Event('input', { bubbles: true }))
         })()`)
-        await page.wait(`document.querySelector('[data-reading=read]')`)
+        await page.wait(CODE_READ)
         await page.run(`document.querySelector('form[data-intake] button[type=submit]').click()`)
         const here = `At latitude ${spot.latitude}, longitude ${spot.longitude}`
         await page.wait(`document.querySelector("[data-answer]")?.innerText.includes(${JSON.stringify(here)})`, {

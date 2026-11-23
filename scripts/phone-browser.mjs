@@ -33,7 +33,7 @@
  */
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS, CODE_READ } from './shoot.mjs'
 
 const PORTS = { server: 3161, chrome: 9361 }
 const SHOTS = process.argv.slice(2).find((a) => !a.startsWith('--'))
@@ -110,12 +110,12 @@ await withServer(
 
         await page.go(`${base}/lookup`)
         // A spot is one coordinate in the Coordinates box. React takes the typing in before the
-        // form is sent, so the send waits for the reading under the box.
+        // form is sent, so the send waits for code to have read it: "Look up" enabled, no AI line.
         const ask = `(async () => {
           const box = document.querySelector('textarea[name=coordinates]')
           Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '-4.5, -64.0'); box.dispatchEvent(new Event('input', { bubbles: true }))
-          // Waits for the reading under the box, not a set time (review PR36 L10).
-          while (!document.querySelector('[data-reading=read]')) await new Promise((resolve) => requestAnimationFrame(resolve))
+          // Waits for code's reading, not a set time (review PR36 L10).
+          while (!(${CODE_READ})) await new Promise((resolve) => requestAnimationFrame(resolve))
           box.form.requestSubmit()
         })()`
         const open = `document.querySelector('dialog[data-sheet][open] [data-answer]')`

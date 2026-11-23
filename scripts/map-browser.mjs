@@ -13,6 +13,8 @@
  *     page scrolls sideways at 400 px.
  *   - Pastes an outline and checks the map shows it, then draws a square by clicking its corners,
  *     presses "Look up" and waits for both map lines.
+ *   - Plan 11 moved the drawing hint off the map into the toolbar's "How to draw" note, which
+ *     stays; the old step that the hint goes once a shape is finished is dropped.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -111,7 +113,8 @@ await withServer(
         await sleep(2500)
         if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-file.png'))}`)
 
-        // The drawing hint is on the map until the first shape is finished (P5R-12).
+        // The drawing help is the toolbar's "How to draw" note; plan 11 took the hint off the map,
+        // so the old step "the hint goes once a shape is finished" (P5R-12) is dropped.
         assert.ok(await page.run(`!!document.querySelector('[aria-label="How to draw"]')`), 'drawing help is available')
 
         /* Draw a square by clicking its corners, then the first corner again to close it. */
@@ -132,9 +135,9 @@ await withServer(
         for (const [dx, dy] of corners) await clickCorner(dx, dy)
         const lookUp = `[...document.querySelectorAll('button')].find((b) => b.offsetParent && b.innerText.trim() === 'Look up')`
         await page.wait(`!${lookUp}.disabled`, { timeout: 5000 })
-        // A finished shape chooses the pointer, so it can be reshaped at once (owner, P10D-8).
-        assert.equal(await page.run(`!!document.querySelector('[data-draw-hint]')`), false)
-        assert.equal(await page.run(`!!document.querySelector('[aria-label="Pointer"]')`), false)
+        // Finishing puts the drawing tool down, so the shape can be reshaped at once (owner, P10D-8;
+        // ./outline-browser.mjs drags a corner to prove it).
+        assert.equal(await page.run(`document.querySelectorAll('[data-draw-toolbar] [aria-pressed=true]').length`), 0, 'a finished square leaves a tool chosen')
         await page.run(`document.querySelector('[aria-label="Undo corner"]').click()`)
         const status = "document.querySelector('.area-map [role=status].font-medium').textContent"
         await page.wait(`${status} === '3 corners placed'`)

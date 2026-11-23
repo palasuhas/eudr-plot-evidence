@@ -14,8 +14,9 @@
  *   - The same control, reached with Shift+Tab then Tab: one ring, the app's, that nothing cuts
  *     off. MapLibre's own blue glow no longer shows beside it (owner, 2026-11-21).
  *   - Covered: the lookup's three ways, the radius box, the plot chat's box,
- *     the map's zoom and credit buttons, and Settings' palette choices. In dark mode, as the
- *     owner's screenshot was.
+ *     the map's zoom and credit buttons, and Settings' display mode choice. In dark mode, as the
+ *     owner's screenshot was. Plan 11 hid Settings' palette choices, so that step now checks the
+ *     display mode buttons, the choice left in Settings.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -27,7 +28,7 @@
  * → ../src/app/globals.css (`data-keys`, `key-focus`), ./lookup-start-browser.mjs, ./shoot.mjs
  */
 import assert from 'node:assert/strict'
-import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS, CODE_READ } from './shoot.mjs'
 
 const PORTS = { server: 3198, chrome: 9398 }
 
@@ -128,7 +129,8 @@ await withServer(
         await page.go(`${base}/lookup`)
         await page.wait('document.querySelector("main[data-start] form[data-intake=coordinates]")')
         await page.run(paste(CORNERS))
-        await page.wait(`/^A plot with 4 corners/.test(document.querySelector('[data-reading]')?.textContent ?? '')`)
+        // Code read the corners: "Look up" is enabled, with no line saying they would go to the AI.
+        await page.wait(CODE_READ)
         await page.run(`[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent).click()`)
         await page.wait('document.querySelector("main:not([data-start]) [data-plot-map] canvas")', { timeout: 30_000 })
         await page.wait('document.querySelector("[data-result-pane] [data-plot-answer]")', { timeout: 20_000 })
@@ -149,8 +151,11 @@ await withServer(
         await check(page, 'the map\'s credit button', { target: '.maplibregl-ctrl-attrib-button', focus: '.maplibregl-ctrl-attrib-button', ring: '.maplibregl-ctrl-attrib-button' })
 
         await page.go(`${base}/settings`)
-        await page.wait('document.querySelector(".palette-choices input:checked")')
-        await check(page, 'Settings\' palette choice', { target: '.palette-choices label:has(input:checked)', focus: '.palette-choices input', ring: '.palette-choices label:has(input:checked)' })
+        // Settings' own card is a modal dialog; the layout's corner display switch (ThemeToggle) has
+        // the same name and lies inert under it, so the choice is looked for inside the open card.
+        const MODE = 'dialog[open] [aria-label="Display mode"] button[aria-pressed=true]'
+        await page.wait(`document.querySelector('${MODE}')`)
+        await check(page, 'Settings\' display mode choice', { target: MODE, focus: MODE, ring: MODE })
 
         assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
       },

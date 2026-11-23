@@ -7,8 +7,9 @@
  *
  * SUMMARY
  *
- *   - Local build: `npm run build`, then node scripts/plot-browser.mjs
- *   - A preview: node scripts/plot-browser.mjs https://<preview>.vercel.app, with
+ *   - Local build: `npm run build`, then node --conditions=react-server --import
+ *     ./scripts/bundler-resolve.mjs scripts/plot-browser.mjs (it reads the app's own wording file).
+ *   - A preview: the same command with https://<preview>.vercel.app after it, with
  *     VERCEL_AUTOMATION_BYPASS_SECRET set, as for scripts/lookup-browser.mjs.
  *   - Looks up a 300 m circle in Rondônia and a pasted outline in Côte d'Ivoire, checks each line
  *     names its map and carries the evidence label, then presses for satellite pictures once.
@@ -25,7 +26,7 @@
  */
 import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
-import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS, CODE_READ } from './shoot.mjs'
 import { readPlotSource } from './read-plot-source.mjs'
 import { EVIDENCE_LABEL } from '../src/lib/wording.ts'
 
@@ -72,13 +73,13 @@ async function drive(base) {
       await page.onNewDocument(WATCH_ERRORS)
       await page.go(`${base}/lookup`)
 
-      /* A circle is one coordinate and a radius in the Coordinates box; "Look up" works once the
-       * page has read them. */
+      /* A circle is one coordinate and a radius in the Coordinates box; "Look up" works once code
+       * has read them, with no line saying the text would go to the AI. */
       await page.run(`(() => {
         const set = (name, value) => { const box = document.querySelector('form[data-intake] [name=' + name + ']'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
         set('coordinates', '-9.9, -63.0'); set('radius', '300')
       })()`)
-      await page.wait(`document.querySelector('[data-reading=read]')`)
+      await page.wait(CODE_READ)
       await page.run(`document.querySelector('form[data-intake] button[type=submit]').click()`)
       await readResult(page, 'a 300 m circle in Rondônia')
       await pressForPictures(page)
@@ -95,7 +96,8 @@ async function drive(base) {
       await page.wait(`!document.querySelector('textarea[name=geojson]').form.querySelector('button[type=submit]').disabled`)
       /* Wait for a new answer, not the circle's still on screen. */
       await page.run(`(() => {
-        window.__before = document.querySelector('[data-plot-answer]').innerText
+        // Choosing File upload may already have put the circle's result away.
+        window.__before = document.querySelector('[data-plot-answer]')?.innerText ?? ''
         document.querySelector('textarea[name=geojson]').form.querySelector('button[type=submit]').click()
       })()`)
       await page.wait(`document.querySelector('[data-plot-answer]') && document.querySelector('[data-plot-answer]').innerText !== window.__before && document.querySelector('[data-plot-answer]').innerText.includes('hectares') && !document.querySelector('textarea[name=geojson]').form.querySelector('[type=submit]').disabled`, { timeout: 60_000 })

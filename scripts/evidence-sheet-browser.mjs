@@ -29,7 +29,7 @@ import assert from 'node:assert/strict'
 import { execSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS, CODE_READ } from './shoot.mjs'
 
 const PORTS = { server: 3169, chrome: 9369 }
 const PLOT = JSON.stringify({
@@ -45,7 +45,8 @@ async function drive(base) {
     async (page) => {
       await page.onNewDocument(WATCH_ERRORS)
       await page.go(`${base}/lookup`)
-      // File upload first: the box takes the file's name only then. "Look up" works once the file is read.
+      // File upload first: the box takes the file's name only then. "Look up" works once code has
+      // read the file, with no line saying it would go to the AI.
       await page.run(`document.querySelector('input[name=way][value=file]').click()`)
       await page.wait('document.querySelector("form[data-intake=file] textarea[name=geojson]")')
       await page.run(`(() => {
@@ -53,7 +54,7 @@ async function drive(base) {
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ${JSON.stringify(PLOT)})
         box.dispatchEvent(new Event('input', { bubbles: true }))
       })()`)
-      await page.wait(`document.querySelector('[data-reading=read]')`)
+      await page.wait(CODE_READ)
       await page.run(`document.querySelector('textarea[name=geojson]').form.querySelector('button[type=submit]').click()`)
       await page.wait('!!document.querySelector("[data-plot-answer] [data-print-sheet]")', { timeout: 60_000 })
 
