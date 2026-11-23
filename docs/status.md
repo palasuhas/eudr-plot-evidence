@@ -8,6 +8,9 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **Account deletion no longer hangs after the saved-plots journey, open for review** ([PR #53](https://github.com/palasuhas/eudr-plot-evidence/pull/53), branch `fix/account-deletion-hang`, 2026-11-23; L11). The "are you sure?" dialog gave its answer only when the browser's late close event arrived. Asked again before then, the earlier question was never answered, so the account page's delete form never finished and React held every later page change behind it. The dialog now settles the earlier question before asking the next (`src/components/Confirm.tsx`).
+  - **Checked:** on a fresh build against the development branch, `saved-plots-browser` passed 8 of 8 times end to end, its signed-out step included (about half hung before); `account-browser`'s new step fails without the fix and passes with it; 344 automated checks, lint and the type check.
+  - **Not verified:** a Vercel preview or the live site. Before the fix, one run's Save stalled once; it did not recur and was not tracked down.
 - **The AI model menu sits only in the chat, open for review** ([PR #52](https://github.com/palasuhas/eudr-plot-evidence/pull/52), branch `claude/model-menu-in-chat`, 2026-11-23). The owner wanted the model menu only beside the AI usage ring. It leaves the row under a result, which now reads Summarise, the chat icon and Save, and is back under the chat's typing box for a signed-in person. Summarise uses the model picked there, the default until it is changed (owner). Whichever of PR #51 and #52 merges second puts `lookup-start-browser`'s drop-down count back to none.
   - **Checked:** on a fresh build of the branch, `result-actions`, `lookup-polish`, `chat-button` and `ai-browser` (three live AI requests) green; 344 automated checks, lint and the type check.
   - **Not verified:** a real phone or other browsers; `lookup-start-browser` not run.
@@ -316,9 +319,9 @@ Waiting on the owner:
   one open (CR14-1); three places still send JSON by hand rather than through `post` (PR14-6).
 - Plan 3's PR review left optional tidy-ups (RV3-4, 7, 8, 10, 12, 14, CR-6), listed in its task list.
 - Left from PR #50's review (2026-11-23):
-  - **Account deletion hangs after save history** (L11): the full `saved-plots-browser` journey leaves
-    deletion busy at `/account` for over 60 seconds once the account is gone; a shorter account-only
-    journey passes. The owner chose to merge and fix it separately.
+  - **Account deletion hangs after save history** (L11): fixed on
+    [PR #53](https://github.com/palasuhas/eudr-plot-evidence/pull/53), open for review. The cause was
+    the confirm dialog leaving an earlier question unanswered, not deletion itself.
   - **Nine older browser checks look for what plan 11 removed**: `lookup-start`, `outline`, `guide`,
     `phone`, `plot`, `lookup`, `evidence-sheet`, `focus-ring` and `map` still wait for the reading
     line under the box (`data-reading`), the Hand tool or the drawing hint. Not in `npm test`, so
