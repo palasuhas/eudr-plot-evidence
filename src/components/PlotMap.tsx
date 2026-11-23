@@ -46,7 +46,8 @@
  *     server's area cap limits its radius. TapCircleMode lets two taps on a phone draw one.
  *     Picked up, a circle shows no dot on its corners, so it reads as one ring; its edge still
  *     resizes it, since Terra Draw finds a handle by the pointer's distance, not by the dot drawn,
- *     and the pointer turns to a resize arrow there (owner, 2026-11-23).
+ *     and the pointer turns to a resize arrow there (owner, 2026-11-23). Put back on a map rebuilt
+ *     after the page returns, it keeps its circle mode, so it still picks up as one ring (PR48-R1).
  *   The file preview
  *     Shown read-only and parsed loosely: the server's geometry door is the one that judges the
  *     file, so a file the map cannot show may still be looked up.
@@ -440,6 +441,10 @@ export default function PlotMap({
   const reportDrawing = useRef(onDrawing);
   const reportCorners = useRef(onCorners);
   const input = useRef({ mode, drawn });
+  /* Which tool drew the shape last reported, so a map rebuilt after the page returns puts a circle
+   * back as a circle, one ring resized from its edge, not an outline of many corners (review
+   * PR48-R1). The lookup holds only the shape's GeoJSON, which is what it sends. */
+  const drawnKind = useRef<"polygon" | "circle">("polygon");
   useEffect(() => {
     report.current = onDrawn;
     reportDrawing.current = onDrawing;
@@ -619,7 +624,7 @@ export default function PlotMap({
        * drawn before, so it is drawn again here: the map and "Boundary ready" agree, and Move or
        * reshape can still reach it (review PR21-1). Added, not finished, so nothing is reported. */
       const kept = input.current.drawn;
-      if (kept) terra.addFeatures([{ type: "Feature", geometry: kept as GeoJSON.Polygon, properties: { mode: "polygon" } }]);
+      if (kept) terra.addFeatures([{ type: "Feature", geometry: kept as GeoJSON.Polygon, properties: { mode: drawnKind.current } }]);
       /* One plot at a time: a finished shape replaces any earlier one. */
       terra.on("finish", (id, context) => {
         showCorners();
@@ -654,6 +659,7 @@ export default function PlotMap({
       });
       function tell(completed?: "circle" | "polygon") {
         const shape = terra.getSnapshot().find(isPlot);
+        drawnKind.current = shape?.properties.mode === "circle" ? "circle" : "polygon";
         report.current(shape ? { type: "Polygon", coordinates: shape.geometry.coordinates } : null, completed);
       }
       /* Backspace or Ctrl+Z takes back the open outline's last corner, as in map and CAD tools. */
