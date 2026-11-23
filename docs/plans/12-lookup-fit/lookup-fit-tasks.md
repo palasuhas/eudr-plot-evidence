@@ -5,7 +5,7 @@
 **Purpose.** Turn the owner's thirteen lookup points of 2026-11-23 into ten tasks, each checkable on
 its own.
 
-**Summary.** Written, not started. The owner gives the go before any task begins.
+**Summary.** The owner gave the go on 2026-11-23. Progress is in the table.
 
 **Branches.** `plan/lookup-fit` off `main`. Each task is `task/lookup-fit/<n>-<slug>` off the plan
 branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -15,20 +15,105 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
-| 1 | Help line width | not started | — |
-| 2 | Swap works | not started | — |
-| 3 | Map controls in every mode | not started | — |
-| 4 | Drawing bar without its panel | blocked by 3 | — |
-| 5 | Input row beside a result | not started | — |
-| 6 | Window titles in the corner row | not started | — |
+| 1 | Help line width | done, not merged into main (on plan/lookup-fit) | real browsers |
+| 2 | Swap works | done, not merged into main (on plan/lookup-fit) | real browsers |
+| 3 | Map controls in every mode | done, not merged into main (on plan/lookup-fit) | narrow maps' opened credit |
+| 4 | Drawing bar without its panel | done, not merged into main (on plan/lookup-fit) | clicks in the gaps |
+| 5 | Input row beside a result | done, not merged into main (on plan/lookup-fit) | owner's yes on the file layout |
+| 6 | Window titles in the corner row | done, not merged into main (on plan/lookup-fit) | saved plot's pane |
 | 7 | One row of result actions | blocked by 6 | — |
 | 8 | Result fits at 1366×768 | blocked by 6, 7 | — |
 | 9 | Scroll to pictures or summary | blocked by 7 | — |
-| 10 | Review and deliver | blocked by 1–9 | — |
+| 10 | Review and deliver | blocked by 1–9, 11 | — |
+| 11 | Start page nearer the middle | done, not merged into main (on plan/lookup-fit) | real screens |
 
 ## Progress notes
 
-None yet.
+### Task 1: Help line width
+
+Claude, 2026-11-23. The start page's help line (`.help`, `src/components/LookupWorkspace.module.css`)
+is capped at 32rem of text and centred, so it wraps onto two balanced lines between the way switch
+and the 38rem card. Checked on a local production build of this task's tree in a sealed headless
+Chrome: `lookup-start-browser` gains a step measuring the line against the switch and the card at
+1024, 1366, 1440 and 1920 wide, and passes end to end; 344 automated checks and lint pass. The
+step was not run on a build without the change; the owner's screenshot shows the line wider than the
+card before it. Not verified: real browsers, other palettes (only the colour of the line could
+differ, and it did not change).
+
+### Task 2: Swap works
+
+Claude, 2026-11-23. **The cause:** Swap did work in code, but changed nothing a person could see.
+It kept a hidden "read this the other way round" flag (`swapped` in `PlotLookup.tsx`); the box's
+text stayed as typed, the button has no pressed look (`GREY_SM` carries no `CHOSEN` style), and the
+start page, where the owner pressed it, has no map to move. A probe in a sealed headless Chrome with
+a real mouse press confirmed it: the flag flipped and Look up sent the swapped corners, while the
+screen stayed the same. **The fix:** Swap now trades each pair's two numbers in the box itself
+(`swapPairs` in `src/lib/read-place.ts`), keeping spacing and figures, so the text always shows the
+order it is read in, and a second press puts it back. The hidden flag is gone. Where a label or a
+compass word names an axis, Swap is not offered, as before. The AI confirmation's own Swap is
+unchanged. Checked: a new `read-place.test.mjs` test (each line, a row two by two, GeoJSON's
+bracketed order, a second press, labels refused) and `lookup-start-browser`'s rewritten Swap step,
+with real presses, on a production build of this task's tree; 345 automated checks, lint and the
+type check pass. Decided without asking: rewriting the person's text rather than showing a pressed
+state, since only the text shows the order in every place. Not verified: real browsers; undo
+(Ctrl+Z) does not take a swap back, a second press does.
+
+### Task 3: Map controls in every mode
+
+Claude, 2026-11-23. **The cause** was as the plan guessed: MapLibre's stylesheet, loaded with the
+map after the app's, draws the zoom buttons' box and the credit in fixed white with black pictures,
+and lays 5% black over any button inside a control on hover, which made the forest and Zoom to plot
+buttons see-through. Seen in a sealed headless Chrome on a build that, by a stale build cache, still
+had the old rules: the forest button's hover read `rgba(0, 0, 0, 0.05)` and the zoom box white in
+dark mode. **The fix,** in `src/app/globals.css`: one attribute stronger rules give the zoom box,
+the credit and their buttons the palette's surface, edge and a solid hover step; the plus, minus and
+the credit's i are masks filled with the ink. The i sits at the credit's bottom-right, so it stays
+in the map's corner as the credit opens; in `LookupWorkspace.module.css`, on a map 36rem or wider
+the opened credit wraps beside the drawing bar, and on a narrower one it still stands above the bar,
+as before. `map-controls-browser` gains two steps: the colours in all four palettes, light and dark,
+with the hover held on the forest button; and the i's place and the bar's clearance, closed and
+opened. Both pass on a fresh production build. Not verified: real browsers; on a map narrower than
+36rem the opened credit stands above the bar, so its i leaves the corner while it is open; the
+icons' contrast is the ink on the surface, the pair the app's own text uses, not measured again.
+
+### Task 4: Drawing bar without its panel
+
+Claude, 2026-11-23. The floating panel round the drawing tools is gone (`LookupWorkspace.module.css`,
+the floating toolbar's rules): no fill, edge, blur or padding. Outline and Circle keep their
+switch's box; Undo, Clear and the i each stand on a box of the same raised surface, edge and 9px
+corners, with the float shadow, and the thin rule that divided the panel is hidden on the map.
+`drawing-tools-browser` gains a desktop step (no panel; each piece has a box and an edge; pressing
+the i places no corner) and passes with the 320-wide touch step on a fresh production build;
+screenshots at 1440 and 320 looked at. Not verified: the gaps between the pieces are now map, so a
+click there places a corner where the panel used to swallow it; real touch devices; light mode
+was not looked at by eye (the boxes use the same tokens in both modes).
+
+### Task 5: Input row beside a result
+
+Claude, 2026-11-23. Beside a result, from 48rem wide, the form is a two-column grid
+(`LookupWorkspace.module.css`, the last block): the box spans two rows and takes the spare width;
+on its right the radius sits over Swap and Look up. Under File upload, Choose file and Look up sit
+in the same right column at the box's bottom edge, which is this plan's reading of "same for choose
+file mode" (open question 2). The box's text wraps, so a pasted file shows more than its first
+line. The right column is at least 14rem, so the radius shows "Radius in metres". Phones keep their
+stacked row; the start page's card is unchanged. `lookup-box-browser` gains two steps (the
+coordinates row's positions and heights; the file row's) and a check that the form does not spill
+at 1024 wide. **Changed in a check beyond this task:** `lookup-box-browser` now pins "follow my
+computer" to light, since headless Chrome on this laptop takes the system's dark mode and the
+existing light-mode steps failed on the unchanged script too. All its steps and
+`lookup-start-browser` pass on a fresh production build. Not verified: the owner has not yet said yes
+to the file layout (screenshot to be shown); real browsers; a box with very long lines of coordinates.
+
+Added 2026-11-23 at the owner's word, while task 3 was being built: "keep the components in the
+start page a bit more centered by default". Claude, the same day. The start page's top room grows
+from 11% to 24% of the window's height (`main.workspace[data-start]` in
+`LookupWorkspace.module.css`), so the title, switch and box sit near the middle and a little above
+it. A fixed room rather than true centring, so a line appearing under the box never moves the
+title; decided without asking. `lookup-start-browser` gains a step: at 1440 wide and 720, 768, 900
+and 1080 high, the group's centre lies above the window's middle by no more than 12% of its height.
+Before the change it sat about 170 pixels above the middle at 900 high, which the step refuses.
+Passes on a fresh production build. Not verified: real screens, a phone (the rule's top room has
+a 1.5rem floor and applies there too).
 
 ## Tasks
 
@@ -145,6 +230,17 @@ browser check covers both buttons, with Summarise against a fixture, not a live 
 
 **Blocked by** 7.
 
+### 11. Start page nearer the middle
+
+Added 2026-11-23 at the owner's word: "keep the components in the start page a bit more centered by
+default".
+
+**Done when** on the start page at 1440 wide, the title, switch and box's centre sits above the
+window's middle by no more than 12% of its height, at 720 to 1080 high; `lookup-start-browser`
+measures it.
+
+**Blocked by** nothing.
+
 ### 10. Review and deliver
 
 **Done when** the whole plan branch has a diff review, `/code-review` and the Next.js security
@@ -153,4 +249,4 @@ fresh production build of the plan branch's head; screenshots of the start page,
 drawing bar and the map controls in dark and light are shown to the owner; `docs/status.md` and the
 plans index are updated; a pull request is open against `main`.
 
-**Blocked by** 1 to 9.
+**Blocked by** 1 to 9 and 11.
