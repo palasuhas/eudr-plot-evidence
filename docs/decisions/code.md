@@ -168,7 +168,7 @@ decision entry argues for one.
 **Why.** A dependency's cost is not its install size. It is that every future reader has to know it
 too, and that it brings an upgrade treadmill and a second place for data to be stale. A state library
 in a small app mostly wraps what the framework already does. [`../../scripts/shoot.mjs`](../../scripts/shoot.mjs)
-is the example: it drives a headless Chrome over the DevTools protocol in under 300 lines, because
+is the example: it drives a headless Chrome over the DevTools protocol in about 340 lines, because
 Node has shipped a WebSocket client since version 22.
 
 **Cost.** Hand-written code where an import would have been one line, and a few wheels reinvented
