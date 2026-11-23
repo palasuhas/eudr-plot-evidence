@@ -47,8 +47,10 @@
  * → ./icons.tsx, ../app/layout.tsx
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
+import { Splitter, useBoxSize } from "./Splitter";
+import { clampSize, paneLimits } from "@/lib/pane-size";
 import Link from "next/link";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isFolded, setFolded, subscribe } from "@/lib/sidebar-fold";
 import { go } from "@/lib/transition";
 import { MoveLink } from "./MoveLink";
@@ -78,7 +80,17 @@ const REFERENCE: Page[] = [
 
 const ROW = `flex min-h-control-sm items-center gap-2.5 rounded-control px-2.5 py-1 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
 
+/* Tailwind's w-52, the sidebar's width before anyone drags it. */
+const RAIL_WIDTH = 208;
+
 export function Rail({ account }: { account: Account }) {
+  /* The sidebar's width, dragged by its divider (plan 11): 180 to 360 pixels, always leaving the
+   * page at least 560, and back to the usual 208 on Enter or a double-click. Not remembered. */
+  const [rail, setRail] = useState<HTMLElement | null>(null);
+  const container = useBoxSize(rail?.parentElement ?? null);
+  const [preferredWidth, setPreferredWidth] = useState(RAIL_WIDTH);
+  const limits = paneLimits(container.width || 1024, 560, 180, 360);
+  const railWidth = clampSize(preferredWidth, limits.min, limits.max);
   const path = usePathname();
   const current = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   const drawer = useRef<HTMLElement>(null);
@@ -194,8 +206,11 @@ export function Rail({ account }: { account: Account }) {
       >
         {contents(true)}
       </nav>
-      <nav aria-label="Pages" data-rail data-collapsed={collapsed} className="rail-shell hidden h-full w-52 shrink-0 flex-col border-r border-line bg-rail md:flex">
+      <nav ref={setRail} style={collapsed ? undefined : { width: railWidth }} aria-label="Pages" data-rail data-collapsed={collapsed} className="rail-shell hidden h-full w-52 shrink-0 flex-col border-r border-line bg-rail md:flex">
         {contents(false)}
+        {!collapsed && (
+          <Splitter label="Sidebar width" value={railWidth} {...limits} onValue={setPreferredWidth} onReset={() => setPreferredWidth(RAIL_WIDTH)} className="rail-splitter" />
+        )}
       </nav>
     </>
   );

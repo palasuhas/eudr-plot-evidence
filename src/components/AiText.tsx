@@ -4,16 +4,16 @@
  *
  *   One button that asks Deforest Lens's AI to put something code already found into plain words, and the
  *   place its answer appears, always labelled AI-generated with the name of the model that wrote
- *   it. Beside the button, a small menu lets the person pick which AI model answers, except on a
- *   plot's result, where the default model answers (owner, 2026-11-23). Signed out,
+ *   it. Beside the button, a small menu lets the person pick which AI model answers. Signed out,
  *   the button says it needs an account instead. If the AI fails, only this line says so; the rest
  *   of the card stays as it was.
  *
  * SUMMARY
  *
  *   - Used by "Explain in plain words" (s11, task 16), "Find the location columns" (s12, task 17,
- *     which hands its answer back through onAnswer to fill the choices) and "Sum up in words"
- *     (s13, task 18). The plot chat keeps its own Explain button and borrows ModelOptions.
+ *     which hands its answer back through onAnswer to fill the choices), both on the file check.
+ *     A plot's "Summarise" and its chat have their own buttons (./PlotConversation.tsx), since they
+ *     share one model menu under the result, and borrow ModelOptions.
  *   - The menu lists the models in lib/ai-models.ts, with the default picked; the pick is not
  *     remembered between visits (plan 8, P8D-6).
  *   - The answer sits under code's own lines, never in place of them.
@@ -41,7 +41,7 @@ import { send } from "@/lib/send";
 import { AI_ASKING, AI_MODEL_PICK, AI_NEEDS_ACCOUNT, aiModelOption } from "@/lib/wording";
 import { Busy } from "./Waiting";
 
-/* The model menu's options, shared with the plot chat's own menu so the two list models alike
+/* The model menu's options, shared with the result's model menu so the two list models alike
  * (review R33-S2). */
 export function ModelOptions() {
   return MODELS.map((m) => (
@@ -51,15 +51,13 @@ export function ModelOptions() {
   ));
 }
 
-export function AiText<Answer>({ job, input, label, onAnswer, filled, menu = true }: {
+export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
   job: string;
   input: unknown;
   label: string;
   /* For a job whose answer fills something in, rather than being read: shown as `filled`. */
   onAnswer?: (answer: Answer) => void;
   filled?: string;
-  /* False on a plot's result: no model menu, the default model answers (owner, 2026-11-23). */
-  menu?: boolean;
 }) {
   const account = useAccount();
   const menuId = useId();
@@ -103,7 +101,7 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled, menu = tru
           </button>
           {/* The label and its menu wrap as one, so a phone never leaves the label behind. FIELD
             * fills its box; the inner span gives the box a width the longest name fits in. */}
-          {menu && <span className="flex items-center gap-2">
+          <span className="flex items-center gap-2">
           <label htmlFor={menuId} className="text-12 text-muted">{AI_MODEL_PICK}</label>
           <span className="w-52">
             <select
@@ -117,7 +115,7 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled, menu = tru
               <ModelOptions />
             </select>
           </span>
-          </span>}
+          </span>
         </div>
       )}
       {text !== null && (

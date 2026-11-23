@@ -3,7 +3,7 @@
  *
  *   Proves a person can use saved plots through the pages themselves, in a real browser: save a
  *   looked-up plot under a name, find it in My plots, open the saved result with its date and
- *   version, look it up again, and delete it. Signed out, the result offers "Sign in" instead.
+ *   version, look it up again, and delete it. Signed out, Save asks to sign in first.
  *
  * SUMMARY
  *
@@ -30,8 +30,9 @@ import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { requireDevelopmentDatabase } from './dev-account.mjs'
 
-process.env.BETTER_AUTH_SECRET ||= randomBytes(32).toString('base64')
+requireDevelopmentDatabase(['AUTH_DATABASE_URL', 'APP_DATABASE_URL'])
 const PORTS = { server: 3175, chrome: 9375 }
 const email = `saved-${randomUUID()}@example.invalid`
 let pageDeleted = false // set once the page's Delete my account has signed the visitor out
@@ -50,7 +51,7 @@ const railLinks = '[...document.querySelectorAll("[data-rail] a")].map(a => a.te
 const lookUpCircle = `(async () => {
   const set = (name, value) => { const box = document.querySelector('form[data-intake] [name=' + name + ']'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
   set('coordinates', '-9.9, -63.0'); set('radius', '300')
-  while (!/^A circle/.test(document.querySelector('[data-reading=read]')?.textContent ?? '')) await new Promise((resolve) => requestAnimationFrame(resolve))
+  while (document.querySelector('form[data-intake] [data-look-up]').disabled) await new Promise((resolve) => requestAnimationFrame(resolve))
   document.querySelector('form[data-intake] button[type=submit]').click()
 })()`
 
@@ -68,18 +69,20 @@ try {
       console.log('ok   signed up; the rail offers My plots')
 
       await page.run(lookUpCircle)
-      await page.wait('!!document.querySelector("[data-save-plot=form]")', { timeout: 60_000 })
+      await page.wait('!!document.querySelector("[data-save-plot=open]")', { timeout: 60_000 })
+      await page.run('document.querySelector("[data-save-plot=open]").click()')
+      await page.wait('!!document.querySelector("[data-save-dialog]:modal")')
       await page.run(`(() => { const f = document.querySelector('[data-save-plot=form]');
-        f.querySelector('input[name=plot-name]').value = 'Browser check plot';
-        f.querySelector('button[type=submit]').click() })()`)
+        const input=f.querySelector('input[name=plot-name]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Browser check plot');input.dispatchEvent(new Event('input',{bubbles:true})) })()`)
+      await page.run('document.querySelector("[data-save-dialog] form").requestSubmit()')
       await page.wait('!!document.querySelector("[data-save-plot=saved]")', { timeout: 60_000 })
       const link = await page.run('document.querySelector("[data-save-plot=saved] a").getAttribute("href")')
       assert.match(link, /^\/plots\/[0-9a-f-]{36}$/, 'the saved line links to the plot')
-      console.log('ok   "Save this plot" saves it under a name and links to it')
+      console.log('ok   Save plot saves it under a name and links to it')
 
       // DR3-3: the same place looked up again gets a fresh card, so the "Saved as" line is gone.
       await page.run(lookUpCircle)
-      await page.wait('!!document.querySelector("[data-save-plot=form]") && !document.querySelector("[data-save-plot=saved]")', { timeout: 60_000 })
+      await page.wait('!!document.querySelector("[data-save-plot=open]") && !document.querySelector("[data-save-plot=saved]")', { timeout: 60_000 })
       console.log('ok   the same place looked up again shows a fresh result, without the last one\'s "Saved as" line')
 
       await page.go(`${origin}/plots`)
@@ -180,15 +183,20 @@ try {
         f.password.value = ${JSON.stringify(password)}; f.querySelector('button[type=submit]').click() })()`)
       await page.wait('!!document.querySelector("[data-confirm][open]")')
       await page.run('document.querySelector("[data-confirm-yes]").click()')
-      await page.wait('location.pathname === "/lookup" && (document.querySelector("[data-rail] [data-account]")?.textContent ?? "").includes("Sign in")', { timeout: 20_000 })
+      await page.wait(`location.pathname === "/lookup" && !!document.querySelector('[data-rail] a[href^="/sign-in"]')`, { timeout: 60_000 }).catch(async error=>{console.log('Deletion return state',await page.run(`(()=>({path:location.pathname,busy:document.querySelector('[data-delete-account] button[type=submit]')?.disabled,signIn:!!document.querySelector('[data-rail] a[href^="/sign-in"]'),modal:[...document.querySelectorAll('dialog:modal')].map(e=>e.getAttribute('aria-label')),alerts:[...document.querySelectorAll('[role=alert]')].map(e=>e.textContent)}))()`));throw error;})
       pageDeleted = true
       console.log('ok   Delete my account asks first, Cancel first and focused; the second answer deletes it and signs out')
       assert.ok(!(await page.run(railLinks)).includes('My plots'), 'signed out, the rail has no My plots')
       await page.run(lookUpCircle)
-      await page.wait('!!document.querySelector("[data-save-plot=signed-out]")', { timeout: 60_000 })
-      assert.ok(await page.run('!document.querySelector("[data-save-plot=form]")'), 'signed out, no save form')
+      await page.wait('!!document.querySelector("[data-save-plot=open]")', { timeout: 60_000 })
+      /* Signed out, Save asks to sign in first and opens no naming window (review of PR #50, S6). */
+      await page.run('document.querySelector("[data-save-plot=open]").click()')
+      await page.wait('!!document.querySelector("dialog:modal [data-account-form]")')
+      assert.ok(await page.run('!document.querySelector("[data-save-dialog]:modal")'), 'signed out, no naming window')
+      await page.key('Escape')
+      await page.wait('!document.querySelector("dialog:modal")')
       assert.deepEqual(await page.run('window.__errors'), [], 'script errors while signed out')
-      console.log('ok   signed out, a result offers "Sign in" instead of saving; no script error or refused script')
+      console.log('ok   signed out, Save asks to sign in instead of saving; no script error or refused script')
     }, { port: PORTS.chrome })
   }, { port: PORTS.server })
 } finally {

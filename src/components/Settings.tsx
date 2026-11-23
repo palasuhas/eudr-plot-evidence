@@ -20,11 +20,12 @@ import { UsersIcon } from "./icons";
 import { SignOutButton } from "./SignOutButton";
 import { ChangePassword } from "./ChangePassword";
 import { ThemeChoices } from "./ThemeToggle";
-import { PaletteChoices } from "./PaletteChoices";
 import { GREY_SM } from "./ui";
 import { Loading } from "./Loading";
+import styles from "./Settings.module.css";
 
-const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-13";
+const ROW = styles.row;
+const ACTION = `${GREY_SM} ${styles.action}`;
 const DETAIL = "mt-0.5 text-12 text-muted";
 
 function Section({ title, children, intercepted }: { title: string; children: ReactNode; intercepted: boolean }) {
@@ -46,11 +47,11 @@ export function Settings({ intercepted = false }: { intercepted?: boolean }) {
 async function SettingsContent({ intercepted }: { intercepted: boolean }) {
   const user = await orUnreachable(signedInUser(await headers()), "settings");
   const account = user && user !== "unreachable" ? user : null;
-  return <>
+  return <div data-settings className={styles.settings}>
     <Section title="Profile" intercepted={intercepted}>
       {user === "unreachable" ? <p role="status" className="text-13">{ACCOUNT_UNREACHABLE}</p> :
         <div className={ROW}>
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className={`flex min-w-0 flex-1 items-center gap-3 ${account ? "col-span-full" : ""}`}>
             <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-raised font-semibold text-body">
               {account ? account.email.slice(0, 1).toUpperCase() : <UsersIcon />}
             </span>
@@ -59,7 +60,7 @@ async function SettingsContent({ intercepted }: { intercepted: boolean }) {
               <p className={DETAIL}>{account ? "Signed in" : "Sign in to save plots and their results."}</p>
             </div>
           </div>
-          {!account && <Link href={signInHref("/settings")} className={GREY_SM}>Sign in</Link>}
+          {!account && <Link href={signInHref("/settings")} className={ACTION}>Sign in</Link>}
         </div>}
     </Section>
     <Section title="Appearance" intercepted={intercepted}>
@@ -67,19 +68,21 @@ async function SettingsContent({ intercepted }: { intercepted: boolean }) {
         <div><p>Display mode</p><p className={DETAIL}>System follows your device.</p></div>
         <ThemeChoices />
       </div>
-      <PaletteChoices />
+      {/* Palette selection is temporarily hidden; stored appearance still restores normally. */}
     </Section>
     <Section title="Your data" intercepted={intercepted}>
-      {account && <div className={ROW}><p>Saved plots and results</p><MoveLink href="/plots" className={GREY_SM}>{MY_PLOTS}</MoveLink></div>}
-      <div className={ROW}><p>What Deforest Lens keeps</p><MoveLink href="/privacy" className={GREY_SM}>{PRIVACY}</MoveLink></div>
+      {account && <div className={ROW}><p>Saved plots and results</p><MoveLink href="/plots" className={ACTION}>{MY_PLOTS}</MoveLink></div>}
+      <div className={ROW}><p>What Deforest Lens keeps</p><MoveLink href="/privacy" className={ACTION}>{PRIVACY}</MoveLink></div>
     </Section>
     {account && <Section title="Account" intercepted={intercepted}>
       <ChangePassword />
-      <div className={ROW}><p>End this session</p><SignOutButton className={GREY_SM} /></div>
+      <div className={ROW}><p>End this session</p><SignOutButton className={ACTION} /></div>
+    </Section>}
+    {account && <Section title="Delete account" intercepted={intercepted}>
       <div className={ROW}>
-        <div><p>Delete account</p><p className={DETAIL}>Erases your saved plots, files and results.</p></div>
-        <MoveLink href="/account" className={GREY_SM}>Review deletion</MoveLink>
+        <p className={DETAIL}>Erases your saved plots, files and results.</p>
+        <MoveLink href="/account" className={`${ACTION} ${styles.danger}`}>Review deletion</MoveLink>
       </div>
     </Section>}
-  </>;
+  </div>;
 }

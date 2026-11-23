@@ -25,8 +25,9 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readPlace, placeOf, placeIn, steppedRadius, RADIUS_STEP, SEVERAL_PLOTS, TWO_PAIRS, NOT_READ, OFF_THE_MAP, RADIUS_ONE_ONLY, BAD_RADIUS, BROKEN_JSON, SAME_AXIS, BINARY_FILE } from '@/lib/read-place'
-import { MAX_RADIUS_METRES, parsePlace, parsePoint } from '@/lib/geometry'
+import { readFileSync } from 'node:fs'
+import { extractionEligible, readPlace, placeOf, placeIn, steppedRadius, RADIUS_STEP, SEVERAL_PLOTS, TWO_PAIRS, NOT_READ, OFF_THE_MAP, RADIUS_ONE_ONLY, BAD_RADIUS, BROKEN_JSON, SAME_AXIS, BINARY_FILE } from '@/lib/read-place'
+import { MAX_RADIUS_METRES, RADIUS_TOO_LARGE, parsePlace, parsePoint } from '@/lib/geometry'
 
 const read = (...args) => {
   const result = readPlace(...args)
@@ -55,6 +56,11 @@ test('one pair with a radius is a circle; a bad radius is refused', () => {
   assert.deepEqual(read('-9.9, -63.0', '300').place, { latitude: -9.9, longitude: -63, radiusMetres: 300 })
   assert.equal(refused('-9.9, -63.0', '0'), BAD_RADIUS)
   assert.equal(refused('-9.9, -63.0', 'wide'), BAD_RADIUS)
+  /* Too large says so, with the largest radius, not "above zero" (review of PR #50, L1). */
+  assert.equal(read('-9.9, -63.0', String(MAX_RADIUS_METRES)).place.radiusMetres, MAX_RADIUS_METRES)
+  assert.equal(refused('-9.9, -63.0', String(MAX_RADIUS_METRES + 1)), RADIUS_TOO_LARGE)
+  /* The same rule holds for pairs the AI pointed at. */
+  assert.equal(placeIn([{ pair: [-9.9, -63], known: false }], String(MAX_RADIUS_METRES + 1)).unread, RADIUS_TOO_LARGE)
 })
 
 test('three or more pairs are a plot, closed, longitude first as GeoJSON has it', () => {
@@ -191,4 +197,23 @@ test('the radius steps by ten metres, from one step to the largest circle', () =
   assert.ok('place' in readPlace('-9.9, -63.0', steppedRadius('', 1)), 'a stepped radius is read as a circle')
   assert.ok('place' in readPlace('-9.9, -63.0', steppedRadius(String(MAX_RADIUS_METRES), 1)))
   assert.deepEqual(readPlace('-9.9, -63.0', '0'), { unread: BAD_RADIUS }, 'beside it, zero is refused')
+})
+
+
+test('AI fallback accepts prose but refuses known input mistakes', () => {
+  assert.equal(extractionEligible(readPlace('The farm lies at 9.9 south and 63 west.')), true)
+  assert.equal(extractionEligible(readPlace('农场位置 -9.9, -63.0')), true)
+  assert.equal(extractionEligible(readPlace('new -9.9, -63.0')), true)
+  for (const text of ['', '-9.9, -63', '{broken', '[1,2,', '999, 999', '-9.9, -63\n-9.8, -63', '-9.9 S, 63 W', '9.9, 63, 5', 'latitude,longitude\nwrong,63']) {
+    assert.equal(extractionEligible(readPlace(text)), false, text)
+  }
+  assert.equal(extractionEligible(readPlace('The farm lies at 9.9 south and 63 west.', '-1')), false)
+})
+
+test('the bundled demonstration file is a valid single plot', () => {
+ const sample = readFileSync(new URL('../src/data/sample-plot.json', import.meta.url), 'utf8').replace(/^\uFEFF/, '')
+ const parsed = readPlace(sample)
+ assert.ok('place' in parsed)
+ assert.ok('outline' in parsePlace(parsed.place))
+ assert.match(sample, /demonstration/)
 })

@@ -7,7 +7,7 @@ way and nobody re-argues it from taste.
 
 **Summary.**
 
-- Paper and moss is the default palette. Settings also offers Shell and eucalyptus, Pine and stone and Fog and chalk.
+- Paper and moss is the default palette. The palette chooser is temporarily hidden; stored preferences and Light/Dark/System remain.
 - Paper and moss alone marks a chosen thing with colour: the logo's rose-to-sage wash on the sidebar's current page and on the lookup's chosen method and drawing tool.
 - Hover, selection and floating layers still step: darker in light mode, lighter in dark mode.
 - Every page title sits at one spot, left-aligned; every move between pages slides; every wait shows one ring and a line.
@@ -21,6 +21,18 @@ Every entry is the same three things: **the decision, the reason, and what it co
 belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Conventions*.
 
 ---
+
+## Lookup actions stay with their results
+
+**Decision.** From plan 11 (owner, 2026-11-23), Look up uses code first, then eligible AI extraction after sign-in, preserving the draft and asking for compact coordinate confirmation. Only the result footer shows the model selector, Summarize and an icon that opens Save plot. A successful summary replaces Summarize with Chat more about this plot; summary and chat use the same model choice. Save uses My plots without folders. KPI cards use a soft rose-to-sage wash.
+
+The hand/pointer buttons are removed; clicking an active drawing tool or Escape returns to neutral navigation. The remaining drawing controls float bottom-centre in the map with a blurred backdrop, a red eraser and help behind i. JRC controls collapse to an icon; the target fits the current plot without geolocation. The sidebar, map/results width and results/chat height can be resized with pointer or keyboard, reset, and temporarily expanded without discarding the chosen sizes. Phone sheets have no resize handles.
+
+The first pointer-initiated Tab accepting an example skips the card's thick focus ring; subsequent navigation and keyboard-only entry retain rings. Guidance sits above the input. Settings keeps Light/Dark/System, hides palette selection without changing stored colours, and aligns its actions.
+
+**Why.** The owner found duplicate AI buttons, stretched controls, persistent drawing copy and scattered actions distracting. The new flow puts each action beside the thing it affects and makes extra help available on demand.
+
+**What it cost.** AI extraction may prompt sign-in during Look up. A summary is required before opening chat. Compact icon controls rely on accessible names and tooltips. Pane preferences last for the current visit only. This entry supersedes the action positions, fixed pane proportions, visible tool toggles and palette-picker details in the earlier entries below; their dated rationale remains historical.
 
 ## Every card wears the lookup box's edge
 

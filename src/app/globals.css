@@ -891,3 +891,17 @@ html[data-slow] [data-pane] {
 @media (width >= 768px) {
   [data-pane] .area-head h1 { padding-inline: 5.5rem; }
 }
+
+/* Resizing grips keep a visible resting mark, with a larger pointer target. */
+[data-splitter] { display:flex; align-items:center; justify-content:center; touch-action:none; user-select:none; z-index:20; flex:none; }
+[data-splitter="x"] { width:10px; cursor:col-resize; }
+[data-splitter="y"] { height:10px; cursor:row-resize; }
+[data-splitter] > span { border-radius:4px; background:var(--color-outline); }
+[data-splitter="x"] > span { width:3px; height:32px; }
+[data-splitter="y"] > span { height:3px; width:32px; }
+[data-splitter]:is(:hover,:focus-visible) > span { background:var(--color-accent); }
+[data-resizing] [data-rail], [data-resizing] main.workspace [data-result-pane] { transition:none; }
+[data-rail] { position:relative; }
+.rail-splitter { position:absolute; inset-block:0; right:0; }
+@media (width < 768px) { [data-splitter] { display:none; } }
+@media print { [data-splitter] { display:none; } }

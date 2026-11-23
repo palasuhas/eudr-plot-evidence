@@ -72,13 +72,15 @@
  * → ./PlotLookup.tsx, ../app/lookup/page.tsx, ../app/globals.css
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { CloseIcon, ExpandIcon, FileCheckIcon, GlyphButton, MinimiseIcon, OutlineIcon, PinIcon, RestoreIcon, ShrinkIcon } from "./icons";
 import { foldForRoom, giveRoomBack } from "@/lib/sidebar-fold";
 import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
 import { announcer, Busy } from "./Waiting";
 import { morph } from "@/lib/transition";
-import { CLOSE_RESULT, EXPAND_RESULT, MINIMISE_RESULT, RESTORE_RESULT, SHRINK_RESULT, STRIP_HEADING, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN, START_HELP_COORDINATES, START_HELP_FILE } from "@/lib/wording";
+import { CLOSE_RESULT, EXPAND_RESULT, MINIMISE_RESULT, RESTORE_RESULT, SHRINK_RESULT, STRIP_HEADING, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN, START_HELP_COORDINATES, START_HELP_FILE, TAB_TO_TRY } from "@/lib/wording";
+import { Splitter, useBoxSize } from "./Splitter";
+import { clampSize, paneLimits } from "@/lib/pane-size";
 import styles from "./LookupWorkspace.module.css";
 import type { Point } from "@/lib/geometry";
 
@@ -113,7 +115,12 @@ const Context = createContext<{
   setExpanded: (expanded: Expanded, slide?: boolean) => void;
   /* The pane's width slide has ended (plan 10, task 15). */
   slid: () => void;
-}>({ way: "coordinates", start: true, owner: null, turn: 0, setOwner: () => {}, ask: () => ({ claim: () => {}, latest: () => true }), spot: null, setSpot: () => {}, expanded: false, setExpanded: () => {}, slid: () => {} });
+  /* Whether the plot's chat is open in the pane, and folded, told by the chat itself, so the
+   * pane knows when to offer the divider between result and chat (review of PR #50, S2). */
+  chat: ChatState;
+  setChat: (chat: ChatState) => void;
+}>({ way: "coordinates", start: true, owner: null, turn: 0, setOwner: () => {}, ask: () => ({ claim: () => {}, latest: () => true }), spot: null, setSpot: () => {}, expanded: false, setExpanded: () => {}, slid: () => {}, chat: { open: false, folded: false }, setChat: () => {} });
+type ChatState = { open: boolean; folded: boolean };
 
 export const useWorkspace = () => useContext(Context);
 
@@ -125,6 +132,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
   const [pane, setPane] = useState<{ owner: Owner | null; turn: number }>({ owner: null, turn: 0 });
   const [spot, setSpot] = useState<Point | null>(null);
   const [expanded, setExpandedState] = useState<Expanded>(false);
+  const [chat, setChat] = useState<ChatState>({ open: false, folded: false });
   /* True while Expand or Shrink slides the pane's width, so only they slide it: the pane's width
    * also follows the window's, and a resize should not trail (review T15R-1). */
   const [sliding, setSliding] = useState(false);
@@ -219,7 +227,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
   };
 
   return (
-    <Context value={{ way, start, owner: pane.owner, turn: pane.turn, setOwner, ask, spot, setSpot, expanded, setExpanded, slid: () => setSliding(false) }}>
+    <Context value={{ way, start, owner: pane.owner, turn: pane.turn, setOwner, ask, spot, setSpot, expanded, setExpanded, slid: () => setSliding(false), chat, setChat }}>
       <main id="main" data-start={start || undefined} data-expanded={expanded || undefined} data-sliding={sliding || undefined} className={`workspace ${styles.workspace}`}>
         <div className={`area-head ${styles.head}`}>{head}</div>
         <fieldset className={`area-ways ${styles.ways}`}>
@@ -241,7 +249,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
             ))}
           </div>
         </fieldset>
-        {start && <p className={styles.help}>{WAYS.find(([value]) => value === way)![4]}</p>}
+        {start && <p id="lookup-input-help" className={styles.help}>{WAYS.find(([value]) => value === way)![4]} <span className={styles.exampleHelp}>{TAB_TO_TRY}</span></p>}
         {/* Holds the status line's height, so a refusal appearing moves nothing below it. */}
         <div aria-hidden="true" className={`area-status ${styles.statusSpace}`} />
         {children}
@@ -260,6 +268,7 @@ export function LookUp({ since, disabled = false, onClick }: { since: number | n
 }
 
 const NARROW = "(width < 768px)";
+const RESULT_SHARE = 0.62;
 const TABLET = "(768px <= width < 1024px)";
 function useMedia(query: string) {
   return useSyncExternalStore(
@@ -280,7 +289,7 @@ export const useNarrow = () => useMedia(NARROW);
  *  turning into the sheet. `beside` is handed the place under the result's card, on a desktop
  *  only, where the opened chat is a card of its own. */
 export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: Foot; beside?: Foot; children: ReactNode }) {
-  const { owner, turn, setOwner, expanded, setExpanded, slid } = useWorkspace();
+  const { owner, turn, setOwner, expanded, setExpanded, slid, chat } = useWorkspace();
   const narrow = useNarrow();
   const [closedTurn, setClosedTurn] = useState(-1);
   const closing = closedTurn === turn;
@@ -288,6 +297,26 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
   const [minimisedTurn, setMinimisedTurn] = useState(-1);
   const minimised = minimisedTurn === turn;
   const aside = useRef<HTMLElement>(null);
+  /* Two dividers (plan 11): the pane's width against the map, which keeps at least 352 pixels,
+   * and, while the chat is open beside it, the result's height against the chat's. The result's
+   * card starts at RESULT_SHARE of the column: it holds its title and action row too, so its
+   * readable part keeps the owner's "about 55" against the chat's 45 (P10D-6, review of PR #50).
+   * The sizes dragged to are kept and only clamped to the room there is. */
+  const [paneElement, setPaneElement] = useState<HTMLElement | null>(null);
+  const paneRef = useCallback((node: HTMLElement | null) => {
+    aside.current = node;
+    setPaneElement(node);
+  }, []);
+  const bounds = useBoxSize(paneElement?.parentElement ?? null);
+  const box = useBoxSize(paneElement);
+  const [preferredWidth, setPreferredWidth] = useState<number | null>(null);
+  const [preferredHeight, setPreferredHeight] = useState<number | null>(null);
+  const widthLimits = paneLimits(bounds.width || 1024, 352, 288);
+  const paneWidth = clampSize(preferredWidth ?? box.width, widthLimits.min, widthLimits.max);
+  const heightLimits = paneLimits(box.height, 192, 180);
+  const resultHeight = clampSize(preferredHeight ?? (box.height - 12) * RESULT_SHARE, heightLimits.min, heightLimits.max);
+  const splitHeight = chat.open && !chat.folded && !minimised;
+
   /* A change of size that moves no edge, as Satellite pictures pressed while expanded on a window
    * under about 832 pixels, where two thirds is still half, starts no slide, so nothing would end
    * the slide mark and a later resize would trail (review PR43-1). Ended here instead. */
@@ -313,13 +342,18 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
     <aside
       aria-label={RESULT}
       data-result-pane
-      ref={aside}
+      ref={paneRef}
+      data-split-height={splitHeight || undefined}
+      style={{ ...(!expanded && preferredWidth !== null ? { width: paneWidth } : {}), "--result-height": `${resultHeight}px` } as CSSProperties}
       inert={closing}
       data-closing={closing || undefined}
       onTransitionEnd={(event) => event.propertyName === "width" && event.target === event.currentTarget && slid()}
       onTransitionCancel={(event) => event.propertyName === "width" && event.target === event.currentTarget && slid()}
       className={`area-pane ${styles.resultPane}`}
     >
+      {!expanded && (
+        <Splitter label="Map and results width" reverse value={paneWidth} {...widthLimits} onValue={setPreferredWidth} onReset={() => setPreferredWidth(null)} className={styles.widthSplitter} />
+      )}
       {/* The result is one card and the chat, opened, a card of its own under it in the same
         * column (owner, 2026-11-23, review R42), so the two read as separate. */}
       <div data-minimised={minimised || undefined} className={`${PANE} ${styles.resultCard}`}>
@@ -332,6 +366,9 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
             aria-pressed={!!expanded} data-expand onClick={() => setExpanded(!expanded)} />}
         </>}>{children}</PaneBody>
       </div>
+      {splitHeight && (
+        <Splitter label="Results and chat height" axis="y" value={resultHeight} {...heightLimits} onValue={setPreferredHeight} onReset={() => setPreferredHeight(null)} className={styles.heightSplitter} />
+      )}
       {beside && <div ref={beside} data-pane-beside className="contents" />}
     </aside>
   );
@@ -344,7 +381,16 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
 export function Sheet({ pane, onClose, name, closeName, another, foot, children }: { pane: "result" | "saved"; onClose: () => void; name: string; closeName: string; another: string; foot?: Foot; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (!dialog.current?.open) {
+      // The new phone sheet belongs underneath auth, Settings or a naming dialog already open.
+      const focused = document.activeElement as HTMLElement | null;
+      const foreground = [...document.querySelectorAll<HTMLDialogElement>("dialog:modal:not([data-sheet])")];
+      foreground.sort((a, b) => Number(a.contains(focused)) - Number(b.contains(focused)));
+      foreground.forEach((modal) => modal.close());
+      dialog.current?.showModal();
+      foreground.forEach((modal) => modal.showModal());
+      if (foreground.some((modal) => modal.contains(focused))) focused?.focus();
+    }
   }, []);
   return (
     <dialog

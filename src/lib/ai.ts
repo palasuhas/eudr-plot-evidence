@@ -14,7 +14,8 @@
  *     the question or a figure (./plot-chat.ts). Each builds its own message from fields code
  *     checked, and nothing else is sent; none of them is sent where a plot is.
  *   - `locate` (owner, 2026-11-21) is sent the text a person pasted on the lookup page, only when
- *     they press "Read with AI". Its answer is never shown: each number in it must be written in
+ *     code could not read it and they press Look up, after a line under the box says it will be
+ *     (plan 11, review of PR #50 H1). Its own words are never shown: each number in it must be written in
  *     the person's own text with its own sign, and each direction written beside its number, or
  *     the whole answer is dropped (review PR36 M1, M2).
  *   - A signed-in person gets 20 requests a day across the five jobs, counted in the database before
@@ -240,10 +241,10 @@ export function summaryMessages(input: PlotCategories) {
 }
 
 /* locate (owner, 2026-11-21): the one job that is sent a person's own words, so the one job that
- * may see a location. It is asked only when the person presses "Read with AI" on text code could
- * not read. The AI points at the coordinates; it supplies no number of its own. readLocated keeps
- * a number only if it is written in the text, and the page shows the person what was read before
- * anything is looked up. Its answer is never shown as text. */
+ * may see a location. It is asked only when the person presses Look up on text code could not
+ * read, and the page has said so first (plan 11). The AI points at the coordinates; it supplies no
+ * number of its own. readLocated keeps a number only if it is written in the text, and the person
+ * confirms the coordinates before anything is looked up. Its own words are never shown. */
 const MAX_LOCATED = 200
 export type LocateInput = { text: string }
 

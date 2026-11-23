@@ -14,7 +14,7 @@
  *     minutes and seconds, labelled values ("lat: -9.9 lon: -63.0"), and a table whose top row
  *     names a latitude and a longitude column.
  *   - Latitude is taken to come first unless a label, a compass letter or the numbers themselves
- *     say otherwise. The page shows what was read and offers a swap where both orders fit.
+ *     say otherwise. The page offers a swap where both orders fit.
  *   - A GeoJSON file goes on as it is; a GeoJSON point becomes a single location.
  *   - A word it does not know stops the reading, so "9.9 south of the river" is never read as a
  *     bare 9.9.
@@ -23,7 +23,7 @@
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   readPlace runs in the browser, for the line under the box, and in the checks. It shapes text
+ *   readPlace runs in the browser, for validation and fallback classification, and in the checks. It shapes text
  *   into the body /api/lookup takes; the server's geometry door still checks every number
  *   (../../docs/decisions/code.md#untrusted-input-is-checked-by-the-parser-that-will-use-it).
  *   placeIn
@@ -31,7 +31,7 @@
  *     place by the same rules, and either reading can be swapped where both orders fit (review
  *     PR36 M3).
  *   LOCATE_TEXT_LIMIT
- *     The most text "Read with AI" sends. Here because this file is safe in the browser and
+ *     The most text the automatic AI extraction fallback sends. Here because this file is safe in the browser and
  *     ./ai.ts is not; both the page and the server read this one number (review PR36 L3).
  *   TOKEN
  *     One coordinate: an optional compass word, a number, optional minutes and seconds under 60,
@@ -40,9 +40,9 @@
  * → ../components/PlotLookup.tsx, ./geometry.ts
  * → ../../scripts/read-place.test.mjs
  */
-import { MAX_RADIUS_METRES } from './geometry'
+import { MAX_RADIUS_METRES, RADIUS_TOO_LARGE } from './geometry'
 
-/** The most text "Read with AI" sends, in characters; ./ai.ts refuses more. */
+/** The most text Look up sends to the AI, in characters; ./ai.ts refuses more. */
 export const LOCATE_TEXT_LIMIT = 6000
 
 /** The radius buttons' and arrow keys' step, in metres. */
@@ -73,7 +73,7 @@ export type Read =
       /** Whether the other order of latitude and longitude would also be a real place. */
       swappable: boolean
     }
-  | { unread: string }
+  | Unread
 
 export const NOTHING_TO_READ = 'Nothing to read yet.'
 export const NOT_READ =
@@ -87,10 +87,18 @@ export const OFF_THE_MAP =
 export const SAME_AXIS = 'Two values on one line are both a latitude, or both a longitude.'
 export const RADIUS_ONE_ONLY = 'A radius goes with one coordinate. Remove the radius to look up these corners as a plot.'
 export const BAD_RADIUS = 'The radius must be a number of metres above zero, such as 300.'
+/* The one rule for the radius box, used before reading (so a bad radius never sends text to the
+ * AI) and again when pairs become a place (review of PR #50, L1). */
+const radiusFault = (metres: string): string | null =>
+  !metres ? null : !/^\d+(\.\d+)?$/.test(metres) || Number(metres) <= 0 ? BAD_RADIUS : Number(metres) > MAX_RADIUS_METRES ? RADIUS_TOO_LARGE : null
 export const SEVERAL_PLOTS =
   'This table has more columns than latitude and longitude, so it may list several plots. To check a file of plots, use the file check.'
 
-const unread = (sentence: string) => ({ unread: sentence })
+type Unread = { unread: string; reason?: 'unrecognised' }
+const unread = (sentence: string, reason?: Unread['reason']): Unread => reason ? { unread: sentence, reason } : { unread: sentence }
+/** Only unrecognised prose is eligible; known input errors must be fixed by the person. */
+export const extractionEligible = (read: Read): boolean => 'unread' in read && read.reason === 'unrecognised'
+
 const number = (n: number) => String(Number(n.toFixed(7)))
 
 const COMPASS = 'north|south|east|west|[nsew]'
@@ -143,7 +151,7 @@ const onMap = ([latitude, longitude]: [number, number]) => Math.abs(latitude) <=
  * check reads; here every row would become a corner of one plot (owner, 2026-11-21, review PR36 M4).
  * ponytail: cells are split on the separator alone, so a quoted cell holding one is not handled;
  * the file check's reader (./spreadsheet.ts) does that, on the server. */
-function table(lines: string[]): Ordered | string | null {
+function table(lines: string[]): Ordered | Unread | null {
   const [head, ...rows] = lines
   if (/\d/.test(head) || !rows.length) return null
   const separator = [',', ';', '\t'].find((s) => head.includes(s))
@@ -152,20 +160,20 @@ function table(lines: string[]): Ordered | string | null {
   const column = (wanted: string[]) => names.flatMap((name, i) => (wanted.includes(name) ? [i] : []))
   const [lat, lon] = [column(['lat', 'latitude']), column(['lon', 'lng', 'long', 'longitude'])]
   if (lat.length !== 1 || lon.length !== 1) return null
-  if (names.filter(Boolean).length > 2) return SEVERAL_PLOTS
+  if (names.filter(Boolean).length > 2) return unread(SEVERAL_PLOTS)
   const pairs = []
   for (const row of rows) {
     const cells = row.split(separator).map((cell) => cell.trim().replace(/^"|"$/g, ''))
     const [a, b] = [values(cells[lat[0]] ?? ''), values(cells[lon[0]] ?? '')]
-    if (a?.length !== 1 || b?.length !== 1) return NOT_READ
-    if (a[0].axis === 'lon' || b[0].axis === 'lat') return SAME_AXIS
+    if (a?.length !== 1 || b?.length !== 1) return unread(NOT_READ)
+    if (a[0].axis === 'lon' || b[0].axis === 'lat') return unread(SAME_AXIS)
     pairs.push({ pair: [a[0].value, b[0].value] as [number, number], known: true })
   }
   return pairs
 }
 
 /* Coordinates from text: a table, one pair on each line, or nothing but numbers in a row. */
-function pairsIn(text: string): Ordered | string {
+function pairsIn(text: string): Ordered | Unread {
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
   const fromTable = table(lines)
   if (fromTable) return fromTable
@@ -181,14 +189,14 @@ function pairsIn(text: string): Ordered | string {
     /* One line holding nothing but numbers is read two by two. Several lines that are not each a
      * pair are not: a column of plot numbers beside the pairs would be read as coordinates. */
     const [all] = rows
-    if (rows.length !== 1 || !all || all.length % 2) return NOT_READ
+    if (rows.length !== 1 || !all || all.length % 2) return unread(NOT_READ, /\p{L}/u.test(text.replace(/\b(?:latitude|longitude|lat|lon|lng|long|north|south|east|west|[nsew])\b/gi, '')) && !text.trim().startsWith('[') ? 'unrecognised' : undefined)
     groups = Array.from({ length: all.length / 2 }, (_, i) => all.slice(i * 2, i * 2 + 2))
   }
   const order = labels.slice(0, 2)
   const pairs = []
   for (const group of groups) {
     const pair = pairOf(group, order)
-    if (typeof pair === 'string') return pair
+    if (typeof pair === 'string') return unread(pair)
     pairs.push(pair)
   }
   return pairs
@@ -208,7 +216,8 @@ export function placeOf(pairs: Pair[], radius: string, swappable = false): Read 
     const [[latitude, longitude]] = pairs
     const preview = JSON.stringify({ type: 'Point', coordinates: [longitude, latitude] })
     if (!metres) return { place: { latitude, longitude }, preview, found: `One location: ${latLon(pairs[0])}.`, swappable }
-    if (!/^\d+(\.\d+)?$/.test(metres) || Number(metres) <= 0) return unread(BAD_RADIUS)
+    const fault = radiusFault(metres)
+    if (fault) return unread(fault)
     return {
       place: { latitude, longitude, radiusMetres: Number(metres) },
       preview,
@@ -244,6 +253,8 @@ export function readPlace(text: string, radius = '', swap = false): Read {
   const trimmed = text.trim()
   if (!trimmed) return unread(NOTHING_TO_READ)
   if (trimmed.includes('\0')) return unread(BINARY_FILE)
+  const fault = radiusFault(radius.trim())
+  if (fault) return unread(fault)
 
   if (trimmed.startsWith('{')) {
     let value: unknown
@@ -260,7 +271,7 @@ export function readPlace(text: string, radius = '', swap = false): Read {
   }
 
   const read = pairsIn(trimmed)
-  if (typeof read === 'string') return unread(read)
+  if (!Array.isArray(read)) return read
   return placeIn(read, radius, swap, trimmed.startsWith('['))
 }
 

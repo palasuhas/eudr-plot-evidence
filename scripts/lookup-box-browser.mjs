@@ -70,31 +70,33 @@ await withServer(async (base) => {
     await page.go(`${base}/lookup`)
     await page.wait(`document.querySelector('main[data-start] ${BOX}')`)
 
-    // The note describes the empty box, with a drawn Tab key.
-    const note = await page.run(`(() => { const n = document.querySelector('[data-tab-note]'), box = document.querySelector('${BOX}')
-      return { shown: !!n && getComputedStyle(n).display !== 'none', key: !!n?.querySelector('kbd [data-glyph]'), described: box.getAttribute('aria-describedby') === n?.id } })()`)
-    assert.deepEqual(note, { shown: true, key: true, described: true }, `the empty start box has its Tab note: ${JSON.stringify(note)}`)
+    // Help stays above the box; its placeholder and entered text share a size.
+    assert.equal(await page.run(`document.querySelector('${BOX}').getAttribute('aria-describedby')`), 'lookup-input-help')
+    assert.equal(await page.run(`!!document.querySelector('[data-tab-note]')`), false)
     if (SHOTS) await page.shot(path.join(SHOTS, 'start-empty-moss-light.png'))
 
     // A real Tab puts the example in, read as a plot; the note goes.
     await focusBox(page)
     await page.key('Tab')
-    await page.wait(`document.querySelector('[data-reading=read]')`)
+    await page.wait(`${value()} !== ''`)
     assert.equal(await page.run(value()), '-9.900, -63.000\n-9.900, -62.991\n-9.909, -62.991', 'Tab puts the example in')
     assert.equal(await page.run(`document.activeElement === document.querySelector('${BOX}')`), true, 'the keyboard stays in the box')
     assert.equal(await page.run(`!!document.querySelector('[data-tab-note]')`), false, 'with text in the box, the note goes')
+    assert.equal(await page.run(`document.documentElement.hasAttribute('data-keys')`), false, 'accepting the example after a pointer click is not navigation')
+    assert.equal(await page.run(`(() => { const b=document.querySelector('${BOX}'); return getComputedStyle(b).fontSize === getComputedStyle(b,'::placeholder').fontSize })()`), true, 'example and filled text share a size')
     // A second Tab moves on and leaves the text as it is: the refusal beside the success.
     await page.key('Tab')
     await page.wait(`document.activeElement !== document.querySelector('${BOX}')`)
     assert.equal(await page.run(value()), '-9.900, -63.000\n-9.900, -62.991\n-9.909, -62.991', 'a second Tab moves on, the text kept')
+    assert.equal(await page.run(`document.documentElement.hasAttribute('data-keys')`), true, 'the next Tab shows keyboard focus')
     console.log('ok   Tab puts the example in the empty start box, read as a plot; a second Tab moves on')
 
     // The file box offers its own example, a GeoJSON polygon code reads.
     await page.run(`[...document.querySelectorAll('input[name=way]')].find(r => r.value === 'file').click()`)
-    await page.wait(`document.querySelector('form[data-intake=file] textarea') && document.querySelector('[data-tab-note]')`)
+    await page.wait(`document.querySelector('form[data-intake=file] textarea')`)
     await focusBox(page)
     await page.key('Tab')
-    await page.wait(`document.querySelector('[data-reading=read]')`)
+    await page.wait(`${value()} !== ''`)
     assert.match(await page.run(value()), /^\{"type": "Polygon"/, 'Tab puts the GeoJSON example in the file box')
     console.log('ok   the file box offers its GeoJSON example to Tab, read as a plot')
     await page.run(`[...document.querySelectorAll('input[name=way]')].find(r => r.value === 'coordinates').click()`)
@@ -132,7 +134,7 @@ await withServer(async (base) => {
     console.log('ok   beside a result, the strip\'s box takes Tab as any box does')
 
 
-    const TILE = '[data-plot-answer] [data-line=gfc2020]', PANE_CARD = '[data-result-pane] > div'
+    const TILE = '[data-plot-answer] [data-line=gfc2020]', PANE_CARD = '[data-result-pane] > div:has(> [data-pane-scroll])'
     const light = { tile: await page.run(edgeOf(TILE)), pane: await page.run(edgeOf(PANE_CARD)), line: await page.run(lineColour) }
     for (const part of ['tile', 'pane']) {
       assert.equal(light[part].width, '1px', `the ${part} has a one-pixel edge`)
@@ -168,6 +170,21 @@ await withServer(async (base) => {
       else assert.equal(tile.colour, line, `${palette} light: the edge is the line`)
       if (SHOTS) await page.shot(path.join(SHOTS, `result-${palette}-${mode}.png`))
     }
+    // A keyboard arrival keeps its focus cue when Tab accepts the example.
+    await page.go(`${base}/lookup`)
+    await page.wait(`document.querySelector('main[data-start] ${BOX}')`)
+    await page.key('Tab')
+    await page.run(`document.querySelector('${BOX}').focus()`)
+    await page.key('Tab')
+    assert.equal(await page.run(`document.documentElement.hasAttribute('data-keys')`), true)
+    assert.equal(await page.run(`getComputedStyle(document.querySelector('form[data-intake]')).outlineWidth`), '2px')
+    // Under a finger both the example and entered text use the mobile size.
+    await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+    await page.resize(390, 844)
+    await page.go(`${base}/lookup`)
+    await page.wait(`document.querySelector('main[data-start] ${BOX}')`)
+    const phoneSizes = await page.run(`(() => {const b=document.querySelector('${BOX}');return [getComputedStyle(b).fontSize,getComputedStyle(b,'::placeholder').fontSize]})()`)
+    assert.deepEqual(phoneSizes, ['16px', '16px'], 'phone example and entered text match')
     await page.run(`localStorage.removeItem('eudr:theme'); localStorage.removeItem('eudr:palette')`)
     assert.deepEqual(await page.run('window.__errors'), [], 'no script error')
     console.log('ok   every palette, light and dark: tiles keep the edge, the shadow in light only, a brighter edge in dark')

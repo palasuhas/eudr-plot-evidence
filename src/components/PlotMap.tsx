@@ -64,18 +64,19 @@
  *
  * → ./PlotLookup.tsx, ../lib/basemap.ts, ../proxy.ts
  */
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type Ref, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type IControl, type TransformStyleFunction } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode, ValidateNotSelfIntersecting, type GeoJSONStoreFeatures, type TerraDrawMouseEvent } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 import type { Point, Polygon } from "@/lib/geometry";
+import { focusBounds } from "@/lib/map-focus";
 import { absoluteSprite } from "@/lib/sprite";
 import { basemapMode } from "@/lib/map-appearance";
-import { DISCARD_OUTLINE, DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FINISH_BOUNDARY, PAN_MAP, FILE_NOT_SHOWN, GFC2020_MAP_CREDIT, MAP_LABEL } from "@/lib/wording";
+import { DISCARD_OUTLINE, DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FINISH_BOUNDARY, SELECT_SHAPE, FILE_NOT_SHOWN, GFC2020_MAP_CREDIT, MAP_LABEL } from "@/lib/wording";
 import { RING } from "./ui";
-import { CloseIcon, FinishIcon } from "./icons";
+import { CloseIcon, FinishIcon, TreeIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
 import { DrawGuide, markFinished, type GuideStep } from "./DrawGuide";
 
@@ -83,9 +84,9 @@ setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs
 
 export const MODES = [
   ["polygon", DRAW_OUTLINE],
-  ["pan", PAN_MAP],
   ["circle", DRAW_CIRCLE],
   ["select", EDIT_SHAPE],
+  ["neutral", SELECT_SHAPE],
 ] as const;
 export type Mode = (typeof MODES)[number][0];
 export type Drawn = { type: "Polygon"; coordinates: unknown };
@@ -327,6 +328,18 @@ const box = (corners: [number, number][]) =>
 
 /** Public historical cartography. It is requested only while a returned plot is on screen. */
 function ForestBaseline({ map }: { map: MapLibre }) {
+  const id = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const pinned = useRef(false);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    panel.current?.showPopover();
+    const fold = () => { if (!pinned.current) panel.current?.hidePopover(); };
+    const timer = window.setTimeout(fold, 3000);
+    const moved = map.on("dragstart", fold);
+    return () => { clearTimeout(timer); moved.unsubscribe(); };
+  }, [map]);
   const [shown, setShown] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
@@ -383,7 +396,21 @@ function ForestBaseline({ map }: { map: MapLibre }) {
     };
   }, [map, shown, attempt]);
   return (
-    <div data-forest-baseline={shown ? far ? "zoom-in" : status : "hidden"} className="rounded-control border border-line bg-surface px-2 py-1 text-12 text-ink shadow-card">
+    <div data-forest-baseline={shown ? far ? "zoom-in" : status : "hidden"} onPointerDownCapture={() => { pinned.current = true; }} onFocusCapture={() => { pinned.current = true; }}>
+      <Tooltip text={`JRC forest cover · 2020 (${shown ? "on" : "off"})`}>
+        <button ref={button} type="button" popoverTarget={id} aria-label={`JRC forest cover · 2020 (${shown ? "on" : "off"})`} aria-expanded={expanded}
+          className={`grid size-8 place-items-center rounded-control border border-line bg-surface shadow-card ${shown ? "text-confirm" : "text-muted"}`} data-layer-toggle data-enabled={shown || undefined}>
+          <TreeIcon />
+        </button>
+      </Tooltip>
+      <div ref={panel} id={id} popover="auto" data-layer-panel className="fixed inset-auto m-0 max-w-[calc(100vw-16px)] rounded-control border border-line bg-surface px-3 py-2 text-12 text-ink shadow-float"
+        onToggle={event => {
+          setExpanded(event.newState === "open");
+          if (event.newState !== "open" || !button.current) return;
+          const at = button.current.getBoundingClientRect(), element = event.currentTarget;
+          element.style.left = `${Math.max(8, Math.min(at.right - element.offsetWidth, innerWidth - element.offsetWidth - 8))}px`;
+          element.style.top = `${Math.max(8, Math.min(at.bottom + 6, innerHeight - element.offsetHeight - 8))}px`;
+        }}>
       {/* The swatch and the name first, the tick box at the row's right end (owner, 2026-11-22). */}
       <label className="flex cursor-pointer items-center gap-1.5">
         <span className="size-2.5 shrink-0 rounded-sm border border-ink/20 bg-[#4d9221]" aria-hidden="true" />
@@ -394,11 +421,13 @@ function ForestBaseline({ map }: { map: MapLibre }) {
         {far ? "Zoom in to see this layer." : status === "loading" ? <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`${RING} size-3`} />Loading baseline…</span> : status === "unavailable"
           ? <>Baseline unavailable. <button type="button" className="underline" onClick={() => { setStatus("loading"); setAttempt(n => n + 1); }}>Retry</button></> : null}
       </div>}
+      </div>
     </div>
   );
 }
 
 export default function PlotMap({
+  tools, onNeutral, preferPreview = false,
   file,
   mode,
   editor, onCorners,
@@ -407,6 +436,9 @@ export default function PlotMap({
   plot = null,
   spot = null,
 }: {
+  preferPreview?: boolean;
+  tools?: ReactNode;
+  onNeutral?: () => void;
   file: string;
   /** The finished shape the lookup holds, put back on a map rebuilt after the page returns. */
   drawn?: Drawn | null;
@@ -768,19 +800,40 @@ export default function PlotMap({
     return () => void pin.remove();
   }, [spot, ready]);
 
-  /* Terra Draw's own mode for each tool. The hand keeps an outline left open on the map, with its
-   * clicks switched off, rather than dropping it. A mode is set only when it changes, since
-   * setting it again drops what is half drawn. */
+  const focusPoints = preferPreview ? preview.corners : mode !== "static" && drawn ? positions(drawn)
+    : plot ? positions({ coordinates: plot.polygons })
+    : spot ? [[spot.longitude, spot.latitude] as [number, number]] : preview.corners;
+  const focus = focusBounds(focusPoints);
+  function zoomToPlot() {
+    if (!readyMap) return;
+    const unfinished = mode !== "static" ? draw.current?.getSnapshot().find(feature => feature.properties.currentlyDrawing) : null;
+    const openCorners = mode === "polygon" ? outline.current?.placed : undefined;
+    const centre = mode === "circle" && circleMode.current?.state === "drawing"
+      ? (circleMode.current as unknown as { center?: [number, number] }).center : undefined;
+    const draft = unfinished ? positions(unfinished) : openCorners?.length ? openCorners : centre ? [centre] : [];
+    const target = focusBounds(draft) ?? focus;
+    if (!target) return;
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 350;
+    if (target[0] === target[2] && target[1] === target[3]) {
+      readyMap.easeTo({ center: [target[0], target[1]], zoom: SPOT_ZOOM, duration });
+    } else {
+      const size = readyMap.getContainer();
+      const padding = Math.min(64, Math.max(24, Math.min(size.clientWidth, size.clientHeight) / 5));
+      readyMap.fitBounds(target, { padding, maxZoom: 16, duration });
+    }
+  }
+
+  /* Terra Draw's own mode for each tool; with no tool chosen ("neutral") a click picks up a shape
+   * and a drag pans. A mode is set only when it changes, since setting it again drops what is half
+   * drawn; PlotLookup keeps Outline from being put down while corners are placed (review of PR #50, M3). */
   useEffect(() => {
     const terra = draw.current;
     if (!ready || !terra) return;
-    const open = terra.getMode() === "polygon" && outline.current?.state === "drawing";
-    const wanted = mode === "polygon" || (mode === "pan" && open) ? "polygon" : mode === "pan" ? "static" : mode;
-    if (map.current && mode === "pan") map.current.getCanvas().style.cursor = "grab";
+    const wanted = mode === "neutral" ? "select" : mode;
     if (terra.getMode() !== wanted) {
       terra.setMode(wanted);
       /* The pointer picks up the shape at once, so a finished one can be reshaped straight away. */
-      const shape = wanted === "select" ? terra.getSnapshot().find(isPlot) : undefined;
+      const shape = wanted === "select" && mode !== "neutral" ? terra.getSnapshot().find(isPlot) : undefined;
       if (shape) terra.selectFeature(shape.id!);
       /* A drawing mode keeps a double-click from zooming, so it can finish an outline, and Terra
        * Draw lets it zoom again the moment that mode stops. A finished outline switches the tool
@@ -816,7 +869,8 @@ export default function PlotMap({
   };
 
   return (
-    <div className="relative h-full min-h-80">
+    <div className="relative h-full min-h-80" onKeyDown={event => { if (event.key === "Escape" && event.target instanceof Node && !!event.currentTarget.querySelector("[data-plot-map]")?.contains(event.target) && (mode === "polygon" || mode === "circle")) onNeutral?.(); }}>
+      {tools}
       {/* Terra Draw takes Enter to finish an outline and Escape to drop it. */}
       {/* `data-map-ready` once the drawing tool listens, for the browser checks: a click before it is lost. */}
       <div ref={container} role="region" aria-label={MAP_LABEL} data-plot-map data-map-ready={ready || undefined} className="size-full min-h-80" />
@@ -833,7 +887,15 @@ export default function PlotMap({
           <p className="rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-card">{FILE_NOT_SHOWN}</p>
         )}
       </div>
-      {plot && readyMap && createPortal(<ForestBaseline map={readyMap} />, layerBox)}
+      {readyMap && createPortal(<div className="flex flex-col items-end gap-2">
+        {plot && <ForestBaseline map={readyMap} />}
+        <Tooltip text="Zoom to plot">
+          <button type="button" aria-label="Zoom to plot" data-zoom-to-plot disabled={!focus && !(mode !== "static" && (placedCount > 0 || drawing))} onClick={zoomToPlot}
+            className="grid size-8 place-items-center rounded-control border border-line bg-surface text-ink shadow-card disabled:text-faint">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+          </button>
+        </Tooltip>
+      </div>, layerBox)}
       {readyMap && <DrawGuide map={readyMap} tool={mode === "polygon" || mode === "circle" ? mode : null} stepKey={`${placedCount}:${drawing}`} where={where} />}
       {/* The tick finishes the open outline once it has three corners; the cross drops it, as
         * Escape does, keeping any outline finished before. A person need not find the first

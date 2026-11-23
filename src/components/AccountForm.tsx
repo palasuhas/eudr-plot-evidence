@@ -34,6 +34,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ERROR, FIELD, FILLED, LABEL } from "./ui";
+import { AUTHENTICATED } from "./useSignInAction";
 import { Busy } from "./Waiting";
 import { CREATING_ACCOUNT, SIGNING_IN } from "@/lib/wording";
 
@@ -72,6 +73,7 @@ export function AccountForm({ mode, then = "/lookup", intercepted }: { mode: "si
         if (!element.isConnected || !element.closest("dialog:modal")) {
           router.refresh();
         } else if (intercepted) {
+          window.dispatchEvent(new Event(AUTHENTICATED));
           // Refresh the restored workspace after Back activates its history entry.
           window.addEventListener("popstate", () => router.refresh(), { once: true });
           router.back();

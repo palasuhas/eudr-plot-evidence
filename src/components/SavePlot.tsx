@@ -2,86 +2,146 @@
 /**
  * PURPOSE
  *
- *   Under a plot's result, lets a signed-in person keep the plot with a name, so they can open it
- *   again later and see whether anything has changed. Anyone signed out is told to sign in instead.
- *   Nothing is saved until the person presses the button.
+ *   Lets a person keep the plot on screen under a name, so they can open it again later from My
+ *   plots and see whether anything has changed. A small Save icon under the result opens a window
+ *   asking for the name; nothing is saved until they press Save in it.
  *
  * SUMMARY
  *
- *   - Signed in: a name field, filled with the file's plot name if it had one, and "Save this plot".
- *   - Saving looks the plot up once more on the server and keeps that result; the page then shows
- *     the result that was kept, with a link to it under My plots.
- *   - Signed out: "Sign in to save this plot, look it up again later, or have it summed up in words."
- *   - The sign-in line, the saved line and the note under the name box are centred under the
- *     result (owner, 2026-11-23).
+ *   - Signed out, the icon asks them to sign in first, and the naming window opens once they have.
+ *   - The window says that saving looks the plot up once more and clears any summary or chat about
+ *     this result (owner, review of PR #50, L10).
+ *   - If saving fails, the window stays open with the reason and the name kept.
+ *   - Once saved, the icon becomes "Saved as …" with a link to the plot under My plots.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   The request is the lookup's own body plus `save: { name }`, sent to /api/lookup (lib/plots.ts
- *   says why). onSaved hands the kept answer back to PlotLookup, which shows it in place of the
- *   first one, so the screen and the saved copy are the same.
+ *   The request is the lookup's own body plus `save: { name }`, sent to /api/lookup (../lib/plots.ts
+ *   says why). onSaved hands the kept answer back to PlotLookup, which shows it in place of the first.
+ *   PlotLookup owns this component and only portals the icon into the result's action row, so a
+ *   resize that turns the pane into the phone's sheet does not lose a save in flight.
+ *   The window is a native dialog: Escape and Cancel close it, except while a save is in flight.
+ *   Aborting a request on unmount stops this page from showing its answer; it cannot undo a save
+ *   the server already finished. The naming layout follows Odyss's NameProject (35f4695c).
  *
- * → ../lib/plots.ts, ./PlotLookup.tsx, ./Account.tsx
+ * → ../lib/plots.ts, ./PlotLookup.tsx, ./useSignInAction.ts
  */
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { MoveLink } from "./MoveLink";
-import { useEffect, useRef, useState } from "react";
-import { useAccount } from "./Account";
-import { ERROR, FIELD, LABEL, LINK, OUTLINE } from "./ui";
+import { useSignInAction } from "./useSignInAction";
+import { GlyphButton, SaveIcon } from "./icons";
+import { ERROR, FIELD, FILLED, GREY, LABEL, LINK } from "./ui";
 import { send } from "@/lib/send";
 import type { SavedAnswer } from "@/lib/saved";
-import { PLOT_NAME, PLOT_NAME_LIMIT, SAVE_NOTE, SAVE_PLOT, SAVING, SIGN_IN_TO_SAVE, MY_PLOTS, savedAs } from "@/lib/wording";
-import { Busy } from "./Waiting";
+import { CANCEL, MY_PLOTS, PLOT_NAME, PLOT_NAME_LIMIT, SAVE, SAVE_NOTE, SAVE_PLOT, SAVING, savedAs } from "@/lib/wording";
 
-export function SavePlot({ place, name, onSaved }: { place: Record<string, unknown>; name: string | null; onSaved: (answer: SavedAnswer) => void }) {
-  const account = useAccount();
+export function SavePlot({ place, name, onSaved, host }: {
+  place: Record<string, unknown>;
+  name: string | null;
+  onSaved: (answer: SavedAnswer) => void;
+  host: HTMLElement | null;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedAnswer["saved"] | null>(null);
-  /* The form goes once the plot is saved, so focus moves to the line that replaces it (task 20, W20-2). */
-  const savedLine = useRef<HTMLParagraphElement>(null);
+  const [draft, setDraft] = useState(name ?? "");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const request = useRef<AbortController | null>(null);
+  const focusSaved = useRef(false);
+  const alive = useRef(false);
+  const trigger = useRef<HTMLElement | null>(null);
+  const signIn = useSignInAction();
+
   useEffect(() => {
-    if (saved) savedLine.current?.focus();
-  }, [saved]);
+    alive.current = true;
+    const modal = dialog.current;
+    return () => {
+      alive.current = false;
+      request.current?.abort();
+      request.current = null;
+      modal?.close();
+    };
+  }, []);
+  /* The icon goes once the plot is saved, so focus moves to the link that replaces it. */
+  useEffect(() => {
+    const link = host?.querySelector<HTMLElement>("a");
+    if (saved && focusSaved.current && link) {
+      focusSaved.current = false;
+      link.focus();
+    }
+  }, [saved, host]);
 
-  if (!account) {
-    return (
-      <p data-save-plot="signed-out" className="text-center text-13 text-body print:hidden">
-        <MoveLink href="/sign-in" className={LINK}>Sign in</MoveLink> {SIGN_IN_TO_SAVE}
-      </p>
-    );
+  function open(button: HTMLButtonElement) {
+    trigger.current = button;
+    signIn(() => {
+      if (alive.current && !saved) {
+        setError(null);
+        dialog.current?.showModal();
+      }
+    });
   }
-  if (saved) {
-    return (
-      <p data-save-plot="saved" role="status" ref={savedLine} tabIndex={-1} className="text-center text-13 text-body print:hidden">
-        {savedAs(saved.name)}{" "}
-        <MoveLink href={`/plots/${saved.plotId}`} className={LINK}>{MY_PLOTS}</MoveLink>
-      </p>
-    );
-  }
-
-  async function save(form: FormData) {
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (request.current || !draft.trim()) return;
+    const controller = new AbortController();
+    request.current = controller;
     setBusy(true);
     setError(null);
-    const sent = await send<SavedAnswer>("/api/lookup", { ...place, save: { name: String(form.get("plot-name") ?? "") } });
+    const reply = await send<SavedAnswer>("/api/lookup", { ...place, save: { name: draft.trim() } }, controller.signal);
+    if (controller.signal.aborted || !alive.current) return;
+    request.current = null;
     setBusy(false);
-    if ("error" in sent) return setError(sent.error);
-    setSaved(sent.answer.saved);
-    onSaved(sent.answer);
+    if ("error" in reply) return setError(reply.error);
+    focusSaved.current = true;
+    setSaved(reply.answer.saved);
+    dialog.current?.close();
+    onSaved(reply.answer);
   }
 
+  const action = saved ? (
+    <p data-save-plot="saved" role="status" className="text-13 text-muted">
+      {savedAs(saved.name)} <MoveLink href={`/plots/${saved.plotId}`} className={LINK}>{MY_PLOTS}</MoveLink>
+    </p>
+  ) : (
+    <GlyphButton name={SAVE_PLOT} icon={<SaveIcon />} data-save-plot="open" onClick={(event) => open(event.currentTarget)} />
+  );
+
   return (
-    <form action={save} data-save-plot="form" className="flex flex-col gap-2 print:hidden">
-      <div className="flex flex-wrap items-end gap-3">
-        <label className={`${LABEL} min-w-48 flex-1`}>
-          {PLOT_NAME}
-          <input name="plot-name" required maxLength={PLOT_NAME_LIMIT} defaultValue={name ?? ""} autoComplete="off" className={FIELD} />
-        </label>
-        <button type="submit" disabled={busy} className={OUTLINE}>
-          <Busy since={busy} idle={SAVE_PLOT} busy={SAVING} />
-        </button>
-      </div>
-      <p className="text-center text-12 text-muted">{SAVE_NOTE}</p>
-      {error && <p role="alert" className={ERROR}>{error}</p>}
-    </form>
+    <>
+      {host && createPortal(action, host)}
+      <dialog
+        ref={dialog}
+        closedby={busy ? "none" : "closerequest"}
+        data-save-dialog
+        aria-label={SAVE_PLOT}
+        onCancel={(event) => {
+          event.stopPropagation();
+          if (request.current) event.preventDefault();
+        }}
+        onClose={(event) => {
+          event.stopPropagation();
+          /* ./Workspace.tsx Sheet closes and reopens dialogs to stack them; that is not a close. */
+          if (dialog.current?.open) return;
+          if (trigger.current?.isConnected) trigger.current.focus();
+          else host?.querySelector<HTMLElement>("button,a")?.focus();
+        }}
+        className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-panel bg-surface p-6 text-ink shadow-float"
+      >
+        <form onSubmit={save} data-save-plot="form" className="flex flex-col gap-4">
+          <h2 className="text-18 font-semibold">{SAVE_PLOT}</h2>
+          <label className={LABEL}>
+            {PLOT_NAME}
+            <input autoFocus name="plot-name" required maxLength={PLOT_NAME_LIMIT} value={draft} onChange={(event) => setDraft(event.target.value)} readOnly={busy} autoComplete="off" className={FIELD} />
+          </label>
+          <p data-save-note className="text-12 text-muted">{SAVE_NOTE}</p>
+          {error && <p role="alert" className={ERROR}>{error}</p>}
+          <div className="flex justify-end gap-2">
+            <button type="button" disabled={busy} className={GREY} onClick={() => dialog.current?.close()}>{CANCEL}</button>
+            <button type="submit" disabled={busy || !draft.trim()} className={FILLED}>{busy ? SAVING : SAVE}</button>
+          </div>
+        </form>
+      </dialog>
+    </>
   );
 }

@@ -514,9 +514,7 @@ resolve before it can be right.
 
 ## The AI may point at coordinates in a person's own text
 
-**Decision.** One AI job is sent a person's own words and may see where a plot is: "Read with AI" on
-the lookup page. It shows only where the app's own reader could not read what was pasted or dropped,
-and nothing is sent until the person presses it. The AI answers by pointing: for each coordinate it
+**Decision.** One AI job is sent a person's own words and may see where a plot is. Look up first uses code, and sends the text to the AI only when code could not read it as coordinates at all (owner, plan 11, 2026-11-23), after sign-in when needed. Before Look up is pressed, a line under the box says the text will go to the AI (owner, review of PR #50, 2026-11-23), so nothing leaves without the person knowing. A text code read but found wrong, such as a bad radius, is never sent. What was typed survives sign-in, and the person confirms the coordinates the AI found before any map is searched. The AI answers by pointing: for each coordinate it
 copies the numbers as they are written, with a compass direction where the text gives one. Code
 keeps a number only if it finds it written in the person's text with its own sign, and a direction
 only if the text writes it beside that number, as N, S, E or W or the English word. It works out any

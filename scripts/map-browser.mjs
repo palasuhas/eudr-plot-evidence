@@ -106,13 +106,13 @@ await withServer(
           set.call(area, ${JSON.stringify(JSON.stringify(IVORY))})
           area.dispatchEvent(new Event('input', { bubbles: true }))
         })()`)
-        await page.wait(`document.querySelector('[data-reading=read]')`)
+        await page.wait(`!document.querySelector('form[data-intake] [data-look-up]').disabled`)
         await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
         await sleep(2500)
         if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-file.png'))}`)
 
         // The drawing hint is on the map until the first shape is finished (P5R-12).
-        assert.ok(await page.run(`!!document.querySelector('[data-draw-hint]')?.offsetParent`), 'no drawing hint before the first shape')
+        assert.ok(await page.run(`!!document.querySelector('[aria-label="How to draw"]')`), 'drawing help is available')
 
         /* Draw a square by clicking its corners, then the first corner again to close it. */
         await page.run(`document.querySelector('[data-plot-map]').scrollIntoView({ block: 'center' })`)
@@ -133,10 +133,10 @@ await withServer(
         const lookUp = `[...document.querySelectorAll('button')].find((b) => b.offsetParent && b.innerText.trim() === 'Look up')`
         await page.wait(`!${lookUp}.disabled`, { timeout: 5000 })
         // A finished shape chooses the pointer, so it can be reshaped at once (owner, P10D-8).
-        assert.match(await page.run(`document.querySelector('[data-draw-hint]').textContent`), /Pointer: /)
-        assert.equal(await page.run(`document.querySelector('[aria-label="Pointer"]').getAttribute('aria-pressed')`), 'true')
+        assert.equal(await page.run(`!!document.querySelector('[data-draw-hint]')`), false)
+        assert.equal(await page.run(`!!document.querySelector('[aria-label="Pointer"]')`), false)
         await page.run(`document.querySelector('[aria-label="Undo corner"]').click()`)
-        const status = "document.querySelector('.area-map [role=status]:has(+ [data-draw-hint])').textContent"
+        const status = "document.querySelector('.area-map [role=status].font-medium').textContent"
         await page.wait(`${status} === '3 corners placed'`)
         await page.run(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Finish boundary').click()`)
         await page.wait(`${status} === 'Boundary ready'`)
@@ -170,7 +170,7 @@ await withServer(
         // Reshape two of the triangle's vertices without selecting the tool again. Finishing chose
         // the pointer and picked the triangle up (plan 10, task 6), so no click selects it first:
         // one inside it now lands on a middle handle and adds a corner.
-        assert.equal(await page.run(`${tool('Pointer')}.getAttribute('aria-pressed')`), 'true', 'finishing chose the pointer')
+        assert.equal(await page.run(`!!document.querySelector('[aria-label="Pointer"]')`), false, 'editing needs no Pointer control')
         for (const [dx, east, north] of [[-60, 0, 15], [60, 20, 0]]) {
           const x = cx + dx
           const y = cy - 60
@@ -182,9 +182,9 @@ await withServer(
           await sleep(100)
           await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x + east, y: y - north, button: 'left', clickCount: 1 })
           await sleep(200)
-          assert.equal(await page.run(`${tool('Pointer')}.getAttribute('aria-pressed')`), 'true')
+          assert.equal(await page.run(`!!document.querySelector('[aria-label="Pointer"]')`), false)
         }
-        await page.run(`${tool('Hand')}.click()`)
+        await page.press(cx - 180, cy - 110)
         if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-drawn.png'))}`)
 
         await page.run(`${lookUp}.click()`)

@@ -107,13 +107,15 @@ export const BASEMAP_REFUSED = 'Not a basemap file.'
 export const MAP_LABEL = 'Map for drawing a plot'
 export const MAP_HINT =
   'Click to add corners, and drag one to move it. After three corners, finish with the tick beside the last corner, a double-click, Enter, Finish boundary or a click on the first corner; the cross or Escape discards the outline. Undo corner, Backspace or Ctrl+Z takes back a corner. Drag the map to pan; zoom with the wheel, the buttons or the bar under them. To draw a circle, click its centre and then its edge.'
-/* The drawing tools' names, the owner's words for the two switches [Hand | Pointer] and
- * [Outline | Circle]: the tooltips, the names read aloud and the hint line all use them (owner,
- * 2026-11-23, review PR42-3). */
+/* The drawing tools' names, the owner's words [Outline | Circle]: the tooltips, the names read
+ * aloud and the hint line all use them (owner, 2026-11-23, review PR42-3). Pointer is the mode a
+ * finished outline switches to, so it can be reshaped at once. */
 export const DRAW_OUTLINE = 'Outline'
 export const DRAW_CIRCLE = 'Circle'
 export const EDIT_SHAPE = 'Pointer'
-export const PAN_MAP = 'Hand'
+/* No tool chosen (plan 11): a click picks up a shape, a drag on empty map pans. */
+export const SELECT_SHAPE = 'Select a shape'
+export const SELECT_HINT = 'Select a shape to move it or adjust its handles. Drag empty space to pan.'
 /* Finishing or dropping an open outline: the button below the map and the tick and cross beside
  * its last corner (owner, 2026-11-22; review PR43-14). */
 export const FINISH_BOUNDARY = 'Finish boundary'
@@ -140,17 +142,27 @@ export const CHAT_SHRINK = 'Shrink the chat'
 export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can still be looked up.'
 /* The lookup's start page (owner, 2026-11-21): one line of help under the chosen way. */
 export const START_HELP_COORDINATES = 'Paste or type coordinates: one for a single location, three or more for the corners of a plot.'
-/* Beside the empty start box, after a drawn Tab key: Tab puts the example in (owner, 2026-11-23). */
-export const TAB_TO_TRY = 'to try the example'
+/* After the start help: Tab in the empty box puts the example in (owner, 2026-11-23). */
+export const TAB_TO_TRY = 'Press Tab in the empty box to try the example.'
 /* The radius box's up and down buttons, read aloud. */
 export const radiusUp = (metres: number) => `Radius ${metres} metres more`
 export const radiusDown = (metres: number) => `Radius ${metres} metres less`
 export const START_HELP_FILE = 'Drop in a plot file, or paste what it holds: GeoJSON, or a list of coordinates.'
 export const SWAP_ORDER = 'Swap latitude and longitude'
-/* The one AI job that reads a person's own text (owner, 2026-11-21): the AI points at the
- * coordinates, and code keeps only numbers it finds written in that text. */
-export const READ_WITH_AI = 'Read with AI'
-export const AI_READ_DONE = 'The AI pointed at the coordinates in your text, and Deforest Lens checked that each is written there. Check the place on the line above before you look it up.'
+/* The File way's menu (plan 11): an upload, or the sample the app carries. */
+export const CHOOSE_FILE = 'Choose file'
+export const CHOOSE_PLOT_FILE = 'Choose a plot file'
+export const UPLOAD_FILE = 'Upload from computer'
+export const TRY_SAMPLE_FILE = 'Try a sample file'
+/* The one AI job that reads a person's own text (owner, 2026-11-21; plan 11): the AI points at
+ * the coordinates, and code keeps only numbers it finds written in that text. The first line shows
+ * under the box before Look up is pressed, so nothing is sent unannounced (review of PR #50, H1). */
+export const AI_WILL_READ =
+  'Deforest Lens could not read coordinates in this text. Look up will send it to an AI service to find them, once you are signed in, and you check what it finds before any map is searched.'
+export const AI_READING = 'The AI is reading the coordinates…'
+export const CHECK_COORDINATES = 'Check the coordinates before looking up'
+export const CONFIRM_LOOK_UP = 'Confirm and look up'
+export const FILE_NOT_READ = 'This file could not be read. Choose it again or paste what it holds.'
 export const AI_FOUND_NOTHING = 'The AI found no coordinates in this text that Deforest Lens could confirm.'
 export const AI_TOO_MANY_COORDINATES =
   'This text holds more coordinates than the AI can point at in one go. A plot with many corners reads best as a GeoJSON file.'
@@ -265,15 +277,15 @@ export const PLOT_NAME_LIMIT = 80
 export const PLOTS_PER_ACCOUNT = 300
 export const PLOTS_FULL = `This account already keeps ${PLOTS_PER_ACCOUNT} plots, the most one account may. Delete one to save another.`
 export const MY_PLOTS = 'My plots'
-export const SAVE_PLOT = 'Save this plot'
+export const SAVE_PLOT = 'Save plot'
+export const SAVE = 'Save'
 export const SAVING = 'Saving…'
 export const PLOT_NAME = 'Name for this plot'
-/* Under a plot's result this one line also stands for the AI summary's own sign-in line, which
- * the result then leaves out, so a signed-out visitor is asked to sign in once (owner, 2026-11-20). */
-export const SIGN_IN_TO_SAVE = 'to save this plot, look it up again later, or have it summed up in words.'
+/* In the Save dialog (review of PR #50, L10): saving replaces the result on screen, so a summary
+ * or chat about the first one goes. */
 export const SAVE_NOTE =
-  'Saving looks the plot up once more on the server and keeps that result, so what is kept is exactly what the maps answered.'
-export const savedAs = (name: string) => `Saved as "${name}". The result shown is the one kept.`
+  'Saving looks the plot up once more on the server and keeps that result. Any summary or chat about this result is cleared.'
+export const savedAs = (name: string) => `Saved as "${name}".`
 export const NAME_NEEDED = `Give the plot a name of up to ${PLOT_NAME_LIMIT} characters.`
 export const SAVE_NEEDS_ACCOUNT = 'Saving a plot needs an account. Please sign in first.'
 export const ONLY_PLOTS_SAVED = 'Only a plot can be saved: draw an outline, drop a circle or give a file.'
@@ -345,10 +357,16 @@ export const FIND_COLUMNS = 'Find the location columns'
 export const COLUMNS_FILLED =
   "The choices below are filled in with the AI's suggestion. Check each one: nothing is built until you press the button."
 
-/* "Sum up in words" (s13, plan 4, task 18). Code puts each map's answer in one category, and code
+/* "Summarise" (s13, plan 4, task 18; plan 11). Code puts each map's answer in one category, and code
  * decides whether the maps disagree; the AI only puts these into sentences. The category words hold
- * no digit, so the AI is never handed a number to repeat. */
-export const SUM_UP = 'Sum up in words'
+ * no digit, so the AI is never handed a number to repeat. Once a summary is in, the same button
+ * opens the chat (P11D-3); with none, CHAT_TITLE opens it, as the chat needs no AI (review of
+ * PR #50, M2). British spelling, as the rest of the app (owner, 2026-11-23). */
+export const SUMMARISE = 'Summarise'
+export const SUMMARISING = 'Summarising…'
+export const RETRY_SUMMARY = 'Try the summary again'
+export const CHAT_MORE = 'Chat more about this plot'
+export const AI_MODEL = 'AI model'
 export const GFC2020_CATEGORIES = {
   forest: 'labels some or all of the plot as forest at the end of its reference year',
   'no-forest': 'labels none of the plot as forest at the end of its reference year',

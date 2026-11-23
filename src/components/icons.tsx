@@ -91,9 +91,6 @@ export const PinIcon = () => (
   </Glyph>
 );
 
-export const PanIcon = () => (
-  <Glyph><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v6c0 4-2 7-6 7h-1c-2 0-4-1-5-3l-4-5a1.6 1.6 0 0 1 2.4-2z" /></Glyph>
-);
 export const UndoIcon = () => (
   <Glyph><path d="M8 4 3 9l5 5M4 9h9a7 7 0 0 1 7 7v3" /></Glyph>
 );
@@ -183,15 +180,6 @@ export const RestoreIcon = () => (
   </Glyph>
 );
 
-/** The Tab key, drawn on a key cap beside the lookup box's note. Lucide "arrow-right-to-line". */
-export const TabIcon = () => (
-  <Glyph>
-    <path d="M17 12H3" />
-    <path d="m11 18 6-6-6-6" />
-    <path d="M21 5v14" />
-  </Glyph>
-);
-
 /** The plot's chat: a speech bubble, the shape the chat's header drew before it had a button. */
 export const ChatIcon = () => (
   <Glyph>
@@ -239,14 +227,6 @@ export const EraserIcon = () => (
   <Glyph>
     <path d="m13.4 3.6 7 7a2 2 0 0 1 0 2.8L13 21H8l-5-5a2 2 0 0 1 0-2.8l10.4-9.6Z" />
     <path d="m7.5 9 8 8M12.5 21H22" />
-  </Glyph>
-);
-
-/** Move or reshape. Lucide "mouse-pointer". */
-export const PointerIcon = () => (
-  <Glyph>
-    <path d="M12.586 12.586 19 19" />
-    <path d="M3.688 3.037a.497.497 0 0 0-.651.651l6.5 15.999a.501.501 0 0 0 .947-.062l1.569-6.083a2 2 0 0 1 1.448-1.479l6.124-1.579a.5.5 0 0 0 .063-.947z" />
   </Glyph>
 );
 
@@ -354,3 +334,6 @@ export const LockIcon = () => (
     <path d="M7 11V7a5 5 0 0 1 10 0v4" />
   </Glyph>
 );
+
+/** Save a named plot, using the shared icon frame. */
+export const SaveIcon = () => <Glyph><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></Glyph>;

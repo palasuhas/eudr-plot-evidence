@@ -28,14 +28,7 @@ import styles from "@/components/LookupWorkspace.module.css";
 export default function LookupPage() {
   return (
     <Workspace
-      head={
-        <>
-          <h1 className={styles.title}>Look up a plot</h1>
-          <p className={styles.description}>
-            Explore public forest maps for a plot or a single location since the end of 2020.
-          </p>
-        </>
-      }
+      head={<h1 className={styles.title}>Look up a plot</h1>}
     >
       <PlotLookup />
     </Workspace>

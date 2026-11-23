@@ -162,12 +162,12 @@ export const NOTHING_KEPT =
 const MENU = MODELS.map(m => `${m.name} (${m.id}), made by ${m.maker}`).join(', or ')
 export const AI_SERVICE = {
   name: 'OpenRouter',
-  says: ` passes Deforest Lens's AI requests to the model a person picks beside each AI button: ${MENU}. ${MODELS[0].name} is picked unless the person changes it. OpenRouter is told to use only providers that do not keep or train on what is sent. The AI only rewords what Deforest Lens's code already found; every AI text is labelled AI-generated, with the name of the model that wrote it, and Deforest Lens refuses any AI text holding a number or a verdict. One button is different: "Read with AI" on the lookup page sends the text you pasted, so the AI can point at the coordinates in it. Its answer is never shown, and Deforest Lens keeps a number only if it is written in your own text. It is for signed-in people only, a limited number of times a day.`,
+  says: ` passes Deforest Lens's AI requests to an AI model: ${MENU}. ${MODELS[0].name} is picked unless the person changes it in the menu beside Summarise, under a plot's result. OpenRouter is told to use only providers that do not keep or train on what is sent. The AI only rewords what Deforest Lens's code already found; every AI text is labelled AI-generated, with the name of the model that wrote it, and Deforest Lens refuses any AI text holding a number or a verdict. One job is different: when Deforest Lens's own code cannot read the coordinates in text pasted on the lookup page, Look up sends that text, so the AI can point at the coordinates in it. The page says so before Look up is pressed. Deforest Lens keeps a number only if it is written in your own text, and shows you the coordinates to check before any map is searched. It is for signed-in people only, a limited number of times a day, and always uses ${MODELS[0].name}.`,
 }
 export const AI_JOBS = [
   {
-    button: 'Read with AI',
-    sends: `The text you pasted or the file you dropped on the lookup page, as it is, up to ${LOCATE_TEXT_LIMIT.toLocaleString('en')} characters. That text can hold a plot's location and anything else you put in it. It is sent only when you press the button, which shows only where Deforest Lens's own code could not read the text.`,
+    button: 'Look up, on text code cannot read',
+    sends: `The text you pasted or the file you dropped on the lookup page, as it is, up to ${LOCATE_TEXT_LIMIT.toLocaleString('en')} characters. That text can hold a plot's location and anything else you put in it. It is sent only when you press Look up, and only when Deforest Lens's own code could not read the text; the page says so under the box first.`,
   },
   {
     button: 'Ask about this plot',
@@ -178,7 +178,7 @@ export const AI_JOBS = [
     sends: "The error codes the file check found, each with Deforest Lens's own sentence for it, and the EU field names involved. Never a coordinate, a plot name or a producer name.",
   },
   {
-    button: 'Sum up in words',
+    button: 'Summarise',
     sends: "Each map's name and Deforest Lens's one-line category for its answer, such as \"labels some or all of the plot as forest\", and whether Deforest Lens's rule found the two maps disagreeing. Never a coordinate, an area, a percentage, a year or the country.",
   },
   {

@@ -192,16 +192,18 @@ try {
         const set = (name, value) => { const box = document.querySelector('form[data-intake] [name=' + name + ']'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
         set('coordinates', '-9.9, -63.0'); set('radius', '300')
       })()`)
-      await page.wait(`document.querySelector('[data-reading=read]')`)
+      await page.wait(`!document.querySelector('[data-look-up]').disabled`)
       await page.run(`document.querySelector('form[data-intake] button[type=submit]').click()`)
-      await page.wait('!!document.querySelector("[data-save-plot=form]")', { timeout: 60_000 })
+      await page.wait('!!document.querySelector("[data-save-plot=open]")', { timeout: 60_000 })
+      await page.run('document.querySelector("[data-save-plot=open]").click()')
+      await page.wait('!!document.querySelector("[data-save-dialog]:modal")')
       // The result pane, with its buttons, walked by Tab while it is open.
       await tabThrough(page, '/ with a plot result, signed in')
       await page.run(`(() => { const f = document.querySelector('[data-save-plot=form]');
-        f.querySelector('input[name=plot-name]').value = 'Interface check plot';
-        f.querySelector('button[type=submit]').click() })()`)
+        const input=f.querySelector('input[name=plot-name]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Interface check plot');input.dispatchEvent(new Event('input',{bubbles:true})) })()`)
+      await page.run('document.querySelector("[data-save-dialog] form").requestSubmit()')
       await page.wait('!!document.querySelector("[data-save-plot=saved]")', { timeout: 60_000 })
-      check(await page.run('document.activeElement?.matches("[data-save-plot=saved]")'), 'saving moves focus to the "Saved as" line that replaces the form (W20-2)')
+      check(await page.run('document.activeElement?.matches("[data-save-plot=saved] a")'), 'saving moves focus to the "Saved as" line that replaces the form (W20-2)')
       const link = await page.run('document.querySelector("[data-save-plot=saved] a").getAttribute("href")')
 
       for (const path of ['/lookup', '/plots', link, '/account']) {

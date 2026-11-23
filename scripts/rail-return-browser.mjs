@@ -115,10 +115,11 @@ await withServer(async (base) => {
     const back = await pixel(edge)
     assert.ok(near(back, outlined), `the outline is on the map again: ${outlined} before leaving, ${back} after`)
 
-    /* Each drawing tool can be picked on it. */
-    for (const name of ['Circle', 'Pointer', 'Outline']) {
+    /* Each drawing tool can be picked on it, and shows as picked (review of PR #50, S3). */
+    for (const name of ['Circle', 'Outline']) {
       await page.run(`document.querySelector('[aria-label=${JSON.stringify(name)}]').click()`)
       await new Promise((resolve) => setTimeout(resolve, 300))
+      assert.equal(await page.run(`document.querySelector('[aria-label=${JSON.stringify(name)}]').getAttribute('aria-pressed')`), 'true', `${name} is picked`)
     }
 
     const errors = [...(await page.run('window.__errors')), ...logged].filter((e) => !KNOWN.test(e))

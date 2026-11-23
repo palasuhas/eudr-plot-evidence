@@ -13,7 +13,7 @@
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   .foot, .chat
+ *   .chat
  *     Both sit under the result's scrolling part in its pane or sheet; how much room the open panel
  *     takes there is ./LookupWorkspace.module.css's.
  *   .history
@@ -25,8 +25,7 @@
  */
 /* The panel arrives with the app's one entrance, and so does the button when it comes back; as
  * the result first opens, the button comes with the pane's own entrance (plan 10, task 15). */
-.foot[data-returned], .chat { animation: var(--animate-rise); }
-.foot { flex: none; display: flex; justify-content: flex-end; padding: .75rem 1rem 1rem; border-top: 1px solid var(--color-line); }
+.chat { animation: var(--animate-rise); }
 .chat {
   display: flex;
   flex-direction: column;
@@ -54,9 +53,6 @@
 /* The model menu under the typing box: FIELD's box and the shared dropdown look (globals.css),
  * but borderless and small, read as a quiet setting rather than a field (owner, 2026-11-23). The
  * background image is the shared chevron, so only the colour is set here. */
-.model, .model:hover, .model:focus { width: auto; min-height: 1.75rem; padding-inline-start: .5rem; border-color: transparent; background-color: transparent; color: var(--color-body); font-size: var(--text-12); }
-.model:hover:not(:disabled) { background-color: var(--color-hover); color: var(--color-ink); }
-:global([data-keys]) .model:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 .history, .empty { min-height: 0; padding: .6rem .85rem; overflow: auto; overscroll-behavior: contain; }
 /* Text scrolling out at the foot fades away rather than being cut; the padding lets the latest
  * reply clear the fade once scrolled to the end (owner, 2026-11-23). */
@@ -127,7 +123,7 @@
 .composer button:disabled { background: var(--color-raised); color: var(--color-faint); }
 /* Under a finger, the lookup's own touch size: 36 pixels (owner, 2026-11-22, plan 10 task 13). */
 @media (pointer: coarse) {
-  .composer button, .try button, .explain, .model { min-height: var(--control-primary); min-width: var(--control-primary); }
+  .composer button, .try button, .explain { min-height: var(--control-primary); min-width: var(--control-primary); }
   .composer input { min-height: var(--control-primary); }
 }
-@media print { .chat, .foot { display: none; } }
+@media print { .chat { display: none; } }

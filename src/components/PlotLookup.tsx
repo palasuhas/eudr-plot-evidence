@@ -12,15 +12,15 @@
  *
  *   - Three ways in (owner, 2026-11-21): coordinates, a file, or a shape drawn on the map. All
  *     three go through the same `lookUp`.
- *   - Coordinates and a file share one box. Code reads what is in it as it is typed and says
- *     under the box what it found: one location, a circle, a plot's corners or a GeoJSON file.
- *     "Look up" works only once something was read.
- *   - Where code cannot read the text, a signed-in person may press "Read with AI". The AI only
- *     points at the coordinates; code keeps a number only if it is written in the text, and the
- *     person sees what was read before looking it up.
+ *   - Coordinates and a file share one compact box. Code reads it as it is typed; only errors
+ *     need a message, and an ambiguous coordinate order can be swapped beside Look up.
+ *   - Look up reads the box with code first. Only where code finds no coordinates at all, a line
+ *     under the box says Look up will send the text to the AI (review of PR #50, H1); the AI then
+ *     points at the coordinates, after sign-in if needed, with the text kept, and the person checks
+ *     them before any map is searched.
  *   - The map is not on the start page. It comes with a result, or with Draw on map.
  *   - On the start page an empty box shows its example lightly, and Tab puts the example in so a
- *     visitor can try the app; a note with a Tab key says so, where there is a keyboard. The radius
+ *     visitor can try the app; the instruction above the box names the shortcut. The radius
  *     box steps ten metres with its up and down buttons or the arrow keys (owner, 2026-11-23).
  *   - A file with several plots shows them as a list; picking one looks that plot up.
  *   - A single location is zoomed to and pinned on the map, and its result holds the pane
@@ -32,9 +32,9 @@
  *   - A map that could not be reached says so on its own line; the others still show.
  *   - "Print evidence sheet" prints the result alone, with the outline, the date and time the
  *     server stamped on the lookup, and the method page's address (task 14).
- *   - Signed in, "Save this plot" keeps it under My plots (task 8, ./SavePlot.tsx), and "Sum up in
- *     words" asks the AI to put code's reading of the two maps into sentences, labelled
- *     AI-generated, which print on the evidence sheet too (task 18, ./AiText.tsx).
+ *   - Below the result, one model selector serves Summarize and the subsequent Chat more action.
+ *     The save icon opens a naming dialog for My plots. Sign-in preserves the requested action;
+ *     summaries stay inside the printable evidence (plan 11, ./PlotConversation.tsx).
  *   - Laid out from the mockups of plan 6, task 4, and the owner's Mockup B (2026-11-20): drawing
  *     tools with their glyphs, the map inset as a panel, the looked-up plot outlined on it with
  *     its area, and the result as one box per map with its source's button in the corner.
@@ -44,10 +44,8 @@
  *   The answer types are imported as types only, so no server code reaches the browser. Every
  *   figure is the server's, formatted here; every sentence is from lib/wording.ts. An uploaded file
  *   is read as text in the browser and sent as text: the server's geometry door parses it.
- *   read, code, pointed
- *     `code` is lib/read-place.ts's reading of the box. `pointed` holds the AI's pairs for one
- *     exact text, so editing the text drops them. `read` is code's reading, or the AI's where
- *     code had none; either way the place still goes through the server's own checks.
+ *   useLookupIntake owns the input revision, extraction and confirmation.
+ *   Code and AI readings both go through the server geometry checks.
  *   The spot's answer
  *     /api/lookup answers a lone coordinate, a place with no file and no radius, with a spot's
  *     answer and anything else with a plot's, so `lookUp` tells them apart by what it sent
@@ -57,13 +55,13 @@
  * → ../lib/lookup.ts, ../lib/read-place.ts, ../lib/wording.ts, ./SatellitePictures.tsx
  */
 import { BARE, CHOSEN, ERROR, FIELD, FILLED, GREY_SM, LABEL, LINK, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
-import { ChartIcon, CircleIcon, EraserIcon, FinishIcon, OutlineIcon, PanIcon, PointerIcon, TabIcon, TreeIcon, UndoIcon } from "@/components/icons";
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { ChartIcon, CircleIcon, EraserIcon, FinishIcon, OutlineIcon, TreeIcon, UndoIcon } from "@/components/icons";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Tooltip } from "@/components/Tooltip";
 import { Note } from "@/components/Note";
 import { LookUp, ResultPane, useWorkspace, type Way } from "@/components/Workspace";
 import { SpotResult } from "@/components/SpotResult";
-import { BINARY_FILE, LOCATE_TEXT_LIMIT, RADIUS_STEP, placeIn, readPlace, steppedRadius, type Pair } from "@/lib/read-place";
+import { BINARY_FILE, RADIUS_STEP, readPlace, steppedRadius } from "@/lib/read-place";
 import { MODES, type BoundaryEditor, type Drawn, type Mode } from "@/components/PlotMap";
 import dynamic from "next/dynamic";
 import { useWaiting } from "@/components/Waiting";
@@ -71,19 +69,17 @@ import { NotAvailable } from "@/components/NotAvailable";
 import { ResultLabel } from "@/components/ResultLabel";
 import { resultLabels } from "@/lib/labels";
 import { SatellitePictures } from "@/components/SatellitePictures";
+import { PlotFileMenu } from "./PlotFileMenu";
+import { useLookupIntake } from "./useLookupIntake";
 import { SavePlot } from "@/components/SavePlot";
-import { PlotChat } from "./PlotChat";
-import { AiText } from "@/components/AiText";
+import { PlotConversation } from "./PlotConversation";
 import { OutlineSketch, PrintSheet, SheetFooter, SheetHeader } from "@/components/EvidenceSheet";
 import { Source, TileHead } from "@/components/Source";
 import styles from "./LookupWorkspace.module.css";
 import type { LookupAnswer, PlotAnswer, PlotChoices } from "@/lib/lookup";
 import { send } from "@/lib/send";
 import {
-  AI_READ_DONE,
-  AI_TEXT_TOO_LONG,
   FILE_TOO_LARGE,
-  READ_WITH_AI,
   SWAP_ORDER,
   GFC2020_CREDIT,
   HANSEN_PLOT_WORDS,
@@ -92,8 +88,6 @@ import {
   MAP_HINT,
   NOT_AVAILABLE,
   NO_VALUE_FOR_PLOT,
-  SUM_UP,
-  plotCategories,
   ONE_PLOT_PER_LOOKUP,
   WHOLE_FILE_POINTER,
   gfc2020PlotSentence,
@@ -105,9 +99,15 @@ import {
   plotArea,
   plotSize,
   FINISH_BOUNDARY,
-  TAB_TO_TRY,
   radiusDown,
   radiusUp,
+  AI_READING,
+  AI_WILL_READ,
+  CANCEL,
+  CHECK_COORDINATES,
+  CONFIRM_LOOK_UP,
+  FILE_NOT_READ,
+  SELECT_HINT,
 } from "@/lib/wording";
 
 /* MapLibre needs `window`, so the map is never rendered on the server. */
@@ -128,7 +128,7 @@ function Missing({ unreachable, map }: { unreachable: boolean; map: string }) {
 
 /* `head` sits under the plot's size (a saved result's date and version); `actions` above the print
  * button ("Save this plot", or a saved plot's own buttons). */
-export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswer; place: PlaceSent; head?: ReactNode; actions?: ReactNode }) {
+export function PlotResult({ answer, place, head, actions, summarySlot }: { answer: PlotAnswer; place: PlaceSent; head?: ReactNode; actions?: ReactNode; summarySlot?: (element: HTMLDivElement | null) => void }) {
   const { gfc2020, hansen } = answer;
   const labels = resultLabels({ plot: answer });
   const sheet = useRef<HTMLElement>(null);
@@ -205,13 +205,11 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
         )}
       </div>
 
-      {/* Code's categories only: no coordinate, area, share or year leaves for the AI (task 18).
-        * Keyed by the lookup's time, so the saved result's new lookup clears a summary of the
-        * first one, while the save line keeps its "Saved" (RVF-W6). */}
-      <AiText key={answer.at} job="summary" input={plotCategories(answer)} label={SUM_UP} menu={false} />
-      <SatellitePictures place={place} />
-      {actions}
-      <PrintSheet target={sheet} />
+      {/* The summary, the chat opener and Save (./PlotConversation.tsx). On the lookup page they
+        * live in PlotLookup and are only shown here, through the slot, so a resize that turns the
+        * pane into the phone's sheet keeps them; a saved plot's page has no slot and draws them in place. */}
+      {summarySlot ? <div data-summary-slot ref={summarySlot} /> : <PlotConversation answer={answer} actions={actions} />}
+      <div data-result-utilities className={styles.resultUtilities}><SatellitePictures place={place} /><PrintSheet target={sheet} /></div>
       <SheetFooter />
     </section>
   );
@@ -224,11 +222,11 @@ const unnamed = (text: string) => text === NOT_AVAILABLE || text === LABEL_PART_
 /* A tool in use looks chosen, as every chosen thing does (review P5D-5); Paper and moss fills it
  * with the logo's rose-to-sage wash instead (../app/palettes.css). */
 const TOOL = `${GREY_SM} ${CHOSEN}`;
-const TOOL_ICONS = { polygon: <OutlineIcon />, pan: <PanIcon />, circle: <CircleIcon />, select: <PointerIcon /> };
+const TOOL_ICONS = { polygon: <OutlineIcon />, circle: <CircleIcon /> };
 const TOOL_NAMES = Object.fromEntries(MODES) as Record<Mode, string>;
 /* Two switches (owner, P10D-8): what the mouse does to the map and what is on it, then what the
  * next click draws. One tool is chosen across both. */
-const SWITCHES: [string, Mode[]][] = [["What the mouse does", ["pan", "select"]], ["What to draw", ["polygon", "circle"]]];
+const SWITCHES: [string, ("polygon" | "circle")[]][] = [["What to draw", ["polygon", "circle"]]];
 /* The mockup's thin upright rule between the tools, Clear and the note. */
 const DIVIDER = <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />;
 
@@ -250,13 +248,19 @@ export function PlotLookup() {
   const [spotAnswer, setSpotAnswer] = useState<LookupAnswer | null>(null);
   /* Each way keeps its own text, so switching between them loses nothing typed. */
   const [texts, setTexts] = useState({ coordinates: "", file: "" });
+  const fileRevision = useRef(0);
+  const [fileRefusal, setFileRefusal] = useState<{ way: Way; says: string } | null>(null);
+  const fileError = fileRefusal?.way === way ? fileRefusal.says : null;
+  const setFileError = (says: string | null) => setFileRefusal(says ? { way, says } : null);
+  useEffect(() => () => { fileRevision.current++; }, [way]);
   const [radius, setRadius] = useState("");
   /* The swap belongs to the text it was pressed for, so a new text is read afresh (review PR36 M5). */
   const [swapped, setSwapped] = useState<string | null>(null);
-  const [pointed, setPointed] = useState<{ text: string; pairs: Pair[] } | null>(null);
   /* `n` counts lookups, so each new answer gets a fresh result card even for the same place, and an
    * earlier save line or AI summary never shows under it (DR3-3); a save keeps the same `n`. */
   const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent; n: number } | null>(null);
+  const [saveHost, setSaveHost] = useState<HTMLSpanElement | null>(null);
+  const [summaryHost, setSummaryHost] = useState<HTMLDivElement | null>(null);
   const [chatHost, setChatHost] = useState<HTMLDivElement | null>(null);
   /* Where the opened chat goes on a desktop: a card of its own under the result's (review R42). */
   const [chatPanelHost, setChatPanelHost] = useState<HTMLDivElement | null>(null);
@@ -283,14 +287,11 @@ export function PlotLookup() {
   const text = typed ? texts[way] : "";
   /* An empty box on the start page offers its example to Tab (owner, 2026-11-23). */
   const tryable = start && typed && !text;
-  const tabNote = useId();
   const boxRadius = way === "coordinates" ? radius : "";
   const swap = swapped === text;
   const code = useMemo(() => readPlace(text, boxRadius, swap), [text, boxRadius, swap]);
-  /* The AI's pairs are read by the same rules as code's, so they too may be swapped where both
-   * orders fit (review PR36 M3). */
-  const read = "place" in code || pointed?.text !== text ? code
-    : placeIn(pointed.pairs.map((pair) => ({ pair, known: false })), boxRadius, swap);
+  const read = code;
+  const intake = useLookupIntake({ text, radius: boxRadius, swap, way }, code, (place, signal) => lookUp(place, false, signal));
   /* Under Draw the map still shows the file in the File box, as it did before the box moved, so
    * a person can paste a plot and then draw beside it. Under the other two ways the box's own
    * reading is already that (review PR36 L10). */
@@ -300,28 +301,33 @@ export function PlotLookup() {
   const setError = (says: string | null) => setRefusal(says === null ? null : { way, says });
   /* A refusal belongs to the text it was about, so a change to the text takes it away. */
   function setText(value: string) {
+    fileRevision.current++;
+    setFileError(null);
     setTexts((now) => ({ ...now, [way]: value }));
     setError(null);
   }
   async function takeFile(file?: File) {
     if (!file) return;
-    if (file.size > FILE_BYTES) return setError(FILE_TOO_LARGE);
-    setText(await file.text());
+    intake.cancel();
+    const revision = ++fileRevision.current;
+    if (!/\.(geojson|json|csv|txt)$/i.test(file.name)) return setFileError(BINARY_FILE);
+    if (file.size > FILE_BYTES) return setFileError(FILE_TOO_LARGE);
+    try {
+      const value = await file.text();
+      if (revision === fileRevision.current) setText(value);
+    } catch {
+      if (revision === fileRevision.current) setFileError(FILE_NOT_READ);
+    }
   }
 
   /* Each hint names the tool it is for, as the switch shows it only as a glyph (review PR38-2). */
-  const hint = mode === "pan" ? "Hand: drag to pan. Use the wheel or the zoom buttons to zoom."
-    : mode === "circle" ? "Circle: click the centre, then click the edge of the circle."
-    : mode === "select" ? "Pointer: drag the shape or its handles to adjust it."
+  const hint = mode === "circle" ? "Circle: click the centre, then click the edge of the circle."
+    : (mode === "select" || mode === "neutral") ? SELECT_HINT
     : "Outline: click each corner, then the tick to finish or the cross to discard. Backspace takes back a corner.";
-
-  const phoneHint = mode === "polygon" ? "Outline: tap each corner, then the tick to finish."
-    : mode === "circle" ? "Circle: tap the centre, then the edge."
-    : mode === "select" ? "Pointer: drag the shape or its handles to adjust it."
-    : "Hand: drag to pan. Pinch or use the buttons to zoom.";
 
   function clearDrawing() {
     editor.current?.clear();
+    setMode("neutral");
     setDrawing(false);
     if (shown) setClearedLookup(shown.n);
     setDrawn(null);
@@ -350,16 +356,16 @@ export function PlotLookup() {
   );
 
   /* A failed pick keeps the list, so another plot can be picked; a failed new file clears it. */
-  async function lookUp(place: PlaceSent, pick = false) {
+  async function lookUp(place: PlaceSent, pick = false, signal?: AbortSignal) {
     setError(null);
     const { claim, latest } = ask();
     /* A lone coordinate is a spot; the server answers it with a spot's answer. */
     const spotAsked = !("geojson" in place) && !("radiusMetres" in place);
     await run(async () => {
-      const sent = await send<PlotAnswer | PlotChoices | LookupAnswer>("/api/lookup", place);
+      const sent = await send<PlotAnswer | PlotChoices | LookupAnswer>("/api/lookup", place, signal);
       /* A newer lookup, or a way chosen since, has the page now: this answer changes nothing
        * (review PR36 M6). */
-      if (!latest()) return;
+      if (!latest() || signal?.aborted) return;
       const body = "answer" in sent ? sent.answer : null;
       setError("error" in sent ? sent.error : null);
       if (spotAsked || (body && "point" in body)) {
@@ -378,20 +384,20 @@ export function PlotLookup() {
     });
   }
 
-  return (
-    <div className="contents">
-      <div hidden={way !== "draw"} className={`${STRIP} ${styles.drawStrip}`}>
+  const toolbar = way === "draw" ? (
+      <div data-draw-toolbar className={styles.drawStrip}>
         {/* Mockup B's rule before the tools went with their centring: at the row's right end it
           * stood against the method box instead (owner, 2026-11-21, review PR38-5). */}
         <div className="relative flex flex-wrap items-center gap-2" role="toolbar" aria-label="Drawing tools">
           {/* Glyphs only: the tooltip names each, so words beside it said it twice (owner,
-            * 2026-11-21). The name is still read aloud. While an outline is open, Circle and Pointer
-            * wait for it to be finished or dropped. */}
+            * 2026-11-21). The name is still read aloud. Pressing the chosen tool again puts it down.
+            * While an outline is open, Circle waits, and Outline cannot be put down, since that would
+            * drop its corners: the tick or the cross ends it (review of PR #50, M3). */}
           {SWITCHES.map(([group, tools]) => (
             <div key={group} role="group" aria-label={group} className={styles.modeTools}>
               {tools.map((name) => (
                 <Tooltip key={name} text={TOOL_NAMES[name]}>
-                  <button type="button" aria-label={TOOL_NAMES[name]} aria-pressed={mode === name} disabled={corners > 0 && (name === "circle" || name === "select")} onClick={() => setMode(name)} className={TOOL}>
+                  <button type="button" aria-label={TOOL_NAMES[name]} aria-pressed={mode === name} disabled={corners > 0 && (name === "circle" || mode === name)} onClick={() => setMode(mode === name ? "neutral" : name)} className={TOOL}>
                     {TOOL_ICONS[name]}
                   </button>
                 </Tooltip>
@@ -407,15 +413,21 @@ export function PlotLookup() {
               </button>
             </Tooltip>
             <Tooltip text="Clear drawing">
-              <button type="button" aria-label="Clear drawing" disabled={!drawn && !corners && !drawing && !looked} onClick={clearDrawing} className={`${BARE} ${styles.clearTool}`}>
+              <button type="button" aria-label="Clear drawing" disabled={!drawn && !corners && !drawing && !looked} onClick={clearDrawing} className={`${BARE} ${styles.clearTool} ${styles.eraseTool}`}>
                 <EraserIcon />
               </button>
             </Tooltip>
             {DIVIDER}
-            <Note name="How to draw">{MAP_HINT}</Note>
+            <Note name="How to draw"><p>{drawn && !corners ? "Boundary ready" : `${corners} corners placed`}</p><p>{hint}</p><p>{MAP_HINT}</p></Note>
+            <p role="status" className="sr-only font-medium">{drawn && !corners ? "Boundary ready" : `${corners} ${corners === 1 ? "corner" : "corners"} placed`}</p>
           </div>
         </div>
       </div>
+  ) : null;
+
+  return (
+    <div className="contents">
+
 
       {/* One box for coordinates or a file. On the start page it is the page's card; beside a result
         * it is the strip above the map (./LookupWorkspace.module.css). A file may be dropped
@@ -425,10 +437,8 @@ export function PlotLookup() {
         data-intake={way}
         onSubmit={(event) => {
           event.preventDefault();
-          if (!("place" in read)) return;
-          /* The map's code is fetched while the maps are read, so it is ready with the result. */
           void import("@/components/PlotMap");
-          void lookUp(read.place);
+          if (!fileError) void intake.submit();
         }}
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
@@ -451,7 +461,8 @@ export function PlotLookup() {
               e.preventDefault();
               setText(EXAMPLE[way]);
             }}
-            aria-describedby={tryable ? tabNote : undefined}
+            data-example-ready={tryable || undefined}
+            aria-describedby={start ? "lookup-input-help" : undefined}
             rows={1}
             spellCheck={false}
             placeholder={typed ? PLACEHOLDER[way] : undefined}
@@ -479,84 +490,55 @@ export function PlotLookup() {
             </span>
           </label>
         )}
-        {tryable && (
-          <p id={tabNote} data-tab-note className={styles.tabNote}>
-            <kbd><TabIcon /> Tab</kbd> {TAB_TO_TRY}
-          </p>
-        )}
-        {/* The app's grey button over the browser's own file input, as on the file check, rather
-          * than the browser's unstyled control and its "No file chosen". */}
-        {way === "file" && (
-          <label className={`${GREY_SM} relative ${styles.filePick}`}>
-            Choose file
-            <input
-              type="file"
-              accept=".geojson,.json,.csv,.txt,application/geo+json,application/json,text/csv,text/plain"
-              onChange={(e) => void takeFile(e.target.files?.[0])}
-              className="absolute inset-0 cursor-pointer opacity-0"
-            />
-          </label>
-        )}
-        <div className="ml-auto">
-          <LookUp since={since} disabled={!("place" in read)} />
+        <div className={styles.intakeActions}>
+          {"place" in read && read.swappable && (
+            <Tooltip text={SWAP_ORDER}>
+              <button type="button" data-swap-order aria-label={SWAP_ORDER} aria-pressed={swap}
+                onClick={() => setSwapped(swap ? null : text)} className={GREY_SM}>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4" /></svg>
+                <span>Swap</span>
+              </button>
+            </Tooltip>
+          )}
+          {way === "file" && <PlotFileMenu takeFile={file => void takeFile(file)} />}
+          <LookUp since={since ?? intake.since} disabled={!!fileError || !intake.canSubmit || !!intake.confirmation} />
         </div>
+
+        <div className={styles.reading}>
+          {(fileError || error || intake.error) && <p role="alert" className={ERROR}>{fileError || error || intake.error}</p>}
+          {/* Said before Look up is pressed, so the text never leaves unannounced (review of PR #50, H1). */}
+          {intake.willAskAi && !intake.error && intake.since === null && !intake.confirmation && (
+            <p data-ai-notice role="status" className="text-muted">{AI_WILL_READ}</p>
+          )}
+          {intake.since !== null && <p role="status">{AI_READING} <button type="button" className={LINK} onClick={intake.cancel}>{CANCEL}</button></p>}
+          {intake.confirmation && "place" in intake.confirmation && (
+            <section data-extraction-confirmation aria-live="polite" aria-label={CHECK_COORDINATES} className={styles.confirmation}>
+              <p className="font-medium">{CHECK_COORDINATES}</p>
+              <p className="text-muted">{intake.label}</p>
+              <pre>{intake.pairs?.map(([lat, lon]) => `${lat}, ${lon}`).join("\n")}</pre>
+              <div className="flex flex-wrap gap-2">
+                {intake.confirmation.swappable && <button type="button" className={GREY_SM} onClick={intake.swapConfirmation}>{SWAP_ORDER}</button>}
+                <button type="button" className={FILLED} onClick={() => void intake.confirm()}>{CONFIRM_LOOK_UP}</button>
+                <button type="button" className={GREY_SM} onClick={() => { intake.cancel(); document.querySelector<HTMLTextAreaElement>('form[data-intake] textarea')?.focus(); }}>Edit</button>
+                <button type="button" className={GREY_SM} onClick={intake.cancel}>{CANCEL}</button>
+              </div>
+            </section>
+          )}
+          {!("place" in code) && text.trim() && !intake.canSubmit && !intake.error && !error && <p role="status" className="text-muted">{code.unread}</p>}
+        </div>
+
       </form>
 
-      {/* What code read from the box, or why it could not, as it is typed; a refusal from the
-        * server takes its place until the text changes. */}
-      <div className={`area-status self-center ${styles.reading}`}>
-        {error ? (
-          <p role="alert" className={ERROR}>{error}</p>
-        ) : typed && text.trim() !== "" && (
-          <>
-            {"place" in read ? (
-              <p data-reading="read" className="text-13 text-body">
-                {read.found}{" "}
-                {read.swappable && (
-                  <button type="button" onClick={() => setSwapped(swap ? null : text)} className={`${LINK} text-13`}>{SWAP_ORDER}</button>
-                )}
-              </p>
-            ) : (
-              <p data-reading="unread" className="text-13 text-muted">{read.unread}</p>
-            )}
-            {/* Offered only where code could not read the text, and asked only when pressed.
-              * Keyed by the text, so an answer about one text never sits under another. */}
-            {!("place" in code) && code.unread !== BINARY_FILE && (
-              text.length > LOCATE_TEXT_LIMIT ? (
-                <p className="text-13 text-muted">{AI_TEXT_TOO_LONG}</p>
-              ) : (
-                <AiText<{ pairs: Pair[] }>
-                  key={text}
-                  job="locate"
-                  input={{ text }}
-                  label={READ_WITH_AI}
-                  onAnswer={({ pairs }) => setPointed({ text, pairs })}
-                  filled={AI_READ_DONE}
-                />
-              )
-            )}
-          </>
-        )}
-      </div>
+      {!typed && error && <p role="alert" className={`area-status ${ERROR}`}>{error}</p>}
 
       {/* The start page shows no map: it is made when a result or Draw on map first needs it, then
         * kept and only hidden, so where a person panned and zoomed survives a trip to the start
         * page (owner, 2026-11-21, review PR36 L5). */}
       {mapMade && <div hidden={start} className={`area-map relative min-h-80 overflow-hidden ${styles.map}`}>
-        {/* The drawing's count and hint sit above the map, where the tools are (owner, 2026-11-21),
-          * and come before it for the keyboard and a screen reader. */}
-        {way === "draw" && (
-          <div className={styles.drawBar}>
-            <div>
-              <p role="status" className="font-medium">{drawn && !corners ? "Boundary ready" : `${corners} ${corners === 1 ? "corner" : "corners"} placed`}</p>
-              <p data-draw-hint className="text-13 text-muted">
-                <span className="md:hidden">{phoneHint}</span>
-                <span className="hidden md:inline">{hint}</span>
-              </p>
-            </div>
-          </div>
-        )}
         <PlotMap
+          tools={toolbar}
+          preferPreview={typed && "place" in read && JSON.stringify(read.place) !== JSON.stringify(owner === "plot" ? answer?.place : owner === "spot" ? spot : null)}
+          onNeutral={() => setMode("neutral")}
           file={"place" in onMap ? onMap.preview : ""}
           /* Only Draw draws: under any other way a click on the map starts nothing (review P5D-2). */
           mode={way === "draw" ? mode : "static"}
@@ -597,7 +579,9 @@ export function PlotLookup() {
       {/* The chat is drawn under the result, behind its button (plan 10, task 9), but lives here, so
         * it outlasts the pane turning into the phone's sheet; a new reading starts a new one. */}
       {shown && !choices && (
-        <PlotChat key={`${shown.n}/${shown.result.at}`} answer={shown.result} host={chatHost} panelHost={chatPanelHost} />
+        <Fragment key={shown.n}><PlotConversation answer={shown.result} host={chatHost} summaryHost={summaryHost} panelHost={chatPanelHost}
+          saveHost={setSaveHost} />
+        <SavePlot host={saveHost} place={shown.place} name={shown.result.plot.name} onSaved={result => setAnswer(now => now?.n === shown.n ? {...now, result} : now)} /></Fragment>
       )}
       <ResultPane id="plot" foot={setChatHost} beside={setChatPanelHost}>
         {choices ? (
@@ -643,14 +627,7 @@ export function PlotLookup() {
                 key={answer.n}
                 answer={answer.result}
                 place={answer.place}
-                actions={
-                  <SavePlot
-                    place={answer.place}
-                    name={answer.result.plot.name}
-                    /* The kept result replaces the first, so the screen shows what was saved (task 8). */
-                    onSaved={(result) => setAnswer((now) => (now?.n === answer.n ? { ...now, result } : now))}
-                  />
-                }
+                summarySlot={setSummaryHost}
               />
           )
         )}

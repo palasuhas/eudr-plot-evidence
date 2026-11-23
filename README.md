@@ -48,7 +48,7 @@ The course rubric is omitted from the publication copy. The project capabilities
 |---|---|
 | Gather the public map evidence an EUDR plot file needs, and check the file against the EU's format rules | The Purpose above; [`docs/presentation.md`](docs/presentation.md) |
 | Reads three outside sources on the server: JRC's 2020 forest map, Hansen's tree cover loss map and Copernicus Sentinel-2 pictures. The Copernicus key never reaches the browser | `src/lib/sources/`, each file marked `server-only` |
-| Five helpers through OpenRouter: explain a file's errors, find a spreadsheet's location columns, sum up a plot, explain a plot chat reply (only when Explain is pressed), and read the coordinates in pasted text the app's own reader could not read (only when Read with AI is pressed). The person picks the model (Gemma 4 or GPT-6 Luna) | `src/lib/ai.ts`, `src/lib/ai-models.ts`, `src/app/api/ai/` |
+| Five helpers through OpenRouter: explain a file's errors, find a spreadsheet's location columns, sum up a plot, explain a plot chat reply (only when Explain is pressed), and read the coordinates in pasted text the app's own reader could not read (through Look up after code cannot read the input, with confirmation before querying maps). The person picks the model (Gemma 4 or GPT-6 Luna) | `src/lib/ai.ts`, `src/lib/ai-models.ts`, `src/app/api/ai/` |
 | A map workspace with a result pane and a printable evidence sheet. A signed-in person saves a plot, and every lookup of it is kept as a dated result | `/`, `/check`, `/plots`; `db/migrations/` |
 | A nightly job backs the database up to Cloudflare R2 and then erases accounts unused for 12 months. It runs on GitHub Actions, not the `schedule` skill, because a scheduled call must never go through the app to the database | [`.github/workflows/backup.yml`](.github/workflows/backup.yml) |
 | Deployed on Vercel in Frankfurt; security scans before every merge to `main`, keys only in Vercel and `.env.local` | The live address above; [plan 4's task 23](docs/plans/4-finish/finish-tasks.md#task-23-security-scan-and-the-reviewed-pull-request) |
@@ -74,7 +74,7 @@ The course rubric is omitted from the publication copy. The project capabilities
 One limit is deliberate: **the AI never finds, counts or judges anything.** Code makes every map
 reading and finds every file error; the AI only rewords what code found, holds no digits, and is
 labelled "AI-generated" with its model's name. A tool that people may show to an EU authority cannot
-let a language model invent a hectare figure. The one helper that handles numbers, Read with AI,
+let a language model invent a hectare figure. The one helper that handles numbers, coordinate extraction,
 only points at coordinates already in the person's text: the app keeps a number only if it finds it
 written there, and the person sees what was read before looking it up
 ([the decision](docs/decisions/code.md#the-ai-may-point-at-coordinates-in-a-persons-own-text)).
@@ -173,13 +173,19 @@ role's string is never in Vercel. Each branch's label is one row in `app.setup_c
 written once with the owner role, for example `insert into app.setup_check (label) values ('preview');`
 on the `preview` branch.
 
+## Looking up and keeping a plot
+
+**Look up** reads coordinates or a plot file with code first. When eligible prose needs AI, sign in if asked; the draft remains in place. Confirm the extracted coordinates before the maps are queried. Choose file offers an upload or a demonstration sample.
+
+The model selector, **Summarize** and save icon sit below the results. After a summary, **Chat more about this plot** opens the conversation. The save icon opens a naming dialog and keeps the plot under My plots. Drawing tools float inside the map; the layer icon controls JRC forest cover and the target icon returns to the plot. Drag the sidebar, map/results or results/chat dividers to adjust the workspace; arrow keys also resize, and Enter resets.
+
 ## Accounts, the database and deleting your data
 
-An account is optional: everything a visitor can look up works without one. It exists so a person
+An account is optional for code-readable lookups. AI extraction, summaries and saving require sign-in. It exists so a person
 can keep a plot's dated results as evidence and come back to them. This section says where that is
 kept and how one person is kept out of another's.
 
-Open **Settings** from the sidebar, the phone menu or **More pages** in the wide-map view. Paper and moss is the default palette. Shell and eucalyptus, Pine and stone and Fog and chalk are also available. Each palette supports Light, Dark and System, and the preference is saved on this device. When signed in, you can also open **My plots**, change your password, sign out or review account deletion. Changing a password requires the current password.
+Open **Settings** from the sidebar or phone menu. Light, Dark and System remain available. The colour-palette chooser is temporarily hidden; existing palette preferences still apply. When signed in, you can also open **My plots**, change your password, sign out or review account deletion. Changing a password requires the current password.
 
 - **Neon, not Supabase.** The course stack names Supabase; the owner chose Neon in a brief of
   2026-11-05, kept in [`docs/2_Suhas's Briefs/`](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md).

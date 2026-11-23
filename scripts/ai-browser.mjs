@@ -144,12 +144,12 @@ try {
         const set = (name, value) => { const box = document.querySelector('form[data-intake] [name=' + name + ']'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
         set('coordinates', '-9.9, -63.0'); set('radius', '300')
       })()`)
-      await page.wait(`document.querySelector('[data-reading=read]')`)
+      await page.wait(`!document.querySelector('[data-look-up]').disabled`)
       await page.run(`document.querySelector('form[data-intake] button[type=submit]').click()`)
-      await page.wait('!!document.querySelector("[data-plot-answer] [data-ai=summary] button")', { timeout: 60_000 })
-      // A plot's summary has no model menu and asks the default (owner, 2026-11-23, PR #47).
-      assert.equal(await page.run('!!document.querySelector("[data-ai=summary] select")'), false, 'the summary has no model menu')
-      await page.run('document.querySelector("[data-plot-answer] [data-ai=summary] button").click()')
+      await page.wait('!!document.querySelector("[data-summary-action]")', { timeout: 60_000 })
+      // Summary and chat share the result-footer model selection (plan 11).
+      assert.equal(await page.run('!!document.querySelector("[data-result-actions] select")'), true, 'the result has one shared model menu')
+      await page.run('document.querySelector("[data-summary-action]").click()')
       await page.wait('!!document.querySelector("[data-ai=summary] [data-ai-text], [data-ai=summary] [role=alert]")', { timeout: 40_000 })
       const summary = await page.run('document.querySelector("[data-plot-answer] [data-ai=summary] [data-ai-text]")?.innerText ?? null')
       if (summary) {

@@ -46,9 +46,10 @@ function samplePage() {
     context.fillStyle = getComputedStyle(probe).color
     tokens[token] = context.fillStyle
   }
+  const selectedStops = ["--knob-from", "--knob-mid", "--knob-to"].map(name => { probe.style.color = `var(${name})`; context.fillStyle = getComputedStyle(probe).color; return context.fillStyle })
   probe.remove()
   return {
-    tokens,
+    tokens, selectedStops,
     canvas: read('[data-pane]', 'backgroundColor'),
     rail: read('[data-rail]', 'backgroundColor'),
     text: read('[data-rail] a[href="/lookup"]', 'color'),
@@ -61,10 +62,12 @@ function samplePage() {
 async function exercise(base, page) {
   await page.onNewDocument(WATCH_ERRORS)
   await page.go(`${base}/settings`)
-  const radio = key => `.palette-choices input[value="${key}"]`
-  const select = key => page.run(`document.querySelector('${radio(key)}').click()`)
+  const select = async key => {
+    await page.run(`localStorage.${key === 'moss' ? "removeItem('eudr:palette')" : `setItem('eudr:palette', '${key}')`}`)
+    await page.go(`${base}/settings`)
+  }
   const chooseMode = name => page.run(`[...document.querySelectorAll('[aria-label="Display mode"] button')].find(b => b.textContent.trim() === '${name}').click()`)
-  const assertChoice = async (key) => page.wait(`document.querySelector('${radio(key)}')?.checked && (document.documentElement.dataset.palette || 'moss') === '${key}'`)
+  const assertChoice = async (key) => page.wait(`!document.querySelector('.palette-choices') && (document.documentElement.dataset.palette || 'moss') === '${key}'`)
   await assertChoice('moss')
   for (const [palette, modes] of Object.entries(options)) {
     await select(palette)
@@ -77,7 +80,7 @@ async function exercise(base, page) {
       assert.equal(rendered.canvas, background, palette + ' ' + mode + ' canvas')
       assert.equal(rendered.rail, rail, palette + ' ' + mode + ' navigation')
       for (const word of [rendered.text, rendered.muted]) assert.ok(contrast(word, rail) >= 4.5, `${palette} ${mode} rail text ${word}`)
-      assert.ok(contrast(rendered.selected, rendered.selectedText) >= 4.5, `${palette} ${mode} selected link`)
+      for (const fill of palette === 'moss' ? rendered.selectedStops : [rendered.selected]) assert.ok(contrast(fill, rendered.selectedText) >= 4.5, `${palette} ${mode} selected link`)
       const t = rendered.tokens
       for (const layer of ['surface', 'raised', 'overlay', 'canvas']) {
         for (const words of ['ink', 'body', 'muted', 'faint', 'accent', 'error', 'confirm', 'result-green', 'result-red']) {
@@ -103,9 +106,7 @@ async function exercise(base, page) {
   await select('moss')
   await assertChoice('moss')
   assert.equal(await page.run("localStorage.getItem('eudr:palette')"), null)
-  assert.ok(await page.run(`[...document.querySelectorAll('.palette-choices label')].every(label => {
-    const box = label.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth && box.height >= 44
-  })`))
+  assert.equal(await page.run(`!!document.querySelector('.palette-choices')`), false)
   if (shots) await page.shot(path.join(shots, 'settings-mobile.png'))
   await page.run("localStorage.setItem('eudr:palette', 'old-or-unknown')")
   await page.go(`${base}/settings`)
@@ -113,10 +114,8 @@ async function exercise(base, page) {
   await page.onNewDocument(`Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage is disabled') } })`)
   await page.go(`${base}/settings`)
   await assertChoice('moss')
-  await select('pine')
-  await assertChoice('pine')
   assert.deepEqual(await page.run('window.__errors'), [])
 }
 
 await withServer(base => withChrome(page => exercise(base, page), { port: 9741, width: 1440, height: 900 }), { port: 3741 })
-console.log('Verified all eight palettes/modes, navigation contrast, persistence, system appearance, phone controls and disabled storage.')
+console.log('Verified all eight palettes/modes, navigation contrast, persistence, system appearance, hidden palette choices and disabled storage.')

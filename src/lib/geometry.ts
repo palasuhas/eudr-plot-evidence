@@ -118,6 +118,8 @@ export type Place = { outline: Outline } | { choices: Choice[] } | { error: stri
  * seconds. A circle may be no larger than the same area. */
 export const MAX_HECTARES = 10_000 // task 1: Hansen and GFC2020 took about 4 s cold at this size
 export const MAX_RADIUS_METRES = Math.floor(Math.sqrt((MAX_HECTARES * 10_000) / Math.PI))
+/* Said by the server here and by the page before anything is sent (./read-place.ts). */
+export const RADIUS_TOO_LARGE = `That circle is too large. The largest radius Deforest Lens can look up is ${MAX_RADIUS_METRES.toLocaleString('en')} metres.`
 
 /* ponytail: the self-crossing check compares every edge with every other, so corners are capped;
  * a sweep-line check would lift the cap if detailed outlines need more. */
@@ -386,7 +388,7 @@ export function parsePlace(input: unknown): Place {
     return fail('The circle needs a radius in metres above zero, such as 200.')
   }
   if (radius > MAX_RADIUS_METRES) {
-    return fail(`That circle is too large. The largest radius Deforest Lens can look up is ${count(MAX_RADIUS_METRES)} metres.`)
+    return fail(RADIUS_TOO_LARGE)
   }
   return outline([circle(parsed.point, radius)], null)
 }

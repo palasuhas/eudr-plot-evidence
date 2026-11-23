@@ -127,10 +127,11 @@ This project's own defect classes go here as they are found. Name any you know.
   words. → [`foundation.md`](docs/plans/1-foundation/foundation.md#deliberately-not-in-this-plan)
 - Code finds every file error and every map reading. The AI only rewords what code found, and never
   finds, clears or judges anything itself.
-- One exception to the two rules above (owner, 2026-11-21): on the lookup page, "Read with AI" may
-  send the text a person pasted, and the AI may point at the coordinates in it. It shows only where
-  code could not read the text and sends nothing until pressed. Code keeps a number, its sign and its
-  direction only as written in that text, and the person sees the reading before looking it up. No other AI job is
+- One exception to the two rules above (owner, 2026-11-21; plan 11, 2026-11-23): on the lookup page,
+  "Look up" may send the text a person pasted, and the AI may point at the coordinates in it. It does
+  so only where code could not read the text, the page says so under the box before Look up is
+  pressed, and nothing is sent until it is. Code keeps a number, its sign and its direction only as
+  written in that text, and the person confirms the coordinates before any map is searched. No other AI job is
   sent a location. → [`code.md`](docs/decisions/code.md#the-ai-may-point-at-coordinates-in-a-persons-own-text)
 - Every AI-written text carries a visible "AI-generated" label.
 - A result may carry a coloured label or a tick that says what one named map shows, such as
@@ -183,7 +184,7 @@ stores signed-in people's saved plots and results (owner, 2026-11-15, reversing 
 
 ## Conventions
 
-- Paper and moss is the default palette (owner, 2026-11-20). Settings also offers Shell and eucalyptus, Pine and stone and Fog and chalk. In Paper and moss alone a chosen thing takes colour: the logo's rose-to-sage wash for the sidebar's current page and the lookup's chosen method and drawing tool (owner, 2026-11-21). → [`screens.md`](docs/decisions/screens.md#the-lighter-lookup-and-paper-and-moss-as-the-default) Each palette supplies its own page, sidebar and card colours in light and dark modes. Hover, selection and floating layers stay distinct and step darker in light mode and lighter in dark mode, and a tile inside a white pane takes the raised shade (owner, 2026-11-20). → [`screens.md`](docs/decisions/screens.md#approved-desktop-screens-and-appearance), [`screens.md`](docs/decisions/screens.md#resting-surfaces-follow-odyss-hover-and-selection-keep-the-step)
+- Paper and moss is the default palette (owner, 2026-11-20). The palette chooser is temporarily hidden (owner, plan 11); stored palettes still apply and Light/Dark/System remain available. In Paper and moss alone a chosen thing takes colour: the logo's rose-to-sage wash for the sidebar's current page and the lookup's chosen method and drawing tool (owner, 2026-11-21). → [`screens.md`](docs/decisions/screens.md#the-lighter-lookup-and-paper-and-moss-as-the-default) Each palette supplies its own page, sidebar and card colours in light and dark modes. Hover, selection and floating layers stay distinct and step darker in light mode and lighter in dark mode, and a tile inside a white pane takes the raised shade (owner, 2026-11-20). → [`screens.md`](docs/decisions/screens.md#approved-desktop-screens-and-appearance), [`screens.md`](docs/decisions/screens.md#resting-surfaces-follow-odyss-hover-and-selection-keep-the-step)
 
 When this file passes about 300 lines, the conventions move to `.claude/rules/`,
 one file per topic, and this heading becomes their index. → [`process.md`](docs/decisions/process.md#claudemds-conventions-live-in-clauderules)

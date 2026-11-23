@@ -82,6 +82,7 @@ const THEME_SCRIPT =
 const KEYS_SCRIPT =
   "(function(){var d=document.documentElement;" +
   'addEventListener("keydown",function(e){var t=e.target,k=e.key,f=t.tagName==="TEXTAREA"||t.tagName==="INPUT"&&!/^(radio|checkbox|button|submit|reset|file|range|color)$/.test(t.type);' +
+  'if(k==="Tab"&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&t.matches("textarea[data-example-ready]")&&!d.hasAttribute("data-keys"))return;' +
   'if(k==="Tab"||k==="Escape"||!f&&/^(Enter|Arrow| )/.test(k))d.setAttribute("data-keys","")},true);' +
   'addEventListener("pointerdown",function(){d.removeAttribute("data-keys")},true)})()';
 

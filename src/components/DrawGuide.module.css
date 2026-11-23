@@ -109,3 +109,6 @@
   .press { opacity: .9; }
   .shade { display: none; }
 }
+
+/* Leave floating drawing tools reachable below the idle hint. */
+.words { bottom: 4.5rem; }

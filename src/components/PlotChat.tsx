@@ -2,8 +2,9 @@
 /**
  * PURPOSE
  *
- *   A small conversation about the open plot's result. It waits behind an "Ask about this plot"
- *   button at the foot of the result, and opens under the result in the same pane. A person types
+ *   A small conversation about the open plot's result. It opens from "Ask about this plot" under the
+ *   result, or from "Chat more about this plot" once a summary is in (./PlotConversation.tsx), under
+ *   the result in the same pane. A person types
  *   a question such as "how much loss in 2022?" and gets an answer built from the figures already
  *   on screen, each with a link to its map. A signed-in person can press Explain under a reply to
  *   have the AI say what that kind of evidence means, in words with no numbers.
@@ -11,7 +12,8 @@
  * SUMMARY
  *
  *   - Closed at first, as one button (owner, plan 10, P10D-2). Opened, it shares the pane with the
- *     result, about 55/45, each scrolling on its own, the typing box always in view (P10D-6); on a
+ *     result, about 55/45 at first with a divider that can be dragged, each scrolling on its own, the
+ *     typing box always in view (P10D-6); on a
  *     phone the same, inside the result's sheet (P10D-12).
  *   - The open panel is a header with its title and a close button, an empty screen with two "Try
  *     asking" questions, the conversation and the typing box; no history or new chat (P10D-4), the
@@ -54,19 +56,17 @@
 import { MoveLink } from "./MoveLink";
 import { createPortal } from "react-dom";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { MODELS } from "@/lib/ai-models";
 import type { PlotAnswer } from "@/lib/lookup";
 import { answerPlotQuestion, type PlotReply } from "@/lib/plot-chat";
 import { signInHref } from "@/lib/sign-in-path";
 import { send } from "@/lib/send";
 import { AI_ASKING, AI_MISTAKES, CHAT_CLOSE, CHAT_EXPAND, CHAT_EXPLAIN, CHAT_MINIMISE, CHAT_RESTORE, CHAT_SHRINK, CHAT_SOURCE_OPEN, CHAT_SUGGESTIONS, CHAT_TITLE, CHAT_TRY, SOURCE_EXPLANATIONS, SOURCE_NAMES, aiUsage } from "@/lib/wording";
 import { useAccount } from "./Account";
-import { ModelOptions } from "./AiText";
 import { ChatIcon, CloseIcon, ExpandIcon, GlyphButton, MinimiseIcon, RestoreIcon, ShrinkIcon } from "./icons";
 import { ResultLabel } from "./ResultLabel";
 import { Tooltip } from "./Tooltip";
 import { useWorkspace } from "./Workspace";
-import { ERROR, FIELD, LINK, OUTLINE } from "./ui";
+import { ERROR, LINK } from "./ui";
 import { Busy } from "./Waiting";
 import styles from "./PlotChat.module.css";
 
@@ -79,28 +79,30 @@ type Turn = { question: string; evidence: PlotReply; explanation?: Explanation; 
 /** Kept for the open plot only. Closing it, or shrinking to a phone, keeps the conversation.
  *  `host` holds the button, at the result's foot; `panelHost`, where there is one (a desktop's
  *  result column), holds the opened chat as a card of its own, and the phone's sheet holds both. */
-export function PlotChat({ answer, host, panelHost }: { answer: PlotAnswer; host: HTMLElement | null; panelHost?: HTMLElement | null }) {
+export function PlotChat({ answer, host, panelHost, model, open, onOpenChange, focusRequest }: { answer: PlotAnswer; host: HTMLElement | null; panelHost?: HTMLElement | null; model: string; open: boolean; focusRequest: number; onOpenChange: (open: boolean) => void }) {
   const account = useAccount();
-  const { expanded, setExpanded } = useWorkspace();
-  const [folded, setFolded] = useState(false);
+  const { expanded, setExpanded, setChat } = useWorkspace();
+  const [foldedAt, setFoldedAt] = useState<number | null>(null);
+  const focusSeen = useRef(0);
   /* Folding is the desktop column's; the phone's sheet has no other card to give the room to, so
    * there the chat is never folded, even one minimised before the window shrank (review RV2). */
-  const minimised = folded && !!panelHost;
+  const minimised = foldedAt === focusRequest && !!panelHost;
   const heading = useId();
   const panel = useId();
-  const [open, setOpen] = useState(false);
-  const [returned, setReturned] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
-  const [model, setModel] = useState<string>(MODELS[0].id);
   const [usage, setUsage] = useState<Usage | null>(null);
   const request = useRef<AbortController | null>(null);
   const log = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const opener = useRef<HTMLButtonElement>(null);
-  /* The keyboard moves only after a press, never as the result first appears. */
-  const pressed = useRef(false);
   useEffect(() => () => { request.current?.abort(); }, []);
+  /* The pane offers its divider between result and chat only while the chat is open and unfolded
+   * there (./Workspace.tsx ResultPane); told here, not read from the page (review of PR #50, S2). */
+  const shown = open && !!host;
+  useEffect(() => {
+    setChat({ open: shown, folded: minimised });
+    return () => setChat({ open: false, folded: false });
+  }, [shown, minimised, setChat]);
   /* Today's AI count, read when the chat opens and after each Explain. A failed read shows no ring. */
   const readUsage = () => fetch("/api/ai", { cache: "no-store" })
     .then(response => response.ok ? response.json() as Promise<Usage> : null)
@@ -112,18 +114,11 @@ export function PlotChat({ answer, host, panelHost }: { answer: PlotAnswer; host
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [turns, open, host]);
   useEffect(() => {
-    /* Once: a return to the page re-runs this, and must not take the keyboard (review PR-4). */
-    if (!pressed.current) return;
-    pressed.current = false;
-    (open ? input : opener).current?.focus();
-  }, [open]);
-  const toggle = (next: boolean) => {
-    pressed.current = true;
-    setReturned(!next);
-    setOpen(next);
-    /* Opened again, the chat arrives whole, not as the header it was folded to (review CR-3). */
-    if (next) setFolded(false);
-  };
+    if (!open || focusSeen.current === focusRequest) return;
+    focusSeen.current = focusRequest;
+    input.current?.focus();
+  }, [open, focusRequest]);
+  const toggle = (next: boolean) => { setFoldedAt(null); onOpenChange(next); };
 
   function ask(question: string) {
     const text = question.trim();
@@ -162,14 +157,7 @@ export function PlotChat({ answer, host, panelHost }: { answer: PlotAnswer; host
   if (!host) return null;
   /* The phone's sheet has no place beside the result, so there the chat opens in its foot. */
   const place = panelHost ?? host;
-  if (!open) return createPortal(
-    <div data-plot-chat-closed data-returned={returned || undefined} className={styles.foot}>
-      <button ref={opener} type="button" data-plot-chat-open aria-expanded="false" aria-controls={panel} onClick={() => toggle(true)} className={OUTLINE}>
-        <ChatIcon /> {CHAT_TITLE}
-      </button>
-    </div>,
-    host,
-  );
+  if (!open) return null;
   return createPortal(
     <section id={panel} data-plot-chat="" data-minimised={minimised || undefined} aria-labelledby={heading} className={styles.chat}>
       <div className={styles.header}>
@@ -179,7 +167,7 @@ export function PlotChat({ answer, host, panelHost }: { answer: PlotAnswer; host
         <span className={styles.close}>
           {/* The phone's sheet has nothing to fold beside and no wider place to go (P10D-12). */}
           {panelHost && <GlyphButton name={minimised ? CHAT_RESTORE : CHAT_MINIMISE} icon={minimised ? <RestoreIcon /> : <MinimiseIcon />}
-            aria-pressed={minimised} data-chat-minimise onClick={() => setFolded(!minimised)} />}
+            aria-pressed={minimised} data-chat-minimise onClick={() => setFoldedAt(minimised ? null : focusRequest)} />}
           {panelHost && <GlyphButton name={expanded ? CHAT_SHRINK : CHAT_EXPAND} icon={expanded ? <ShrinkIcon /> : <ExpandIcon />}
             aria-pressed={!!expanded} data-chat-expand onClick={() => setExpanded(!expanded)} />}
           <GlyphButton name={CHAT_CLOSE} icon={<CloseIcon />} onClick={() => toggle(false)} />
@@ -224,9 +212,6 @@ export function PlotChat({ answer, host, panelHost }: { answer: PlotAnswer; host
           </button>
         </div>
         {account && <div className={styles.settings}>
-          <select className={`${FIELD} ${styles.model}`} aria-label="Plot chat AI model" value={model} disabled={busy} onChange={event => setModel(event.target.value)}>
-            <ModelOptions />
-          </select>
           {usage && <UsageRing {...usage} />}
         </div>}
       </form>}

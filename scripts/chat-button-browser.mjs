@@ -1,11 +1,12 @@
 /**
  * PURPOSE
  *
- *   Checks, in a real browser, that a plot's chat waits behind its "Ask about this plot" button at
- *   the foot of the result's card, and that pressed it opens under the result in the same column,
- *   a card of its own (owner, 2026-11-23), about 60/40, with its typing box in view (plan 10,
- *   task 9). Closing and opening it again keeps the
- *   conversation, and on a phone the same button opens it inside the result's sheet.
+ *   Checks, in a real browser, that a plot's chat waits behind its "Ask about this plot" button in
+ *   the action row at the foot of the result's card, and that pressed it opens under the result in
+ *   the same column, a card of its own (owner, 2026-11-23), about 55/45, with its typing box in view
+ *   (plan 10, task 9). Closing and opening it again keeps the conversation, and on a phone the same
+ *   button opens it inside the result's sheet. Removed in plan 11 and brought back by the review of
+ *   PR #50 (M4), once the button returned for opening the chat without a summary (M2).
  *
  * SUMMARY
  *
@@ -13,8 +14,8 @@
  *   - The lookup's answer is made up (./fixtures/plot-answer.mjs), so no live map is asked.
  *   - Checks closed by default, the button at the pane's foot, opening (the keyboard lands in the
  *     typing box), the header, the "Try asking" questions and nothing of Odyss's history, new
- *     chat or usage bar, the stacked 60/40 split at 768, 1024, 1440 and 1920 wide, the result's
- *     share in a short window (1280 by 650, 1024 by 600), each part scrolling on its own, closing (the keyboard back on the button) and the conversation kept,
+ *     chat or usage bar, the stacked 55/45 split at 768, 1024, 1440 and 1920 wide, the result's
+ *     share in a short window (1280 by 650, 1024 by 600: at least 45%), each part scrolling on its own, closing (the keyboard back on the button) and the conversation kept,
  *     then the phone's sheet at 390.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -77,7 +78,7 @@ await withServer(async (base) => {
     const closed = await page.run(`(() => {
       const pane = document.querySelector('aside${PANE}'), button = pane.querySelector('[data-plot-chat-open]'), card = pane.querySelector('[data-pane-scroll]').parentElement
       const scroll = pane.querySelector('[data-pane-scroll]').getBoundingClientRect(), at = button?.getBoundingClientRect()
-      return { panel: !!document.querySelector('[data-plot-chat]'), words: button?.textContent.trim(),
+      return { panel: !!document.querySelector('[data-plot-chat]'), words: button?.getAttribute('aria-label'),
         foot: !!at && card.contains(button) && at.top >= scroll.bottom - 1 && at.bottom <= card.getBoundingClientRect().bottom + 1,
         expanded: button?.getAttribute('aria-expanded') }
     })()`)
@@ -136,7 +137,7 @@ await withServer(async (base) => {
       await page.wait(`innerWidth === ${width} && !!document.querySelector('aside${PANE} [data-plot-chat] input')`)
       const layout = await page.run(split)
       assert.ok(layout.under && layout.boxInView && !layout.overflow && layout.share > 0.5 && layout.share < 0.7,
-        `the chat stacks under the result about 60/40 at ${width}px: ${JSON.stringify(layout)}`)
+        `the chat stacks under the result about 55/45 at ${width}px: ${JSON.stringify(layout)}`)
       if (SHOTS) await page.shot(path.join(SHOTS, `chat-open-${width}.png`))
       console.log(`ok   at ${width}: the chat under the result, ${Math.round(layout.share * 100)}/${Math.round(100 - layout.share * 100)}, its typing box in view`)
     }
@@ -146,7 +147,9 @@ await withServer(async (base) => {
       await page.resize(width, height)
       await page.wait(`innerHeight === ${height} && !!document.querySelector('aside${PANE} [data-plot-chat] input')`)
       const layout = await page.run(split)
-      assert.ok(layout.under && layout.boxInView && !layout.overflow && layout.share > 0.5,
+      /* In a window this short the chat sits at its 17rem floor and the action row stays at the
+       * result's foot, so the result may fall just under half (owner, review of PR #50). */
+      assert.ok(layout.under && layout.boxInView && !layout.overflow && layout.share > 0.45,
         `the result keeps its share in a ${width}x${height} window: ${JSON.stringify(layout)}`)
       console.log(`ok   in a ${width}x${height} window the result keeps ${Math.round(layout.share * 100)}%, the typing box in view`)
     }
@@ -220,7 +223,8 @@ await withServer(async (base) => {
         share: scroll.height / (scroll.height + chat.height), overflow: document.documentElement.scrollWidth > innerWidth,
         box: [Math.round(box.top), Math.round(box.bottom)], sheet: [Math.round(rect(sheet).top), Math.round(rect(sheet).bottom)], height: innerHeight }
     })()`)
-    assert.ok(phone.under && phone.boxInView && !phone.overflow && phone.share > 0.5 && phone.share < 0.7, `the chat sits inside the phone's sheet: ${JSON.stringify(phone)}`)
+    /* The phone's sheet is as tight as a short window: at least 45% (owner, review of PR #50). */
+    assert.ok(phone.under && phone.boxInView && !phone.overflow && phone.share > 0.45 && phone.share < 0.7, `the chat sits inside the phone's sheet: ${JSON.stringify(phone)}`)
     assert.equal(await page.run(`!!document.querySelector('dialog[data-sheet] [data-chat-minimise]')`), false, 'no Minimise in the phone\'s sheet')
     if (SHOTS) await page.shot(path.join(SHOTS, 'chat-open-390.png'))
     // A touch screen has no hover: a reply's map number opens a tile naming the map, with its link
