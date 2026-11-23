@@ -2,8 +2,9 @@
  * Lay out the landing page: a sticky header, the introduction beside its picture, the three steps,
  * the sources and a footer.
  * SUMMARY
- * Two columns on wide screens fold into one below 48rem. Colours come from the app's theme tokens,
- * so the page follows light and dark mode.
+ * Two columns on wide screens fold into one below 48rem. On a desktop screen the introduction and
+ * the three steps shrink with the window's height, so they show without scrolling. Colours come
+ * from the app's theme tokens, so the page follows light and dark mode.
  * THE DETAIL, FOR DEVELOPERS
  * The header leaves 6.5rem on the right for the theme switcher the root layout pins there.
  */
@@ -45,8 +46,9 @@
 .bar a:hover { text-decoration: underline; }
 .hero {
   display: grid;
+  --hero-gap: clamp(1.5rem, 2.5vw, 3rem);
   grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
-  gap: clamp(1.5rem, 2.5vw, 3rem);
+  gap: var(--hero-gap);
   align-items: center;
   padding-block: clamp(1.5rem, 2vw, 2.25rem);
 }
@@ -146,3 +148,24 @@
 .creditInner { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.65rem 1.5rem; padding-block:1rem; }
 .creditInner p { color:inherit; }
 .creditInner a { color:var(--color-body); text-decoration:underline; text-underline-offset:.2em; }
+/* A desktop screen shows the introduction and all three steps without scrolling. Each size below
+ * is the size set above for that element (change both together), capped by the window's height.
+ * The caps bite on laptops and even on a 1920×1080 screen, where the spacing is a little tighter;
+ * only a taller window keeps the sizes above. Tablets and phones, up to 1024 pixels wide, are left
+ * as they were (owner, 2026-11-23).
+ * The picture's column is its usual share (1 / 1.62, the 0.62fr split above) unless that would make
+ * the picture taller than 100svh − 23rem; the 23rem leaves room for the header bar, the three
+ * steps, the introduction's padding and the caption, with a little to spare. 867 / 532 is the
+ * picture's width over its height. The column never narrows below 20rem, so on a very short window
+ * the picture stays and the page scrolls. The words take the room the picture gives up. */
+@media (width > 64rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) min(calc((100% - var(--hero-gap)) / 1.62), max(calc((100svh - 23rem) * 867 / 532), 20rem));
+    padding-block: min(clamp(1.5rem, 2vw, 2.25rem), 3svh);
+  }
+  .hero h1 { font-size: min(clamp(2rem, 14cqi, 5.5rem), 9svh); }
+  .hero p { font-size: min(clamp(1.05rem, 1.7vw, 1.7rem), 2.6svh); margin-block: min(1.4rem, 2svh) min(1.8rem, 3svh); }
+  .how { padding-block: min(clamp(1.4rem, 2.4vw, 2.5rem), 3svh); }
+  .how h3 { font-size: min(clamp(1.4rem, 2.3vw, 2.4rem), 4.4svh); }
+  .how li span { width: min(29%, 13svh); }
+}
