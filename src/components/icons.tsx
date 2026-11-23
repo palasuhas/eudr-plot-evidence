@@ -169,6 +169,15 @@ export const ShrinkIcon = () => (
   </Glyph>
 );
 
+/** The Tab key, drawn on a key cap beside the lookup box's note. Lucide "arrow-right-to-line". */
+export const TabIcon = () => (
+  <Glyph>
+    <path d="M17 12H3" />
+    <path d="m11 18 6-6-6-6" />
+    <path d="M21 5v14" />
+  </Glyph>
+);
+
 /** The plot's chat: a speech bubble, the shape the chat's header drew before it had a button. */
 export const ChatIcon = () => (
   <Glyph>

@@ -25,8 +25,8 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readPlace, placeOf, placeIn, SEVERAL_PLOTS, TWO_PAIRS, NOT_READ, OFF_THE_MAP, RADIUS_ONE_ONLY, BAD_RADIUS, BROKEN_JSON, SAME_AXIS, BINARY_FILE } from '@/lib/read-place'
-import { parsePlace, parsePoint } from '@/lib/geometry'
+import { readPlace, placeOf, placeIn, steppedRadius, RADIUS_STEP, SEVERAL_PLOTS, TWO_PAIRS, NOT_READ, OFF_THE_MAP, RADIUS_ONE_ONLY, BAD_RADIUS, BROKEN_JSON, SAME_AXIS, BINARY_FILE } from '@/lib/read-place'
+import { MAX_RADIUS_METRES, parsePlace, parsePoint } from '@/lib/geometry'
 
 const read = (...args) => {
   const result = readPlace(...args)
@@ -171,4 +171,24 @@ test("what the reader hands on is a place the server's door accepts", () => {
   const circle = parsePlace(read('-9.9, -63.0', '300').place)
   assert.ok('outline' in circle, circle.error)
   assert.deepEqual(parsePoint(read('9.9 S, 63.0 W').place), { point: { latitude: -9.9, longitude: -63 } })
+})
+
+// The radius box's up and down buttons and arrow keys (owner, 2026-11-23): ten metres a step, on
+// the step's grid, never to zero or past the largest circle the server takes. Each stepped value is
+// one the reader takes as a circle's radius, beside a refused one.
+test('the radius steps by ten metres, from one step to the largest circle', () => {
+  assert.equal(RADIUS_STEP, 10)
+  assert.equal(steppedRadius('', 1), '10', 'from nothing, up starts at one step')
+  assert.equal(steppedRadius('', -1), '10', 'from nothing, down stays at one step, never zero')
+  assert.equal(steppedRadius('300', 1), '310')
+  assert.equal(steppedRadius('300', -1), '290')
+  assert.equal(steppedRadius('205', 1), '210', 'up lands on the grid')
+  assert.equal(steppedRadius('205', -1), '200', 'down lands on the grid')
+  assert.equal(steppedRadius('10', -1), '10', 'never below one step')
+  assert.equal(steppedRadius('abc', 1), '10', 'text that is not a number counts as nothing')
+  assert.equal(steppedRadius('-50', 1), '10')
+  assert.equal(steppedRadius(String(MAX_RADIUS_METRES), 1), String(MAX_RADIUS_METRES), 'never past the largest circle')
+  assert.ok('place' in readPlace('-9.9, -63.0', steppedRadius('', 1)), 'a stepped radius is read as a circle')
+  assert.ok('place' in readPlace('-9.9, -63.0', steppedRadius(String(MAX_RADIUS_METRES), 1)))
+  assert.deepEqual(readPlace('-9.9, -63.0', '0'), { unread: BAD_RADIUS }, 'beside it, zero is refused')
 })

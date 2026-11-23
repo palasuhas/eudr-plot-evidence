@@ -17,6 +17,8 @@
  *     outside these cannot be typed.
  *   - Four movement lengths, two curves and one entrance. Reduced motion cuts everything.
  *   - Dark mode follows the computer unless the theme switch says otherwise.
+ *   - Every dropdown has the app's chevron and, where the browser allows, an open list in the
+ *     palette's colours.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -35,6 +37,7 @@
  *     The plan's values are pixels, and a browser's own text zoom still scales them.
  *
  * → ../../scripts/contrast.test.mjs, ../../scripts/motion.test.mjs, ../../scripts/result-colour.test.mjs
+ * → ../../scripts/dropdowns.test.mjs
  * → ../../docs/reference/Pistachio references/README.md
  * → ../../docs/plans/5-interface/odyss-design.md
  * → ../../docs/decisions/screens.md#a-layer-steps-darker-in-light-mode-and-lighter-in-dark-mode
@@ -70,6 +73,10 @@
   --color-faint: #60625e;
   /* Lines. */
   --color-line: #d7d8d5;
+  /* The edge of every card and tile, the lookup box's (owner, 2026-11-21 and 2026-11-23): the line,
+   * and in dark mode the line a step brighter, where the card shadow is off. Follows each palette's
+   * own line; scripts/contrast.test.mjs holds the dark step. */
+  --color-card-edge: light-dark(var(--color-line), color-mix(in srgb, var(--color-line), white 8%));
   --color-outline: #777975;
   /* Meanings: press this, refused or failed, an action the person took is done. */
   /* The accent is an aubergine (plan 6, P6D-13): links, the focus ring and the plot's outline. */
@@ -331,6 +338,60 @@
 /* A drag pans the map under every tool, so the pointer is a closed hand while it does, over a
  * drawing tool's crosshair, which Terra Draw sets on the canvas itself (owner, 2026-11-22). */
 [data-plot-map][data-panning] .maplibregl-canvas { cursor: grabbing !important; }
+
+/* Every dropdown (owner, 2026-11-23: "the dropdowns are not always well formatted"). The box is
+ * ui.ts FIELD, on every <select>; this adds what only a dropdown has. The browser's own arrow is
+ * swapped for the app's chevron, the shape of icons.tsx ChevronIcon, drawn as two short strokes in
+ * the muted ink, so it follows each palette and mode in every browser. Not layered, so FIELD's
+ * `px-3` cannot take back the room the chevron needs. scripts/dropdowns.test.mjs holds every
+ * <select> to FIELD and to this block. */
+select {
+  --chevron: var(--color-muted);
+  appearance: none;
+  padding-inline-end: 2rem;
+  background-image:
+    linear-gradient(45deg, transparent calc(50% - 1.1px), var(--chevron) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + 1.1px)),
+    linear-gradient(135deg, transparent calc(50% - 1.1px), var(--chevron) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + 1.1px));
+  background-position: right 1.0625rem center, right .75rem center;
+  background-size: .3125rem .3125rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+select:disabled { --chevron: var(--color-faint); cursor: default; }
+/* Under a finger the words are 16 pixels, or Safari on an iPhone zooms the whole page in when a
+ * smaller dropdown is tapped, and the layout is left zoomed (owner, 2026-11-23: a phone's dropdown
+ * must look as the app does). Important, as the chat's small model menu sets its own size. */
+@media (pointer: coarse) {
+  select { font-size: 16px !important; }
+}
+/* Where the open list is the browser's own (Firefox, Safari, Chrome before 135), its rows still take
+ * the palette, and `color-scheme` darkens the rest in dark mode. Its highlight stays the system's. */
+option { background-color: var(--color-surface); color: var(--color-ink); }
+/* Where the browser lets a page draw the open list, it is the app's own floating layer: the
+ * surface with the floating rim and shadow, a hover wash, and the chosen row in the one look of a
+ * chosen thing (ui.ts CHOSEN). A mouse only: a phone keeps its own picker, larger under a finger
+ * and the one its owner knows. */
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    select, ::picker(select) { appearance: base-select; }
+    /* Drawn by the page, the words otherwise sit at the top of a box taller than they are. */
+    select { align-items: center; }
+    select::picker-icon, select option::checkmark { display: none; }
+    ::picker(select) {
+      margin-block: .25rem;
+      padding: .25rem;
+      border: none;
+      border-radius: var(--radius-control);
+      background: var(--color-surface);
+      color: var(--color-ink);
+      box-shadow: var(--shadow-float);
+    }
+    select option { padding: .375rem .625rem; border-radius: var(--radius-tip); cursor: pointer; }
+    select option:is(:hover, :focus-visible) { background-color: var(--color-hover); }
+    select option:checked { background-color: var(--color-overlay); font-weight: 500; color: var(--color-ink); }
+    select option:focus-visible { outline-offset: -2px; }
+  }
+}
 
 /* The lookup workspace (plan 5, task 4): the title, the way in, the chosen way's fields and a
  * status line run the full width, so nothing above a result moves when it arrives; below them

@@ -85,7 +85,7 @@ export const READING = "[&_p]:max-w-[70ch]";
 
 /** The reading pane beside a list or a map: the lookup's result, a saved plot. It scrolls inside
  *  itself; below 768 wide the same content goes in a bottom sheet instead (Workspace's Sheet). */
-export const PANE = "flex min-h-0 flex-col border-line bg-surface [--fill:var(--color-surface)] [--tile:var(--color-raised)] md:w-100 md:rounded-panel md:border";
+export const PANE = "flex min-h-0 flex-col bg-surface [--fill:var(--color-surface)] [--tile:var(--color-raised)] md:w-100 md:rounded-panel md:border md:border-card-edge md:shadow-(--shadow-card)";
 
 /** A list or table that scrolls inside itself when long, and is no taller than its rows when
  *  short. Callers add tabIndex={0}, role="region" and an aria-label, so a keyboard can scroll it. */
@@ -127,15 +127,19 @@ export const TOGGLE_OFF = "text-muted hover:text-ink";
  * hands that layer to a second-choice button inside it through `--fill`. No tile sits inside a
  * tile: scripts/shared-pieces.test.mjs fails if one does. */
 
+/** The lookup box's edge, on every card and tile (owner, 2026-11-23): a soft line, a step brighter
+ *  in dark mode, and the card shadow, which dark mode turns off. Both come from globals.css. */
+export const CARD_EDGE = "border border-card-edge shadow-(--shadow-card)";
+
 /** A column of tiles, an even gap apart. */
 export const TILES = "flex flex-col gap-4";
 
 /** A titled block on the next layer up. */
-export const TILE = "flex flex-col gap-2 rounded-panel bg-(--tile) p-4 [--fill:var(--tile)]";
+export const TILE = `flex flex-col gap-2 rounded-panel bg-(--tile) p-4 [--fill:var(--tile)] ${CARD_EDGE}`;
 
 /** A tile whose body opens and shuts: put on a <details>, with FOLD_SUMMARY on its <summary> (the
  *  chevron inside it carries `data-chevron`) and FOLD_BODY round the rest. */
-export const FOLD = "fold rounded-panel bg-(--tile) [--fill:var(--tile)]";
+export const FOLD = `fold rounded-panel bg-(--tile) [--fill:var(--tile)] ${CARD_EDGE}`;
 export const FOLD_SUMMARY =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-panel px-4 text-15 font-semibold text-ink hover:bg-hover";
 export const FOLD_BODY = "flex flex-col gap-2 px-4 pb-4";
@@ -147,7 +151,7 @@ export const FACT_LABEL = "font-medium text-ink";
 
 /** A step strip: a plain ordered list of tiles, side by side with arrows from 768 wide. */
 export const STEPS = "steps grid gap-3 md:auto-cols-fr md:grid-flow-col md:gap-6";
-export const STEP = "relative flex flex-col gap-1.5 rounded-panel bg-(--tile) p-4";
+export const STEP = `relative flex flex-col gap-1.5 rounded-panel bg-(--tile) p-4 ${CARD_EDGE}`;
 
 
 /** A result's yearly table, the plot's and the country's alike (plan 6, tasks 4 and 5): a tinted

@@ -314,19 +314,29 @@ for (const mode of ["light", "dark"]) {
 const LOOKUP_CSS = readFileSync(fileURLToPath(new URL("../src/components/LookupWorkspace.module.css", import.meta.url)), "utf8")
   .replace(/\/\*[\s\S]*?\*\//g, "");
 const START_BOX = block(LOOKUP_CSS, ".workspace[data-start] .intake {");
-const towardWhite = (name) => {
-  const mix = new RegExp(`color-mix\\(in srgb, var\\(--color-${name}\\), white (\\d+(?:\\.\\d+)?)%\\)`).exec(START_BOX);
-  assert.ok(mix, `the start box no longer mixes its ${name} toward white`);
+// Its edge is every card's and tile's since 2026-11-23: globals.css `--color-card-edge`.
+const CARD_EDGE_MIX = /--color-card-edge:\s*light-dark\(var\(--color-line\),\s*([^;]+)\);/.exec(CSS)?.[1] ?? "";
+const towardWhite = (name, source) => {
+  const mix = new RegExp(`color-mix\\(in srgb, var\\(--color-${name}\\), white (\\d+(?:\\.\\d+)?)%\\)`).exec(source);
+  assert.ok(mix, `the ${name} is no longer mixed toward white`);
   return (theme) => colour(theme, name).slice(0, 3).map((c) => c + (255 - c) * Number(mix[1]) / 100);
 };
-const [boxFill, boxEdge] = [towardWhite("surface"), towardWhite("line")];
-const EXAMPLE = /::placeholder\s*\{[^}]*?color:\s*var\(--color-([a-z-]+)\)/.exec(LOOKUP_CSS)?.[1];
+const [boxFill, boxEdge] = [towardWhite("surface", START_BOX), towardWhite("line", CARD_EDGE_MIX)];
+assert.match(START_BOX, /border:\s*1px solid var\(--color-card-edge\)/, "the start box no longer wears the card edge");
+// The example is the faint tier mixed toward the box, as light as 4.5 allows (owner, 2026-11-23).
+const EXAMPLE_RULE = /\.workspace\[data-start\] form\.intake > label textarea::placeholder\s*\{([^}]*)\}/.exec(LOOKUP_CSS)?.[1] ?? "";
+const EXAMPLE_MIX = /color:\s*color-mix\(in srgb, var\(--color-([a-z-]+)\), var\(--color-surface\) (\d+(?:\.\d+)?)%\)/.exec(EXAMPLE_RULE);
+const EXAMPLE = EXAMPLE_MIX?.[1];
+const exampleOn = (scenario, box) => {
+  const share = Number(EXAMPLE_MIX[2]) / 100;
+  return colour(scenario, EXAMPLE).slice(0, 3).map((c, i) => c * (1 - share) + box[i] * share);
+};
 for (const scenario of SCENARIOS) {
   const dark = scenario.endsWith("dark");
   test(`${scenario} palette: the start box's example text clears 4.5${dark ? ", and the box steps off the page" : ""}`, () => {
     assert.ok(EXAMPLE, "the start box's example takes no palette token");
     const box = dark ? boxFill(scenario) : colour(scenario, "surface");
-    const example = contrast(colour(scenario, EXAMPLE), box);
+    const example = contrast(exampleOn(scenario, colour(scenario, "surface")), box);
     assert.ok(example >= AA, `example ${example.toFixed(2)}`);
     if (!dark) return;
     const step = contrast(box, colour(scenario, "canvas")), edge = contrast(boxEdge(scenario), box);

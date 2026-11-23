@@ -78,7 +78,7 @@ ${value}`
   return out
 }
 
-const ALLOWED = new Set(['ink', 'body', 'muted', 'faint', 'canvas', 'surface', 'raised', 'overlay', 'line', 'outline', 'hover'])
+const ALLOWED = new Set(['ink', 'body', 'muted', 'faint', 'canvas', 'surface', 'raised', 'overlay', 'line', 'card-edge', 'outline', 'hover'])
 const LABEL_MARKER = 'data-label'
 const LABEL_COLOURS = ['result-green', 'result-red']
 const ON_LABEL = new Set([...ALLOWED, ...LABEL_COLOURS])

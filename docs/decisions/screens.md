@@ -13,11 +13,35 @@ way and nobody re-argues it from taste.
 - Every page title sits at one spot, left-aligned; every move between pages slides; every wait shows one ring and a line.
 - A focus ring shows only for the keyboard; a clicked text box takes its accent edge, the start box nothing.
 - The lookup has one layout, the result on the right with its chat behind a button and an Expand; outlines draw like map tools do, with a quiet guide (plan 10).
+- Every dropdown has one look in the palette's colours; a phone keeps its own picker.
+- Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab, and the radius box steps.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
 belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Conventions*.
 
 ---
+
+## Every card wears the lookup box's edge
+
+**Decision.** Every card and tile (the shared `TILE`, `FOLD` and `STEP`, the reading pane `PANE`, and the My plots list) wears the lookup start box's edge: a one-pixel line in `--color-card-edge` and the card shadow. In light mode the edge is the palette's line and the shadow shows; in dark mode the shadow is off and the edge is the line a step brighter, as the start box's was. `ui.ts` `CARD_EDGE` and `globals.css` `--color-card-edge` are the one place for it, and `scripts/lookup-box-browser.mjs` measures it in all four palettes, light and dark.
+
+**Changed in the same round (owner, 2026-11-23).** The start box's example is only an example, so it sits lighter, and Tab in the empty start box puts it in, so a visitor can try the app at once; a note with a drawn Tab key says so, where there is a keyboard. A second Tab moves on, and beside a result the strip's box takes Tab as any box does. The radius box has up and down buttons inside its edge, which step ten metres, never to zero or past the largest circle; the arrow keys do the same.
+
+**Why.** Suhas liked the start box's edge and asked for it on every tile, and asked for the example to read as an example a visitor can try with one key (2026-11-23).
+
+**What it cost.** The example can go only about a tenth lighter before it drops under WCAG's 4.5 to 1 for text, which the app has held since review PR38-3; going further is the owner's call. Tab does something new in one place, the empty start box, once. Tiles inside a pane carry a shadow on the raised layer, a little heavier than before. ([PR #47](https://github.com/palasuhas/eudr-plot-evidence/pull/47))
+
+---
+
+## Every dropdown has one look
+
+**Decision.** Every `<select>` takes the field's box (`FIELD`) and one shared block in `globals.css`: the app's chevron, the shape of the fold's chevron, in the muted ink, in every browser. Where the browser lets a page draw the open list (Chrome and Edge from 135) and the pointer is a mouse, the list is a floating layer: the card surface, the floating rim and shadow, a hover wash, and the chosen row in the one look of a chosen thing (next layer up, medium weight). Elsewhere the browser draws the list, its rows in the palette's colours, its highlight the system's. A phone keeps its own picker. The chat's model menu may be a compact, borderless variant of the box, never of the chevron or the list. `scripts/dropdowns.test.mjs` holds every dropdown to this.
+
+**Changed in the same round (owner, 2026-11-23).** A plot's result has no model menu beside "Sum up in words"; the default model answers there, and the file check's menus stay. The save line under a result is centred, and the space under it matches the space beside the text. The line under the lookup's boxes, such as "A circle of 600 metres around …", has room above and below it, and the map is a little shorter for it; Draw on map keeps one line of room there, so a refused drawing's line moves nothing (owner, 2026-11-23, review PR47-R2).
+
+**Why.** Suhas found the plot chat's model menu opening as the browser's default list, a bright system-blue row in a grey box with a large arrow, and asked for the dropdowns to be fixed across the app (2026-11-23). CSS alone reaches the closed box everywhere and the open list in Chrome and Edge, so no custom menu was built: the native one keeps its keyboard, screen reader and phone behaviour for free. The menu beside the summary, the save line and the cramped line above the map came from the owner's screenshots the same day.
+
+**What it cost.** In Firefox, Safari and older Chrome the open list's highlight stays the system's colour. Phones keep their own pickers, which do not follow the palette: the owner chose them for their familiar, large, accessible controls, on the condition that the closed box still looks as the app does (2026-11-23, review PR47-R3). It does, in light and dark, and its words are 16 pixels under a finger so an iPhone does not zoom the page. The map is about 14 pixels shorter on a desktop. ([PR #47](https://github.com/palasuhas/eudr-plot-evidence/pull/47))
 
 ## The lookup's panes, drawing and guide
 

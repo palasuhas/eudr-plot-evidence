@@ -53,7 +53,7 @@ import { AI_ASKING, CHAT_CLOSE, CHAT_EXPLAIN, CHAT_SUGGESTIONS, CHAT_TITLE, CHAT
 import { useAccount } from "./Account";
 import { ModelOptions } from "./AiText";
 import { ChatIcon, CloseIcon, GlyphButton } from "./icons";
-import { ERROR, LINK, OUTLINE } from "./ui";
+import { ERROR, FIELD, LINK, OUTLINE } from "./ui";
 import { Busy } from "./Waiting";
 import styles from "./PlotChat.module.css";
 
@@ -144,7 +144,7 @@ export function PlotChat({ answer, host, panelHost }: { answer: PlotAnswer; host
         <ChatIcon />
         <h2 id={heading}>{CHAT_TITLE}</h2>
         {answer.plot.name && <span className={styles.plotName} title={answer.plot.name}>{answer.plot.name}</span>}
-        {account && <select className={styles.model} aria-label="Plot chat AI model" value={model} disabled={busy} onChange={event => setModel(event.target.value)}>
+        {account && <select className={`${FIELD} ${styles.model}`} aria-label="Plot chat AI model" value={model} disabled={busy} onChange={event => setModel(event.target.value)}>
           <ModelOptions />
         </select>}
         <span className={styles.close}>

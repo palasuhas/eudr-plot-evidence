@@ -50,7 +50,8 @@
   background: var(--color-raised); color: var(--color-body);
   padding: .08rem .38rem; border-radius: var(--radius-tip); font-size: var(--text-12);
 }
-.model { margin-inline-start: auto; min-height: 1.75rem; color: var(--color-body); background: var(--color-surface); }
+/* The model menu: FIELD's box and the shared dropdown look (globals.css), at the header's height and its own width. */
+.model { margin-inline-start: auto; width: auto; min-height: 1.75rem; }
 .history, .empty { min-height: 0; padding: .6rem .85rem; overflow: auto; overscroll-behavior: contain; }
 .history { flex: 1 1 12rem; scrollbar-width: thin; }
 .empty { flex: 1 1 auto; color: var(--color-muted); }

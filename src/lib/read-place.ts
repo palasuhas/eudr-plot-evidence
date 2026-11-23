@@ -18,6 +18,8 @@
  *   - A GeoJSON file goes on as it is; a GeoJSON point becomes a single location.
  *   - A word it does not know stops the reading, so "9.9 south of the river" is never read as a
  *     bare 9.9.
+ *   - The radius box's up and down buttons step it by ten metres, never to zero or past the
+ *     largest circle the server takes (owner, 2026-11-23).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -38,9 +40,24 @@
  * → ../components/PlotLookup.tsx, ./geometry.ts
  * → ../../scripts/read-place.test.mjs
  */
+import { MAX_RADIUS_METRES } from './geometry'
 
 /** The most text "Read with AI" sends, in characters; ./ai.ts refuses more. */
 export const LOCATE_TEXT_LIMIT = 6000
+
+/** The radius buttons' and arrow keys' step, in metres. */
+export const RADIUS_STEP = 10
+
+/** The radius one step up or down from what is typed, on the step's grid, from one step to the
+ *  largest the server takes. Text that is not a number above zero counts as nothing typed. */
+export function steppedRadius(typed: string, direction: 1 | -1): string {
+  const now = Number(typed.trim())
+  const from = typed.trim() && Number.isFinite(now) && now > 0 ? now : 0
+  const next = direction > 0
+    ? Math.floor(from / RADIUS_STEP) * RADIUS_STEP + RADIUS_STEP
+    : Math.ceil(from / RADIUS_STEP) * RADIUS_STEP - RADIUS_STEP
+  return String(Math.min(MAX_RADIUS_METRES, Math.max(RADIUS_STEP, next)))
+}
 
 /** Latitude first, as people write a coordinate. GeoJSON's order is the other way round. */
 export type Pair = [latitude: number, longitude: number]

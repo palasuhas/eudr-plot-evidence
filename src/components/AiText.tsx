@@ -4,7 +4,8 @@
  *
  *   One button that asks Deforest Lens's AI to put something code already found into plain words, and the
  *   place its answer appears, always labelled AI-generated with the name of the model that wrote
- *   it. Beside the button, a small menu lets the person pick which AI model answers. Signed out,
+ *   it. Beside the button, a small menu lets the person pick which AI model answers, except on a
+ *   plot's result, where the default model answers (owner, 2026-11-23). Signed out,
  *   the button says it needs an account instead. If the AI fails, only this line says so; the rest
  *   of the card stays as it was.
  *
@@ -50,16 +51,18 @@ export function ModelOptions() {
   ));
 }
 
-export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
+export function AiText<Answer>({ job, input, label, onAnswer, filled, menu = true }: {
   job: string;
   input: unknown;
   label: string;
   /* For a job whose answer fills something in, rather than being read: shown as `filled`. */
   onAnswer?: (answer: Answer) => void;
   filled?: string;
+  /* False on a plot's result: no model menu, the default model answers (owner, 2026-11-23). */
+  menu?: boolean;
 }) {
   const account = useAccount();
-  const menu = useId();
+  const menuId = useId();
   const [model, setModel] = useState<string>(MODELS[0].id);
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState<string | null>(null);
@@ -100,11 +103,11 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
           </button>
           {/* The label and its menu wrap as one, so a phone never leaves the label behind. FIELD
             * fills its box; the inner span gives the box a width the longest name fits in. */}
-          <span className="flex items-center gap-2">
-          <label htmlFor={menu} className="text-12 text-muted">{AI_MODEL_PICK}</label>
+          {menu && <span className="flex items-center gap-2">
+          <label htmlFor={menuId} className="text-12 text-muted">{AI_MODEL_PICK}</label>
           <span className="w-52">
             <select
-              id={menu}
+              id={menuId}
               name={`ai-model-${job}`}
               value={model}
               disabled={busy}
@@ -114,7 +117,7 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
               <ModelOptions />
             </select>
           </span>
-          </span>
+          </span>}
         </div>
       )}
       {text !== null && (

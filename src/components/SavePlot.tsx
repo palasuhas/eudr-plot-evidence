@@ -12,6 +12,8 @@
  *   - Saving looks the plot up once more on the server and keeps that result; the page then shows
  *     the result that was kept, with a link to it under My plots.
  *   - Signed out: "Sign in to save this plot, look it up again later, or have it summed up in words."
+ *   - The sign-in line, the saved line and the note under the name box are centred under the
+ *     result (owner, 2026-11-23).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -43,14 +45,14 @@ export function SavePlot({ place, name, onSaved }: { place: Record<string, unkno
 
   if (!account) {
     return (
-      <p data-save-plot="signed-out" className="text-13 text-body print:hidden">
+      <p data-save-plot="signed-out" className="text-center text-13 text-body print:hidden">
         <MoveLink href="/sign-in" className={LINK}>Sign in</MoveLink> {SIGN_IN_TO_SAVE}
       </p>
     );
   }
   if (saved) {
     return (
-      <p data-save-plot="saved" role="status" ref={savedLine} tabIndex={-1} className="text-13 text-body print:hidden">
+      <p data-save-plot="saved" role="status" ref={savedLine} tabIndex={-1} className="text-center text-13 text-body print:hidden">
         {savedAs(saved.name)}{" "}
         <MoveLink href={`/plots/${saved.plotId}`} className={LINK}>{MY_PLOTS}</MoveLink>
       </p>
@@ -78,7 +80,7 @@ export function SavePlot({ place, name, onSaved }: { place: Record<string, unkno
           <Busy since={busy} idle={SAVE_PLOT} busy={SAVING} />
         </button>
       </div>
-      <p className="text-12 text-muted">{SAVE_NOTE}</p>
+      <p className="text-center text-12 text-muted">{SAVE_NOTE}</p>
       {error && <p role="alert" className={ERROR}>{error}</p>}
     </form>
   );

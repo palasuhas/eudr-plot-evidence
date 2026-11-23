@@ -48,7 +48,7 @@ export function PlotTable({ plots }: { plots: PlotSummary[] }) {
         {SEARCH_PLOTS}
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} className={`${FIELD} w-full`} data-plot-search />
       </label>
-      <div tabIndex={0} role="region" aria-label={MY_PLOTS} className={`${FRAME} rounded-panel border border-line bg-surface md:max-h-none md:min-h-0`}>
+      <div tabIndex={0} role="region" aria-label={MY_PLOTS} className={`${FRAME} rounded-panel border border-line bg-surface shadow-(--shadow-card) md:max-h-none md:min-h-0`}>
         <table className={TABLE} data-plots={plots.length}>
           <thead className="sticky top-0 bg-raised">
             <tr className={TABLE_HEAD}>

@@ -18,6 +18,7 @@
   --row: var(--control-primary);
   --inset: clamp(1.25rem, 2.2vw, 2.5rem);
   --map-inset: clamp(1rem, 1.5vw, 1.75rem);
+  --status-pad: .45rem;
   background: var(--color-canvas);
   align-content: start;
 }
@@ -142,7 +143,13 @@
 }
 .workspace [data-look-up]:disabled { background-color: var(--color-overlay); }
 .workspace :global(.area-status)[role="alert"] { padding-inline: var(--inset); }
-.statusSpace { min-height: 1.45rem; }
+/* One line of words and its room above and below, so the line under the boxes never touches the
+ * map, and appearing moves nothing (owner, 2026-11-23: the map is cropped for it). */
+.statusSpace { min-height: calc(1.45rem + 2 * var(--status-pad)); }
+/* Drawing reads nothing from a box, and its count sits above the map in a row of its own, so the
+ * room is one line with no padding: enough that a refused drawing's line moves nothing (owner,
+ * 2026-11-23, review PR47-R2). */
+main.workspace:has(.drawStrip:not([hidden])) .statusSpace { min-height: 1.45rem; }
 
 /* The map is its own rounded frame; under Draw on map the drawing bar is a plain row above it and
  * the drawing's one button a plain row below it. */
@@ -182,7 +189,9 @@
  * always kept, so nothing shifts when the result outgrows the pane (LP-4), and sits thin and
  * inset from the pane's edge and rounded corner, clear of the boxes (LP-2) (plan 10, task 11). */
 .resultCard > [data-pane-scroll] {
-  padding-inline: 1rem .7rem; margin: 0 .3rem .5rem 0;
+  /* Its foot as deep as its side, padding and margin together, so the space under the save line
+   * matches the space beside the text (owner, 2026-11-23). */
+  padding-inline: 1rem .7rem; padding-block-end: .5rem; margin: 0 .3rem .5rem 0;
   scrollbar-gutter: stable; scrollbar-width: thin;
 }
 /* The chat opened under the result (owner, plan 10, P10D-6): the result about 55, the chat about
@@ -366,7 +375,7 @@ main.workspace {
 .workspace .map { min-height: 0; }
 
 @media (width >= 1024px) {
-  .statusSpace { min-height: calc(1.45rem - 3px); }
+  .statusSpace { min-height: calc(1.45rem - 3px + 2 * var(--status-pad)); }
   .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -562,13 +571,14 @@ main.workspace {
 
 /* The text in the lookup's boxes is Odyss's (owner, 2026-11-21): the page's own typeface, and a
  * soft grey example standing in for the box's name, which is kept for screen readers only. */
-.workspace .intake > label > span {
+.workspace .intake > label > span:first-child {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 .workspace .intake :is(textarea, input)::placeholder { color: var(--color-muted); opacity: 1; }
 
 /* What was read from the box, under it: a line, and the AI's offer where code could not read. */
-.reading { display: flex; flex-direction: column; gap: .4rem; min-width: 0; padding-inline: var(--inset); }
+.reading { display: flex; flex-direction: column; gap: .4rem; min-width: 0; padding: var(--status-pad) var(--inset); }
+.reading:empty { padding-block: 0; }
 @media (width >= 64rem) {
   .reading { padding-inline: var(--map-inset); }
 }
@@ -628,8 +638,9 @@ main.workspace[data-start] {
   /* In dark mode the box stands a step off the page and its edge a step brighter, as Odyss's
    * does: about 1.2 to 1 for the fill (Odyss's is 1.15) and 2 to 1 for the edge against it
    * (owner, 2026-11-21). Mixed from each palette's own card and line, so every palette follows;
-   * scripts/contrast.test.mjs holds both (review PR38-10). */
-  border: 1px solid light-dark(var(--color-line), color-mix(in srgb, var(--color-line), white 8%));
+   * scripts/contrast.test.mjs holds both (review PR38-10). The edge is every card's and tile's
+   * since (owner, 2026-11-23): globals.css `--color-card-edge`, ui.ts CARD_EDGE. */
+  border: 1px solid var(--color-card-edge);
   border-radius: 1.1rem;
   background: light-dark(var(--color-surface), color-mix(in srgb, var(--color-surface), white 2%));
   box-shadow: var(--shadow-card);
@@ -656,13 +667,44 @@ main.workspace[data-start] {
    * than the table figures set on the whole page (owner, 2026-11-21). */
   color: var(--color-body); font-variant-numeric: normal;
 }
-/* The example sits back: smaller, in the faint tier, which clears WCAG's 4.5 to 1 for text on
- * every palette (owner, 2026-11-21, review PR38-3, raising Odyss's 3 to 1). */
+/* The example sits back, being only an example: smaller, and the faint tier mixed toward the box,
+ * as light as WCAG's 4.5 to 1 for text allows on every palette (owner, 2026-11-21, review PR38-3;
+ * lighter, owner, 2026-11-23). scripts/contrast.test.mjs reads the mix and holds the 4.5. */
 .workspace[data-start] form.intake > label textarea::placeholder {
   font-size: var(--text-13);
-  color: var(--color-faint);
+  color: color-mix(in srgb, var(--color-faint), var(--color-surface) 10%);
 }
-.workspace[data-start] .intake > .radius { flex: 0 1 13rem; }
+.workspace[data-start] .intake > .radius { flex: 0 1 15.5rem; }
+
+/* The radius box's up and down buttons, at the end of its row inside the box, in the glyph buttons'
+ * quiet grey with their hover step (owner, 2026-11-23). Side by side, so each is big enough to hit;
+ * two stacked halves of the box would be twelve pixels tall. The box is the label (the strip's
+ * fields above), so they are its last items. */
+.steps { display: flex; gap: 2px; margin-inline-end: -.35rem; }
+.steps button {
+  display: grid; place-items: center; width: 1.6rem; height: calc(var(--row) - 8px);
+  border-radius: calc(var(--radius-control) - 3px); color: var(--color-muted); cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.steps button:hover { background: var(--color-hover); color: var(--color-ink); }
+.steps button:active { background: var(--color-overlay); }
+
+/* Beside the empty start box: a drawn Tab key and what it does. Only where a keyboard is likely,
+ * and only on the start page, where Tab fills the box (owner, 2026-11-23). */
+.tabNote { display: none; }
+@media (pointer: fine) {
+  .workspace[data-start] .intake > .tabNote {
+    display: flex; align-items: center; gap: .4rem; margin: 0;
+    font-size: var(--text-12); color: var(--color-muted);
+  }
+}
+.tabNote kbd {
+  display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .4rem;
+  border: 1px solid var(--color-line); border-bottom-width: 2px; border-radius: var(--radius-tip);
+  background: var(--color-raised); color: var(--color-body);
+  font: inherit; font-weight: 600;
+}
+.tabNote kbd [data-glyph] { width: .85rem; height: .85rem; }
 /* "Look up" keeps the primary action's own height here, 36 pixels, under a finger too (plan 10, task 13). */
 .workspace[data-start] .intake > div:has(> [data-look-up]) { margin-left: auto; }
 /* The line under the box starts where the text inside it does: the card's padding and the

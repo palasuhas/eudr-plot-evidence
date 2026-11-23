@@ -11,7 +11,9 @@ without loosening any rule the AI already keeps.
 
 **Summary.**
 
-- **The person picks** (owner, P8D-2). Each AI button gets a small menu of models. The answer says
+- **The person picks** (owner, P8D-2). Each AI button gets a small menu of models, except a
+  plot's "Sum up in words", which asks the default (owner, 2026-11-23, see
+  [`screens.md`](../../decisions/screens.md)). The answer says
   which model wrote it, on screen and on the printed evidence sheet.
 - **Cheap and good enough, not the most advanced** (owner, P8D-1). A model joins the menu only after
   it has been tried live on all three jobs and kept to Deforest Lens's rules: no digit, no number word, no

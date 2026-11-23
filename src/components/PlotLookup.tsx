@@ -19,6 +19,9 @@
  *     points at the coordinates; code keeps a number only if it is written in the text, and the
  *     person sees what was read before looking it up.
  *   - The map is not on the start page. It comes with a result, or with Draw on map.
+ *   - On the start page an empty box shows its example lightly, and Tab puts the example in so a
+ *     visitor can try the app; a note with a Tab key says so, where there is a keyboard. The radius
+ *     box steps ten metres with its up and down buttons or the arrow keys (owner, 2026-11-23).
  *   - A file with several plots shows them as a list; picking one looks that plot up.
  *   - A single location is zoomed to and pinned on the map, and its result holds the pane
  *     (review SPOT-1).
@@ -54,13 +57,13 @@
  * → ../lib/lookup.ts, ../lib/read-place.ts, ../lib/wording.ts, ./SatellitePictures.tsx
  */
 import { BARE, CHOSEN, ERROR, FIELD, FILLED, GREY_SM, LABEL, LINK, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
-import { ChartIcon, CircleIcon, EraserIcon, FinishIcon, OutlineIcon, PanIcon, PointerIcon, TreeIcon, UndoIcon } from "@/components/icons";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { ChartIcon, CircleIcon, EraserIcon, FinishIcon, OutlineIcon, PanIcon, PointerIcon, TabIcon, TreeIcon, UndoIcon } from "@/components/icons";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Tooltip } from "@/components/Tooltip";
 import { Note } from "@/components/Note";
 import { LookUp, ResultPane, useWorkspace, type Way } from "@/components/Workspace";
 import { SpotResult } from "@/components/SpotResult";
-import { BINARY_FILE, LOCATE_TEXT_LIMIT, placeIn, readPlace, type Pair } from "@/lib/read-place";
+import { BINARY_FILE, LOCATE_TEXT_LIMIT, RADIUS_STEP, placeIn, readPlace, steppedRadius, type Pair } from "@/lib/read-place";
 import { MODES, type BoundaryEditor, type Drawn, type Mode } from "@/components/PlotMap";
 import dynamic from "next/dynamic";
 import { useWaiting } from "@/components/Waiting";
@@ -102,6 +105,9 @@ import {
   plotArea,
   plotSize,
   FINISH_BOUNDARY,
+  TAB_TO_TRY,
+  radiusDown,
+  radiusUp,
 } from "@/lib/wording";
 
 /* MapLibre needs `window`, so the map is never rendered on the server. */
@@ -202,7 +208,7 @@ export function PlotResult({ answer, place, head, actions }: { answer: PlotAnswe
       {/* Code's categories only: no coordinate, area, share or year leaves for the AI (task 18).
         * Keyed by the lookup's time, so the saved result's new lookup clears a summary of the
         * first one, while the save line keeps its "Saved" (RVF-W6). */}
-      <AiText key={answer.at} job="summary" input={plotCategories(answer)} label={SUM_UP} />
+      <AiText key={answer.at} job="summary" input={plotCategories(answer)} label={SUM_UP} menu={false} />
       <SatellitePictures place={place} />
       {actions}
       <PrintSheet target={sheet} />
@@ -230,6 +236,12 @@ const FILE_BYTES = 4 * 1024 * 1024;
 const PLACEHOLDER = {
   coordinates: "e.g. -9.9, -63.0\nor the corners of a plot, one on each line:\n-9.900, -63.000\n-9.900, -62.991\n-9.909, -62.991",
   file: 'Drop a file here, or paste what it holds\n\n{"type": "Polygon", "coordinates": [[[-63.0, -9.9], ...]]}',
+};
+/* What Tab puts in an empty box on the start page, so a visitor can try the app at once (owner,
+ * 2026-11-23): the placeholder's own plot, whole, as text code reads. */
+const EXAMPLE = {
+  coordinates: "-9.900, -63.000\n-9.900, -62.991\n-9.909, -62.991",
+  file: '{"type": "Polygon", "coordinates": [[[-63.0, -9.9], [-62.991, -9.9], [-62.991, -9.909], [-63.0, -9.9]]]}',
 };
 
 export function PlotLookup() {
@@ -269,6 +281,9 @@ export function PlotLookup() {
 
   const typed = way !== "draw";
   const text = typed ? texts[way] : "";
+  /* An empty box on the start page offers its example to Tab (owner, 2026-11-23). */
+  const tryable = start && typed && !text;
+  const tabNote = useId();
   const boxRadius = way === "coordinates" ? radius : "";
   const swap = swapped === text;
   const code = useMemo(() => readPlace(text, boxRadius, swap), [text, boxRadius, swap]);
@@ -430,6 +445,13 @@ export function PlotLookup() {
             name={way === "file" ? "geojson" : "coordinates"}
             value={text}
             onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              /* Tab in the empty start box puts the example in, once; a second Tab moves on. */
+              if (!tryable || e.key !== "Tab" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+              e.preventDefault();
+              setText(EXAMPLE[way]);
+            }}
+            aria-describedby={tryable ? tabNote : undefined}
             rows={1}
             spellCheck={false}
             placeholder={typed ? PLACEHOLDER[way] : undefined}
@@ -439,8 +461,28 @@ export function PlotLookup() {
         {way === "coordinates" && (
           <label className={`${LABEL} ${styles.radius}`}>
             <span>Radius, metres</span>
-            <input name="radius" inputMode="decimal" autoComplete="off" value={radius} onChange={(e) => setRadius(e.target.value)} placeholder="Radius in metres (optional)" className={FIELD} />
+            <input name="radius" inputMode="decimal" autoComplete="off" value={radius} onChange={(e) => setRadius(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+                  e.preventDefault();
+                  setRadius(steppedRadius(radius, e.key === "ArrowUp" ? 1 : -1));
+                }}
+                placeholder="Radius in metres (optional)" className={FIELD} />
+            {/* Out of the Tab order: the arrow keys step the box itself, as a number box's do. */}
+            <span className={styles.steps}>
+                <button type="button" tabIndex={-1} aria-label={radiusUp(RADIUS_STEP)} data-radius-step="up" onClick={() => setRadius(steppedRadius(radius, 1))}>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
+                </button>
+                <button type="button" tabIndex={-1} aria-label={radiusDown(RADIUS_STEP)} data-radius-step="down" onClick={() => setRadius(steppedRadius(radius, -1))}>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </button>
+            </span>
           </label>
+        )}
+        {tryable && (
+          <p id={tabNote} data-tab-note className={styles.tabNote}>
+            <kbd><TabIcon /> Tab</kbd> {TAB_TO_TRY}
+          </p>
         )}
         {/* The app's grey button over the browser's own file input, as on the file check, rather
           * than the browser's unstyled control and its "No file chosen". */}
