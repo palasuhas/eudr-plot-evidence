@@ -21,9 +21,9 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 4 | Drawing bar without its panel | done, not merged into main (on plan/lookup-fit) | clicks in the gaps |
 | 5 | Input row beside a result | done, not merged into main (on plan/lookup-fit) | owner's yes on the file layout |
 | 6 | Window titles in the corner row | done, not merged into main (on plan/lookup-fit) | saved plot's pane |
-| 7 | One row of result actions | blocked by 6 | — |
-| 8 | Result fits at 1366×768 | blocked by 6, 7 | — |
-| 9 | Scroll to pictures or summary | blocked by 7 | — |
+| 7 | One row of result actions | done, not merged into main (on plan/lookup-fit) | real AI; four stale checks |
+| 8 | Result fits at 1366×768 | done, not merged into main (on plan/lookup-fit) | 1280×720 still scrolls |
+| 9 | Scroll to pictures or summary | done, not merged into main (on plan/lookup-fit) | phone sheet |
 | 10 | Review and deliver | blocked by 1–9, 11 | — |
 | 11 | Start page nearer the middle | done, not merged into main (on plan/lookup-fit) | real screens |
 
@@ -103,6 +103,96 @@ computer" to light, since headless Chrome on this laptop takes the system's dark
 existing light-mode steps failed on the unchanged script too. All its steps and
 `lookup-start-browser` pass on a fresh production build. Not verified: the owner has not yet said yes
 to the file layout (screenshot to be shown); real browsers; a box with very long lines of coordinates.
+
+**Two follow-ups the owner asked for the same day, after the merge:** the radius is as wide as Swap
+and Look up together (its own width no longer sets the column, which is at least 10.75rem, the two
+buttons' width, so it holds while Swap is not offered); and under File upload, Choose file stands
+over Look up in the right column, the two one width. `lookup-box-browser` checks both and passes on a
+fresh production build. Seen, not changed: at that width the radius's grey example reads "Radius in
+metre", cut off.
+
+### Task 6: Window titles in the corner row
+
+Claude, 2026-11-23. `PaneBody` (`src/components/Workspace.tsx`) takes a `title` and draws it as the
+window's `h2` at the left of its button row, centred on the buttons' line, as the chat's header
+does. The plot result says "Plot evidence", a spot's result "Result", a saved plot's pane "Saved
+plot", and the phone's sheets the same; the minimised card's own title span is gone, since the
+title is always there; "Plot evidence" is no longer repeated at the top of the result's body
+(`PlotLookup.tsx`), and its dead style went with it. Checked on a fresh production build:
+`chat-button-browser` (the title on the buttons' line, minimised and restored, not repeated in the
+body, and on the phone's sheet) and `lookup-start-browser` (a spot's window says "Result"), all
+steps green; a screenshot at 1440 looked at. Not verified: the saved plot's pane in a browser (it
+needs a signed-in account; the change there is one prop); real browsers and screen readers. This
+note was lost when task 6 merged, by a slip in the edit that wrote task 5's note (it replaced task
+11's heading), and was written again on task 7's branch.
+
+### Task 7: One row of result actions
+
+Claude, 2026-11-23. Two answers from the owner first, in the question panel: the first summary uses
+the default model, and the chat's menu sets it after that (since the chat, the only menu, now waits
+for a summary); and when a summary fails or the day's AI use is spent, the chat's own button shows
+beside the retry. The result's footer is one row: Satellite pictures (the main button, picture
+glyph and word), Summarise (a second button, a new sparkles glyph and word; Chat more with the chat
+glyph once a summary is in), then Print and Save as glyphs in the second button's look
+(`OUTLINE_ICON` in `ui.ts`, a `look` on `GlyphButton`). The result keeps the pictures and puts
+their button and Print in the row through a slot (`utilitiesHost`, `actionsSlot` in
+`PlotConversation.tsx` and `PlotLookup.tsx`); CSS orders the row. In a result narrower than 25rem
+Satellite pictures keeps only its glyph, its words still read aloud, so the row keeps one line;
+without it the chat check found the result fell to 42% of the column at 1024×600. Wordings
+shortened for one row: "Satellite pictures", "Fetching…", "Chat more", "Retry summary". The decision
+is in `screens.md`, naming the reversal of the PR #50 review's M2. Checks, all on fresh production
+builds: `result-actions-browser` rewritten (order, looks and one line at 1366; no chat before a
+summary signed out and in; a failed first summary with the default model offers the retry and the
+chat; the picked model used next) and `chat-button-browser` reworked to sign in and summarise, both
+on the development database with throwaway accounts, both green; `splitters`, `focus-ring`,
+`evidence-sheet` and `pane-shots` green after their selectors moved; a new `signInForChat` and
+`openChat` in `dev-account.mjs` for checks that open the chat. 345 automated checks, lint and the
+type check pass. Not verified: a real AI provider (fixtures only); signed-in Explain against a live
+model. **Stale before this plan, named and not fixed:** `expand-browser` and `plot-pane-browser` pass
+their chat and pictures steps, then stop at a drawing-tools step that still looks for the tools in
+the strip above the map, which plan 11 took them out of; `lookup-views-browser` still expects a
+signed-out Save line and a guest chat, and `panes-motion-browser` a closed-chat marker, neither of
+which exists. The Sources and method page still says the model menu sits beside Summarise, stale
+since PR #52.
+
+### Task 8: Result fits at 1366×768
+
+Claude, 2026-11-23. Measured first, on a production build with tasks 6 and 7 in: with five years of
+loss, the plot result no longer scrolled at 1366×768, 1440×900, 1536×864 or 1920×1080, since the
+title and the actions had left its body; at 1280×720, below the owner's size, it scrolls by 15
+pixels. So nothing had to go to make it fit, and the cuts are point 10's alone. The owner chose, in
+the question panel, from a list of what each line repeats: Hansen's first sentence goes ("Tree
+cover the map shows lost inside the plot in each year since 2021, in hectares."), since the
+table's title says it; its second sentence stays, its "It" now "The map" so it stands alone; and a
+spot's "The map labels this spot Forest." goes, since its label says it (a missing value is still
+explained). Kept, as the owner chose: the JRC sentence, the table's column name and the i buttons'
+first lines. `lookup-box-browser` (signed out) and `result-actions-browser` (signed in) each check
+that the body does not scroll at 1366×768 and 1440×900; both pass on a fresh production build, as
+do `lookup-start-browser`, 345 automated checks and lint. `lookup-browser`, which reads live maps,
+now expects a spot's label instead of the cut line; not run. Not verified: a saved plot's page
+(its body has the same result; not measured); real screens.
+
+### Task 9: Scroll to pictures or summary
+
+Claude, 2026-11-23. A new `useReveal` in `src/components/Waiting.tsx` scrolls an element into view
+when what a wait was for arrives, gliding, or jumping under reduced motion; it does nothing when the
+element is already there as the page mounts, so coming back to the lookup moves nothing. Satellite
+pictures uses it for the pictures (or the reason there are none), keyed so a second press with the
+pictures showing leaves the result where the person put it; the summary uses it for its words (or
+its error). `result-actions-browser`, signed in on the development database, checks: at 1366×768 the
+summary scrolls into view as it arrives; the pictures do too, and the scroll puts no focus in them;
+a second press does not scroll; under reduced motion the pictures are in view at once. It passes on
+a fresh production build, with `chat-button-browser` again, 345 automated checks and lint. **Changed
+from the plan's done line:** it said the keyboard stays on the pressed button; it does not, but not
+because of the scroll: the button is switched off while it waits, as every waiting button in the
+app is, and the browser lets go of a switched-off button. Named, not changed. Two waits were added
+to the check, each a person's own pace: for the page's slide back from another page to end before
+pressing, and for the first glide to end before the second press. A run stopped by hand while
+debugging may have left one throwaway `results-…@example.invalid` account on the development
+database. Not verified: the phone's sheet; real browsers; the check failing without the change (not
+run; at 1366×768 the summary and pictures land below the fold, which the wait would refuse).
+
+### Task 11: Start page nearer the middle
 
 Added 2026-11-23 at the owner's word, while task 3 was being built: "keep the components in the
 start page a bit more centered by default". Claude, the same day. The start page's top room grows
