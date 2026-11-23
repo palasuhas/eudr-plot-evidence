@@ -18,17 +18,21 @@
  *   - Back, twice over: within the app after "Sign out", and across a full page load (the browser's
  *     own back-forward cache). Each time, the plot's name is looked for on the page Back shows,
  *     beside the same page showing it while signed in: the control.
- *   - Fails on any script error or refused script on the pages it opens.
+ *   - Fails on any script error or refused script on the pages it opens, and refuses to start
+ *     unless .env.local points at the development branch (./dev-account.mjs).
+ *   - Saving goes through plan 11's naming window, opened by the save icon.
  *
- * → ./saved-plots-browser.mjs, ./shoot.mjs, ./sign-in-path.test.mjs
+ * → ./saved-plots-browser.mjs, ./shoot.mjs, ./dev-account.mjs, ./sign-in-path.test.mjs
  * → ../src/components/Rail.tsx, ../src/app/sign-in/page.tsx, ../src/lib/sign-in-path.ts
  */
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import pg from 'pg'
-import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS, CODE_READ } from './shoot.mjs'
+import { requireDevelopmentDatabase } from './dev-account.mjs'
 
-process.env.BETTER_AUTH_SECRET ||= randomBytes(32).toString('base64')
+/* Signs up and saves on the database in .env.local, so only ever the development branch. */
+requireDevelopmentDatabase()
 const PORTS = { server: 3181, chrome: 9381 }
 const email = `back-${randomUUID()}@example.invalid`
 const password = randomBytes(18).toString('base64')
@@ -39,7 +43,8 @@ const SHOWS_PLOT = `document.body.innerText.includes(${JSON.stringify(NAME)})`
 const fill = (selector) => `(() => { const f = document.querySelector(${JSON.stringify(selector)});
   f.email.value = ${JSON.stringify(email)}; f.password.value = ${JSON.stringify(password)};
   f.querySelector('button[type=submit]').click() })()`
-const signOut = '[...document.querySelectorAll("[data-rail] [data-account] button")].find(b => b.textContent.trim() === "Sign out").click()'
+/* By its name: its words also hold the hidden "Signing out…" line, and a folded rail shows only its glyph. */
+const signOut = `document.querySelector('[data-rail] [data-account] button[aria-label="Sign out"]').click()`
 const settle = () => new Promise((r) => setTimeout(r, 1500))
 
 try {
@@ -50,17 +55,23 @@ try {
       await page.go(`${origin}/sign-up`)
       await page.run(fill('[data-account-form]'))
       await page.wait(signedInAs(email))
-      // A circle is one coordinate and a radius in the Coordinates box; "Look up" works once the page has read them.
+      // A circle is one coordinate and a radius in the Coordinates box; "Look up" works once code has
+      // read them (plan 11 took away the reading line under the box).
       await page.run(`(() => {
         const set = (name, value) => { const box = document.querySelector('form[data-intake] [name=' + name + ']'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
         set('coordinates', '-9.9, -63.0'); set('radius', '300')
       })()`)
-      await page.wait(`document.querySelector('[data-reading=read]')`)
+      await page.wait(CODE_READ)
       await page.run(`document.querySelector('form[data-intake] button[type=submit]').click()`)
-      await page.wait('!!document.querySelector("[data-save-plot=form]")', { timeout: 60_000 })
-      await page.run(`(() => { const f = document.querySelector('[data-save-plot=form]');
-        f.querySelector('input[name=plot-name]').value = ${JSON.stringify(NAME)};
-        f.querySelector('button[type=submit]').click() })()`)
+      // Since plan 11 the save icon opens a window that asks for the plot's name.
+      await page.wait('!!document.querySelector("[data-save-plot=open]")', { timeout: 60_000 })
+      await page.run('document.querySelector("[data-save-plot=open]").click()')
+      await page.wait('!!document.querySelector("[data-save-dialog]:modal")')
+      await page.run(`(() => { const box = document.querySelector('[data-save-dialog] input[name=plot-name]');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, ${JSON.stringify(NAME)});
+        box.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+      await page.wait('!document.querySelector("[data-save-dialog] button[type=submit]").disabled')
+      await page.run('document.querySelector("[data-save-dialog] button[type=submit]").click()')
       await page.wait('!!document.querySelector("[data-save-plot=saved]")', { timeout: 60_000 })
       console.log('ok   signed up and saved a plot')
 

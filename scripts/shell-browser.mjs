@@ -17,6 +17,9 @@
  *     without taking focus, and a note on Sources and method opens beside its button and closes on
  *     Escape. The footer holds the lock, its line, Sign in while signed out and Privacy, nothing else.
  *   - The theme switch (plan 6, task 2): each of its glyphs is reached by Tab, and Enter applies one.
+ *   - The drawing toolbar: one switch, Outline and Circle (plan 11 took away Hand and Pointer), its
+ *     hint in the "How to draw" note naming the chosen tool, on one row from 320 to 1440 wide,
+ *     floating centred inside the map (plan 11; it replaced the toolbar's earlier places).
  *   - Settings (review PR26-2): opens over the page at both widths, its theme choice agrees with
  *     the corner switch, Escape and Back keep the page's unfinished work, a direct link closes.
  *
@@ -69,31 +72,32 @@ async function checkDrawingToolbar(page, base) {
       const controls = [...bar.querySelectorAll('button')]
       const boxes = controls.map(b => b.getBoundingClientRect())
       return { names: controls.map(b => b.getAttribute('aria-label')),
-        // Two switches, [Hand | Pointer] and [Outline | Circle], one tool chosen across both (plan 10, task 6).
+        // One switch, [Outline | Circle]; plan 11 took away Hand and Pointer.
         groups: [...bar.querySelectorAll('[role=group]')].map(g => [...g.querySelectorAll('button')].map(b => b.getAttribute('aria-label'))),
         chosen: controls.filter(b => b.getAttribute('aria-pressed') === 'true').length,
         chosenName: controls.find(b => b.getAttribute('aria-pressed') === 'true')?.getAttribute('aria-label'),
-        hint: [...document.querySelectorAll('[data-draw-hint] span')].find(span => span.offsetParent)?.textContent ?? '',
+        // The hint lives in the "How to draw" note since plan 11; its words stay in the page while it is shut.
+        hint: [...document.getElementById(bar.querySelector('[aria-label="How to draw"]').getAttribute('popovertarget')).querySelectorAll('p')].map(p => p.textContent).find(t => /^(Outline|Circle): /.test(t)) ?? '',
         glyphsOnly: controls.every(b => !b.textContent.trim()),
-        // On a phone the toolbar sits at its row's right end (owner, 2026-11-21); from 768, on a row
-        // of its own under the way switch, it starts at the switch's left edge (owner, 2026-11-23).
+        // Plan 11 floats the strip centred at the foot of the map, inside its frame, at every width;
+        // it replaced the row-end and under-the-switch places of 2026-11-21 and 2026-11-23.
         // Measured against the strip, not the toolbar itself (review PR38-9).
-        atEnds: (() => { const strip = bar.parentElement, r = strip.getBoundingClientRect()
-          if (innerWidth >= 768) return Math.abs(document.querySelector('fieldset.area-ways > div').getBoundingClientRect().left - boxes[0].left) <= 6
-          return Math.abs(r.right - parseFloat(getComputedStyle(strip).paddingRight) - boxes.at(-1).right) <= 6 })(),
+        centred: (() => { const r = bar.closest('[data-draw-toolbar]').getBoundingClientRect(), frame = bar.closest('.area-map').getBoundingClientRect()
+          return Math.abs((r.left + r.right) / 2 - (frame.left + frame.right) / 2) <= 2 && r.left >= frame.left && r.right <= frame.right && r.bottom <= frame.bottom })(),
+        sizes: controls.map((b, i) => b.getAttribute('aria-label') + ' ' + Math.round(boxes[i].width) + 'x' + Math.round(boxes[i].height)),
         sameLine: boxes.every(r => r.top < boxes[0].bottom && r.bottom > boxes[0].top),
         // The switch's knobs are the way switch's size, 28 with a mouse (owner, 2026-11-21);
         // Undo, Clear and the note keep 32 below 1024. Both clear WCAG's 24.
         fits: controls.every((b, i) => { const r = boxes[i], least = b.hasAttribute('aria-pressed') ? 28 : 32
           return r.left >= 0 && r.right <= innerWidth && r.width >= least && r.height >= (innerWidth >= 1024 ? 24 : least) }) }
     })()`)
-    assert.deepEqual(layout.names, ['Hand', 'Pointer', 'Outline', 'Circle', 'Undo corner', 'Clear drawing', 'How to draw'])
-    assert.deepEqual(layout.groups, [['Hand', 'Pointer'], ['Outline', 'Circle']], `the two switches at ${width}px`)
-    assert.equal(layout.chosen, 1, `one tool chosen across both switches at ${width}px`)
+    assert.deepEqual(layout.names, ['Outline', 'Circle', 'Undo corner', 'Clear drawing', 'How to draw'])
+    assert.deepEqual(layout.groups, [['Outline', 'Circle']], `the one switch at ${width}px`)
+    assert.equal(layout.chosen, 1, `one tool chosen at ${width}px`)
     const short = layout.chosenName
     assert.ok(layout.hint.startsWith(`${short}: `), `the hint names the chosen tool, ${short}, at ${width}px: "${layout.hint}"`)
     assert.ok(layout.glyphsOnly, `the drawing tools, Undo and Clear show glyphs only at ${width}px`)
-    assert.ok(layout.atEnds, `the toolbar sits at its row's right end on a phone, under the way switch from 768, at ${width}px`)
+    assert.ok(layout.centred, `the toolbar floats centred inside the map at ${width}px`)
     assert.ok(layout.sameLine && layout.fits, `drawing actions fit one row at ${width}px: ${JSON.stringify(layout)}`)
     if (width === 320) {
       await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
@@ -120,12 +124,12 @@ async function checkDrawingToolbar(page, base) {
       await page.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
       await page.wait(`document.querySelector('${selector}').getAttribute('aria-pressed') === 'true'`)
       await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
-      await page.run(`document.querySelector('[aria-label="Pointer"]').focus()`)
+      await page.run(`document.querySelector('[aria-label="Outline"]').focus()`)
       await page.key('Enter')
-      await page.wait(`document.querySelector('[aria-label="Pointer"]').getAttribute('aria-pressed') === 'true'`)
+      await page.wait(`document.querySelector('[aria-label="Outline"]').getAttribute('aria-pressed') === 'true'`)
     }
   }
-  console.log('ok   drawing toolbar at the right end of its row on a phone and under the way switch from 768, glyphs only, on one row from 320 through 1440px; touch and keyboard select the named tools')
+  console.log('ok   drawing toolbar floats centred inside the map, glyphs only, on one row from 320 through 1440px; touch and keyboard select the named tools')
 }
 
 

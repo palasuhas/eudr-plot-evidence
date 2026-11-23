@@ -32,10 +32,14 @@
  *   Run `npm run build` first, then `node scripts/result-text-browser.mjs [--save]`. It reads the
  *   live map servers, as a person's lookup does.
  *   ask
- *     Types the place into the Coordinates box, and the radius beside it, then waits for the line
- *     under the box to say what it read before pressing "Look up".
+ *     Types the place into the Coordinates box, and the radius beside it, then waits for code to
+ *     have read it (shoot.mjs CODE_READ; plan 11 took away the line under the box that said so)
+ *     before pressing "Look up".
  *   BEFORE
- *     Saved from the build of plan 5 just before task 4, on 2026-11-16.
+ *     First saved from the build of plan 5 just before task 4, on 2026-11-16. Saved again on
+ *     2026-11-23 (owner's choice) from the build after plan 11 and PR #52, since the deliberate
+ *     changes in between (the app's name, each map box's figure, the fuller source notes, the
+ *     sign-in and summary lines moving out of the result) no longer matched the first copy.
  *   OLD_COUNTRY_ORDER
  *     Name, background, its source, the tables' label, both datasets' words, the old combined
  *     table's head, each year's row as year, TMF deforested, TMF degraded and Hansen loss, then the
@@ -47,7 +51,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS, CODE_READ } from './shoot.mjs'
 
 const PORTS = { server: 3160, chrome: 9360 }
 const BEFORE = path.join(import.meta.dirname, 'fixtures', 'result-text-before.json')
@@ -60,13 +64,13 @@ const CASES = [
   { name: 'country', page: '/countries/CIV', result: '[data-country]', ready: 'Source' },
 ]
 
-/** In the page: types into the Coordinates box and presses "Look up" once the box is read. */
+/** In the page: types into the Coordinates box and presses "Look up" once code has read it. */
 const ask = ({ box, radius }) => `(async () => {
   document.querySelector('input[name=way][value=coordinates]').click()
   await new Promise((resolve) => requestAnimationFrame(resolve))
   const set = (name, value) => { const e = document.querySelector('form[data-intake] [name=' + name + ']'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value').set.call(e, value); e.dispatchEvent(new Event('input', { bubbles: true })) }
   set('coordinates', ${JSON.stringify(box)}); set('radius', ${JSON.stringify(radius)})
-  while (!document.querySelector('[data-reading=read]')) await new Promise((resolve) => requestAnimationFrame(resolve))
+  while (!(${CODE_READ})) await new Promise((resolve) => requestAnimationFrame(resolve))
   document.querySelector('form[data-intake]').requestSubmit()
 })()`
 

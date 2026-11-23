@@ -707,6 +707,11 @@ main.workspace[data-start] {
  .workspace .map .drawStrip { background: color-mix(in srgb, var(--color-overlay) 82%, transparent); backdrop-filter: blur(12px); }
 }
 .workspace .map .drawStrip [role=toolbar] { justify-content: center; flex-wrap: nowrap; gap: .25rem; }
+/* The floating strip is no size container, so the `drawing` rule above no longer reaches it: below
+ * 1024 the note keeps Undo and Clear's height here (owner, 2026-11-21; restored 2026-11-23). */
+@media (width < 1024px) {
+  .workspace .map .drawStrip [role=toolbar] button:not([aria-pressed]) { height: var(--choice); }
+}
 .workspace .map .drawStrip .eraseTool:not(:disabled) { color: var(--color-error); }
 .workspace:has([data-draw-toolbar]) .statusSpace { min-height: 0; }
 
