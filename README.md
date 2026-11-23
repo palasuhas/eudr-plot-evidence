@@ -175,9 +175,9 @@ on the `preview` branch.
 
 ## Looking up and keeping a plot
 
-**Look up** reads coordinates or a plot file with code first. When eligible prose needs AI, sign in if asked; the draft remains in place. Confirm the extracted coordinates before the maps are queried. Choose file offers an upload or a demonstration sample.
+**Look up** reads coordinates or a plot file with code first. When code finds no coordinates in what was pasted, a line under the box says Look up will send the text to the AI; sign in if asked, and the text stays in place. Confirm the coordinates the AI found before the maps are queried. Choose file offers an upload or a demonstration sample.
 
-The model selector, **Summarize** and save icon sit below the results. After a summary, **Chat more about this plot** opens the conversation. The save icon opens a naming dialog and keeps the plot under My plots. Drawing tools float inside the map; the layer icon controls JRC forest cover and the target icon returns to the plot. Drag the sidebar, map/results or results/chat dividers to adjust the workspace; arrow keys also resize, and Enter resets.
+The model selector, **Summarise**, the chat icon and the save icon sit below the results. The chat icon (**Ask about this plot**) opens the conversation at any time, with no account; after a summary, **Chat more about this plot** opens it too. The save icon opens a naming dialog and keeps the plot under My plots. Drawing tools float inside the map; the layer icon controls JRC forest cover and the target icon returns to the plot. Drag the sidebar, map/results or results/chat dividers to adjust the workspace; arrow keys also resize, and Enter resets.
 
 ## Accounts, the database and deleting your data
 

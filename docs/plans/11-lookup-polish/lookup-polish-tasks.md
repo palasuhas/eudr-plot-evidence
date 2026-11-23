@@ -23,7 +23,7 @@
 | 9 | Three resize handles | done on plan/lookup-polish | physical touch and screen reader |
 | 10 | Hide palette choice | done on plan/lookup-polish | none in this scope |
 | 11 | Settings button organisation | done on plan/lookup-polish | screen-reader review |
-| 12 | Integrated review and delivery | done on plan/lookup-polish; [draft PR #50](https://github.com/palasuhas/eudr-plot-evidence/pull/50) | gaps in verification.md |
+| 12 | Integrated review and delivery | merged, [PR #50](https://github.com/palasuhas/eudr-plot-evidence/pull/50) at `8633c15` | gaps in verification.md; real AI |
 
 ## Progress notes
 
@@ -76,6 +76,10 @@ Codex, 2026-11-23. Source/build 1ad8e74 passed lint/type/build and all 344 autom
 ### Task 12: Integrated verification and review
 
 Codex, 2026-11-23. Final application build 0917c9c passed lint, TypeScript, production build, the 344 automated checks, combined reflow/print checks and the save-dialog regression. The integrated browser journeys, exact earlier build, reviewed screenshots, read-only review findings and documentation sweep are in [verification.md](verification.md). All 24 requested outcomes are implemented; physical-device, screen-reader, live-provider and other verification gaps remain explicit. The full legacy saved-plots runner passed save/reopen but found account deletion remaining busy after the account was removed; its shortened account-only journey passed. That separate issue is unresolved and is included in the PR review scope. The main folder was not edited and the plan is not merged into main. Delivery is [draft PR #50](https://github.com/palasuhas/eudr-plot-evidence/pull/50), kept draft because the separate account-deletion issue remains unresolved. Task worktrees are retained and accounted for in the verification record.
+
+### Review of PR #50 and merge
+
+Claude, 2026-11-23. A diff review, `/code-review`, the Next.js and Vercel security scans and a sign-in check against Better Auth's docs, then fixes on `plan/lookup-polish` (`4b581d8` to `36bc645`) with the owner's answers, and a squash-merge into `main` as `8633c15`. The full list of findings, fixes and owner choices is in [`status.md`](../../status.md). Two owner changes to this plan: the chat also opens from an "Ask about this plot" icon with no summary or account (P11D-3 widened, M2), and a line under the box says before Look up that text code cannot read will go to the AI (H1). The review restored `chat-button-browser.mjs`, which found the action row took the result under half beside the chat; the result card now starts at 62% (about 55/45), and the owner accepted at least 45% on a phone or a very short window. Checked: 344 automated checks, lint, type check and build on `36bc645`, and the ten plan 11 browser checks plus the restored chat check, each green on a production build. Not verified: a real AI provider, real devices and other browsers, and `saved-plots-browser`'s new signed-out step (the check stops first at the account-deletion hang). Left open: that hang, and nine older browser checks still aimed at controls this plan removed, both in [`status.md`](../../status.md#open).
 
 ## Request coverage
 

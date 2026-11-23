@@ -8,7 +8,10 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
-- **Lookup polish implemented, in [draft PR #50](https://github.com/palasuhas/eudr-plot-evidence/pull/50).** Plan 11 addresses the owner’s 24 UI points and follow-up decisions on `plan/lookup-polish`. Main remains `b915be0`; nothing from this plan has deployed. [Task checks and gaps](plans/11-lookup-polish/lookup-polish-tasks.md) record each isolated task, development auth/storage checks and browser evidence. Final build `0917c9c` passed 344 automated checks, lint/type/build and the targeted browser journeys. The full saved-plots runner exposed a separate account-deletion return failure after save history; [verification and limits](plans/11-lookup-polish/verification.md) make that unresolved issue explicit.
+- **Plan 11, lookup polish, merged** ([PR #50](https://github.com/palasuhas/eudr-plot-evidence/pull/50), squashed into `main` as `8633c15` on 2026-11-23 at the owner's word, after GitHub's checks and Vercel's preview passed on the PR head `36bc645`). The owner's 24 UI points: one Look up that reads with code first, compact inputs, floating map tools, Zoom to plot, an upload and sample menu, one row of result actions (model, Summarise, chat, Save), a naming window for Save, three dividers to resize panes, and tidier Settings with the palette chooser hidden. [Task checks and gaps](plans/11-lookup-polish/lookup-polish-tasks.md), [verification and limits](plans/11-lookup-polish/verification.md).
+  - **Reviewed before merging** by a fresh session: a diff review, `/code-review`, the Next.js and Vercel security scans and a sign-in check against Better Auth's docs (no data exposure; ids H1, M1–M5, L1–L11, S1–S6, PR50-). Fixed on the branch, with the owner's answers: Look up now says under the box, before it is pressed, that text code cannot read will go to the AI, and the Privacy page, Sources and method, `CLAUDE.md` and `code.md` say so (H1); a remembered sign-in action can no longer run late (M1); "Ask about this plot" opens the chat with no summary or account, as the chat needs no AI (M2, owner); Outline cannot be put down while corners are placed, and the unused Hand mode is gone (M3); the lost chat browser check is back and passing (M4); the intake check counts every request and its spot step, which had never matched, now does (M5); a too-large radius says so (L1); "Summarise" in British spelling (L5, owner); a failed summary offers to try again (L6); the Save window says saving clears the summary and chat (L10, owner); the browser checks share one development-database guard that never prints an address (L7) and the secrets check watches `DEV_LOCAL_OWNER_URL` (L8); dead code, headers, layout and wording tidied (L2–L4, S2, S4, S5, owner). The restored chat check found the new action row took the result under half beside the chat; the result's card now starts at 62%, keeping about 55/45, and on a phone or a very short window at least 45% (owner). The reviewing session wrote those fixes and nobody else read them.
+  - **Checked:** 344 automated checks, lint, the type check and the build on `36bc645`; in a sealed headless Chrome over a production build, `lookup-intake`, `result-actions`, `save-dialog`, `splitters`, `settings-layout`, `drawing-tools`, `map-controls`, `plot-file`, `lookup-polish` and the restored `chat-button` browser checks, each green, the sign-in ones against the development database with throwaway accounts.
+  - **Not verified:** a real AI provider (fixtures only); a real phone, Safari, Firefox or a screen reader; `saved-plots-browser`'s new signed-out step, since that check stops first at the known account-deletion hang; the live site after the merge.
 
 - **A circle put back after the page returns is still a circle, merged** ([PR #49](https://github.com/palasuhas/eudr-plot-evidence/pull/49), squashed into `main` as `94318a1` on 2026-11-23 at the owner's word, after GitHub's checks and Vercel's preview passed on the PR head `500f217`). A circle drawn on the lookup, then left by the sidebar and returned to, used to come back as an outline with dozens of corner dots, and dragging its edge moved one corner (PR48-R1). The map now remembers whether a circle or an outline drew the shape and puts it back the same way.
   - **Reviewed before merging** by a fresh session: a diff review, `/code-review` and the Next.js and Vercel security scans (nothing in scope), ids PR49-. The app change needed nothing. Fixed in `scripts/circle-browser.mjs`: a fresh circle's no-dots check compared the circle with itself (R1); pixels counted only round the circle (R2, owner's choice); a resize must push both sides out more than 20 pixels, since the map's short frame hides any growth in height (R3, owner's second choice); a clear message if the circle is missing (R4). Repeated steps in the check (R5) and an unclear error if a sidebar link is renamed (R6) were left as is. The reviewing session wrote those fixes and nobody else read them.
@@ -308,6 +311,18 @@ Waiting on the owner:
 - Left from PR #14's review: the rail's Sign in link returns to a saved plot's newest result, not the
   one open (CR14-1); three places still send JSON by hand rather than through `post` (PR14-6).
 - Plan 3's PR review left optional tidy-ups (RV3-4, 7, 8, 10, 12, 14, CR-6), listed in its task list.
+- Left from PR #50's review (2026-11-23):
+  - **Account deletion hangs after save history** (L11): the full `saved-plots-browser` journey leaves
+    deletion busy at `/account` for over 60 seconds once the account is gone; a shorter account-only
+    journey passes. The owner chose to merge and fix it separately.
+  - **Nine older browser checks look for what plan 11 removed**: `lookup-start`, `outline`, `guide`,
+    `phone`, `plot`, `lookup`, `evidence-sheet`, `focus-ring` and `map` still wait for the reading
+    line under the box (`data-reading`), the Hand tool or the drawing hint. Not in `npm test`, so
+    nothing fails today; they would if run. The owner chose a follow-up task.
+  - Left as is, reported: the result's figure boxes use fixed rose and sage colours in every palette
+    (L2, the palette's own knob colours are too pale behind dark mode's text); the old strip rules
+    for the drawing toolbar in `LookupWorkspace.module.css` are still there under the new floating
+    ones (L3, removing them needs a look at every layout).
 
 ## Not verified
 
@@ -332,6 +347,13 @@ is in its plan's task list.
 
 | Commit | Date | What landed |
 |---|---|---|
+| `8633c15` | 2026-11-23 | Plan 11, lookup polish, with its review's fixes (PR #50) |
+| `94318a1` | 2026-11-23 | A circle put back after the page returns is still a circle (PR #49) |
+| `0da28d1` | 2026-11-23 | A circle picked up is one ring (PR #48) |
+| `4b05a69` | 2026-11-23 | Dropdowns in one look and the owner's look round (PR #47) |
+| `83fa6b4` | 2026-11-23 | The plot chat's round: the EUDR cut-off answer, plainer Explain, Minimise (PR #46) |
+| `dbb10da` | 2026-11-23 | Browser-check hygiene (PR #45) |
+| `0434d55` | 2026-11-23 | The landing page fits a desktop screen (PR #44) |
 | `632efec` | 2026-11-22 | The owner's map and result round: tick and cross, corner dots, zoom bar, the result beside the title (PR #43) |
 | `ac59871` | 2026-11-22 | Plan 10, the lookup's panes, drawing and guide (PR #42) |
 | `542e4e4` | 2026-11-21 | Lookup polish: one switch size, a right-hand drawing toolbar, the logo's colours for chosen things (PR #38) |

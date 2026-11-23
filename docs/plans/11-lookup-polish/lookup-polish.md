@@ -1,6 +1,6 @@
 # Plan 11: a quieter lookup and organised settings
 
-*Written 2026-11-23. Tasks: [lookup-polish-tasks.md](lookup-polish-tasks.md). Nothing here is repeated there. Draft for review; the decisions explicitly answered below are confirmed. No application changes are authorised by this planning document alone.*
+*Written 2026-11-23. Tasks: [lookup-polish-tasks.md](lookup-polish-tasks.md). Nothing here is repeated there. Merged into `main` through [PR #50](https://github.com/palasuhas/eudr-plot-evidence/pull/50) at `8633c15` on 2026-11-23, with its review's fixes; the review changed P11D-3 so the chat also opens without a summary (owner). **Shipped.***
 
 **Purpose.** A person should be able to enter a plot, find it on the map, read its evidence and decide whether to summarise or save it without competing controls or explanatory clutter. The same controls should remain usable when the window, map or reading panes change size. Settings should offer a small, orderly set of actions.
 

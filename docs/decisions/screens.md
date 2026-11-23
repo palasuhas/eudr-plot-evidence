@@ -24,15 +24,17 @@ belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Conventions*.
 
 ## Lookup actions stay with their results
 
-**Decision.** From plan 11 (owner, 2026-11-23), Look up uses code first, then eligible AI extraction after sign-in, preserving the draft and asking for compact coordinate confirmation. Only the result footer shows the model selector, Summarize and an icon that opens Save plot. A successful summary replaces Summarize with Chat more about this plot; summary and chat use the same model choice. Save uses My plots without folders. KPI cards use a soft rose-to-sage wash.
+**Decision.** From plan 11 (owner, 2026-11-23), Look up uses code first, then eligible AI extraction after sign-in, preserving the draft and asking for compact coordinate confirmation. Only the result footer shows the model selector, Summarise and an icon that opens Save plot. A successful summary replaces Summarise with Chat more about this plot; summary and chat use the same model choice. Save uses My plots without folders. KPI cards use a soft rose-to-sage wash.
 
 The hand/pointer buttons are removed; clicking an active drawing tool or Escape returns to neutral navigation. The remaining drawing controls float bottom-centre in the map with a blurred backdrop, a red eraser and help behind i. JRC controls collapse to an icon; the target fits the current plot without geolocation. The sidebar, map/results width and results/chat height can be resized with pointer or keyboard, reset, and temporarily expanded without discarding the chosen sizes. Phone sheets have no resize handles.
 
 The first pointer-initiated Tab accepting an example skips the card's thick focus ring; subsequent navigation and keyboard-only entry retain rings. Guidance sits above the input. Settings keeps Light/Dark/System, hides palette selection without changing stored colours, and aligns its actions.
 
+**Changed in the PR's review (owner, 2026-11-23).** Before Look up is pressed, a line under the box says when it will send the text to the AI. "Ask about this plot", an icon in the result's row, opens the chat before any summary and without an account, since the chat's answers come from code; with a summary in, Chat more opens it too. A failed summary offers to try again. The Save window says saving clears the summary and chat. "Summarise" is spelt as the rest of the app. Beside the open chat the result's card starts at 62% of the column, so its readable part keeps about 55/45; on a phone or a very short window it may fall to 45%. A folded result hides the action row while the chat is open. ([PR #50](https://github.com/palasuhas/eudr-plot-evidence/pull/50))
+
 **Why.** The owner found duplicate AI buttons, stretched controls, persistent drawing copy and scattered actions distracting. The new flow puts each action beside the thing it affects and makes extra help available on demand.
 
-**What it cost.** AI extraction may prompt sign-in during Look up. A summary is required before opening chat. Compact icon controls rely on accessible names and tooltips. Pane preferences last for the current visit only. This entry supersedes the action positions, fixed pane proportions, visible tool toggles and palette-picker details in the earlier entries below; their dated rationale remains historical.
+**What it cost.** AI extraction may prompt sign-in during Look up. Compact icon controls rely on accessible names and tooltips. Pane preferences last for the current visit only. This entry supersedes the action positions, fixed pane proportions, visible tool toggles and palette-picker details in the earlier entries below; their dated rationale remains historical.
 
 ## Every card wears the lookup box's edge
 
