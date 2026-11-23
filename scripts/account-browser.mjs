@@ -17,7 +17,8 @@
  * THE DETAIL, FOR DEVELOPERS
  *
  *   The app's confirmation dialog (Confirm.tsx) is answered with its second button, the named
- *   action; ./saved-plots-browser.mjs checks its Cancel.
+ *   action, with Escape, and with Cancel pressed and asked again at once (L11);
+ *   ./saved-plots-browser.mjs checks its Cancel for a plot.
  *
  * → ../src/app/account/page.tsx, ../src/components/DeleteAccount.tsx, ../src/app/privacy/page.tsx
  * → ./delete-account-check.mjs, ./shoot.mjs
@@ -69,6 +70,23 @@ try {
       assert.equal(await page.run('location.pathname'), '/account', 'Escape deleted nothing')
       assert.ok((await page.run(railAccount)).includes(email), 'still signed in after Escape')
       console.log('ok   Escape in the delete dialog answers no and deletes nothing')
+
+      // Cancel, then ask again before the browser's late close event for the first question: the
+      // first question must still be answered, or its form action never ends and React holds every
+      // later page change behind it (the deletion that stayed busy at /account, L11). Both clicks
+      // run in one turn, so the second question always opens before that close event.
+      await page.run(deleteWith(password))
+      await page.wait('!!document.querySelector("[data-confirm][open]")')
+      await page.run(`(() => { document.querySelector('[data-confirm-cancel]').click();
+        document.querySelector('[data-delete-account] button[type=submit]').click() })()`)
+      await page.wait('!!document.querySelector("[data-confirm][open]")')
+      await page.run('document.querySelector("[data-confirm-cancel]").click()')
+      await page.wait('!document.querySelector("[data-confirm][open]")')
+      // React clears the form only once every pending form action has ended, so the box empties
+      // only if both questions were answered (review R53-1).
+      await page.wait('document.querySelector("[data-delete-account]").password.value === ""')
+      assert.equal(await page.run('location.pathname'), '/account', 'two Cancels deleted nothing')
+      console.log('ok   Cancel and an immediate second ask leave nothing waiting; nothing deleted')
 
       await page.run(deleteWith(`${password}x`))
       await yes(page)
