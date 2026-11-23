@@ -34,26 +34,36 @@
   min-height: 0;
   overflow: hidden;
   color: var(--color-ink);
-  border: 1px solid var(--color-line);
+  /* Every card's edge, the lookup box's (owner, 2026-11-23): globals.css --color-card-edge. */
+  border: 1px solid var(--color-card-edge);
   border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-card);
   background: var(--color-surface);
   font-size: var(--text-13);
 }
 .header, .form { flex: none; padding: .6rem .85rem; }
 .header { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .8rem; padding-block: .35rem; border-bottom: 1px solid var(--color-line); }
-/* The close button ends the header's row, after the model menu when there is one. */
-.close { display: inline-flex; margin-inline-start: auto; }
-.model + .close { margin-inline-start: 0; }
+/* The window buttons end the header's row. */
+.close { display: inline-flex; gap: .1rem; margin-inline-start: auto; }
 .header h2 { font-size: var(--text-15); font-weight: 700; }
 .plotName {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 12ch;
   background: var(--color-raised); color: var(--color-body);
   padding: .08rem .38rem; border-radius: var(--radius-tip); font-size: var(--text-12);
 }
-/* The model menu: FIELD's box and the shared dropdown look (globals.css), at the header's height and its own width. */
-.model { margin-inline-start: auto; width: auto; min-height: 1.75rem; }
+/* The model menu under the typing box: FIELD's box and the shared dropdown look (globals.css),
+ * but borderless and small, read as a quiet setting rather than a field (owner, 2026-11-23). The
+ * background image is the shared chevron, so only the colour is set here. */
+.model, .model:hover, .model:focus { width: auto; min-height: 1.75rem; padding-inline-start: .5rem; border-color: transparent; background-color: transparent; color: var(--color-body); font-size: var(--text-12); }
+.model:hover:not(:disabled) { background-color: var(--color-hover); color: var(--color-ink); }
+:global([data-keys]) .model:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 .history, .empty { min-height: 0; padding: .6rem .85rem; overflow: auto; overscroll-behavior: contain; }
-.history { flex: 1 1 12rem; scrollbar-width: thin; }
+/* Text scrolling out at the foot fades away rather than being cut; the padding lets the latest
+ * reply clear the fade once scrolled to the end (owner, 2026-11-23). */
+.history {
+  flex: 1 1 12rem; scrollbar-width: thin; padding-bottom: 1.5rem;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+}
 .empty { flex: 1 1 auto; color: var(--color-muted); }
 /* "Try asking" and its questions as small pills on one line, wrapping where narrow, rather than a
  * card of rows (owner, 2026-11-22, replacing P10D-4's card). */
@@ -65,15 +75,48 @@
 .turn { display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; overflow-wrap: anywhere; }
 .turn + .turn { margin-top: .75rem; }
 .question { align-self: flex-end; max-width: 87%; background: var(--color-accent-soft); padding: .35rem .7rem; border-radius: .65rem .65rem .2rem .65rem; }
-.reply { max-width: 95%; padding: .5rem .65rem; border: 1px solid var(--color-line); border-radius: .2rem .65rem .65rem; }
-.reply p + p { margin-top: .2rem; }
-.sources { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin-block: .25rem; font-size: var(--text-12); }
+/* The app's and the AI's replies are open text, no tile around them (owner, 2026-11-23). */
+.reply { max-width: 95%; line-height: 1.45; }
+.reply p + p { margin-top: .15rem; }
+/* A reply's maps as small raised numbers after its last line, in the link colour, underlined only
+ * when pointed at (owner, 2026-11-23, replacing the source pills, then their circles). */
+.cite {
+  margin-inline-start: .25rem; padding-inline: .1rem; vertical-align: super;
+  /* A quarter smaller than the reply's text, whatever its size (owner, 2026-11-23). */
+  color: var(--color-accent); font-size: .75em; font-weight: 600; line-height: 1;
+  text-decoration: none; text-underline-offset: 2px;
+}
+.cite:hover { text-decoration: underline; }
+/* One of the two shows, by the device (review RV3): the link where a pointer hovers, the note's
+ * button on a touch screen, a little wider there so a finger can hit it. */
+.citeTouch { display: none; }
+@media (hover: none) {
+  .citeHover { display: none; }
+  .citeTouch { display: inline; }
+  .citeTouch .cite { min-width: 1.4rem; padding-block: .15rem; cursor: pointer; }
+}
+/* The touch screen's tile: the information note's look, opened under the line it belongs to. */
+.citeNote {
+  display: block; margin-top: .4rem; padding: .6rem .75rem; border-radius: var(--radius-control);
+  background: var(--color-overlay); color: var(--color-body); font-size: var(--text-13); line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+:global([data-keys]) .cite:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 .byline, .guest { font-size: var(--text-12); color: var(--color-muted); }
 .explain { margin-top: .45rem; padding: .15rem .6rem; border-radius: 1rem; border: 1px solid var(--color-outline); font-size: var(--text-12); color: var(--color-ink); }
 .explain:hover:not(:disabled) { background: var(--color-hover); }
 .explain:disabled { color: var(--color-faint); }
-.explanation { margin-top: .45rem; padding-left: .65rem; border-left: 2px solid var(--color-outline); }
-.guest { margin-bottom: .3rem; }
+/* The AI's words in a soft box of their own, its label on top (owner, 2026-11-23). */
+.explanation { margin-top: .5rem; padding: .45rem .6rem; border-radius: .5rem; background: var(--color-accent-soft); }
+.explanation .byline { margin-bottom: .15rem; }
+.guest { margin-bottom: .3rem; text-align: center; }
+/* Under the typing box, to the right: the model menu and today's AI use (owner, 2026-11-23). */
+.settings { display: flex; justify-content: flex-end; align-items: center; gap: .6rem; margin-top: .35rem; }
+.usage { display: inline-grid; place-items: center; border-radius: 50%; }
+.usageTrack { stroke: var(--color-line); }
+.usageFill { stroke: var(--color-accent); transition: stroke-dasharray var(--duration-state) var(--ease-out); }
+.usage[data-full] .usageFill { stroke: var(--color-error); }
+:global([data-keys]) .usage:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .composer { display: flex; align-items: center; padding: .12rem .25rem .12rem .7rem; border: 1px solid var(--color-outline); border-radius: .75rem; background: var(--color-surface); }
 /* Clicked into, the accent edge; the ring for the keyboard only (owner, 2026-11-21; globals.css `data-keys`). */
 .composer:focus-within { border-color: var(--color-accent); }

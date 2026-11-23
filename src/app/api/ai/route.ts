@@ -11,6 +11,8 @@
  *     An input that does not fit its job: 400. An answer refused by the number and verdict checks,
  *     or an AI that failed or was slow: 502, and nothing of its text.
  *   - Rate-limited by the firewall's costly-routes rule, which names /api/ai.
+ *   - GET: { used, limit }, today's AI requests for the signed-in person, for the chat's usage
+ *     ring (owner, 2026-11-23). Signed out: 401. It reads the count and spends nothing.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -20,9 +22,15 @@
  * → ../../../lib/ai.ts
  * → ../../../../scripts/ai.test.mjs
  */
-import { aiRoute } from '@/lib/ai'
+import { aiRoute, usageRoute } from '@/lib/ai'
 
 export async function POST(request: Request) {
   const { status, body } = await aiRoute(request)
   return Response.json(body, { status })
+}
+
+export async function GET(request: Request) {
+  const { status, body } = await usageRoute(request.headers)
+  /* One person's own count: never kept by a cache. */
+  return Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } })
 }

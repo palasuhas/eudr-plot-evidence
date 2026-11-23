@@ -22,6 +22,10 @@
  *     Pressing Satellite pictures widens it further, to about two thirds, and the map shrinks
  *     beside it (owner, 2026-11-22). Not on a phone. On a tablet any result folds
  *     the sidebar, where the map beside it would be too narrow (owner, 2026-11-23).
+ *   - Minimise, beside Expand, folds the result's card to its row of buttons, so an opened chat
+ *     under it takes the column; Restore opens it again, and a new result arrives open (owner,
+ *     2026-11-23). Minimised, the row names what it holds: "Plot evidence", or "Result" for a
+ *     spot (owner, 2026-11-23). Not on a phone, whose sheet is the result.
  *   - On a desktop there is one arrangement: the map in the middle and the result in a pane on its
  *     right (owner, plan 10, P10D-3, which dropped the Wide map layout and its switch).
  *   - On a phone the result is a sheet rising from the bottom edge over the map, the browser's
@@ -69,12 +73,12 @@
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { CloseIcon, ExpandIcon, FileCheckIcon, GlyphButton, OutlineIcon, PinIcon, ShrinkIcon } from "./icons";
+import { CloseIcon, ExpandIcon, FileCheckIcon, GlyphButton, MinimiseIcon, OutlineIcon, PinIcon, RestoreIcon, ShrinkIcon } from "./icons";
 import { foldForRoom, giveRoomBack } from "@/lib/sidebar-fold";
 import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
 import { announcer, Busy } from "./Waiting";
 import { morph } from "@/lib/transition";
-import { CLOSE_RESULT, EXPAND_RESULT, SHRINK_RESULT, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN, START_HELP_COORDINATES, START_HELP_FILE } from "@/lib/wording";
+import { CLOSE_RESULT, EXPAND_RESULT, MINIMISE_RESULT, RESTORE_RESULT, SHRINK_RESULT, STRIP_HEADING, LOOK_UP, LOOK_UP_ANOTHER, LOOKING_UP, RESULT, RESULT_SHOWN, START_HELP_COORDINATES, START_HELP_FILE } from "@/lib/wording";
 import styles from "./LookupWorkspace.module.css";
 import type { Point } from "@/lib/geometry";
 
@@ -280,6 +284,9 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
   const narrow = useNarrow();
   const [closedTurn, setClosedTurn] = useState(-1);
   const closing = closedTurn === turn;
+  /* Kept per turn, as a close is, so a new result arrives open. */
+  const [minimisedTurn, setMinimisedTurn] = useState(-1);
+  const minimised = minimisedTurn === turn;
   const aside = useRef<HTMLElement>(null);
   /* A change of size that moves no edge, as Satellite pictures pressed while expanded on a window
    * under about 832 pixels, where two thirds is still half, starts no slide, so nothing would end
@@ -315,12 +322,15 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
     >
       {/* The result is one card and the chat, opened, a card of its own under it in the same
         * column (owner, 2026-11-23, review R42), so the two read as separate. */}
-      <div className={`${PANE} ${styles.resultCard}`}>
-        <PaneBody onClose={() => setClosedTurn(turn)} closeName={CLOSE_RESULT} foot={foot} tools={id === "plot" && (
-          /* Beside the close button, a plot's result only (P10D-13). */
-          <GlyphButton name={expanded ? SHRINK_RESULT : EXPAND_RESULT} icon={expanded ? <ShrinkIcon /> : <ExpandIcon />}
-            aria-pressed={!!expanded} data-expand onClick={() => setExpanded(!expanded)} />
-        )}>{children}</PaneBody>
+      <div data-minimised={minimised || undefined} className={`${PANE} ${styles.resultCard}`}>
+        <PaneBody onClose={() => setClosedTurn(turn)} closeName={CLOSE_RESULT} foot={foot} tools={<>
+          {minimised && <span data-minimised-title className="mr-auto self-center truncate px-3 text-15 font-bold text-ink">{id === "plot" ? STRIP_HEADING : RESULT}</span>}
+          <GlyphButton name={minimised ? RESTORE_RESULT : MINIMISE_RESULT} icon={minimised ? <RestoreIcon /> : <MinimiseIcon />}
+            aria-pressed={minimised} data-minimise onClick={() => setMinimisedTurn(minimised ? -1 : turn)} />
+          {/* Beside the close button, a plot's result only (P10D-13). */}
+          {id === "plot" && <GlyphButton name={expanded ? SHRINK_RESULT : EXPAND_RESULT} icon={expanded ? <ShrinkIcon /> : <ExpandIcon />}
+            aria-pressed={!!expanded} data-expand onClick={() => setExpanded(!expanded)} />}
+        </>}>{children}</PaneBody>
       </div>
       {beside && <div ref={beside} data-pane-beside className="contents" />}
     </aside>

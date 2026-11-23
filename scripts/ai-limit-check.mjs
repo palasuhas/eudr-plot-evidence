@@ -8,6 +8,8 @@
  *
  *   - Run: node --conditions=react-server --import ./scripts/bundler-resolve.mjs
  *     --env-file=.env.local scripts/ai-limit-check.mjs
+ *   - Also reads each person's count with usedToday, what the chat's usage ring shows: B's reads
+ *     none before B's first request and one after, beside A's full count (owner, 2026-11-23).
  *   - Makes two throwaway accounts in the sign-in tables, runs src/lib/ai.ts's countCall as each
  *     through src/lib/db.ts's asUser, as app_user, then deletes both accounts, which takes their
  *     counts with them (migration 0005's cascade). Exits 1 on any failure.
@@ -22,7 +24,7 @@
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 
-const { countCall, DAILY_LIMIT } = await import('@/lib/ai')
+const { countCall, usedToday, DAILY_LIMIT } = await import('@/lib/ai')
 const { appPool, asUser } = await import('@/lib/db')
 
 let failed = false
@@ -44,7 +46,9 @@ try {
   report(answers[DAILY_LIMIT] === false, `A's request number ${DAILY_LIMIT + 1} is refused`)
   const stored = await asUser(A, async c => (await c.query('select calls from app.ai_calls where day = current_date')).rows[0]?.calls)
   report(stored === DAILY_LIMIT, `the database holds A's count at the limit (${stored})`)
+  report(await asUser(B, usedToday) === 0, 'usedToday reads none for B before B asks anything')
   report(await asUser(B, countCall), 'B\'s first request is still counted: one person\'s limit is not another\'s')
+  report(await asUser(A, usedToday) === DAILY_LIMIT && await asUser(B, usedToday) === 1, 'usedToday reads each person\'s own count: A at the limit, B at one')
 } catch (error) {
   report(false, `the check stopped: ${error.message}`)
 } finally {

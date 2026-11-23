@@ -130,6 +130,13 @@ export const CLOSE_RESULT = 'Close the result'
 /* The result's Expand glyph, beside its close button (plan 10, P10D-13). */
 export const EXPAND_RESULT = 'Expand the result'
 export const SHRINK_RESULT = 'Shrink the result'
+/* Fold a box in the result's column to its row of buttons, and open it again (owner, 2026-11-23). */
+export const MINIMISE_RESULT = 'Minimise the result'
+export const RESTORE_RESULT = 'Restore the result'
+export const CHAT_MINIMISE = 'Minimise the chat'
+export const CHAT_RESTORE = 'Restore the chat'
+export const CHAT_EXPAND = 'Expand the chat'
+export const CHAT_SHRINK = 'Shrink the chat'
 export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can still be looked up.'
 /* The lookup's start page (owner, 2026-11-21): one line of help under the chosen way. */
 export const START_HELP_COORDINATES = 'Paste or type coordinates: one for a single location, three or more for the corners of a plot.'
@@ -321,6 +328,10 @@ export const AI_LABEL = 'AI-generated'
 export const AI_MODEL_PICK = 'AI model'
 /* The label on every AI answer, and each line of the model menu: one place for both (review PR13-S1). */
 export const aiLabel = (model: string) => `${AI_LABEL} by ${model}`
+/* Beside the label in the plot chat, where the AI speaks about what the evidence means (owner, 2026-11-23). */
+export const AI_MISTAKES = 'AI can make mistakes'
+/* The chat's usage ring's words: every AI request counts, not only the chat's (owner, 2026-11-23). */
+export const aiUsage = (used: number, limit: number) => `${used} of ${limit} AI requests used today`
 export const aiModelOption = (model: string, maker: string) => `${model}, by ${maker}`
 export const AI_ASKING = 'Asking the AI…'
 export const AI_NEEDS_ACCOUNT = 'needs an account.'
@@ -433,8 +444,13 @@ export const GFC2020_MAP_CREDIT = `<a href="https://doi.org/${GFC2020_DOI}" targ
 /* The plot conversation's own sentences. Code fills every figure; a missing reading says
  * NOT_AVAILABLE, as everywhere else (review R33-S9). */
 export const CHAT_GUIDANCE = 'Ask about forest cover in 2020, tree-cover loss in a particular year, plot size, coverage or the sources behind a reading.'
-export const CHAT_NO_VERDICT = 'The maps provide evidence about forest cover and tree-cover loss. A legal determination requires separate review.'
+/* A legal question's frame (owner, 2026-11-23): the law's own date, quoted as the law's, then what
+ * no map shows. Never "compliant", "risk", "pass" or "fail". */
+export const CHAT_EUDR_CUTOFF = 'The EUDR looks at forest turned into farmland after its cut-off date, 31 December 2020 (Regulation (EU) 2023/1115, Article 2).'
+export const CHAT_NOT_LEGAL = 'These maps are evidence, not a legal finding. Tree-cover loss is not always deforestation, and the EUDR also asks for proof the land was used legally and a due diligence statement, which no map shows.'
 export const CHAT_GFC_SOURCE = 'JRC Global Forest Cover labels forest cover at the end of 2020.'
+/* The link inside a chat reply's map note on a touch screen (owner, 2026-11-23). */
+export const CHAT_SOURCE_OPEN = "Open this map's page, in a new tab"
 export const CHAT_HANSEN_SOURCE = 'Hansen Global Forest Change records the year of tree-cover loss.'
 export const chatPlotArea = (hectares: number) => `${plotArea(hectares)}, calculated from the submitted plot boundary.`
 export const chatForestYear = (year: number) => `JRC forest cover in ${year}: ${NOT_AVAILABLE}. The map describes the end of 2020 only.`

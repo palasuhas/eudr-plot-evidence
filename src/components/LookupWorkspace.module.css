@@ -203,6 +203,14 @@ main.workspace:has(.drawStrip:not([hidden])) .statusSpace { min-height: 1.45rem;
  * (P10D-12), which then takes its full height, so the split has a height to divide. */
 .workspace dialog[data-sheet]:has([data-plot-chat]) > [data-pane-scroll],
 .resultPane:has([data-plot-chat]) > .resultCard { flex: 5 1 0; }
+/* Minimised, a card keeps only its row of buttons and the other card takes the column (owner,
+ * 2026-11-23). The result keeps its foot, where the chat's button waits while the chat is shut. */
+.resultPane > .resultCard[data-minimised] { flex: none; }
+/* The button row has room above it only, since the result's text sits under it. Alone in a folded
+ * card it takes the same room below, so the title and buttons sit in the card's middle. */
+.resultCard[data-minimised] > :first-child { padding-bottom: .5rem; }
+.resultCard[data-minimised] > [data-pane-scroll] { display: none; }
+.resultPane [data-plot-chat][data-minimised] { flex: none; min-height: 0; }
 /* Expanded (owner, plan 10, P10D-5): the result's column takes half the page, the chat too. */
 @media (width >= 768px) {
   main.workspace[data-expanded] .resultPane { width: calc(50vw - var(--map-inset)); }

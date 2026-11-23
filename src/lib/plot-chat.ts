@@ -11,8 +11,9 @@
  *     its period, and remembers the last topic for follow-ups such as "and the next year?".
  *   - Writes the reply from fixed sentences in ./wording.ts, filled with the result's own figures.
  *     A reading the map does not have says "Not available".
- *   - A question about compliance, risk or legality gets no verdict, only a note that the maps are
- *     evidence.
+ *   - A question about compliance, risk or legality gets no verdict. It gets the EUDR's cut-off
+ *     date, both maps' readings against it, Hansen's own label, and a line on what no map can show
+ *     (owner, 2026-11-23).
  *   - Names a few fixed evidence notes per reply. Those keys are all the AI ever receives, and only
  *     when a signed-in person presses Explain.
  *
@@ -30,9 +31,10 @@
  * → ../components/PlotChat.tsx
  * → ../../scripts/plot-chat.test.mjs
  */
+import { resultLabels, type ResultLabel } from './labels'
 import type { PlotAnswer } from './lookup'
 import {
-  CHAT_GFC_SOURCE, CHAT_GUIDANCE, CHAT_HANSEN_SOURCE, CHAT_LOSS_PERIOD_MISSING, CHAT_NO_VERDICT,
+  CHAT_EUDR_CUTOFF, CHAT_GFC_SOURCE, CHAT_GUIDANCE, CHAT_HANSEN_SOURCE, CHAT_LOSS_PERIOD_MISSING, CHAT_NOT_LEGAL,
   chatCoverage, chatForestMissing, chatForestYear, chatLoss, chatLossMissing, chatLossPeak, chatLossYear,
   chatPlotArea, gfc2020PlotSentence, lossFigure, NOT_AVAILABLE, notCoveredSentence,
 } from './wording'
@@ -51,7 +53,7 @@ type EvidenceTopic = 'overview' | 'forest' | 'loss'
 type Topic = EvidenceTopic | 'coverage' | 'area'
 type Period = 'between' | 'before' | 'through' | 'after' | 'since'
 export type ChatFocus = { topic: Topic; years: number[]; period?: Period }
-export type PlotReply = { lines: string[]; sources: Source[]; notes: ChatNote[]; focus?: ChatFocus }
+export type PlotReply = { lines: string[]; sources: Source[]; notes: ChatNote[]; focus?: ChatFocus; label?: ResultLabel }
 
 
 function evidenceTopic(question: string): EvidenceTopic | undefined {
@@ -117,13 +119,11 @@ function focusFor(question: string, wantsSource: boolean, previous?: ChatFocus):
 /** All figures and links are taken from the answer that is open, never from model output. */
 export function answerPlotQuestion(question: string, answer: PlotAnswer, previous?: ChatFocus): PlotReply {
   const reply: PlotReply = { lines: [], sources: [], notes: [] }
-  if (/\b(compliant|compliance|risk|legal|certif\w*|safe to sell|deforestation[- ]free)\b/i.test(question)) {
-    reply.lines.push(CHAT_NO_VERDICT)
-    reply.sources.push('gfc', 'hansen')
-    return reply
-  }
-  const wantsSource = /\b(sources?|citations?|datasets?|where.*(?:data|come|from)|who.*(?:made|map))\b/i.test(question)
-  const focus = focusFor(question.trim(), wantsSource, previous)
+  /* A legal question: both maps' readings against the EUDR's cut-off, framed by the law's date and
+   * what no map shows. Never a verdict (CLAUDE.md, Correctness). */
+  const legal = /\b(compliant|compliance|risk|legal|certif\w*|safe to sell|deforestation[- ]free|eudr)\b/i.test(question)
+  const wantsSource = !legal && /\b(sources?|citations?|datasets?|where.*(?:data|come|from)|who.*(?:made|map))\b/i.test(question)
+  const focus: ChatFocus | null = legal ? { topic: 'overview', years: [] } : focusFor(question.trim(), wantsSource, previous)
   if (!focus) { reply.lines.push(CHAT_GUIDANCE); return reply }
   reply.focus = focus
   const { topic, years, period } = focus
@@ -207,5 +207,13 @@ export function answerPlotQuestion(question: string, answer: PlotAnswer, previou
     }
   }
   reply.notes = [...new Set(reply.notes)]
+  if (legal) {
+    reply.lines.unshift(CHAT_EUDR_CUTOFF)
+    reply.lines.push(CHAT_NOT_LEGAL)
+    reply.label = resultLabels({ plot: answer }).hansen
+    delete reply.focus
+    /* No Explain under a legal question: the AI's words there could read as a verdict (review S46-1). */
+    reply.notes = []
+  }
   return reply
 }

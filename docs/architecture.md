@@ -251,7 +251,7 @@ the firewall. **GET** only fetches; **POST** sends something in, such as a coord
   sent `save` or `again`, so saving shares its firewall count; `/api/plots/<id>` (GET downloads a
   saved result's plot file from Neon's storage, DELETE deletes a plot; neither is counted);
   `/api/ai` (POST, signed in only, calls OpenRouter, counted by the firewall and limited to 20 a
-  day per person); and the pages `/plots`, `/plots/<id>`, `/account` and `/privacy`.
+  day per person; GET reads that day's count for the chat's usage ring and spends nothing); and the pages `/plots`, `/plots/<id>`, `/account` and `/privacy`.
 - **What a coding agent can reach,** as opposed to a visitor, is drawn in
   [`agent-access.md`](agent-access.md).
 

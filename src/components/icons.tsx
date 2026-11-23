@@ -169,6 +169,20 @@ export const ShrinkIcon = () => (
   </Glyph>
 );
 
+/** Fold a box in the result's column down to its row of buttons. Lucide "minus". */
+export const MinimiseIcon = () => (
+  <Glyph>
+    <path d="M5 12h14" />
+  </Glyph>
+);
+
+/** Open a folded box again: a small window, as a desktop's restore button draws it. */
+export const RestoreIcon = () => (
+  <Glyph>
+    <path d="M6 6h12v12H6z" />
+  </Glyph>
+);
+
 /** The Tab key, drawn on a key cap beside the lookup box's note. Lucide "arrow-right-to-line". */
 export const TabIcon = () => (
   <Glyph>

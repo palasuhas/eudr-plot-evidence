@@ -18,7 +18,8 @@
  *     the person's own text with its own sign, and each direction written beside its number, or
  *     the whole answer is dropped (review PR36 M1, M2).
  *   - A signed-in person gets 20 requests a day across the five jobs, counted in the database before
- *     the AI is asked; signed out, nothing is asked.
+ *     the AI is asked; signed out, nothing is asked. The plot chat reads that day's count for its
+ *     usage ring, which asks nothing and spends none of the 20 (owner, 2026-11-23).
  *   - An answer holding a digit, a number word or a verdict word is refused, and then nothing of it
  *     is shown.
  *   - The only code that reads the OpenRouter key.
@@ -389,6 +390,21 @@ export async function countCall(client: PoolClient): Promise<boolean> {
   return rowCount === 1
 }
 
+/** Today's count for the signed-in person, read for the chat's usage ring. Inside asSignedInUser. */
+export async function usedToday(client: PoolClient): Promise<number> {
+  const { rows } = await client.query<{ calls: number }>(
+    `select calls from app.ai_calls where user_id = current_setting('app.user_id') and day = current_date`,
+  )
+  return rows[0]?.calls ?? 0
+}
+
+/** GET: how many of today's AI requests the signed-in person has used, and the limit (owner,
+ *  2026-11-23). Signed out: 401. Reads only; spends nothing. */
+export async function usageRoute(requestHeaders: Headers, read: (h: Headers) => Promise<number | null> = h => asSignedInUser(h, usedToday)): Promise<{ status: number; body: unknown }> {
+  const used = await read(requestHeaders)
+  return used === null ? { status: 401, body: { error: AI_NEEDS_ACCOUNT_SENTENCE } } : { status: 200, body: { used, limit: DAILY_LIMIT } }
+}
+
 /* Each job: how its input is checked, the messages built from it, and the shape its answer is
  * handed back in (s11 task 16, s12 task 17, s13 task 18). */
 const JOBS = {
@@ -399,7 +415,9 @@ const JOBS = {
       return [...new Set(value as ChatNote[])]
     },
     messages: (notes: ChatNote[]) => [
-      { role: 'system', content: `Explain the meaning of the supplied map evidence in a single brief sentence. The interface already shows the measurements. ${RULES}` },
+      /* Says what the evidence means for the person, not what was measured: the reply above it
+       * already holds the figures (owner, 2026-11-23). */
+      { role: 'system', content: `In a single short sentence of everyday words, say what this map evidence means for the person's land. Do not repeat what the maps measured or name the maps; the screen already shows that. ${RULES}` },
       { role: 'user', content: notes.map(key => CHAT_NOTES[key]).join(' ') },
     ],
     shape: (text: string) => ({ text }),

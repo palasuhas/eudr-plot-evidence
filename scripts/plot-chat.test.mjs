@@ -60,10 +60,29 @@ test('zero, unavailable, fully uncovered, missing years and partial coverage hav
   assert.deepEqual(coverage.notes, ['partial'])
 })
 
-test('area, unrelated requests and legal judgments stay local', () => {
+test('area and unrelated requests stay local', () => {
   assert.match(answerPlotQuestion('How big is it?', answer).lines[0], /4 hectares/)
   assert.deepEqual(answerPlotQuestion('What were coffee prices in 2022?', answer).sources, [])
-  assert.deepEqual(answerPlotQuestion('Is it compliant?', answer).notes, [])
+})
+
+// A legal question gets both maps against the EUDR's cut-off, Hansen's own label and what no map
+// shows, never a verdict (owner, 2026-11-23); a plain evidence question beside it gets no frame.
+test('a legal question gets the EUDR cut-off, both readings and the label, with no verdict', () => {
+  for (const question of ['Is it EUDR compliant?', 'is this plot low risk?', 'Is it legal to sell?']) {
+    const reply = answerPlotQuestion(question, answer)
+    const text = reply.lines.join(' ')
+    assert.match(reply.lines[0], /31 December 2020/, question)
+    assert.match(text, /73%.*0\.85 ha.*not a legal finding/, question)
+    assert.doesNotMatch(text, /compliant|deforestation-free|risk|\bpass|\bfail/i, question)
+    assert.deepEqual(reply.sources, ['gfc', 'hansen'], question)
+    assert.deepEqual(reply.label, { text: 'Tree-cover loss since 2021: Hansen map', colour: 'red', hectares: 0.85 }, question)
+    assert.equal(reply.focus, undefined, question)
+    assert.deepEqual(reply.notes, [], `${question}: no Explain under a legal question (review S46-1)`)
+  }
+  const plain = answerPlotQuestion('What do the maps show?', answer)
+  assert.doesNotMatch(plain.lines.join(' '), /31 December 2020|legal finding/)
+  assert.equal(plain.label, undefined)
+  assert.ok(plain.notes.length > 0, 'a plain evidence question still offers Explain')
 })
 
 test('follow-ups retain inclusive ranges, comparison endpoints and open-ended limits', () => {

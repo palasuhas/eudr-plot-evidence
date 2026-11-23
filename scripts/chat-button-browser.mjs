@@ -98,7 +98,7 @@ await withServer(async (base) => {
     assert.deepEqual(panel, {
       title: 'Ask about this plot', close: true, trying: true,
       questions: ['What do the maps show?', 'Where do these figures come from?'],
-      buttons: ['Close the chat', 'What do the maps show?', 'Where do these figures come from?', 'Send plot question'],
+      buttons: ['Minimise the chat', 'Expand the chat', 'Close the chat', 'What do the maps show?', 'Where do these figures come from?', 'Send plot question'],
       usage: false,
     }, 'the panel holds its header, two "Try asking" questions and the typing box, and nothing else')
     if (SHOTS) await page.shot(path.join(SHOTS, 'chat-empty-1440.png'))
@@ -159,9 +159,58 @@ await withServer(async (base) => {
     await page.wait(`document.querySelectorAll('${PANE} [data-plot-chat] ol > li').length === 6`)
     console.log('ok   closing puts the keyboard on the button, and opening again keeps the conversation')
 
-    // A phone: the same chat, inside the result's sheet, the conversation kept.
+    // A legal question: the EUDR's cut-off and Hansen's own label, drawn in the reply (owner, 2026-11-23).
+    await page.run(ask('Is it EUDR compliant?'))
+    await page.wait(`document.querySelectorAll('${PANE} [data-plot-chat] ol > li').length === 7`)
+    const legal = await page.run(`(() => {
+      const reply = [...document.querySelectorAll('${PANE} [data-plot-chat] ol > li')].at(-1)
+      const marks = [...reply.querySelectorAll('[data-chat-source]')]
+      return { cutoff: reply.innerText.includes('31 December 2020'), label: !!reply.querySelector('[data-label]'), verdict: /compliant|low risk/i.test(reply.innerText.replace('Is it EUDR compliant?', '')),
+        // The maps as numbered marks after the last line, each a link to its map in a new tab (owner, 2026-11-23).
+        marks: marks.map(a => [a.textContent, a.dataset.chatSource, a.target, a.href.startsWith('https://'), a.closest('p') === reply.querySelectorAll('p')[reply.querySelectorAll('p').length - 1]]) }
+    })()`)
+    assert.deepEqual(legal, { cutoff: true, label: true, verdict: false, marks: [['1', 'gfc', '_blank', true, true], ['2', 'hansen', '_blank', true, true]] },
+      `a legal question gets the cut-off, the label and numbered map links, no verdict: ${JSON.stringify(legal)}`)
+    if (SHOTS) await page.shot(path.join(SHOTS, 'chat-legal-1440.png'))
+    console.log('ok   a legal question gets the EUDR cut-off and the Hansen label, with no verdict')
+
+    // Minimise folds a card to its row of buttons and the other takes the column; Restore opens it
+    // again (owner, 2026-11-23). Each card's own.
+    const heights = `(() => { const pane = document.querySelector('aside${PANE}'), scroll = pane.querySelector('[data-pane-scroll]'), chat = pane.querySelector('[data-plot-chat]')
+      return { result: scroll.offsetHeight, chat: chat.offsetHeight, typing: !!chat.querySelector('input') } })()`
+    const open = await page.run(heights)
+    await page.run(`document.querySelector('${PANE} [data-chat-minimise]').click()`)
+    await page.wait(`!document.querySelector('${PANE} [data-plot-chat] input')`)
+    const chatFolded = await page.run(heights)
+    assert.ok(chatFolded.chat < 60 && chatFolded.result > open.result, `a minimised chat keeps its header and gives the result the room: ${JSON.stringify({ open, chatFolded })}`)
+    // Closed while minimised and opened again, the chat arrives whole (review CR-3).
+    await page.run(`document.querySelector('${PANE} [data-plot-chat] button[aria-label="Close the chat"]').click()`)
+    await page.wait(`!document.querySelector('[data-plot-chat]')`)
+    await page.run(`document.querySelector('[data-plot-chat-open]').click()`)
+    await page.wait(`!!document.querySelector('${PANE} [data-plot-chat] input')`)
+    await page.run(`document.querySelector('aside${PANE} [data-minimise]').click()`)
+    await page.wait(`document.querySelector('aside${PANE} [data-pane-scroll]').offsetHeight === 0`)
+    const resultFolded = await page.run(heights)
+    assert.ok(resultFolded.typing && resultFolded.chat > open.chat, `a minimised result gives the chat the column: ${JSON.stringify({ open, resultFolded })}`)
+    // Its row names what it holds, and only while minimised (owner, 2026-11-23).
+    assert.equal(await page.run(`document.querySelector('aside${PANE} [data-minimised-title]')?.textContent`), 'Plot evidence', 'a minimised result names itself')
+    // The title and buttons sit in the folded card's middle, not low in it (owner, 2026-11-23).
+    const offCentre = await page.run(`(() => { const button = document.querySelector('aside${PANE} [data-minimise]'), card = button.closest('[data-minimised]').getBoundingClientRect(),
+      title = document.querySelector('aside${PANE} [data-minimised-title]').getBoundingClientRect(), b = button.getBoundingClientRect(), mid = r => (r.top + r.bottom) / 2
+      return [mid(b) - mid(card), mid(title) - mid(card)].map(Math.abs) })()`)
+    assert.ok(offCentre.every(gap => gap <= 1), `a minimised result's title and buttons sit in its middle: ${JSON.stringify(offCentre)}`)
+    if (SHOTS) await page.shot(path.join(SHOTS, 'chat-result-minimised-1440.png'))
+    await page.run(`document.querySelector('aside${PANE} [data-minimise]').click()`)
+    await page.wait(`document.querySelector('aside${PANE} [data-pane-scroll]').offsetHeight > 0`)
+    assert.equal(await page.run(`!!document.querySelector('aside${PANE} [data-minimised-title]')`), false, 'restored, the title goes: the result shows its own heading')
+    console.log('ok   Minimise folds the chat or the result to its buttons, the other takes the column, Restore opens it')
+
+    // A phone: the same chat, inside the result's sheet, the conversation kept. Minimised on the
+    // desktop first: the sheet has nothing to fold beside, so there it opens whole (review RV2).
+    await page.run(`document.querySelector('${PANE} [data-chat-minimise]').click()`)
+    await page.wait(`!document.querySelector('${PANE} [data-plot-chat] input')`)
     await page.resize(390, 844)
-    await page.wait(`document.querySelector('dialog[data-sheet]')?.open && document.querySelectorAll('dialog[data-sheet] [data-plot-chat] ol > li').length === 6`)
+    await page.wait(`document.querySelector('dialog[data-sheet]')?.open && document.querySelectorAll('dialog[data-sheet] [data-plot-chat] ol > li').length === 7`)
     // The sheet rises in; measured once it has landed.
     await page.run(`Promise.allSettled(document.querySelector('dialog[data-sheet]').getAnimations().map(a => a.finished))`)
     const phone = await page.run(`(() => {
@@ -172,7 +221,31 @@ await withServer(async (base) => {
         box: [Math.round(box.top), Math.round(box.bottom)], sheet: [Math.round(rect(sheet).top), Math.round(rect(sheet).bottom)], height: innerHeight }
     })()`)
     assert.ok(phone.under && phone.boxInView && !phone.overflow && phone.share > 0.5 && phone.share < 0.7, `the chat sits inside the phone's sheet: ${JSON.stringify(phone)}`)
+    assert.equal(await page.run(`!!document.querySelector('dialog[data-sheet] [data-chat-minimise]')`), false, 'no Minimise in the phone\'s sheet')
     if (SHOTS) await page.shot(path.join(SHOTS, 'chat-open-390.png'))
+    // A touch screen has no hover: a reply's map number opens a tile naming the map, with its link
+    // in it (owner, 2026-11-23, review RV3); with a mouse the number is the link itself.
+    const cites = (sheetOnly) => `(() => { const s = ${sheetOnly ? `document.querySelector('dialog[data-sheet]')` : 'document'}
+      const link = s.querySelector('[data-chat-source=hansen]'), touch = s.querySelector('[data-chat-source-touch=hansen]')
+      return { link: !!link && getComputedStyle(link).display !== 'none', touch: !!touch && getComputedStyle(touch).display !== 'none' } })()`
+    assert.deepEqual(await page.run(cites(true)), { link: true, touch: false }, 'with a mouse, the number is the link')
+    // Chrome's touch emulation turns hover off and the pointer coarse, as on a phone.
+    await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+    await page.wait(`getComputedStyle(document.querySelector('dialog[data-sheet] [data-chat-source-touch=hansen]')).display !== 'none'`)
+    assert.deepEqual(await page.run(cites(true)), { link: false, touch: true }, 'on a touch screen, the number opens a note')
+    await page.run(`document.querySelector('dialog[data-sheet] [data-chat-source-touch=hansen] button').scrollIntoView({ block: 'center' })`)
+    const at = await page.run(`(() => { const r = document.querySelector('dialog[data-sheet] [data-chat-source-touch=hansen] button').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()`)
+    await page.press(...at)
+    await page.wait(`document.querySelector('dialog[data-sheet] [data-chat-source-note=hansen]')`)
+    const note = await page.run(`(() => { const n = document.querySelector('dialog[data-sheet] [data-chat-source-note=hansen]'), a = n.querySelector('a'); n.scrollIntoView({ block: 'nearest' }); const r = n.getBoundingClientRect()
+      return { names: n.textContent.includes('Hansen'), link: a?.href.startsWith('https://') && a.target === '_blank', inView: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight } })()`)
+    assert.deepEqual(note, { names: true, link: true, inView: true }, `the tile names the map and links to it, in view: ${JSON.stringify(note)}`)
+    if (SHOTS) await page.shot(path.join(SHOTS, 'chat-source-note-390.png'))
+    // Tapped again, the tile shuts.
+    await page.press(...await page.run(`(() => { const r = document.querySelector('dialog[data-sheet] [data-chat-source-touch=hansen] button').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()`))
+    await page.wait(`!document.querySelector('dialog[data-sheet] [data-chat-source-note=hansen]')`)
+    await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
+    console.log('ok   on a touch screen a reply\'s map number opens a tile with the map\'s name and link, and shuts again')
     await page.run(`document.querySelector('dialog[data-sheet] button[aria-label="Close the chat"]').click()`)
     await page.wait(`!!document.querySelector('dialog[data-sheet] [data-plot-chat-open]')`)
     if (SHOTS) await page.shot(path.join(SHOTS, 'chat-closed-390.png'))
