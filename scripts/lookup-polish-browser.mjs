@@ -3,7 +3,8 @@
  *
  *   Takes pictures of the lookup as plan 11 left it and checks the layout holds at every common
  *   window size: nothing scrolls sideways, the row of actions under a result stays inside its box
- *   and on one line on a desktop, dark mode draws, and printing leaves the action row out.
+ *   and on one line on a desktop with no model menu in it (owner, 2026-11-23), dark mode draws, and
+ *   printing leaves the action row out.
  *
  * SUMMARY
  *
@@ -52,12 +53,13 @@ await withServer((origin) => withChrome(async (page) => {
     assert.equal(await page.run('document.documentElement.scrollWidth <= innerWidth'), true, `no sideways scroll at ${w}`)
     const row = await page.run(`(() => {
       const box = document.querySelector('[data-result-actions]').getBoundingClientRect()
-      return [...document.querySelectorAll('[data-result-actions] select, [data-result-actions] button')].map((control) => {
+      return [...document.querySelectorAll('[data-result-actions] button')].map((control) => {
         const r = control.getBoundingClientRect()
         return { middle: r.top + r.height / 2, contained: r.left >= box.left && r.right <= box.right }
       })
     })()`)
     assert.ok(row.every((control) => control.contained), `actions inside their row at ${w}`)
+    assert.equal(await page.run(`document.querySelectorAll('[data-result-actions] select').length`), 0, `no model menu in the action row at ${w}`)
     if (w >= 1024) {
       const middles = row.map((control) => control.middle)
       assert.ok(Math.max(...middles) - Math.min(...middles) < 8, `one line of actions at ${w}: ${JSON.stringify(row)}`)

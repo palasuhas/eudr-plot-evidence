@@ -1,10 +1,10 @@
 /**
  * PURPOSE
  *
- *   Checks, in a real browser, the row of actions under a plot's result: the model menu,
- *   Summarise, the chat and Save. A visitor can open the chat with no summary and no account; a
- *   summary needs sign-in, says so when it fails and offers to try again; once in, the same button
- *   opens the chat, which uses the model picked in the row.
+ *   Checks, in a real browser, the row of actions under a plot's result: Summarise, the chat and
+ *   Save. A visitor can open the chat with no summary and no account; a summary needs sign-in, says
+ *   so when it fails and offers to try again; once in, the same button opens the chat. The model
+ *   menu sits only in the chat, beside the AI use ring, and the summary uses the model picked there.
  *
  * SUMMARY
  *
@@ -15,7 +15,7 @@
  *   - Checks: no AI asked on arrival; Ask about this plot opens the chat signed out, with no AI
  *     (review of PR #50, M2); Summarise signed out asks to sign in; a failed summary offers to try
  *     again (L6); a summary in flight survives leaving and coming back; Chat more opens the chat;
- *     one model menu serves both; the chat survives the phone's sheet; a new lookup clears both.
+ *     the row has no model menu and the chat's one serves both (owner, 2026-11-23); the chat survives the phone's sheet; a new lookup clears both.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -91,6 +91,8 @@ try {
     await page.run(press('[data-plot-chat-open]'))
     await page.wait(has('[data-plot-chat]'))
     assert.equal(ai.length, 0, 'opening the chat asks no AI')
+    /* Signed out the chat has no model menu; signed in, below, it has one (review R52-5). */
+    assert.equal(await page.run(has('[data-plot-chat] select')), false, 'a signed-out chat shows the model menu')
     await page.run(press('[data-plot-chat] [aria-label="Close the chat"]'))
     await page.wait(`!document.querySelector('[data-plot-chat]')`)
     await page.wait(`document.activeElement?.hasAttribute('data-plot-chat-open')`)
@@ -107,12 +109,18 @@ try {
     assert.equal(await signUp(page, account), 200)
     made = true
     await lookup()
+    /* The model is picked in the chat, the only menu; Summarise then uses it. */
+    assert.equal(await page.run(`document.querySelectorAll('[data-result-actions] select').length`), 0, 'the action row has no model menu')
+    await page.run(press('[data-plot-chat-open]'))
+    await page.wait(has('[data-plot-chat] select'))
     const picked = await page.run(`(() => {
-      const menu = document.querySelector('[data-result-actions] select')
+      const menu = document.querySelector('[data-plot-chat] select')
       menu.value = menu.options[1].value
       menu.dispatchEvent(new Event('change', { bubbles: true }))
       return menu.value
     })()`)
+    await page.run(press('[data-plot-chat] [aria-label="Close the chat"]'))
+    await page.wait(`!document.querySelector('[data-plot-chat]')`)
     await page.run(press('[data-summary-action]'))
     await page.wait(has('[data-ai=summary] [role=alert]'))
     assert.equal(await page.run(text('[data-summary-action]')), 'Try the summary again')
@@ -129,7 +137,7 @@ try {
     if (held) await page.cdp('Fetch.failRequest', { requestId: held, errorReason: 'Aborted' }).catch(() => {})
     hold = false
 
-    /* The summary, then Chat more opens the chat, with one model menu for both. */
+    /* The summary uses the chat's pick, then Chat more opens the chat, with that menu for both. */
     await page.run(press('[data-summary-action]'))
     await page.wait(has('[data-ai-text]'))
     assert.equal(ai.length, 3)
@@ -139,6 +147,7 @@ try {
     await page.run(press('[data-summary-action]'))
     await page.wait(has('[data-plot-chat]'))
     assert.equal(await page.run(`document.querySelectorAll('[data-result-actions] select, [data-plot-chat] select').length`), 1)
+    assert.equal(await page.run(`document.querySelector('[data-plot-chat] select').value`), picked, 'the chat keeps the model the summary used')
     await page.run(`(() => {
       const box = document.querySelector('[aria-label="Question about this plot"]')
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, 'What do the maps show?')

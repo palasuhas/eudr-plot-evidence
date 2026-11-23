@@ -13,7 +13,7 @@
  *   - Used by "Explain in plain words" (s11, task 16), "Find the location columns" (s12, task 17,
  *     which hands its answer back through onAnswer to fill the choices), both on the file check.
  *     A plot's "Summarise" and its chat have their own buttons (./PlotConversation.tsx), since they
- *     share one model menu under the result, and borrow ModelOptions.
+ *     share one model menu, in the chat beside the AI use ring, and borrow ModelOptions.
  *   - The menu lists the models in lib/ai-models.ts, with the default picked; the pick is not
  *     remembered between visits (plan 8, P8D-6).
  *   - The answer sits under code's own lines, never in place of them.
@@ -41,7 +41,7 @@ import { send } from "@/lib/send";
 import { AI_ASKING, AI_MODEL_PICK, AI_NEEDS_ACCOUNT, aiModelOption } from "@/lib/wording";
 import { Busy } from "./Waiting";
 
-/* The model menu's options, shared with the result's model menu so the two list models alike
+/* The model menu's options, shared with the plot chat's model menu so the two list models alike
  * (review R33-S2). */
 export function ModelOptions() {
   return MODELS.map((m) => (

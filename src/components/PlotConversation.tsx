@@ -2,14 +2,16 @@
 /**
  * PURPOSE
  *
- *   The row of actions under a plot's result: which AI model to use, "Summarise" to have the AI put
- *   the result into words, a way into the chat about the plot, and Save. It keeps the summary and
+ *   The row of actions under a plot's result: "Summarise" to have the AI put the result into words,
+ *   a way into the chat about the plot, and Save. It keeps the summary and
  *   the chat tied to the result they are about, so a new or saved result never shows words written
  *   about an older one.
  *
  * SUMMARY
  *
- *   - One model menu serves both the summary and the chat (plan 11, P11D-3).
+ *   - The summary and the chat share one AI model. Its menu sits only in the chat, beside the ring
+ *     of today's AI use; until it is changed there, Summarise uses the default model (owner,
+ *     2026-11-23, replacing plan 11's menu in this row).
  *   - Summarise asks the AI once; a signed-out person is asked to sign in first, and the summary
  *     follows. Once it is in, the same button reads "Chat more about this plot" and opens the chat.
  *   - Before a summary, or when it failed or the day's AI limit is used up, "Ask about this plot"
@@ -35,13 +37,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { PlotAnswer } from "@/lib/lookup";
 import { MODELS } from "@/lib/ai-models";
-import { AI_MISTAKES, AI_MODEL, CHAT_MORE, CHAT_TITLE, RETRY_SUMMARY, SUMMARISE, SUMMARISING, plotCategories } from "@/lib/wording";
+import { AI_MISTAKES, CHAT_MORE, CHAT_TITLE, RETRY_SUMMARY, SUMMARISE, SUMMARISING, plotCategories } from "@/lib/wording";
 import { send } from "@/lib/send";
-import { ModelOptions } from "./AiText";
 import { PlotChat } from "./PlotChat";
 import { ChatIcon, GlyphButton } from "./icons";
 import { useSignInAction } from "./useSignInAction";
-import { ERROR, FIELD, GREY_SM } from "./ui";
+import { ERROR, GREY_SM } from "./ui";
 import styles from "./LookupWorkspace.module.css";
 
 type Summary = { revision: string; busy?: boolean; text?: string; label?: string; error?: string };
@@ -104,9 +105,6 @@ export function PlotConversation({ answer, host, summaryHost, panelHost, actions
 
   const row = (
     <div data-result-actions className={`${styles.resultActions} print:hidden`}>
-      <select aria-label={AI_MODEL} className={FIELD} value={model} disabled={current?.busy} onChange={(event) => setModel(event.target.value)}>
-        <ModelOptions />
-      </select>
       <button
         type="button"
         data-summary-action
@@ -147,6 +145,7 @@ export function PlotConversation({ answer, host, summaryHost, panelHost, actions
         host={external ? host ?? null : localChat}
         panelHost={panelHost}
         model={model}
+        onModelChange={setModel}
         open={opened === revision}
         focusRequest={focusRequest}
         onOpenChange={(next) => {

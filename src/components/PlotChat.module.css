@@ -53,6 +53,11 @@
 /* The model menu under the typing box: FIELD's box and the shared dropdown look (globals.css),
  * but borderless and small, read as a quiet setting rather than a field (owner, 2026-11-23). The
  * background image is the shared chevron, so only the colour is set here. */
+.model, .model:hover, .model:focus { width: auto; min-height: 1.75rem; padding-inline-start: .5rem; border-color: transparent; background-color: transparent; color: var(--color-body); font-size: var(--text-12); }
+.model:hover:not(:disabled) { background-color: var(--color-hover); color: var(--color-ink); }
+/* Switched off while Explain runs: faint, so it does not look usable (review R52-6). */
+.model:disabled { color: var(--color-faint); }
+:global([data-keys]) .model:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 .history, .empty { min-height: 0; padding: .6rem .85rem; overflow: auto; overscroll-behavior: contain; }
 /* Text scrolling out at the foot fades away rather than being cut; the padding lets the latest
  * reply clear the fade once scrolled to the end (owner, 2026-11-23). */
@@ -123,7 +128,9 @@
 .composer button:disabled { background: var(--color-raised); color: var(--color-faint); }
 /* Under a finger, the lookup's own touch size: 36 pixels (owner, 2026-11-22, plan 10 task 13). */
 @media (pointer: coarse) {
-  .composer button, .try button, .explain { min-height: var(--control-primary); min-width: var(--control-primary); }
+  /* .model's hover and focus are named too: the small size above names them, and would otherwise
+   * win once the menu is tapped (review R52-1). */
+  .composer button, .try button, .explain, .model, .model:hover, .model:focus { min-height: var(--control-primary); min-width: var(--control-primary); }
   .composer input { min-height: var(--control-primary); }
 }
 @media print { .chat { display: none; } }

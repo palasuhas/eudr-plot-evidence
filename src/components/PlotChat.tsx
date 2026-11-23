@@ -19,7 +19,8 @@
  *     asking" questions, the conversation and the typing box; no history or new chat (P10D-4), the
  *     questions as small pills (owner, 2026-11-22). Signed in, a row under the typing box holds
  *     the AI model menu and a ring showing how much of today's AI allowance is used (owner,
- *     2026-11-23, replacing P10D-4's "no usage bar").
+ *     2026-11-23, replacing P10D-4's "no usage bar"). It is the only model menu for the plot: the
+ *     summary under the result uses the model picked here (owner, 2026-11-23).
  *   - Every reply comes from ../lib/plot-chat.ts, in this browser. Typing a question sends nothing.
  *   - The AI is asked only when Explain is pressed, so the daily AI allowance is never spent without
  *     the person choosing to (review R33-W2). Its text carries the AI-generated label and model name.
@@ -60,13 +61,14 @@ import type { PlotAnswer } from "@/lib/lookup";
 import { answerPlotQuestion, type PlotReply } from "@/lib/plot-chat";
 import { signInHref } from "@/lib/sign-in-path";
 import { send } from "@/lib/send";
-import { AI_ASKING, AI_MISTAKES, CHAT_CLOSE, CHAT_EXPAND, CHAT_EXPLAIN, CHAT_MINIMISE, CHAT_RESTORE, CHAT_SHRINK, CHAT_SOURCE_OPEN, CHAT_SUGGESTIONS, CHAT_TITLE, CHAT_TRY, SOURCE_EXPLANATIONS, SOURCE_NAMES, aiUsage } from "@/lib/wording";
+import { AI_ASKING, AI_MISTAKES, AI_MODEL, CHAT_CLOSE, CHAT_EXPAND, CHAT_EXPLAIN, CHAT_MINIMISE, CHAT_RESTORE, CHAT_SHRINK, CHAT_SOURCE_OPEN, CHAT_SUGGESTIONS, CHAT_TITLE, CHAT_TRY, SOURCE_EXPLANATIONS, SOURCE_NAMES, aiUsage } from "@/lib/wording";
+import { ModelOptions } from "./AiText";
 import { useAccount } from "./Account";
 import { ChatIcon, CloseIcon, ExpandIcon, GlyphButton, MinimiseIcon, RestoreIcon, ShrinkIcon } from "./icons";
 import { ResultLabel } from "./ResultLabel";
 import { Tooltip } from "./Tooltip";
 import { useWorkspace } from "./Workspace";
-import { ERROR, LINK } from "./ui";
+import { ERROR, FIELD, LINK } from "./ui";
 import { Busy } from "./Waiting";
 import styles from "./PlotChat.module.css";
 
@@ -79,7 +81,7 @@ type Turn = { question: string; evidence: PlotReply; explanation?: Explanation; 
 /** Kept for the open plot only. Closing it, or shrinking to a phone, keeps the conversation.
  *  `host` holds the button, at the result's foot; `panelHost`, where there is one (a desktop's
  *  result column), holds the opened chat as a card of its own, and the phone's sheet holds both. */
-export function PlotChat({ answer, host, panelHost, model, open, onOpenChange, focusRequest }: { answer: PlotAnswer; host: HTMLElement | null; panelHost?: HTMLElement | null; model: string; open: boolean; focusRequest: number; onOpenChange: (open: boolean) => void }) {
+export function PlotChat({ answer, host, panelHost, model, onModelChange, open, onOpenChange, focusRequest }: { answer: PlotAnswer; host: HTMLElement | null; panelHost?: HTMLElement | null; model: string; onModelChange: (model: string) => void; open: boolean; focusRequest: number; onOpenChange: (open: boolean) => void }) {
   const account = useAccount();
   const { expanded, setExpanded, setChat } = useWorkspace();
   const [foldedAt, setFoldedAt] = useState<number | null>(null);
@@ -212,6 +214,9 @@ export function PlotChat({ answer, host, panelHost, model, open, onOpenChange, f
           </button>
         </div>
         {account && <div className={styles.settings}>
+          <select className={`${FIELD} ${styles.model}`} aria-label={AI_MODEL} value={model} disabled={busy} onChange={event => onModelChange(event.target.value)}>
+            <ModelOptions />
+          </select>
           {usage && <UsageRing {...usage} />}
         </div>}
       </form>}

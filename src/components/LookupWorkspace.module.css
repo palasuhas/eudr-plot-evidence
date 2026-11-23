@@ -722,7 +722,6 @@ main.workspace[data-start] {
  .resultUtilities [data-satellite-control] > :is(section, p), main.workspace .resultUtilities [data-satellite-control] > :is(section, p) { flex: 1 0 100%; order: 1; }
 }
 .resultActions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem; width: 100%; }
-.resultActions > select { width: 12.5rem; min-width: 8rem; max-width: 12.5rem; flex: 1 1 8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .resultActions > button { flex: none; }
 .resultActions [data-save-plot] { margin: 0; }
 /* Shared footer remains distinct from the scrollable evidence. */

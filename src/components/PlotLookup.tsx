@@ -32,8 +32,8 @@
  *   - A map that could not be reached says so on its own line; the others still show.
  *   - "Print evidence sheet" prints the result alone, with the outline, the date and time the
  *     server stamped on the lookup, and the method page's address (task 14).
- *   - Below the result, one model selector serves Summarize and the subsequent Chat more action.
- *     The save icon opens a naming dialog for My plots. Sign-in preserves the requested action;
+ *   - Below the result sit Summarise, the chat and Save; the AI model is picked in the chat, and
+ *     Summarise uses that pick (owner, 2026-11-23, PR #52). The save icon opens a naming dialog for My plots. Sign-in preserves the requested action;
  *     summaries stay inside the printable evidence (plan 11, ./PlotConversation.tsx).
  *   - Laid out from the mockups of plan 6, task 4, and the owner's Mockup B (2026-11-20): drawing
  *     tools with their glyphs, the map inset as a panel, the looked-up plot outlined on it with
