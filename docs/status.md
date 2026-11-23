@@ -140,7 +140,8 @@ is in [`archive/status.md`](archive/status.md).
   maps and satellite pictures say about a farm plot since the end of 2020, and the EU plot file
   checked against the EU's format rules. Its plans and task lists are in [`plans/`](plans/README.md),
   its decisions in [`decisions/`](decisions/README.md), and its tracker in the atlas's
-  [Deforest Lens project section](https://claude.ai/artifact/1eFrp3jjs4V3zcmPf2mYXx).
+  Deforest Lens project section, kept in [`archive/atlas-2026-11-23/`](archive/atlas-2026-11-23/README.md)
+  since the claude.ai page closed with the owner's account on 2026-11-23.
 - **How far the results can be trusted** is in [`evaluation.md`](evaluation.md): ten made-up plots
   on the live site agree with the JRC and Hansen maps' own layers on all ten, and the owner
   hand-checked three of them.
@@ -322,6 +323,18 @@ Waiting on the owner:
 - Left from PR #14's review: the rail's Sign in link returns to a saved plot's newest result, not the
   one open (CR14-1); three places still send JSON by hand rather than through `post` (PR14-6).
 - Plan 3's PR review left optional tidy-ups (RV3-4, 7, 8, 10, 12, 14, CR-6), listed in its task list.
+- Found in session history on 2026-11-23, recorded nowhere else:
+  - **The development storage keys expire around 2026-12-18.** The `local` and `preview` keys were
+    made on 2026-11-18 with a 30-day expiry ([`finish-tasks.md`](plans/4-finish/finish-tasks.md));
+    after that, saving files fails locally and on previews. Production's key was set to 365 days.
+  - **L8, left by the owner** (PR #36's review, "Leave for now"): Read with AI asks OpenRouter for
+    providers that don't keep data, not for zero data retention, and nobody has checked that the
+    listed models have such providers. PR #36's commits carry L1 to L7, L9 and L10, not L8.
+  - **PR #52's AI browser check rewrites five screenshots** in `docs/plans/8-model-menu/` on every
+    run; they were put back by hand on 2026-11-23.
+  - **For the owner (PR35-DEP-L1):** a mock-up showing the first letters of the owner's sign-in name
+    was kept because the GitHub repo was private. The repo now also goes to the course submission
+    repo, so whether to keep it is the owner's call again.
 - Left from PR #50's review (2026-11-23):
   - Left as is, reported: the result's figure boxes use fixed rose and sage colours in every palette
     (L2, the palette's own knob colours are too pale behind dark mode's text); the old strip rules

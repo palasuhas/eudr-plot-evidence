@@ -538,4 +538,6 @@ three places had to say so: `CLAUDE.md`, the privacy page and the method page. C
 direction the AI read from a word such as "south", only that the number beside it is in the text, so
 the line under the box is the last check and it is the person's. With a decimal comma, the first
 half of "52,52" passes as a whole number. A text over 6,000 characters is not sent. Not yet tried
-with a real model: the checks in `scripts/ai.test.mjs` answer with recorded text.
+with a real model: the checks in `scripts/ai.test.mjs` answer with recorded text. The request asks
+OpenRouter for providers that don't keep data, not for zero data retention, and nobody has checked
+that the listed models have such providers; the owner left this as it is (L8, review of PR #36).
