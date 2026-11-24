@@ -8,6 +8,10 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **Inside Deforest Lens HTML guide refreshed and made responsive** (2026-11-24, owner's request; [PR #58](https://github.com/palasuhas/eudr-plot-evidence/pull/58), `6dde1de`, and [PR #59](https://github.com/palasuhas/eudr-plot-evidence/pull/59), `d347f8a`). The local [illustrated guide](inside-deforest-lens.html) now includes coordinate extraction and the shipment preview, and distinguishes dated agent-access evidence from a current audit. Compact layouts keep the illustrations together on desktop, tablet, phone and landscape screens; the fence example uses one action selector.
+  - **Checked:** isolated Chrome at 1366×768, 1024×768, 768×1024, 390×844, 320×568 and 844×390, with no horizontal overflow, script errors or missing diagram targets; phone and landscape screenshots; lookup animation; both blocked and successful fence outcomes. GitHub checks and Vercel previews passed before merging. Original and submission trees matched after the sync; local `main` was fast-forwarded to the merged guide. Closing checks: 344 tests passed, none failed, and the built-bundle secret scan skipped because this docs-only worktree had no build; the documentation-anchor check passed after the edits.
+  - **Not verified:** physical devices, Firefox, Safari, screen readers or a fresh audit of live credentials. Earlier provider terms and hosted deletion/recovery checks remain unverified. The closing sweep inventoried and scanned all 428 tracked markdown files, then checked repository references and recorded progress; it does not rerun historical browser measurements or validate every external reference and vendored skill claim.
+
 - **Architecture and app explanations updated** (2026-11-24, owner's request; [PR #57](https://github.com/palasuhas/eudr-plot-evidence/pull/57)). The architecture's
   diagrams and endpoint list now include AI coordinate extraction, local plot chat and the separate
   shipment backend preview. About, Sources and method, and Privacy distinguish saved plots from

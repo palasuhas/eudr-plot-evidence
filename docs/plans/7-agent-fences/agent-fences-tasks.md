@@ -6,8 +6,7 @@
 **Purpose.** These are the steps that turn the five recommendations of
 [`agent-access.md`](../../agent-access.md), A1 to A5, into fences that hold when a rule is misread.
 
-**Summary.** The owner approved the plan on 2026-11-18. Nothing is started. Tasks 3, 5 and 8 can begin now. Task 1, the trial, waits for plan
-4's unattended runs to end, and so do tasks 7 and 10. Tasks 5, 6, 7, 10 and 11 are the owner's. Two
+**Summary.** The owner approved the plan on 2026-11-18. Task 5, the GitHub branch rule, was completed and tested on 2026-11-19; the remaining tasks are open. Tasks 3 and 8 can begin independently. The task table records the blockers last checked on 2026-11-18; those blockers have not been revalidated. Tasks 5, 6, 7, 10 and 11 are the owner's. Two
 questions are open: whether the agent may read the key box (task 7), and how the Neon tool stops
 reaching the live database (task 11).
 

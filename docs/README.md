@@ -48,9 +48,9 @@ Every choice with a cost has a decisions entry. The files in [`decisions/`](deci
 |---|---|
 | How sessions work, what gets written down, what is never touched | [`decisions/process.md`](decisions/process.md) |
 | What the code may look like, and how a check proves anything | [`decisions/code.md`](decisions/code.md) |
-| How the app's parts fit together, in diagrams | [`architecture.md`](architecture.md), drawn from plan 2, checked against the built code, and redrawn on 2026-11-17 for the three pages and file upload, and on 2026-11-18 for accounts, the database and sign-in (plan 4, task 22) |
+| How the app's parts fit together, in diagrams | [`architecture.md`](architecture.md), checked against the built code and updated on 2026-11-24 for AI coordinate extraction, local chat, settings and shipment preview routes |
 | What a coding agent can reach, and what stops it | [`agent-access.md`](agent-access.md), checked on `main` on 2026-11-18 and again after launch on 2026-11-19 |
-| Both of the above as one picture page, for a non-technical reader | [`inside-deforest-lens.html`](inside-deforest-lens.html), a copy of the private [Inside Deforest Lens](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) page, redrawn on 2026-11-18 as a house, a key rack and a fence game, and brought up to the live app for any non-technical audience on 2026-11-19; open it in a browser |
+| Both of the above as one picture page, for a non-technical reader | [`inside-deforest-lens.html`](inside-deforest-lens.html), the local illustrated guide, originally copied from the private [Inside Deforest Lens](https://claude.ai/artifact/8nDM9cJgViJFqu7XBVPW9Q) page; updated on 2026-11-24 with current app flows and compact responsive illustrations. Open the local HTML file in a browser; the private artifact was not updated by this session |
 | Where this project changed the kit's rules, and why | [`archive/claude-context-kit-2026-11-02/installation.md`](archive/claude-context-kit-2026-11-02/installation.md) |
 
 ## "What was this work supposed to be?"
