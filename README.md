@@ -10,6 +10,11 @@ and nothing on screen reads as a verdict.
 **Live at https://deforestlens.eu.** How each requirement of the course brief was met
 is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 
+**Repository maintenance.** Scheduled cleanup and backup workflows are enabled in
+`palasuhas/eudr-plot-evidence` and disabled in `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`.
+Code checks remain enabled in both repositories, and their documentation is kept identical.
+See the [maintenance and documentation sync record](docs/submission-maintenance.md) (2026-11-24).
+
 ![The Look up a plot page under Draw on map: the three ways in on the left, the drawing tools at the right as two switches, the corner count and hint above a world map, Finish boundary centred below it, with the sidebar on the left](docs/images/lookup-page.png)
 
 *The Look up a plot page (`/lookup`) under Draw on map, in light mode, 2026-11-23, at 1440 × 900, from a production build of `plan/lookup-layout` at `fb723c9` (plan 10, PR #42), in the default Paper and moss palette.*
