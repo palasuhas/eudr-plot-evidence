@@ -91,9 +91,9 @@
 .how li > div { display: flex; align-items: center; gap: 1rem; }
 .how li p { font-size: clamp(.95rem, 1.21vw, 1.2rem); line-height: 1.4; }
 .how li span { width: 29%; aspect-ratio: 1.15; flex: none; background: var(--color-ink); mask: var(--step-art) center / contain no-repeat; }
-.placeArt { --step-art: url("/brand/step-place.png"); }
-.evidenceArt { --step-art: url("/brand/step-evidence.png"); }
-.recordArt { --step-art: url("/brand/step-record.png"); }
+.placeArt { --step-art: url("/brand/step-place.svg"); }
+.evidenceArt { --step-art: url("/brand/step-evidence.svg"); }
+.recordArt { --step-art: url("/brand/step-record.svg"); }
 .how, .sources { scroll-margin-top: 5rem; }
 .sources {
   display: grid;

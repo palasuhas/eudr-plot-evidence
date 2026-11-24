@@ -54,7 +54,7 @@ export default function LandingPage() {
             </div>
           </div>
           <figure className={styles.figure}>
-            <Image className={styles.landscape} src="/brand/field-atlas.jpg" width={867} height={532}
+            <Image className={styles.landscape} src="/brand/field-atlas.svg" width={867} height={532}
               sizes="(max-width: 767px) 92vw, (max-width: 1600px) 55vw, 867px" preload
               alt="A farm boundary traced in plum among fields, woodland and a winding river." />
             <figcaption>Aerial illustration</figcaption>

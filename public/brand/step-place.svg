@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="120" viewBox="0 0 138 120">
+  <title>Choose a boundary</title>
+  <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 91L38 24 105 30 123 96 66 110zM38 24L66 110M105 30L69 60 13 91" stroke-opacity=".35"/><path d="M35 75L52 43 96 53 88 90z"/><circle cx="35" cy="75" r="4" fill="#000"/><circle cx="52" cy="43" r="4" fill="#000"/><circle cx="96" cy="53" r="4" fill="#000"/><circle cx="88" cy="90" r="4" fill="#000"/></g>
+</svg>

@@ -36,27 +36,27 @@ course's brief. The course ends on 24 November, nine days after this plan was wr
 
 The course checklist is omitted. The original project delivery choices and task numbers are retained:
 
-| How Deforest Lens meets it | Task |
+| Project delivery choice | Task |
 |---|---|
-| Already live; re-checked on the final merge | 23, 24 |
+| Recheck the live Vercel app after the final merge | 23, 24 |
 | Plot lookup, file check, saved plots, end to end on a preview, then a review of the interface | 19, 20 |
-| One paragraph at the top, plus how it was built | 22 |
-| In place since plan 2 | — |
+| README introduction and development overview | 22 |
+| Next.js application and Vercel deployment, in place since plan 2 | — |
 | Neon in place of Supabase, by the owner's brief of 2026-11-05; Better Auth for sign-in; row-level security forced on every table | 3 to 7 |
-| s11, s12 and s13 | 16 to 18 |
-| In place, and the README points to it | 22 |
+| AI wording for file errors, column suggestions and plot summaries (s11, s12 and s13) | 16 to 18 |
+| Project instructions in CLAUDE.md, linked from README | 22 |
 | Many used already (the `sp-` skills, `tc-` subagents and scanners); the README lists them with where each was used | 22 |
-| Named in the README with examples from this project | 22 |
+| Agent workflows and use of MCP explained with project examples in README | 22 |
 | PRs #2 and #3 already; this plan's PR reviewed with `sp-review-and-land-a-pr` | 23 |
 | Every key in `.env.local` and Vercel only, read by `server-only` code; the secret checks extended to the new keys | 7, 16, 23 |
-| Forced on every table, checked by a script that fails on any table without it, and proven with two users | 4, 5 |
+| Row-level security forced on every table, checked by a script and proven with two users | 4, 5 |
 | `tc-security-scan` on the whole plan, fixes, then a rescan in a fresh session | 23 |
 | An "AI-generated" label on every AI text, on screen and on the printed sheet | 16 to 18 |
 | One button erases the account, its plots and results; checked with a throwaway account | 9 |
-| The owner's | 25 |
+| The owner uploads the project showcase | 25 |
 | An outline in SCR order with a SMART goal, and slides from it, their numbers taken from the evaluation | 24, 25 |
-| Case 2, AI automation, named in the README and presentation | 22, 25 |
-| The owner's, at standups and workshops, starting with the Neon question to the STL | 3, 25 |
+| Explain the app's combination of public data and optional AI wording | 22, 25 |
+| The owner discusses the project at standups and workshops, including the Neon choice | 3, 25 |
 
 ## The shape
 

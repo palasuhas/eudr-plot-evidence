@@ -8,8 +8,8 @@ did not intend to share, and record the security fixes that need review before d
 - **Not ready to republish.** The owner made `palasuhas/eudr-plot-evidence` private during cleanup.
   The submission repository `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1` is also private and
   was not changed or synced.
-- This branch removes eight third-party reference files from the current tree. Their older copies
-  remain in Git history and other branches. No history rewrite or force push was performed.
+- Merged PR #61 removed eight third-party reference files from the current tree. Their older copies
+  remain in Git history and other branches. No remote history rewrite or force push was performed. A separate isolated rewrite is being prepared at the owner's request.
 - Shipment storage limits now cover every content write. Map and picture reads have deadlines and
   response-size limits. The development dependency update removes the reported minimatch advisory.
 - The existing GitHub Support request remains separate and pending. The local conversation archive
@@ -22,15 +22,15 @@ publication decisions; passing application tests does not clear an IP or history
 
 | ID | What a user or owner could lose | Evidence and action | Verdict |
 | --- | --- | --- | --- |
-| PUB-1 | Course material could be distributed without its owner's permission. | The owner confirmed the Turing College documents must not be published. Removed both PDF handbooks and both PPTX guides from `docs/3_Course Brief/` in this branch. | Current-tree fix prepared; historical copies block republication. |
-| PUB-2 | Other publishers' reports could be redistributed without verified permission. | Removed the GS1 handbook, Utopia/Lidl PDF, Siemens/Quantis/BCG report and its summary deck. Research links remain. No redistribution permission was established. | Current-tree fix prepared; historical copies and derivative summaries still need review. |
+| PUB-1 | Course material could be distributed without its owner's permission. | The owner confirmed the Turing College documents must not be published. Removed both PDF handbooks and both PPTX guides from `docs/3_Course Brief/` in this branch. | Current-tree deletion merged; historical copies block republication. |
+| PUB-2 | Other publishers' reports could be redistributed without verified permission. | Removed the GS1 handbook, Utopia/Lidl PDF, Siemens/Quantis/BCG report and its summary deck. Research links remain. No redistribution permission was established. | Current-tree deletion merged; historical copies and derivative summaries still need review. |
 | PUB-3 | An apparently clean main page could hide restricted files in older commits or other refs. | The repository has many retained branches. A normal deletion does not remove historical blobs, PR refs, artifacts, forks or clones. | Keep private until a separately approved history cleanup or clean public snapshot is verified. Never mirror-push the owner's checkout. |
 | PUB-4 | Visitors could mistake a portfolio for openly licensed software, or reuse third-party assets under the wrong terms. | No root licence exists. Several vendored skills declare MIT but do not include a local full licence file; `frontend-design` includes Apache-2.0 text. `deploy-to-vercel/Archive.zip` contains skill scripts and macOS metadata. | No licence invented. Confirm upstream provenance/notices or exclude unneeded vendored material from a public snapshot. |
-| SEC-1 | An account could exceed the shipment storage allowance through corrections, extracted records, evidence or conversation replies. | A shared account lock is taken before row locks; PostgreSQL measures final raw content plus JSONB text inside each transaction. Growth above 20 MiB throws and rolls back all changes in that transaction. | Fixed on this branch; review before deployment or enabling intake. |
+| SEC-1 | An account could exceed the shipment storage allowance through corrections, extracted records, evidence or conversation replies. | A shared account lock is taken before row locks; PostgreSQL measures final raw content plus JSONB text inside each transaction. Growth above 20 MiB throws and rolls back all changes in that transaction. | Merged as c870def after independent review; intake remains disabled pending its release gates. |
 | SEC-2 | Known leaked credentials or vulnerable packages could enter unnoticed. | Enabled and verified secret scanning, push protection, Dependabot alerts and automatic security fixes while public, at the owner's direction. Added private reporting and `SECURITY.md`. | Dependabot remains enabled while private. Secret-scanning settings are absent and private reporting returns 404 while private; reverify on republication. |
 | SEC-3 | An administrator could merge changes whose checks failed. | `Checks must pass` permits the repository-admin role to bypass; `Protect main` forbids deletion and non-fast-forward updates without bypass. | Admin bypass unchanged pending owner decision. Removing it means docs also use checked PRs. |
-| SEC-4 | Development tools could be stalled by a crafted glob. | Updated the locked typescript-eslint chain from 8.72.1 to 8.73.0, bringing minimatch to a patched release. No new direct dependency. | npm audit reports zero advisories after update. The old main branch's alert remains until a fix is merged. |
-| SEC-5 | A slow or excessive upstream response could hold server resources. | Range readers now stream at most the requested bytes and reject a short response. Shared transport imposes a 15-second read deadline; public lookups and pictures use a 25-second overall deadline. Copernicus caps: token 64 KiB, catalogue 1 MiB, image 4 MiB. | Fixed on this branch; recorded-response tests pass. Live upstream compatibility is not rechecked here. |
+| SEC-4 | Development tools could be stalled by a crafted glob. | Updated the locked typescript-eslint chain from 8.72.1 to 8.73.0, bringing minimatch to a patched release. No new direct dependency. | npm audit reports zero advisories after update. The fix is merged on main. |
+| SEC-5 | A slow or excessive upstream response could hold server resources. | Range readers now stream at most the requested bytes and reject a short response. Shared transport imposes a 15-second read deadline; public lookups and pictures use a 25-second overall deadline. Copernicus caps: token 64 KiB, catalogue 1 MiB, image 4 MiB. | Merged as c870def; recorded-response tests passed. Live upstream compatibility is not rechecked here. |
 | PUB-5 | A researcher could publish vulnerability details because no reporting route is documented. | Enabled private reporting while public and added the policy. | Policy prepared; reporting form must be re-enabled/verified before public release. |
 
 ## What was checked
@@ -104,9 +104,9 @@ histories, Actions logs/artifacts and provider terms are not certified by this p
 The owner must choose a publication route before files are made public again. A clean public
 snapshot is the least disruptive option for the private development history. A rewrite of this
 repository instead needs a separately reviewed plan covering every affected branch and PR ref.
-Neither option has been executed or approved here.
+The owner chose a history rewrite on 2026-11-24. Local preparation is authorized; replacing GitHub history still requires approval of the exact proposed changes.
 
-1. Review and land this branch's fixes while private; keep shipment intake off until its release
+1. PR #61 is reviewed and merged while private. Keep shipment intake off until its release
    checks and the existing migration/retention requirements are satisfied.
 2. Resolve restricted historical content, including the eight removed files. Review remaining
    course-derived summaries and screenshots, personal project notes, and vendored skill notices.
@@ -130,3 +130,7 @@ particular third-party document.
 - [GitHub: repository licensing](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).
 - [GitHub: private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository).
 - [minimatch advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249).
+
+## Publication cleanup preparation
+
+The owner approved removing course instructions and grading rubrics while retaining original project work, excluding unverifiable third-party materials with a private backup, and replacing the four landing-page raster assets whose origin could not be confirmed. The existing local repository remains a private backup. See [the cleanup proposal](publication-cleanup.md) and [asset provenance](../public/brand/README.md).

@@ -7,8 +7,7 @@ This app shows what public forest maps and satellite pictures say about a farm p
 2020, and checks the plot file against the EU's format rules. Every number traces to a public source,
 and nothing on screen reads as a verdict.
 
-**Live at https://deforestlens.eu.** How each requirement of the course brief was met
-is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
+**Live at https://deforestlens.eu.** The implementation overview is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 
 **Publication status (2026-11-24).** This repository is private during security and third-party
 content cleanup. It is not cleared for republication. See the
@@ -65,18 +64,18 @@ The course rubric is omitted from the publication copy. The project capabilities
 | A nightly job backs the database up to Cloudflare R2 and then erases accounts unused for 12 months. It runs on GitHub Actions, not the `schedule` skill, because a scheduled call must never go through the app to the database | [`.github/workflows/backup.yml`](.github/workflows/backup.yml) |
 | Deployed on Vercel in Frankfurt; security scans before every merge to `main`, keys only in Vercel and `.env.local` | The live address above; [plan 4's task 23](docs/plans/4-finish/finish-tasks.md#task-23-security-scan-and-the-reviewed-pull-request) |
 
-| How it is met | Where to see it |
+| Project practice | Where to see it |
 |---|---|
 | On Vercel from `main`; no account needed to look up | https://deforestlens.eu |
 | One map workspace, two planned design rounds, reviewed page by page | [plan 5](docs/plans/5-interface/interface.md), [plan 6](docs/plans/6-redesign/redesign.md) |
-| This file | — |
+| README explaining the product and its setup | This file |
 | Every change came from a written plan, run by directed Claude Code sessions | [`docs/plans/`](docs/plans/README.md) |
-| Next.js 16, Neon Postgres (not Supabase, below), Better Auth | [*Accounts*](#accounts-the-database-and-deleting-your-data) |
+| Next.js 16, Neon Postgres and Better Auth | [*Accounts*](#accounts-the-database-and-deleting-your-data) |
 | Vercel; separate production, preview and local databases | [*Three environments*](#three-environments-three-databases) |
-| All four, each with where it was used | [*How it was built*](#how-it-was-built) |
+| Project instructions, skills, commands and reviewers used during development | [*How it was built*](#how-it-was-built) |
 | Every plan merged through a subagent-reviewed PR, findings recorded | [*How it was built*](#how-it-was-built) |
 | Keys only in `.env.local` and Vercel; their code is `server-only` | [`.env.example`](.env.example) |
-| Forced on every table; a check proves people can't touch each other's plots | `scripts/row-rules-check.mjs`, [evaluation](docs/evaluation.md#row-security-and-delete-my-data) |
+| Row-level security forced on every table; a check proves people can't touch each other's plots | `scripts/row-rules-check.mjs`, [evaluation](docs/evaluation.md#row-security-and-delete-my-data) |
 | Next.js, Vercel, database and diff scans; no Critical or High left | [plan 4, task 23](docs/plans/4-finish/finish-tasks.md#task-23-security-scan-and-the-reviewed-pull-request) |
 | "AI-generated" and the model's name on every AI text | `src/components/AiText.tsx` |
 | One button deletes files, account, plots and results | `/account`, [`/privacy`](src/app/privacy/page.tsx) |
@@ -93,14 +92,12 @@ written there, and the person sees what was read before looking it up
 
 ### Project choices
 
-- **Neon instead of Supabase.** The owner chose Neon in a written brief of 2026-11-05, kept in
-  [`docs/2_Suhas's Briefs/`](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md). Sign-in, row-level
-  security and file storage are all still there, built on Neon, Better Auth and Neon's storage.
-- **MCP was used sparingly, by rule.** The project sends one-off work through the command line
-  (`gh`, `npx`, the Vercel and Neon CLIs) and keeps MCP tools for repeated work or work that reacts to
-  the screen. The external sources are read by the app's own server code, not an MCP server.
-- **The pull requests live in the development repository,** `palasuhas/eudr-plot-evidence`, temporarily made public and then made private for publication cleanup on 2026-11-24. Their reviews are also written into each plan's task list, so they can be read from this
-  repository.
+- **Neon for storage.** The owner chose Neon in the protected brief of 2026-11-05. Sign-in,
+  row-level security and file storage use Neon, Better Auth and Neon's storage.
+- **MCP is used sparingly.** One-off work uses the command line; MCP tools are for repeated work
+  or work reacting to the screen. The app reads external sources through its own server code.
+- **Development reviews stay with the project.** Pull requests live in
+  `palasuhas/eudr-plot-evidence`, with review records in the plan task lists.
 
 ## What's in the repository
 
@@ -220,7 +217,7 @@ Open **Settings** from the sidebar or phone menu. Light, Dark and System remain 
 
 ## How it was built
 
-Deforest Lens is the course brief's Case 2, AI automation (owner, 2026-11-15), with one limit set by its
+Deforest Lens combines public map data with optional AI explanations, with one limit set by its
 `CLAUDE.md`: code finds every file error and every map reading, and the AI only rewords what code
 found, never a number. It was built by Claude Code sessions directed by the owner, who is not a
 developer. This section names the techniques the course asks for, each with where it was used here.
