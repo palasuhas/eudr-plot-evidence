@@ -13,7 +13,7 @@
  * THE DETAIL, FOR DEVELOPERS
  *
  *   extractReceipt
- *     Locks the batch row, then the source row (for update), so concurrent retries queue
+ *     Locks the account, then the batch and source rows (for update), so concurrent retries queue
  *     behind each other. A source that is no longer pending returns its saved state.
  *   Bulk insert
  *     jsonb_to_recordset writes every fragment and candidate in a statement; each candidate
@@ -26,6 +26,7 @@
  * → ../../scripts/intake-api.test.mjs
  */
 import 'server-only'
+import { withinIntakeBudget } from './intake-budget'
 import { asSignedInUser } from './auth'
 import { randomUUID } from 'node:crypto'
 import { extractShipment } from './intake-readers'
@@ -37,7 +38,11 @@ export async function extractPendingSource(
   return asSignedInUser(requestHeaders, client => extractReceipt(client, batchId, sourceId))
 }
 
-export async function extractReceipt(client: PoolClient, batchId: string, sourceId: string) {
+export function extractReceipt(client: PoolClient, batchId: string, sourceId: string) {
+  return withinIntakeBudget(client, () => extract(client, batchId, sourceId))
+}
+
+async function extract(client: PoolClient, batchId: string, sourceId: string) {
   const batch = await client.query('select id from app.intake_batches where id=$1 for update',[batchId])
   if (!batch.rowCount) return 'unavailable'
   const { rows } = await client.query(

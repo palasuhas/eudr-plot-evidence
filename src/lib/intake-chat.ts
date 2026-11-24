@@ -38,6 +38,7 @@
  * → ../../scripts/intake-chat-check.mjs
  */
 import 'server-only'
+import { storageTransaction, storageLimitResponse } from './intake-budget'
 import { createHash } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { ask, countCall, modelFor, providerConfigured } from './ai'
@@ -252,7 +253,7 @@ function mapClaim(kind:string,line:NonNullable<RetrievedRecord['lines']>[number]
     kind==='boundary'?'The cited Hansen record contains tree-cover loss figures for the outline.':'The cited Hansen record contains country tree-cover loss figures.'
 }
 
-export async function chatTurn(request:Request,batch:string,
+async function shipmentTurn(request:Request,batch:string,
   services={signedInUser,asSignedInUser,post:fetch as Post}) {
   const respond = (result:Reply) => Response.json(result.body,{status:result.status,headers:{'Cache-Control':'private, no-store'}})
   if (!sameOrigin(request)) return respond(failure(403,'origin'))
@@ -266,7 +267,7 @@ export async function chatTurn(request:Request,batch:string,
   if (!model) return respond(failure(400,'invalid_model'))
   const hash = createHash('sha256').update(JSON.stringify([input.question,input.revision,input.selectedCandidateId,
     input.selectionRevision,model.id])).digest('hex')
-  const tx = services.asSignedInUser
+  const tx = storageTransaction(services.asSignedInUser)
   const held = await tx(request.headers,c=>reserve(c,batch,input,hash))
   if (!held) return respond(failure(401,'sign_in_required'))
   if ('status' in held) return respond(held)
@@ -289,4 +290,8 @@ export async function chatTurn(request:Request,batch:string,
     return reply
   })
   return respond(saved ?? failure(401,'sign_in_required'))
+}
+
+export function chatTurn(...args: Parameters<typeof shipmentTurn>) {
+  return storageLimitResponse(() => shipmentTurn(...args))
 }

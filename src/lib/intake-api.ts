@@ -18,8 +18,8 @@
  *     The routes under ../app/api/intake/ hand their request and operation name here. services
  *     is replaced only by the tests (scripts/intake-test-db.mjs) to use PGlite and a fixed user.
  *   Locks
- *     createBatch and receive take an advisory lock on the account; receive also locks the batch
- *     row. Item, batch and storage counts are read under those locks, so two requests at once
+ *     Every content write takes the account lock before a batch or record lock. Item, batch and
+ *     storage counts are read under those locks, so two requests at once
  *     cannot both pass a limit.
  *   MAX_ACCOUNT_BYTES
  *     Stored content bytes plus record payloads across the account's unexpired batches, which
@@ -45,7 +45,8 @@ import { extractPendingSource } from './intake-storage'
 import { runConfirmedLookup } from './intake-lookup'
 import { isRecordId as uuid, retrieve, retrievalInput } from './intake-retrieval'
 
-export const MAX_ACCOUNT_BYTES = 20 * 1024 * 1024
+import { IntakeStorageLimit, storageTransaction, storageLimitResponse } from './intake-budget'
+export { MAX_ACCOUNT_BYTES } from './intake-budget'
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } })
 const error = (status: number, reason: string) => json({ error: reason }, status)
 const missing = () => error(404, 'unavailable')
@@ -80,15 +81,6 @@ async function receive(client: PoolClient, batch: string, key: string, name: str
   }
   const count = await client.query('select count(*)::int as n from app.intake_sources where batch_id=$1',[batch])
   if (count.rows[0].n >= 12) return error(429,'batch_item_limit')
-  // 20 MiB across the account's active batches (owner, 2026-11-20, review PR29-S2). The account
-  // lock makes two uploads to different batches count one after the other. The row rules already
-  // limit the sums to this account's unexpired batches.
-  // ponytail: expired batches stop counting before the hourly eraser frees them, so stored bytes
-  // can briefly pass 20 MiB; count them too if the free plan's 0.5 GB gets tight.
-  await client.query("select pg_advisory_xact_lock(hashtextextended(current_setting('app.user_id'), 0))")
-  const stored = await client.query(`select (select coalesce(sum(octet_length(content)),0) from app.intake_sources)
-    + (select coalesce(sum(octet_length(payload::text)),0) from app.intake_records) as n`)
-  if (Number(stored.rows[0].n) + bytes.length > MAX_ACCOUNT_BYTES) return error(429,'account_storage_limit')
   const result = await client.query(
     'insert into app.intake_sources(batch_id,client_key,name,input_kind,digest,content) values($1,$2,$3,$4,$5,$6) returning id',
     [batch,key,name,kind,digest,bytes])
@@ -164,9 +156,10 @@ async function itemBytes(request: Request) {
   }
 }
 
-export async function intakeRequest(request: Request, operation: 'create'|'review'|'item'|'selection'|'fragment'|'lookup'|'retrieve'|'citation',
+async function requestIntake(request: Request, operation: 'create'|'review'|'item'|'selection'|'fragment'|'lookup'|'retrieve'|'citation',
   batch?: string, fragment?: string,
   services = { signedInUser, asSignedInUser, extractPendingSource }) {
+  const transact = storageTransaction(services.asSignedInUser)
   const h = request.headers
   if (request.method !== 'GET' && !sameOrigin(request)) return error(403,'origin')
   if (!await services.signedInUser(h)) return login()
@@ -215,7 +208,7 @@ export async function intakeRequest(request: Request, operation: 'create'|'revie
     if (!object(body.body) || uuid(body.body.candidateId) === uuid(body.body.fragmentId) ||
       !Number.isSafeInteger(body.body.revision)) return error(400,'invalid_selection')
     const input = body.body
-    return await services.asSignedInUser(h,c => selectCandidate(c,batch,input)) ?? login()
+    return await transact(h,c => selectCandidate(c,batch,input)) ?? login()
   }
   const key = h.get('Idempotency-Key')
   let name: string
@@ -226,7 +219,7 @@ export async function intakeRequest(request: Request, operation: 'create'|'revie
     (kind !== 'file' && kind !== 'paste')) return error(400,'invalid_item')
   const bytes = await itemBytes(request)
   if (bytes instanceof Response) return bytes
-  const id = await services.asSignedInUser(h,c => receive(c,batch,key,name,kind,bytes))
+  const id = await transact(h,c => receive(c,batch,key,name,kind,bytes))
   if (!id) return login()
   if (id instanceof Response) return id
   try {
@@ -234,7 +227,12 @@ export async function intakeRequest(request: Request, operation: 'create'|'revie
     if (!state) return login()
     if (state === 'unavailable') return missing()
     return json({id,clientKey:key,state})
-  } catch {
+  } catch (error) {
+    if (error instanceof IntakeStorageLimit) throw error
     return json({id,clientKey:key,state:'pending',nextAction:'retry_item'},503)
   }
+}
+
+export function intakeRequest(...args: Parameters<typeof requestIntake>) {
+  return storageLimitResponse(() => requestIntake(...args))
 }

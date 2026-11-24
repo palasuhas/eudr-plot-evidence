@@ -38,14 +38,14 @@ import { readBody, parsePoint, parsePlace, tooLarge, POINT_BODY_BYTES, type Poin
 import {
   readGfc2020,
   readGfc2020Outline,
-  liveReadRange,
+  gfcReader,
   GFC2020_SOURCE,
   type ReadRange,
   type Gfc2020Value,
   type Gfc2020Source,
   type Gfc2020Shares,
 } from './sources/gfc2020'
-import { readHansenOutline, liveReadFile, HANSEN_SOURCE, type ReadFile, type HansenLoss } from './sources/hansen'
+import { readHansenOutline, hansenReader, HANSEN_SOURCE, type ReadFile, type HansenLoss } from './sources/hansen'
 import { EVIDENCE_LABEL, NOT_AVAILABLE, mapUnreachable } from './wording'
 
 /* One message for every map failure on a spot, a broken file included: the real cause goes to the
@@ -95,14 +95,17 @@ async function line<Value, Source>(
 const isSpot = (body: unknown) =>
   !!body && typeof body === 'object' && !Array.isArray(body) && !('geojson' in body) && !('radiusMetres' in body)
 
-export async function lookup(request: Request, readRange: ReadRange = liveReadRange, readFile: ReadFile = liveReadFile) {
+export async function lookup(request: Request, readRange?: ReadRange, readFile?: ReadFile) {
   const read = await readBody(request)
   if ('error' in read) return { status: read.status, body: { error: read.error } }
   return lookupBody(read.body, read.bytes, readRange, readFile)
 }
 
 /* The lookup of a body already read, so saving a plot (plots.ts) runs the very same lookup. */
-export async function lookupBody(body: unknown, bytes: number, readRange: ReadRange = liveReadRange, readFile: ReadFile = liveReadFile) {
+export async function lookupBody(body: unknown, bytes: number, readRange?: ReadRange, readFile?: ReadFile) {
+  const deadline = AbortSignal.timeout(25_000)
+  readRange ??= gfcReader(deadline)
+  readFile ??= hansenReader(deadline)
   if (isSpot(body) || !body || typeof body !== 'object') {
     if (bytes > POINT_BODY_BYTES) return { status: 413, body: { error: tooLarge(POINT_BODY_BYTES) } }
     const parsed = parsePoint(body)

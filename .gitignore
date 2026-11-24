@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !/.env.example
 
+# Personal capstone feedback stays local.
+/Capstone_Feedback.pdf
+
 # vercel
 .vercel
 

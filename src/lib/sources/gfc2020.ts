@@ -45,6 +45,7 @@
  * → ../../../docs/decisions/code.md#a-value-the-source-does-not-have-is-not-a-value
  */
 import 'server-only'
+import { fetchBytes, waitForSignal } from './bounded-fetch'
 import { NOT_AVAILABLE } from '../wording'
 import type { Outline } from '../geometry'
 import { readLayout, layoutOnce, HEADER_TIMEOUT_MS, readBlocks, pixelAt, blockOf, valueIn, tally, type Layout, type ReadRange } from './geotiff'
@@ -72,19 +73,20 @@ export type Gfc2020Shares = { forest: number; notForest: number; notCovered: num
 /* Every reader of the live file, whatever deadline it carries, so they all share one layout.
    Before task 10 only the reader with no deadline did, and a shipment lookup, which carries
    one, read the header again every time (review PR29-C7). */
-const live = new WeakSet<ReadRange>()
+const live = new WeakMap<ReadRange, AbortSignal | undefined>()
 export const gfcReader = (signal?: AbortSignal): ReadRange => {
   const read: ReadRange = async (start, length) => {
-    const response = await fetch(GFC2020_URL, {
+    const {response,bytes} = await fetchBytes(GFC2020_URL, {
       headers: { Range: `bytes=${start}-${start + length - 1}` },
       signal,
-    })
+    },length)
     if (response.status !== 206) {
       throw new Error(`JRC's server answered ${response.status} to a range request`)
     }
-    return new Uint8Array(await response.arrayBuffer())
+    if (bytes.length !== length) throw new Error('Map range length mismatch')
+    return new Uint8Array(bytes)
   }
-  live.add(read)
+  live.set(read,signal)
   return read
 }
 
@@ -95,7 +97,7 @@ export const gfcReader = (signal?: AbortSignal): ReadRange => {
 export const liveReadRange = gfcReader()
 const headerRead: ReadRange = (start, length) => gfcReader(AbortSignal.timeout(HEADER_TIMEOUT_MS))(start, length)
 const layoutFor = (readRange: ReadRange): Promise<Layout> =>
-  live.has(readRange) ? layoutOnce(GFC2020_URL, headerRead) : readLayout(readRange)
+  live.has(readRange) ? waitForSignal(layoutOnce(GFC2020_URL, headerRead),live.get(readRange)) : readLayout(readRange)
 
 /**
  * The value the map holds at one coordinate. Callers pass a latitude and longitude already checked

@@ -36,6 +36,7 @@
  * → ../../../scripts/hansen.test.mjs
  */
 import 'server-only'
+import { fetchBytes, waitForSignal } from './bounded-fetch'
 import { NOT_AVAILABLE } from '../wording'
 import type { Outline } from '../geometry'
 import { readLayout, layoutOnce, HEADER_TIMEOUT_MS, tally, type Layout, type ReadRange } from './geotiff'
@@ -83,15 +84,16 @@ class Missing extends Error {}
 /* Every reader of the live files, whatever deadline it carries, so they all share one layout per
    file. Before task 10 a shipment lookup, which carries a deadline, read each header again
    (review PR29-C7). */
-const liveReaders = new WeakSet<ReadFile>()
+const liveReaders = new WeakMap<ReadFile, AbortSignal | undefined>()
 export const hansenReader = (signal?: AbortSignal): ReadFile => {
   const readFile: ReadFile = (file) => async (start, length) => {
-    const response = await fetch(`${BASE}${file}.tif`, { signal, headers: { Range: `bytes=${start}-${start + length - 1}` } })
+    const {response,bytes} = await fetchBytes(`${BASE}${file}.tif`, { signal, headers: { Range: `bytes=${start}-${start + length - 1}` } },length)
     if (response.status === 404) throw new Missing(file)
     if (response.status !== 206) throw new Error(`Google's storage answered ${response.status} to a range request`)
-    return new Uint8Array(await response.arrayBuffer())
+    if (bytes.length !== length) throw new Error('Map range length mismatch')
+    return new Uint8Array(bytes)
   }
-  liveReaders.add(readFile)
+  liveReaders.set(readFile,signal)
   return readFile
 }
 
@@ -118,7 +120,7 @@ export async function readHansenOutline(
   let covered = 0
   for (const file of filesFor(outline)) {
     const readRange = readFile(file)
-    const layout = readRange && (await layoutFor(file, readRange, live))
+    const layout = readRange && (await waitForSignal(layoutFor(file, readRange, live),liveReaders.get(readFile)))
     if (!readRange || !layout) continue
     const part = await tally(layout, readRange, outline.polygons)
     total = part.total // the same in every file: they share one grid

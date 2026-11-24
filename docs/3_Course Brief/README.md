@@ -1,22 +1,15 @@
 # Course Brief
 
-**Purpose.** The capstone is judged against Turing College's brief, so the brief is kept here. The
-ideas were ranked against it, and the finished work is checked against it.
+**Purpose.** Record the source of the capstone requirements without redistributing Turing College's
+course material.
 
 **Summary.**
 
-- A beginner's handbook (PDF) and a guide deck (PPTX), each in dark and light, made from Turing
-  College's brief "Capstone Project: Building with AI agents".
-- Merged in on 05.11.2026 from the loose `Capstone - AFA` folder.
-- These are the course's documents. Whether they may sit in a repository that gets pushed is still
-  open in [`../status.md`](../status.md).
+- The owner confirmed on 2026-11-24 that the course documents must not be published.
+- The two PDF handbooks and two PPTX guides have been removed from this proposed tree.
+- Enrolled learners should obtain the brief through Turing College's course platform.
+- Older Git commits still contain the files. The repository remains private pending the
+  [publication cleanup](../public-release-readiness.md).
 
-| File | What it holds |
-|---|---|
-| `Building_with_AI_Agents_Capstone_Beginners_Handbook_Dark.pdf` | The handbook, dark theme |
-| `Building_with_AI_Agents_Capstone_Beginners_Handbook_Light.pdf` | The handbook, light theme |
-| `Building_with_AI_Agents_Capstone_Beginners_Guide.pptx` | The guide deck, dark theme |
-| `Building_with_AI_Agents_Capstone_Beginners_Guide_Light.pptx` | The guide deck, light theme |
-
-[`../1_Idea and Research/Capstone Ideas.md`](../1_Idea%20and%20Research/Capstone%20Ideas.md) ranks
-the capstone ideas against this brief.
+The project's [idea comparison](../1_Idea%20and%20Research/Capstone%20Ideas.md) records how the
+brief informed the choice. Its remaining course-derived summary needs review before publication.

@@ -21,7 +21,7 @@ Each turn carries a client-generated key scoped to the conversation. An identica
 
 ## Desktop request format
 
-Create a batch with a UUID in the `Idempotency-Key` header. Upload each item to its batch as raw bytes, with `Idempotency-Key` identifying the item, `X-Item-Kind` set to `file` or `paste`, and `X-Item-Name` holding the percent-encoded display name. Send paste as UTF-8. Keep item keys stable across retries. The preview accepts five active batches per account, twelve items per batch, 4 MiB per item and 20 MiB stored per account across its batches; past that an upload is refused with `account_storage_limit` (owner, 2026-11-20, review PR29-S2).
+Create a batch with a UUID in the `Idempotency-Key` header. Upload each item to its batch as raw bytes, with `Idempotency-Key` identifying the item, `X-Item-Kind` set to `file` or `paste`, and `X-Item-Name` holding the percent-encoded display name. Send paste as UTF-8. Keep item keys stable across retries. The preview accepts five active batches per account, twelve items per batch, 4 MiB per item and 20 MiB stored per account across its batches; growth beyond that is refused with `account_storage_limit` on uploads, extraction, corrections, evidence and chat writes (owner, 2026-11-20, review PR29-S2; remediation SEC-1, 2026-11-24). A refused extraction leaves its raw item pending; refused evidence or chat completion leaves its prior reservation to expire.
 
 Poll the batch to get its latest revision, receipts, fragment locations and candidate summaries. Fetch a fragment by ID for its full text. A pending receipt after an interrupted request can resume by resending the same upload. Reads never start extraction.
 

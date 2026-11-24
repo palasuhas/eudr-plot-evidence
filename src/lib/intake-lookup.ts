@@ -32,6 +32,7 @@
  * → ../../scripts/intake-lookup.test.mjs
  */
 import 'server-only'
+import { storageTransaction, storageLimitResponse } from './intake-budget'
 import { randomUUID } from 'node:crypto'
 import { asSignedInUser } from './auth'
 import { lookupBody } from './lookup'
@@ -68,12 +69,12 @@ const reply = (status: number, body: unknown) => Response.json(body, {
 })
 const fail = (status: number, error: string) => reply(status,{error})
 
-export async function runConfirmedLookup(headers: Headers, batch: string, candidate: string,
+async function confirmedLookup(headers: Headers, batch: string, candidate: string,
   version: number, transact = asSignedInUser, lookup = lookupConfirmed) {
+  const tx = storageTransaction(transact)
   const token = randomUUID()
   const key = 'lookup-' + version
-  const reservation = await transact(headers, async client => {
-    await client.query("select pg_advisory_xact_lock(hashtextextended(current_setting('app.user_id'),0))")
+  const reservation = await tx(headers, async client => {
     const found = await client.query(
       "select source_id,payload from app.intake_records where batch_id=$1 and id=$2 and kind='candidate' for update",
       [batch,candidate])
@@ -109,7 +110,7 @@ export async function runConfirmedLookup(headers: Headers, batch: string, candid
   let outcome: Reply
   try { outcome = await lookup(reservation.place) }
   catch { outcome = {status:502,body:{error:'map_unavailable'}} }
-  return await transact(headers,async client => {
+  return await tx(headers,async client => {
     const current = await client.query(
       "select payload from app.intake_records where batch_id=$1 and id=$2 and kind='candidate' for update",[batch,candidate])
     if (!current.rowCount) return fail(404,'unavailable')
@@ -121,4 +122,8 @@ export async function runConfirmedLookup(headers: Headers, batch: string, candid
     if (!written.rowCount || (current.rows[0].payload.selectionRevision ?? 0) !== version) return fail(409,'selection_changed')
     return reply(outcome.status,{evidenceId:reservation.id,candidateId:candidate,selectionRevision:version,...outcome})
   }) ?? fail(401,'sign_in_required')
+}
+
+export function runConfirmedLookup(...args: Parameters<typeof confirmedLookup>) {
+  return storageLimitResponse(() => confirmedLookup(...args))
 }

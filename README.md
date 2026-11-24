@@ -10,6 +10,12 @@ and nothing on screen reads as a verdict.
 **Live at https://deforestlens.eu.** How each requirement of the course brief was met
 is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 
+**Publication status (2026-11-24).** This repository is private during security and third-party
+content cleanup. It is not cleared for republication. See the
+[readiness audit](docs/public-release-readiness.md) and [security-reporting policy](SECURITY.md).
+There is no repository-level open-source licence for the project's original code; third-party
+code and data retain their own terms.
+
 **Repository maintenance.** Scheduled cleanup and backup workflows are enabled in
 `palasuhas/eudr-plot-evidence` and disabled in `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`.
 Code checks remain enabled in both repositories. The capstone review is complete, so updates to
@@ -93,7 +99,7 @@ written there, and the person sees what was read before looking it up
 - **MCP was used sparingly, by rule.** The project sends one-off work through the command line
   (`gh`, `npx`, the Vercel and Neon CLIs) and keeps MCP tools for repeated work or work that reacts to
   the screen. The external sources are read by the app's own server code, not an MCP server.
-- **The pull requests live in the development repository,** `palasuhas/eudr-plot-evidence`, made public on 2026-11-24. Their reviews are also written into each plan's task list, so they can be read from this
+- **The pull requests live in the development repository,** `palasuhas/eudr-plot-evidence`, temporarily made public and then made private for publication cleanup on 2026-11-24. Their reviews are also written into each plan's task list, so they can be read from this
   repository.
 
 ## What's in the repository

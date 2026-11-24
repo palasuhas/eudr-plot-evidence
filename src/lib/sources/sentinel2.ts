@@ -36,6 +36,7 @@
  * → ../../../scripts/secrets.test.mjs
  */
 import 'server-only'
+import { fetchBytes } from './bounded-fetch'
 import { NOT_AVAILABLE } from '../wording'
 import type { Polygon } from '../geometry'
 import type { Picture, Pictures } from '@/components/SatellitePictures'
@@ -72,16 +73,16 @@ let token: { value: Promise<string>; until: number } | null = null
 function signIn(fetcher: typeof fetch): Promise<string> {
   if (token && Date.now() < token.until) return token.value
   const value = (async () => {
-    const response = await fetcher(TOKEN_URL, {
+    const {response,bytes} = await fetchBytes(TOKEN_URL, {
       method: 'POST',
       body: new URLSearchParams({
         grant_type: 'client_credentials',
         client_id: process.env.CDSE_CLIENT_ID ?? '',
         client_secret: process.env.CDSE_CLIENT_SECRET ?? '',
       }),
-    })
+    },64*1024,fetcher)
     if (!response.ok) throw new Error(`Copernicus sign-in answered ${response.status}`)
-    const body = await response.json()
+    const body = JSON.parse(bytes.toString('utf8'))
     /* A missing lifetime would make `until` NaN and every request sign in again (review CR-4).
      * Without one, the token is kept for the same first minute as while signing in, no longer,
      * since how long it really lasts is unknown. */
@@ -102,8 +103,9 @@ export function box(polygons: Polygon[]): Box {
   return [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)]
 }
 
-async function pickScene(fetcher: typeof fetch, auth: string, bbox: Box, from: string, to: string) {
-  const response = await fetcher(CATALOG_URL, {
+async function pickScene(fetcher: typeof fetch, auth: string, bbox: Box, from: string, to: string, signal: AbortSignal) {
+  const {response,bytes} = await fetchBytes(CATALOG_URL, {
+    signal,
     method: 'POST',
     headers: { authorization: `Bearer ${auth}`, 'content-type': 'application/json' },
     body: JSON.stringify({
@@ -116,9 +118,9 @@ async function pickScene(fetcher: typeof fetch, auth: string, bbox: Box, from: s
         exclude: ['geometry', 'bbox', 'links', 'assets', 'id', 'type'],
       },
     }),
-  })
+  },1024*1024,fetcher)
   if (!response.ok) throw new Error(`Copernicus catalog answered ${response.status}`)
-  const { features } = await response.json()
+  const { features } = JSON.parse(bytes.toString('utf8'))
   const scenes = (features as { properties: { datetime: string; 'eo:cloud_cover': number } }[])
     .map(({ properties: p }) => ({ date: p.datetime.slice(0, 10), cloudCover: p['eo:cloud_cover'] }))
     .filter((s) => typeof s.cloudCover === 'number')
@@ -127,15 +129,17 @@ async function pickScene(fetcher: typeof fetch, auth: string, bbox: Box, from: s
 }
 
 async function picture(fetcher: typeof fetch, bbox: Box, from: string, to: string): Promise<Picture> {
+  const signal = AbortSignal.timeout(25_000)
   const auth = await signIn(fetcher)
-  const scene = await pickScene(fetcher, auth, bbox, from, to)
+  const scene = await pickScene(fetcher, auth, bbox, from, to, signal)
   if (!scene) return NOT_AVAILABLE
 
   const [west, south, east, north] = bbox
   const wide = (east - west) * Math.cos((((south + north) / 2) * Math.PI) / 180)
   const tall = north - south
   const scale = MAX_SIDE / Math.max(wide, tall)
-  const response = await fetcher(PROCESS_URL, {
+  const {response,bytes} = await fetchBytes(PROCESS_URL, {
+    signal,
     method: 'POST',
     headers: { authorization: `Bearer ${auth}`, 'content-type': 'application/json', accept: 'image/jpeg' },
     body: JSON.stringify({
@@ -158,9 +162,8 @@ async function picture(fetcher: typeof fetch, bbox: Box, from: string, to: strin
       },
       evalscript: EVALSCRIPT,
     }),
-  })
+  },4*1024*1024,fetcher)
   if (!response.ok) throw new Error(`Copernicus process answered ${response.status}`)
-  const bytes = Buffer.from(await response.arrayBuffer())
   return { image: `data:image/jpeg;base64,${bytes.toString('base64')}`, ...scene }
 }
 

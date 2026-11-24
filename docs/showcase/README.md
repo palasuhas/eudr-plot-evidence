@@ -6,7 +6,8 @@
 
 - Use the corrected [cover image](deforest-lens-cover.png) for the showcase.
 - Its chart describes annual tree cover loss within the outlined plot; the figures and landscape are illustrative.
-- The original repository was made public at the owner's request on 2026-11-24.
+- The original repository was made public on 2026-11-24, then made private the same day during
+  [publication cleanup](../public-release-readiness.md). Do not advertise it as publicly available yet.
 
 ## Suggested title and description
 
