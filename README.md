@@ -92,8 +92,7 @@ written there, and the person sees what was read before looking it up
 - **MCP was used sparingly, by rule.** The project sends one-off work through the command line
   (`gh`, `npx`, the Vercel and Neon CLIs) and keeps MCP tools for repeated work or work that reacts to
   the screen. The external sources are read by the app's own server code, not an MCP server.
-- **The pull requests live in the development repository,** `palasuhas/eudr-plot-evidence`, which is
-  private. Their reviews are also written into each plan's task list, so they can be read from this
+- **The pull requests live in the development repository,** `palasuhas/eudr-plot-evidence`, made public on 2026-11-24. Their reviews are also written into each plan's task list, so they can be read from this
   repository.
 
 ## What's in the repository
