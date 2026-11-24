@@ -2,18 +2,20 @@
 
 **Purpose.** This page shows how Deforest Lens's parts fit together, and what each part does while
 someone looks up a plot or one spot on a map. You can see where a coordinate is checked, where the forest
-map is read, and why nothing about the spot is kept, without reading any code.
+map is read, and when a saved plot or a temporary shipment record is kept, without reading any code.
 
 **Summary.**
 
 - One app on Vercel, in Frankfurt, serves the page and does every map read on its own server. The
   person's browser never talks to the forest-map servers.
 - Since plan 4 reached `main` (PR #9 at `4201094`, 2026-11-19), a person can make an account and sign in (plan 4, task 7, Better Auth), save
-  plots and their results, each result with its plot file in Neon's storage (tasks 8 and 26),
+  plots and their results, with attached plot files in Neon's storage (tasks 8 and 26),
   delete everything saved (task 9), and ask the AI to explain, find columns or sum up (tasks 16
   to 18); a nightly job backs up the database and erases accounts unused for 12 months (task 10).
-  `/setup-check` reads which database branch the app reached. Nothing about a plot is kept unless
-  a signed-in person saves it. The Neon tables, their row rules and the one helper that reaches them came with tasks 4
+  `/setup-check` reads which database branch the app reached. Ordinary lookups are not stored unless
+  a signed-in person saves a plot; the separate shipment preview keeps temporary records.
+  Look up may ask the AI to extract coordinates from text code cannot read, then requires the person
+  to confirm them before any map read. The Neon tables, their row rules and the one helper that reaches them came with tasks 4
   and 5 (owner, 2026-11-15, reversing atlas decision d08 of 2026-11-13). *Accounts, the database
   and sign-in* below draws them (task 22).
 - The forest map is read a small piece at a time, so one lookup fetches only the bytes it needs.
@@ -23,12 +25,19 @@ map is read, and why nothing about the spot is kept, without reading any code.
   [plan 3](plans/3-plot-lookup/plot-lookup.md) at its unattended run the same day, and again on
   2026-11-17 for the three pages plans 5 and 6 made, and on 2026-11-21 for the landing page,
   `/lookup` and the country overview; the step-by-step
-  pictures below still follow plan 2's single spot. Where the build changed the design, the text
+  pictures below follow a single spot. Updated against the code on 2026-11-24 for coordinate
+  extraction, plot chat and the shipment backend preview. Where the build changed the design, the text
   below says so. GitHub draws the diagrams by itself, so the project needs no extra package.
 
 ## The pieces
 
-The protected shipment preview adds a signed-in path for reviewing several sources together. A private batch holds files, extracted records and citations for up to 24 hours of access. The model receives fixed descriptors and opaque IDs. The app keeps supplier text and coordinates on its side and shares the existing daily model allowance across helpers. The preview verification records the remaining physical deletion and recovery-copy checks. [Preview contract](plans/9-evidence-intake/preview-contract.md) · [Verification](plans/9-evidence-intake/preview-verification.md).
+The protected shipment backend preview adds a signed-in path for reviewing several sources together.
+It is off unless `EVIDENCE_INTAKE_ENABLED=1`; it is not the ordinary lookup page. A private batch
+holds uploads, extracted records and citations in the database, with access ending 24 hours after
+batch creation. The model receives fixed categories and allowed operation names. Supplier text and
+coordinates stay with the app, which writes the cited answer. Calls share the existing daily AI
+allowance. Physical deletion and recovery-copy retention still need hosted verification, so the
+preview remains restricted to synthetic shipments. [Preview contract](plans/9-evidence-intake/preview-contract.md) · [Verification](plans/9-evidence-intake/preview-verification.md).
 
 This picture answers "who talks to whom". Purple is the app's own code, green is the services it
 uses, grey is the people, and a dashed box arrives in a later plan.
@@ -51,6 +60,7 @@ config:
 flowchart TB
     person("Person checking a plot<br/>Draws, uploads or types it")
     uptime("Uptime check<br/>Asks if the app is up")
+    client("Signed-in shipment client<br/>Separate protected preview")
 
     subgraph vercel["Vercel, Frankfurt: Next.js"]
         landing("Landing page, /<br/>What the app is for, one button into the look-up")
@@ -58,7 +68,9 @@ flowchart TB
         checkpage("File check page, /check<br/>Plot file or CSV, then every plot looked up")
         method("Method page, /method<br/>Sources, from the readers' own details")
         countries("Country overview, /countries<br/>Built-in country figures, searchable")
-        lookup("Lookup route<br/>Checks the plot, reads both maps")
+        lookup("Lookup route and shared map readers<br/>Checks the place, reads its maps")
+        ai("AI route<br/>Coordinate extraction and explanations")
+        intake("Shipment routes, when enabled<br/>Upload, review, confirm, retrieve and ask")
         filecheck("File check route<br/>Checks a plot file against the EU's rules")
         sheet("Spreadsheet route<br/>Reads a CSV, builds a plot file")
         pictures("Picture route<br/>Asks for two pictures, on request")
@@ -71,6 +83,8 @@ flowchart TB
     hansen("Hansen loss map, on Google storage<br/>Read a small piece at a time")
     sentinel("Copernicus Sentinel-2<br/>Satellite pictures, key on the server")
     ofm("OpenFreeMap<br/>Background map tiles")
+    model("OpenRouter and selected model")
+    database("Neon database<br/>Accounts, saved results and temporary shipments")
     subgraph laterPlans["Later"]
         tmf("JRC TMF for plots<br/>Countries only for now")
     end
@@ -81,6 +95,16 @@ flowchart TB
     person --> checkpage
     person --> method
     page --> lookup
+    page -- "Unread text, only on Look up" --> ai
+    page -- "Summary or Explain" --> ai
+    checkpage -- "Error or column explanation" --> ai
+    ai --> model
+    ai -- "Session and daily allowance" --> database
+    ai -- "Coordinates for confirmation, before lookup" --> page
+    client --> intake
+    intake --> database
+    intake -- "Confirmed place only" --> lookup
+    intake -- "Fixed retrieval categories only" --> model
     checkpage --> filecheck
     checkpage --> sheet
     checkpage --> lookup
@@ -98,9 +122,9 @@ flowchart TB
     classDef own fill:#FFFFFF,stroke:#B4B2A9,color:#2C2C2A
     classDef used fill:#E1F5EE,stroke:#0F6E56,color:#085041
     classDef later fill:#FFFFFF,stroke:#888780,color:#5F5E5A,stroke-dasharray: 5 4
-    class person,uptime person
-    class landing,page,checkpage,method,countries,lookup,filecheck,sheet,pictures,country,basemap,health own
-    class jrc,hansen,sentinel,ofm used
+    class person,uptime,client person
+    class landing,page,checkpage,method,countries,lookup,ai,intake,filecheck,sheet,pictures,country,basemap,health own
+    class jrc,hansen,sentinel,ofm,model,database used
     class tmf later
     style vercel fill:#EEEDFE,stroke:#534AB7,color:#3C3489
     style laterPlans fill:#FAFAF7,stroke:#B4B2A9,color:#5F5E5A,stroke-dasharray: 5 4
@@ -163,42 +187,48 @@ flowchart TB
         save("Lookup route with save<br/>Looks up, then keeps the result")
         plots("Plot routes and pages<br/>My plots, a saved plot, its file")
         ai("AI route<br/>Counts the day's requests, then asks")
+        intake("Shipment preview routes<br/>Private batches and cited follow-ups")
         asuser("asUser, src/lib/db.ts<br/>One transaction, the person's id set in it")
     end
 
     subgraph neon["Neon, Frankfurt: one project per environment"]
         authdb("auth schema<br/>Accounts, sessions, passwords hashed")
-        appdb("app schema<br/>Plots, results, AI counts; row rules forced")
-        bucket("Private storage bucket<br/>Each saved result's plot file")
+        appdb("app schema<br/>Plots, results, AI counts and temporary shipments; row rules forced")
+        bucket("Private storage bucket<br/>Files attached to saved results")
     end
 
-    openrouter("OpenRouter<br/>Model behind the five AI jobs")
+    openrouter("OpenRouter<br/>AI helpers and shipment operation selection")
     r2("Cloudflare R2, owner's bucket<br/>Nightly backups, kept 30 days")
+    expiry("Scheduled cleanup, GitHub Actions<br/>Expired shipments only")
 
     person --> auth
     person --> save
     person --> plots
     person --> ai
+    person -- "Separate preview, when enabled" --> intake
     auth -- "auth_service: its own tables only" --> authdb
     save --> asuser
     plots --> asuser
     ai --> asuser
+    intake --> asuser
     asuser -- "app_user: rows whose id matches" --> appdb
     save --> bucket
     plots --> bucket
     auth -- "deleting an account deletes its files, before and after" --> bucket
     ai --> openrouter
+    intake -- "Fixed categories only" --> openrouter
     nightly -- "owner's login, direct: the backup" --> authdb
     nightly -- "account_eraser: the erasure" --> authdb
-    nightly --> appdb
+    nightly -- "Backup excludes shipment data" --> appdb
     nightly --> r2
     nightly --> bucket
+    expiry -- "account_eraser: expired batches and children" --> appdb
 
     classDef person fill:#F1EFE8,stroke:#888780,color:#2C2C2A
     classDef own fill:#FFFFFF,stroke:#B4B2A9,color:#2C2C2A
     classDef used fill:#E1F5EE,stroke:#0F6E56,color:#085041
-    class person,nightly person
-    class auth,save,plots,ai,asuser own
+    class person,nightly,expiry person
+    class auth,save,plots,ai,intake,asuser own
     class authdb,appdb,bucket,openrouter,r2 used
     style vercel fill:#EEEDFE,stroke:#534AB7,color:#3C3489
     style neon fill:#E1F5EE,stroke:#0F6E56,color:#085041
@@ -206,7 +236,8 @@ flowchart TB
 
 - **Four logins, each with the least it needs.** `auth_service` (sign-in) can reach only the
   `auth` tables; `app_user` (everything else) cannot bypass the row rules; `account_eraser` (the
-  nightly erasure) can delete only accounts unused for 12 months and cannot read a plot; the
+  nightly erasure) can delete accounts unused for 12 months and, where migration 0010 is applied,
+  expired shipment batches; it cannot read saved plots or shipment content. The
   owner's login is used only by migrations and the nightly backup, never by the running app. The
   owner made these roles by hand (`db/roles.sql`).
   → [`decisions/code.md`](decisions/code.md#the-database-is-reached-with-pg-and-migrated-with-plain-sql)
@@ -215,7 +246,7 @@ flowchart TB
   request. `scripts/row-rules-check.mjs` shows one person unable to read, change or delete
   another's rows.
 - **Deleting an account deletes its files first, then its row,** and the database's foreign keys
-  remove every plot, result and AI count with it. If storage refuses partway, the account stays
+  remove every plot, result, AI count and shipment batch with its children. If storage refuses partway, the account stays
   and the person is told to try again; files deleted before the refusal stay gone, and the result
   that pointed at one says its file is Not available (plan 4, tasks 9 and 26, DR3-4).
 - **Each environment has its own database.** A laptop reaches the dev project's `local` branch, a
@@ -223,16 +254,23 @@ flowchart TB
   (the README's *Three environments, three databases*).
 - **An uptime check still touches no database:** `/api/health` reads nothing, so a scheduled call
   never wakes Neon.
+- **Shipment expiry hides data before cleanup removes it.** Row rules stop access 24 hours after
+  batch creation. Raw upload bytes are cleared when extraction completes; pending uploads and
+  extracted records remain until deletion. Preview cleanup is scheduled hourly; production cleanup
+  every six hours once migration 0010 is applied. A late or missed run delays physical deletion.
+  The nightly backup excludes `app.intake_*` data. Neon's recovery-copy retention and a hosted sweep
+  that removes an expired batch and its children remain unverified; see the preview verification.
 
 ## The endpoints at a glance
 
 An endpoint is an address the browser, or another program, sends a request to. This table lists
-the ones plans 2 to 6 made, and the notes under it add plan 4's, so you can see at a glance which reach outside the app and which are counted by
+the ordinary routes and the separate shipment preview, so you can see which reach outside the app and which are counted by
 the firewall. **GET** only fetches; **POST** sends something in, such as a coordinate or a file.
 
 | Address | Kind | Asked by | Calls outside the app | Counted by the firewall |
 |---|---|---|---|---|
-| `/`, `/lookup`, `/check`, `/countries`, `/method`, `/about`, `/next-steps` | Pages | A person's browser | No | No |
+| `/`, `/lookup`, `/check`, `/countries`, `/countries/<code>`, `/method`, `/about`, `/next-steps` | Pages | A person's browser | No source calls when rendering their content | No |
+| `/settings` | Page or intercepted window | The rail or a direct visit | Neon to read the session; theme choices stay on the device | No |
 | `/api/lookup` | POST | Look-up and file check pages | JRC and Hansen maps | Yes |
 | `/api/pictures` | POST | Look-up page, on request | Copernicus, with the key | Yes |
 | `/api/file-check` | POST | File check page | No | Yes |
@@ -240,9 +278,18 @@ the firewall. **GET** only fetches; **POST** sends something in, such as a coord
 | `/api/country` | POST | No page since the look-up's country form left (2026-11-21); kept for two checks, `countries.test.mjs` and `intake-preview-browser.mjs` (owner, 2026-11-21) | No, built-in data | No |
 | `/api/basemap/...` | GET | The map on the page | OpenFreeMap; JRC for the forest layer | No |
 | `/api/health` | GET | An uptime check | No | No |
+| `/api/ai` | POST; GET usage | Signed-in lookup and file check helpers | POST calls OpenRouter; GET reads Neon only | POST counted; 20 model calls a day per account, shared with shipments |
+| `/api/intake/batches` | POST | Separate signed-in preview client | Neon | Preview firewall coverage needs deployment verification |
+| `/api/intake/batches/<id>`; `/items`; `/selections` | GET review; POST upload or confirmation | Preview client | Neon | Same preview limitation |
+| `/api/intake/batches/<id>/lookups` | POST | Preview client, after confirmation | Neon; JRC and Hansen for plots; JRC for points; built-in country data | Same preview limitation; account lookup queue enforced in code |
+| `/api/intake/batches/<id>/retrieve`; `/fragments/<fragment>`; `/citations/<record>` | POST retrieval; GET fragment or citation | Preview client | Neon | Same preview limitation |
+| `/api/intake/batches/<id>/turns` | POST | Preview client | Neon and OpenRouter | Same preview limitation; shared daily AI allowance |
 
 - **The code for each is in `src/app/api/<name>/route.ts`,** and the pages in `src/app/`.
 - **The firewall count** is the 40-a-minute rule described below, set in Vercel, not in the code.
+- **Shipment routes are switched off by default.** They return private 404 responses before session
+  or body reads unless `EVIDENCE_INTAKE_ENABLED=1`. Enabled routes require sign-in; writes check
+  same-origin. Their application limits do not establish deployed firewall coverage.
 - **The basemap relay skips the script policy,** since it returns map tiles, not pages
   (`src/proxy.ts`, its `matcher`).
 - **Plan 4 adds more,** on `main` since PR #9 at `4201094` (2026-11-19): the sign-in route
@@ -252,6 +299,9 @@ the firewall. **GET** only fetches; **POST** sends something in, such as a coord
   saved result's plot file from Neon's storage, DELETE deletes a plot; neither is counted);
   `/api/ai` (POST, signed in only, calls OpenRouter, counted by the firewall and limited to 20 a
   day per person; GET reads that day's count for the chat's usage ring and spends nothing); and the pages `/plots`, `/plots/<id>`, `/account` and `/privacy`.
+- **Settings and sign-in can open over the current page.** The parallel `@modal` slot keeps the
+  lookup mounted while an intercepted settings, sign-in or sign-up route opens. Direct visits
+  have their own page. Settings reads the session itself; display preferences stay on the device.
 - **What a coding agent can reach,** as opposed to a visitor, is drawn in
   [`agent-access.md`](agent-access.md).
 
@@ -334,7 +384,10 @@ numbers give the order.
 
 ### 1. A lookup
 
-The browser sends only the coordinate. The server does the rest and sends back words.
+The browser reads coordinates or a plot file locally first. If code cannot read the pasted text,
+pressing Look up may send that text to the AI route, after sign-in. The person confirms the
+extracted coordinates before the browser sends a place to the lookup route. A single spot reads
+JRC; an outline or circle reads JRC and Hansen. The picture below follows a single spot.
 
 ```mermaid
 ---
@@ -361,10 +414,20 @@ config:
 sequenceDiagram
     participant B as Browser (front end)
     participant S as App server (back end)<br/>Next.js on Vercel
+    participant A as OpenRouter and model
     participant J as JRC map server
     rect rgb(255, 255, 255)
     B->>S: 1. Open the look-up page
     S->>B: 2. Send the page, with a fresh script policy
+    opt Code cannot read the text, and the person presses Look up
+    B->>S: Send pasted text to /api/ai, job locate, after sign-in
+    Note over S: Check text size and daily allowance
+    S->>A: Ask for coordinates already written in this text
+    A->>S: Proposed coordinate pairs
+    Note over S: Keep only numbers supported by the original text
+    S->>B: Coordinates labelled AI-generated, for confirmation
+    Note over B: Person checks, swaps or cancels; no map read yet
+    end
     B->>S: 3. Look up this coordinate
     Note over S: Checks size and range, or refuses in plain words
     S->>J: 4. First time only: the map's header
@@ -492,11 +555,23 @@ sequenceDiagram
 
 ### On the look-up page
 
-The "GeoJSON file" way in reads the file into the text box, and **Look up** sends that text to the
-lookup route. The server reads up to 4 MB, then checks the shapes: at most 20,000 corners in a file,
+The upload and paste ways read GeoJSON, CSV or plain text into the shared input. Code in the browser
+reads supported coordinate formats, a single spot, a radius or plot corners. GeoJSON goes to the
+lookup route as a file; coordinate text is shaped into a place first. Text code cannot read may
+take the confirmed AI path above, limited to 6,000 characters. The lookup server reads up to 4 MB,
+then checks the shapes: at most 20,000 corners in a file,
 5,000 in one plot, 10,000 hectares and 28 km across. A file of several plots comes back as a list to
 pick one from; the picked plot is then looked up like a drawn one.
 → `src/lib/geometry.ts`
+
+The ordinary plot chat answers questions from the open result inside the browser. Its question,
+conversation and figures stay there. A signed-in person can ask for an AI explanation, which sends
+only fixed evidence descriptions through `/api/ai`. Summary, file-error explanation and column
+suggestion use that route too. The model menu comes from `src/lib/ai-models.ts`; the first model
+handles coordinate extraction and the first summary, and the chat menu selects later explanations
+and summaries. Every model attempt shares the allowance of 20 per account per day with shipment
+follow-ups. Shipment follow-ups are different: the model chooses a permitted retrieval operation,
+and code builds the cited answer from private records.
 
 ## How a change reaches a preview
 

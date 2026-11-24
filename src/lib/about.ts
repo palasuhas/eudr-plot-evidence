@@ -1,7 +1,7 @@
 /**
  * PURPOSE
  *
- *   The About page's words, exactly as the owner approved them on 2026-11-18. Keeping them here,
+ *   The About page's words, approved on 2026-11-18 and updated at the owner's request on 2026-11-24. Keeping them here,
  *   apart from the page's layout, lets a check prove the page says what was approved and nothing
  *   more.
  *
@@ -27,7 +27,7 @@ export const ABOUT = {
   brief:
     'Deforest Lens shows what named public forest maps and satellite pictures say about a farm plot since the end of 2020, and checks a plot file against the rules on the EU\'s own pages. It draws no conclusion: each line says what one source shows, and the reading is yours.',
   does: [
-    { lead: 'Look up a plot.', text: ' Draw a plot, give a circle, paste a file, or name a spot or a country, and see what each map shows there, each figure with its source.' },
+    { lead: 'Look up a plot.', text: ' Draw a plot, give a circle, or paste or upload coordinates or a plot file, and see what each map shows there, each figure with its source. The Countries page gives country background.' },
     { lead: 'Check a plot file.', text: " See every rule on the EU's own pages that each plot in a file breaks, with the page that states it, and have the app make the fixes that have one right answer, in a copy." },
     { lead: 'Print an evidence sheet.', text: " Print one plot's result with its outline, the date and time of the lookup, and every source." },
   ],
@@ -38,7 +38,7 @@ export const ABOUT = {
   works: [
     { lead: 'Named sources only.', text: ' Every figure comes from a public map or list, named under it with its version and licence. The Sources and method page lists them all.' },
     { lead: 'No conclusion.', text: ' The app never says a plot is compliant, deforestation-free or low risk. A label says only what one named map shows.' },
-    { lead: 'AI only rewords.', text: ' Code finds every figure and every fault. Any text the AI writes is labelled AI-generated and holds no numbers.' },
-    { lead: 'Kept only when you save.', text: ' Signed out, the app stores nothing. Signed in, your saved plots and their files stay until you delete them, and an account unused for a year is erased.' },
+    { lead: 'Code checks; AI explains.', text: ' Code finds every map figure and file fault. AI explanations are labelled AI-generated and hold no numbers. If code cannot read coordinates in your text, Look up can ask the AI to find them; you check them before any map is searched. Sources and method explains what is sent.' },
+    { lead: 'You choose what to keep.', text: ' Ordinary lookups are not stored unless you save a plot. Temporary sign-in attempt counts help stop password guessing. Saved plots and their files stay until you delete them, and an account unused for a year is erased. The separate shipment preview, where enabled, keeps temporary records; Sources and method explains its limits.' },
   ],
 }

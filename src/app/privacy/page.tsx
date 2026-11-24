@@ -7,13 +7,13 @@
  *
  * SUMMARY
  *
- *   - Without an account, nothing is kept. With one: the email address, the password's hash,
+ *   - Without an account, only temporary sign-in attempt counts are kept. With one: the email address, the password's hash,
  *     sign-in records, the plots the person saves with each result, and a daily count of AI
- *     requests.
+ *     requests. The separate shipment preview, where enabled, keeps temporary review records.
  *   - Where: Neon's database and file storage in Frankfurt, reached by Deforest Lens's servers in Frankfurt on
  *     Vercel. A first save of a drawn, pasted or uploaded plot keeps its plot file (task 26, DR3-6).
- *   - How long: until the person deletes it, or 12 months after the account was last used; backups
- *     for up to 30 days more.
+ *   - Saved plots remain until deletion or erasure after 12 months of account inactivity; backups
+ *     for up to 30 days more. Shipment access expires at 24 hours; cleanup removes the records later.
  *   - Who else: Neon, Vercel, the backup store and the job that fills it, and the outside services
  *     the method page names.
  *   - What Neon's and Vercel's terms say for free plans, read on the dates given.
@@ -23,7 +23,7 @@
  *   The terms were read on 2026-11-18 (plan 4, task 9's row): Neon's DPA page, updated
  *   14 October 2026; Neon's terms, updated 14 October 2026; Vercel's DPA, updated 17 March 2026;
  *   Vercel's terms, updated 19 October 2026. A change to any of them is not followed automatically.
- *   The facts about Deforest Lens itself come from the code: migrations 0001 to 0009, src/lib/auth.ts,
+ *   The facts about Deforest Lens itself come from the code: migrations 0001 to 0010, src/lib/auth.ts,
  *   src/lib/storage.ts, .github/workflows/backup.yml and db/jobs/erase-inactive.mjs.
  *   Neon's "S3 compatibility" page says DeleteObject soft-deletes; how long a soft-deleted file
  *   stays recoverable is not stated, and the owner is asking Neon (PR #10 review, SA10-6).
@@ -71,7 +71,8 @@ export default function Privacy() {
       <p className={P}>
         In a database run by Neon, in Frankfurt, Germany, and the plot files in Neon&apos;s private
         file storage in Frankfurt beside it. Deforest Lens&apos;s servers, run by Vercel, are in Frankfurt too. A copy of the database is made each night for backups and kept in a private
-        Cloudflare R2 storage bucket.
+        Cloudflare R2 storage bucket. That backup excludes shipment records, sign-in sessions,
+        verification records and sign-in attempt counts.
       </p>
 
       <h2 className={H2}>How long it is kept</h2>
@@ -82,6 +83,29 @@ export default function Privacy() {
         Neon&apos;s storage for a while after you delete it. Each nightly backup holds the database, not the files,
         and is deleted after 30 days, so something you deleted can remain in a backup for up to 30
         days, and is never used again unless the database has to be restored.
+      </p>
+
+      <h2 className={H2}>The separate shipment preview</h2>
+      <p className={P}>
+        Where the signed-in shipment preview is enabled, adding a file or pasted note stores it
+        in Neon&apos;s database, separately from saved plot files. It also keeps source passages,
+        suggested and confirmed places, lookup results, citations and conversation records.
+        These records are stored when you use the preview, without pressing Save on a plot.
+        After extraction finishes, the raw upload bytes are cleared; the extracted records remain.
+      </p>
+      <p className={P}>
+        Access ends 24 hours after the shipment batch is created. Separate cleanup jobs are
+        scheduled hourly on preview and every six hours on production once enabled. Expired
+        records remain in the database until cleanup succeeds; a late or missed run delays
+        deletion. Deleting your account also deletes its shipment records. Nightly backups
+        exclude them, but how long Neon&apos;s own recovery copies retain them still needs
+        confirmation. Hosted physical deletion still needs verification, so this preview is
+        restricted to synthetic shipments.
+      </p>
+      <p className={P}>
+        For shipment follow-up questions, the model receives only fixed categories and allowed
+        retrieval operations. Supplier text, coordinates, filenames and your question stay with
+        the app. Code reads the permitted records and writes the cited answer.
       </p>
 
       <h2 className={H2}>Who else sees it</h2>
@@ -133,7 +157,8 @@ export default function Privacy() {
       <p className={P}>
         Sign in, open <MoveLink href="/account" className={LINK}>your account</MoveLink>, and press
         &ldquo;Delete my account and data&rdquo;. It erases your account, your sign-in records, every
-        saved plot, result and plot file, and your AI request counts, straight away. A single plot can be
+        saved plot, result and plot file, your shipment records and your AI request counts. The file-storage
+        recovery limitation described above still applies. A single plot can be
         deleted from <MoveLink href="/plots" className={LINK}>My plots</MoveLink>.
       </p>
     </main>

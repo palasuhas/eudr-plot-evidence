@@ -8,6 +8,15 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **Architecture and app explanations updated** (2026-11-24, owner's request; [PR #57](https://github.com/palasuhas/eudr-plot-evidence/pull/57)). The architecture's
+  diagrams and endpoint list now include AI coordinate extraction, local plot chat and the separate
+  shipment backend preview. About, Sources and method, and Privacy distinguish saved plots from
+  temporary shipment records and sign-in attempt counts. Shipment access expiry is separate from
+  physical deletion; the existing hosted deletion and recovery-copy checks remain open. The About
+  wording reference was updated with the page. Verified on the task branch: all 345 automated checks,
+  lint, the type check and a production build. No live deployment, provider terms or diagram rendering
+  was rechecked for this wording change.
+
 - **Submission maintenance disabled** (2026-11-24, owner's request; [PR #1](https://github.com/TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1/pull/1)). In the course submission repository only, preview cleanup, production cleanup and backup are disabled in GitHub Actions settings because their credentials were unavailable. The `checks` workflow remains active. All three maintenance workflows in the original `palasuhas/eudr-plot-evidence` repository were verified active. [Diagnosis, evidence and sync guidance](submission-maintenance.md). The owner requires identical documentation in both repositories, including the unchanged course brief; the maintenance difference lives only in GitHub settings. Future email delivery has not been observed.
 
 - **Plan 12, a lookup that fits, merged** ([PR #55](https://github.com/palasuhas/eudr-plot-evidence/pull/55), squashed into `main` as `27644ff` on 2026-11-24 at the owner's word, after GitHub's checks and Vercel's preview passed; [`plans/12-lookup-fit/`](plans/12-lookup-fit/lookup-fit.md)). The owner's thirteen lookup points and three added during the build, as eleven tasks: the start page's help line and its place nearer the middle; Swap trading the numbers in the box; MapLibre's zoom box, credit and i in the palette's colours, the i in the corner; the drawing tools without a panel; a two-line input row beside a result; window titles on the buttons' line; one row of result actions, the chat waiting for a summary (reverses the PR #50 review's M2); a result that fits 1366×768; the pictures and the summary scrolling into view. [Task evidence](plans/12-lookup-fit/lookup-fit-tasks.md).

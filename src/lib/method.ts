@@ -10,7 +10,7 @@
  *   - Every map, picture and list Deforest Lens reads: what it answers, its version, what it covers and its
  *     licence, with a link.
  *   - Every outside service that learns roughly where a plot is, and what exactly it learns.
- *   - Where Deforest Lens's server runs, and that nothing about a plot is kept.
+ *   - Where Deforest Lens's server runs, when plots are saved and how the separate shipment preview keeps temporary records.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -122,11 +122,11 @@ export const NOT_YET_READ =
 export const SERVICES = [
   {
     name: 'Vercel',
-    says: ` hosts Deforest Lens. Its servers in ${SERVERS_IN} run every lookup, and it sees every request to the site, such as your address on the internet and the plot or country you sent. Deforest Lens keeps none of it after answering, unless you save the plot.`,
+    says: ` hosts Deforest Lens. Its servers in ${SERVERS_IN} run every lookup, and it sees every request to the site, such as your address on the internet and the plot or country you sent. Ordinary lookups are not stored unless you save the plot. The separate shipment preview, where enabled, stores temporary records as described below.`,
   },
   {
     name: 'Neon',
-    says: ` holds Deforest Lens's database, in ${SERVERS_IN}. If you make an account, Neon stores your email address, a scrambled form of your password, your sign-ins and how many AI requests you made each day. If you save a plot, it also stores its outline and each saved result, under your account, and, for a plot you drew, pasted or uploaded, the file it came from, in a private storage bucket. Without an account it stores only a count of recent sign-in attempts from your address on the internet, to slow down password guessing.`,
+    says: ` holds Deforest Lens's database, in ${SERVERS_IN}. If you make an account, Neon stores your email address, a scrambled form of your password, your sign-ins and how many AI requests you made each day. If you save a plot, it also stores its outline and each saved result, under your account, and, for a plot you drew, pasted or uploaded, the file it came from, in a private storage bucket. The shipment preview stores its temporary uploads, source passages, confirmed places, lookup results and conversation records in the database, separately from that bucket. Without an account it stores only a count of recent sign-in attempts from your address on the internet, to slow down password guessing.`,
   },
   {
     name: 'JRC, the European Commission\'s Joint Research Centre,',
@@ -146,7 +146,7 @@ export const SERVICES = [
   },
   {
     name: 'GitHub',
-    says: " runs Deforest Lens's nightly job: it copies the database for a backup, then erases accounts unused for 12 months. The copy passes through GitHub's machine only while it is sent on, and is deleted there straight after.",
+    says: " runs Deforest Lens's nightly job: it copies the database for a backup, leaving out shipment records, sessions and sign-in attempt counts, then erases accounts unused for 12 months. The copy passes through GitHub's machine only while it is sent on, and is deleted there straight after. Separate scheduled jobs remove expired shipment records.",
   },
   {
     name: 'Cloudflare',
@@ -155,16 +155,20 @@ export const SERVICES = [
 ] as const
 
 export const NOTHING_KEPT =
-  'Deforest Lens stores no plot, no country and no lookup unless you have an account and save a plot; the privacy page lists what is kept then. It writes nothing about a plot to its logs.'
+  'Ordinary lookups are not stored unless you have an account and save a plot. The separate signed-in shipment preview, where enabled, stores uploads and review records in the database. Access ends 24 hours after batch creation. Upload bytes are cleared after extraction; remaining records await scheduled deletion, which can run late. Hosted physical deletion and recovery-copy retention still need verification, so the preview is restricted to synthetic shipments. The privacy page explains retention. Deforest Lens writes no plot content to its logs.'
 
 /* The AI (plan 4, tasks 16 to 18; plan 8): who answers, and exactly what each button sends. The models are read from
  * ai-models.ts's list, so the page cannot name one the menu does not hold. */
 const MENU = MODELS.map(m => `${m.name} (${m.id}), made by ${m.maker}`).join(', or ')
 export const AI_SERVICE = {
   name: 'OpenRouter',
-  says: ` passes Deforest Lens's AI requests to an AI model: ${MENU}. ${MODELS[0].name} answers the first summary asked for; once the chat about the plot is open, its menu changes the model for the chat and any later summary. OpenRouter is told to use only providers that do not keep or train on what is sent. The AI only rewords what Deforest Lens's code already found; every AI text is labelled AI-generated, with the name of the model that wrote it, and Deforest Lens refuses any AI text holding a number or a verdict. One job is different: when Deforest Lens's own code cannot read the coordinates in text pasted on the lookup page, Look up sends that text, so the AI can point at the coordinates in it. The page says so before Look up is pressed. Deforest Lens keeps a number only if it is written in your own text, and shows you the coordinates to check before any map is searched. It is for signed-in people only, a limited number of times a day, and always uses ${MODELS[0].name}.`,
+  says: ` passes Deforest Lens's AI requests to an AI model: ${MENU}. ${MODELS[0].name} answers the first summary asked for; once the chat about the plot is open, its menu changes the model for the chat and any later summary. OpenRouter is told to use only providers that do not keep or train on what is sent. For ordinary explanations, the AI rewords what Deforest Lens's code already found; that text is labelled AI-generated, with the model's name, and Deforest Lens refuses explanations holding a number or a verdict. The separate shipment preview uses the model only to choose a retrieval operation, as described below. One job is different: when Deforest Lens's own code cannot read the coordinates in text pasted on the lookup page, Look up sends that text, so the AI can point at the coordinates in it. The page says so before Look up is pressed. Deforest Lens keeps a number only if it is written in your own text, and shows you the coordinates to check before any map is searched. It is for signed-in people only, a limited number of times a day, and always uses ${MODELS[0].name}.`,
 }
 export const AI_JOBS = [
+  {
+    button: 'Shipment follow-up, in the separate preview',
+    sends: "Only a fixed question category, place kind, the previous step's category and allowed retrieval operations. Supplier text, coordinates, filenames and your question stay with the app. The model picks a permitted operation; code reads your authorized records and writes the cited answer, including any figures. Each model call shares the other helpers' daily allowance.",
+  },
   {
     button: 'Look up, on text code cannot read',
     sends: `The text you pasted or the file you dropped on the lookup page, as it is, up to ${LOCATE_TEXT_LIMIT.toLocaleString('en')} characters. That text can hold a plot's location and anything else you put in it. It is sent only when you press Look up, and only when Deforest Lens's own code could not read the text; the page says so under the box first.`,
