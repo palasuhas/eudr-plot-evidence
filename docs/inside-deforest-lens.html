@@ -1,3 +1,6 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inside Deforest Lens</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -320,23 +323,23 @@ footer p{max-width:72ch}
 <main>
   <header>
     <h1>Inside <span>Deforest Lens</span></h1>
-    <p class="lede">You show the app a farm plot. It asks public forest maps what they show there since the end of 2020, checks the plot file against the EU's format rules, and answers in <span id="m-words">plain words</span>. Sign in, and it keeps your plots and results.</p>
+    <p class="lede">You show the app a farm plot. It asks public forest maps what they show there since the end of 2020, checks the plot file against the EU's format rules, and answers in <span id="m-words">plain words</span>. Sign in and choose Save to keep a plot and its results.</p>
     <div class="flow" aria-label="The whole trip, in four stops">
-      <button class="stop you" data-tip="Draw a plot on the map, upload a plot file or a spreadsheet, type a spot, or name a country."><span class="ico"><svg class="i"><use href="#i-pin"/></svg></span>You show a plot</button>
+      <button class="stop you" data-tip="Draw a plot, upload or paste coordinates or GeoJSON, or give a spot and radius. Check spreadsheets on File check; browse country background on Countries."><span class="ico"><svg class="i"><use href="#i-pin"/></svg></span>You show a plot</button>
       <span class="relay"></span>
-      <button class="stop app" data-tip="One app, running on Vercel in Frankfurt, close to its users in Germany. Live since 19 November 2026 at eudr-plot-evidence.vercel.app."><span class="ico"><svg class="i"><use href="#i-house"/></svg></span>The app checks it</button>
+      <button class="stop app" data-tip="One app, running on Vercel in Frankfurt, close to its users in Germany. Live since 19 November 2026 at deforestlens.eu."><span class="ico"><svg class="i"><use href="#i-house"/></svg></span>The app checks it</button>
       <span class="relay"></span>
       <button class="stop out" data-tip="Public forest maps and satellite pictures, run by the EU and others."><span class="ico"><svg class="i"><use href="#i-sat"/></svg></span>Maps answer</button>
       <span class="relay"></span>
       <button class="stop you" data-tip="Every answer names the map it came from. It never says 'compliant', never gives a score, and never states a legal conclusion."><span class="ico"><svg class="i"><use href="#i-words"/></svg></span>You read words</button>
     </div>
-    <p class="hint">Hover or tap anything drawn for the detail. State of the project on 19 November 2026.</p>
+    <p class="hint">Hover or tap anything drawn for the detail. App guide updated 24 November 2026. The agent-access illustration below retains its dated evidence.</p>
   </header>
 
   <section aria-labelledby="h-house">
     <div class="part">Part one · The app</div>
     <h2 id="h-house">The app, drawn as a house</h2>
-    <p class="lede">You look in through windows, the pages. Behind them are doors, the addresses where requests arrive. Four doors never leave the app; three call outside services.</p>
+    <p class="lede">You look in through windows, the pages. Behind them are doors, the addresses where requests arrive. The ordinary map and file routes are shown here; accounts, AI and the separate shipment preview follow below.</p>
     <div class="legend">
       <span><i class="lw"></i>window: a page</span>
       <span><i class="ld"></i>door: an endpoint, an address the app answers at</span>
@@ -346,15 +349,17 @@ footer p{max-width:72ch}
     <div class="town">
       <svg class="wires" aria-hidden="true"></svg>
       <div class="col people">
-        <button class="who you" data-id="person" data-to="home check method privacy" data-tip="Anyone checking a farm plot. No account is needed to look things up. The browser talks only to the app, never to the map servers."><span class="ico"><svg class="i"><use href="#i-person"/></svg></span>A visitor</button>
-        <button class="who you" data-id="uptime" data-to="health" data-tip="A monitor that asks 'are you up?'. The door for it is ready, but no monitor is set up to call it yet."><span class="ico"><svg class="i"><use href="#i-pulse"/></svg></span>Uptime check</button>
+        <button class="who you" data-id="person" data-to="landing home countries check method privacy" data-tip="Anyone checking a farm plot. No account is needed to look things up. The browser talks only to the app, never to the map servers."><span class="ico"><svg class="i"><use href="#i-person"/></svg></span>A visitor</button>
+        <button class="who you" data-id="uptime" data-to="health" data-tip="A monitor that asks 'are you up?'. The health route is ready. Whether a monitor calls it has not been verified."><span class="ico"><svg class="i"><use href="#i-pulse"/></svg></span>Uptime check</button>
       </div>
       <div class="house">
         <svg class="roof" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12L50 0l50 12z"/></svg>
         <div class="rooms">
           <button class="plate" data-tip="One app on Vercel, in Frankfurt. Every page it sends carries a fresh random code, so only the app's own scripts can run on it.">The app <small>· Vercel, Frankfurt</small></button>
           <div class="pages">
-            <button class="win" data-id="home" data-to="lookup pictures country basemap" data-tip="The look-up page. A map, and three ways in: draw or upload a plot, type a spot, or name a country."><b>Look-up</b><code>/</code></button>
+            <button class="win" data-id="landing" data-to="home" data-tip="The introduction, with a button into the lookup."><b>Home</b><code>/</code></button>
+            <button class="win" data-id="home" data-to="lookup pictures basemap" data-tip="Upload, paste or draw a plot. Code reads coordinates first; unread text can take the confirmed AI path described below."><b>Look-up</b><code>/lookup</code></button>
+            <button class="win" data-id="countries" data-tip="Search built-in country background and open a country's detail page. No map or country API request is needed."><b>Countries</b><code>/countries</code></button>
             <button class="win" data-id="check" data-to="filecheck sheet lookup" data-tip="The file check page. Give it a plot file or a spreadsheet. It checks every plot against the EU's format rules, offers fixes, then can look each plot up."><b>File check</b><code>/check</code></button>
             <button class="win" data-id="method" data-tip="The method page. It lists every map the app reads, with its version and licence. It calls nothing."><b>Method</b><code>/method</code></button>
             <button class="win" data-id="privacy" data-tip="The privacy page. It says what is kept, for how long and where. It calls nothing."><b>Privacy</b><code>/privacy</code></button>
@@ -364,16 +369,16 @@ footer p{max-width:72ch}
               <div class="set">
                 <button class="door" data-id="filecheck" data-tip="file-check · checks a plot file against the EU's rules and names each rule a plot breaks. Calls nothing outside, keeps nothing. Rate-limited."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-file"/></svg>file-check</button>
                 <button class="door" data-id="sheet" data-tip="spreadsheet · turns a CSV spreadsheet into a plot file. Calls nothing outside, keeps nothing. Rate-limited."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-table"/></svg>spreadsheet</button>
-                <button class="door" data-id="country" data-tip="country · answers from data built into the app. No limit needed: it spends no key."><svg class="i"><use href="#i-globe"/></svg>country</button>
+                <button class="door" data-id="country" data-tip="country · retained API for built-in country data. The Countries pages read the data directly and do not call this route."><svg class="i"><use href="#i-globe"/></svg>country</button>
                 <button class="door" data-id="health" data-tip="health · answers 'I am up' without asking anything else, so a check never wakes a map server or the database."><svg class="i"><use href="#i-pulse"/></svg>health</button>
               </div>
               <span class="hand">four stay inside</span>
             </div>
             <div class="grp">
               <div class="set">
-                <button class="door exit" data-id="lookup" data-to="jrc hansen tmf" data-tip="lookup · takes a plot or a spot, checks it, then reads both forest maps. For a signed-in person it can also save the result. Rate-limited."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-tree"/></svg>lookup</button>
+                <button class="door exit" data-id="lookup" data-to="jrc hansen" data-tip="lookup · takes a plot or a spot, checks it, then reads JRC for a spot, or JRC and Hansen for an outline or circle. For a signed-in person it can also save the result. Rate-limited."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-tree"/></svg>lookup</button>
                 <button class="door exit" data-id="pictures" data-to="sentinel" data-tip="pictures · fetches two satellite pictures, only when asked. It uses a secret key that never leaves the server. Rate-limited."><span class="guard"><svg class="i"><use href="#i-shield"/></svg></span><svg class="i"><use href="#i-key"/></svg>pictures</button>
-                <button class="door exit" data-id="basemap" data-to="ofm" data-tip="basemap · fetches the background map on the visitor's behalf. The map provider sees which area is viewed, never who is looking."><svg class="i"><use href="#i-tiles"/></svg>basemap</button>
+                <button class="door exit" data-id="basemap" data-to="ofm jrc" data-tip="basemap · relays OpenFreeMap background tiles and the optional JRC forest layer. Providers see the area and the app server, not the visitor's address."><svg class="i"><use href="#i-tiles"/></svg>basemap</button>
               </div>
               <span class="hand">three call out</span>
             </div>
@@ -393,7 +398,7 @@ footer p{max-width:72ch}
   <section aria-labelledby="h-trip">
     <h2 id="h-trip">One lookup, step by step</h2>
     <ol class="trip" id="trip">
-      <li><button class="st" data-tip="Only the spot or the plot's outline leaves the browser. Nothing else about the visitor goes with it.">
+      <li><button class="st" data-tip="This sequence begins with a place code has read or the person has confirmed. The lookup sends that place to the app. Unread text may first take the separate AI path below.">
         <svg class="art" viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="16" class="f-brown-soft"/><path d="M12 66c12-10 22 6 34-4s20-2 38-10M12 34c10-8 24 4 36-4s18-6 36-8" fill="none" class="s s-soft" opacity=".5"/><path d="M28 62l10-24 26 4 6 22-24 8z" fill="none" class="s s-plum" stroke-dasharray="1 6"/><path d="M50 56s-9-9-9-17a9 9 0 0 1 18 0c0 8-9 17-9 17z" class="f-plum"/><circle cx="50" cy="39" r="3.2" class="f-canvas"/></svg>
         <b>You send a spot</b><small>two numbers, or an outline</small></button></li>
       <li><button class="st" data-tip="Latitude must sit between −90 and 90, longitude between −180 and 180. A spot may be 1 KB at most, a file 4 MB. Anything else is refused in a plain sentence that says what was wrong.">
@@ -414,7 +419,7 @@ footer p{max-width:72ch}
 
   <section aria-labelledby="h-save">
     <h2 id="h-save">Signing in and saving</h2>
-    <p class="lede">An account is optional. With one, plots and their dated results are kept in a database, and each door holds a key to only the part it needs.</p>
+    <p class="lede">An account is optional. When you choose Save, plots and their dated results are kept in a database, and each door holds a key to only the part it needs.</p>
     <div class="town">
       <svg class="wires" aria-hidden="true"></svg>
       <div class="col people">
@@ -446,15 +451,15 @@ footer p{max-width:72ch}
           <button class="vname" data-tip="Neon is the database service. The live site, the previews and the laptop each have their own separate database, so test data never mixes with real data.">Neon database <small>· Frankfurt</small></button>
           <button class="help out" data-id="accounts" data-tip="Accounts and sessions. Passwords are stored scrambled, never as readable text. Only the sign-in door can open this part."><span class="ico"><svg class="i"><use href="#i-person"/></svg></span><span><b>Accounts</b><small>only sign-in opens it</small></span></button>
           <button class="help out" data-id="saved" data-tip="Plots, results and each person's daily AI count. The database itself hands a person only their own rows, even if the app's code had a mistake."><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><span><b>Plots and results</b><small>each person's own rows</small></span></button>
-          <button class="help out" data-id="files" data-tip="A private storage bucket that holds the original plot file of each saved result."><span class="ico"><svg class="i"><use href="#i-file"/></svg></span><span><b>Plot files</b><small>private storage</small></span></button>
+          <button class="help out" data-id="files" data-tip="A private bucket holds files attached to saved results. A typed circle or a later Look up again has no original file attached."><span class="ico"><svg class="i"><use href="#i-file"/></svg></span><span><b>Plot files</b><small>private storage</small></span></button>
         </div>
-        <button class="help out" data-id="openrouter" data-tip="OpenRouter reaches the AI model behind the three AI helpers."><span class="ico"><svg class="i"><use href="#i-spark"/></svg></span><span><b>OpenRouter</b><small>the AI model</small></span></button>
+        <button class="help out" data-id="openrouter" data-tip="OpenRouter reaches the selected model. Gemma 4 is the default; GPT-6 Luna is also available. Coordinate extraction uses the default model."><span class="ico"><svg class="i"><use href="#i-spark"/></svg></span><span><b>OpenRouter</b><small>the AI model</small></span></button>
       </div>
     </div>
     <div class="flow night" aria-label="What happens every night">
-      <button class="stop you" data-tip="A scheduled job on GitHub, at 02:30 UTC. It runs outside the app. A run on demand and a test restore passed on 19 November 2026; that night is its first scheduled run."><span class="ico"><svg class="i"><use href="#i-clock"/></svg></span>Every night</button>
+      <button class="stop you" data-tip="A scheduled job on GitHub, at 02:30 UTC. It runs outside the app. Manual backup and restore checks passed on 19 November. Scheduled jobs can start late; this guide does not verify the latest run."><span class="ico"><svg class="i"><use href="#i-clock"/></svg></span>Every night</button>
       <span class="relay"></span>
-      <button class="stop out" data-tip="The job copies the whole database. A second, much smaller login erases accounts nobody has used for 12 months, and can do nothing else."><span class="ico"><svg class="i"><use href="#i-db"/></svg></span>The database is copied</button>
+      <button class="stop out" data-tip="The backup excludes shipment data, sessions, verification records and sign-in attempt counts. A restricted login then erases accounts unused for 12 months; it can also remove expired shipments through the separate cleanup job."><span class="ico"><svg class="i"><use href="#i-db"/></svg></span>The database is copied</button>
       <span class="relay"></span>
       <button class="stop out" data-tip="The copy goes to the owner's Cloudflare R2 storage. The storage itself deletes copies older than 30 days."><span class="ico"><svg class="i"><use href="#i-cloud"/></svg></span>Backup kept 30 days</button>
     </div>
@@ -462,23 +467,46 @@ footer p{max-width:72ch}
 
   <section aria-labelledby="h-ai">
     <h2 id="h-ai">What the AI may do</h2>
-    <p class="lede">Three AI helpers explain a result, find the right columns in a spreadsheet, and sum up a file check. The order below never changes.</p>
+    <p class="lede">Code calculates map readings and checks file rules. AI can explain file errors, suggest spreadsheet columns, summarise map findings and explain evidence in plot chat. These explanations follow the sequence below.</p>
     <div class="flow">
       <button class="stop app" data-tip="Code reads the maps and checks the file. Every number and every finding on the page comes from code."><span class="ico"><svg class="i"><use href="#i-tests"/></svg></span>Code finds and counts</button>
       <span class="relay"></span>
-      <button class="stop out" data-tip="The AI only puts into plainer words what code already found. It writes no numbers, finds nothing and judges nothing."><span class="ico"><svg class="i"><use href="#i-spark"/></svg></span>The AI only rewords</button>
+      <button class="stop out" data-tip="For explanations, the AI rewords fixed findings. Code rejects explanations with numbers or legal verdicts. Coordinate extraction is a separate path below."><span class="ico"><svg class="i"><use href="#i-spark"/></svg></span>The AI explains</button>
       <span class="relay"></span>
       <button class="stop you" data-tip="Every AI text carries a visible 'AI-generated' label. The helpers are for signed-in people, 20 requests a day each."><span class="ico"><svg class="i"><use href="#i-words"/></svg></span>Labelled AI-generated</button>
     </div>
   </section>
 
+
+  <section aria-labelledby="h-extract">
+    <h2 id="h-extract">When text needs help</h2>
+    <p class="lede">Look up reads coordinates on your device first. If code cannot read the text, the page says that pressing Look up will ask AI. Sign in, then check the proposed coordinates before any map is searched.</p>
+    <div class="flow">
+      <button class="stop you" data-tip="Only after Look up is pressed: up to 6,000 characters of the pasted or dropped text go to /api/ai. This can include locations and any other text you supplied."><span class="ico"><svg class="i"><use href="#i-note"/></svg></span>You send the text</button><span class="relay"></span>
+      <button class="stop out" data-tip="The default model proposes coordinates. Code accepts only numbers, signs and directions supported by your original text."><span class="ico"><svg class="i"><use href="#i-spark"/></svg></span>AI points to coordinates</button><span class="relay"></span>
+      <button class="stop you" data-tip="Review, swap or cancel the proposed place. Only confirmation starts the map lookup."><span class="ico"><svg class="i"><use href="#i-check"/></svg></span>You confirm the place</button>
+    </div>
+    <p class="hint">Plot chat works differently: questions and figures stay in your browser. A signed-in Explain request sends only fixed evidence descriptions. The chat menu changes the model for explanations and later summaries.</p>
+  </section>
+
+  <section aria-labelledby="h-intake">
+    <h2 id="h-intake">A separate shipment preview</h2>
+    <p class="lede">The protected backend preview reviews several files and notes together. It is separate from the ordinary lookup, requires sign-in and is off unless enabled. Only synthetic shipments are approved while deletion checks remain open.</p>
+    <div class="flow">
+      <button class="stop you" data-tip="Create a batch, add GeoJSON, CSV or plain text, then review and confirm a place. The /api/intake/batches routes handle uploads, selections, lookups, retrieval, citations and follow-up turns."><span class="ico"><svg class="i"><use href="#i-file"/></svg></span>Upload and review</button><span class="relay"></span>
+      <button class="stop out" data-tip="Uploads and extracted records live in Neon's database, not the saved-plot bucket. Raw bytes are cleared after extraction. Row rules restrict every batch to its owner and hide it 24 hours after creation."><span class="ico"><svg class="i"><use href="#i-db"/></svg></span>Private temporary records</button><span class="relay"></span>
+      <button class="stop app" data-tip="The model receives fixed categories and allowed operation names. Supplier text, filenames, coordinates and the question stay with the app. Code retrieves authorized records and writes each cited answer."><span class="ico"><svg class="i"><use href="#i-link"/></svg></span>Answers with citations</button>
+    </div>
+    <p class="hint">Access expires after 24 hours. Cleanup is scheduled hourly on preview and every six hours on production once enabled; late runs delay deletion. Nightly backups exclude shipment data. Hosted physical deletion and Neon's recovery-copy retention still need verification.</p>
+  </section>
+
   <section aria-labelledby="h-rules">
     <h2 id="h-rules">The limits, in numbers</h2>
     <div class="figs">
-      <button class="fig" data-tip="Each visitor gets 40 calls a minute, shared across the six costly routes. Past that, Vercel's firewall answers 'too many requests' before the app even runs. A whole-file check paces itself at one plot every two seconds to stay under it."><b>40</b><span>calls a minute, each visitor</span></button>
+      <button class="fig" data-tip="Each visitor gets 40 calls a minute, shared across the configured costly routes, setup check and sign-up. Past that, Vercel's firewall answers 'too many requests' before the app even runs. A whole-file check paces itself at one plot every two seconds to stay under it."><b>40</b><span>calls a minute, each visitor</span></button>
       <button class="fig" data-tip="The app refuses a bigger file in its own plain words. Vercel's own wall stands at 4.5 MB, and the EU's limit is 25 MB."><b>4<i>MB</i></b><span>biggest file</span></button>
-      <button class="fig" data-tip="Nothing about a plot is kept unless a signed-in person saves it."><b>0</b><span>kept, unless you save</span></button>
-      <button class="fig" data-tip="Each signed-in person may ask the AI helpers 20 times a day. The count is checked before the AI is asked."><b>20</b><span>AI requests a day, each person</span></button>
+      <button class="fig" data-tip="Ordinary lookups are not stored unless a signed-in person saves a plot. The separate shipment preview keeps temporary records; sign-in attempt counts are also stored briefly."><b>0</b><span>ordinary lookups stored without Save</span></button>
+      <button class="fig" data-tip="Each account has 20 model calls a day, shared by ordinary helpers and shipment follow-ups. The count is checked before the AI is asked."><b>20</b><span>AI requests a day, each person</span></button>
       <button class="fig" data-tip="Each nightly copy of the database is kept for 30 days, then the storage deletes it."><b>30<i>days</i></b><span>a backup is kept</span></button>
       <button class="fig" data-tip="An account nobody has used for 12 months is erased by the nightly job, with everything it saved."><b>12<i>months</i></b><span>unused, then erased</span></button>
     </div>
@@ -488,14 +516,14 @@ footer p{max-width:72ch}
     <h2 id="h-ship">How a change goes live</h2>
     <p class="lede">Checks and a preview start together. Merging into the main branch is what publishes.</p>
     <div class="ship">
-      <button class="help app" data-tip="New code goes to a branch on GitHub, never straight to the main branch."><span class="ico"><svg class="i"><use href="#i-branch"/></svg></span><span><b>Push a branch</b><small>to GitHub</small></span></button>
+      <button class="help app" data-tip="Every writing task uses its own worktree and branch, including documentation. The main folder remains a clean copy of main."><span class="ico"><svg class="i"><use href="#i-branch"/></svg></span><span><b>Push a branch</b><small>to GitHub</small></span></button>
       <svg class="fork" viewBox="0 0 64 112" aria-hidden="true"><path d="M2 56C34 56 30 24 62 24M2 56C34 56 30 88 62 88"/></svg>
       <div class="pair">
         <button class="help out" data-tip="GitHub Actions runs the tests, the type check, lint and a build on every pull request. A failed check marks the pull request; it does not stop the preview."><span class="ico"><svg class="i"><use href="#i-tests"/></svg></span><span><b>Automatic checks</b><small>tests, types, lint, build</small></span></button>
         <button class="help out" data-tip="Vercel builds a private preview link for every push, with its own practice database. Only signed-in people can open it."><span class="ico"><svg class="i"><use href="#i-link"/></svg></span><span><b>Preview link</b><small>one per push</small></span></button>
       </div>
       <span class="relay"></span>
-      <button class="help app" data-tip="A reviewed pull request is merged into the main branch. Docs may go to main directly; code never should."><span class="ico"><svg class="i"><use href="#i-check"/></svg></span><span><b>Merged into main</b><small>after review</small></span></button>
+      <button class="help app" data-tip="A reviewed pull request is merged into the main branch. Code lands through a pull request. Documentation also starts in a separate worktree."><span class="ico"><svg class="i"><use href="#i-check"/></svg></span><span><b>Merged into main</b><small>after review</small></span></button>
       <span class="relay"></span>
       <button class="help out" data-tip="Vercel publishes the main branch to the live site by itself. Live since 19 November 2026 with accounts, saved plots, the AI helpers and the nightly backup."><span class="ico"><svg class="i"><use href="#i-globe"/></svg></span><span><b>Live site</b><small>published by Vercel</small></span></button>
     </div>
@@ -504,7 +532,7 @@ footer p{max-width:72ch}
   <section aria-labelledby="h-keys">
     <div class="part">Part two · The AI coding agent</div>
     <h2 id="h-keys">The agent holds the owner's keys</h2>
-    <p class="lede">Claude Code, an AI coding agent, builds the app on the owner's laptop, signed in as the owner. Every key on the laptop is within its reach.</p>
+    <p class="lede">This illustration records Claude Code access checked on 19 November. Current sessions can have different sandbox and approval limits. It is not a fresh audit of credentials or tool access. Every writing task now uses its own worktree and branch.</p>
     <div class="rack">
       <button class="bot app" data-tip="The laptop cannot tell the agent's actions from the owner's. The agent reads its rules from a file called CLAUDE.md. The owner picks how much it must ask before acting, and answers its questions."><span class="ico"><svg class="i"><use href="#i-robot"/></svg></span><b>Claude Code</b><small>runs as the owner</small></button>
       <div class="rail">
@@ -526,7 +554,7 @@ footer p{max-width:72ch}
     <p class="lede">Three kinds of fence stand between the agent and a mistake. Pick an action, switch on the two human errors, and see which fence still stands.</p>
     <div class="stage">
       <div class="when" role="radiogroup" aria-label="Which fences to show">
-        <label><input type="radio" name="when" id="when-now" value="f" checked>Today</label>
+        <label><input type="radio" name="when" id="when-now" value="f" checked>Recorded setup</label>
         <label><input type="radio" name="when" id="when-plan" value="p">After plan 7</label>
       </div>
       <fieldset class="acts">
@@ -537,7 +565,7 @@ footer p{max-width:72ch}
         <label><input type="radio" name="act" id="act-4" data-f="p" data-p="p" data-why="Only a rule protects the owner's own notes.">write in the owner's own notes</label>
         <label><input type="radio" name="act" id="act-5" data-f="p" data-p="p" data-why="Some of these need a password it lacks. Others do not.">create an account or a key</label>
         <label><input type="radio" name="act" id="act-6" data-f="pg" data-p="pg" data-why="GitHub accepts it, and code on the main branch goes live." data-why-p="Plan 7 adds a check on the laptop and an alarm that emails the owner, so it would no longer go unnoticed.">put code straight on the main branch</label>
-        <label><input type="radio" name="act" id="act-7" data-f="pg" data-p="pgl" data-why="GitHub accepts it today: the main branch has no rule." checked>overwrite or delete the main branch</label>
+        <label><input type="radio" name="act" id="act-7" data-f="pgl" data-p="pgl" data-why="The Protect main rule blocks deletion and force-push. An administrator may still change the rule; the smaller agent key remains pending." checked>overwrite or delete the main branch</label>
         <label><input type="radio" name="act" id="act-8" data-f="pg" data-p="pg" data-why="The GitHub tool is signed in as the owner, so GitHub accepts it.">merge a pull request</label>
         <label><input type="radio" name="act" id="act-9" data-f="pg" data-p="pgl" data-why="The Vercel tool is signed in as the owner.">publish with the Vercel tool</label>
         <label><input type="radio" name="act" id="act-10" data-f="pg" data-p="pgl" data-open data-why="The Neon tool is signed in as the owner and can see the live database.">change the live database</label>
@@ -555,13 +583,13 @@ footer p{max-width:72ch}
         <label><input type="checkbox" id="slip-g">The owner says yes without reading</label>
       </div>
     </div>
-    <p class="lesson"><span id="m-lesson">Only a lock still holds when everyone slips.</span></p>
-    <p class="hint">Today none of these ten actions is behind a lock. After plan 7, three are.</p>
+    <p class="lesson"><span id="m-lesson">A technical restriction holds only while its settings stay protected.</span></p>
+    <p class="hint">Protect main was verified on 19 November: deletion and force-push were refused. The administrator can still change that rule. Other access shown here is dated evidence, not a current credential audit.</p>
   </section>
 
   <section aria-labelledby="h-fix">
     <h2 id="h-fix">Plan 7: from promises to locks</h2>
-    <p class="lede">Approved by the owner on 18 November 2026. Nothing is built yet. Each row shows the fences today, then after the plan.</p>
+    <p class="lede">Approved on 18 November. Task 5, Protect main, was completed on 19 November; the smaller agent key and other controls remain pending in the task list. Rows show the recorded setup and the planned controls.</p>
     <div class="legend">
       <span><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i>promise</span>
       <span><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i>gate</span>
@@ -569,20 +597,20 @@ footer p{max-width:72ch}
       <span><i class="mini a"><svg class="i"><use href="#i-bell"/></svg></i>alarm: an email to the owner</span>
     </div>
     <ul class="fixes">
-      <li><button class="fix" data-tip="GitHub will refuse to overwrite or delete the main branch. The agent's new, smaller key cannot remove that rule. Tasks 5 and 6, both the owner's."><span class="id">A1</span><b>Overwrite or delete the main branch</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i></span></span><span class="v you">Not started</span></button></li>
-      <li><button class="fix" data-tip="Docs keep going straight to the main branch. A check on the laptop refuses code there, and a check on GitHub fails and emails the owner if code still arrives without a pull request. Tasks 3 and 4."><span class="id">A1</span><b>Code put straight on the main branch</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i><i class="mini a"><svg class="i"><use href="#i-bell"/></svg></i></span></span><span class="v you">Not started</span></button></li>
+      <li><button class="fix" data-tip="Protect main already refuses deletion and force-push (task 5, verified 19 November). Task 6's smaller key is still pending, so administrator access can change the rule."><span class="id">A1</span><b>Overwrite or delete the main branch</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i></span></span><span class="v you">Rule done · key pending</span></button></li>
+      <li><button class="fix" data-tip="All writing starts in a worktree. The planned check on the laptop refuses code on main, and a check on GitHub fails and emails the owner if code still arrives without a pull request. Tasks 3 and 4."><span class="id">A1</span><b>Code put straight on the main branch</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i><i class="mini a"><svg class="i"><use href="#i-bell"/></svg></i></span></span><span class="v you">Not started</span></button></li>
       <li><button class="fix" data-tip="First a checked-in file that refuses live publishing and key changes in every mode. Then the Vercel tool is signed out on the laptop, once the current work no longer needs it. Tasks 2 and 10."><span class="id">A2</span><b>Publish or change keys with the Vercel tool</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i></span></span><span class="v you">Not started</span></button></li>
       <li><button class="fix" data-tip="The agent gets one smaller GitHub key for all the owner's projects, renewed every 90 days. It can push and work with pull requests, and cannot change settings or the automatic checks. Task 6, the owner's."><span class="id">P7D-2</span><b>Change GitHub settings or the automatic checks</b><span class="moves"><span class="was"><i class="mini n">none</i></span><span class="to">→</span><span class="now"><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i></span></span><span class="v you">Not started</span></button></li>
       <li><button class="fix" data-tip="A rule against reading the key box would not stop a script that opens it. So plan 7 first tries out what a block really stops, then the owner decides. Tasks 1 and 7."><span class="id">A3</span><b>Read the key box</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini n">?</i></span></span><span class="v no">Open question</span></button></li>
       <li><button class="fix" data-tip="The practice key can change any practice table, but it opens nothing real, and database changes need it."><span class="id">A4</span><b>Keep the practice database key</b><span class="moves"></span><span class="v no">Checked · no action</span></button></li>
       <li><button class="fix" data-tip="The live database's owner key was pasted in for launch and removed from the key box afterwards. Plan 7 adds an automatic check that it stays gone. Task 8, not started."><span class="id">A5</span><b>Remove the launch key from the laptop</b><span class="moves"></span><span class="v yes">Done · check to come</span></button></li>
-      <li><button class="fix" data-tip="Since launch, the Neon tool on the laptop is signed in as the owner and can see the live database. The owner added this to plan 7 on 19 November: the tool must stop reaching the live database when it is not needed, either by signing it out or by giving it a smaller key. Task 11, the owner's."><span class="id">P7D-11</span><b>The Neon tool reaches the live database</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i></span></span><span class="v you">Added 19 Nov · not started</span></button></li>
+      <li><button class="fix" data-tip="Since launch, the Neon tool on the laptop is signed in as the owner and can see the live database. The owner added this to plan 7 on 19 November: the tool must stop reaching the live database when it is not needed, by signing it out after submission, as the owner chose. Completion has not been verified. Task 11, the owner's."><span class="id">P7D-11</span><b>The Neon tool reaches the live database</b><span class="moves"><span class="was"><i class="mini p"><svg class="i"><use href="#i-note"/></svg></i><i class="mini g"><svg class="i"><use href="#i-gate"/></svg></i></span><span class="to">→</span><span class="now"><i class="mini l"><svg class="i"><use href="#i-lock"/></svg></i></span></span><span class="v you">Added 19 Nov · not started</span></button></li>
     </ul>
   </section>
 
   <footer>
-    <p>Drawn from the project's own documents (<code>architecture.md</code>, <code>agent-access.md</code>, <code>status.md</code> and plan 7) and from checks run on the laptop on 19 November 2026.</p>
-    <p>Not checked: whether the Neon tool would hand out a working key to the live database, what an automatic mode really blocks, and whether GitHub's rule is free on a private repository. The AI helpers' live answers were read by a session only, not by a person.</p>
+    <p>App content checked against source code and <a href="architecture.md">architecture.md</a> on 24 November 2026. Agent-access evidence comes from <a href="agent-access.md">agent-access.md</a> and <a href="plans/7-agent-fences/agent-fences-tasks.md">plan 7</a>, with laptop checks dated 19 November.</p>
+    <p>Not rechecked here: current credential access, permission modes, the latest backup run, and hosted shipment deletion or recovery-copy retention. Plan 7 records the successful Protect main trial; this guide does not claim every planned control is installed.</p>
   </footer>
 </main>
 <div id="tip" role="tooltip" hidden></div>
@@ -662,7 +690,7 @@ footer p{max-width:72ch}
 
   /* One lookup, played through. */
   const trip = $('#trip'), steps = $$('li', trip), cap = $('#cap'), play = $('#play'), rest = cap.textContent;
-  const lines = ['Only the spot leaves the browser.', 'Too big, or out of range? Refused, with the reason.',
+  const lines = ['The confirmed place goes to the lookup route.', 'Too big, or out of range? Refused, with the reason.',
     'The map is huge. Only the bytes for this spot are fetched.', 'Words, with the map’s name and date. Kept only if you save.'];
   play.addEventListener('click', async () => {
     play.disabled = true; trip.classList.add('playing');
