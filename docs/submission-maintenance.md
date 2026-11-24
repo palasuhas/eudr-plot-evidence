@@ -11,6 +11,7 @@ that have no database or storage credentials in this repository.
 - The `checks` workflow remains enabled for source validation.
 - The original `palasuhas/eudr-plot-evidence` repository's settings were not changed.
 - The workflow files remain in source control; disabling is a repository setting, not a YAML edit.
+- The capstone review is complete. The owner no longer requires updates to the submission repository.
 
 ## Why the emails repeated
 
@@ -46,12 +47,13 @@ manual run. Do not copy production credentials merely to silence submission noti
 A source sync does not record or reproduce these GitHub settings. After moving to another
 repository, check its workflow states separately; the workflow files still contain their schedules.
 
-## Keeping both repositories in sync
+## After the capstone review
 
-The owner requires identical documentation in `palasuhas/eudr-plot-evidence` and
-`TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1` (2026-11-24). This includes the README, status,
-this record and the course brief `CAP_afa.md`, copied unchanged from the submission repository.
-Shared wording names each repository explicitly, so the same text is accurate in both.
+The owner ended the documentation sync requirement on 2026-11-24 because the capstone review is done.
+Future work belongs in `palasuhas/eudr-plot-evidence`; no further source or documentation updates
+need to be sent to `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`. The submitted copy remains a
+record of what was reviewed. The earlier identical-documentation requirement applied until this
+decision and explains the historical syncs.
 
 | Workflow | Original project repository | Submission repository |
 | --- | --- | --- |
@@ -60,8 +62,5 @@ Shared wording names each repository explicitly, so the same text is accurate in
 | Erase expired shipments | Enabled | Disabled |
 | Erase expired preview shipments | Enabled | Disabled |
 
-Keep the workflow YAML files identical too. The maintenance difference lives only in GitHub's
-per-repository workflow settings. Land documentation changes in the original repository, merge
-that committed work into the submission repository without rewriting its history, then compare
-the tracked documentation blobs in both `main` branches. Do not maintain separate versions of
-the same note. Recheck workflow states after a sync; do not enable submission maintenance.
+The maintenance difference lives in GitHub's per-repository workflow settings. Keep the submission
+maintenance jobs disabled unless that repository becomes an independently operated deployment.

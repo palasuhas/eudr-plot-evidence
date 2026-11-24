@@ -12,8 +12,9 @@ is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
 
 **Repository maintenance.** Scheduled cleanup and backup workflows are enabled in
 `palasuhas/eudr-plot-evidence` and disabled in `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`.
-Code checks remain enabled in both repositories, and their documentation is kept identical.
-See the [maintenance and documentation sync record](docs/submission-maintenance.md) (2026-11-24).
+Code checks remain enabled in both repositories. The capstone review is complete, so updates to
+the original repository no longer need to be copied to the submission repository.
+See the [submission maintenance record](docs/submission-maintenance.md) (2026-11-24).
 
 ![The Look up a plot page under Draw on map: the three ways in on the left, the drawing tools at the right as two switches, the corner count and hint above a world map, Finish boundary centred below it, with the sidebar on the left](docs/images/lookup-page.png)
 
