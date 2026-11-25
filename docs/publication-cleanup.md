@@ -3,10 +3,11 @@
 **Purpose.** Let the owner review exactly what will be removed before replacing GitHub history,
 while retaining the private development record and the project's own implementation work.
 
-**Current status, 25 November 2026.** The first approved rewrite completed on 24 November across
+**Current status, 26 November 2026.** The first approved rewrite completed on 24 November across
 70 branches, verified at main `bd8a54e`, with a fresh clone. The original proposal and verification
-below are dated evidence of that first pass. The second cleanup at the end of this document is
-prepared only; it has not replaced GitHub history. The owner reversed the first pass's skill policy
+below are dated evidence of that first pass. The second cleanup at the end of this document replaced
+GitHub history on 26 November at the owner's word, across the three remaining branches (main
+`05b1f56`, 632 commits became 626), verified with a fresh clone. The owner reversed the first pass's skill policy
 on 25 November: the owner's own skills are now excluded and public skills are kept with credits
 (see the second cleanup's table).
 
@@ -15,9 +16,9 @@ on 25 November: the owner's own skills are now excluded and public skills are ke
 - PR #61 merged as `c870def` after independent diff, application/database and deployment reviews.
   GitHub checks and the Vercel preview passed; the merged commit's deployment also succeeded.
 - The main and submission repositories remain private. No submission sync is planned.
-- The first rewrite replaced GitHub history on 24 November. The second cleanup is prepared locally;
-  no force push, ruleset relaxation or new public visibility change is authorized by it. The owner
-  will approve its exact rewritten refs separately.
+- The first rewrite replaced GitHub history on 24 November and the second on 26 November, each
+  approved by the owner in chat; `main`'s protection was restored after each. No public visibility
+  change is authorized by either.
 - The existing local repository remains a private backup. Its conversation archive is excluded
   from this work and must never be uploaded from that checkout.
 

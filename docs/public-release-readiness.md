@@ -10,7 +10,8 @@ did not intend to share, and record the security fixes that need review before d
   was not changed or synced.
 - The first approved cleanup completed on 2026-11-24 across 70 branches, with a verified fresh clone.
   A second review found the remaining course brief and personal career notes. Their additional
-  cleanup is prepared for review; GitHub cached commits and PR refs are still a separate gate.
+  cleanup replaced GitHub history on 2026-11-26; GitHub's cached commits and the refs of PRs 1 to 66
+  are still a separate gate, with GitHub Support.
 - Shipment storage limits now cover every content write. Map and picture reads have deadlines and
   response-size limits. The development dependency update removes the reported minimatch advisory.
 - The existing GitHub Support request remains separate and pending. The local conversation archive
@@ -105,7 +106,7 @@ histories, Actions logs/artifacts and provider terms are not certified by this p
 The owner must choose a publication route before files are made public again. A clean public
 snapshot is the least disruptive option for the private development history. A rewrite of this
 repository instead needs a separately reviewed plan covering every affected branch and PR ref.
-The owner chose and approved the first history rewrite on 2026-11-24; it completed that day. The additional exclusions in the [revised proposal](publication-cleanup.md#second-cleanup-prepared-25-november-2026) require a new review before another remote rewrite.
+The owner chose and approved the first history rewrite on 2026-11-24; it completed that day. The second rewrite, with the [revised proposal](publication-cleanup.md#second-cleanup-prepared-25-november-2026)'s exclusions, was approved and completed on 2026-11-26.
 
 1. PR #61 is reviewed and merged while private. Keep shipment intake off until its release
    checks and the existing migration/retention requirements are satisfied.
