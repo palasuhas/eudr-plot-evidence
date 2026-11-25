@@ -35,7 +35,7 @@ This is a publication choice, not a determination that every excluded file is in
 | Dark/light reference screenshots without individual source/permission records | Exclude the images; retain original measurements and analysis. |
 | Four unverified landing-page raster assets | Exclude old versions; replace with original SVG artwork and record provenance. |
 | Course rubric/brief summaries in README, research notes and plan 4 | Remove course instructions; retain project implementation choices, tasks and evidence. |
-| Course taxonomy in the archived research atlas | Replace with ordinary project categories; retain the ideas and research. |
+| Course taxonomy in the archived research atlas | Replace with ordinary project categories; retain the ideas and research. *Superseded on 2026-11-26; see the second cleanup.* |
 
 All project plans remain. The owner's protected Neon brief is byte-preserved. The feedback PDF
 remains ignored and is neither read nor committed. Source-card illustrations, brand signatures,
@@ -120,6 +120,8 @@ private and the existing local backup stays untouched.
 | Course-derived `tc-*` commands, agents and skills, including `.claude/commands/tc-review-diff.md` | Exclude every historical copy again: `8227a81` re-added `tc-review-diff.md` after the first rewrite. Untracked and ignored since PR #64. |
 | The owner's private repository paths (the earlier apps and the agent kit) and the owner's other GitHub account name | Replace with plain words at every historical location, as the current tree now does (owner, 2026-11-25). The exact names are kept with the local rewrite preview, not in this repository. |
 | Local folder paths under the owner's user folder | Replace with plain words such as "a temporary worktree" at every historical location. |
+| The archived research atlas, `docs/archive/atlas-2026-11-23/` | Every historical version becomes the Deforest-Lens-only version merged in PR #66; files it no longer has are removed from every commit (owner, 2026-11-26). |
+| Personal email addresses in commit records | Every commit's author and committer address becomes the owner's GitHub no-reply address (owner, 2026-11-26). |
 | Public open-source skills: the eight from `vercel-labs/agent-skills`, `design-doc-mermaid`, `senior-backend` and `frontend-design` | Keep as copied, with their credits in `.claude/README.md` and `senior-backend`'s MIT licence. This reverses the first pass's exclusion of vendored skill families (owner, 2026-11-25). |
 
 PR #63 (merged as `09d8f69`) also added distributed Ipregistry CC BY-SA notices and adaptation terms, the Next.js
