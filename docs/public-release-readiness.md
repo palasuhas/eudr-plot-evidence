@@ -113,8 +113,10 @@ The owner chose and approved the first history rewrite on 2026-11-24; it complet
 2. Resolve restricted historical content, including the eight removed files. Review remaining
    course-derived summaries and screenshots, personal project notes, and the owner's own and `tc-`
    agent skills still in history (see the revised proposal's table).
-3. Keep the existing Support cleanup pending until GitHub confirms it; do not repeat it or publish
-   the local archive in any clone, mirror, new repository or history rewrite.
+3. Wait for GitHub to confirm the Support cleanup. On 2026-11-26 the owner asked Support (ticket
+   #5053198) to delete pull requests 1 to 66, which still point at pre-rewrite commits, and clear
+   the cache. Do not repeat it or publish the local archive in any clone, mirror, new repository or
+   history rewrite.
 4. Decide whether to retain admin bypass. Without it, every agent uses a branch and PR, waits for
    tests/type check/lint/build, fixes failures, and merges only after success. Documentation follows
    the same route. No agent needs an admin bypass for ordinary development.
@@ -123,6 +125,8 @@ The owner chose and approved the first history rewrite on 2026-11-24; it complet
 6. Recheck secret scanning, push protection, Dependabot and private reporting after the final
    visibility change. Read settings back; do not assume they survived the transition. Obtain the
    owner's explicit instruction before making any repository public.
+7. Check with Turing College, and have them confirm in writing whether this repository is to be
+   kept private (owner, 2026-11-26). It stays private until that answer is in writing.
 
 ## References
 
