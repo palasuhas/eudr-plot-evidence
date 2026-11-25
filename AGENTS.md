@@ -61,10 +61,12 @@ later instruction in the same session.
 - No file is written from the owner's dictation yet. When one is named, it is written to verbatim
   on request, with minor grammar fixes only, and its path goes here.
 - Never open or close a browser window or tab without being asked. → [`process.md`](docs/decisions/process.md#a-browser-window-is-not-yours-to-close)
-- A sealed headless browser needs no asking. It must have all four of these: `--headless`, a
-  `--user-data-dir` made for that run, a `--remote-debugging-port` chosen for that run, and a
-  teardown by the process id the launch returned. The browser-driving MCP tools are not this
-  exception. → [`process.md`](docs/decisions/process.md#a-sealed-headless-instance-needs-no-asking)
+- A sealed headless browser needs no asking. It must meet all five of these: its own empty profile
+  folder (`--user-data-dir`), deleted afterwards; `--headless`; no control channel it does not need
+  (none for a one-shot print or screenshot, and for a driven browser a pipe, or a port on
+  `127.0.0.1` chosen for the run and refused if busy); never attached to a browser it did not
+  start; and started by the script, time-limited, and ended with its child processes by the
+  process id the launch returned. The browser-driving MCP tools are not this exception. → [`process.md`](docs/decisions/process.md#a-sealed-headless-instance-needs-no-asking)
 - Never `git add -A`. Stage the files you changed.
 - Never commit code to `main` directly. Docs may go straight to `main`.
 - A migration is a file in the repo. A session may apply it to a `<name>-dev` branch and show its

@@ -43,8 +43,10 @@ three sizes a session can be. These travel with the process rules and are alread
   user approves it, and the user's latest change beats it.
 - **looking / measuring**: clicking around a development server is looking. A number written down is
   measuring, and it comes from a fresh production build on a server and browser this run started.
-- **a sealed headless instance**: a headless browser with its own profile, its own port, and a
-  teardown by the process id its launch returned. The one browser a session may start without asking.
+- **a sealed headless instance**: a headless browser that meets the five conditions in
+  `process.md`: its own empty profile, deleted afterwards; headless; no control channel it does not
+  need; never attached to a browser it did not start; and a time limit, with a teardown by the
+  process id its launch returned. The one browser a session may start without asking.
 - **not verified**: a claim the tree alone cannot settle, such as a browser measurement or anything
   needing a build or a running app. It is the half of a write-up that gets read before merging.
 - **a sweep**: checking every markdown file against the current state of the tree, not only the ones

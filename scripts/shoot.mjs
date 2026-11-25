@@ -15,8 +15,9 @@
  * THE DETAIL, FOR DEVELOPERS
  *
  *   withServer, withChrome
- *     The sealed headless instance of process.md: `--headless`, its own profile, its own
- *     debugging port, and a teardown by the process id it started. All four, or it is not that.
+ *     The sealed headless instance of process.md, all five conditions: headless, its own profile
+ *     deleted afterwards, a debugging port on 127.0.0.1 chosen for the run and refused if busy, no
+ *     browser it did not start, and a time limit with teardown by the process id it started.
  *   CONFIGURE
  *     Where Chrome is, and the command that serves a production build. Run the build first; this
  *     serves, it does not build.
@@ -97,7 +98,7 @@ async function refuseOccupied(port, probe, what) {
  * `run` is handed a page object with the four verbs a screenshot session needs:
  * `go`, `run`, `wait` and `shot`.
  */
-export async function withChrome(drive, { port = 9333, width = 1280, height = 900, scrollbars = false } = {}) {
+export async function withChrome(drive, { port = 9333, width = 1280, height = 900, scrollbars = false, limit = 600_000 } = {}) {
   await refuseOccupied(port, '/json/version', 'headless Chrome')
 
   const profile = mkdtempSync(path.join(tmpdir(), 'shoot-'))
@@ -121,8 +122,24 @@ export async function withChrome(drive, { port = 9333, width = 1280, height = 90
   )
 
   try {
-    page = await attach(port, { width, height })
-    await drive(page)
+    /* A time limit over attaching and driving, so a run that hangs still reaches the teardown
+     * below (process.md's fifth condition). Ten minutes, not the kit's five, because some
+     * checks here wait on live map lookups. */
+    let timer
+    const overrun = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`the browser run passed its ${limit / 1000}-second limit`)), limit)
+    })
+    try {
+      await Promise.race([
+        (async () => {
+          page = await attach(port, { width, height })
+          await drive(page)
+        })(),
+        overrun,
+      ])
+    } finally {
+      clearTimeout(timer)
+    }
   } finally {
     /* The socket keeps node's event loop alive on its own, so a driver that
      * forgot to close it would hang after its last screenshot. */
@@ -309,6 +326,8 @@ async function attach(port, { width, height }) {
  */
 export async function withServer(drive, { port = 3100 } = {}) {
   const root = path.resolve(import.meta.dirname, '..')
+  /* The serve command runs through a shell (npx on Windows needs one), so only a number reaches it. */
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`the port must be a whole number from 1 to 65535, not ${port}`)
 
   await refuseOccupied(port, '/', 'server')
   return await start()

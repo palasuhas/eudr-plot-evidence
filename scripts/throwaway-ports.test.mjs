@@ -67,6 +67,16 @@ test("withServer refuses a port that already answers", async () => {
   });
 });
 
+test("withServer refuses a port that is not a whole number, before any shell sees it", async () => {
+  let drove = false;
+  await assert.rejects(
+    () => withServer(async () => { drove = true }, { port: "3100 & echo reached" }),
+    /whole number from 1 to 65535/,
+    "withServer passed a port that is not a number on to the shell",
+  );
+  assert.equal(drove, false, "the driver ran on a port that is not a number");
+});
+
 // There is no check that a *free* port is allowed through: the only way to prove it is to launch a
 // browser, and `npm test` does not open browsers. Every driver script under scripts/ proves it each
 // time it runs.

@@ -78,15 +78,24 @@ session did not start. A sealed headless instance stops needing one.
 ## A sealed headless instance needs no asking
 
 **Decision.** A session may start its own invisible browser to check the app without asking each
-time, as long as that browser cannot touch anything of the user's. It qualifies only if the launch
-carries all four of these:
+time, as long as that browser cannot touch anything of the user's. It qualifies only if all five
+of these hold:
 
-- `--headless`
-- a `--user-data-dir` created for that run, under the session scratchpad or a fresh temporary folder
-- a `--remote-debugging-port` chosen for that run
-- a teardown by the process id that launch returned
+- **Its own empty profile.** A `--user-data-dir` made for that run, under the session scratchpad or
+  a fresh temporary folder, and deleted afterwards. Never the user's own profile.
+- **Headless.** `--headless`, so no window appears.
+- **No open door it does not need.** A one-shot print or screenshot (`--print-to-pdf`,
+  `--screenshot`) opens no debugging channel at all. A browser that is driven uses
+  `--remote-debugging-pipe`, or a `--remote-debugging-port` on `127.0.0.1` chosen for that run and
+  refused if something already answers there. Never `--remote-allow-origins=*`, never a public
+  address.
+- **Never attached to a browser it did not start.**
+- **Owned, timed and torn down.** The script starts it, keeps the process id the launch returned,
+  and sets a time limit. If the browser is still running when the work ends, by success, error or
+  timeout, it ends the browser and its child processes by that id (`taskkill /PID <pid> /T /F` on
+  Windows), then deletes the profile. A one-shot print that exits by itself has ended itself.
 
-Anything short of all four is not this exception, and the ask applies.
+Anything short of all five is not this exception, and the ask applies.
 
 **Why.** The rule above is right about closing windows somebody was working in. But it said *ask, and
 wait for the answer* in the same breath as *headless verification runs its own instance*, and the ask
@@ -97,12 +106,29 @@ build and a passing suite with nothing rendered, the gap
 says no test can cover. A sealed instance cannot reach the user's windows, and asking about it taught
 the session to skip the check instead.
 
-**What the four conditions are for:** the difference between a browser and this browser. Its own
-profile directory shares no session or tabs with the user's Chrome. Its own debugging port means
-nothing attaches to an instance it did not start. The teardown by process id matters most: it names
-the target by what the session started, the property whose absence caused the original incident. A
-pattern-matched kill stays forbidden even for a perfect sealed instance, because the pattern is the
-bug and the browser never was. [`../../scripts/shoot.mjs`](../../scripts/shoot.mjs) does all four.
+**What the five conditions are for:** the difference between a browser and this browser. Its own
+profile shares no sign-in, cookie or tab with the user's Chrome; since Chrome 136, Chrome itself
+refuses debugging switches on the default profile, because malware was using them to take cookies.
+No unneeded door, because any program on the machine can reach a debugging port, while a pipe
+reaches only the process that started the browser. Never attaching means the session acts only on
+what it started. The teardown by process id matters most: it names the target by what the session
+started, the property whose absence caused the original incident. A pattern-matched kill stays
+forbidden even for a perfect sealed instance, because the pattern is the bug and the browser never
+was. The time limit means a run that hangs still ends.
+[`../../scripts/shoot.mjs`](../../scripts/shoot.mjs) meets all five with a port.
+
+**Amended 2026-11-26, at the owner's word, after a look at official guidance,** and carried here
+from the context kit (the owner's private agent kit). The rule had four conditions and required a
+debugging port. A one-shot PDF print needs none, so the rule could not cover it, and the tools built
+for this prefer none: Playwright and ChromeDriver talk to Chrome over a pipe, and Playwright warns
+that an exposed control port lets anyone who reaches it take over. So the port became one allowed
+way among others, and three conditions were added: delete the profile afterwards, never attach, and
+a time limit. Sources: Chrome's blog post *Changes to remote debugging switches to improve
+security* (2025-03-17), Playwright's `BrowserType` documentation (a separate profile directory; the
+`launchServer` host warning), and Puppeteer's launch options (a temporary profile it deletes, and
+start-up timeouts). **Not confirmed:** ChromeDriver's note that pipes are recommended for security
+was read only as a summary of its release notes, and whether Chrome deletes the temporary profile it
+makes by itself when none is given is unknown, which is why the rule makes and deletes its own.
 
 **The browser-driving MCP tools are outside this.** They drive the user's own Chrome, which is their
 purpose, so the rule above covers them, whatever a skill's default cleanup says.
