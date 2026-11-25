@@ -122,7 +122,7 @@ private and the existing local backup stays untouched.
 | Local folder paths under the owner's user folder | Replace with plain words such as "a temporary worktree" at every historical location. |
 | Public open-source skills: the eight from `vercel-labs/agent-skills`, `design-doc-mermaid`, `senior-backend` and `frontend-design` | Keep as copied, with their credits in `.claude/README.md` and `senior-backend`'s MIT licence. This reverses the first pass's exclusion of vendored skill families (owner, 2026-11-25). |
 
-This branch also adds distributed Ipregistry CC BY-SA notices and adaptation terms, the Next.js
+PR #63 (merged as `09d8f69`) also added distributed Ipregistry CC BY-SA notices and adaptation terms, the Next.js
 MIT notice, Lucide and Public Sans licence copies, and map-image attribution, and points to
 `.claude/README.md` for the credited agent skills. Sources and method
 links the notices. The map attribution now stays open for five seconds before automatic collapse;
@@ -132,9 +132,9 @@ The separate forest-layer panel retains its existing timing.
 The history preview uses a new isolated snapshot of GitHub branches, plus this task branch.
 It records exact old/new ref IDs and validates each transformed commit tree. No push script runs
 as part of preparation. The original application's files and the protected owner brief must match
-their source versions except for the explicitly reviewed changes in this branch.
+their source versions except for the explicitly reviewed changes in PR #63.
 
-Review this branch and the local preview before merging or replacing refs. After any merge or
+PR #63 is merged; review the local preview before replacing refs. After any merge or
 new remote commit, refresh the snapshot and mapping; a stale preview is not approval for changed
 refs. Any later update must use explicit expected-old leases and a separately approved protection
 procedure, restore protections, verify the remote refs, and create another fresh working clone.

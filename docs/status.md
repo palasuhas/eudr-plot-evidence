@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-25._
+_Updated 2026-11-26._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only. Its history up to 2026-11-19, run by run,
@@ -8,19 +8,18 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
-- **Repository remains private; second cleanup prepared for review** (2026-11-25). The first approved rewrite completed on 2026-11-24 across 70 branches; the verified fresh clone starts at main `bd8a54e`. The original checkout, private backup and conversation archive stay untouched. GitHub Support's cached-commit and PR-reference cleanup remains pending.
-  - **This branch:** adds [third-party notices](../THIRD_PARTY_NOTICES.md), gives automatic map attribution five seconds, removes the remaining course brief and personal account inventory from the current tree, and removes career commentary from retained research. The separate local history preview awaits the owner's review; no second remote rewrite or publication is authorized.
-  - **Next:** review this branch and the exact revised cleanup, then refresh the ref map after any merge before seeking approval to update GitHub. [Scope and remaining gates](publication-cleanup.md).
+- **Publication notices merged; repository still private, second cleanup prepared for review** (2026-11-26, owner's word; [PR #63](https://github.com/palasuhas/eudr-plot-evidence/pull/63), squashed into `main` as `09d8f69`). The first approved rewrite completed on 2026-11-24 across 70 branches; the original checkout, private backup and conversation archive stay untouched. GitHub Support's cached-commit and PR-reference cleanup remains pending.
+  - **What landed:** [third-party notices](../THIRD_PARTY_NOTICES.md) and licence copies, the country-data credit on Sources and method, the map credit folding after five seconds (OpenStreetMap's guidelines; the forest panel keeps three), the course brief and personal account record removed from the tree, career commentary removed from the research (its ranking now says those reasons are left out), and the owner's private repository paths, old account name and local folder paths replaced with plain words.
+  - **Reviewed** before merging: a diff review, a security and licence check and `/code-review` (ids PR63-, FX-), fixed with the owner's four answers; a reviewer re-read every fix commit. All licence copies match their sources.
+  - **Checked:** 353 tests, lint, the type check and a production build on the branch; GitHub's checks and the Vercel preview passed on `02de547`.
+  - **Not verified:** `scripts/credit-browser.mjs` fails its first step ("the credit is not open a second after the map appears") on this branch and on `main` before it, so the five-second fold was not seen in a browser; the production deployment of `09d8f69`; whether exports and country pages carry the country-data credit.
+  - **Next:** refresh the local history-rewrite preview against `main` now that PR #63 and PR #64 are in, then ask the owner to approve its exact refs. [Scope and remaining gates](publication-cleanup.md).
   - **Existing security work:** PR #61's storage limits, bounded upstream reads and dependency fix remain. Intake remains disabled; no hosted database write or submission sync is part of this work.
-
-- **Showcase cover saved; earlier publication reversed for cleanup** (2026-11-24, owner's request; cover and copy commit `899dec3`). The corrected [cover and suggested showcase copy](showcase/README.md) are kept in `docs/showcase/` for reuse. One chart describes annual tree cover loss within the outlined plot, with years, hectares and an illustrative-data label. GitHub reported `PUBLIC` at that time; the owner subsequently made the repository private for cleanup. It remains private.
-  - **Checked:** the revised image in chat, matching SHA-256 after copying, and the documentation-anchor check. The closing sweep inventoried and searched all 428 existing tracked Markdown files for storage, showcase and repository-visibility claims, then read the relevant matches. The README's current private-repository claim was corrected; historical records and vendored instructions were left intact.
-  - **Not verified:** upload, cropping or publication on the Turing College showcase; historical test counts, browser measurements and external references. No application code changed, and no production build or application test suite was run for this asset-only change. Repository publication is not a security audit.
 
 - **The owner's own agent skills stay local; public skills are credited** (2026-11-25, owner's decision; [PR #64](https://github.com/palasuhas/eudr-plot-evidence/pull/64), squashed into `main` as `6967411`). The `sp-` skills, `screenshot-to-doc`, `slop-checker` and `tc-review-diff`, which `8227a81` had committed, are no longer tracked: `.gitignore` keeps them out and the owner's kit copies them in locally. The eleven public skills stay, credited in [`.claude/README.md`](../.claude/README.md); `senior-backend` now carries its MIT licence. [Decision](decisions/process.md#the-owners-own-skills-stay-local).
   - **Reviewed** before merging: a diff review, a security and licence check and `/code-review` (ids PR64-, H/M/L, C1-), fixed with the owner's four answers. The reviewing session wrote the fixes; a reviewer re-read the first fix commit, not the last wording commit (`ac20763`).
   - **Checked:** 353 tests, lint, the type check and a production build on the PR branch; GitHub's checks and the Vercel preview passed on `ac20763`.
-  - **Still open for publication:** these files remain in history from `7dd7803` and `8227a81`, so the second history rewrite must drop them; PR #63 records the new skill policy in [`publication-cleanup.md`](publication-cleanup.md) and its history-rewrite table. Nine MIT skills have no copyright line upstream to carry.
+  - **Still open for publication:** these files remain in history from `7dd7803` and `8227a81`, so the second history rewrite must drop them; PR #63 (merged) records the new skill policy in [`publication-cleanup.md`](publication-cleanup.md) and its history-rewrite table. Nine MIT skills have no copyright line upstream to carry.
   - **Not verified:** the production deployment of `6967411`; a legal view of the MIT notices.
 
 - **Inside Deforest Lens HTML guide refreshed and made responsive** (2026-11-24, owner's request; [PR #58](https://github.com/palasuhas/eudr-plot-evidence/pull/58), `6dde1de`, and [PR #59](https://github.com/palasuhas/eudr-plot-evidence/pull/59), `d347f8a`). The local [illustrated guide](inside-deforest-lens.html) now includes coordinate extraction and the shipment preview, and distinguishes dated agent-access evidence from a current audit. Compact layouts keep the illustrations together on desktop, tablet, phone and landscape screens; the fence example uses one action selector.
