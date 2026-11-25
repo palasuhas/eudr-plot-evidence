@@ -142,7 +142,7 @@ the record of how it was planned, decided and built.
 │   ├── 1_Idea and Research/ … 4_Tool Guides/   The idea, the owner's briefs, the course brief
 │   └── archive/          Superseded records
 ├── .github/workflows/    CI checks on every pull request, the nightly backup, upload expiry
-├── .claude/              The Claude Code agents, slash commands and skills it was built with
+├── .claude/              The public Claude Code skills used to build it, credited in .claude/README.md
 ├── CLAUDE.md, AGENTS.md  The rules every Claude Code (or other agent) session follows
 └── .env.example          The names of the keys `.env.local` needs, without values
 ```
@@ -232,7 +232,8 @@ developer. This section names the techniques the course asks for, each with wher
   as [plan 4's](docs/plans/4-finish/finish-questions.md).
 - **Skills.** `sp-write-a-doc` shapes every doc and every code file's header;
   `sp-update-the-docs` sweeps the docs; `sp-conclude-session` ends a session; `web-design-guidelines`
-  reviewed every page (plan 4, task 20).
+  reviewed every page (plan 4, task 20). The `sp-` skills and `tc-` commands are the owner's own and
+  stay local; the public skills in the repo are credited in [`.claude/README.md`](.claude/README.md).
 - **Subagents and slash commands.** Every plan ends with a diff review and security scans, run as
   subagents in a fresh context: `/tc-security-scan` runs `tc-nextjs-security-scanner` and
   `tc-vercel-security-scanner` side by side. Their findings, and each fix, are recorded with ids in

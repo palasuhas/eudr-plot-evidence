@@ -510,8 +510,9 @@ outranks the user's latest request turns every review into a question about the 
 ## A spoken workflow is a skill, and `CLAUDE.md` keeps its rules
 
 **Decision.** Two things the user says out loud, *"update the docs"* and *conclude the session*, each
-start a written procedure the session follows step by step. The procedures are skills under
-`.claude/skills/`, `sp-update-the-docs` and `sp-conclude-session`. Every rule stays in `CLAUDE.md`:
+start a written procedure the session follows step by step. The procedures are the owner's skills
+`sp-update-the-docs` and `sp-conclude-session`, kept local since 2026-11-25 (see
+[*The owner's own skills stay local*](#the-owners-own-skills-stay-local)). Every rule stays in `CLAUDE.md`:
 the three endings, the docs exception, *ask when it isn't obvious*.
 
 **Why.** Neither fits the line-or-two-and-a-pointer shape a rules file wants, and both are triggered
@@ -712,6 +713,9 @@ they need the ask. A sealed headless instance stays the way to check the app una
 
 ## The repo's skill copies match the global ones
 
+**Replaced on 2026-11-25** by [*The owner's own skills stay local*](#the-owners-own-skills-stay-local): the repo no
+longer tracks the `sp-` copies. The record below is kept as it was.
+
 **Decision.** Added by the owner on 2026-11-06. The five `sp-` skills whose project copies had been
 written differently (`sp-conclude-session`, `sp-land-a-task`, `sp-update-the-docs`, `sp-write-a-doc`
 and `sp-write-a-plan`) now hold the same text as the owner's global copies in `~/.claude/skills/`. The
@@ -739,3 +743,24 @@ copies. One text everywhere means one behaviour everywhere.
 This replaces the reasoning in the install record's
 [*The skills live in the repo as well as globally*](../archive/claude-context-kit-2026-11-02/installation.md#the-skills-live-in-the-repo-as-well-as-globally),
 which expected the project copies to be the ones used here.
+
+## The owner's own skills stay local
+
+**Decision.** Added by the owner on 2026-11-25, before the repository goes public. Only public,
+open-source skills are tracked in `.claude/skills/`, each credited with its source and licence in
+`.claude/README.md`. The owner's own skills, commands and agents (`sp-` ones, `screenshot-to-doc`
+and `slop-checker`) and `tc-` ones are ignored by `.gitignore` and stay on the owner's laptop, where
+the private kit's `sync-skills.mjs` copies them in.
+
+**Why.** The owner's workflows are personal and `tc-` ones come from course material; neither is
+for publication. Public skills cost nothing to keep and help anyone reading how the app was built,
+as long as their authors are credited and any licence file their source provides travels with
+the copy.
+
+**Cost.**
+
+- A cloud session, Codex or a fresh clone has no `sp-` skills until the kit is synced into it, so
+  the rules that name them cannot be followed there. This accepts the drift the earlier copies
+  existed to avoid.
+- Pulling the change deletes the local copies in any other checkout; re-run the kit's sync after.
+- A new private skill without an `sp-` or `tc-` prefix needs its own line in `.gitignore`.

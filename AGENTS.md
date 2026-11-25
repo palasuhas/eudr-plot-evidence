@@ -237,3 +237,8 @@ These bind every agent that writes to this repo: Claude, Codex or any other. The
 The skills and commands in `.claude/` that the kit's `skill-sets.json` assigns to this repo are
 copies: edit them in the owner's private agent kit, then re-run its `scripts/sync-skills.mjs` here. Plugins
 are switched on in `.claude/settings.json`; none are installed machine-wide.
+
+Only the public, open-source skills are tracked, credited in [`.claude/README.md`](.claude/README.md).
+The owner's own skills, commands and agents (`sp-`, `screenshot-to-doc`, `slop-checker`) and `tc-`
+ones are ignored and stay local, so a fresh clone or a cloud session has them only after the kit is
+synced. → [`process.md`](docs/decisions/process.md#the-owners-own-skills-stay-local)

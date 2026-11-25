@@ -35,7 +35,6 @@ const SKIP_PREFIXES = [
   ".claude/skills/deploy-to-vercel/",
   ".claude/skills/design-doc-mermaid/",
   ".claude/skills/frontend-design/",
-  ".claude/skills/screenshot-to-doc/",
   ".claude/skills/senior-backend/",
   ".claude/skills/slidev/",
   ".claude/skills/supabase-postgres-best-practices/",

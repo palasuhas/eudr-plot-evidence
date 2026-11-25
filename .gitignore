@@ -47,5 +47,19 @@ next-env.d.ts
 # browser checks: screenshots written to the default folder, kept out of git
 /shots/
 
+# The owner's own agent skills, commands and agents, and course-derived (tc-) ones: the kit's
+# sync-skills.mjs copies them here for local sessions, but they are not published.
+# Public skills stay tracked and are cited in .claude/README.md.
+/.claude/skills/sp-*/
+/.claude/skills/tc-*/
+/.claude/skills/screenshot-to-doc/
+/.claude/commands/sp-*.md
+/.claude/commands/tc-*.md
+/.claude/agents/sp-*.md
+/.claude/agents/tc-*.md
+/.claude/agents/slop-checker.md
+# Personal Claude Code settings for one machine.
+/.claude/settings.local.json
+
 # brainstorming companion (superpowers): mockups and server state, kept out of git
 /.superpowers/
