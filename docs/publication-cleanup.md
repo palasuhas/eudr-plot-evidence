@@ -3,13 +3,21 @@
 **Purpose.** Let the owner review exactly what will be removed before replacing GitHub history,
 while retaining the private development record and the project's own implementation work.
 
+**Current status, 25 November 2026.** The first approved rewrite completed on 24 November across
+70 branches, verified at main `bd8a54e`, with a fresh clone. The original proposal and verification
+below are dated evidence of that first pass. The second cleanup at the end of this document is
+prepared only; it has not replaced GitHub history. The owner reversed the first pass's skill policy
+on 25 November: the owner's own skills are now excluded and public skills are kept with credits
+(see the second cleanup's table).
+
 **Summary.**
 
 - PR #61 merged as `c870def` after independent diff, application/database and deployment reviews.
   GitHub checks and the Vercel preview passed; the merged commit's deployment also succeeded.
 - The main and submission repositories remain private. No submission sync is planned.
-- Cleanup is prepared locally. No force push, ruleset relaxation or new public visibility change
-  is authorized by this proposal. The owner will approve the exact rewritten refs separately.
+- The first rewrite replaced GitHub history on 24 November. The second cleanup is prepared locally;
+  no force push, ruleset relaxation or new public visibility change is authorized by it. The owner
+  will approve its exact rewritten refs separately.
 - The existing local repository remains a private backup. Its conversation archive is excluded
   from this work and must never be uploaded from that checkout.
 
@@ -23,7 +31,7 @@ This is a publication choice, not a determination that every excluded file is in
 | Four Turing College handbooks/decks and four publisher reference PDFs/decks removed by PR #61 | Remove every historical filename/version reachable from the selected GitHub branches. |
 | Generated `Capstone Idea and Research.pdf` and unverified `AI_UI_Plugins_and_Game_Tools_Report.pdf` | Remove the binary copies; retain the research Markdown with course criteria removed. |
 | Course-derived `tc-*` commands and agents | Exclude current and historical copies, including nested kit paths. |
-| Vendored skill families without complete redistribution notices | Exclude them from publication; retain `sp-*` owner workflows, `screenshot-to-doc`, and `frontend-design` with its Apache licence. |
+| Vendored skill families without complete redistribution notices | Exclude them from publication; retain `sp-*` owner workflows, `screenshot-to-doc`, and `frontend-design` with its Apache licence. *Reversed on 2026-11-25; see the second cleanup.* |
 | Dark/light reference screenshots without individual source/permission records | Exclude the images; retain original measurements and analysis. |
 | Four unverified landing-page raster assets | Exclude old versions; replace with original SVG artwork and record provenance. |
 | Course rubric/brief summaries in README, research notes and plan 4 | Remove course instructions; retain project implementation choices, tasks and evidence. |
@@ -93,3 +101,64 @@ outside the verified branch-history scope.
 
 See [GitHub's history-removal guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
 for the distinction between rewritten branches and retained server-side references.
+
+
+## Second cleanup prepared, 25 November 2026
+
+The content review found material missed by the first exclusion list. The owner authorized notice
+fixes and a revised cleanup preview, with review before another rewrite. The repository stays
+private and the existing local backup stays untouched.
+
+| Material | Proposed additional treatment |
+| --- | --- |
+| `CAP_afa.md` | Exclude every historical path with this filename and identical blob copies. |
+| Personal account-closure record dated 2026-11-23 | Exclude the whole record, including its private repository and local-folder inventory. |
+| `Capstone Ideas.md`, at all historical locations | Remove job-search lanes, employer feedback, career-fit/experience commentary and private repository details; retain project ideas and technical research. |
+| `Capstone Idea and Research.md`, at all historical locations | Remove the personal profile section and private career-source locations; retain public research and citations. |
+| `eco-score-sources.md` and the docs index | Remove private career-workflow references; retain public source links and project folder guidance. |
+| The owner's own agent skills, commands and agents: `.claude/skills/sp-*`, `.claude/skills/screenshot-to-doc`, `.claude/commands/sp-*.md`, `.claude/agents/slop-checker.md` | Exclude every historical copy, from `7dd7803` onwards and as re-added by `8227a81`. This reverses the first pass, which kept them (owner, 2026-11-25). On `main` they are untracked and ignored since PR #64. |
+| Course-derived `tc-*` commands, agents and skills, including `.claude/commands/tc-review-diff.md` | Exclude every historical copy again: `8227a81` re-added `tc-review-diff.md` after the first rewrite. Untracked and ignored since PR #64. |
+| The owner's private repository paths (the earlier apps and the agent kit) and the owner's other GitHub account name | Replace with plain words at every historical location, as the current tree now does (owner, 2026-11-25). The exact names are kept with the local rewrite preview, not in this repository. |
+| Local folder paths under the owner's user folder | Replace with plain words such as "a temporary worktree" at every historical location. |
+| Public open-source skills: the eight from `vercel-labs/agent-skills`, `design-doc-mermaid`, `senior-backend` and `frontend-design` | Keep as copied, with their credits in `.claude/README.md` and `senior-backend`'s MIT licence. This reverses the first pass's exclusion of vendored skill families (owner, 2026-11-25). |
+
+This branch also adds distributed Ipregistry CC BY-SA notices and adaptation terms, the Next.js
+MIT notice, Lucide and Public Sans licence copies, and map-image attribution, and points to
+`.claude/README.md` for the credited agent skills. Sources and method
+links the notices. The map attribution now stays open for five seconds before automatic collapse;
+a deliberate map interaction can close it earlier, and explicitly reopened attribution stays open.
+The separate forest-layer panel retains its existing timing.
+
+The history preview uses a new isolated snapshot of GitHub branches, plus this task branch.
+It records exact old/new ref IDs and validates each transformed commit tree. No push script runs
+as part of preparation. The original application's files and the protected owner brief must match
+their source versions except for the explicitly reviewed changes in this branch.
+
+Review this branch and the local preview before merging or replacing refs. After any merge or
+new remote commit, refresh the snapshot and mapping; a stale preview is not approval for changed
+refs. Any later update must use explicit expected-old leases and a separately approved protection
+procedure, restore protections, verify the remote refs, and create another fresh working clone.
+Never merge the old backup's history back.
+
+GitHub's retained commits and PR refs remain outside this local verification. The existing Support
+ticket is pending; no new message is sent by this work. The code-licence decision, security-setting
+recheck and explicit owner instruction to make the repository public remain publication gates.
+
+
+### Verification of the notice branch
+
+The production build, TypeScript and lint passed. The full offline run passed 352 of 353 checks;
+its link checker encountered the two deletions before they were staged. After staging the
+deletions, that check passed separately. No application test failed.
+
+The production-browser attribution check passed: the credit was visible initially, collapsed
+after 5,617 ms, stayed open when explicitly reopened, and collapsed on a deliberate drag.
+All five distributed notice/licence URLs returned HTTP 200. The method page was inspected at
+1280 × 900 and 390 × 844 with no horizontal overflow. No environment file was copied and no
+hosted database or AI-provider request was made; the attribution check used the live basemap.
+
+The documentation sweep inventoried and searched all 101 previously tracked Markdown files,
+then read affected matches. It corrected current cleanup status and the attribution decision.
+Historical plans and measurements remain dated evidence, not newly verified claims. The
+protected owner brief is unchanged. Other browsers, physical devices, full-image OCR,
+all bundled dependency notices and provider terms were not audited in this follow-up.

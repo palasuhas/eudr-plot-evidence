@@ -115,6 +115,16 @@ export const SOURCES: Source[] = [
   },
 ]
 
+/* Ipregistry asks for its sentence word for word; CC BY-SA 4.0 asks for the licence and the changes
+   to be named. The full notices are a static file beside the app (public/third-party-notices.txt). */
+export const COUNTRY_DATA_NOTICE = {
+  lead: 'This site or product includes Ipregistry ISO 3166 data available from',
+  source: 'https://ipregistry.co',
+  adapted: 'Country names, codes and aliases are adapted under',
+  licence: { name: 'CC BY-SA 4.0', link: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+  notices: { name: 'Data, font and icon notices', link: '/third-party-notices.txt' },
+}
+
 /* Not read yet, and said so, so nobody assumes it is behind a figure. */
 export const NOT_YET_READ =
   "JRC's Tropical Moist Forest map is not read for plots yet: its download cannot be read in pieces, so how Deforest Lens reads it is still to be decided. Its country figures above are read."

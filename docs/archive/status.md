@@ -102,8 +102,8 @@ the rate limit (429 on lookup 29). Besides `main`, `plan/scaffold` and `plan/plo
 as the plans' records, and `plan/finish` stays open for plan 4's remaining tasks.
 
 - **Commits are signed as `palasuhas`,** in the machine's global git config, at the owner's request
-  on 2026-11-13. The first deployment was refused because its commits came from the owner's other
-  GitHub account, and Vercel's free plan deploys only commits by the GitHub account linked to its
+  on 2026-11-13. The first deployment was refused because its commits came from the owner's
+  other GitHub account, and Vercel's free plan deploys only commits by the GitHub account linked to its
   login. The address is `palasuhas`'s GitHub no-reply address, so no inbox shows in the history.
 - **Node.js 26 is the runtime.** It became the long-term support line on 2026-10-28. Vercel builds
   with 26.x, and this machine runs 26.13.1 since 2026-11-13, installed at the owner's request after

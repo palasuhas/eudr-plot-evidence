@@ -5,6 +5,8 @@ from memory drifts toward older versions. This file points at the documentation 
 installed `next` package, so anyone working here reads the page that matches the code before
 writing App Router code.
 
+Titles and descriptions are adapted from Next.js documentation, © 2025 Vercel, Inc., under the [MIT licence](../../public/licenses/nextjs-MIT.txt).
+
 **Summary.**
 
 - Built on 2026-11-06 from `node_modules/next/dist/docs/` of Next.js 16.4.3, and brought to 16.4.6,

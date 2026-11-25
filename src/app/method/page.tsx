@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { MoveLink } from "@/components/MoveLink";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { AI_JOBS, AI_SERVICE, NOTHING_KEPT, NOT_YET_READ, SERVICES, SOURCES } from "@/lib/method";
+import { AI_JOBS, AI_SERVICE, COUNTRY_DATA_NOTICE, NOTHING_KEPT, NOT_YET_READ, SERVICES, SOURCES } from "@/lib/method";
 import { LINK } from "@/components/ui";
 import { ChartIcon, GlobeIcon, LayersIcon, ScaleIcon, TreeIcon } from "@/components/icons";
 import { Note } from "@/components/Note";
@@ -79,6 +79,13 @@ export default function Method() {
           </section>
         ))}
         <p className={styles.note}>{NOT_YET_READ}</p>
+        <p className={styles.note}>
+          {COUNTRY_DATA_NOTICE.lead}{" "}
+          <a href={COUNTRY_DATA_NOTICE.source} target="_blank" rel="noreferrer">{COUNTRY_DATA_NOTICE.source}</a>.{" "}
+          {COUNTRY_DATA_NOTICE.adapted}{" "}
+          <a href={COUNTRY_DATA_NOTICE.licence.link} target="_blank" rel="noreferrer">{COUNTRY_DATA_NOTICE.licence.name}</a>.{" "}
+          <a href={COUNTRY_DATA_NOTICE.notices.link} target="_blank" rel="noreferrer">{COUNTRY_DATA_NOTICE.notices.name}</a>.
+        </p>
       </section>
 
       <section aria-labelledby="services" className={styles.section}>

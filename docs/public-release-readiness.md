@@ -1,4 +1,4 @@
-# Public repository readiness — 24 November 2026
+# Public repository readiness — updated 25 November 2026
 
 **Purpose.** Decide whether this repository can be published without exposing material the owner
 did not intend to share, and record the security fixes that need review before deployment.
@@ -8,8 +8,9 @@ did not intend to share, and record the security fixes that need review before d
 - **Not ready to republish.** The owner made `palasuhas/eudr-plot-evidence` private during cleanup.
   The submission repository `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1` is also private and
   was not changed or synced.
-- Merged PR #61 removed eight third-party reference files from the current tree. Their older copies
-  remain in Git history and other branches. No remote history rewrite or force push was performed. A separate isolated rewrite is being prepared at the owner's request.
+- The first approved cleanup completed on 2026-11-24 across 70 branches, with a verified fresh clone.
+  A second review found the remaining course brief and personal career notes. Their additional
+  cleanup is prepared for review; GitHub cached commits and PR refs are still a separate gate.
 - Shipment storage limits now cover every content write. Map and picture reads have deadlines and
   response-size limits. The development dependency update removes the reported minimatch advisory.
 - The existing GitHub Support request remains separate and pending. The local conversation archive
@@ -22,10 +23,10 @@ publication decisions; passing application tests does not clear an IP or history
 
 | ID | What a user or owner could lose | Evidence and action | Verdict |
 | --- | --- | --- | --- |
-| PUB-1 | Course material could be distributed without its owner's permission. | The owner confirmed the Turing College documents must not be published. Removed both PDF handbooks and both PPTX guides from `docs/3_Course Brief/` in this branch. | Current-tree deletion merged; historical copies block republication. |
-| PUB-2 | Other publishers' reports could be redistributed without verified permission. | Removed the GS1 handbook, Utopia/Lidl PDF, Siemens/Quantis/BCG report and its summary deck. Research links remain. No redistribution permission was established. | Current-tree deletion merged; historical copies and derivative summaries still need review. |
+| PUB-1 | Course material could be distributed without its owner's permission. | The owner confirmed the Turing College documents must not be published. Removed both PDF handbooks and both PPTX guides from `docs/3_Course Brief/` in this branch. | Included in the first branch rewrite; cached commits and PR references remain a publication gate. |
+| PUB-2 | Other publishers' reports could be redistributed without verified permission. | Removed the GS1 handbook, Utopia/Lidl PDF, Siemens/Quantis/BCG report and its summary deck. Research links remain. No redistribution permission was established. | Included in the first branch rewrite; the second review and cached-reference cleanup remain open. |
 | PUB-3 | An apparently clean main page could hide restricted files in older commits or other refs. | The repository has many retained branches. A normal deletion does not remove historical blobs, PR refs, artifacts, forks or clones. | Keep private until a separately approved history cleanup or clean public snapshot is verified. Never mirror-push the owner's checkout. |
-| PUB-4 | Visitors could mistake a portfolio for openly licensed software, or reuse third-party assets under the wrong terms. | No root licence exists. Several vendored skills declare MIT but do not include a local full licence file; `frontend-design` includes Apache-2.0 text. `deploy-to-vercel/Archive.zip` contains skill scripts and macOS metadata. | No licence invented. Confirm upstream provenance/notices or exclude unneeded vendored material from a public snapshot. |
+| PUB-4 | Visitors could mistake a portfolio for openly licensed software, or reuse third-party assets under the wrong terms. | No root licence exists. Several vendored skills declare MIT but do not include a local full licence file; `frontend-design` includes Apache-2.0 text. `deploy-to-vercel/Archive.zip` contains skill scripts and macOS metadata. | Unverified vendored materials were excluded in the first rewrite. Reviewed notice corrections are in this branch; no root code licence was invented. Since 2026-11-25 (owner, PR #64), public skills are kept and credited in `.claude/README.md`, `senior-backend` carries its MIT licence, and the owner's own and `tc-` skills are ignored. |
 | SEC-1 | An account could exceed the shipment storage allowance through corrections, extracted records, evidence or conversation replies. | A shared account lock is taken before row locks; PostgreSQL measures final raw content plus JSONB text inside each transaction. Growth above 20 MiB throws and rolls back all changes in that transaction. | Merged as c870def after independent review; intake remains disabled pending its release gates. |
 | SEC-2 | Known leaked credentials or vulnerable packages could enter unnoticed. | Enabled and verified secret scanning, push protection, Dependabot alerts and automatic security fixes while public, at the owner's direction. Added private reporting and `SECURITY.md`. | Dependabot remains enabled while private. Secret-scanning settings are absent and private reporting returns 404 while private; reverify on republication. |
 | SEC-3 | An administrator could merge changes whose checks failed. | `Checks must pass` permits the repository-admin role to bypass; `Protect main` forbids deletion and non-fast-forward updates without bypass. | Admin bypass unchanged pending owner decision. Removing it means docs also use checked PRs. |
@@ -104,12 +105,13 @@ histories, Actions logs/artifacts and provider terms are not certified by this p
 The owner must choose a publication route before files are made public again. A clean public
 snapshot is the least disruptive option for the private development history. A rewrite of this
 repository instead needs a separately reviewed plan covering every affected branch and PR ref.
-The owner chose a history rewrite on 2026-11-24. Local preparation is authorized; replacing GitHub history still requires approval of the exact proposed changes.
+The owner chose and approved the first history rewrite on 2026-11-24; it completed that day. The additional exclusions in the [revised proposal](publication-cleanup.md#second-cleanup-prepared-25-november-2026) require a new review before another remote rewrite.
 
 1. PR #61 is reviewed and merged while private. Keep shipment intake off until its release
    checks and the existing migration/retention requirements are satisfied.
 2. Resolve restricted historical content, including the eight removed files. Review remaining
-   course-derived summaries and screenshots, personal project notes, and vendored skill notices.
+   course-derived summaries and screenshots, personal project notes, and the owner's own and `tc-`
+   agent skills still in history (see the revised proposal's table).
 3. Keep the existing Support cleanup pending until GitHub confirms it; do not repeat it or publish
    the local archive in any clone, mirror, new repository or history rewrite.
 4. Decide whether to retain admin bypass. Without it, every agent uses a branch and PR, waits for

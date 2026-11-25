@@ -1,0 +1,72 @@
+Deforest Lens: third-party notices
+=================================
+
+Purpose: identify the sources and licences of data and assets reused here.
+These notices apply to the named materials. They do not grant a licence to
+the project's original application code.
+
+Country identifiers and names
+----------------------------
+This site or product includes Ipregistry ISO 3166 data available from https://ipregistry.co.
+
+Source: https://github.com/ipregistry/iso3166
+Licence: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+Upstream notice: /licenses/ipregistry-iso3166.txt
+
+scripts/build-countries.mjs adapts countries.csv into the country keys, names
+and aliases in src/lib/countries-data.json. It selects and normalises names,
+adds search aliases and combines country records with independently sourced
+EU risk classifications, JRC TMF and Hansen statistics. The project's
+adaptations of the Ipregistry country data are offered under CC BY-SA 4.0.
+To the extent the project holds database rights in the combined country-data
+compilation, those rights are also offered under CC BY-SA 4.0 (section 4).
+Their source is the generator and JSON in the repository:
+https://github.com/palasuhas/eudr-plot-evidence
+The EU, JRC and Hansen fields retain their separate source terms; this notice
+does not relicense those sources or the application code. Their source,
+version and licence information is on /method and in the repository README.
+
+Interactive maps and map screenshots
+-----------------------------------
+Map backgrounds: OpenFreeMap (https://openfreemap.org/) and OpenMapTiles
+(https://openmaptiles.org/), with OpenStreetMap data.
+Copyright OpenStreetMap contributors.
+https://www.openstreetmap.org/copyright
+OpenStreetMap data is available under the Open Database License (ODbL).
+Keep attribution visible with map screenshots when reusing them outside
+the documents that supply their caption.
+
+Next.js documentation excerpts
+------------------------------
+docs/reference/nextjs.md adapts titles and descriptions from the documentation
+in the installed Next.js 16.4.6 package.
+Copyright (c) 2025 Vercel, Inc. MIT licence: /licenses/nextjs-MIT.txt
+Source: https://github.com/vercel/next.js
+
+Lucide icons
+------------
+The Lucide-derived shapes in src/components/icons.tsx come from
+lucide-static 0.460.0. ISC licence, including the copyright notice:
+ /licenses/lucide-ISC.txt
+Source: https://github.com/lucide-icons/lucide/tree/0.460.0
+The source file retains the same notice. The full distributed notice also
+covers its Feather-derived portions as stated by upstream.
+
+Public Sans
+-----------
+The app self-hosts Public Sans through next/font/google. The font is under
+the SIL Open Font License 1.1; copyright and full terms:
+ /licenses/public-sans-OFL.txt
+Source: https://github.com/google/fonts/tree/main/ofl/publicsans
+Font project: https://github.com/uswds/public-sans
+
+Other retained materials
+------------------------
+The frontend-design workflow retains its Apache 2.0 licence at
+.claude/skills/frontend-design/LICENSE.txt.
+Pistachio reference photo sources, authors and reuse terms are recorded in
+docs/reference/Pistachio references/README.md.
+Original replacement SVG provenance is in public/brand/README.md.
+Installed packages retain their own notices and licences. This document
+records reviewed reused materials; it is not a complete dependency inventory.

@@ -37,6 +37,10 @@ yarn-error.log*
 # Personal capstone feedback stays local.
 /Capstone_Feedback.pdf
 
+# Publication exclusions: keep private source material outside this clone.
+/CAP_afa.md
+/docs/archive/2026-11-23-account-closure-sweep.md
+
 # vercel
 .vercel
 

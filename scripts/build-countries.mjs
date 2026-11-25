@@ -38,6 +38,7 @@ import { inflateRawSync } from 'node:zlib'
 
 const SOURCES = {
   eu: 'https://publications.europa.eu/resource/celex/32025R1093',
+  // Ipregistry country identifiers/names: CC BY-SA 4.0; see public/third-party-notices.txt.
   iso: 'https://raw.githubusercontent.com/ipregistry/iso3166/master/countries.csv',
   tmf: 'https://forobs.jrc.ec.europa.eu/static/tmf/JRC_TMF_EvolutionChanges_1990_2025_vFebruary2026.csv',
   hansen: 'https://gfw2-data.s3.amazonaws.com/country-pages/country_stats/download/2025/global.xlsx',

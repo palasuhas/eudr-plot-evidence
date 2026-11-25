@@ -26,8 +26,8 @@
  *     looked-up spot is zoomed to and pinned the same way (review SPOT-1).
  *   - The background map comes through Deforest Lens's own server, never straight from OpenFreeMap, and
  *     carries OpenFreeMap's, OpenMapTiles' and OpenStreetMap's credit in its corner. The credit
- *     is open when the map loads and folds behind its i button 3 seconds later, or at the first
- *     drag (owner, P10D-11); the i button opens it again, and then it stays open.
+ *     is open when the map loads and folds behind its i button 5 seconds later, or at the first
+ *     drag (OpenStreetMap's guidelines, 2026-11-25, replacing the owner's 3 seconds of P10D-11); the i button opens it again, and then it stays open.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -266,9 +266,15 @@ const ROUND_ACTION = "grid size-8 max-md:size-9 pointer-coarse:size-9 place-item
 /* No open outline: one empty list, so a check for a change of corners can hold (review PR43-3). */
 const NO_CORNERS: [number, number][] = [];
 
-/** How long the map's credit stays open after the map loads, before it folds behind its i button
- *  (owner, P10D-11). OpenStreetMap's attribution guidelines name five seconds; see plan 10, task 3. */
-const CREDIT_OPEN_MS = 3000;
+/** How long the map's credit stays open after the map loads, before it folds behind its i button.
+ *  OpenStreetMap's attribution guidelines allow a credit to collapse by itself after five seconds,
+ *  so the owner's earlier three (P10D-11) became five in the notice fix of 2026-11-25. */
+const CREDIT_OPEN_MS = 5000;
+
+/** How long the forest layer's panel stays open after it appears with a plot's result. It began
+ *  as the credit's timing (plan 11) but is not a licence credit, so OpenStreetMap's five seconds
+ *  do not apply and it keeps three (owner, 2026-11-25). */
+const FOREST_PANEL_OPEN_MS = 3000;
 
 /** A shape picked up by the pointer, in the plot's own colour like every other drawing state:
  *  Terra Draw's default is its own blue. Its corner and middle handles are white-ringed dots, except
@@ -336,7 +342,7 @@ function ForestBaseline({ map }: { map: MapLibre }) {
   useEffect(() => {
     panel.current?.showPopover();
     const fold = () => { if (!pinned.current) panel.current?.hidePopover(); };
-    const timer = window.setTimeout(fold, 3000);
+    const timer = window.setTimeout(fold, FOREST_PANEL_OPEN_MS);
     const moved = map.on("dragstart", fold);
     return () => { clearTimeout(timer); moved.unsubscribe(); };
   }, [map]);

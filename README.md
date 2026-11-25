@@ -25,6 +25,8 @@ See the [submission maintenance record](docs/submission-maintenance.md) (2026-11
 
 *The Look up a plot page (`/lookup`) under Draw on map, in light mode, 2026-11-23, at 1440 × 900, from a production build of `plan/lookup-layout` at `fb723c9` (plan 10, PR #42), in the default Paper and moss palette.*
 
+Map imagery: [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL).
+
 **Summary.**
 
 - A plot typed or pasted as coordinates (its corners, or a circle around a point), dropped in as a
@@ -265,3 +267,5 @@ The forest map is JRC's Global Forest Cover 2020, version 4, © European Union, 
 GFC-2025-v1.13, CC BY 4.0, credit Hansen/UMD/Google/USGS/NASA. Pictures contain modified
 Copernicus Sentinel data. The background map is OpenFreeMap, © OpenMapTiles, data from
 OpenStreetMap. Every source, the country data's included, is on the app's `/method` page.
+
+Third-party credits and reuse terms: [notices](THIRD_PARTY_NOTICES.md).

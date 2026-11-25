@@ -2,6 +2,8 @@
 
 Suhas approved these four Deforest Lens screens on 20 November 2026. Each label identifies the image directly beneath it.
 
+Map backgrounds in the mockups use OpenFreeMap / OpenMapTiles and © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL).
+
 ## DL-01 · Homepage
 
 ![DL-01. The homepage with an illustrated field boundary and a link to plot lookup.](DL-01-homepage.png)

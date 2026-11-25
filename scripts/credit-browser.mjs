@@ -8,16 +8,16 @@
  * SUMMARY
  *
  *   - Run after `npm run build`: node scripts/credit-browser.mjs
- *   - The credit is open a second after the map appears, and folds about 3 seconds after the map
+ *   - The credit is open a second after the map appears, and folds about 5 seconds after the map
  *     loads, not before.
- *   - Opened again with the i button, it is still open 4 seconds later.
- *   - On a fresh page, the first drag folds it at once, before the 3 seconds are up.
+ *   - Opened again with the i button, it is still open 6.5 seconds later.
+ *   - On a fresh page, the first drag folds it at once, before the 5 seconds are up.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   Open means MapLibre's `maplibregl-compact-show` class on `.maplibregl-ctrl-attrib`. A
  *   MutationObserver in the page records when it comes and goes, measured from when the credit
- *   first opens, about when the map loads, so the fold comes about 3 seconds after it.
+ *   first opens, about when the map loads, so the fold comes about 5 seconds after it.
  *   The clicks and the drag are real mouse events (scripts/shoot.mjs). Uses the live background
  *   map through the app's own relay; no lookup is made.
  *
@@ -57,10 +57,10 @@ await withServer(async (base) => {
     await page.wait(`!${OPEN}`, { timeout: 15_000 })
     const shown = await page.run('window.__credit'), opened = shown.findIndex(([, open]) => open)
     const openFor = shown[opened + 1]?.[0] - shown[opened]?.[0]
-    assert.ok(opened >= 0 && openFor >= 2900, `the credit folded too soon: ${JSON.stringify(shown)}`)
-    // From the map's load, not much later than 3 seconds (review LL-R4).
-    assert.ok(openFor <= 5000, `the credit folded too late: ${JSON.stringify(shown)}`)
-    console.log(`ok   the credit folds by itself ${openFor} ms after it opened, 3 seconds after the map loaded`)
+    assert.ok(opened >= 0 && openFor >= 4900, `the credit folded too soon: ${JSON.stringify(shown)}`)
+    // From the map's load, not much later than 5 seconds (review LL-R4).
+    assert.ok(openFor <= 7000, `the credit folded too late: ${JSON.stringify(shown)}`)
+    console.log(`ok   the credit folds by itself ${openFor} ms after it opened, 5 seconds after the map loaded`)
 
     // Closed and opened again with its i button before the timer runs out, it stays open past it
     // (review LL-R3: pressed after the fold, the timer would already be spent).
@@ -72,10 +72,10 @@ await withServer(async (base) => {
     await page.run(`document.querySelector('.maplibregl-ctrl-attrib-button').click()`)
     await page.wait(OPEN, { timeout: 2000 })
     const pressedAt = (await page.run('window.__credit')).at(-1)[0]
-    assert.ok(pressedAt < 2900, `the i button was pressed too late to test the timer: ${pressedAt} ms`)
-    await sleep(5000)
+    assert.ok(pressedAt < 4900, `the i button was pressed too late to test the timer: ${pressedAt} ms`)
+    await sleep(6500)
     assert.ok(await page.run(OPEN), 'the credit opened by its i button folded again by itself')
-    console.log(`ok   closed and opened again with the i button ${pressedAt} ms in, the credit stays open past the 3 seconds`)
+    console.log(`ok   closed and opened again with the i button ${pressedAt} ms in, the credit stays open past the 5 seconds`)
 
     await openMap(page, base)
     await page.wait(`document.querySelector('[data-plot-map] canvas')`)
@@ -94,7 +94,7 @@ await withServer(async (base) => {
     await page.wait(`!${OPEN}`, { timeout: 1000 })
     const log = await page.run('window.__credit'), first = log.findIndex(([, open]) => open)
     const before = log.at(-1)[0] - log[first][0]
-    assert.ok(before < 2900, `the drag did not fold the credit before the timer: ${JSON.stringify(log)}`)
+    assert.ok(before < 4900, `the drag did not fold the credit before the timer: ${JSON.stringify(log)}`)
     console.log(`ok   the first drag folds the credit at once, ${before} ms after it opened`)
     assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
   }, { port: PORTS.chrome, width: 1280, height: 900 })
