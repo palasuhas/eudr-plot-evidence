@@ -13,6 +13,7 @@ is in [`archive/status.md`](archive/status.md).
   - **Reviewed** before merging: a diff review, a security and licence check and `/code-review` (ids PR63-, FX-), fixed with the owner's four answers; a reviewer re-read every fix commit. All licence copies match their sources.
   - **Checked:** 353 tests, lint, the type check and a production build on the branch; GitHub's checks and the Vercel preview passed on `02de547`.
   - **Not verified:** `scripts/credit-browser.mjs` fails its first step ("the credit is not open a second after the map appears") on this branch and on `main` before it, so the five-second fold was not seen in a browser; the production deployment of `09d8f69`; whether exports and country pages carry the country-data credit.
+  - **Branches tidied** (2026-11-26, owner's request): 67 merged or superseded branches deleted from GitHub; the seven without a pull request are in the private backup bundle. Left: `main`, `codex/deforest-lens-brand-kit` and `task/finish/25-presentation`, the only copies on GitHub of the brand kit and the presentation work (owner).
   - **Next:** refresh the local history-rewrite preview against `main` now that PR #63 and PR #64 are in, then ask the owner to approve its exact refs. [Scope and remaining gates](publication-cleanup.md).
   - **Existing security work:** PR #61's storage limits, bounded upstream reads and dependency fix remain. Intake remains disabled; no hosted database write or submission sync is part of this work.
 
