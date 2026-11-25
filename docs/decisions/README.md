@@ -8,7 +8,7 @@ what it protects and what it cost to choose it.
 
 - Every entry says three things: **the decision, the reason, and what it cost.** Its **Decision.**
   paragraph is written for a non-developer.
-- The rules themselves live in [`../../CLAUDE.md`](../../CLAUDE.md), and in `../../.claude/rules/`
+- The rules themselves live in [`../../AGENTS.md`](../../AGENTS.md), and in `../../.claude/rules/`
   once there are enough of them, with no argument attached. This folder is the argument.
 - A reversed decision leaves a short stub naming what replaced it, and its argument moves to
   `../archive/decisions.md`, created with the first reversal, so the live files hold live rules

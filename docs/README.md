@@ -8,7 +8,7 @@ This page is that hop, grouped by the question you are asking.
 
 - [Public-release readiness](public-release-readiness.md): publication blockers and the security remediation.
 - **Start with [`status.md`](status.md)**: the live commit, what is open, and what is not verified.
-- The rules are in [`../CLAUDE.md`](../CLAUDE.md). The reason for each is in [`decisions/`](decisions/README.md).
+- The rules are in [`../AGENTS.md`](../AGENTS.md). The reason for each is in [`decisions/`](decisions/README.md).
 - Anything under `archive/` is the record, not the current rule.
 - Headings in `decisions/` are link targets for code comments, so rename one only on purpose.
 
@@ -37,7 +37,7 @@ The rules and their reasons are kept apart, so the rules stay short enough to re
 
 | | |
 |---|---|
-| [`../CLAUDE.md`](../CLAUDE.md) | The rules, stated as rules. No reasoning, no exceptions buried in prose. |
+| [`../AGENTS.md`](../AGENTS.md) | The rules, stated as rules. No reasoning, no exceptions buried in prose. |
 | [`decisions/`](decisions/) | Why each rule exists: the decision, the reason, and what it cost. One file per topic, [indexed here](decisions/README.md). |
 | [`glossary.md`](glossary.md) | The words this project uses in a particular way. |
 

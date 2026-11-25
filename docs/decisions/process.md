@@ -15,7 +15,7 @@ the mistake was about working, not about that project's subject matter.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** Its
 **Decision.** paragraph is written for a non-developer. Append new ones as this project learns its
-own. The rules themselves belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Hard constraints*,
+own. The rules themselves belong in [`../../AGENTS.md`](../../AGENTS.md) under *Hard constraints*,
 *Working with me*, *Workflow* and *Concluding a session*.
 
 ---

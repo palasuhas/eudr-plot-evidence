@@ -16,7 +16,7 @@ building, not about that project's subject matter.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** Append this
 project's own code decisions here, or split them into a file per topic when this one gets long. The
-rules belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Correctness*, *Code shape* and
+rules belong in [`../../AGENTS.md`](../../AGENTS.md) under *Correctness*, *Code shape* and
 *Framework and sources*, or in `.claude/rules/` once those grow.
 
 ---

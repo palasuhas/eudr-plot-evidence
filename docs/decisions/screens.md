@@ -18,7 +18,7 @@ way and nobody re-argues it from taste.
 - Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab, and the radius box steps.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
-belong in [`../../CLAUDE.md`](../../CLAUDE.md) under *Conventions*.
+belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
 
 ---
 
@@ -78,7 +78,7 @@ The first pointer-initiated Tab accepting an example skips the card's thick focu
 
 **Decision.** A question about compliance, risk or legality gets code's answer, never the AI's: the EUDR's cut-off date, 31 December 2020 (Regulation (EU) 2023/1115, Article 2), both maps' readings against it, Hansen's own coloured label, and a line saying the maps are evidence, not a legal finding, and that legality and a due diligence statement are not covered. It never says "compliant". Explain asks the AI to say in everyday words what the evidence means, not to repeat the figures, and its label adds "AI can make mistakes". Replies are open text with no tile and no line; the user's question keeps its bubble. A reply's maps are small raised numbers in the link colour after its last line, 1 always JRC and 2 always Hansen, a quarter smaller than the text, underlined on hover, a tooltip naming the map, and a link to it. The conversation fades out at its foot, and the sign-in line is centred. The result's card and the chat's card each have Minimise beside Close, and the chat an Expand that widens the column as the result's does; not on a phone. A minimised result's row names it, "Plot evidence" or, for a spot, "Result". Signed in, the model menu sits under the typing box, borderless, with a ring beside it filling with today's AI requests, its words in a tooltip (replacing P10D-4's "no usage bar"). A circle picked up with the Pointer is one ring, its handles hidden, still resized from its edge (PR #48).
 
-**Why.** Suhas asked for each of these on 23 November 2026, in chat and in the question panel, from screenshots of the chat in use: a compliance question had got a refusal with no figures, Explain repeated the reply above it, and the pills, tiles and lines made the chat busy. The cut-off is the law's own date, so code can state it; the line about what no map shows keeps the rule that no result states a legal conclusion ([`CLAUDE.md`](../../CLAUDE.md), Correctness).
+**Why.** Suhas asked for each of these on 23 November 2026, in chat and in the question panel, from screenshots of the chat in use: a compliance question had got a refusal with no figures, Explain repeated the reply above it, and the pills, tiles and lines made the chat busy. The cut-off is the law's own date, so code can state it; the line about what no map shows keeps the rule that no result states a legal conclusion ([`AGENTS.md`](../../AGENTS.md), Correctness).
 
 **What it cost.** Hansen's tree-cover loss is not the EUDR's deforestation, so the answer says so rather than implying it. The usage ring adds a read of `app.ai_calls` (GET `/api/ai`) each time the chat opens and after each Explain. A circle's hidden handles leave no cue but the resize arrow over its edge.
 
