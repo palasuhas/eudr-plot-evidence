@@ -2,11 +2,13 @@
  * PURPOSE
  *
  *   The first page a visitor sees: what Deforest Lens is for, how it works, and which public maps
- *   it reads, with one clear way into the lookup tool.
+ *   it reads, with a clear way into each of its two checks.
  *
  * SUMMARY
  *
- *   - A short introduction and a "Look up a plot" button that opens the tool at /lookup.
+ *   - A short introduction and two equal buttons: "Look up a plot" opens the map lookup at
+ *     /lookup, and "Check a plot file" opens the file check at /check. The owner chose two equal
+ *     buttons on 2026-11-26 (review PR67-R2), because the introduction promises both checks.
  *   - Three steps (choose a place, read the evidence, keep a record) and the three named sources.
  *   - It stands on its own: the app's sidebar and footer step aside on this page.
  *
@@ -17,7 +19,7 @@
  *     "/", so this page draws its own header and footer. The owner chose the landing entry on
  *     2026-11-19 (PR #23).
  *
- * → ./landing.module.css, ./lookup/page.tsx, ../components/Rail.tsx, ../components/AppFooter.tsx
+ * → ./landing.module.css, ./lookup/page.tsx, ./check/page.tsx, ../components/Rail.tsx, ../components/AppFooter.tsx
  */
 import { MoveLink } from "@/components/MoveLink";
 import Image from "next/image";
@@ -48,13 +50,14 @@ export default function LandingPage() {
         <section className={styles.hero} aria-labelledby="intro">
           <div>
             <h1 id="intro">What changed<br />on this plot?</h1>
-            <p>Trace a farm boundary and see what public forest maps show there since the end of 2020.</p>
+            <p>For companies sending farm plot files under the EU Deforestation Regulation: see what public forest maps show on a plot since the end of 2020, and which EU file rules the file breaks.</p>
             <div className={styles.actions}>
               <MoveLink href="/lookup" className={FILLED}>Look up a plot <span aria-hidden="true">→</span></MoveLink>
+              <MoveLink href="/check" className={FILLED}>Check a plot file <span aria-hidden="true">→</span></MoveLink>
             </div>
           </div>
           <figure className={styles.figure}>
-            <Image className={styles.landscape} src="/brand/field-atlas.svg" width={867} height={532}
+            <Image className={styles.landscape} src="/brand/field-atlas.jpg" width={867} height={532}
               sizes="(max-width: 767px) 92vw, (max-width: 1600px) 55vw, 867px" preload
               alt="A farm boundary traced in plum among fields, woodland and a winding river." />
             <figcaption>Aerial illustration</figcaption>

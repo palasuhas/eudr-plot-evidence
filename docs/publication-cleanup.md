@@ -34,7 +34,7 @@ This is a publication choice, not a determination that every excluded file is in
 | Course-derived `tc-*` commands and agents | Exclude current and historical copies, including nested kit paths. |
 | Vendored skill families without complete redistribution notices | Exclude them from publication; retain `sp-*` owner workflows, `screenshot-to-doc`, and `frontend-design` with its Apache licence. *Reversed on 2026-11-25; see the second cleanup.* |
 | Dark/light reference screenshots without individual source/permission records | Exclude the images; retain original measurements and analysis. |
-| Four unverified landing-page raster assets | Exclude old versions; replace with original SVG artwork and record provenance. |
+| Four unverified landing-page raster assets | Exclude old versions; replace with original SVG artwork and record provenance. *The hero picture, `field-atlas.jpg`, returned on 2026-11-26 once the owner confirmed it is an OpenAI ImageGen illustration; see [asset provenance](../public/brand/README.md#the-hero-picture).* |
 | Course rubric/brief summaries in README, research notes and plan 4 | Remove course instructions; retain project implementation choices, tasks and evidence. |
 | Course taxonomy in the archived research atlas | Replace with ordinary project categories; retain the ideas and research. *Superseded on 2026-11-26; see the second cleanup.* |
 
