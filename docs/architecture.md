@@ -26,7 +26,8 @@ map is read, and when a saved plot or a temporary shipment record is kept, witho
   2026-11-17 for the three pages plans 5 and 6 made, and on 2026-11-21 for the landing page,
   `/lookup` and the country overview; the step-by-step
   pictures below follow a single spot. Updated against the code on 2026-11-24 for coordinate
-  extraction, plot chat and the shipment backend preview. Where the build changed the design, the text
+  extraction, plot chat and the shipment backend preview, and on 2026-11-26 for the landing
+  page's second button (PR #67). Where the build changed the design, the text
   below says so. GitHub draws the diagrams by itself, so the project needs no extra package.
 
 ## The pieces
@@ -63,7 +64,7 @@ flowchart TB
     client("Signed-in shipment client<br/>Separate protected preview")
 
     subgraph vercel["Vercel, Frankfurt: Next.js"]
-        landing("Landing page, /<br/>What the app is for, one button into the look-up")
+        landing("Landing page, /<br/>What the app is for, a button into the look-up and one into the file check")
         page("Look-up page, /lookup<br/>Coordinates, a file or drawing; the map with a result")
         checkpage("File check page, /check<br/>Plot file or CSV, then every plot looked up")
         method("Method page, /method<br/>Sources, from the readers' own details")
