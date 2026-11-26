@@ -140,4 +140,4 @@ particular third-party document.
 
 ## Publication cleanup preparation
 
-The owner approved removing course instructions and grading rubrics while retaining original project work, excluding unverifiable third-party materials with a private backup, and replacing the four landing-page raster assets whose origin could not be confirmed. The existing local repository remains a private backup. See [the cleanup proposal](publication-cleanup.md) and [asset provenance](../public/brand/README.md).
+The owner approved removing course instructions and grading rubrics while retaining original project work, excluding unverifiable third-party materials with a private backup, and replacing the four landing-page raster assets whose origin could not be confirmed. On 2026-11-26 the owner confirmed the hero picture, `field-atlas.jpg`, as an OpenAI ImageGen illustration, and it is back on the landing page. The existing local repository remains a private backup. See [the cleanup proposal](publication-cleanup.md) and [asset provenance](../public/brand/README.md).

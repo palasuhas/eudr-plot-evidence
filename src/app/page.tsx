@@ -48,13 +48,13 @@ export default function LandingPage() {
         <section className={styles.hero} aria-labelledby="intro">
           <div>
             <h1 id="intro">What changed<br />on this plot?</h1>
-            <p>Trace a farm boundary and see what public forest maps show there since the end of 2020.</p>
+            <p>For companies sending farm plot files under the EU Deforestation Regulation: see what public forest maps show on a plot since the end of 2020, and which EU file rules the file breaks.</p>
             <div className={styles.actions}>
               <MoveLink href="/lookup" className={FILLED}>Look up a plot <span aria-hidden="true">→</span></MoveLink>
             </div>
           </div>
           <figure className={styles.figure}>
-            <Image className={styles.landscape} src="/brand/field-atlas.svg" width={867} height={532}
+            <Image className={styles.landscape} src="/brand/field-atlas.jpg" width={867} height={532}
               sizes="(max-width: 767px) 92vw, (max-width: 1600px) 55vw, 867px" preload
               alt="A farm boundary traced in plum among fields, woodland and a winding river." />
             <figcaption>Aerial illustration</figcaption>
