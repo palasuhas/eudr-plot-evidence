@@ -4,8 +4,8 @@
  *
  *   What happens when a person presses Look up on what they typed or pasted. If the app's own code
  *   can read coordinates in it, the maps are searched at once. If code finds no coordinates at all,
- *   as in a sentence such as "the farm is at 9°55' south, 63° west", the text goes to the AI, which
- *   points at the coordinates in it; the person then checks them before any map is searched.
+ *   as in a sentence such as "the farm is at 9°55' south, 63° west", the text's lines with numbers or
+ *   directions go to the AI (the server drops the rest, ../lib/ai.ts), which points at the coordinates; the person then checks them before any map is searched.
  *
  * SUMMARY
  *

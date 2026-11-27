@@ -541,3 +541,13 @@ half of "52,52" passes as a whole number. A text over 6,000 characters is not se
 with a real model: the checks in `scripts/ai.test.mjs` answer with recorded text. The request asks
 OpenRouter for providers that don't keep data, not for zero data retention, and nobody has checked
 that the listed models have such providers; the owner left this as it is (L8, review of PR #36).
+
+**Since plan 13** (owner, 2026-11-27). Only the lines with numbers or directions are sent: the
+server keeps a line only if it holds a digit, a compass word (N, S, E or W standing alone, or north,
+south, east or west) or a coordinate word (lat, lon, long, latitude or longitude), and the AI's
+numbers are checked against those lines alone. A paste with no such line is answered "no
+coordinates found" without asking the AI or counting a request. A name or an address on a line of
+its own no longer leaves the server, but a line with a phone or ID number still does; masking those
+is a step of its own, not taken. A label in another language on a line of its own, such as
+"Breite", is dropped, so the AI may read a pair in the wrong order; the person confirms the
+coordinates and can Swap them. [Plan 13](../plans/13-ai-and-checks/ai-and-checks.md#read-with-ai-sends-only-what-it-needs).

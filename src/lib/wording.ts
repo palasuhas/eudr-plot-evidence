@@ -149,11 +149,12 @@ export const CHOOSE_FILE = 'Choose file'
 export const CHOOSE_PLOT_FILE = 'Choose a plot file'
 export const UPLOAD_FILE = 'Upload from computer'
 export const TRY_SAMPLE_FILE = 'Try a sample file'
-/* The one AI job that reads a person's own text (owner, 2026-11-21; plan 11): the AI points at
- * the coordinates, and code keeps only numbers it finds written in that text. The first line shows
+/* The one AI job that reads a person's own text (owner, 2026-11-21; plan 11), only its lines with
+ * numbers or directions (plan 13): the AI points at the coordinates, and code keeps only numbers it
+ * finds written in those lines. The first line shows
  * under the box before Look up is pressed, so nothing is sent unannounced (review of PR #50, H1). */
 export const AI_WILL_READ =
-  'Deforest Lens could not read coordinates in this text. Look up will send it to an AI service to find them, once you are signed in, and you check what it finds before any map is searched.'
+  'Deforest Lens could not read coordinates in this text. Look up will send the lines with numbers or directions to an AI service to find them, once you are signed in, and you check what it finds before any map is searched.'
 export const AI_READING = 'The AI is reading the coordinates…'
 export const CHECK_COORDINATES = 'Check the coordinates before looking up'
 export const CONFIRM_LOOK_UP = 'Confirm and look up'
