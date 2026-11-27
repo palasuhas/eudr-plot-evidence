@@ -156,10 +156,11 @@ await withServer(async (base) => {
     await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
     for (const width of [1440, 1024, 800]) {
       await page.resize(width, 900)
-      await page.wait(`innerWidth === ${width} && !!document.querySelector('.area-strip [role="toolbar"] button')?.offsetWidth && !!document.querySelector('main[data-expanded]')`)
+      // Since plan 11 the tools float inside the map (plan 13, task 5: this looked in the row above it).
+      await page.wait(`innerWidth === ${width} && !!document.querySelector('.area-map [data-draw-toolbar] [role="toolbar"] button')?.offsetWidth && !!document.querySelector('main[data-expanded]')`)
       const tools = await page.run(`(() => {
-        const buttons = [...document.querySelectorAll('.area-strip [role="toolbar"] button')].map(b => b.getBoundingClientRect()).filter(r => r.width)
-        const strip = document.querySelector('.area-strip [role="toolbar"]').closest('.area-strip').getBoundingClientRect()
+        const buttons = [...document.querySelectorAll('.area-map [data-draw-toolbar] [role="toolbar"] button')].map(b => b.getBoundingClientRect()).filter(r => r.width)
+        const strip = document.querySelector('.area-map [data-draw-toolbar]').getBoundingClientRect()
         const middles = buttons.map(r => r.top + r.height / 2)
         return { rows: Math.max(...middles) - Math.min(...middles) <= 6 ? 1 : 2, overflow: document.documentElement.scrollWidth > innerWidth,
           strip: [Math.round(strip.left), Math.round(strip.right), Math.round(strip.height)] }

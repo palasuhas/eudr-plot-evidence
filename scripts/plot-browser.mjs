@@ -55,7 +55,9 @@ async function readResult(page, what) {
 }
 
 async function pressForPictures(page) {
-  await page.run(`[...document.querySelectorAll('[data-plot-answer] button')].find((b) => b.innerText.includes('satellite')).click()`)
+  // Plan 12 named the button "Satellite pictures" and moved it into the row of result actions,
+  // out of the result's own card (plan 13, task 5).
+  await page.run(`document.querySelector('[data-show-pictures]').click()`)
   await page.wait(`document.querySelector('[data-plot-answer]').innerText.includes('Late 2020') && !document.querySelector('[data-plot-answer] button[disabled]')`, { timeout: 60_000 })
   const pictures = await page.run(`[...document.querySelectorAll('[data-plot-answer] img')].map((i) => i.naturalWidth)`)
   console.log(`ok   satellite pictures pressed: ${pictures.length} shown, widths ${pictures.join(', ')}`)

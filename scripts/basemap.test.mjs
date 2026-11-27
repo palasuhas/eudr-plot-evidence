@@ -126,6 +126,27 @@ test('the style and the tile index point every address back to the relay', async
   }
 })
 
+/* Plan 13, task 4: OpenFreeMap's style named its planet `backup_planet` on 2026-11-27, and the relay
+ * refused it, so the map had no streets and an empty credit. Both names are served end to end. */
+test('the planet is served under either name the style gives it, and nothing like it', async () => {
+  for (const planet of ['planet', 'backup_planet']) {
+    const style = { ...STYLE, sources: { ...STYLE.sources, openmaptiles: { type: 'vector', url: `${HOST}${planet}` } } }
+    const index = { ...TILEJSON, tiles: [`${HOST}${planet}/20261122_124456_pt/{z}/{x}/{y}.pbf`] }
+    const { calls, fetcher } = upstream((url) => new Response(url.endsWith('liberty') ? JSON.stringify(style) : url.endsWith(planet) ? JSON.stringify(index) : 'bytes'))
+    const source = (await (await ask('styles/liberty', fetcher)).json()).sources.openmaptiles.url
+    assert.equal(source, `${BASEMAP_PATH}${planet}`)
+    const tiles = (await (await ask(planet, fetcher)).json()).tiles[0]
+    assert.equal(tiles, `${BASEMAP_PATH}${planet}/20261122_124456_pt/{z}/{x}/{y}.pbf`)
+    const tile = await ask(`${planet}/20261122_124456_pt/14/5000/8000.pbf`, fetcher)
+    assert.equal(tile.status, 200, planet)
+    assert.equal(calls.at(-1).url, `${HOST}${planet}/20261122_124456_pt/14/5000/8000.pbf`)
+  }
+  const { calls, fetcher } = upstream()
+  for (const path of ['other_planet', 'backup_planet_x', 'backupplanet', 'backup_/planet', 'backup_planet/../x.pbf'])
+    assert.equal((await ask(path, fetcher)).status, 404, path)
+  assert.equal(calls.length, 0, 'a refused path reached upstream')
+})
+
 test('a path outside the map needs is refused, beside the files it needs being served', async () => {
   const { calls, fetcher } = upstream()
   for (const path of [
