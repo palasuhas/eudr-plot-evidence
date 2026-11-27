@@ -1,12 +1,15 @@
 # Status
 
-_Updated 2026-11-26._
+_Updated 2026-11-27._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only. Its history up to 2026-11-19, run by run,
 is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
+
+- **Plan 13, safer AI answers and checks that stay green, written** (2026-11-27, owner's request; [`plans/13-ai-and-checks/`](plans/13-ai-and-checks/ai-and-checks.md)). AI answers cut off for length are refused and each model gets only the settings it uses; "Look up" sends the AI only the pasted lines that can hold a coordinate; every browser check is rerun and each failing one fixed or retired; the React Compiler is switched on, with every component run through it. Seven tasks, none started; waiting for the owner's go.
+  - **Not verified:** which browser checks fail today (task 4 finds out); which settings each AI model accepts on OpenRouter; how many components the compiler skips.
 
 - **Hero illustration restored, the hero line rewritten and a second hero button, merged** (2026-11-26, owner's request; [PR #67](https://github.com/palasuhas/eudr-plot-evidence/pull/67), reviewed in a separate session). The landing page's aerial illustration, `field-atlas.jpg`, is back in place of the cleanup's drawing, after the owner confirmed it is an OpenAI ImageGen illustration ([asset provenance](../public/brand/README.md#the-hero-picture)); the file carries no EXIF, XMP, GPS or C2PA metadata. The line under "What changed on this plot?" now names who the app is for and both checks, maps and EU file rules, and says no legal conclusion. Because it promises both checks, the hero now has two equal buttons, "Look up a plot" and "Check a plot file" (owner's choice in review, PR67-R2).
   - **Checked:** lint; type check; build; 354 of 354 tests pass, none skipped; all ten desktop sizes fit with both buttons on a local production build; light and dark screenshots at 1440×900 and 390×844, and 1280×600, inspected. At 1440×900 the two buttons stack, at 1280×600 they sit side by side.
