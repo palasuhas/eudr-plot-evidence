@@ -120,7 +120,8 @@ export default function Privacy() {
           button sends, which never includes your email. One action sends where a plot is: when
           Deforest Lens&apos;s own code cannot read the coordinates in what you pasted or dropped on the
           lookup page, “Look up” sends the lines of that text with numbers or directions, and the page
-          says so under the box before you press it. Other lines stay on Deforest Lens&apos;s server. No other button sends a plot&apos;s location or its name.{" "}
+          says so under the box before you press it. The other lines go no further than Deforest
+          Lens&apos;s server, which drops them. No other button sends a plot&apos;s location or its name.{" "}
           <MoveLink href="/method#ai" className={LINK}>Sources and method</MoveLink> lists what each button sends.
         </li>
         <li>Nobody else. Deforest Lens does not sell, share or show your data to anyone.</li>

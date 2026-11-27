@@ -69,10 +69,10 @@ await withServer(async (base) => {
       return { beside: pane.left >= map.right - 1,
         mapWidth: map.width, overflow: document.documentElement.scrollWidth > innerWidth,
         toolbarClear: (() => {
-          // Since plan 11 the drawing tools show only under Draw on map, floating inside it, so a
-          // result looked up by coordinates has none to crowd the way switch (plan 13, task 5).
+          // Since plan 11 the drawing tools float inside the map under Draw on map, clear of the way
+          // switch; this is read under Draw, so tools that are missing fail (plan 13, P13-D7).
           const strip = document.querySelector('[data-draw-toolbar]')
-          if (!strip?.offsetWidth) return true
+          if (!strip?.offsetWidth) return false
           const tools = strip.getBoundingClientRect()
           return tools.left >= map.left && tools.right <= map.right && tools.height <= 40
         })() }
