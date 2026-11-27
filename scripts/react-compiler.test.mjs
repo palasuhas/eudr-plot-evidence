@@ -25,8 +25,10 @@
  *     and applies the compiler to browser code only. Server files are run through it here too;
  *     the compiler leaves a file with no component or hook alone.
  *   SKIPPED
- *     Each entry is a function the compiler cannot lower yet, as its log says, with the line it
- *     names. Fixing one means taking its entry out here and its hand-written memo out there.
+ *     Each entry is a file holding one function the compiler cannot lower yet, as its log says.
+ *     The check counts the skipped functions per file, so a second skip inside a named file fails
+ *     too (review P13-D4). Fixing one means taking its entry out here and its hand-written memo out
+ *     there.
  *
  * → ../next.config.ts, ../docs/decisions/code.md
  * → ../docs/plans/13-ai-and-checks/ai-and-checks-tasks.md
@@ -75,9 +77,10 @@ const skipped = events.filter((e) => e.kind === 'CompileError' || e.kind === 'Pi
 
 test('the compiler compiles every component and hook but the ones named, with their reasons', () => {
   assert.ok(compiled.length > 100, `only ${compiled.length} functions compiled`)
-  const left = [...new Set(skipped.map((e) => e.file))].sort()
-  const named = Object.keys(SKIPPED).sort()
-  assert.deepEqual(left, named, `skipped: ${JSON.stringify(skipped.map((e) => [e.file, e.detail?.reason ?? e.reason]))}`)
+  const left = {}
+  for (const { file } of skipped) left[file] = (left[file] ?? 0) + 1
+  const named = Object.fromEntries(Object.keys(SKIPPED).map((file) => [file, 1]))
+  assert.deepEqual(left, named, `skipped, one function per named file: ${JSON.stringify(skipped.map((e) => [e.file, e.fnLoc?.start?.line, e.detail?.reason ?? e.reason]))}`)
 })
 
 test('a compiled component holds no hand-written memo; a skipped one may', () => {
