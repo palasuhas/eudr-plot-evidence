@@ -5,7 +5,7 @@
 **Purpose.** Turn cut-off AI answers, the paste sent to the AI, the failing browser checks and the
 React Compiler into seven tasks, each checkable on its own.
 
-**Summary.** Started 2026-11-27 at the owner's go. Progress is in the table below.
+**Summary.** Started 2026-11-27 at the owner's go; from task 5 on it ran while the owner was away. Tasks 1 to 5 and the reviews are on `plan/ai-and-checks`, in a pull request waiting for the owner. Task 6 is built on its own branch and waits for the owner's approval of its new dependency.
 
 **Branches.** `plan/ai-and-checks` off `main`. Each task is `task/ai-and-checks/<n>-<slug>` off the
 plan branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -20,8 +20,8 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 3 | Send only the lines needed | done, not merged into main (on `plan/ai-and-checks`) | The filter against a real model |
 | 4 | Find the failing browser checks | done, not merged into main (on `plan/ai-and-checks`) | The 22 checks needing an account, database or paid AI |
 | 5 | Fix or retire each failing check | done, not merged into main (on `plan/ai-and-checks`) | The map on the live site; Q1, Q2 answered without you |
-| 6 | React Compiler on | blocked by 5 | — |
-| 7 | Review and deliver | blocked by 1 to 6 | — |
+| 6 | React Compiler on | blocked: waiting for the owner's approval of the new dependency (built and checked on `task/ai-and-checks/6-react-compiler`, not merged) | Q3, Q4 answered without you |
+| 7 | Review and deliver | reviews done and fixed on `plan/ai-and-checks`; pull request open, not merged | The owner's answers to Q1 to Q7 |
 
 ## Progress notes
 
@@ -230,6 +230,97 @@ this task on the plan ran while the owner was away; the questions it answered it
   reaches it only when this plan merges. The 19 checks that need an account, a preview deployment or
   paid AI were not run, apart from `expand`, `lookup-intake`, `lookup-views` and `panes-motion`, which
   ran on the development database. `plot` spends about four of Copernicus's processing units a run.
+
+### Task 6: React Compiler on
+
+Built and checked 2026-11-27 on `task/ai-and-checks/6-react-compiler`, pushed and **not merged**:
+it adds a dependency, which waits for the owner's approval of it and of its decision entry (Q4).
+Merging that branch into `plan/ai-and-checks` adds it to the plan's pull request.
+
+- **What changed.** `babel-plugin-react-compiler` 1.0.0 is a development dependency, pinned, and
+  `reactCompiler: true` is set in `next.config.ts`, as the installed Next.js docs describe
+  (`node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/reactCompiler.md`).
+  Next.js runs the compiler on browser code only, with default options for React 19. Its entry,
+  "The React Compiler memoises the screens", is drafted in `docs/decisions/code.md` for the owner.
+- **Every component run through the compiler.** `scripts/react-compiler.test.mjs` runs all 141 files
+  in `src/` through it, with Next.js's own copy of Babel, and reads its log: 146 components and hooks
+  compiled, five left out. It fails if the left-out set changes, or if a compiled file still memoises
+  by hand.
+
+| Left out | Why the compiler skips it | Kept |
+| --- | --- | --- |
+| `AccountForm` (sign-in and sign-up) | optional chaining inside a `try`, line 54 | no hand-written memo to keep |
+| `ChangePassword` | a `try` with a `finally`, line 24 | no hand-written memo to keep |
+| `PlotLookup` | an `import()` inside the component, line 247 | its four `useMemo` |
+| `useLookupIntake` | a `try` with no `catch`, line 55 | no hand-written memo to keep |
+| `useWaiting` (`Waiting.tsx`) | a `try` with no `catch`, line 59 | its two `useCallback` |
+
+  Each fix moves an event handler's body out of the component. They were left, not fixed, because
+  they are in sign-in, the password change, the lookup's reading and the waiting timer, and nobody
+  was there to check them by hand (Q3).
+- **Hand-written memos removed** where the compiler compiles the component: `FileCheck`'s list of
+  corrections (`useMemo`), `PlotMap`'s file preview (`useMemo`, now a plain function the compiler
+  keeps per file), `PlotQueue`'s print copy `Full` (`memo`) and `Workspace`'s pane ref
+  (`useCallback`).
+- **Lint.** The installed `eslint-plugin-react-hooks` (7.1.1) compiler rules report nothing, the five
+  skips included: those come from the compiler's "not supported yet" list, which the recommended
+  rules do not turn on. So the check, not lint, holds the skips (the plan's open question 5).
+- **The map is not rebuilt.** A new check, `scripts/map-rebuild-browser.mjs`, counts the map canvases
+  the page builds while the lookup is used. Before the compiler (build `YBJ6v0MaTdke8kgKT4RJF`) and
+  with it (build `h-oiL-PBXkixohNTLaxoi`), the first result builds two and none is built after,
+  through typing, a new radius, Expand, Shrink, Draw on map, the "How to draw" note and a window
+  resize.
+- **Checks.** On the compiled build, all 39 browser checks of task 5's run pass, one at a time in
+  the sealed headless Chrome of `scripts/shoot.mjs`. `npm test` (361 of 361), `npm run lint`, the
+  type check and the production build pass; the build's browser files carry the compiler's output.
+  `npm audit` finds 0 vulnerabilities.
+- **Not verified.** Nobody has used the compiled app by hand. Whether the compiler makes screens
+  faster was not measured; it was checked only to change nothing a check can see. The 19 browser
+  checks that need an account, a preview or paid AI, other than the four run on the development
+  database, did not run on the compiled build.
+
+### Task 7: Review and deliver
+
+Done 2026-11-27 on `task/ai-and-checks/7-review`, merged into `plan/ai-and-checks`, while the owner
+was away. The plan branch went through a diff review (ids `P13-D`), `/code-review` (reported in the
+session, named below by what it found), the Next.js data-security scan (`P13-S`) and the Vercel
+deployment scan (`P13-V`). Task 6's branch had the diff review and both scans too. Nothing was
+Critical or High.
+
+| Finding | What was wrong | What happened |
+| --- | --- | --- |
+| A dropped line put a direction beside the wrong number (P13-D1, P13-S1) | Dropping the lines between a number and a lone "S" made them touch, so the "S" counted as written beside it | Fixed: a "…" line marks dropped lines, and the checks stop at it; a check shows it, beside the next line still read as beside |
+| An "E-mail:" line was sent (P13-D2) | "E" followed by a hyphen counted as a compass letter | Fixed: a capital before a hyphen or slash does not count; the check sends an "E-mail:" line and it is absent |
+| Some line breaks were not seen (P13-D15, P13-S2) | A paste broken by `\r` alone or Unicode line breaks was one line | Fixed: every kind of line break splits |
+| The Privacy page implied dropped lines are kept (P13-D14, code review) | "Other lines stay on Deforest Lens's server" | Fixed: "go no further than Deforest Lens's server, which drops them" |
+| A cut shipment choice's cost went uncounted (code review) | The cost was added after the refusal | Fixed: counted first |
+| A browser check passed with the tools missing (P13-D7) | `lookup-views` read "no tools" as clear | Fixed: under Draw on map, missing tools fail |
+| The paid run's budget stop could fail (P13-D8) | A reply with no cost added nothing | Fixed: it counts at one US cent |
+| Two check headers described the old state (P13-D13) | `result-text`'s save date, `touch-size`'s glyph note | Fixed |
+| The page offers to send text the server will not send (P13-D6, code review) | For a paste with no number or direction, the notice and sign-in still show | Left for the owner (Q5) |
+| The words "long", "east", "west" and lone initials keep a line (P13-S2, code review) | A name line with a middle initial, or prose with "a long way", is sent | Left: the plan names these words; the notice's wording is the owner's (Q7) |
+| Three memos the compiler now holds (P13-D3, P13-D5) | `PlotMap`'s preview and `Workspace`'s pane ref feed an effect and a ref; `Full` guarded the print copies' redraws | Left as the plan says, on task 6's branch, for the owner (Q6) |
+| The skip check named files, not components (P13-D4) | A second skip inside a named file would pass | Fixed on task 6's branch: it counts the skipped functions per file |
+| A 422 answer before the sign-in check (code review) | A signed-out caller with no coordinate line gets 422, not 401 | No change: the scan found it reveals nothing and spends nothing |
+| The shipment preview's AI settings changed (P13-D9) | It also goes through `ask`, untested live | Recorded under task 2's gap; the preview is switched off in production |
+| Small tidy-ups (P13-D10, P13-D11, P13-D12) | An unread `checked` field, a one-job hook, two copied helpers | Left (Q7) |
+| The live site's headers were not seen (P13-V1) | Bot protection turns a script away | Left: one look in a browser after the merge (Q7) |
+| The preview bypass secret is not in the leak check (P13-V2) | Older than plan 13 | Left: a small task of its own (Q7) |
+
+- **Checked, no action** (the reviews' words, confirmed against the code): the basemap allow-list
+  is anchored and only an exact `backup_` prefix was added; the cut-off refusal runs before every
+  other check with each job's control beside it; no key or server-only module reaches the browser;
+  the safety headers are unchanged in effect; the new dependency has no install script, a pinned
+  version and an integrity hash; no `NEXT_PUBLIC_` secret exists.
+- **Checks after the fixes.** `npm test` (360 of 360), `npm run lint` and the type check pass. The
+  new checks fail on the code before each fix and pass after. On a fresh build of the fixed branch
+  (`MnW3DLK4MMsFJbizg9SPW`), `lookup-views`, `lookup-intake` and `touch-size` pass; the other browser
+  checks last ran on task 5's build, and the only app code changed since is the server's line filter,
+  the shipment chat's cost line and the Privacy page's sentence.
+- **The pull request** goes from `plan/ai-and-checks` to `main`, holds tasks 1 to 5 and 7, and is not
+  merged (owner, 2026-11-27: "don't merge until I return").
+- **Not verified.** The owner has answered none of the findings; each choice taken without them is in
+  [ai-and-checks-questions.md](ai-and-checks-questions.md). The live site, its map and its headers.
 
 ## Tasks
 

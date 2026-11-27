@@ -258,18 +258,33 @@ export type LocateInput = { text: string }
 /* Plan 13, task 3: the AI needs only the lines that can hold a coordinate, so a line is sent only
  * if it holds a digit, a compass word or a coordinate word, and the rest, such as a name or an
  * address on a line of its own, never leaves the server. A compass letter counts only as a capital
- * standing alone, so "it's" or "John's" is not kept for its "s". English words only, as the
- * direction check in readLocated knows only those. */
+ * standing alone, so "it's" or "John's" is not kept for its "s", nor "E-mail" or "N/A" for their
+ * capital (review P13-D2). English words only, as the
+ * direction check in readLocated knows only those.
+ * Where lines are dropped between two kept ones, a line holding only GAP takes their place, so a
+ * number and a direction or a minus sign that were lines apart do not come to stand side by side:
+ * readLocated's checks stop at it as they stopped at the dropped words (review P13-S1). Every kind
+ * of line break counts, so a paste with old Mac or Unicode breaks is not sent as one line (P13-S2). */
 const COORDINATE_LINE = [
   /\d/,
-  /(?<![\p{L}'’])[NSEW](?!\p{L})/u,
+  /(?<![\p{L}'’])[NSEW](?![\p{L}\-‐/])/u,
   /\b(?:north|south|east|west|lat|lon|long|latitude|longitude)\b/i,
 ]
+const LINE_BREAK = /\r\n|[\n\r\u2028\u2029\u0085]/
+export const GAP = '…'
 export function linesToSend(text: string): string {
-  return text
-    .split(/\r?\n/)
-    .filter(line => COORDINATE_LINE.some(pattern => pattern.test(line)))
-    .join('\n')
+  const kept: string[] = []
+  let dropped = false
+  for (const line of text.split(LINE_BREAK)) {
+    if (!COORDINATE_LINE.some(pattern => pattern.test(line))) {
+      dropped = true
+      continue
+    }
+    if (dropped && kept.length) kept.push(GAP)
+    kept.push(line)
+    dropped = false
+  }
+  return kept.join('\n')
 }
 
 /** The pasted text, cut down to the lines that can hold a coordinate; its text is empty when none

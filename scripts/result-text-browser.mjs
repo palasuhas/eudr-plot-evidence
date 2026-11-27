@@ -39,7 +39,10 @@
  *     First saved from the build of plan 5 just before task 4, on 2026-11-16. Saved again on
  *     2026-11-23 (owner's choice) from the build after plan 11 and PR #52, since the deliberate
  *     changes in between (the app's name, each map box's figure, the fuller source notes, the
- *     sign-in and summary lines moving out of the result) no longer matched the first copy.
+ *     sign-in and summary lines moving out of the result) no longer matched the first copy. Saved
+ *     again on 2026-11-27 (owner's choice, plan 13 task 5) from the build after plan 12, which
+ *     dropped a repeated sentence and moved the heading and the pictures' button; every figure
+ *     still matched.
  *   OLD_COUNTRY_ORDER
  *     Name, background, its source, the tables' label, both datasets' words, the old combined
  *     table's head, each year's row as year, TMF deforested, TMF degraded and Hansen loss, then the

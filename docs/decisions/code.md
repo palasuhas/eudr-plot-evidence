@@ -545,7 +545,9 @@ that the listed models have such providers; the owner left this as it is (L8, re
 **Since plan 13** (owner, 2026-11-27). Only the lines with numbers or directions are sent: the
 server keeps a line only if it holds a digit, a compass word (N, S, E or W standing alone, or north,
 south, east or west) or a coordinate word (lat, lon, long, latitude or longitude), and the AI's
-numbers are checked against those lines alone. A paste with no such line is answered "no
+numbers are checked against those lines alone. Where lines are dropped between two that are sent, a
+line holding only "…" marks the place, so a direction or a minus sign that was lines away from a
+number is still not read as written beside it (review P13-S1). A paste with no such line is answered "no
 coordinates found" without asking the AI or counting a request. A name or an address on a line of
 its own no longer leaves the server, but a line with a phone or ID number still does; masking those
 is a step of its own, not taken. A label in another language on a line of its own, such as
