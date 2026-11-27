@@ -36,6 +36,9 @@ const { readCsv, describe } = await import('@/lib/spreadsheet')
 
 const RUNS = 5
 const BUDGET = 0.25
+/* A reply that names no cost is counted at this, far above any answer's real cost on the menu, so
+ * the budget still stops the run (review P13-D8). */
+const UNPRICED = 0.01
 const ORIGIN = 'http://127.0.0.1:3000'
 
 const MESSY = [
@@ -65,7 +68,7 @@ const post = async (url, init) => {
   const response = await fetch(url, init)
   const body = await response.clone().json().catch(() => null)
   last = { finish: body?.choices?.[0]?.finish_reason ?? null, cost: typeof body?.usage?.cost === 'number' ? body.usage.cost : null }
-  spent += last.cost ?? 0
+  spent += last.cost ?? UNPRICED
   return response
 }
 const request = (body) =>

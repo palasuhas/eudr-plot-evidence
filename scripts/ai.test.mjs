@@ -499,6 +499,7 @@ const PASTE = [
   'The farm lies at 9.91 south',
   'and 63.02 west',
   "It's a lovely place, see you soon",
+  'E-mail: maria@fazenda.example',
   'Latitude',
   'N',
 ].join('\r\n')
@@ -507,9 +508,24 @@ test('locate sends only the lines that hold a number or a direction, and reads t
   const reply = await aiRoute(request({ job: 'locate', input: { text: PASTE } }), { post, count: signedIn })
   assert.equal(reply.status, 200)
   assert.deepEqual(reply.body.pairs, [[-9.91, -63.02]], 'the coordinate lines are read')
-  assert.equal(sent[0].body.messages[1].content, 'The farm lies at 9.91 south\nand 63.02 west\nLatitude\nN')
+  assert.equal(sent[0].body.messages[1].content, 'The farm lies at 9.91 south\nand 63.02 west\n…\nLatitude\nN')
   const wire = JSON.stringify(sent[0].body)
-  for (const left of ['Maria', 'Gonçalves', 'Fazenda', 'Rua das Flores', 'Porto Velho', 'lovely']) assert.ok(!wire.includes(left), `not sent: ${left}`)
+  for (const left of ['Maria', 'Gonçalves', 'Fazenda', 'Rua das Flores', 'Porto Velho', 'lovely', 'maria@']) assert.ok(!wire.includes(left), `not sent: ${left}`)
+})
+
+/* Review P13-S1: a dropped line must not bring a number and a direction, lines apart, side by side.
+ * Beside it, the same direction on the very next line is still read as written beside the number. */
+test('a direction lines away from its number stays apart once the lines between are dropped', async () => {
+  const W = value('63.02', 'W')
+  const apart = { job: 'locate', input: { text: '63.02 W, 9.91\nnear the river\nS' } }
+  assert.equal((await located(answerOf({ lat: value('9.91', 'S'), lon: W }), apart)).status, 502, 'the S is not beside 9.91')
+  assert.deepEqual((await located(answerOf({ lat: value('9.91'), lon: W }), apart)).body.pairs, [[9.91, -63.02]], 'read with no direction, as written')
+  const beside = { job: 'locate', input: { text: '63.02 W, 9.91\nS' } }
+  assert.deepEqual((await located(answerOf({ lat: value('9.91', 'S'), lon: W }), beside)).body.pairs, [[-9.91, -63.02]], 'the control: the next line is beside')
+  // Old Mac and Unicode line breaks split lines too (P13-S2).
+  const { post, sent } = recorded(answerOf({ lat: value('9.91'), lon: W }))
+  await aiRoute(request({ job: 'locate', input: { text: 'Maria Gonçalves\r63.02 W, 9.91\u2028Call me' } }), { post, count: signedIn })
+  assert.equal(sent[0].body.messages[1].content, '63.02 W, 9.91')
 })
 
 test('a paste with no line that can hold a coordinate is answered without asking the AI or counting', async () => {
