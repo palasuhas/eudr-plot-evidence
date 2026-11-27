@@ -404,6 +404,27 @@ test('locate says when the AI ran out of room, beside an answer that fit', async
   assert.equal((await aiRoute(request(LOCATE), { post: answering(cut, 'stop'), count: signedIn })).body.error, AI_FOUND_NOTHING)
 })
 
+/* Plan 13, task 1: an answer the model ran out of room to finish may stop mid-sentence, so every
+ * job refuses it with its own sentence, beside the same answer, marked finished, shown. Each
+ * answer is one the job accepts, so only the finish reason differs. */
+test('every job refuses an answer cut off for length, beside the same answer finished', async () => {
+  const { AI_CUT_OFF, AI_TOO_MANY_COORDINATES } = wording
+  const answering = (content, finish_reason) => async () => Response.json({ choices: [{ message: { content }, finish_reason }] })
+  for (const [body, answer, cutOff] of [
+    [{ job: 'plot-chat', input: ['partial', 'loss'] }, 'The uncovered ground has no recorded reading.', AI_CUT_OFF],
+    [EXPLAIN, PLAIN, AI_CUT_OFF],
+    [{ job: 'summary', input: plotCategories(DISAGREE) }, 'The forest map shows no forest on the plot, while the loss map records tree cover lost there.', AI_CUT_OFF],
+    [COLUMNS, '{"latitude": "B", "longitude": "A", "area": "C", "name": "D"}', AI_CUT_OFF],
+    [LOCATE, answerOf(NEW_FARM), AI_TOO_MANY_COORDINATES],
+  ]) {
+    const shown = await aiRoute(request(body), { post: answering(answer, 'stop'), count: signedIn })
+    assert.equal(shown.status, 200, `${body.job}: the finished answer is shown`)
+    const cut = await aiRoute(request(body), { post: answering(answer, 'length'), count: signedIn })
+    assert.equal(cut.status, 502, `${body.job}: the cut answer is refused`)
+    assert.deepEqual(cut.body, { error: cutOff }, `${body.job}: only the sentence, nothing of the answer`)
+  }
+})
+
 /* Review PR36 L1: the fences come off quickly even round a long run of spaces. */
 test('locate takes its JSON out of code fences quickly', async () => {
   assert.equal((await located('```json\n' + answerOf(NEW_FARM) + '\n```')).status, 200)

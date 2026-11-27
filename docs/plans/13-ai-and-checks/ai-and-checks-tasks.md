@@ -5,7 +5,7 @@
 **Purpose.** Turn cut-off AI answers, the paste sent to the AI, the failing browser checks and the
 React Compiler into seven tasks, each checkable on its own.
 
-**Summary.** Not started; waiting for the owner's go.
+**Summary.** Started 2026-11-27 at the owner's go. Progress is in the table below.
 
 **Branches.** `plan/ai-and-checks` off `main`. Each task is `task/ai-and-checks/<n>-<slug>` off the
 plan branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -15,7 +15,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
-| 1 | Refuse cut-off answers | not started | — |
+| 1 | Refuse cut-off answers | done, not merged into main (on `plan/ai-and-checks`) | The new sentence on screen |
 | 2 | Settings per model | blocked by 1 | — |
 | 3 | Send only the lines needed | blocked by 2 | — |
 | 4 | Find the failing browser checks | not started | — |
@@ -25,7 +25,35 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 
 ## Progress notes
 
-None yet.
+### Task 1: Refuse cut-off answers
+
+Landed 2026-11-27 on `task/ai-and-checks/1-cut-answers`, merged into `plan/ai-and-checks`.
+
+- **What changed.** `aiRoute` in `src/lib/ai.ts` now refuses any answer the model marked as cut off
+  for length (`finish_reason: 'length'`), for every job, before any other check, so the person is
+  told the answer was cut rather than that it broke a rule. The four rewording jobs (`plot-chat`,
+  `explain`, `summary`, `columns`) answer with the new sentence `AI_CUT_OFF` in `wording.ts`: "The
+  AI ran out of room before it finished its answer, so it is not shown. You can ask again, or pick
+  another AI model." The coordinate reader keeps its own sentence, `AI_TOO_MANY_COORDINATES`, now
+  for every cut answer: before, a cut answer that still parsed was kept, which could drop the
+  corners the model never reached.
+- **The shipment chat** (`intake-chat.ts`) refuses a cut choice with `answer_cut_off`. Its route
+  answers with codes, not sentences, like all its other failures (`model_unavailable`,
+  `invalid_tool_choice`), so it carries a code rather than `AI_CUT_OFF`. It is switched off in
+  production.
+- **On screen.** No screen code changed. Each AI button already shows the server's sentence under
+  it and stays, so the person can try again: `AiText` keeps its button while no answer is shown,
+  Summarise turns into its retry label (`RETRY_SUMMARY`), and the plot chat keeps its explain
+  button under the turn.
+- **Checks.** `scripts/ai.test.mjs` sends each of the five jobs an answer it accepts, once marked
+  `stop` (shown, 200) and once marked `length` (refused, 502, the sentence and nothing of the
+  answer). `scripts/intake-chat-check.mjs` sends the shipment chat the same choice as an accepted
+  step, marked `length`, and it is refused and counted. Both failed on the unfixed code (the
+  shipment chat accepted the cut choice; `plot-chat` showed its cut answer) and pass on the fixed.
+  `npm test` (355 of 355), `npm run lint` and the type check pass.
+- **Not verified.** The new sentence was not seen on screen: showing it needs a signed-in account
+  and an AI answer cut off, which no browser check can produce without a paid call. A refused cut
+  answer still spends one of the day's 20 requests (the plan's open question 1).
 
 ## Tasks
 

@@ -193,6 +193,8 @@ async function runTurn(headers:Headers,batch:string,input:Input,scope:Scope|null
     ],(url,init)=>post(url,{...init,signal:AbortSignal.any([init.signal!,timeout])}),model.id)
     if (timeout.aborted || Date.now()>=end) return failure(504,'turn_timeout')
     if (!choice) return failure(502,'model_unavailable')
+    // A choice the model ran out of room to finish is never acted on (plan 13, task 1).
+    if (choice.cut) return failure(502,'answer_cut_off')
     if (reportedCostUsd!==null) reportedCostUsd = choice.cost===null ? null : reportedCostUsd+choice.cost
     const tool = options.find(name=>name===choice.text)
     if (!tool) return failure(502,'invalid_tool_choice')
