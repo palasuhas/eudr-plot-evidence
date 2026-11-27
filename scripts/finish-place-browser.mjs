@@ -10,7 +10,8 @@
  *   - Run after `npm run build`: node scripts/finish-place-browser.mjs [folder for screenshots]
  *   - At 390 (touch), 768, 1024, 1440 and 1920 wide: Finish boundary is below the map, its middle
  *     within 2 pixels of the map's middle, with at least 4 pixels of the map's area round it.
- *   - The corner count and hint stay above the map.
+ *   - The corner count is kept: in the "How to draw" note, where plan 11 moved it from above the
+ *     map, and in a status line a screen reader announces (plan 13, task 5).
  *   - Once a circle is finished, Look up is in the same place.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -31,9 +32,12 @@ const BUTTON = `[...document.querySelectorAll('.area-map button')].find((b) => b
 const MEASURE = `JSON.stringify((() => {
   const button = ${BUTTON}, area = document.querySelector('.area-map:not([hidden])').getBoundingClientRect()
   const map = document.querySelector('[data-plot-map]').getBoundingClientRect(), b = button.getBoundingClientRect()
-  const status = document.querySelector('.area-map [role=status]').getBoundingClientRect()
+  const status = document.querySelector('.area-map [role=status]').textContent.trim()
+  const note = document.getElementById(document.querySelector('.area-map [aria-label="How to draw"]').getAttribute('popovertarget'))
+  const counted = /^([0-9]+ corners? placed|Boundary ready)$/
   return { name: button.innerText.trim(), offset: Math.round(b.left + b.width / 2 - (map.left + map.width / 2)), below: b.top >= map.bottom,
-    room: Math.min(b.left - area.left, area.right - b.right, b.top - area.top, area.bottom - b.bottom), statusAbove: status.bottom <= map.top }
+    room: Math.min(b.left - area.left, area.right - b.right, b.top - area.top, area.bottom - b.bottom),
+    count: [status, note.querySelector('p').textContent.trim()], countKept: counted.test(status) && counted.test(note.querySelector('p').textContent.trim()) }
 })())`
 
 await withServer(async (base) => {
@@ -51,9 +55,9 @@ await withServer(async (base) => {
       assert.ok(seen.below, `${width}: Finish boundary is not below the map`)
       assert.ok(Math.abs(seen.offset) <= 2, `${width}: Finish boundary is ${seen.offset} pixels off the map's middle`)
       assert.ok(seen.room >= 4, `${width}: Finish boundary has ${seen.room} pixels round it for its keyboard ring`)
-      assert.ok(seen.statusAbove, `${width}: the corner count is not above the map`)
+      assert.ok(seen.countKept, `${width}: the corner count is not in the "How to draw" note and the status line: ${JSON.stringify(seen.count)}`)
       if (SHOTS) await page.shot(path.join(SHOTS, `finish-${width}.png`))
-      console.log(`ok   at ${width}${touch ? ' under touch' : ''}: Finish boundary below the map, ${seen.offset} pixels off its middle, ${seen.room} pixels of room, the count above`)
+      console.log(`ok   at ${width}${touch ? ' under touch' : ''}: Finish boundary below the map, ${seen.offset} pixels off its middle, ${seen.room} pixels of room, the count in the note and the status line`)
     }
     // A circle finished: Look up in the same place.
     await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
