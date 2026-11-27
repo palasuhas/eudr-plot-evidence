@@ -5,7 +5,7 @@
 **Purpose.** Turn cut-off AI answers, the paste sent to the AI, the failing browser checks and the
 React Compiler into seven tasks, each checkable on its own.
 
-**Summary.** Not started; waiting for the owner's go.
+**Summary.** Started 2026-11-27 at the owner's go. Progress is in the table below.
 
 **Branches.** `plan/ai-and-checks` off `main`. Each task is `task/ai-and-checks/<n>-<slug>` off the
 plan branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -15,17 +15,177 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
-| 1 | Refuse cut-off answers | not started | — |
-| 2 | Settings per model | blocked by 1 | — |
-| 3 | Send only the lines needed | blocked by 2 | — |
-| 4 | Find the failing browser checks | not started | — |
-| 5 | Fix or retire each failing check | blocked by 4 | — |
+| 1 | Refuse cut-off answers | done, not merged into main (on `plan/ai-and-checks`) | The new sentence on screen |
+| 2 | Settings per model | done, not merged into main (on `plan/ai-and-checks`) | Gemma 4's thinking left at its default |
+| 3 | Send only the lines needed | done, not merged into main (on `plan/ai-and-checks`) | The filter against a real model |
+| 4 | Find the failing browser checks | done, not merged into main (on `plan/ai-and-checks`) | The 22 checks needing an account, database or paid AI |
+| 5 | Fix or retire each failing check | not started; owner's choices made | — |
 | 6 | React Compiler on | blocked by 5 | — |
 | 7 | Review and deliver | blocked by 1 to 6 | — |
 
 ## Progress notes
 
-None yet.
+### Task 1: Refuse cut-off answers
+
+Landed 2026-11-27 on `task/ai-and-checks/1-cut-answers`, merged into `plan/ai-and-checks`.
+
+- **What changed.** `aiRoute` in `src/lib/ai.ts` now refuses any answer the model marked as cut off
+  for length (`finish_reason: 'length'`), for every job, before any other check, so the person is
+  told the answer was cut rather than that it broke a rule. The four rewording jobs (`plot-chat`,
+  `explain`, `summary`, `columns`) answer with the new sentence `AI_CUT_OFF` in `wording.ts`: "The
+  AI ran out of room before it finished its answer, so it is not shown. You can ask again, or pick
+  another AI model." The coordinate reader keeps its own sentence, `AI_TOO_MANY_COORDINATES`, now
+  for every cut answer: before, a cut answer that still parsed was kept, which could drop the
+  corners the model never reached.
+- **The shipment chat** (`intake-chat.ts`) refuses a cut choice with `answer_cut_off`. Its route
+  answers with codes, not sentences, like all its other failures (`model_unavailable`,
+  `invalid_tool_choice`), so it carries a code rather than `AI_CUT_OFF`. It is switched off in
+  production.
+- **On screen.** No screen code changed. Each AI button already shows the server's sentence under
+  it and stays, so the person can try again: `AiText` keeps its button while no answer is shown,
+  Summarise turns into its retry label (`RETRY_SUMMARY`), and the plot chat keeps its explain
+  button under the turn.
+- **Checks.** `scripts/ai.test.mjs` sends each of the five jobs an answer it accepts, once marked
+  `stop` (shown, 200) and once marked `length` (refused, 502, the sentence and nothing of the
+  answer). `scripts/intake-chat-check.mjs` sends the shipment chat the same choice as an accepted
+  step, marked `length`, and it is refused and counted. Both failed on the unfixed code (the
+  shipment chat accepted the cut choice; `plot-chat` showed its cut answer) and pass on the fixed.
+  `npm test` (355 of 355), `npm run lint` and the type check pass.
+- **Not verified.** The new sentence was not seen on screen: showing it needs a signed-in account
+  and an AI answer cut off, which no browser check can produce without a paid call. A refused cut
+  answer still spends one of the day's 20 requests (the plan's open question 1).
+
+### Task 2: Settings per model
+
+Landed 2026-11-27 on `task/ai-and-checks/2-model-settings`, merged into `plan/ai-and-checks`.
+
+- **What OpenRouter lists** (`GET /api/v1/models`, read 2026-11-27). Gemma 4
+  (`google/gemma-4-31b-it`) takes a temperature, and does not think before answering unless asked
+  (`reasoning.default_enabled: false`, no effort levels listed). GPT-6 Luna (`openai/gpt-6-luna`)
+  takes no temperature, and thinks by default at "medium", with efforts listed from "max" down to
+  "none".
+- **What changed.** Each entry in `src/lib/ai-models.ts` records `temperature`, `effort` and the date
+  it was `checked`. `requestBody()` in `src/lib/ai.ts` builds what `ask()` sends: a temperature only
+  to Gemma 4, and `reasoning: { effort: 'low' }` only to Luna. A model off the menu, as plan 8's
+  trial sends, keeps the settings every model had before: a temperature and no reasoning setting.
+- **Why "low", not the lowest** (owner, 2026-11-27, in the question panel). The owner first chose
+  "none". A comparison on Luna alone (Explain and the coordinate reader, five times each at "none",
+  "low" and "medium") showed that with no thinking Luna broke the rules: 4 of 5 explanations held
+  a digit ("such as 3") and all 5 coordinate answers dropped decimals (9.91 became 9), so they were
+  refused. At "low" all 10 kept the rules, thinking took about 110 to 125 of the 400-piece room,
+  and none was cut; "medium" also passed with about 190. On that evidence the owner chose "low".
+- **The live run** (owner's go, 2026-11-27). `ai-repeat-live.mjs` signs up an account on the live
+  site, which writes to the production database, and tests the live code, not this branch. In its
+  place the owner chose a new script, `scripts/ai-cut-live.mjs`: it runs this branch's own AI route
+  on this laptop against OpenRouter, with a stand-in for the daily count, so no site, account or
+  database is touched. On the final settings, every job on both models, five times each:
+
+  | Job | Model | Shown | Cut | Refused | Failed |
+  | --- | --- | --- | --- | --- | --- |
+  | plot-chat | Gemma 4 | 5 | 0 | 0 | 0 |
+  | explain | Gemma 4 | 5 | 0 | 0 | 0 |
+  | summary | Gemma 4 | 5 | 0 | 0 | 0 |
+  | columns | Gemma 4 | 5 | 0 | 0 | 0 |
+  | locate | Gemma 4 | 5 | 0 | 0 | 0 |
+  | plot-chat | GPT-6 Luna | 5 | 0 | 0 | 0 |
+  | explain | GPT-6 Luna | 5 | 0 | 0 | 0 |
+  | summary | GPT-6 Luna | 5 | 0 | 0 | 0 |
+  | columns | GPT-6 Luna | 5 | 0 | 0 | 0 |
+  | locate | GPT-6 Luna | 5 | 0 | 0 | 0 |
+
+  No answer was cut. The three runs that day (the first at "none", the comparison, and this one)
+  cost under one US cent in all, by OpenRouter's reported cost.
+- **Checks.** `scripts/ai.test.mjs` asserts the whole request body for each model on the menu, and
+  for a model off it; it fails if a model is added to the menu without its expected settings.
+  `npm test` (356 of 356), `npm run lint` and the type check pass.
+- **Not verified.** Gemma 4 can think when asked; it is sent no reasoning setting, so it answers as
+  it did in plan 8's trial. Five runs per job is a small sample: a cut answer rarer than about one
+  in ten would not show. The Method page does not mention these settings, and was not changed.
+
+### Task 3: Send only the lines needed
+
+Landed 2026-11-27 on `task/ai-and-checks/3-lines-sent`, merged into `plan/ai-and-checks`.
+
+- **What changed.** `locateInput` in `src/lib/ai.ts` now cuts a pasted text down to its lines that
+  hold a digit, a compass word or a coordinate word (`linesToSend`), on the server, before anything
+  is sent. A compass letter (N, S, E, W) counts only as a capital standing alone, so the "s" of
+  "it's" keeps no line; the words north, south, east, west, lat, lon, long, latitude and longitude
+  count in any case. `readLocated` checks the AI's numbers against the lines sent, since that is
+  the text the job holds from then on. A paste with no such line is answered "no coordinates found"
+  (`AI_FOUND_NOTHING`, status 422) without asking the AI or counting one of the day's requests.
+- **The words.** The notice under the lookup box (`AI_WILL_READ`) now says Look up "will send the
+  lines with numbers or directions". The Privacy page and Sources and method say the same, and
+  Sources and method names the test and that a line with a phone number on it is still sent.
+  `code.md`'s decision on the AI pointing at coordinates has a dated "Since plan 13" paragraph. The
+  exception in `AGENTS.md` now reads "may send the lines with numbers or directions from the text a
+  person pasted, and the AI may point at the coordinates in them", the words the owner chose in the
+  question panel (2026-11-27); the rest of it is unchanged.
+- **Checks.** `scripts/ai.test.mjs` sends a paste with a name, an address and a chatty line, each on
+  its own line, beside two coordinate lines and a label: the request holds only the coordinate lines
+  and the label, none of the name or address, and the coordinates are read. A paste with no such
+  line is answered without the AI or a count, beside the same paste with a coordinate line, which
+  is sent and counted. Both failed on the unfixed code and pass on the fixed. `npm test` (358 of
+  358), `npm run lint` and the type check pass.
+- **In the browser.** `lookup-intake-browser` passes on a fresh production build of this branch (on
+  top of plan branch `34abb82e`), with recorded AI answers and a throwaway account on the development
+  database, deleted at the end. It answers `/api/ai` in the browser, so it checks the notice and
+  the steps around it, not the server's line filter; `ai.test.mjs` checks that.
+- **Not verified.** The filter was not tried with a real model: the checks answer with recorded
+  text. A line with a phone or ID number is still sent, and a label in another language on its own
+  line is dropped (the plan's open question 2).
+
+### Task 4: Find the failing browser checks
+
+Landed 2026-11-27 on `task/ai-and-checks/4-find-failing`, merged into `plan/ai-and-checks`.
+
+- **The run.** Every browser check that needs no database, account or paid AI, one at a time, on one
+  fresh production build of `main` at `c251ce9` (built 2026-11-27 at 11:36), each in the sealed
+  headless Chrome that `scripts/shoot.mjs` starts and ends. 37 checks ran: 22 passed, 15 failed.
+  No port was busy and no environment fault stopped a check. Run by a subagent of this session; its
+  verdicts were spot-checked against the code (the toolbar selector, the satellite button's name,
+  the radius buttons) and the map fault against OpenFreeMap itself.
+- **One fault in the app explains five failures.** OpenFreeMap's style now names its street map
+  `backup_planet`; the basemap pass-through (`src/lib/basemap.ts`) allows only `planet`, so the
+  app's server refuses it. A person sees a background map with no streets or place names, and the
+  map's credit box is empty, so OpenStreetMap, OpenMapTiles and OpenFreeMap are not credited.
+
+| Check | Result | Failing step | Likely cause | Kind | Owner's choice |
+| --- | --- | --- | --- | --- | --- |
+| credit | fail | the credit is not open a second after the map shows (same on a rerun) | the credit is empty: map fault | app fault | fix the app here |
+| map | fail | no vector tile was requested | map fault | app fault | fix the app here |
+| map-controls | fail | the credit's i is far from the corner (same on a rerun) | the empty credit hides its i | app fault | fix the app here |
+| rail-return | fail | the page logged a 404 for `/api/basemap/backup_planet` | map fault | app fault | fix the app here |
+| spot-map | fail | the deepest tile after the answer is zoom 0 | no street-map tile is fetched | app fault | fix the app here |
+| lookup-head | fail | no drawing toolbar in `.area-strip` | plan 11 moved the toolbar into the map | stale | update |
+| lookup-views | fail | no drawing toolbar on the start page | since plan 11 it shows only under Draw on map | stale | update |
+| plot-pane | fail | the results and drawing tools are not together | the old selector; plan 12 moved the tools | stale | update |
+| finish-place | fail | at 390 the corner count is not above the map | plan 11 moved the count into "How to draw" | stale | update |
+| plot | fail | no button holding "satellite" | plan 12 named it "Satellite pictures" | stale | update |
+| panes-motion | fail | no closed chat to open | plan 12: the chat waits for a summary, which needs sign-in | stale | update, signing in on the development database |
+| forest-baseline | fail | the layer's box is not clickable beside the results (same on a rerun) | plan 11: the box folds itself after a few seconds; read from the code, not tested | stale | update |
+| result-text | fail | the result's words changed | plan 12 dropped a repeated sentence and moved the heading; every figure matches | stale | save its copy again |
+| shell | fail | the map's Undo, Clear and How to draw are 38 by 36 under touch, not square | plan 12 sized them a choice's size plus 2 pixels | app against the convention | the app meets 36 square |
+| touch-size | fail | the radius plus and minus buttons are 26 by 28 at 390 | added in PR #47, after the check last changed | app against the convention | the app meets 36 tall |
+| palettes, lookup-box, pane-shots and 19 more | pass | | | | |
+
+- **Passed:** palettes, lookup-box (the card shadow in light mode), pane-shots (the heading box,
+  112 by 22, shows "Plot evidence"), circle, country, csp, drawing-tools, evidence-sheet, file-check,
+  font, guide, icon-align, landing-fold, lookup, lookup-polish, lookup-start, motion, outline, phone,
+  plot-file, plot-queue and responsive. The three named as failing before this plan now pass.
+- **Not run, 22.** Database or account: account, chat-button, delete-account-check, expand (its
+  drawing-tools step uses the stale toolbar selector, `expand-browser.mjs:159-162`, so it will fail
+  the same way; the owner chose to update it with the six), focus-ring, interface, lookup-intake
+  (run for task 3 on its branch, and passed), result-actions, result-file-check, save-dialog,
+  saved-plots-browser, saved-plots-check, settings-layout, sign-in-browser, sign-in-check,
+  sign-out-back and splitters. An account and a preview deployment: intake-preview. A database read:
+  setup-check. Paid AI and an account: ai-browser, preview-browser and `lookup-views --live`.
+- **The owner's choices** (question panel, 2026-11-27): fix the map fault inside this plan, in task
+  5, rather than as a separate pull request to `main`; update all nine stale checks; and bring the
+  app's touch sizes up to the convention rather than loosen the checks.
+- **Not verified.** Whether the live site has the empty map: a plain request to
+  `deforestlens.eu/api/basemap/...` was turned away by its bot protection (429). Only credit,
+  forest-baseline and map-controls were rerun to rule out a flaky failure. The steps after each
+  failing one did not run.
 
 ## Tasks
 
