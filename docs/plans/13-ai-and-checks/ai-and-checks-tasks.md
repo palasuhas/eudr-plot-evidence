@@ -19,7 +19,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 2 | Settings per model | done, not merged into main (on `plan/ai-and-checks`) | Gemma 4's thinking left at its default |
 | 3 | Send only the lines needed | done, not merged into main (on `plan/ai-and-checks`) | The filter against a real model |
 | 4 | Find the failing browser checks | done, not merged into main (on `plan/ai-and-checks`) | The 22 checks needing an account, database or paid AI |
-| 5 | Fix or retire each failing check | not started; owner's choices made | — |
+| 5 | Fix or retire each failing check | done, not merged into main (on `plan/ai-and-checks`) | The map on the live site; Q1, Q2 answered without you |
 | 6 | React Compiler on | blocked by 5 | — |
 | 7 | Review and deliver | blocked by 1 to 6 | — |
 
@@ -186,6 +186,50 @@ Landed 2026-11-27 on `task/ai-and-checks/4-find-failing`, merged into `plan/ai-a
   `deforestlens.eu/api/basemap/...` was turned away by its bot protection (429). Only credit,
   forest-baseline and map-controls were rerun to rule out a flaky failure. The steps after each
   failing one did not run.
+
+### Task 5: Fix or retire each failing check
+
+Landed 2026-11-27 on `task/ai-and-checks/5-fix-checks`, merged into `plan/ai-and-checks`. From
+this task on the plan ran while the owner was away; the questions it answered itself are in
+[ai-and-checks-questions.md](ai-and-checks-questions.md).
+
+- **The map fault, fixed in the app** (owner's choice). `src/lib/basemap.ts` lets the street map
+  through under either name OpenFreeMap's style gives it, `planet` or `backup_planet`, and nothing
+  else: `scripts/basemap.test.mjs` serves both end to end (the style, the tile index and a tile) and
+  refuses five near names. The new check fails on the unfixed code. With it, the map has its streets
+  and place names again, and its credit names OpenFreeMap, OpenMapTiles and OpenStreetMap
+  (`map-browser.mjs` reads the credit).
+- **The touch sizes, fixed in the app** (owner's choice). Under a finger, Undo, Clear and How to
+  draw on the map are 36 pixels square, and the radius plus and minus buttons a 32-pixel square
+  (Q1). With a mouse nothing changed. Both in `LookupWorkspace.module.css`.
+- **Nine stale checks updated** (owner's choice), each pointed at where the thing is now, keeping
+  what it proves. `lookup-head`, `plot-pane` and `expand` find the drawing tools floating inside the
+  map and check them centred there. `lookup-views` finds no drawing tools beside a result looked up
+  by coordinates, and reaches the chat through a summary. `finish-place` finds the corner count in
+  the "How to draw" note and the screen-reader status line. `plot` presses Satellite pictures by its
+  own marker. `forest-baseline` opens the layer's box with its tree button once the box has folded,
+  and presses Retry by its word: it had been pressing the tree button, so its retry step never ran.
+  `panes-motion` and `lookup-views` sign in a throwaway account on the development database, since
+  the chat now waits for a summary, and delete it at the end. `map` accepts either name for the
+  planet's tiles.
+- **`result-text`'s saved copy saved again** (owner's choice) from this build. Against the old copy:
+  the plot's result lost the "Plot evidence" heading text, the repeated sentence "Tree cover the map
+  shows lost inside the plot in each year since 2021, in hectares", which now opens "The map counts
+  trees removed or dead…", and the row of Satellite pictures and Print words, which plan 12 moved
+  out of the result; the spot's result lost "The map labels this spot Forest.", said by its label.
+  Every figure in the year table is unchanged; the one number gone is that sentence's "2021", and a
+  timer's "00s". The country's result is unchanged.
+- **Retired:** nothing. One assertion went with what it checked: `lookup-views` read a signed-out
+  line under a result, which the app no longer has (Q2).
+- **The second full run.** All 37 checks of task 4's run, plus `expand` and `lookup-intake`, pass on
+  one fresh production build (build `YBJ6v0MaTdke8kgKT4RJF`, of this task's app code on top of
+  `plan/ai-and-checks` at `00a0c6f4`; only checks changed after it was built), one at a time, each
+  in the sealed headless Chrome that `scripts/shoot.mjs` starts and ends. `npm test` (359 of 359),
+  `npm run lint` and the type check pass.
+- **Not verified.** The live site's map: its bot protection turns a plain request away, and the fix
+  reaches it only when this plan merges. The 19 checks that need an account, a preview deployment or
+  paid AI were not run, apart from `expand`, `lookup-intake`, `lookup-views` and `panes-motion`, which
+  ran on the development database. `plot` spends about four of Copernicus's processing units a run.
 
 ## Tasks
 
