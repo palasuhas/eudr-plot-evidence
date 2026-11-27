@@ -1,6 +1,6 @@
 # Plan 13: safer AI answers and checks that stay green
 
-*Written 2026-11-27. Tasks: [ai-and-checks-tasks.md](ai-and-checks-tasks.md). Nothing here is repeated there. Not started; waiting for the owner's go.*
+*Written 2026-11-27. Tasks: [ai-and-checks-tasks.md](ai-and-checks-tasks.md). Nothing here is repeated there. Built 2026-11-27: tasks 1 to 5 and 7 are on `plan/ai-and-checks`, in a pull request waiting for the owner; task 6 is built on its own branch and waits for the owner's approval of its dependency. Questions answered while the owner was away: [ai-and-checks-questions.md](ai-and-checks-questions.md).*
 
 **Purpose.** Three things reach a person using Deforest Lens today. An AI explanation that ran out
 of room partway through is shown as if it were finished. "Look up" sends the whole pasted text to
@@ -24,6 +24,10 @@ plan fixes those three, and switches on the React Compiler, which the owner aske
 | --- | --- |
 | P13D-1 | Cut-off AI answers, the paste sent to the AI and the failing browser checks go into one plan (owner, 2026-11-27). |
 | P13D-2 | "Turn on the react compiler … and the task should involve running it through the compiler" (owner, 2026-11-27). |
+| P13D-3 | The paid live run is a new script, `ai-cut-live.mjs`, that runs this branch's AI route against OpenRouter with no site, account or database, in place of `ai-repeat-live.mjs`, which signs up on the live site (owner, 2026-11-27, task 2). |
+| P13D-4 | GPT-6 Luna is sent the "low" reasoning effort, not the lowest it lists: with "none" it broke the rules in a comparison (owner, 2026-11-27, task 2). |
+| P13D-5 | The exception in `AGENTS.md` reads "may send the lines with numbers or directions from the text a person pasted, and the AI may point at the coordinates in them" (owner, 2026-11-27, task 3). |
+| P13D-6 | Of task 4's failing checks: the map fault is fixed in this plan, all nine stale checks are updated, and the app meets the touch-size convention (owner, 2026-11-27). |
 
 ## The shape
 
