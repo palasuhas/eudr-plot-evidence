@@ -48,6 +48,10 @@
  *     is spent, not what is shown. app_user may only raise a count (migration 0003).
  *   refusal(text)
  *     Exported so scripts/ai.test.mjs proves each rule on recorded answers.
+ *   requestBody(messages, model, maxTokens)
+ *     Exported so scripts/ai.test.mjs checks what each model on the menu is sent. The reasoning
+ *     effort counts against max_tokens on OpenRouter, so a low one is sent: plan 8 found models
+ *     that spent the whole room thinking and wrote nothing. ai-models.ts says why not the lowest.
  *   ask(..., post, model)
  *     post is fetch by default; the test passes a stand-in that answers from recordings. model is
  *     the menu's default when not given; the route always gives it, and plan 8's trial
@@ -356,6 +360,24 @@ type Post = (url: string, init: RequestInit) => Promise<Response>
 
 export const providerConfigured = () => Boolean(process.env.OPENROUTER_API_KEY)
 
+/* What a model on the menu accepts, from ai-models.ts. A model off the menu, as plan 8's trial
+ * sends, gets the settings every model had before plan 13: a temperature and no reasoning setting. */
+const OFF_MENU = { temperature: true, effort: null }
+
+/** The body sent to OpenRouter: temperature only to a model that takes one, and the model's own
+ *  low reasoning effort to a model that reasons unless told otherwise (plan 13, task 2). */
+export function requestBody(messages: { role: string; content: string }[], model: string, maxTokens: number) {
+  const { temperature, effort } = MODELS.find(m => m.id === model) ?? OFF_MENU
+  return {
+    model,
+    messages,
+    max_tokens: maxTokens,
+    ...(temperature ? { temperature: 0.2 } : {}),
+    ...(effort ? { reasoning: { effort } } : {}),
+    provider: { data_collection: 'deny' },
+  }
+}
+
 /** Asks the model; returns its text, or null when it failed, was slow or answered nothing usable.
  *  `cut` is true when the model ran out of room before it finished. */
 export async function ask(messages: { role: string; content: string }[], post: Post = fetch, model: string = MODELS[0].id, maxTokens = 400): Promise<{ text: string; cost: number | null; cut: boolean } | null> {
@@ -365,7 +387,7 @@ export async function ask(messages: { role: string; content: string }[], post: P
     const response = await post(ENDPOINT, {
       method: 'POST',
       headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature: 0.2, provider: { data_collection: 'deny' } }),
+      body: JSON.stringify(requestBody(messages, model, maxTokens)),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (!response.ok) {

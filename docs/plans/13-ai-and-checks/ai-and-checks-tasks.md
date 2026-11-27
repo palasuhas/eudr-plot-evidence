@@ -16,7 +16,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
 | 1 | Refuse cut-off answers | done, not merged into main (on `plan/ai-and-checks`) | The new sentence on screen |
-| 2 | Settings per model | blocked by 1 | — |
+| 2 | Settings per model | done, not merged into main (on `plan/ai-and-checks`) | Gemma 4's thinking left at its default |
 | 3 | Send only the lines needed | blocked by 2 | — |
 | 4 | Find the failing browser checks | not started | — |
 | 5 | Fix or retire each failing check | blocked by 4 | — |
@@ -54,6 +54,53 @@ Landed 2026-11-27 on `task/ai-and-checks/1-cut-answers`, merged into `plan/ai-an
 - **Not verified.** The new sentence was not seen on screen: showing it needs a signed-in account
   and an AI answer cut off, which no browser check can produce without a paid call. A refused cut
   answer still spends one of the day's 20 requests (the plan's open question 1).
+
+### Task 2: Settings per model
+
+Landed 2026-11-27 on `task/ai-and-checks/2-model-settings`, merged into `plan/ai-and-checks`.
+
+- **What OpenRouter lists** (`GET /api/v1/models`, read 2026-11-27). Gemma 4
+  (`google/gemma-4-31b-it`) takes a temperature, and does not think before answering unless asked
+  (`reasoning.default_enabled: false`, no effort levels listed). GPT-6 Luna (`openai/gpt-6-luna`)
+  takes no temperature, and thinks by default at "medium", with efforts listed from "max" down to
+  "none".
+- **What changed.** Each entry in `src/lib/ai-models.ts` records `temperature`, `effort` and the date
+  it was `checked`. `requestBody()` in `src/lib/ai.ts` builds what `ask()` sends: a temperature only
+  to Gemma 4, and `reasoning: { effort: 'low' }` only to Luna. A model off the menu, as plan 8's
+  trial sends, keeps the settings every model had before: a temperature and no reasoning setting.
+- **Why "low", not the lowest** (owner, 2026-11-27, in the question panel). The owner first chose
+  "none". A comparison on Luna alone (Explain and the coordinate reader, five times each at "none",
+  "low" and "medium") showed that with no thinking Luna broke the rules: 4 of 5 explanations held
+  a digit ("such as 3") and all 5 coordinate answers dropped decimals (9.91 became 9), so they were
+  refused. At "low" all 10 kept the rules, thinking took about 110 to 125 of the 400-piece room,
+  and none was cut; "medium" also passed with about 190. On that evidence the owner chose "low".
+- **The live run** (owner's go, 2026-11-27). `ai-repeat-live.mjs` signs up an account on the live
+  site, which writes to the production database, and tests the live code, not this branch. In its
+  place the owner chose a new script, `scripts/ai-cut-live.mjs`: it runs this branch's own AI route
+  on this laptop against OpenRouter, with a stand-in for the daily count, so no site, account or
+  database is touched. On the final settings, every job on both models, five times each:
+
+  | Job | Model | Shown | Cut | Refused | Failed |
+  | --- | --- | --- | --- | --- | --- |
+  | plot-chat | Gemma 4 | 5 | 0 | 0 | 0 |
+  | explain | Gemma 4 | 5 | 0 | 0 | 0 |
+  | summary | Gemma 4 | 5 | 0 | 0 | 0 |
+  | columns | Gemma 4 | 5 | 0 | 0 | 0 |
+  | locate | Gemma 4 | 5 | 0 | 0 | 0 |
+  | plot-chat | GPT-6 Luna | 5 | 0 | 0 | 0 |
+  | explain | GPT-6 Luna | 5 | 0 | 0 | 0 |
+  | summary | GPT-6 Luna | 5 | 0 | 0 | 0 |
+  | columns | GPT-6 Luna | 5 | 0 | 0 | 0 |
+  | locate | GPT-6 Luna | 5 | 0 | 0 | 0 |
+
+  No answer was cut. The three runs that day (the first at "none", the comparison, and this one)
+  cost under one US cent in all, by OpenRouter's reported cost.
+- **Checks.** `scripts/ai.test.mjs` asserts the whole request body for each model on the menu, and
+  for a model off it; it fails if a model is added to the menu without its expected settings.
+  `npm test` (356 of 356), `npm run lint` and the type check pass.
+- **Not verified.** Gemma 4 can think when asked; it is sent no reasoning setting, so it answers as
+  it did in plan 8's trial. Five runs per job is a small sample: a cut answer rarer than about one
+  in ten would not show. The Method page does not mention these settings, and was not changed.
 
 ## Tasks
 

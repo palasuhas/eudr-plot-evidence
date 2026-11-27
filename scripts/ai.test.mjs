@@ -89,6 +89,28 @@ test('ask sends the model it is given, beside the default when given none (plan 
   assert.equal(sent[1].body.model, 'example/other-model')
 })
 
+/* Plan 13, task 2: each model on the menu is sent only the settings OpenRouter lists for it (read
+ * 2026-11-27): Gemma 4 a temperature and no reasoning setting, GPT-6 Luna no temperature and the
+ * lowest reasoning effort at which it kept the rules. A model off the menu, as plan 8's trial sends, keeps the old settings. */
+test('each model on the menu is sent only the settings it takes', async () => {
+  const expected = {
+    'google/gemma-4-31b-it': { temperature: 0.2 },
+    'openai/gpt-6-luna': { reasoning: { effort: 'low' } },
+    'example/off-menu': { temperature: 0.2 },
+  }
+  assert.deepEqual(MODELS.map((m) => m.id), Object.keys(expected).slice(0, -1), 'every model on the menu is checked here')
+  for (const [model, settings] of Object.entries(expected)) {
+    const { post, sent } = recorded(PLAIN)
+    if (MODELS.some((m) => m.id === model)) await aiRoute(request({ ...EXPLAIN, model }), { post, count: signedIn })
+    else await ask([{ role: 'user', content: 'hi' }], post, model)
+    const { model: named, messages, max_tokens, provider, ...rest } = sent[0].body
+    assert.equal(named, model)
+    assert.ok(messages.length && max_tokens > 0, model)
+    assert.deepEqual(provider, { data_collection: 'deny' }, model)
+    assert.deepEqual(rest, settings, model)
+  }
+})
+
 test('the request holds the codes, their sentences and field names, and no coordinate or plot name', async () => {
   const { post, sent } = recorded(PLAIN)
   const withPlace = { job: 'explain', input: { ...EXPLAIN.input, coordinates: [[-63.0, -9.9]], name: 'Fazenda Boa Vista' } }
