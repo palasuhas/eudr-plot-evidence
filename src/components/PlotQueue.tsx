@@ -29,7 +29,7 @@
  * → ../../scripts/plot-queue.test.mjs, ../../scripts/file-check-browser.mjs
  */
 import { FILLED, FRAME, GREY_SM, LINK } from "@/components/ui";
-import { memo, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NotAvailable } from "@/components/NotAvailable";
 import { PlotResult } from "@/components/PlotLookup";
 import { SpotResult } from "@/components/SpotResult";
@@ -106,15 +106,16 @@ function Lines({ body }: { body: unknown }) {
   );
 }
 
-/* Memoised: the hidden print copies would otherwise all redraw each time one more row answers (review CR4-9). */
-const Full = memo(function Full({ plot, row }: { plot: unknown; row: Row & { state: "answered" } }) {
+/* The hidden print copies must not all redraw each time one more row answers (review CR4-9): the
+ * React Compiler keeps each copy's result while its row is unchanged (plan 13, task 6). */
+function Full({ plot, row }: { plot: unknown; row: Row & { state: "answered" } }) {
   const request = requestFor(plot) ?? {};
   return "point" in (row.body as object) ? (
     <SpotResult answer={row.body as LookupAnswer} sheetName={nameOf(plot)} />
   ) : (
     <PlotResult answer={row.body as PlotAnswer} place={request} />
   );
-});
+}
 
 export function PlotQueue({ plots, primary = false }: { plots: unknown[]; primary?: boolean }) {
   const [rows, setRows] = useState<(Row | null)[]>([]);

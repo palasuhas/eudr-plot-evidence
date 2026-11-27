@@ -20,7 +20,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 3 | Send only the lines needed | done, not merged into main (on `plan/ai-and-checks`) | The filter against a real model |
 | 4 | Find the failing browser checks | done, not merged into main (on `plan/ai-and-checks`) | The 22 checks needing an account, database or paid AI |
 | 5 | Fix or retire each failing check | done, not merged into main (on `plan/ai-and-checks`) | The map on the live site; Q1, Q2 answered without you |
-| 6 | React Compiler on | blocked by 5 | — |
+| 6 | React Compiler on | blocked: waiting for the owner's approval of the new dependency (built and checked on `task/ai-and-checks/6-react-compiler`, not merged) | Q3, Q4 answered without you |
 | 7 | Review and deliver | blocked by 1 to 6 | — |
 
 ## Progress notes
@@ -230,6 +230,54 @@ this task on the plan ran while the owner was away; the questions it answered it
   reaches it only when this plan merges. The 19 checks that need an account, a preview deployment or
   paid AI were not run, apart from `expand`, `lookup-intake`, `lookup-views` and `panes-motion`, which
   ran on the development database. `plot` spends about four of Copernicus's processing units a run.
+
+### Task 6: React Compiler on
+
+Built and checked 2026-11-27 on `task/ai-and-checks/6-react-compiler`, pushed and **not merged**:
+it adds a dependency, which waits for the owner's approval of it and of its decision entry (Q4).
+Merging that branch into `plan/ai-and-checks` adds it to the plan's pull request.
+
+- **What changed.** `babel-plugin-react-compiler` 1.0.0 is a development dependency, pinned, and
+  `reactCompiler: true` is set in `next.config.ts`, as the installed Next.js docs describe
+  (`node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/reactCompiler.md`).
+  Next.js runs the compiler on browser code only, with default options for React 19. Its entry,
+  "The React Compiler memoises the screens", is drafted in `docs/decisions/code.md` for the owner.
+- **Every component run through the compiler.** `scripts/react-compiler.test.mjs` runs all 141 files
+  in `src/` through it, with Next.js's own copy of Babel, and reads its log: 146 components and hooks
+  compiled, five left out. It fails if the left-out set changes, or if a compiled file still memoises
+  by hand.
+
+| Left out | Why the compiler skips it | Kept |
+| --- | --- | --- |
+| `AccountForm` (sign-in and sign-up) | optional chaining inside a `try`, line 54 | no hand-written memo to keep |
+| `ChangePassword` | a `try` with a `finally`, line 24 | no hand-written memo to keep |
+| `PlotLookup` | an `import()` inside the component, line 247 | its four `useMemo` |
+| `useLookupIntake` | a `try` with no `catch`, line 55 | no hand-written memo to keep |
+| `useWaiting` (`Waiting.tsx`) | a `try` with no `catch`, line 59 | its two `useCallback` |
+
+  Each fix moves an event handler's body out of the component. They were left, not fixed, because
+  they are in sign-in, the password change, the lookup's reading and the waiting timer, and nobody
+  was there to check them by hand (Q3).
+- **Hand-written memos removed** where the compiler compiles the component: `FileCheck`'s list of
+  corrections (`useMemo`), `PlotMap`'s file preview (`useMemo`, now a plain function the compiler
+  keeps per file), `PlotQueue`'s print copy `Full` (`memo`) and `Workspace`'s pane ref
+  (`useCallback`).
+- **Lint.** The installed `eslint-plugin-react-hooks` (7.1.1) compiler rules report nothing, the five
+  skips included: those come from the compiler's "not supported yet" list, which the recommended
+  rules do not turn on. So the check, not lint, holds the skips (the plan's open question 5).
+- **The map is not rebuilt.** A new check, `scripts/map-rebuild-browser.mjs`, counts the map canvases
+  the page builds while the lookup is used. Before the compiler (build `YBJ6v0MaTdke8kgKT4RJF`) and
+  with it (build `h-oiL-PBXkixohNTLaxoi`), the first result builds two and none is built after,
+  through typing, a new radius, Expand, Shrink, Draw on map, the "How to draw" note and a window
+  resize.
+- **Checks.** On the compiled build, all 39 browser checks of task 5's run pass, one at a time in
+  the sealed headless Chrome of `scripts/shoot.mjs`. `npm test` (361 of 361), `npm run lint`, the
+  type check and the production build pass; the build's browser files carry the compiler's output.
+  `npm audit` finds 0 vulnerabilities.
+- **Not verified.** Nobody has used the compiled app by hand. Whether the compiler makes screens
+  faster was not measured; it was checked only to change nothing a check can see. The 19 browser
+  checks that need an account, a preview or paid AI, other than the four run on the development
+  database, did not run on the compiled build.
 
 ## Tasks
 

@@ -64,7 +64,7 @@
  *
  * → ./PlotLookup.tsx, ../lib/basemap.ts, ../proxy.ts
  */
-import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type Ref, type ReactNode } from "react";
+import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type IControl, type TransformStyleFunction } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -93,6 +93,19 @@ export type Drawn = { type: "Polygon"; coordinates: unknown };
 export type BoundaryEditor = { finish: () => void; undo: () => void; clear: () => void };
 
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
+
+/** A pasted or chosen file as the map shows it: the parsed value, and its corners when every one is
+ *  on the map. A corner off the map (swapped longitude and latitude, say) makes MapLibre throw, so
+ *  such a file is not shown; the server's geometry door says what is wrong with it (review CR-1). */
+function previewOf(file: string): { parsed: unknown; corners: [number, number][] } {
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(file);
+  } catch {}
+  const corners = positions(parsed);
+  const onMap = corners.every(([x, y]) => Math.abs(x) <= 180 && Math.abs(y) <= 90);
+  return { parsed, corners: onMap ? corners : [] };
+}
 
 /** Every [longitude, latitude] pair anywhere in a GeoJSON value, for fitting the map to it. */
 function positions(value: unknown): [number, number][] {
@@ -745,17 +758,9 @@ export default function PlotMap({
   }, [actions, layerBox]);
 
   /* A pasted or chosen file shows on the map as it is typed, before anything is sent. */
-  const preview = useMemo(() => {
-    let parsed: unknown = null;
-    try {
-      parsed = JSON.parse(file);
-    } catch {}
-    const corners = positions(parsed);
-    /* A corner off the map (swapped longitude and latitude, say) makes MapLibre throw, so such a
-     * file is not shown; the server's geometry door says what is wrong with it (review CR-1). */
-    const onMap = corners.every(([x, y]) => Math.abs(x) <= 180 && Math.abs(y) <= 90);
-    return { parsed, corners: onMap ? corners : [] };
-  }, [file]);
+  /* Worked out again only when the file changes, so the effect below fits the map only then: the
+   * React Compiler keeps it (plan 13, task 6). */
+  const preview = previewOf(file);
   const fileShown = !file.trim() || preview.corners.length > 0;
 
   useEffect(() => {
