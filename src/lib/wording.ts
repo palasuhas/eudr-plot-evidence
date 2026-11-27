@@ -346,6 +346,9 @@ export const AI_NEEDS_ACCOUNT_SENTENCE = 'The AI needs an account. Please sign i
 export const AI_LIMIT_REACHED = "You have used all of today's AI requests. They start again tomorrow (UTC)."
 export const AI_FAILED = 'The AI could not answer just now. Everything else on this page still stands.'
 export const AI_REFUSED = "The AI's answer broke Deforest Lens's rules for AI text, so it is not shown. You can ask again, or pick another AI model."
+/* An answer the model stopped writing because it ran out of room, which may end mid-sentence, is
+ * never shown as if it were finished (plan 13, task 1). */
+export const AI_CUT_OFF = 'The AI ran out of room before it finished its answer, so it is not shown. You can ask again, or pick another AI model.'
 export const AI_BAD_REQUEST = 'That request could not be read. Please try again from the page.'
 export const EXPLAIN_ERRORS = 'Explain in plain words'
 export const FIND_COLUMNS = 'Find the location columns'

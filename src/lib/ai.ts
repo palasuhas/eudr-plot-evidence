@@ -22,7 +22,7 @@
  *     the AI is asked; signed out, nothing is asked. The plot chat reads that day's count for its
  *     usage ring, which asks nothing and spends none of the 20 (owner, 2026-11-23).
  *   - An answer holding a digit, a number word or a verdict word is refused, and then nothing of it
- *     is shown.
+ *     is shown. So is an answer the model ran out of room to finish, for every job (plan 13).
  *   - The only code that reads the OpenRouter key.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -74,6 +74,7 @@ import {
   mapsDisagree,
   type PlotCategories,
   AI_BAD_REQUEST,
+  AI_CUT_OFF,
   AI_FAILED,
   AI_FOUND_NOTHING,
   aiLabel,
@@ -432,7 +433,8 @@ const JOBS = {
   /* What sets this job apart from the rest. `numbers`: its answer is numbers by design and is never
    * shown as text, so the no-digit rule does not apply and its own `shape` is the whole check.
    * `maxTokens`: room for a plot's worth of corners. `unshaped`: its own sentence for an answer that
-   * fails the check, and `cutOff` for one the model ran out of room to finish (review PR36 L10). */
+   * fails the check, and `cutOff` in place of AI_CUT_OFF for one the model ran out of room to finish
+   * (review PR36 L10; plan 13, task 1). */
   locate: { input: locateInput, messages: locateMessages, shape: (text: string, input: LocateInput) => {
     const pairs = readLocated(text, input)
     return pairs && { pairs }
@@ -476,6 +478,11 @@ export async function aiRoute(request: Request, { post = fetch, count = h => asS
   const extra: Extra = JOBS[job]
   const answered = await ask(JOBS[job].messages(input as never), post, model.id, extra.maxTokens)
   if (!answered) return refuse(502, AI_FAILED)
+  /* Before any other check, so the person is told the answer was cut, not that it broke a rule. */
+  if (answered.cut) {
+    console.error(`ai: ${job} answer from ${model.id} cut off for length`)
+    return refuse(502, extra.cutOff ?? AI_CUT_OFF)
+  }
   const why = extra.numbers ? null : refusal(answered.text)
   if (why) {
     console.error(`ai: ${job} answer from ${model.id} refused (${why})`)
@@ -484,7 +491,7 @@ export async function aiRoute(request: Request, { post = fetch, count = h => asS
   const shaped = JOBS[job].shape(answered.text, input as never)
   if (!shaped) {
     console.error(`ai: ${job} answer from ${model.id} not in the shape asked for`)
-    return refuse(502, (answered.cut && extra.cutOff) || extra.unshaped || AI_REFUSED)
+    return refuse(502, extra.unshaped ?? AI_REFUSED)
   }
   return { status: 200, body: { ...shaped, model: model.id, label: aiLabel(model.name) } }
 }
