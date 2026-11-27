@@ -17,7 +17,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | --- | --- | --- | --- |
 | 1 | Refuse cut-off answers | done, not merged into main (on `plan/ai-and-checks`) | The new sentence on screen |
 | 2 | Settings per model | done, not merged into main (on `plan/ai-and-checks`) | Gemma 4's thinking left at its default |
-| 3 | Send only the lines needed | blocked by 2 | — |
+| 3 | Send only the lines needed | done, not merged into main (on `plan/ai-and-checks`) | The filter against a real model |
 | 4 | Find the failing browser checks | not started | — |
 | 5 | Fix or retire each failing check | blocked by 4 | — |
 | 6 | React Compiler on | blocked by 5 | — |
@@ -101,6 +101,38 @@ Landed 2026-11-27 on `task/ai-and-checks/2-model-settings`, merged into `plan/ai
 - **Not verified.** Gemma 4 can think when asked; it is sent no reasoning setting, so it answers as
   it did in plan 8's trial. Five runs per job is a small sample: a cut answer rarer than about one
   in ten would not show. The Method page does not mention these settings, and was not changed.
+
+### Task 3: Send only the lines needed
+
+Landed 2026-11-27 on `task/ai-and-checks/3-lines-sent`, merged into `plan/ai-and-checks`.
+
+- **What changed.** `locateInput` in `src/lib/ai.ts` now cuts a pasted text down to its lines that
+  hold a digit, a compass word or a coordinate word (`linesToSend`), on the server, before anything
+  is sent. A compass letter (N, S, E, W) counts only as a capital standing alone, so the "s" of
+  "it's" keeps no line; the words north, south, east, west, lat, lon, long, latitude and longitude
+  count in any case. `readLocated` checks the AI's numbers against the lines sent, since that is
+  the text the job holds from then on. A paste with no such line is answered "no coordinates found"
+  (`AI_FOUND_NOTHING`, status 422) without asking the AI or counting one of the day's requests.
+- **The words.** The notice under the lookup box (`AI_WILL_READ`) now says Look up "will send the
+  lines with numbers or directions". The Privacy page and Sources and method say the same, and
+  Sources and method names the test and that a line with a phone number on it is still sent.
+  `code.md`'s decision on the AI pointing at coordinates has a dated "Since plan 13" paragraph. The
+  exception in `AGENTS.md` now reads "may send the lines with numbers or directions from the text a
+  person pasted, and the AI may point at the coordinates in them", the words the owner chose in the
+  question panel (2026-11-27); the rest of it is unchanged.
+- **Checks.** `scripts/ai.test.mjs` sends a paste with a name, an address and a chatty line, each on
+  its own line, beside two coordinate lines and a label: the request holds only the coordinate lines
+  and the label, none of the name or address, and the coordinates are read. A paste with no such
+  line is answered without the AI or a count, beside the same paste with a coordinate line, which
+  is sent and counted. Both failed on the unfixed code and pass on the fixed. `npm test` (358 of
+  358), `npm run lint` and the type check pass.
+- **In the browser.** `lookup-intake-browser` passes on a fresh production build of this branch (on
+  top of plan branch `34abb82e`), with recorded AI answers and a throwaway account on the development
+  database, deleted at the end. It answers `/api/ai` in the browser, so it checks the notice and
+  the steps around it, not the server's line filter; `ai.test.mjs` checks that.
+- **Not verified.** The filter was not tried with a real model: the checks answer with recorded
+  text. A line with a phone or ID number is still sent, and a label in another language on its own
+  line is dropped (the plan's open question 2).
 
 ## Tasks
 

@@ -149,10 +149,10 @@ This project's own defect classes go here as they are found. Name any you know.
   words. → [`foundation.md`](docs/plans/1-foundation/foundation.md#deliberately-not-in-this-plan)
 - Code finds every file error and every map reading. The AI only rewords what code found, and never
   finds, clears or judges anything itself.
-- One exception to the two rules above (owner, 2026-11-21; plan 11, 2026-11-23): on the lookup page,
-  "Look up" may send the text a person pasted, and the AI may point at the coordinates in it. It does
-  so only where code could not read the text, the page says so under the box before Look up is
-  pressed, and nothing is sent until it is. Code keeps a number, its sign and its direction only as
+- One exception to the two rules above (owner, 2026-11-21; plan 11, 2026-11-23; plan 13, 2026-11-27):
+  on the lookup page, "Look up" may send the lines with numbers or directions from the text a person
+  pasted, and the AI may point at the coordinates in them. It does so only where code could not read
+  the text, the page says so under the box before Look up is pressed, and nothing is sent until it is. Code keeps a number, its sign and its direction only as
   written in that text, and the person confirms the coordinates before any map is searched. No other AI job is
   sent a location. → [`code.md`](docs/decisions/code.md#the-ai-may-point-at-coordinates-in-a-persons-own-text)
 - Every AI-written text carries a visible "AI-generated" label.

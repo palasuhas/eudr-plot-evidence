@@ -490,6 +490,41 @@ test('locate sends the pasted text and nothing else, and refuses an empty or ove
   assert.equal((await aiRoute(request(LOCATE), { post, count })).status, 200, 'the same request with a real text is taken')
 })
 
+/* Plan 13, task 3: only the lines that can hold a coordinate leave the server. A name and an address
+ * on lines of their own are not sent; the coordinate lines are, and are read; a compass letter
+ * inside a possessive does not keep its line. */
+const PASTE = [
+  'Hello, this is Maria Gonçalves from Fazenda Boa Vista',
+  'Rua das Flores, Porto Velho',
+  'The farm lies at 9.91 south',
+  'and 63.02 west',
+  "It's a lovely place, see you soon",
+  'Latitude',
+  'N',
+].join('\r\n')
+test('locate sends only the lines that hold a number or a direction, and reads them', async () => {
+  const { post, sent } = recorded(answerOf(NEW_FARM))
+  const reply = await aiRoute(request({ job: 'locate', input: { text: PASTE } }), { post, count: signedIn })
+  assert.equal(reply.status, 200)
+  assert.deepEqual(reply.body.pairs, [[-9.91, -63.02]], 'the coordinate lines are read')
+  assert.equal(sent[0].body.messages[1].content, 'The farm lies at 9.91 south\nand 63.02 west\nLatitude\nN')
+  const wire = JSON.stringify(sent[0].body)
+  for (const left of ['Maria', 'Gonçalves', 'Fazenda', 'Rua das Flores', 'Porto Velho', 'lovely']) assert.ok(!wire.includes(left), `not sent: ${left}`)
+})
+
+test('a paste with no line that can hold a coordinate is answered without asking the AI or counting', async () => {
+  const { AI_FOUND_NOTHING } = wording
+  let counted = 0
+  const count = async () => (counted++, true)
+  const { post, sent } = recorded(answerOf(NEW_FARM))
+  const nothing = await aiRoute(request({ job: 'locate', input: { text: "Hello, it's Maria from the farm\nCall me back" } }), { post, count })
+  assert.equal(nothing.status, 422)
+  assert.equal(nothing.body.error, AI_FOUND_NOTHING)
+  assert.equal(sent.length + counted, 0, 'nothing sent, nothing counted')
+  assert.equal((await aiRoute(request({ job: 'locate', input: { text: 'Hello, it\'s Maria from the farm\nat 9.91 south and 63.02 west' } }), { post, count })).status, 200, 'the same paste with a coordinate line')
+  assert.equal(counted, 1)
+})
+
 // The chat's usage ring reads today's count and the limit for the signed-in person only, beside a
 // signed-out read that is refused (owner, 2026-11-23).
 test('the usage read gives a signed-in person their count and the limit, and refuses a signed-out one', async () => {

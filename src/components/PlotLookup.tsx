@@ -15,7 +15,8 @@
  *   - Coordinates and a file share one compact box. Code reads it as it is typed; only errors
  *     need a message, and an ambiguous coordinate order can be swapped beside Look up.
  *   - Look up reads the box with code first. Only where code finds no coordinates at all, a line
- *     under the box says Look up will send the text to the AI (review of PR #50, H1); the AI then
+ *     under the box says Look up will send its lines with numbers or directions to the AI (review
+ *     of PR #50, H1; plan 13); the AI then
  *     points at the coordinates, after sign-in if needed, with the text kept, and the person checks
  *     them before any map is searched.
  *   - The map is not on the start page. It comes with a result, or with Draw on map.
