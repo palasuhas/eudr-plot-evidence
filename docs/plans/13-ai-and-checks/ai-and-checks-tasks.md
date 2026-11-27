@@ -18,8 +18,8 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 1 | Refuse cut-off answers | done, not merged into main (on `plan/ai-and-checks`) | The new sentence on screen |
 | 2 | Settings per model | done, not merged into main (on `plan/ai-and-checks`) | Gemma 4's thinking left at its default |
 | 3 | Send only the lines needed | done, not merged into main (on `plan/ai-and-checks`) | The filter against a real model |
-| 4 | Find the failing browser checks | not started | — |
-| 5 | Fix or retire each failing check | blocked by 4 | — |
+| 4 | Find the failing browser checks | done, not merged into main (on `plan/ai-and-checks`) | The 22 checks needing an account, database or paid AI |
+| 5 | Fix or retire each failing check | not started; owner's choices made | — |
 | 6 | React Compiler on | blocked by 5 | — |
 | 7 | Review and deliver | blocked by 1 to 6 | — |
 
@@ -133,6 +133,59 @@ Landed 2026-11-27 on `task/ai-and-checks/3-lines-sent`, merged into `plan/ai-and
 - **Not verified.** The filter was not tried with a real model: the checks answer with recorded
   text. A line with a phone or ID number is still sent, and a label in another language on its own
   line is dropped (the plan's open question 2).
+
+### Task 4: Find the failing browser checks
+
+Landed 2026-11-27 on `task/ai-and-checks/4-find-failing`, merged into `plan/ai-and-checks`.
+
+- **The run.** Every browser check that needs no database, account or paid AI, one at a time, on one
+  fresh production build of `main` at `c251ce9` (built 2026-11-27 at 11:36), each in the sealed
+  headless Chrome that `scripts/shoot.mjs` starts and ends. 37 checks ran: 22 passed, 15 failed.
+  No port was busy and no environment fault stopped a check. Run by a subagent of this session; its
+  verdicts were spot-checked against the code (the toolbar selector, the satellite button's name,
+  the radius buttons) and the map fault against OpenFreeMap itself.
+- **One fault in the app explains five failures.** OpenFreeMap's style now names its street map
+  `backup_planet`; the basemap pass-through (`src/lib/basemap.ts`) allows only `planet`, so the
+  app's server refuses it. A person sees a background map with no streets or place names, and the
+  map's credit box is empty, so OpenStreetMap, OpenMapTiles and OpenFreeMap are not credited.
+
+| Check | Result | Failing step | Likely cause | Kind | Owner's choice |
+| --- | --- | --- | --- | --- | --- |
+| credit | fail | the credit is not open a second after the map shows (same on a rerun) | the credit is empty: map fault | app fault | fix the app here |
+| map | fail | no vector tile was requested | map fault | app fault | fix the app here |
+| map-controls | fail | the credit's i is far from the corner (same on a rerun) | the empty credit hides its i | app fault | fix the app here |
+| rail-return | fail | the page logged a 404 for `/api/basemap/backup_planet` | map fault | app fault | fix the app here |
+| spot-map | fail | the deepest tile after the answer is zoom 0 | no street-map tile is fetched | app fault | fix the app here |
+| lookup-head | fail | no drawing toolbar in `.area-strip` | plan 11 moved the toolbar into the map | stale | update |
+| lookup-views | fail | no drawing toolbar on the start page | since plan 11 it shows only under Draw on map | stale | update |
+| plot-pane | fail | the results and drawing tools are not together | the old selector; plan 12 moved the tools | stale | update |
+| finish-place | fail | at 390 the corner count is not above the map | plan 11 moved the count into "How to draw" | stale | update |
+| plot | fail | no button holding "satellite" | plan 12 named it "Satellite pictures" | stale | update |
+| panes-motion | fail | no closed chat to open | plan 12: the chat waits for a summary, which needs sign-in | stale | update, signing in on the development database |
+| forest-baseline | fail | the layer's box is not clickable beside the results (same on a rerun) | plan 11: the box folds itself after a few seconds; read from the code, not tested | stale | update |
+| result-text | fail | the result's words changed | plan 12 dropped a repeated sentence and moved the heading; every figure matches | stale | save its copy again |
+| shell | fail | the map's Undo, Clear and How to draw are 38 by 36 under touch, not square | plan 12 sized them a choice's size plus 2 pixels | app against the convention | the app meets 36 square |
+| touch-size | fail | the radius plus and minus buttons are 26 by 28 at 390 | added in PR #47, after the check last changed | app against the convention | the app meets 36 tall |
+| palettes, lookup-box, pane-shots and 19 more | pass | | | | |
+
+- **Passed:** palettes, lookup-box (the card shadow in light mode), pane-shots (the heading box,
+  112 by 22, shows "Plot evidence"), circle, country, csp, drawing-tools, evidence-sheet, file-check,
+  font, guide, icon-align, landing-fold, lookup, lookup-polish, lookup-start, motion, outline, phone,
+  plot-file, plot-queue and responsive. The three named as failing before this plan now pass.
+- **Not run, 22.** Database or account: account, chat-button, delete-account-check, expand (its
+  drawing-tools step uses the stale toolbar selector, `expand-browser.mjs:159-162`, so it will fail
+  the same way; the owner chose to update it with the six), focus-ring, interface, lookup-intake
+  (run for task 3 on its branch, and passed), result-actions, result-file-check, save-dialog,
+  saved-plots-browser, saved-plots-check, settings-layout, sign-in-browser, sign-in-check,
+  sign-out-back and splitters. An account and a preview deployment: intake-preview. A database read:
+  setup-check. Paid AI and an account: ai-browser, preview-browser and `lookup-views --live`.
+- **The owner's choices** (question panel, 2026-11-27): fix the map fault inside this plan, in task
+  5, rather than as a separate pull request to `main`; update all nine stale checks; and bring the
+  app's touch sizes up to the convention rather than loosen the checks.
+- **Not verified.** Whether the live site has the empty map: a plain request to
+  `deforestlens.eu/api/basemap/...` was turned away by its bot protection (429). Only credit,
+  forest-baseline and map-controls were rerun to rule out a flaky failure. The steps after each
+  failing one did not run.
 
 ## Tasks
 
