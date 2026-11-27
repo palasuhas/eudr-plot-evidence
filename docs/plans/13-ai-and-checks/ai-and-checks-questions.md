@@ -44,3 +44,85 @@ Nothing in `src/` says "summed up in words" any more.
 
 **Taken:** 1. It updates the check to the app as it is, adds nothing past the plan, and is undone
 by reverting the task 5 branch. Option 2 is a possible later check.
+
+## Q3. Fix the five components the compiler leaves out, or leave them? (task 6)
+
+**The question.** The React Compiler compiles every component and hook in `src/` but five, each for
+a code shape it cannot handle yet: `AccountForm` (sign-in and sign-up; optional chaining inside a
+`try`), `ChangePassword` (a `try` with a `finally`), `PlotLookup` (an `import()` inside the
+component), `useLookupIntake` (the lookup's text reading; a `try` with no `catch`) and `useWaiting` in
+`Waiting.tsx` (a `try` with no `catch`). Each fix moves an event handler's body out of the component.
+The plan says to fix a skip when the fix is small.
+
+**Options.**
+
+1. **Leave all five, each named with its reason (Recommended).** They run exactly as they do today,
+   keep their hand-written memos, and `react-compiler.test.mjs` names them, so a sixth skip fails.
+2. **Fix all five now.** Small edits each, but in sign-in, the password change, the lookup's reading
+   and the waiting timer, with nobody to check them by hand.
+
+**Taken:** 1. With the owner away, changing how sign-in and the password change run is not a choice
+that can be safely made without them; leaving them changes nothing for a person, and each fix is a
+small follow-up.
+
+## Q4. Merge task 6 into the plan branch? (task 6)
+
+**The question.** Task 6 adds a dependency, `babel-plugin-react-compiler`, and a decision entry for
+it in `code.md`. The project's rules say a new dependency needs a decision entry, and an unattended
+run does not add a dependency or write a decision for the owner.
+
+**Options.**
+
+1. **Build it on its own branch, push it, and leave it unmerged (Recommended).** Every check runs on
+   it, so it is ready to merge once the owner approves the dependency and the entry's words.
+2. **Merge it.** The plan branch and its pull request would carry a dependency nobody approved.
+3. **Skip it.** Nothing to review on the owner's return.
+
+**Taken:** 1, so task 6 is *blocked: waiting for the owner*, its branch
+`task/ai-and-checks/6-react-compiler` pushed and unmerged, and task 7's pull request covers tasks 1 to
+5. Merging the branch into `plan/ai-and-checks` adds it to that pull request.
+
+## Q5. Should the page check the lines before offering the AI? (task 7, P13-D6)
+
+**The question.** For a paste with no number, direction or coordinate word, the server now sends
+nothing and answers "no coordinates found". The page does not know that in advance: it still shows
+the line saying Look up will send the text, and asks a signed-out person to sign in first.
+
+**Options.**
+
+1. **Leave the page as it is (Recommended).** The plan put the filter on the server; nothing is sent
+   either way. The person is told plainly once the answer comes back.
+2. **Run the same line test in the page.** It would skip the notice and the sign-in for such a paste,
+   but moves code the server relies on into a shared file the browser loads, past what the plan asked.
+
+**Taken:** 1. It does what the plan says and no more; option 2 is a small follow-up if wanted.
+
+## Q6. Keep three hand-written memos the compiler now holds? (task 7, P13-D3, P13-D5)
+
+**The question.** The diff review warned that three of the memos task 6 removed did more than save
+time: `PlotMap`'s file preview feeds an effect that fits the map to the file, `Workspace`'s pane ref
+is a ref callback, and `PlotQueue`'s `Full` kept the hidden print copies from redrawing (review
+CR4-9). The compiler compiles all three components and keeps the values steady, and every browser
+check passes, but no check watches the map's camera or the print copies' redraws. The plan says each
+memo in a compiled component goes.
+
+**Options.**
+
+1. **As the plan says: removed (Recommended for this run).** Task 6 stays on its branch, unmerged,
+   so the owner decides before anything ships.
+2. **Keep the three, and let the compiler check name them as kept on purpose.** Safer if the compiler
+   ever changes how it keeps them, at the cost of two ways of doing one job.
+
+**Taken:** 1, because it is what the plan's text asks and task 6 waits for the owner anyway. The
+reviewer recommends 2; it is the owner's call before merging task 6.
+
+## Q7. What is left open after the reviews? (task 7)
+
+**The question.** The reviews raised points that are real but past this plan, or the owner's.
+
+**Taken, each left as it is and listed here:** the notice under the lookup box does not say that a
+line with a single capital letter or the words "long", "east" or "west" is sent too (P13-S2; the
+plan names these words, and the notice's wording is the owner's); the live site's safety headers
+need one look in a browser after the merge (P13-V1); the preview bypass secret is not in the leak
+check, which predates this plan (P13-V2); and three tidy-ups, an unread `checked` date on each model,
+a one-job `nothingToSend` hook and two browser checks that copy a sign-in helper (P13-D10 to D12).
