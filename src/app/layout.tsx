@@ -110,7 +110,7 @@ export default async function RootLayout({ children, modal }: LayoutProps<"/">) 
         {/* Hidden until focused: the first Tab stop takes a keyboard past the rail (task 20, W20-3). */}
         <a
           href="#main"
-          className="sr-only rounded-control bg-canvas px-3 py-2 text-13 text-ink shadow-float focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+          className="sr-only rounded-control bg-canvas text-13 text-ink shadow-float focus:not-sr-only focus:px-3 focus:py-2 focus:fixed focus:top-2 focus:left-2 focus:z-50"
         >
           {SKIP_TO_PAGE}
         </a>

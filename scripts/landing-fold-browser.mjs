@@ -9,9 +9,11 @@
  *
  *   - Serves the production build and opens it in a sealed headless Chrome (./shoot.mjs).
  *   - At each desktop size, fails if the bottom of the three steps falls below the window.
+ *   - At every size, fails if the two equal buttons differ in width, if the footer does not line
+ *     up with the page above it, or if the page scrolls sideways.
  *   - Takes a screenshot at every size, phones and tablets too, and prints each section's box, so
- *     a phone or tablet layout can be compared before and after a change. Those sizes are for
- *     comparison only: nothing fails on them.
+ *     a phone or tablet layout can be compared before and after a change. The steps may fall below
+ *     the window at those sizes.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -28,11 +30,18 @@ import { withServer, withChrome } from './shoot.mjs'
 const PORTS = { server: 3184, chrome: 9384 }
 const [SHOTS = 'shots', PREFIX = 'landing'] = process.argv.slice(2)
 const DESKTOP = [[1280, 600], [1366, 657], [1280, 720], [1280, 800], [1366, 768], [1440, 709], [1440, 900], [1536, 864], [1920, 1080], [2560, 1440]]
-const OTHER = [[390, 844], [768, 1024], [820, 1180], [1024, 768]]
+const OTHER = [[320, 640], [390, 844], [768, 1024], [820, 1180], [1024, 768]]
 
 const MEASURE = `JSON.stringify((() => {
   const box = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round) }
-  return { bar: box('header'), hero: box('main section'), image: box('main figure img'), how: box('#how'), h1: getComputedStyle(document.querySelector('h1')).fontSize, scrollX: document.documentElement.scrollWidth - innerWidth }
+  const left = (element) => element.getBoundingClientRect().left
+  const buttons = ['/lookup', '/check'].map((href) => document.querySelector('main a[href="' + href + '"]').getBoundingClientRect().width)
+  /* The footer's logo and its last line, each measured from the page's own left edge. */
+  const footer = [document.querySelector('footer a'), [...document.querySelectorAll('footer p')].at(-1)].map((element) => Math.round(left(element) - left(document.querySelector('#how'))))
+  /* The app's own pane scrolls, not the document, so sideways scroll is read from both. */
+  const pane = document.querySelector('[data-pane]')
+  const scrollX = Math.max(document.documentElement.scrollWidth - innerWidth, pane.scrollWidth - pane.clientWidth)
+  return { bar: box('header'), hero: box('main section'), image: box('main figure img'), how: box('#how'), h1: getComputedStyle(document.querySelector('h1')).fontSize, buttons, footer, scrollX }
 })())`
 
 let failures = 0
@@ -46,7 +55,14 @@ await withServer(async (base) => {
       const bottom = m.how[1] + m.how[3]
       const desktop = DESKTOP.some(([w, h]) => w === width && h === height)
       const fits = bottom <= height
-      if (desktop && !fits) failures++
+      const faults = [
+        desktop && !fits && 'the steps are cut off',
+        Math.abs(m.buttons[0] - m.buttons[1]) > 1 && 'the two buttons differ in width',
+        m.footer.some((gap) => Math.abs(gap) > 1) && 'the footer is off the page’s left edge',
+        m.scrollX > 0 && 'the page scrolls sideways',
+      ].filter(Boolean)
+      failures += faults.length
+      if (faults.length) console.log(`${width}x${height} FAILED: ${faults.join('; ')}`)
       console.log(`${width}x${height}`, desktop ? (fits ? 'fits' : `CUT OFF by ${bottom - height}px`) : 'not desktop', JSON.stringify(m))
       await page.shot(`${SHOTS}/${PREFIX}-${width}x${height}.png`)
     }

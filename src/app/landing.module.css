@@ -13,7 +13,7 @@
   background: var(--color-canvas);
   color: var(--color-ink);
 }
-.headerInner, .content, .footerInner {
+.headerInner, .content, .footerInner, .creditInner {
   width: min(91%, 90rem);
   margin-inline: auto;
 }
@@ -34,12 +34,10 @@
   justify-content: space-between;
   padding-right: 6.5rem;
 }
-.bar nav, .actions {
+.bar nav {
   display: flex;
   align-items: center;
   gap: 1.6rem;
-}
-.bar nav {
   font-size: .95rem;
   font-weight: 600;
 }
@@ -65,7 +63,10 @@
   line-height: 1.6;
 }
 .hero p { max-width: 32ch; font-size: clamp(1.05rem, 1.7vw, 1.7rem); margin-block: 1.4rem 1.8rem; line-height: 1.45; }
-.actions { flex-wrap: wrap; }
+/* The two buttons are equal, so they share one width, set by the wider one. They sit in a row only
+ * where both fit at their largest: 2 × 261px and the gap. */
+.actions { display: grid; width: max-content; max-width: 100%; gap: 1.6rem; }
+@container (width >= 34.25rem) { .actions { grid-template-columns: 1fr 1fr; } }
 .actions > a { min-height: 3.3rem; padding-inline: 1.6rem; gap: 1rem; font-size: clamp(1rem, 1.4vw, 1.4rem); }
 .figure { margin: 0; }
 .landscape {
@@ -105,10 +106,10 @@
 .sources p, .footer p { color: var(--color-body); line-height: 1.6; }
 .sources p { margin: .8rem 0 1.25rem; max-width: 34ch; }
 .sources a { color: var(--color-accent); text-decoration: underline; text-underline-offset: .22em; }
-.sources li { display: flex; align-items: center; gap: .5rem; padding-block: .3rem; font-weight: 600; }
-.sources li [popover] { font-weight: 400; }
+.sources li + li { margin-top: 1.25rem; }
+.sources h3 { font-weight: 600; }
+.sources li p { margin: .2rem 0 0; max-width: 52ch; }
 .footer { background: var(--color-rail); border-top:1px solid var(--color-line); }
-.footerInner, .creditInner { width:min(100%,75rem); margin-inline:auto; padding-inline:clamp(1.5rem,3vw,2.5rem); }
 .footerInner { display:grid; grid-template-columns:2fr 1fr 1fr; gap:2.5rem; padding-block:3rem; }
 .footerInner > div, .footer nav { display:flex; align-items:flex-start; flex-direction:column; gap:.65rem; }
 .footerInner .logo { min-height:2rem; }
@@ -139,7 +140,7 @@
 @media (max-width: 25rem) {
   .hero h1 { font-size:clamp(2.45rem, 11.8vw, 3rem); }
   .hero p { font-size:1rem; }
-  .headerInner, .content { width:calc(100% - 2rem); }
+  .headerInner, .content, .footerInner, .creditInner { width:calc(100% - 2rem); }
   .bar nav { width:100%; gap:.75rem; justify-content:space-between; }
   .figure figcaption { flex-wrap:wrap; gap:.2rem .75rem; }
 }
