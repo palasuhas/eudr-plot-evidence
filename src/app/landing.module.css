@@ -63,11 +63,20 @@
   line-height: 1.6;
 }
 .hero p { max-width: 32ch; font-size: clamp(1.05rem, 1.7vw, 1.7rem); margin-block: 1.4rem 1.8rem; line-height: 1.45; }
-/* The two buttons are equal, so they share one width, set by the wider one. They sit in a row only
- * where both fit at their largest: 2 × 261px and the gap. */
-.actions { display: grid; width: max-content; max-width: 100%; gap: 1.6rem; }
-@container (width >= 34.25rem) { .actions { grid-template-columns: 1fr 1fr; } }
-.actions > a { min-height: 3.3rem; padding-inline: 1.6rem; gap: 1rem; font-size: clamp(1rem, 1.4vw, 1.4rem); }
+/* The two buttons are equal: each is --button wide, the room the longer label needs (4.2rem of
+ * padding, gap and arrow, and 8.65em of words). In a row the gap between them shrinks from 1.6rem to
+ * .5rem before they stack, since a stack is taller and can push the steps off a short window. A
+ * longer label needs a larger number; landing-fold-browser.mjs fails if the two differ. */
+.actions {
+  --button: calc(4.2rem + 8.65em);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.6rem .5rem;
+  max-width: calc(2 * var(--button) + 1.6rem);
+  font-size: clamp(1rem, 1.4vw, 1.4rem);
+}
+.actions > a { min-width: min(100%, var(--button)); min-height: 3.3rem; padding-inline: 1.6rem; gap: 1rem; font-size: inherit; }
 .figure { margin: 0; }
 .landscape {
   display: block;
