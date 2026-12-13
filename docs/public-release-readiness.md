@@ -1,20 +1,20 @@
-# Public repository readiness — updated 25 November 2026
+# Public repository readiness — updated 14 December 2026
 
 **Purpose.** Decide whether this repository can be published without exposing material the owner
 did not intend to share, and record the security fixes that need review before deployment.
 
 **Summary.**
 
-- **Not ready to republish.** The owner made `palasuhas/eudr-plot-evidence` private during cleanup.
+- **Not ready to republish yet; the owner wants it public (2026-12-14).** The owner made `palasuhas/eudr-plot-evidence` private during cleanup.
   The submission repository `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1` is also private and
   was not changed or synced.
 - The first approved cleanup completed on 2026-11-24 across 70 branches, with a verified fresh clone.
   A second review found the remaining course brief and personal career notes. Their additional
-  cleanup replaced GitHub history on 2026-11-26; GitHub's cached commits and the refs of PRs 1 to 66
-  are still a separate gate, with GitHub Support.
+  cleanup replaced GitHub history on 2026-11-26. GitHub Support deleted PRs 1 to 62 and cleared the
+  cache on 2026-11-27; PRs 63 to 66 still point at pre-rewrite commits (follow-up ticket #5146052).
 - Shipment storage limits now cover every content write. Map and picture reads have deadlines and
   response-size limits. The development dependency update removes the reported minimatch advisory.
-- The existing GitHub Support request remains separate and pending. The local conversation archive
+- The GitHub Support request for PRs 63 to 66 is pending. The local conversation archive
   was not opened, changed, deleted or pushed by this work.
 
 ## Findings and disposition
@@ -115,8 +115,9 @@ The owner chose and approved the first history rewrite on 2026-11-24; it complet
    agent skills still in history (see the revised proposal's table).
 3. Wait for GitHub to confirm the Support cleanup. On 2026-11-26 the owner asked Support (ticket
    #5053198) to delete pull requests 1 to 66, which still point at pre-rewrite commits, and clear
-   the cache. Do not repeat it or publish the local archive in any clone, mirror, new repository or
-   history rewrite.
+   the cache. Support deleted 1 to 62 and cleared the cache on 2026-11-27. Pull requests 63 to 66
+   were missed; follow-up ticket #5146052 (2026-12-14) asks for them. Do not repeat it or publish
+   the local archive in any clone, mirror, new repository or history rewrite.
 4. Decide whether to retain admin bypass. Without it, every agent uses a branch and PR, waits for
    tests/type check/lint/build, fixes failures, and merges only after success. Documentation follows
    the same route. No agent needs an admin bypass for ordinary development.
@@ -126,7 +127,10 @@ The owner chose and approved the first history rewrite on 2026-11-24; it complet
    visibility change. Read settings back; do not assume they survived the transition. Obtain the
    owner's explicit instruction before making any repository public.
 7. Check with Turing College, and have them confirm in writing whether this repository is to be
-   kept private (owner, 2026-11-26). It stays private until that answer is in writing.
+   kept private (owner, 2026-11-26). It stays private until that answer is in writing. On
+   2026-12-14 the owner said they want the repository public and confirmed that the Turing
+   College submission repository is private; whether this written answer is still needed was not
+   said.
 
 ## References
 
