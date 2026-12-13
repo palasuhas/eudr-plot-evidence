@@ -251,7 +251,10 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
             ))}
           </div>
         </fieldset>
-        {start && <p id="lookup-input-help" className={styles.help}>{WAYS.find(([value]) => value === way)![4]} <span className={styles.exampleHelp}>{TAB_TO_TRY}</span></p>}
+        {/* Wider than the way switch and narrower than the card under it, so it reads as the card's
+          * caption rather than a line across the page; balanced over its lines (owner, 2026-11-23,
+          * plan 12, P12-1). */}
+        {start && <p id="lookup-input-help" className="[grid-area:help] max-w-[calc(32rem+2*var(--inset))] justify-self-center px-6 pt-4 pb-3 text-center text-13 leading-[1.5] text-balance text-body max-md:px-3">{WAYS.find(([value]) => value === way)![4]} <span className="whitespace-normal pointer-coarse:hidden">{TAB_TO_TRY}</span></p>}
         {/* Holds the status line's height, so a refusal appearing moves nothing below it. */}
         <div aria-hidden="true" className={`area-status ${styles.statusSpace}`} />
         {children}
@@ -359,7 +362,7 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
       className={`area-pane ${styles.resultPane}`}
     >
       {!expanded && (
-        <Splitter label="Map and results width" reverse value={paneWidth} {...widthLimits} onValue={setPreferredWidth} onReset={() => setPreferredWidth(null)} className={styles.widthSplitter} />
+        <Splitter label="Map and results width" reverse value={paneWidth} {...widthLimits} onValue={setPreferredWidth} onReset={() => setPreferredWidth(null)} className="absolute inset-y-0 -left-[11px]" />
       )}
       {/* The result is one card and the chat, opened, a card of its own under it in the same
         * column (owner, 2026-11-23, review R42), so the two read as separate. */}
@@ -373,7 +376,7 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
         </>}>{children}</PaneBody>
       </div>
       {splitHeight && (
-        <Splitter label="Results and chat height" axis="y" value={resultHeight} {...heightLimits} onValue={setPreferredHeight} onReset={() => setPreferredHeight(null)} className={styles.heightSplitter} />
+        <Splitter label="Results and chat height" axis="y" value={resultHeight} {...heightLimits} onValue={setPreferredHeight} onReset={() => setPreferredHeight(null)} className="-my-3" />
       )}
       {beside && <div ref={beside} data-pane-beside className="contents" />}
     </aside>

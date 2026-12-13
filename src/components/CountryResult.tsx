@@ -58,7 +58,9 @@ export function CountryResult({ answer }: { answer: CountryAnswer }) {
     <section data-country className={`${TILES} ${styles.countryResult}`}>
       {/* The country's name, then its one figure in a box, as a plot's result leads: the loss
         * since 2021 large, the label naming its map as the caption (owner, 2026-11-21). */}
-      <div className={styles.countryHead}>
+      {/* The country's name as the page's title, its figure box under it (owner, 2026-11-21: every
+        * title at one spot, a country's page leads with one figure box). */}
+      <div data-country-head className="flex flex-col items-start gap-2 pb-2">
         <h1>{answer.country.name}</h1>
         <div data-country-figure className={styles.kpi}>
           {/* With no figure the caption alone says so: "Not available" twice read as an echo. */}
@@ -79,7 +81,7 @@ export function CountryResult({ answer }: { answer: CountryAnswer }) {
         <Source kind="eu" name={answer.sources.eu.name} link={answer.sources.eu.link} detail={answer.sources.eu.date}>Read from the Official Journal.</Source>
       </div>
 
-      <div className={styles.tables}>
+      <div className="grid gap-4 lg:grid-cols-2 [&_h3]:text-17 [&_h3]:font-semibold [&_h3]:text-ink">
         <div data-table="tmf" className={TILE}>
           <h3 className={TILE_TITLE}><TreeIcon />Tropical moist forest</h3>
           <p className="text-13">{TMF_COUNTRY_WORDS}</p>

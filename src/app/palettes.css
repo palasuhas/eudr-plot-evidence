@@ -58,7 +58,7 @@
     /* The lookup result's headline figures sit on the logo's rose-to-sage wash. It carries no
      * meaning, and is its own pair so "chosen" keeps the stronger knob wash above (plan 14, DS-Q5).
      * The other three palettes keep Paper and moss's, as before; each may set its own.
-     * LookupWorkspace.module.css still types the same values until plan 14's task 9. */
+     * ../components/LookupWorkspace.module.css draws the figure boxes with them (plan 14, task 9). */
     --figure-wash-from: light-dark(#ead8dc, #45373d);
     --figure-wash-to: light-dark(#d7e6dd, #2b3c33);
     /* The map legend's swatch for "JRC forest cover · 2020": the green that map draws with, so

@@ -128,13 +128,14 @@ test("on a copy of the code, a listed stray brought onto the scale is reported a
   const copy = mkdtempSync(join(tmpdir(), "design-scale-"));
   try {
     cpSync(join(ROOT, "src"), join(copy, "src"), { recursive: true });
-    // The lookup's file is folded last (plan 14, task 9), so its strays stay listed longest.
-    const file = join(copy, "src/components/LookupWorkspace.module.css");
+    // The loading line's gap is listed twice; one of them brought onto the scale must be noticed.
+    // (The lookup's file was the example until plan 14's task 9 emptied its entry.)
+    const file = join(copy, "src/components/Loading.tsx");
     const before = readFileSync(file, "utf8");
-    assert.equal(STRAYS["src/components/LookupWorkspace.module.css"]?.space?.[".45rem"], 2, "the example stray is no longer listed twice; pick another");
-    writeFileSync(file, before.replace(".drawFoot button { display: inline-flex; align-items: center; gap: .45rem; }", ".drawFoot button { display: inline-flex; align-items: center; gap: .5rem; }"));
+    assert.equal(STRAYS["src/components/Loading.tsx"]?.space?.["gap-2.5"], 2, "the example stray is no longer listed twice; pick another");
+    writeFileSync(file, before.replace('className="inline-flex animate-rise items-center gap-2.5"', 'className="inline-flex animate-rise items-center gap-2"'));
     assert.deepEqual(problems(copy, STRAYS), [
-      "fixed, so take it off design-scale-strays.json: src/components/LookupWorkspace.module.css space .45rem (2 listed, 1 left)",
+      "fixed, so take it off design-scale-strays.json: src/components/Loading.tsx space gap-2.5 (2 listed, 1 left)",
     ]);
   } finally {
     rmSync(copy, { recursive: true, force: true });

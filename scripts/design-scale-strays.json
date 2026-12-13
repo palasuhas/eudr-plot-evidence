@@ -35,60 +35,6 @@
       "gap-2.5": 2
     }
   },
-  "src/components/LookupWorkspace.module.css": {
-    "color": {
-      "#2b3c33": 1,
-      "#45373d": 1,
-      "#d7e6dd": 1,
-      "#ead8dc": 1
-    },
-    "radius": {
-      "1.1rem": 1,
-      "16px": 1,
-      "7px": 1,
-      "9px": 2
-    },
-    "shadow": {
-      "inset 0 0 0 1px var(--color-line)": 1
-    },
-    "space": {
-      "-.35rem": 1,
-      "-11px": 1,
-      ".15rem": 1,
-      ".35rem": 3,
-      ".3rem": 5,
-      ".45rem": 2,
-      ".4rem": 7,
-      ".55rem": 2,
-      ".65rem": 6,
-      ".6rem": 4,
-      ".7rem": 5,
-      ".85rem": 2,
-      ".8rem": 3,
-      ".9rem": 5,
-      "10px": 1,
-      "1px": 1,
-      "2.3rem": 1,
-      "4.5rem": 1,
-      "clamp(.95rem, 1.4vw, 1.35rem)": 1,
-      "clamp(1.25rem, 2vw, 2rem)": 1,
-      "clamp(1.5rem, 24vh, 16rem)": 1,
-      "var(--inset)": 8,
-      "var(--map-inset)": 9,
-      "var(--status-pad)": 1
-    },
-    "text": {
-      ".8125rem": 2,
-      "1.55rem": 2,
-      "1.75rem": 1,
-      "clamp(1.75rem, 2.3vw, 2.15rem)": 1,
-      "clamp(1.75rem, 3.2vw, 2.6rem)": 1
-    },
-    "weight": {
-      "650": 4,
-      "750": 2
-    }
-  },
   "src/components/Rail.tsx": {
     "space": {
       "gap-2.5": 1,
