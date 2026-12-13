@@ -367,7 +367,7 @@ Run in a session of its own at the owner's word ("review the pr in a new session
 deploy"), on the whole pull request: a diff review, `/code-review`, the Next.js data-security scan
 and the Vercel deployment scan, ids `PR68-`. Nothing was Critical or High; the Vercel scan found
 nothing. The owner answered the four decisions in the question panel; every fix is on
-`plan/ai-and-checks` before the merge.
+`plan/ai-and-checks` before the merge, and the fixes had a fresh read of their own (ids `PR68F-`).
 
 | Finding | What was wrong | What happened |
 | --- | --- | --- |
@@ -379,15 +379,19 @@ nothing. The owner answered the four decisions in the question panel; every fix 
 | The motion check dropped a step without a reason (PR68-6) | The chat's button rising back went from `panes-motion-browser` | Fixed: the header says plan 12 removed that button |
 | The memo guard missed `useMemo<Type>(` (PR68-7) | Its pattern needed a bracket right after the name | Fixed |
 | The motion check started its server before the database guard (PR68-8) | The stand-in sign-in secret came after the server started | Fixed: the guard runs first, as in the sibling checks |
+| Checking the whole paste read "E-Mail" or "N/A" as a direction (PR68F-1, PR68F-2: a fresh read of the fixes) | After PR68-1, a line after a number starting "E-Mail:" counted as "E", which the AI was never sent, so a good answer was refused | Fixed: one definition of a lone compass letter, `LONE_COMPASS` in `read-place.ts`, for the line filter and the check; a lone lowercase letter is now sent as well as read |
+| The page change had no browser check (PR68F-3) | Nothing showed the plain message for prose with no coordinate line | Fixed: `lookup-intake-browser` checks it, beside the sentence that shows the AI line |
+| "Long" alone on a line is dropped (PR68F-4) | A "Long" label on its own line above its number is not sent | Left: the owner chose "only before a colon or a number"; the person confirms and can Swap |
+| The memo guard missed nested type arguments (PR68F-5) | `useMemo<Map<K, V>>(` was not counted | Fixed |
 
 - **Checked, no action:** the headers in `next.config.ts` are unchanged; the compiler package is
   pinned, a dev dependency, from the npm registry with a matching hash; no secret is in the diff;
   the map relay admits only the two planet names; the reworked components behave the same; the
   `.finally` workaround written twice is two lines and stays.
-- **Checks after the fixes:** `npm test` (364 of 365, the one left needs a build and passed after
-  it), lint, the type check and the build.
-- **Not verified:** the four behaviour fixes in a browser; any paid AI call; sign-in and the
-  password change by hand.
+- **Checks after the fixes:** `npm test` (366 of 366, on a fresh build), lint, the type check,
+  the build, and `lookup-intake-browser` with its new case.
+- **Not verified:** the line filter and the answer check against a real model (recorded answers
+  only); any paid AI call; sign-in and the password change by hand.
 
 ## Tasks
 
