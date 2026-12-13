@@ -143,17 +143,27 @@ day, after `main` was merged into the plan branch.
   and [its end](pictures/task-3-reference-dark-390-end.webp). The phone pictures are in two parts
   because Chrome takes no picture taller than about 16,000 pixels.
 - **Checks,** on this branch: `npm test`, 383 of 383 passing, none skipped; lint; the type check; a
-  production build.
+  production build. After the shadow fix below: 385 of 385, lint, the type check and a fresh build.
+
+**Found and fixed, with the owner's yes** (2026-12-13, on `task/design-system/3-dark-shadows`):
+the shadow classes ignored dark mode. Tailwind writes a shadow's value into its class when it builds
+it, so the 16 places that use `shadow-card` or `shadow-float` (the map's note, buttons and menus,
+the confirm and save dialogs, the file menu, the phone sidebar and result sheet, the main button,
+the chosen option, the skip link) kept the light shadow in dark mode, where the card shadow should
+be off and the float shadow deeper (owner, 2026-11-21). The theme now names each shadow as
+`var(--shadow-card-value)` and `var(--shadow-float-value)`, set in `:root` and changed by both dark
+blocks, and Tailwind keeps a `var()` as it is. No class name changed. `scripts/shadows.test.mjs`
+asks Tailwind's own compiler what it builds for both classes, and fails on a shadow typed straight
+into the theme, beside the real lines passing; it also holds both dark blocks to the values.
+`contrast.test.mjs` now reads the light theme from both the theme and the plain `:root` block. On a
+fresh build, `design-page-browser.mjs` saw the card class draw no shadow in dark mode and the float
+class take the deeper one; the phone menu measured `rgba(46, 30, 34, 0.12)` and `0.26` before and
+`rgba(0, 0, 0, 0.55)` and `0.75` after ([before and after](pictures/task-3-dark-shadow-menu-before-after.webp)).
+The task's pictures above were retaken after the fix. Not seen: a map's controls in dark mode, which
+need a lookup with the data keys this worktree lacks.
 
 **Found, not fixed** (outside this task):
 
-- **The shadow classes ignore dark mode.** Tailwind writes the light-mode shadow straight into
-  `shadow-card` and `shadow-float` when it builds them, so the 16 places that use those class names
-  (the map's note, buttons and menus, the confirm and save dialogs, the file menu, the phone
-  sidebar and result sheet, the main button, the chosen option, the skip link) keep the light shadow in dark mode. The card shadow should be off
-  there, and the float shadow deeper (owner, 2026-11-21). `shadow-(--shadow-card)`, as `ui.ts`'s
-  `CARD_EDGE` and `PANE` write it, follows the theme. The reference page shows the classes as they
-  are, so its dark picture shows the fault.
 - **Four shared looks are used by no screen:** `STATUS`, `FACTS`, `FACT_LABEL` and `STEPS`.
   `FACTS`'s own note says three columns while its grid has two; the page draws it with the icon
   inside the label.

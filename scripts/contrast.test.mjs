@@ -40,6 +40,9 @@ const STYLESHEET = "../src/app/globals.css";
  *  the light block, and the dark theme written twice — once under the media query and once
  *  under the attribute selector the theme toggle sets. */
 const LIGHT_BLOCK = "@theme";
+/** The plain root block after it, which holds the light values no class is built from: the
+ *  motion lengths and, since plan 14's task 3, the shadows' values (`--shadow-card-value`). */
+const LIGHT_ROOT_BLOCK = "\n:root {";
 const DARK_MEDIA_BLOCK = "@media (prefers-color-scheme: dark)";
 const DARK_ATTR_BLOCK = ':root[data-theme="dark"]';
 
@@ -79,7 +82,7 @@ const declarations = (text) =>
     [...text.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)].map(([, k, v]) => [k, v.trim()]),
   );
 
-const LIGHT = declarations(block(CSS, LIGHT_BLOCK));
+const LIGHT = { ...declarations(block(CSS, LIGHT_BLOCK)), ...declarations(block(CSS, LIGHT_ROOT_BLOCK)) };
 const DARK_MEDIA = declarations(block(CSS, DARK_MEDIA_BLOCK));
 const DARK_ATTR = declarations(block(CSS, DARK_ATTR_BLOCK));
 

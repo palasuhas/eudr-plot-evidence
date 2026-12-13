@@ -13,6 +13,7 @@
  *   - Reads the printed values at 1280 wide: the six fixed text sizes, the four named corners,
  *     the twelve gaps and four weights must match the scale; both shadows and every colour must
  *     print a value.
+ *   - In dark mode, the `shadow-card` class must draw no shadow and `shadow-float` the deeper one.
  *   - At 390 wide, the page must not scroll sideways.
  *   - Given a folder, saves the whole page in light and dark, at 1280 and 390 wide.
  *
@@ -78,6 +79,14 @@ await withServer(
         assert.ok(shadows.length === 2 && shadows.every((s) => s !== 'none'), `both shadows draw in light mode: ${shadows}`)
         assert.ok(colours.length > 30 && colours.every((c) => /^#[0-9a-f]{6}/.test(c)), `a colour did not print a value: ${colours}`)
         console.log(`ok   preview: /design answers 200; ${text.length} text sizes, ${corners.length} corners, ${gaps.length} gaps, ${weights.length} weights, ${colours.length} colours, ${shadows.length} shadows read as the scale says`)
+
+        await page.theme('dark')
+        await page.wait(`document.querySelector('#shadows ~ ul [data-measured]').textContent === 'none'`, { timeout: 5000 }).catch(() => {})
+        const [card, float] = await read(sections('shadows'))
+        assert.equal(card, 'none', 'the card shadow class stays on in dark mode')
+        assert.match(float, /at 75%/, `the float shadow class is not dark mode's deeper shadow: ${float}`)
+        console.log('ok   dark mode: the card shadow class is off, the float shadow class takes the deeper shadow')
+        await page.theme('light')
 
         await page.resize(390, 844)
         await page.go(`${base}/design`)
