@@ -306,6 +306,27 @@ for (const mode of ["light", "dark"]) {
   });
 }
 
+// The result's headline figures sit on their own wash (plan 14, DS-Q5): the figure in ink, its
+// label in the result green, the result red or muted, the label's words in body, the source's
+// note in muted. Each clears text's floor on both ends of the wash, in every palette and mode.
+const ON_FIGURE_WASH = ["ink", "body", "muted", "result-green", "result-red"];
+for (const scenario of SCENARIOS) {
+  const [palette, mode] = scenario.split(" ");
+  test(`${scenario} palette: the words on the result figures' wash clear their floor on both ends`, () => {
+    const short = [];
+    for (const stop of ["--figure-wash-from", "--figure-wash-to"]) {
+      const raw = PALETTE_SETS[palette][stop];
+      assert.ok(raw, `${stop} is not named for ${palette}`);
+      const fill = parseColour(paletteValue(raw, PALETTE_SETS[palette], mode, {}));
+      for (const word of ON_FIGURE_WASH) {
+        const ratio = contrast(colour(scenario, word), fill);
+        if (ratio < AA) short.push(`${word} on ${stop}: ${ratio.toFixed(2)} < ${AA}`);
+      }
+    }
+    assert.deepEqual(short, [], "words under their floor on the figures' wash");
+  });
+}
+
 // The lookup's start box (owner, 2026-11-21, review PR38-10). In dark mode its fill and edge are
 // each palette's card and line mixed toward white, and it stands about 1.2 to 1 off the page (Odyss's
 // is 1.15) with its edge about 2 to 1 against it. Its example text is the faint tier, held to text's

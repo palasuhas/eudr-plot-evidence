@@ -5,8 +5,8 @@
 **Purpose.** Turn the owner's chosen scales into ten tasks, each checkable on its own, that end with
 every screen on one system and a check that keeps it there.
 
-**Summary.** Written 2026-12-13; no task started. Tasks 1 to 3 can start now. Tasks 4 to 9 wait for
-plan 13's pull request (#68) to be merged or closed.
+**Summary.** Written 2026-12-13. Task 1 is done on the plan branch. Plan 13's pull request (#68),
+which tasks 4 to 8 waited for, merged on 2026-12-13, so they wait only for task 2.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
 plan branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -16,20 +16,59 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
-| 1 | Write the scales into the shared styles | not started | — |
+| 1 | Write the scales into the shared styles | done, not merged into main (on plan/design-system) | the new values on a real screen; no page uses them yet |
 | 2 | The scale check, with today's strays listed | blocked by 1 | — |
 | 3 | The reference page | blocked by 1 | — |
-| 4 | Small pages: file check, account, settings, draw guide | blocked by 2, plan 13 | — |
-| 5 | The map's pieces | blocked by 2, plan 13 | — |
-| 6 | Plot chat and the save form | blocked by 2, plan 13 | — |
-| 7 | Reading pages | blocked by 2, plan 13 | — |
-| 8 | Landing page | blocked by 2, plan 13 | — |
+| 4 | Small pages: file check, account, settings, draw guide | blocked by 2 | — |
+| 5 | The map's pieces | blocked by 2 | — |
+| 6 | Plot chat and the save form | blocked by 2 | — |
+| 7 | Reading pages | blocked by 2 | — |
+| 8 | Landing page | blocked by 2 | — |
 | 9 | Lookup page | blocked by 4 to 8 | — |
 | 10 | Review and deliver | blocked by 9 | — |
 
 ## Progress notes
 
-None yet.
+### Task 1: Write the scales into the shared styles
+
+Done 2026-12-13 on `task/design-system/1-scales`, merged into `plan/design-system` the same day.
+`main` was merged into the plan branch first (`275a52e`); its only clashes were the plan 13 and
+plan 14 entries in `docs/status.md` and `docs/plans/README.md`, settled by keeping both.
+
+- **`globals.css`** names two display sizes and the large corner. `display-lg`, the landing hero's,
+  is `clamp(36px, 14cqi, 88px)`: it grows with the width of its column, as the hero does today,
+  because a vw-based size first tried, `clamp(40px, 6px + 4.45vw, 88px)`, broke the hero onto
+  three lines on a 768-pixel tablet, where its column beside the picture is narrower than on a
+  phone. `display`, the landing sections' and the lookup title's, is
+  `clamp(28px, 16px + 1.65vw, 40px)`. Each carries today's line height and letter spacing.
+  `--radius-main` is 16 pixels.
+- **`palettes.css`** names the figures' wash, `--figure-wash-from` and `--figure-wash-to`, with
+  today's values in light and dark, in the block every palette takes; no palette overrides it, so
+  all four keep Paper and moss's wash as before. `--map-jrc-forest` is `#4d9221`, once for all.
+- **`screens.md`** holds the scale as one entry, *One scale for type, corners, gaps, weights,
+  colours and shadows*, and `AGENTS.md`'s *Conventions* points to it.
+- **`contrast.test.mjs`** measures the figure's ink, the label's result green, result red and
+  muted, and body words against both ends of the wash, in all four palettes and both modes. All
+  eight pass. Beside it, the same check run with the wash's second end set to `#7a7a7a` failed,
+  naming all five words; the value was then put back.
+- **The owner approved the two display sizes** on 2026-12-13 from pictures of the landing page and
+  the lookup start page, today against proposed, at 1440, 768 and 390 pixels wide, light and dark
+  ([landing, light](pictures/task-1-display-sizes-landing-light.webp),
+  [landing, dark](pictures/task-1-display-sizes-landing-dark.webp),
+  [lookup, light](pictures/task-1-display-sizes-lookup-light.webp),
+  [lookup, dark](pictures/task-1-display-sizes-lookup-dark.webp)). They were drawn in a sealed
+  headless Chrome over a production build of this branch, with the new sizes set on the headings by
+  script, since no page uses them yet. Measured, light, today → proposed: the hero 68 → 68 at
+  1440, 36 → 36 at 768 and 46 → 50 at 390; the sources heading 40 → 39.8 at 1440 and 26.4 → 28 at
+  390; the lookup title 41.6 → 39.8 at 1440 and 28 → 28 at 390.
+- **Left for task 8:** the three "How it works" step titles are not drawn at `display`. At that size
+  "Read the evidence" wraps on a 768-pixel tablet, where it is 22.4 pixels today. A text size from
+  the six is recommended for them instead.
+- **Checks,** on this branch: `npm test`, 375 of 375 passing, none skipped; lint; the type check; the production build. The links check passes with the new links into `screens.md`.
+
+**Not verified:** the new values on a real screen, since no page uses them until tasks 5 to 9; the
+pictures' sizes are set by script, so the hero's short-window cap (`9svh`) was copied in by hand;
+real phones, Safari and Firefox.
 
 ## Tasks
 
