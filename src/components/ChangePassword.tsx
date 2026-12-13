@@ -71,7 +71,7 @@ export function ChangePassword() {
         <label className={LABEL}>Current password<input className={FIELD} name="current" type="password" autoComplete="current-password" required /></label>
         <label className={LABEL}>New password<input className={FIELD} name="next" type="password" autoComplete="new-password" minLength={8} maxLength={128} required /></label>
         <p className="text-12 text-muted">Use at least 8 characters.</p>
-        <button type="submit" disabled={busy} className={`${FILLED} ${ACTION_SIZE} w-[13.5rem] max-w-full justify-self-end`}><Busy since={busy} idle="Save password" busy={SAVING} /></button>
+        <button type="submit" disabled={busy} className={`${FILLED} ${ACTION_SIZE} justify-self-end`}><Busy since={busy} idle="Save password" busy={SAVING} /></button>
         {error && <p role="alert" className={ERROR}>{error}</p>}
       </form>}
     </div>

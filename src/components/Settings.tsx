@@ -21,7 +21,7 @@ import { SignOutButton } from "./SignOutButton";
 import { ChangePassword } from "./ChangePassword";
 import { ThemeChoices } from "./ThemeToggle";
 import { Loading } from "./Loading";
-import { ACTION, ROW, STACKED } from "./settings-looks";
+import { ACTION, PLACE, ROW, ROW_LINK } from "./settings-looks";
 
 const DETAIL = "mt-0.5 text-12 text-muted";
 
@@ -63,13 +63,13 @@ async function SettingsContent({ intercepted }: { intercepted: boolean }) {
     <Section title="Appearance" intercepted={intercepted}>
       <div className={ROW}>
         <div><p>Display mode</p><p className={DETAIL}>System follows your device.</p></div>
-        <ThemeChoices className={`w-full ${STACKED}`} />
+        <ThemeChoices className={PLACE} />
       </div>
       {/* Palette selection is temporarily hidden; stored appearance still restores normally. */}
     </Section>
     <Section title="Your data" intercepted={intercepted}>
-      {account && <div className={ROW}><p>Saved plots and results</p><MoveLink href="/plots" className={ACTION}>{MY_PLOTS}</MoveLink></div>}
-      <div className={ROW}><p>What Deforest Lens keeps</p><MoveLink href="/privacy" className={ACTION}>{PRIVACY}</MoveLink></div>
+      {account && <div className={ROW}><p>Saved plots and results</p><MoveLink href="/plots" className={ROW_LINK}>{MY_PLOTS}</MoveLink></div>}
+      <div className={ROW}><p>What Deforest Lens keeps</p><MoveLink href="/privacy" className={ROW_LINK}>{PRIVACY}</MoveLink></div>
     </Section>
     {account && <Section title="Account" intercepted={intercepted}>
       <ChangePassword />
@@ -78,7 +78,7 @@ async function SettingsContent({ intercepted }: { intercepted: boolean }) {
     {account && <Section title="Delete account" intercepted={intercepted}>
       <div className={ROW}>
         <p className={DETAIL}>Erases your saved plots, files and results.</p>
-        <MoveLink href="/account" className={ACTION.replace("text-body", "text-error")}>Review deletion</MoveLink>
+        <MoveLink href="/account" className={ROW_LINK.replace("text-accent", "text-error")}>Review deletion</MoveLink>
       </div>
     </Section>}
   </div>;

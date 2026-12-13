@@ -484,7 +484,7 @@ export function FileCheck() {
             rows={4}
             spellCheck={false}
             placeholder='{"type": "FeatureCollection", "features": [...]}'
-            className={`${FIELD.replace("min-h-control", "min-h-36 max-[35rem]:min-h-32").replace("bg-transparent", "bg-canvas").replace("px-3 py-1.5", "p-4")} resize-y font-mono leading-[1.6] [tab-size:2]`}
+            className={`${FIELD.replace("min-h-control", "min-h-36 max-[35rem]:min-h-32").replace("px-3 py-1.5", "p-4")} resize-y font-mono leading-[1.6] [tab-size:2]`}
           />
         </label>
         {/* A refusal sits on the button's row, beside what was pressed, and above it on a phone. */}
