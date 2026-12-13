@@ -24,8 +24,9 @@
  *     second copy of a listed stray in the same file still fails. Plan 14's screen tasks delete
  *     their file's entries; task 10 deletes the empty list.
  *   EXCEPTIONS
- *     Plan 14's DS-Q1 and DS-Q6 named these, and the owner one more in task 5. They stay after
- *     the list is gone.
+ *     Plan 14's DS-Q1 named these, and the owner one more in task 5. DS-Q6's, the chat's fade
+ *     typed as `#000`, went in task 6, drawn now by Tailwind's mask class. They stay after the
+ *     list is gone.
  *   No build needed
  *     The reader is passed no built CSS, since GitHub runs the tests before the build. A class is
  *     judged by its name.
@@ -50,8 +51,7 @@ const EXCEPTIONS = [
   ["src/app/globals.css", "text", "16px", 1, "a dropdown under a finger: smaller, and an iPhone zooms the page in (DS-Q1)"],
   ["src/components/LookupWorkspace.module.css", "text", "16px", 1, "the lookup's text box under a finger, for the same reason (DS-Q1)"],
   ["src/app/globals.css", "text", "10pt", 1, "the print page's size, in points (DS-Q1)"],
-  ["src/components/PlotChat.module.css", "text", ".75em", 1, "the chat's source number, set relative to the text it follows (DS-Q1)"],
-  ["src/components/PlotChat.module.css", "color", "#000", 1, "the chat's fade is a mask, not a colour on screen (DS-Q6)"],
+  ["src/components/PlotChat.tsx", "text", "text-[.75em]", 1, "the chat's source number, set relative to the text it follows (DS-Q1)"],
   ["src/app/globals.css", "space", "-5px", 1, "the map zoom bar's knob centred on its line, half their widths' difference: a position, not a gap (owner, 2026-12-14, task 5)"],
 ];
 

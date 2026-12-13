@@ -30,7 +30,7 @@
  *   Reduced motion is the DevTools Protocol's emulated `prefers-reduced-motion: reduce`; the
  *   stylesheet then cuts every length to 0.01 ms (globals.css).
  *
- * → ../src/components/PlotChat.module.css, ../src/components/LookupWorkspace.module.css,
+ * → ../src/components/PlotChat.tsx, ../src/components/LookupWorkspace.module.css,
  *   ../src/app/globals.css, ./motion-browser.mjs
  */
 import assert from 'node:assert/strict'

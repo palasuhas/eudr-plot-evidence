@@ -129,7 +129,7 @@ export function SavePlot({ place, name, onSaved, host }: {
         className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-panel bg-surface p-6 text-ink shadow-float"
       >
         <form onSubmit={save} data-save-plot="form" className="flex flex-col gap-4">
-          <h2 className="text-18 font-semibold">{SAVE_PLOT}</h2>
+          <h2 className="text-17 font-semibold">{SAVE_PLOT}</h2>
           <label className={LABEL}>
             {PLOT_NAME}
             <input autoFocus name="plot-name" required maxLength={PLOT_NAME_LIMIT} value={draft} onChange={(event) => setDraft(event.target.value)} readOnly={busy} autoComplete="off" className={FIELD} />
