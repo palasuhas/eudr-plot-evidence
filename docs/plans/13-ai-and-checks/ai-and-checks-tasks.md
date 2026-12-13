@@ -21,7 +21,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 4 | Find the failing browser checks | done, not merged into main (on `plan/ai-and-checks`) | The 22 checks needing an account, database or paid AI |
 | 5 | Fix or retire each failing check | done, not merged into main (on `plan/ai-and-checks`) | The map on the live site; Q1, Q2 answered without you |
 | 6 | React Compiler on | done, not merged into main (on `plan/ai-and-checks`) | Sign-in and password change not tried by hand |
-| 7 | Review and deliver | reviews done and fixed on `plan/ai-and-checks`; [PR #68](https://github.com/palasuhas/eudr-plot-evidence/pull/68) open, not merged | The 2026-12-13 changes had no fresh review |
+| 7 | Review and deliver | reviews done and fixed on `plan/ai-and-checks`; [PR #68](https://github.com/palasuhas/eudr-plot-evidence/pull/68) open, not merged; the owner asked for a final review in a new session, then the merge | Sign-in and password change by hand |
 
 ## Progress notes
 
