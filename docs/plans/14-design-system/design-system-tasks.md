@@ -5,7 +5,7 @@
 **Purpose.** Turn the owner's chosen scales into ten tasks, each checkable on its own, that end with
 every screen on one system and a check that keeps it there.
 
-**Summary.** Written 2026-12-13. Tasks 1 to 5 are done on the plan branch. Plan 13's pull request
+**Summary.** Written 2026-12-13. Tasks 1 to 6 are done on the plan branch. Plan 13's pull request
 (#68), which tasks 4 to 8 waited for, merged on 2026-12-13, so tasks 4 to 8 can start.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
@@ -21,7 +21,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 3 | The reference page | done, not merged into main (on plan/design-system) | on a real Vercel preview and the live site |
 | 4 | Small pages: file check, account, settings, draw guide | done, not merged into main (on plan/design-system) | signed-in Settings; account-browser (no database) |
 | 5 | The map's pieces | done, not merged into main (on plan/design-system) | the layer menu on a phone; the map's notes |
-| 6 | Plot chat and the save form | not started | — |
+| 6 | Plot chat and the save form | done, not merged into main (on plan/design-system) | `ai-browser` not run (paid AI); the explanation box's look |
 | 7 | Reading pages | not started | — |
 | 8 | Landing page | not started | — |
 | 9 | Lookup page | blocked by 4 to 8 | — |
@@ -262,6 +262,47 @@ rim, so their edge is drawn twice; left for task 10.
 **Not verified:** the layer menu on a phone, since closing the phone's result sheet clears the
 plot, so the phone pictures show drawing only; the two notes over the map, in no picture; real
 phones, Safari and Firefox.
+
+### Task 6: Plot chat and the save form
+
+Done 2026-12-14 on `task/design-system/6-chat-and-save`, merged into `plan/design-system` the same
+day, after `main` was merged into the plan branch (only task 5's own copies came in).
+
+- **`PlotChat.module.css` is deleted.** Its looks are classes, named at the top of
+  `PlotChat.tsx`; nothing in it was a kind P14D-8 lets a style file keep. Each gap and corner
+  moved to the nearest step: the question bubble's corners to 12 with its small corner at 6, the
+  "Try asking" pills and the Explain button fully round, the typing box 12. The fade at the
+  conversation's foot is Tailwind's mask class, with no colour typed, so DS-Q6's `#000` exception
+  went; the source number's `.75em` stays an exception, now in `PlotChat.tsx`. The typing box keeps
+  its own ring off with an `!`, since the app's keyboard ring sits outside Tailwind's layers.
+- **A quiet dropdown,** `FIELD_QUIET` in `ui.ts`, for the chat's AI model menu: borderless, small
+  and as wide as its choice. Written as its own string rather than `FIELD` with overrides, since
+  two classes for one property leave the winner to Tailwind's order. `dropdowns.test.mjs` accepts
+  it beside `FIELD`; it is on `/design`.
+- **The save form's title** is `text-17`, as the other dialog titles are; its `text-18` named no
+  size, so it showed at 15.
+- **Strays:** 268 in 9 files before, 227 in 7 after. No entry is left for the chat or
+  `SavePlot.tsx`.
+- **Pictures,** before and after, light and dark, approved by the owner on 2026-12-14: the chat at
+  1440 ([desktop](pictures/task-6-chat-desktop.webp)) and in the phone's sheet at 390
+  ([phone](pictures/task-6-chat-phone.webp)), with a question, its answer and the two source
+  numbers, and the [save form](pictures/task-6-save-form.webp). Before is the plan branch at
+  `b53d97a`, after this branch's build; signed in with a throwaway account on the development
+  database, the answer and the AI's words the checks' fixtures.
+- **The keys:** the main folder has no `.env.local`, so with the owner's yes (2026-12-14) the old
+  `Capstone project` folder's, dated 2026-11-19, was copied into this worktree unread. Every
+  signed-in check refuses any database but the development branch, and deleted its account.
+- **Checks,** on a fresh production build of this branch: `npm test`, 386 of 386 passing, none
+  skipped; lint; the type check; `chat-button-browser`, `touch-size-browser` and
+  `save-dialog-browser` passing.
+
+**Not run:** `ai-browser`, which makes three live AI requests on the owner's OpenRouter key; the
+task lets it be reported instead.
+
+**Not verified:** the AI explanation box and the phone's source note in the new looks, in no
+picture, though `chat-button-browser` opens and shuts the note; the keyboard ring on the model
+menu and the source numbers now sits 2 pixels out, as everywhere else, rather than 1; real phones,
+Safari and Firefox.
 
 ## Tasks
 

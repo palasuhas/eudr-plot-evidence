@@ -166,39 +166,10 @@
       "750": 2
     }
   },
-  "src/components/PlotChat.module.css": {
-    "radius": {
-      ".2rem": 1,
-      ".5rem": 1,
-      ".65rem": 3,
-      ".75rem": 1,
-      "1rem": 1
-    },
-    "space": {
-      ".08rem": 1,
-      ".12rem": 2,
-      ".15rem": 4,
-      ".1rem": 3,
-      ".35rem": 3,
-      ".38rem": 1,
-      ".3rem": 1,
-      ".45rem": 4,
-      ".4rem": 2,
-      ".6rem": 6,
-      ".7rem": 3,
-      ".85rem": 2,
-      ".8rem": 1
-    }
-  },
   "src/components/Rail.tsx": {
     "space": {
       "gap-2.5": 1,
       "px-2.5": 2
-    }
-  },
-  "src/components/SavePlot.tsx": {
-    "text": {
-      "text-18": 1
     }
   }
 }

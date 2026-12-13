@@ -35,7 +35,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  BARE, CARD_EDGE, CHIP, CHOSEN, ERROR, FACT_LABEL, FACTS, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY,
+  BARE, CARD_EDGE, CHIP, CHOSEN, ERROR, FACT_LABEL, FACTS, FIELD, FIELD_QUIET, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY,
   FRAME, GLYPH, GREY, GREY_SM, LABEL, LINK, MAP_GLYPH, MAP_ROUND, MAP_ROUND_MAIN, OUTLINE, OUTLINE_ICON, PANE, READING, RING, SEGMENTED,
   SEGMENTED_OPTION, STATUS, STEP, STEPS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES,
   TOGGLE_HALF, TOGGLE_OFF, TOGGLE_ON,
@@ -214,6 +214,12 @@ export default function DesignReference() {
             Plot name
             <input className={FIELD} placeholder="North field" />
           </label>
+        </Row>
+        <Row name="FIELD_QUIET" use="A dropdown read as a setting rather than a field, such as the chat's AI model menu.">
+          <select className={FIELD_QUIET} aria-label="AI model" defaultValue="a">
+            <option value="a">Gemma 4, by Google</option>
+            <option value="b">Another model</option>
+          </select>
         </Row>
         <Row name="CHIP" use="A fact: a source, a year.">
           <span className={CHIP}><TreeIcon /> JRC forest cover</span>

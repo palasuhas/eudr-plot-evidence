@@ -13,8 +13,8 @@
  *   - BARE: words that underline on hover, for clear, back and the like. GLYPH: a 32-pixel square
  *     around an icon, always named.
  *   - MAP_GLYPH, MAP_ROUND and MAP_ROUND_MAIN: the buttons floating on the map.
- *   - FIELD and LABEL for typing; CHIP for a fact; SEGMENTED for a choice of a few, built on radio
- *     buttons so the arrow keys work with no code.
+ *   - FIELD and LABEL for typing, FIELD_QUIET for a dropdown read as a setting; CHIP for a fact;
+ *     SEGMENTED for a choice of a few, built on radio buttons so the arrow keys work with no code.
  *   - LINK: words that go somewhere, in the accent (plan 6, P6D-14).
  *   - TILE, FOLD, FACTS and STEPS: the four pieces every redesigned page is built
  *     from (plan 6, task 3), each on `--tile`: the card surface on a page, and one step past a
@@ -91,6 +91,14 @@ export const LABEL = "flex flex-col gap-1.5 text-12 font-medium text-muted";
 
 export const FIELD =
   "min-h-control w-full rounded-control border border-outline bg-transparent px-3 py-1.5 text-13 font-normal text-ink transition-colors placeholder:text-faint hover:border-muted focus:border-accent disabled:border-line disabled:bg-raised disabled:text-faint";
+
+/* A quiet dropdown, read as a setting rather than a field: no edge, small words, as wide as its
+ * choice, and a wash under the pointer (owner, 2026-11-23: the chat's model menu). The chevron and
+ * the open list are every dropdown's, from globals.css. Its own string rather than FIELD with
+ * overrides, since two classes for one property leave the winner to Tailwind's order (plan 14,
+ * task 6). Under a finger, the lookup's touch size. */
+export const FIELD_QUIET =
+  "min-h-control-xs rounded-control border border-transparent bg-transparent py-1.5 ps-2 text-12 font-normal text-body transition-colors hover:not-disabled:bg-hover hover:not-disabled:text-ink disabled:text-faint pointer-coarse:min-h-control pointer-coarse:min-w-control";
 
 
 export const CHIP = "inline-flex h-6 items-center gap-1 rounded-full bg-hover px-2 text-12 font-medium text-body";
