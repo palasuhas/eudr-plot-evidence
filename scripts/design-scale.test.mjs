@@ -21,8 +21,9 @@
  *     Plan 14 started this check with a list of the strays the code already had, and each screen
  *     task took its own off. Task 10 deleted the empty list (2026-12-14).
  *   EXCEPTIONS
- *     Plan 14's DS-Q1 named these, and the owner one more in task 5 and two in task 10. Each is
- *     counted, so a second copy of an exception in the same file still fails.
+ *     In ./design-reader.mjs, so the inventory page names the same ones. Plan 14's DS-Q1 named
+ *     these, and the owner one more in task 5 and two in task 10. Each is counted, so a second copy
+ *     of an exception in the same file still fails.
  *   No build needed
  *     The reader is passed no built CSS, since GitHub runs the tests before the build. A class is
  *     judged by its name.
@@ -37,20 +38,10 @@ import { mkdtempSync, cpSync, appendFileSync, writeFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readDesign, onScale } from "./design-reader.mjs";
+import { readDesign, onScale, EXCEPTIONS } from "./design-reader.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
-/** The scale's named exceptions: file, category, value as written, how many, and why. */
-const EXCEPTIONS = [
-  ["src/app/globals.css", "text", "16px", 1, "a dropdown under a finger: smaller, and an iPhone zooms the page in (DS-Q1)"],
-  ["src/components/LookupWorkspace.module.css", "text", "16px", 1, "the lookup's text box under a finger, for the same reason (DS-Q1)"],
-  ["src/app/globals.css", "text", "10pt", 1, "the print page's size, in points (DS-Q1)"],
-  ["src/components/PlotChat.tsx", "text", "text-[.75em]", 1, "the chat's source number, set relative to the text it follows (DS-Q1)"],
-  ["src/app/globals.css", "space", "-5px", 1, "the map zoom bar's knob centred on its line, half their widths' difference: a position, not a gap (owner, 2026-12-14, task 5)"],
-  ["src/app/globals.css", "space", "6.5rem", 1, "the phone's top bar keeps room on its right for the floating theme switch: a place, not a gap (owner, 2026-12-14, task 10)"],
-  ["src/app/globals.css", "space", "5.5rem", 1, "a page pane's title keeps room each side for the floating theme switch: a place, not a gap (owner, 2026-12-14, task 10)"],
-];
 
 const tally = (rows) => {
   const out = {};

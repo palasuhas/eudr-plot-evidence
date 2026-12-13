@@ -9,7 +9,9 @@
  *
  *   - Reads every style file and every component under src/.
  *   - Sorts each value it finds as on the app's own scale, on the scale but written by hand, off
- *     the scale, or a class that does nothing (it is missing from the built styles).
+ *     the scale, one of the scale's named exceptions, or a class that does nothing (it is missing
+ *     from the built styles). Text sizes, corners and gaps are judged as the scale check judges
+ *     them.
  *   - Draws the buttons and fields the app actually uses with the app's real built styles, so they
  *     look as they do in the app, in light and dark.
  *   - Writes one self-contained page, stamped with the commit it read.
@@ -28,7 +30,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "
 import { join } from "node:path";
 import { execSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { readDesign } from "./design-reader.mjs";
+import { readDesign, onScale, isException, GAPS } from "./design-reader.mjs";
 
 const ROOT = process.cwd();
 const OUT = process.argv[2] ?? "docs/plans/14-design-system/inventory.html";
@@ -47,7 +49,22 @@ if (!builtFiles.length) throw new Error("No built CSS. Run `npm run build` first
 const built = builtFiles.map((p) => readFileSync(p, "utf8")).join("\n");
 
 // ---------- every value the code uses, read by the shared reader ----------
-const { files, codeFiles, TEXT, RADIUS, COLORS, bags, deadClasses } = readDesign(ROOT, { built });
+const { files, codeFiles, TEXT, RADIUS, COLORS, bags, uses, deadClasses } = readDesign(ROOT, { built });
+
+// Text sizes, corners and gaps are judged by plan 14's finished scale, as the scale check judges
+// them: a gap on its twelve steps is the right size even if typed by hand, a size typed by hand
+// in a style file is off it (P14D-8), and the named exceptions are marked as such.
+const judged = (u) => isException(u) ? "named" : onScale(u) ? (u.status === "off" ? "raw" : u.status) : u.status === "dead" ? "dead" : u.status === "calc" && u.cat === "space" ? "calc" : "off";
+for (const cat of ["text", "radius", "space"]) {
+  const bag = new Map();
+  for (const u of uses.filter((x) => x.cat === cat)) {
+    const status = judged(u), key = `${u.value}|${status}`;
+    const e = bag.get(key) ?? { value: u.value, status, where: [] };
+    e.where.push(u.where);
+    bag.set(key, e);
+  }
+  bags[cat] = bag;
+}
 const lineOf = (text, i) => text.slice(0, i).split("\n").length;
 
 // ---------- styling methods per component file ----------
@@ -117,13 +134,13 @@ for (const f of tsx) {
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const len = (e, fallback) => /^[\d.]+px/.test(e.value) ? parseFloat(e.value) + "px" : e.status === "calc" && !/var\(|env\(/.test(e.value) ? e.value : fallback;
 const sorted = (cat) => [...(bags[cat]?.values() ?? [])].sort((a, b) => (parseFloat(a.value) || 999) - (parseFloat(b.value) || 999) || a.value.localeCompare(b.value));
-const counts = (cat) => { const s = { on: 0, raw: 0, off: 0, calc: 0, dead: 0 }; for (const e of bags[cat]?.values() ?? []) s[e.status]++; return s; };
-const TAG = { on: "On the scale", raw: "Right size, typed by hand", off: "Off the scale", calc: "Worked out from the window or a variable", dead: "Does nothing" };
+const counts = (cat) => { const s = { on: 0, raw: 0, off: 0, calc: 0, dead: 0, named: 0 }; for (const e of bags[cat]?.values() ?? []) s[e.status]++; return s; };
+const TAG = { on: "On the scale", raw: "Right size, typed by hand", off: "Off the scale", calc: "Worked out from the window or a variable", dead: "Does nothing", named: "Named exception" };
 const where = (e) => `<details><summary>${e.where.length} use${e.where.length === 1 ? "" : "s"}</summary><ul>${[...new Set(e.where)].slice(0, 40).map((w) => `<li><code>${h(w)}</code></li>`).join("")}${e.where.length > 40 ? `<li>and ${e.where.length - 40} more</li>` : ""}</ul></details>`;
 const row = (e, swatch) => `<li class="v ${e.status}">${swatch}<span class="val">${h(e.value)}</span><span class="tag">${TAG[e.status]}</span>${where(e)}</li>`;
 const section = (id, title, line, cat, swatch) => {
   const c = counts(cat);
-  return `<section id="${id}"><h2>${title}</h2><p class="lede">${line}</p><p class="tally"><b>${c.on}</b> on the scale · <b>${c.raw}</b> right size, typed by hand · <b>${c.off}</b> off the scale${c.calc ? ` · <b>${c.calc}</b> worked out` : ""}${c.dead ? ` · <b>${c.dead}</b> do nothing` : ""}</p><ul class="vals">${sorted(cat).map((e) => row(e, swatch(e))).join("")}</ul></section>`;
+  return `<section id="${id}"><h2>${title}</h2><p class="lede">${line}</p><p class="tally"><b>${c.on}</b> on the scale · <b>${c.raw}</b> right size, typed by hand · <b>${c.off}</b> off the scale${c.calc ? ` · <b>${c.calc}</b> worked out` : ""}${c.dead ? ` · <b>${c.dead}</b> do nothing` : ""}${c.named ? ` · <b>${c.named}</b> named exception${c.named === 1 ? "" : "s"}` : ""}</p><ul class="vals">${sorted(cat).map((e) => row(e, swatch(e))).join("")}</ul></section>`;
 };
 
 const cc = bags.color?.size ?? 0;
@@ -133,7 +150,7 @@ const valuesIn = (cat) => new Set([...(bags[cat]?.values() ?? [])].map((e) => e.
 const summary = [
   ["Text sizes", valuesIn("text"), `different values · the scale has ${TEXT.length}`, "#text"],
   ["Corners", valuesIn("radius"), `different values · the scale has ${RADIUS.length + 1}`, "#corners"],
-  ["Gaps and padding", valuesIn("space"), "different values · no written scale", "#space"],
+  ["Gaps and padding", valuesIn("space"), `different values · the scale has ${GAPS.length}`, "#space"],
   ["Hand-typed colours", cc, `outside the palette's ${COLORS.length}`, "#colours"],
   ["Buttons and links", controls.filter((c) => !c.shared).length, `of ${controls.length} not on a shared look`, "#controls"],
 ];
@@ -182,7 +199,7 @@ section{margin-top:56px;scroll-margin-top:24px}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:14px 0 0;color:var(--color-muted)}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
 .vals{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .v{display:grid;grid-template-columns:minmax(0,1fr) 8em 12em 6em;align-items:center;gap:12px;background:var(--color-surface);border:1px solid var(--color-card-edge);border-left:4px solid var(--c);border-radius:8px;padding:10px 14px}
-.v.on{--c:var(--color-result-green)}.v.raw{--c:var(--color-outline)}.v.off{--c:var(--color-result-red)}.v.calc{--c:var(--color-accent)}.v.dead{--c:var(--color-ink)}
+.v.on{--c:var(--color-result-green)}.v.raw{--c:var(--color-outline)}.v.off{--c:var(--color-result-red)}.v.calc{--c:var(--color-accent)}.v.dead{--c:var(--color-ink)}.v.named{--c:var(--color-muted)}
 .val{font-variant-numeric:tabular-nums;color:var(--color-ink);font-weight:500;overflow-wrap:anywhere}
 .tag{font-size:13px;color:var(--color-muted)}
 .v details{grid-column:1/-1;font-size:13px}.v details summary{cursor:pointer;color:var(--color-accent);min-height:28px;display:flex;align-items:center}
@@ -209,9 +226,9 @@ nav.jump{display:flex;gap:4px 16px;flex-wrap:wrap;margin:24px 0 0;font-size:14px
 <body>
 <main>
 <h1>${off} sizes, corners and gaps sit off the app's own scale</h1>
-<p class="meta">Read from the code at commit <code>${commit}</code> on ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Step 1 of the design system: what is there today. A text search of <code>src/</code>, not the running app.</p>
+<p class="meta">Read from the code at commit <code>${commit}</code> on ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. ${distinct("text", "named") + distinct("radius", "named") + distinct("space", "named")} more are the scale's named exceptions, each with its reason in the scale check. A text search of <code>src/</code>, not the running app.</p>
 <div class="hero">${summary.map(([k, n, of, href]) => `<a class="stat" href="${href}"><div class="n">${n}</div><div class="of">${of}</div><div class="k">${k}</div></a>`).join("")}</div>
-<div class="key"><span style="--c:var(--color-result-green)">On the scale</span><span style="--c:var(--color-outline)">Right size, typed by hand</span><span style="--c:var(--color-result-red)">Off the scale</span><span style="--c:var(--color-accent)">Worked out from the window or a variable</span><span style="--c:var(--color-ink)">Does nothing</span></div>
+<div class="key"><span style="--c:var(--color-result-green)">On the scale</span><span style="--c:var(--color-outline)">Right size, typed by hand</span><span style="--c:var(--color-result-red)">Off the scale</span><span style="--c:var(--color-accent)">Worked out from the window or a variable</span><span style="--c:var(--color-ink)">Does nothing</span><span style="--c:var(--color-muted)">Named exception</span></div>
 <nav class="jump"><a href="#text">Text sizes</a><a href="#corners">Corners</a><a href="#space">Gaps and padding</a><a href="#weights">Weights</a><a href="#shadows">Shadows</a><a href="#colours">Colours</a><a href="#controls">Buttons and links</a><a href="#methods">Ways of styling</a><a href="#dead">Classes that do nothing</a></nav>
 
 ${section("text", "Text sizes", `The scale has ${TEXT.length} sizes: ${TEXT.map((t) => t.px + "px").join(", ")}, each one step larger on a phone. Each row shows a value at its real size.`, "text", (e) => `<span class="sw" style="font-size:${h(len(e, "15px"))}">Tree-cover loss</span>`)}
