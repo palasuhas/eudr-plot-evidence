@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-27._
+_Updated 2026-11-30._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only. Its history up to 2026-11-19, run by run,
@@ -15,6 +15,12 @@ is in [`archive/status.md`](archive/status.md).
   - Every browser check that needs no paid AI was rerun: 15 of 37 failed on `main`. Nine were updated, five came from the map fault, and the touch sizes were brought to the convention; the 39 run in the end all pass on one build.
   - **The React Compiler (task 6) is built on `task/ai-and-checks/6-react-compiler` and not merged**: it adds a dependency, which waits for the owner. All checks pass with it, and five components it cannot compile yet are named.
   - **Not verified:** the live site's map and headers (its bot protection turns a script away); the 19 browser checks that need an account, a preview or paid AI, except four run on the development database; the compiled app by hand.
+
+- **Landing page quick fixes, merged** ([PR #69](https://github.com/palasuhas/eudr-plot-evidence/pull/69), squashed into `main` as `c6a965b` on 2026-11-30 at the owner's word, after GitHub's checks and Vercel's preview passed on the PR head `6db7a01`). Seven fixes the owner approved from an Impeccable critique of the landing page: step 1 names the lookup's own ways in; each map's explanation is printed under its name; the footer shares the page's edges; the menu says "Look up a plot"; the two equal buttons share one width; the focused skip link has its padding back on every page; the search description names the file check.
+  - **Reviewed** by two fresh reads (ids PR69-D, PR69-C). They found that the first commit stacked the buttons at mid-size windows and cut the steps off there; the second commit fixes it. Accepted: the longer menu name wraps sooner with enlarged text (PR69-C2), and 7 to 10px more sideways scroll at 200% text on 280 to 370px screens (PR69-C4). Nobody but the writing session read the second commit; the owner chose to merge.
+  - **Checked** on `6db7a01`: 354 automated checks, none skipped; lint; the type check; the build; `landing-fold-browser` at 20 sizes. Swept over 3,472 window sizes on separate builds: the steps are cut off at the same 75 as before this PR, none new, and the buttons are equal at every one.
+  - **Not verified:** real phones, Safari, Firefox, screen readers, sharp screens, real browser zoom, signed-in visits; the other browser checks; the Vercel preview's content; the live site after the merge, beyond Vercel's status on `c6a965b`, which says its deployment completed.
+  - **Left for the owner:** the file check is missing from the menu and steps (LP-1); the introduction's smallest text size (LP-4); whether share links should name deforestlens.eu instead of the Vercel address (LP-12); "Your file is never stored" beside the file button (LP-13); a larger export of the illustration (LP-5).
 
 - **Hero illustration restored, the hero line rewritten and a second hero button, merged** (2026-11-26, owner's request; [PR #67](https://github.com/palasuhas/eudr-plot-evidence/pull/67), reviewed in a separate session). The landing page's aerial illustration, `field-atlas.jpg`, is back in place of the cleanup's drawing, after the owner confirmed it is an OpenAI ImageGen illustration ([asset provenance](../public/brand/README.md#the-hero-picture)); the file carries no EXIF, XMP, GPS or C2PA metadata. The line under "What changed on this plot?" now names who the app is for and both checks, maps and EU file rules, and says no legal conclusion. Because it promises both checks, the hero now has two equal buttons, "Look up a plot" and "Check a plot file" (owner's choice in review, PR67-R2).
   - **Checked:** lint; type check; build; 354 of 354 tests pass, none skipped; all ten desktop sizes fit with both buttons on a local production build; light and dark screenshots at 1440×900 and 390×844, and 1280×600, inspected. At 1440×900 the two buttons stack, at 1280×600 they sit side by side.
