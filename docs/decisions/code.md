@@ -590,3 +590,10 @@ its own no longer leaves the server, but a line with a phone or ID number still 
 is a step of its own, not taken. A label in another language on a line of its own, such as
 "Breite", is dropped, so the AI may read a pair in the wrong order; the person confirms the
 coordinates and can Swap them. [Plan 13](../plans/13-ai-and-checks/ai-and-checks.md#read-with-ai-sends-only-what-it-needs).
+
+**Since the review of PR #68** (owner, 2026-12-13). The AI's numbers and directions are checked
+against the whole pasted text again, not the lines sent: a lone lowercase "s" on a line of its own
+was dropped before the check and let an answer in the other hemisphere through (PR68-1). A capital
+followed by a full stop, as in "Maria S. Lopez", no longer keeps a line (PR68-2), and "long" keeps
+one only as a label before a colon (PR68-3). The lookup page runs the same line test, so a paste
+with no such line shows "could not read" with no AI notice and no sign-in asked (PR68-4).
