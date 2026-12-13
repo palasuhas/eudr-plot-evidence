@@ -156,13 +156,13 @@ function currentTheme(): Theme {
 const serverTheme = () => null;
 
 /** Both controls read the applied theme, including when browser storage is unavailable. */
-export function ThemeChoices() {
+export function ThemeChoices({ className = "" }: { className?: string }) {
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, serverTheme);
-  return <div role="group" aria-label="Display mode" className="flex flex-wrap gap-1 rounded-control border border-line bg-raised p-1">
+  return <div role="group" aria-label="Display mode" className={`grid grid-cols-3 gap-1 rounded-control border border-line bg-raised p-1 ${className}`}>
     {OPTIONS.map(({ value, label, icon }) => (
       <button key={value} type="button" aria-pressed={theme === value}
         onClick={() => withTransition(() => apply(value))}
-        className={`flex min-h-control-sm cursor-pointer items-center justify-center gap-1.5 rounded-tip px-2 text-13 ${theme === value ? TOGGLE_ON : TOGGLE_OFF}`}>
+        className={`flex min-h-control-sm cursor-pointer items-center justify-center gap-1 rounded-tip px-1.5 text-13 ${theme === value ? TOGGLE_ON : TOGGLE_OFF}`}>
         {icon}{label}
       </button>
     ))}

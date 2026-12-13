@@ -20,12 +20,9 @@ import { UsersIcon } from "./icons";
 import { SignOutButton } from "./SignOutButton";
 import { ChangePassword } from "./ChangePassword";
 import { ThemeChoices } from "./ThemeToggle";
-import { GREY_SM } from "./ui";
 import { Loading } from "./Loading";
-import styles from "./Settings.module.css";
+import { ACTION, ROW, STACKED } from "./settings-looks";
 
-const ROW = styles.row;
-const ACTION = `${GREY_SM} ${styles.action}`;
 const DETAIL = "mt-0.5 text-12 text-muted";
 
 function Section({ title, children, intercepted }: { title: string; children: ReactNode; intercepted: boolean }) {
@@ -47,7 +44,7 @@ export function Settings({ intercepted = false }: { intercepted?: boolean }) {
 async function SettingsContent({ intercepted }: { intercepted: boolean }) {
   const user = await orUnreachable(signedInUser(await headers()), "settings");
   const account = user && user !== "unreachable" ? user : null;
-  return <div data-settings className={styles.settings}>
+  return <div data-settings className="@container/settings">
     <Section title="Profile" intercepted={intercepted}>
       {user === "unreachable" ? <p role="status" className="text-13">{ACCOUNT_UNREACHABLE}</p> :
         <div className={ROW}>
@@ -66,7 +63,7 @@ async function SettingsContent({ intercepted }: { intercepted: boolean }) {
     <Section title="Appearance" intercepted={intercepted}>
       <div className={ROW}>
         <div><p>Display mode</p><p className={DETAIL}>System follows your device.</p></div>
-        <ThemeChoices />
+        <ThemeChoices className={`w-full ${STACKED}`} />
       </div>
       {/* Palette selection is temporarily hidden; stored appearance still restores normally. */}
     </Section>
@@ -81,7 +78,7 @@ async function SettingsContent({ intercepted }: { intercepted: boolean }) {
     {account && <Section title="Delete account" intercepted={intercepted}>
       <div className={ROW}>
         <p className={DETAIL}>Erases your saved plots, files and results.</p>
-        <MoveLink href="/account" className={`${ACTION} ${styles.danger}`}>Review deletion</MoveLink>
+        <MoveLink href="/account" className={ACTION.replace("text-body", "text-error")}>Review deletion</MoveLink>
       </div>
     </Section>}
   </div>;

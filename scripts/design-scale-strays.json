@@ -1,13 +1,4 @@
 {
-  "src/app/check/check.module.css": {
-    "space": {
-      ".45rem": 1,
-      ".7rem": 1,
-      "1.4rem": 1,
-      "8.75rem": 1,
-      "clamp(1rem, 2vw, 1.5rem)": 1
-    }
-  },
   "src/app/editorial.module.css": {
     "space": {
       "-.65rem": 1,
@@ -121,22 +112,6 @@
       ".7rem": 1
     }
   },
-  "src/components/AccountFrame.module.css": {
-    "space": {
-      ".875rem": 1,
-      "clamp(1.5rem, 3.3vw, 3rem)": 1,
-      "clamp(1rem, 3.5vw, 2rem)": 1
-    }
-  },
-  "src/components/DrawGuide.module.css": {
-    "color": {
-      "rgb(0 0 0 / .35)": 2
-    },
-    "space": {
-      ".3rem": 1,
-      ".7rem": 1
-    }
-  },
   "src/components/Loading.tsx": {
     "space": {
       "gap-2.5": 2
@@ -237,14 +212,6 @@
   "src/components/SavePlot.tsx": {
     "text": {
       "text-18": 1
-    }
-  },
-  "src/components/Settings.module.css": {
-    "space": {
-      ".35rem": 1,
-      ".3rem": 1,
-      ".6rem": 1,
-      ".9rem": 1
     }
   }
 }

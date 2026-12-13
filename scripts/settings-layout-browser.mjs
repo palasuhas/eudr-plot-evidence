@@ -20,7 +20,7 @@
  *   The password route is paused through the DevTools Fetch domain: the first call answers
  *   INVALID_PASSWORD, the second succeeds. Not in `npm test`: it needs a build and Chrome.
  *
- * → ../src/components/Settings.tsx, ../src/components/Settings.module.css,
+ * → ../src/components/Settings.tsx, ../src/components/settings-looks.ts,
  *   ../src/components/ChangePassword.tsx, ./dev-account.mjs
  */
 import assert from 'node:assert/strict'

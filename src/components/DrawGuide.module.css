@@ -1,70 +1,40 @@
 /*
  * PURPOSE
  *
- *   The look of the drawing guide: a see-through cursor and the stroke it would draw, played once
+ *   The drawing guide's one play: a see-through cursor and the stroke it would draw, played once
  *   in under 5 seconds, then gone, leaving a line of words.
  *
  * SUMMARY
  *
- *   - Drawn in the accent, the colour of the person's own plot, at half strength, so it reads as a
- *     hint and never as part of the plot. The cursor is large and shadowed, and the map dims round
- *     where it goes, so it is not missed (owner, 2026-11-22).
+ *   - Only the timeline lives here: what moves, and when. How each part looks is in classes, in
+ *     ./DrawGuide.tsx. A style file may keep an animation of several parts on one timeline, which
+ *     classes say badly (owner, 2026-12-13, plan 14, task 4, added to P14D-8).
+ *   - The map dims round where the cursor goes, in the scrim colour every dialog's shade uses, so
+ *     the cursor is not missed (owner, 2026-11-22).
  *   - The movement takes 4.2 seconds, the fade ends by 4.8, inside WCAG 2.2.2's 5.
  *   - Under reduced motion nothing moves: the end of the step is shown still, with the words.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   One timeline, `--play`, shared by every part; each part's keyframes are percentages of it.
- *   `pointer-events: none` throughout, so the guide never takes a click.
+ *   The spotlight's centre, `--x` and `--y`, is set on the guide by DrawGuide.tsx. Its clear
+ *   circle and soft edge are sizes of the drawing, like the cursor's, not gaps.
  *
  * → ./DrawGuide.tsx
+ * → ../../docs/decisions/screens.md#one-scale-for-type-corners-gaps-weights-colours-and-shadows
  */
-.guide {
-  --play: 4.8s;
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  color: var(--color-accent);
-}
-.drawing, .cursor { position: absolute; overflow: visible; animation: fade var(--play) linear both; }
-.drawing { inset: 0; }
-/* A dark veil with a clear circle where the step is played, gone with the cursor. */
+.guide { --play: 4.8s; }
+.drawing, .cursor { animation: fade var(--play) linear both; }
+/* A veil with a clear circle where the step is played, gone with the cursor. */
 .shade {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at var(--x) var(--y), transparent 0 70px, rgb(0 0 0 / .35) 160px);
+  background: radial-gradient(circle at var(--x) var(--y), transparent 0 70px, var(--color-scrim) 160px);
   animation: shade var(--play) linear both;
 }
-/* The cursor's tip, at 4 by 2.5 of its 24-unit drawing, sits on the point it is placed at. */
-.cursor {
-  translate: -7px -4px;
-  fill: color-mix(in srgb, var(--color-surface) 75%, transparent);
-  stroke: currentColor;
-  stroke-width: 1.4;
-  filter: drop-shadow(0 2px 4px rgb(0 0 0 / .35));
-  animation: fade var(--play) linear both, travel var(--play) var(--ease-out) both;
-}
-.line { stroke: currentColor; stroke-width: 3; stroke-dasharray: 6 5; opacity: .6; animation: grow var(--play) var(--ease-out) both; }
-.ring, .press { fill: none; stroke: currentColor; transform-box: fill-box; transform-origin: center; }
-.ring { stroke-width: 3; stroke-dasharray: 6 5; opacity: .6; animation: swell var(--play) var(--ease-out) both; }
-.press { stroke-width: 3; opacity: 0; animation: press var(--play) var(--ease-out) both; }
-.words {
-  position: absolute;
-  left: 50%;
-  bottom: 2.5rem;
-  translate: -50% 0;
-  max-width: calc(100% - 2rem);
-  padding: .3rem .7rem;
-  border-radius: var(--radius-tip);
-  background: var(--color-overlay);
-  box-shadow: var(--shadow-card);
-  color: var(--color-body);
-  font-size: var(--text-15);
-  font-weight: 500;
-  text-align: center;
-  animation: words var(--play) linear both;
-}
+.cursor { animation: fade var(--play) linear both, travel var(--play) var(--ease-out) both; }
+.line { animation: grow var(--play) var(--ease-out) both; }
+.ring { animation: swell var(--play) var(--ease-out) both; }
+.press { opacity: 0; animation: press var(--play) var(--ease-out) both; }
+.words { animation: words var(--play) linear both; }
 
 /* The cursor travels in from the top left and comes to rest on its point. */
 @keyframes travel {
@@ -109,6 +79,3 @@
   .press { opacity: .9; }
   .shade { display: none; }
 }
-
-/* Leave floating drawing tools reachable below the idle hint. */
-.words { bottom: 4.5rem; }

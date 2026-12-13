@@ -42,10 +42,9 @@
  * → ../lib/file-check.ts, ../app/api/file-check/route.ts, ../lib/eu-file-rules.ts, ../lib/file-correct.ts,
  *   ../lib/spreadsheet.ts, ../app/api/spreadsheet/route.ts
  */
-import { CHIP, ERROR, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FRAME, GREY, LINK, OUTLINE, TILES } from "@/components/ui";
+import { CHIP, ERROR, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FRAME, GREY, LINK, OUTLINE, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILES } from "@/components/ui";
 import { AlertIcon, ChevronIcon, FileCheckIcon, FinishIcon, WrenchIcon } from "@/components/icons";
 import { useRef, useState } from "react";
-import styles from "@/app/check/check.module.css";
 import { Busy, useWaiting } from "@/components/Waiting";
 import { GEOMETRY_TYPES, isIso2, placesToFix, plotPlaces, type FileCheck as Result, type PlotCheck } from "@/lib/file-check";
 import { MAX_BODY_BYTES, featuresOf } from "@/lib/geometry";
@@ -152,7 +151,7 @@ function Report({ result }: { result: Result }) {
     <div className={TILES}>
       <PlotTable plots={result.plots} />
       {broken.length > 0 && (
-      <div tabIndex={0} role="region" aria-label="Faults by plot" data-faults className={`${FRAME} flex flex-col gap-2 border-y-0`}>
+      <div tabIndex={0} role="region" aria-label="Faults by plot" data-faults className={`${FRAME.replace("max-h-80", "max-h-[min(48vh,28rem)]")} flex flex-col gap-2 border-y-0 print:max-h-none print:overflow-visible`}>
       {/* The first plot's fold starts open, as the mockup draws it; the rest wait to be opened. */}
       {broken.map(({ plot, i }, n) => (
         <details key={i} id={`plot-faults-${i}`} data-plot-check open={n === 0} className={FOLD}>
@@ -178,7 +177,7 @@ function Report({ result }: { result: Result }) {
         <AiText job="explain" input={explainInput(broken.map(({ plot }) => plot))} label={EXPLAIN_ERRORS} />
       )}
       {broken.length === 0 ? (
-        <p data-no-rule-broken className="font-medium">{noRuleBroken(EU_PAGES.geojson)}</p>
+        <p data-no-rule-broken className="text-13 text-muted">{noRuleBroken(EU_PAGES.geojson)}</p>
       ) : (
         clean > 0 && <p>{othersBrokeNone(clean)}</p>
       )}
@@ -193,6 +192,9 @@ function Report({ result }: { result: Result }) {
 }
 
 const regionNames = new Intl.DisplayNames("en", { type: "region" });
+/* Every cell of the file's table: read from the left, and a long plot name breaks rather than
+ * widening the table. */
+const CELL = "text-left wrap-anywhere";
 const geometryWords: Record<string, string> = {
   Polygon: "polygon", MultiPolygon: "multipolygon", Point: "point", MultiPoint: "multipoint",
   GeometryCollection: "geometry collection", LineString: "line string", MultiLineString: "multiline string",
@@ -210,22 +212,22 @@ function PlotTable({ plots }: { plots: PlotCheck[] }) {
   );
   return (
     <div data-summary>
-      <p className={styles.summary}>{[plotCount(plots.length), ...summary].join(" · ")}</p>
-      <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Checked plots">
-        <table className={styles.table}>
-          <thead><tr>{["Plot", "Country", "Geometry", "File check"].map((field) => <th scope="col" key={field}>{field}</th>)}</tr></thead>
+      <p className="mb-4 text-body">{[plotCount(plots.length), ...summary].join(" · ")}</p>
+      <div className="max-h-[min(50vh,32rem)] max-w-full overflow-auto print:max-h-none print:overflow-visible" tabIndex={0} role="region" aria-label="Checked plots">
+        <table className={`${TABLE} min-w-[32rem] max-[35rem]:min-w-[28rem]`}>
+          <thead><tr>{["Plot", "Country", "Geometry", "File check"].map((field) => <th scope="col" key={field} className={`${TH} ${TABLE_HEAD} ${CELL} sticky top-0 z-1`}>{field}</th>)}</tr></thead>
           <tbody>{plots.map((plot, i) => {
             const places = plotPlaces(plot);
-            return <tr key={i}>
-              <th scope="row">{plotLabel(plot.name, i)}</th>
-              <td>{plot.country && isIso2(plot.country) ? regionNames.of(plot.country) : plot.country || NOT_AVAILABLE}</td>
-              <td>{plot.geometryType || NOT_AVAILABLE}</td>
-              <td>{places ? (
+            return <tr key={i} className={TABLE_ROW}>
+              <th scope="row" className={`${TD} ${CELL} font-medium`}>{plotLabel(plot.name, i)}</th>
+              <td className={`${TD} ${CELL}`}>{plot.country && isIso2(plot.country) ? regionNames.of(plot.country) : plot.country || NOT_AVAILABLE}</td>
+              <td className={`${TD} ${CELL}`}>{plot.geometryType || NOT_AVAILABLE}</td>
+              <td className={`${TD} ${CELL}`}>{places ? (
                 <a className={LINK} href={`#plot-faults-${i}`} onClick={() => {
                   const detail = document.getElementById(`plot-faults-${i}`) as HTMLDetailsElement | null;
                   if (detail) detail.open = true;
                 }}>{faultCount(places)}</a>
-              ) : <span className={styles.clear}><FinishIcon /> No issues found</span>}</td>
+              ) : <span className="inline-flex items-center gap-2"><FinishIcon /> No issues found</span>}</td>
             </tr>;
           })}</tbody>
         </table>
@@ -460,14 +462,18 @@ export function FileCheck() {
 
   return (
     <div className={`mt-6 ${TILES}`}>
-      <div className={styles.source}>
+      <div className="relative min-w-0">
       <details open={fileOpen} onToggle={(e) => setFileOpen(e.currentTarget.open)} data-file-section className={FOLD}>
-      <summary className={FOLD_SUMMARY}>
+      <summary className={`${FOLD_SUMMARY.replace("min-h-11", "min-h-15").replace("gap-2", "gap-3")} py-3`}>
         <FileCheckIcon />
-        <h2 id="file-section" className="font-medium">{fileName || (result ? (sheet ? "Pasted CSV" : "Pasted GeoJSON") : FILE_SECTION)}</h2>
-        <ChevronIcon />
+        {/* A long file name wraps here on a phone (review R4-2). */}
+        <h2 id="file-section" className="font-medium wrap-anywhere">{fileName || (result ? (sheet ? "Pasted CSV" : "Pasted GeoJSON") : FILE_SECTION)}</h2>
+        <span className="inline-flex text-muted"><ChevronIcon /></span>
+        {/* Room for Choose file, which lies over this row from outside the fold so it stays usable
+          * folded: an unseen copy of the button, so a long name wraps short of it at any width. */}
+        <span aria-hidden="true" className={`${GREY} invisible ml-auto max-h-0`}>Choose file</span>
       </summary>
-      <div className={FOLD_BODY}>
+      <div className={`${FOLD_BODY} lg:px-6`}>
       <form onSubmit={(event) => { event.preventDefault(); void check(); }} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1">
           <span className="mb-1 text-13 font-medium text-body">GeoJSON or CSV</span>
@@ -478,7 +484,7 @@ export function FileCheck() {
             rows={4}
             spellCheck={false}
             placeholder='{"type": "FeatureCollection", "features": [...]}'
-            className={`${FIELD} font-mono text-13`}
+            className={`${FIELD.replace("min-h-control", "min-h-36 max-[35rem]:min-h-32").replace("bg-transparent", "bg-canvas").replace("px-3 py-1.5", "p-4")} resize-y font-mono leading-[1.6] [tab-size:2]`}
           />
         </label>
         {/* A refusal sits on the button's row, beside what was pressed, and above it on a phone. */}
@@ -497,9 +503,9 @@ export function FileCheck() {
       {sheet && buildError && <p role="alert" className={ERROR}>{buildError}</p>}
       </div>
       </details>
-      <label className={styles.picker}>
+      <label className={`${GREY} absolute top-3 right-3 key-focus:outline-2 key-focus:outline-offset-2 key-focus:outline-accent print:hidden`}>
         Choose file
-        <input type="file" aria-label="Choose a GeoJSON plot file or a CSV spreadsheet to check"
+        <input type="file" className="absolute inset-0 w-full cursor-pointer opacity-0" aria-label="Choose a GeoJSON plot file or a CSV spreadsheet to check"
           accept=".geojson,.json,.csv,application/geo+json,application/json,text/csv"
           onChange={(e) => {
             const file = e.currentTarget.files?.[0];
@@ -510,7 +516,7 @@ export function FileCheck() {
       </label>
       </div>
       {result && (
-        <section aria-live="polite" aria-labelledby="found-section" data-file-check className={TILES}>
+        <section aria-live="polite" aria-labelledby="found-section" data-file-check className={`${TILES} min-w-0 pt-6`}>
           <div className="flex items-center gap-3">
             <h2 id="found-section" className="text-17 font-semibold">{FOUND_SECTION}</h2>
             <span data-fault-count className={placesToFix(result.check, result.problems?.length) ? CHIP : "sr-only"}>

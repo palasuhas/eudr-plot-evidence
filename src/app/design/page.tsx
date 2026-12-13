@@ -155,10 +155,16 @@ export default function DesignReference() {
         ))}
       </Section>
 
-      <Section id="shadows" note="Two shadows.">
+      <Section id="shadows" note="Two shadows, and float's version for a shape.">
         {SHADOWS.map((s) => (
           <Row key={s.name} name={s.className} use={s.use}>
-            <Measure read="box-shadow"><span className={`${s.className} block h-12 w-24 rounded-panel bg-surface`} /></Measure>
+            {s.name.endsWith("-shape") ? (
+              <Measure read="filter">
+                <svg className={`${s.className} block size-12 fill-surface stroke-accent stroke-[1.4]`} viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5 19.5 13l-7 1.2-3.7 6.6Z" /></svg>
+              </Measure>
+            ) : (
+              <Measure read="box-shadow"><span className={`${s.className} block h-12 w-24 rounded-panel bg-surface`} /></Measure>
+            )}
           </Row>
         ))}
       </Section>
