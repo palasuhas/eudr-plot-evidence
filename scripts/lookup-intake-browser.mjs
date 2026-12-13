@@ -88,8 +88,10 @@ try {
      * PR68-4). The sentence below, with numbers, is the control that does show the line. */
     await page.go(origin + '/lookup')
     await page.run(fill("Hello, it's Maria from the farm\nCall me back"))
-    await page.wait(`document.querySelector('form[data-intake] [data-look-up]').disabled && !!document.querySelector('form[data-intake] [role=status]')`)
+    await page.wait(`document.querySelector('form[data-intake] [data-look-up]').disabled`)
     assert.equal(await page.run(has('[data-ai-notice]')), false, 'no AI line when nothing would be sent')
+    // The plain sentence from read-place.ts's NOT_READ, not just any status line (review PR68G-5).
+    assert.ok(await page.run(`[...document.querySelectorAll('form[data-intake] [role=status]')].some((p) => p.textContent.startsWith('Deforest Lens could not read coordinates from this.'))`), 'the could-not-read sentence shows')
     assert.equal(ai, 0)
 
     /* A sentence: the line says Look up will send it, and nothing is sent before Look up. */

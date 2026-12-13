@@ -575,13 +575,27 @@ test('a direction is read only where the line filter would send it', async () =>
   assert.equal((await located(answerOf({ lat: value('9.91'), lon: value('63.02') }), lower)).status, 502, 'leaving them out is refused')
 })
 
+/* Review PR68G-1 and PR68G-2: a direction right after a minutes mark, or before a slash leading to
+ * the next value, is still read as written beside its number, as main's check read it. Beside each,
+ * an answer leaving the direction out is refused. */
+test('a direction after a minutes mark or before a slash is still read', async () => {
+  const marks = { job: 'locate', input: { text: "Farm gate at 9°54'S and 63°01’W, by the road" } }
+  const gate = { lat: value('9', 'S', '54'), lon: value('63', 'W', '01') }
+  assert.equal((await located(answerOf(gate), marks)).status, 200, 'the directions after the marks are read')
+  assert.equal((await located(answerOf({ lat: value('9', null, '54'), lon: value('63', null, '01') }), marks)).status, 502, 'leaving them out is refused')
+  const slash = { job: 'locate', input: { text: 'Farm at 9.91S/63.02W by the road' } }
+  assert.deepEqual((await located(answerOf(NEW_FARM), slash)).body.pairs, [[-9.91, -63.02]], 'the S before the slash is read')
+  assert.equal((await located(answerOf({ lat: value('9.91'), lon: value('63.02') }), slash)).status, 502, 'leaving them out is refused')
+})
+
 /* Review PR68-2 and PR68-3: a name with an initial and a sentence with "long" in it are not sent;
  * a capital letter standing alone and "Long:" as a label still are. */
-test('an initial and the word long keep no line, beside a lone direction and a long label kept', async () => {
+test('an initial, the word long and a lowercase letter in a sentence keep no line, beside a lone direction and a long label kept', async () => {
   const { post, sent } = recorded(answerOf(NEW_FARM))
-  const text = ['Maria S. Lopez', 'It is a long drive from town', 'S', 'Long:', 'at 9.91 south and 63.02 west'].join('\n')
+  const text = ['Maria S. Lopez', 'It is a long drive from town', 'S', 'Long:', 'Fazenda Boa Vista e Santa Rita', 'w', 'at 9.91 south and 63.02 west'].join('\n')
   await aiRoute(request({ job: 'locate', input: { text } }), { post, count: signedIn })
-  assert.equal(sent[0].body.messages[1].content, 'S\nLong:\nat 9.91 south and 63.02 west')
+  // PR68G-3: a lowercase letter keeps its line only as the whole line, so the Portuguese "e" does not.
+  assert.equal(sent[0].body.messages[1].content, 'S\nLong:\n…\nw\nat 9.91 south and 63.02 west')
 })
 
 test('a paste with no line that can hold a coordinate is answered without asking the AI or counting', async () => {

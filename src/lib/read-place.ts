@@ -51,7 +51,8 @@ export const LOCATE_TEXT_LIMIT = 6000
  * before Look up whether anything would be sent (review PR68-4).
  * A compass letter counts only standing alone (LONE_COMPASS), so "it's" or "John's" is not kept
  * for its "s", nor "E-mail" or "N/A" for their letter (review P13-D2); on a line with no digit, nor
- * an initial such as the "S." in "Maria S. Lopez" (review PR68-2). "long" counts only as a label, before a colon, so "a
+ * an initial such as the "S." in "Maria S. Lopez" (review PR68-2), nor a lowercase letter that is
+ * not the whole line (PR68G-3). "long" counts only as a label, before a colon, so "a
  * long drive" is not kept (review PR68-3); with a number beside it, the digit keeps the line.
  * English words only, as the direction check in ./ai.ts's readLocated knows only those.
  * Where lines are dropped between two kept ones, a line holding only GAP takes their place, so a
@@ -59,14 +60,22 @@ export const LOCATE_TEXT_LIMIT = 6000
  * for the AI (review P13-S1); code checks its answer against the whole text anyway (PR68-1). Every
  * kind of line break counts, so a paste with old Mac or Unicode breaks is not sent as one line
  * (P13-S2). */
-/** A compass letter standing alone, in either case: not inside a word or after an apostrophe, and
- *  not before a hyphen or a slash. One definition for the lines sent to the AI and for ./ai.ts's
- *  check of its answer against the whole paste, so the check never reads a direction in "E-Mail"
- *  or "N/A" that the AI could not have named (review PR68F-1). Use with the i and u flags. */
-export const LONE_COMPASS = String.raw`(?<![\p{L}'’])[nsew](?![\p{L}\-‐/])`
+/** A compass letter standing alone, in either case: not inside a word, nor after a letter and an
+ *  apostrophe as in "it's", nor before a hyphen or a slash that leads into a word as in "E-Mail"
+ *  or "N/A". A minutes mark or a slash between two values still lets it stand: "9°54'S",
+ *  "9.91S/63.02W" (review PR68G-1, PR68G-2). One definition for the lines sent to the AI and for
+ *  ./ai.ts's check of its answer against the whole paste, so the check never reads a direction the
+ *  AI could not have named (review PR68F-1). Use with the i and u flags. */
+const lone = (letters: string) => String.raw`(?<!\p{L}['’]?)[${letters}](?!\p{L}|[\-‐/]\p{L})`
+export const LONE_COMPASS = lone('nsew')
+/* For the lines sent, a capital standing alone counts anywhere, but a lowercase letter only as the
+ * whole line, so the Portuguese "e" of "Boa Vista e Santa Rita" sends no name to the AI (owner,
+ * 2026-12-13, review PR68G-3). A lowercase direction inside a line with no digit is then not sent,
+ * and if it stands beside a number, the check reads it and refuses the answer: the safe way round. */
 const COORDINATE_LINE = [
   /\d/,
-  new RegExp(String.raw`${LONE_COMPASS}(?!\.)`, 'iu'),
+  new RegExp(String.raw`${lone('NSEW')}(?!\.)`, 'u'),
+  /^\s*[nsew]\s*$/,
   /\b(?:north|south|east|west|lat|lon|latitude|longitude)\b/i,
   /\blong\s*:/i,
 ]
