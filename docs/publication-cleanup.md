@@ -45,7 +45,8 @@ generated mockups and licensed pistachio photos have recorded provenance and are
 ## Backup and replacement procedure
 
 The verified pre-cleanup Git bundle and a convenient main-tree ZIP are stored outside the project,
-in the sibling `Capstone private publication backup` folder. The bundle contains the 70 branches
+in the sibling `Capstone - reference - private backup` folder (named `Capstone private publication
+backup` until 2026-12-14), which also holds both rewrites' working records. The bundle contains the 70 branches
 fetched directly from GitHub before cleanup; it includes historical versions missing from the ZIP.
 It does not contain the owner's local-only conversation archive. That archive stays where it is.
 
