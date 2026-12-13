@@ -59,6 +59,10 @@ const lineFinder = (text) => {
 };
 // Split a CSS value on top-level spaces, keeping calc(), clamp() and friends whole.
 const parts = (v) => { const out = []; let depth = 0, cur = ""; for (const ch of v) { if (ch === "(") depth++; if (ch === ")") depth--; if (/\s/.test(ch) && depth === 0) { if (cur) out.push(cur); cur = ""; } else cur += ch; } if (cur) out.push(cur); return out; };
+// "The larger of a step and the device's safe area", as round a phone's notch or home bar: the
+// step is what was chosen, so it is what is judged; the safe area is the device's (owner,
+// 2026-12-14, plan 14, task 10). Anything else inside max() stays a calculation.
+const SAFE_AREA = /^max\(\s*([^,()]+?)\s*,\s*env\(safe-area-inset-(?:top|right|bottom|left)\)\s*\)$/;
 // A length as written, with its pixels beside it when it was not written in pixels.
 const shown = (raw, px) => /px$/.test(raw) || px === 0 ? `${fmt(px)}px` : `${fmt(px)}px (${raw})`;
 const RAW_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\([^)]*\)/g;
@@ -131,7 +135,7 @@ export function readDesign(root, { built = null } = {}) {
         for (const part of parts(v)) {
           if (/^(0|auto|inherit|initial)$/.test(part)) continue;
           if (/var\(--spacing/.test(part)) { add("space", part, "on", where, { raw: part, px: null, form: "token" }); continue; }
-          const px = toPx(part);
+          const px = toPx(SAFE_AREA.exec(part)?.[1] ?? part);
           if (px === null) add("space", part, "calc", where, { raw: part, px, form: "calc" });
           else add("space", shown(part.replace(/^-/, ""), Math.abs(px)), Math.abs(px) % 4 === 0 ? "raw" : "off", where, { raw: part, px: Math.abs(px), form: "typed" });
         }

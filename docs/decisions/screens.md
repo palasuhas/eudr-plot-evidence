@@ -40,8 +40,12 @@ sizes, corners, colours and shadows are named in [`globals.css`](../../src/app/g
   cards and panels (`panel`), 16 for a page's main object, the lookup box and the result card
   (`main`), and fully round.
 - **Gaps and padding, twelve.** 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48 and 64 pixels. 2 and 6
-  only inside small controls. One exception: the map zoom bar's knob is shifted 5 pixels to sit
-  centred on its line, a position rather than a gap (owner, 2026-12-14, plan 14, task 5).
+  only inside small controls. Three exceptions, each a place rather than a gap: the map zoom bar's
+  knob is shifted 5 pixels to sit centred on its line (owner, 2026-12-14, plan 14, task 5); the
+  phone's top bar keeps 104 pixels on its right, and a page pane's title 88 each side, for the
+  floating theme switch (owner, 2026-12-14, task 10). A padding that is the larger of a step and
+  the phone's safe area, round a notch or home bar, is judged by its step (owner, 2026-12-14,
+  task 10).
 - **Weights, four.** 400, 500, 600 and 700.
 - **Colours.** Only the palette's named colours. The result figures' wash (`--figure-wash-from`,
   `--figure-wash-to`) is its own pair, apart from the stronger wash that marks a chosen thing.
