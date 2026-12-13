@@ -5,7 +5,7 @@
 **Purpose.** Turn the owner's chosen scales into ten tasks, each checkable on its own, that end with
 every screen on one system and a check that keeps it there.
 
-**Summary.** Written 2026-12-13. Tasks 1 to 8 are done on the plan branch; task 9 is built and waits for the owner's picture approval. Plan 13's pull request
+**Summary.** Written 2026-12-13. Tasks 1 to 9 are done on the plan branch. Plan 13's pull request
 (#68), which tasks 4 to 8 waited for, merged on 2026-12-13, so tasks 4 to 8 can start.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
@@ -24,7 +24,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 6 | Plot chat and the save form | done, not merged into main (on plan/design-system) | `ai-browser` not run (paid AI); the explanation box's look |
 | 7 | Reading pages | done, not merged into main (on plan/design-system) | signed-in Account and My plots; `focus-ring-browser` (no database) |
 | 8 | Landing page | done, not merged into main (on plan/design-system) | other palettes; real phones, Safari, Firefox |
-| 9 | Lookup page | built, not merged (on task/design-system/9-lookup): pictures wait for the owner | owner's picture approval (DS-Q13); DS-Q10 to Q12 answered without you |
+| 9 | Lookup page | done, not merged into main (on plan/design-system) | DS-Q10 to Q12 answered without the owner; other palettes |
 | 10 | Review and deliver | blocked by 9 | — |
 
 ## Progress notes
@@ -408,7 +408,8 @@ Firefox.
 ### Task 9: Lookup page
 
 Built 2026-12-14 on `task/design-system/9-lookup`, during the unattended run, after `main` was
-merged into the plan branch. **Not merged:** its pictures wait for the owner's approval (DS-Q13).
+merged into the plan branch. The owner approved the pictures the same day, and it merged into
+`plan/design-system` then.
 
 - **Every value is on the scale.** `LookupWorkspace.module.css` had 95 off-scale uses; it now has
   none but the 16-pixel text box under a finger, the scale's named exception. Its entry is gone
@@ -446,7 +447,7 @@ merged into the plan branch. **Not merged:** its pictures wait for the owner's a
   ([1440](pictures/task-9-point-1440.webp), [1366](pictures/task-9-point-1366.webp),
   [390](pictures/task-9-point-390.webp)) and a country's page
   ([1440](pictures/task-9-country-1440.webp), [1366](pictures/task-9-country-1366.webp),
-  [390](pictures/task-9-country-390.webp)). **Not yet approved by the owner.**
+  [390](pictures/task-9-country-390.webp)). The owner approved them on 2026-12-14.
 - **Checks,** on a fresh production build of this branch: `npm test`, 386 of 386 passing; lint; the
   type check. 34 browser checks pass, signed in on the development database where they need it:
   `lookup-start`, `lookup-box`, `lookup-head`, `lookup-polish`, `lookup-intake`, `lookup-views`,
@@ -468,8 +469,7 @@ same way without this task.
 **Not run:** `ai-browser` and `plot-browser`, which spend live AI or map requests;
 `lookup-browser` and `preview-browser`, which need a preview link.
 
-**Not verified:** the owner's approval of the pictures; palettes other than Paper and moss; real
-phones, Safari and Firefox.
+**Not verified:** palettes other than Paper and moss; real phones, Safari and Firefox.
 
 ## Tasks
 
