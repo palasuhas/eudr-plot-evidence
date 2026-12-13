@@ -149,11 +149,12 @@ export const CHOOSE_FILE = 'Choose file'
 export const CHOOSE_PLOT_FILE = 'Choose a plot file'
 export const UPLOAD_FILE = 'Upload from computer'
 export const TRY_SAMPLE_FILE = 'Try a sample file'
-/* The one AI job that reads a person's own text (owner, 2026-11-21; plan 11): the AI points at
- * the coordinates, and code keeps only numbers it finds written in that text. The first line shows
+/* The one AI job that reads a person's own text (owner, 2026-11-21; plan 11), only its lines with
+ * numbers or directions (plan 13): the AI points at the coordinates, and code keeps only numbers it
+ * finds written in those lines. The first line shows
  * under the box before Look up is pressed, so nothing is sent unannounced (review of PR #50, H1). */
 export const AI_WILL_READ =
-  'Deforest Lens could not read coordinates in this text. Look up will send it to an AI service to find them, once you are signed in, and you check what it finds before any map is searched.'
+  'Deforest Lens could not read coordinates in this text. Look up will send the lines with numbers or directions to an AI service to find them, once you are signed in, and you check what it finds before any map is searched.'
 export const AI_READING = 'The AI is reading the coordinates…'
 export const CHECK_COORDINATES = 'Check the coordinates before looking up'
 export const CONFIRM_LOOK_UP = 'Confirm and look up'
@@ -346,6 +347,9 @@ export const AI_NEEDS_ACCOUNT_SENTENCE = 'The AI needs an account. Please sign i
 export const AI_LIMIT_REACHED = "You have used all of today's AI requests. They start again tomorrow (UTC)."
 export const AI_FAILED = 'The AI could not answer just now. Everything else on this page still stands.'
 export const AI_REFUSED = "The AI's answer broke Deforest Lens's rules for AI text, so it is not shown. You can ask again, or pick another AI model."
+/* An answer the model stopped writing because it ran out of room, which may end mid-sentence, is
+ * never shown as if it were finished (plan 13, task 1). */
+export const AI_CUT_OFF = 'The AI ran out of room before it finished its answer, so it is not shown. You can ask again, or pick another AI model.'
 export const AI_BAD_REQUEST = 'That request could not be read. Please try again from the page.'
 export const EXPLAIN_ERRORS = 'Explain in plain words'
 export const FIND_COLUMNS = 'Find the location columns'

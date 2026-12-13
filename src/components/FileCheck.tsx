@@ -44,7 +44,7 @@
  */
 import { CHIP, ERROR, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FRAME, GREY, LINK, OUTLINE, TILES } from "@/components/ui";
 import { AlertIcon, ChevronIcon, FileCheckIcon, FinishIcon, WrenchIcon } from "@/components/icons";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import styles from "@/app/check/check.module.css";
 import { Busy, useWaiting } from "@/components/Waiting";
 import { GEOMETRY_TYPES, isIso2, placesToFix, plotPlaces, type FileCheck as Result, type PlotCheck } from "@/lib/file-check";
@@ -257,7 +257,8 @@ function download(file: unknown, name: string) {
 }
 
 function Corrections({ file, result }: { file: unknown; result: Extract<Result, { plots: unknown }> }) {
-  const list = useMemo(() => corrections(file), [file]);
+  /* Worked out again only when the file changes: the React Compiler keeps it (plan 13, task 6). */
+  const list = corrections(file);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   /* Fault by fault, not by totals: the corrector may offer a fix for a fault the check never got to
    * (P4R-4). Counted, since a plot can break one rule twice with only one of the two fixable (review RV4-7). */

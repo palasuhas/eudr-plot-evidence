@@ -1,6 +1,6 @@
 # Plan 13: safer AI answers and checks that stay green
 
-*Written 2026-11-27. Tasks: [ai-and-checks-tasks.md](ai-and-checks-tasks.md). Nothing here is repeated there. Built 2026-11-27: tasks 1 to 5 and 7 are on `plan/ai-and-checks`, in a pull request waiting for the owner; task 6 is built on its own branch and waits for the owner's approval of its dependency. Questions answered while the owner was away: [ai-and-checks-questions.md](ai-and-checks-questions.md).*
+*Written 2026-11-27. Tasks: [ai-and-checks-tasks.md](ai-and-checks-tasks.md). Nothing here is repeated there. Built 2026-11-27; on 2026-12-13 the owner answered the questions and approved task 6's dependency. **Shipped** 2026-12-13: all seven tasks squash-merged into `main` through PR #68 as `533eafc`, after a final review (ids `PR68-`, `PR68F-`, `PR68G-`). Questions answered while the owner was away: [ai-and-checks-questions.md](ai-and-checks-questions.md).*
 
 **Purpose.** Three things reach a person using Deforest Lens today. An AI explanation that ran out
 of room partway through is shown as if it were finished. "Look up" sends the whole pasted text to
@@ -28,6 +28,9 @@ plan fixes those three, and switches on the React Compiler, which the owner aske
 | P13D-4 | GPT-6 Luna is sent the "low" reasoning effort, not the lowest it lists: with "none" it broke the rules in a comparison (owner, 2026-11-27, task 2). |
 | P13D-5 | The exception in `AGENTS.md` reads "may send the lines with numbers or directions from the text a person pasted, and the AI may point at the coordinates in them" (owner, 2026-11-27, task 3). |
 | P13D-6 | Of task 4's failing checks: the map fault is fixed in this plan, all nine stale checks are updated, and the app meets the touch-size convention (owner, 2026-11-27). |
+| P13D-7 | `babel-plugin-react-compiler` is approved as a new dependency, with its decision entry (owner, 2026-12-13, Q4). |
+| P13D-8 | The five components the compiler first left out are fixed so it compiles them, not left (owner, 2026-12-13, Q3, reversing the run's choice). |
+| P13D-9 | Hand-written memos that guard behaviour, not only speed, stay beside the compiler, named in its check (owner, 2026-12-13, Q6, reversing the run's choice). |
 
 ## The shape
 

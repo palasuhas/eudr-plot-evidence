@@ -16,9 +16,78 @@ way and nobody re-argues it from taste.
 - A legal question in the plot chat gets the EUDR's cut-off and both maps against it, never a verdict; replies are quiet text with numbered map links.
 - Every dropdown has one look in the palette's colours; a phone keeps its own picker.
 - Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab, and the radius box steps.
+- One scale for the app's look: eight text sizes, five corners, twelve gaps, four weights, palette colours only and two shadows, styled with classes and shared looks (plan 14).
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
 belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
+
+---
+
+## One scale for type, corners, gaps, weights, colours and shadows
+
+**Decision.** The app uses only these values (owner, 2026-12-13, plan 14, DS-Q1 to DS-Q8). The
+sizes, corners, colours and shadows are named in [`globals.css`](../../src/app/globals.css) and
+[`palettes.css`](../../src/app/palettes.css); the gaps and weights are held by the scale check (plan 14, task 2).
+
+- **Text, eight sizes.** 32, 24, 17, 15, 13 and 12 pixels, each a step up on a phone, and two
+  display sizes that grow with the room they have: `display-lg`, the landing hero's, from 36 to 88 pixels by the width of its column,
+  and `display`, the landing sections' and the lookup title's, from 28 to 40 (values approved by the owner from pictures at desktop, tablet and phone width, 2026-12-13). Three exceptions,
+  each named where it is used: 16-pixel form fields on a touch screen, so an iPhone does not zoom
+  in; the print page's sizes, in points; and the chat's source number, set relative to the text
+  it follows.
+- **Corners, five.** 6 for small marks (`tip`), 8 for buttons and fields (`control`), 12 for
+  cards and panels (`panel`), 16 for a page's main object, the lookup box and the result card
+  (`main`), and fully round.
+- **Gaps and padding, twelve.** 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48 and 64 pixels. 2 and 6
+  only inside small controls.
+- **Weights, four.** 400, 500, 600 and 700.
+- **Colours.** Only the palette's named colours. The result figures' wash (`--figure-wash-from`,
+  `--figure-wash-to`) is its own pair, apart from the stronger wash that marks a chosen thing.
+  The JRC map's legend green (`--map-jrc-forest`) is one value for every palette and theme.
+- **Shadows, two.** `card`, faint and off in dark mode, for things that rest on the page; `float`,
+  a rim and a deep shadow, for things that lie over something, and for everything over the map.
+- **One way of styling.** Classes and the shared looks in [`ui.ts`](../../src/components/ui.ts). A page
+  style file keeps only what classes say badly: the map library's own parts, print, and complex
+  "when this contains that" rules. What it keeps uses the named values only.
+
+**Why.** Each screen was polished on its own and nothing stopped a hand-typed value, so by plan 13
+the app had 27 text sizes, 16 corners and 92 gaps ([inventory](../plans/14-design-system/inventory.html)),
+and read as assembled rather than designed. Each choice keeps what already worked: the display
+sizes keep the landing page's poster feel under the system, the large corner keeps the main object
+apart from the tiles around it, the gap list matches what the classes already used, 650 becomes 600
+so the result's table headings match every other tile title, and float gives the map's controls
+contrast in dark mode, as the note over the map already had.
+
+**What it cost.** It reopens plan 6's closed type scale by two sizes. Screens the owner already
+approved shift by a pixel or two as they fold, so each screen task in plan 14 shows before and after
+pictures for the owner to approve.
+
+---
+
+## Settings, fields and links (plan 14, task 4)
+
+**Decision.** From the owner's review of the plan 14, task 4 pictures (2026-12-13):
+
+- **A text field takes its card's colour,** with the strong edge, as in Odyss. No field takes the
+  page shade.
+- **Settings is one flat list,** a hairline between rows and no group headings. Each row says its
+  setting once, with one grey line only where it adds something the row does not say (mockup 2 of
+  two). The first row is the account: Guest with Sign in, or the email with Sign out.
+- **The display mode switch is three icons** (sun, screen, moon) on the lookup switch's track, each
+  named in a tooltip, the chosen one in Paper and moss's wash.
+- **A link that only opens a page is a plain link:** My plots, Privacy and Delete account. Sign in,
+  Change password and Sign out stay buttons.
+- **No button is stretched wider than its words,** with one exception the owner kept: the sign-in
+  and sign-up window's main button spans its form.
+
+**Why.** A field in the page shade looked like a hole punched in the card. The Settings rows had
+headings, labels and grey lines that each said the same thing again, and buttons stretched to one
+width made a page link look like an action. Odyss, the reference app, does each of these the way
+chosen here.
+
+**What it cost.** It reverses plan 11's "Settings aligns its actions" and the 2026-11-20 field
+shade. `scripts/settings-layout-browser.mjs` now checks that no action is stretched and that only
+the buttons have an edge; it needs the development database, so it was not run in task 4.
 
 ---
 

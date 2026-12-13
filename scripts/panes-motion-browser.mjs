@@ -8,10 +8,15 @@
  *
  * SUMMARY
  *
- *   - Run after `npm run build`: node scripts/panes-motion-browser.mjs
- *   - The lookup's answer and the pictures are made up (./fixtures/plot-answer.mjs).
- *   - The chat's button has no entrance of its own as the result opens, and a window resize does
- *     not slide the pane's width (review T15R-1, T15R-2).
+ *   - Run after `npm run build`: node --env-file=.env.local scripts/panes-motion-browser.mjs
+ *   - The lookup's answer, the pictures and the summary are made up (./fixtures/plot-answer.mjs,
+ *     ./dev-account.mjs). Since plan 12 the chat waits for a summary, which needs an account, so it
+ *     signs in a throwaway account on the development database and deletes it at the end (plan 13,
+ *     task 5).
+ *   - The chat's way in, the summary's button, has no entrance of its own as the result opens, and
+ *     a window resize does not slide the pane's width (review T15R-1, T15R-2).
+ *   - Closing the chat is no longer checked for a button rising back: plan 12 removed the closed
+ *     chat's own button, and the summary's button it returns to stays in its row (review PR68-6).
  *   - Each movement is read from the browser's own list of running animations and transitions,
  *     so it proves the movement starts, with the length the stylesheet's token gives; how it
  *     feels is for a person to judge.
@@ -31,6 +36,11 @@
 import assert from 'node:assert/strict'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 import { fakeAnswers } from './fixtures/plot-answer.mjs'
+import { requireDevelopmentDatabase, signInForChat } from './dev-account.mjs'
+
+/* Before the server starts, as the sibling checks do: the guard also sets a stand-in sign-in secret
+ * where .env.local has none, which the server must see when it starts (review PR68-8). */
+requireDevelopmentDatabase()
 
 const fill = `(() => {
   const set = (name, value) => { const box = document.querySelector('form[data-intake] [name="' + name + '"]'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
@@ -62,11 +72,18 @@ async function lookUp(page, base) {
 async function exercise(page, base) {
   await lookUp(page, base)
   const seen = {}
-  // As the result opens, the chat's button comes with the pane's own entrance, not one of its own.
-  seen.footFirst = await page.run(`getComputedStyle(document.querySelector('${PANE} [data-plot-chat-closed]')).animationName`)
-  seen.chatOpens = await page.run(pressAndRead(`${PANE} [data-plot-chat-open]`, `${PANE} [data-plot-chat]`))
+  const action = `${PANE} [data-summary-action]`
+  // As the result opens, the chat's way in, the summary's button, comes with the pane's own
+  // entrance, not one of its own.
+  seen.footFirst = await page.run(`getComputedStyle(document.querySelector('${action}')).animationName`)
+  // The chat waits for a summary (plan 12): Summarise, then Chat more opens it. Not dev-account's
+  // openChat, which presses Chat more itself: here pressAndRead must press it to read the entrance.
+  await page.run(`document.querySelector('${action}').click()`)
+  await page.wait(`document.querySelector('${action}').textContent.trim() === 'Chat more'`, { timeout: 15_000 })
+  seen.chatOpens = await page.run(pressAndRead(action, `${PANE} [data-plot-chat]`))
   await new Promise((resolve) => setTimeout(resolve, 400))
-  seen.buttonReturns = await page.run(pressAndRead(`${PANE} button[aria-label="Close the chat"]`, `${PANE} [data-plot-chat-closed]`))
+  await page.run(`document.querySelector('${PANE} button[aria-label="Close the chat"]').click()`)
+  await page.wait(`!document.querySelector('${PANE} [data-plot-chat]')`)
   await new Promise((resolve) => setTimeout(resolve, 400))
   seen.paneWidens = await page.run(pressAndRead(`${PANE} [data-expand]`, PANE))
   seen.railFolds = await page.run(`document.querySelector('[data-rail]').getAnimations().map((a) => [a.transitionProperty, a.effect.getTiming().duration])`)
@@ -88,16 +105,18 @@ async function exercise(page, base) {
 
 const has = (list, name, length) => list.some(([n, ms]) => n === name && Math.abs(ms - length) < 1)
 
+let endAccount = null
+try {
 await withServer(async (base) => {
   await withChrome(async (page) => {
     await page.onNewDocument(WATCH_ERRORS)
     await fakeAnswers(page)
+    endAccount = await signInForChat(page, base, 'motion')
 
     const moving = await exercise(page, base)
-    assert.equal(moving.footFirst, 'none', 'the chat button has no entrance of its own as the result opens')
+    assert.equal(moving.footFirst, 'none', 'the summary button has no entrance of its own as the result opens')
     assert.ok(!moving.resize.some(([name]) => name === 'width'), `a window resize does not slide the pane: ${JSON.stringify(moving.resize)}`)
     assert.ok(has(moving.chatOpens, 'rise', 240), `the chat's panel rises in: ${JSON.stringify(moving.chatOpens)}`)
-    assert.ok(has(moving.buttonReturns, 'rise', 240), `the chat's button rises back: ${JSON.stringify(moving.buttonReturns)}`)
     assert.ok(has(moving.paneWidens, 'width', 240), `Expand slides the result's width: ${JSON.stringify(moving.paneWidens)}`)
     assert.ok(has(moving.railFolds, 'width', 240), `Expand slides the sidebar's width: ${JSON.stringify(moving.railFolds)}`)
     assert.ok(has(moving.paneShrinks, 'width', 240), `Shrink slides the result's width: ${JSON.stringify(moving.paneShrinks)}`)
@@ -105,7 +124,7 @@ await withServer(async (base) => {
     // matters is that it is the entrance, at its length.
     assert.ok(moving.picturesRise.length === 0 || has(moving.picturesRise, 'rise', 240), `the pictures rise in: ${JSON.stringify(moving.picturesRise)}`)
     assert.equal(await page.run(`getComputedStyle(document.querySelector('${PANE} [data-pictures]')).animationName`), 'rise', 'the pictures take the one entrance')
-    console.log('ok   the chat\'s panel, and its button coming back, rise in; Expand and Shrink slide the result and the sidebar, a window resize does not; the pictures rise in; each over 240 ms')
+    console.log('ok   the chat\'s panel rises in; Expand and Shrink slide the result and the sidebar, a window resize does not; the pictures rise in; each over 240 ms')
 
     await page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
     const still = await exercise(page, base)
@@ -115,3 +134,6 @@ await withServer(async (base) => {
     assert.deepEqual(await page.run('window.__errors'), [], 'no script error')
   }, { port: 9394, width: 1440, height: 900 })
 }, { port: 3194 })
+} finally {
+  await endAccount?.()
+}

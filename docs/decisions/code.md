@@ -415,6 +415,43 @@ source, and a restyle is one rebuild. A folder of its own keeps the package out 
 Sans installed, or PowerPoint swaps in another font and the text may wrap differently. Anyone who
 edits the slides runs `npm ci`, then `npm run build`, inside `presentation/`.
 
+## The React Compiler memoises the screens
+
+**Decision.** Approved by the owner on 2026-12-13 in the question panel (plan 13, task 6, Q4),
+after plan 13's unattended run proposed it on 2026-11-27; the owner asked for the compiler (P13D-2). `reactCompiler: true` in `next.config.ts`
+runs the React Compiler over the browser's code at build time, through one new development
+package, `babel-plugin-react-compiler` 1.0.0. The compiler does what hand-written `useMemo`,
+`useCallback` and `memo` did, so those are gone from every component it compiles, but for the few
+that guard behaviour rather than speed: a value an effect runs on, a ref callback, the print copies
+(owner, 2026-12-13, Q6). `scripts/react-compiler.test.mjs` runs every file in `src/` through it,
+fails if it leaves any component out, and names each memo kept on purpose with its reason.
+
+**Why.** Telling React by hand which work to keep between renders is easy to get wrong in both
+directions: a missing memo redraws too much, and a wrong list of inputs shows stale values. The
+compiler works it out from the code, the same way every time; Next.js 16 supports it as a stable
+option, though not on by default. It is thousands of lines of analysis, not a few.
+
+### babel-plugin-react-compiler 1.0.0
+
+- **Licence:** MIT. One dependency, `@babel/types`, already installed for the lint tools.
+- **Maintained by a known publisher:** Meta's React team, github.com/facebook/react.
+- **npm audit:** no advisory against it or its one dependency (2026-12-13). On that day `npm audit`
+  lists two in other packages, already on `main`: `cross-spawn` through `@vercel/functions`, and
+  `minimatch` through the lint tools.
+- **No install script.**
+- **Pinned:** `"babel-plugin-react-compiler": "1.0.0"` as a development dependency, with its integrity
+  hash in the lockfile. It runs only while building; nothing of it ships but the code it writes.
+- **Babel:** the check uses the copy of Babel inside Next.js (`next/dist/compiled/babel/core`), so
+  no Babel package is added for it.
+
+**Cost.** Builds take longer, as Next.js warns: the compiler runs through Babel beside Next's own
+compiler. Code must keep to shapes the compiler can read: it does not yet handle a `try` with a
+`finally` or with no `catch`, a choice inside a `try`, an `import()` inside a component, or a
+function used before it is declared. Plan 13 moved five such shapes out of their components (Q3);
+the installed lint rules do not report them, so the check, not lint, catches the next one. A
+component the compiler compiles now relies on it for what a memo held before, so an upgrade of the
+compiler reruns the browser checks, `map-rebuild-browser.mjs` among them.
+
 ## One shape for one idea
 
 **Decision.** One word per idea, everywhere: stored fields, types, variables and screen labels alike.
@@ -541,3 +578,22 @@ half of "52,52" passes as a whole number. A text over 6,000 characters is not se
 with a real model: the checks in `scripts/ai.test.mjs` answer with recorded text. The request asks
 OpenRouter for providers that don't keep data, not for zero data retention, and nobody has checked
 that the listed models have such providers; the owner left this as it is (L8, review of PR #36).
+
+**Since plan 13** (owner, 2026-11-27). Only the lines with numbers or directions are sent: the
+server keeps a line only if it holds a digit, a compass word (N, S, E or W standing alone, or north,
+south, east or west) or a coordinate word (lat, lon, long, latitude or longitude), and the AI's
+numbers are checked against those lines alone. Where lines are dropped between two that are sent, a
+line holding only "…" marks the place, so a direction or a minus sign that was lines away from a
+number is still not read as written beside it (review P13-S1). A paste with no such line is answered "no
+coordinates found" without asking the AI or counting a request. A name or an address on a line of
+its own no longer leaves the server, but a line with a phone or ID number still does; masking those
+is a step of its own, not taken. A label in another language on a line of its own, such as
+"Breite", is dropped, so the AI may read a pair in the wrong order; the person confirms the
+coordinates and can Swap them. [Plan 13](../plans/13-ai-and-checks/ai-and-checks.md#read-with-ai-sends-only-what-it-needs).
+
+**Since the review of PR #68** (owner, 2026-12-13). The AI's numbers and directions are checked
+against the whole pasted text again, not the lines sent: a lone lowercase "s" on a line of its own
+was dropped before the check and let an answer in the other hemisphere through (PR68-1). A capital
+followed by a full stop, as in "Maria S. Lopez", no longer keeps a line (PR68-2), and "long" keeps
+one only as a label before a colon (PR68-3). The lookup page runs the same line test, so a paste
+with no such line shows "could not read" with no AI notice and no sign-in asked (PR68-4).

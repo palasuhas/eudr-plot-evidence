@@ -39,8 +39,9 @@ const MAP_ZOOM = ['Zoom in', 'Zoom out', 'Swap latitude and longitude']
 
 function check(controls, where) {
   const held = controls.filter(([name]) => !MAP_ZOOM.includes(name))
-  // A glyph button in the result (its close, a source's note) keeps the app's glyph square: 32, or
-  // 36 on a phone. Everything else is 36 tall.
+  // A glyph button (the result's close, a source's note, and the radius box's plus and minus, which
+  // sit inside the 36-pixel box: plan 13, Q1) keeps the app's glyph square, 32 to 36. Everything
+  // else is 36 tall.
   const off = held.filter(([, width, height, , glyph]) => glyph ? !(width === height && height >= 32 && height <= 36) : height !== 36)
   assert.deepEqual(off, [], `${where}: controls not 36 tall, or a glyph not square`)
   const tools = held.filter(([, , , tool]) => tool)

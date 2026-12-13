@@ -89,6 +89,28 @@ test('ask sends the model it is given, beside the default when given none (plan 
   assert.equal(sent[1].body.model, 'example/other-model')
 })
 
+/* Plan 13, task 2: each model on the menu is sent only the settings OpenRouter lists for it (read
+ * 2026-11-27): Gemma 4 a temperature and no reasoning setting, GPT-6 Luna no temperature and the
+ * lowest reasoning effort at which it kept the rules. A model off the menu, as plan 8's trial sends, keeps the old settings. */
+test('each model on the menu is sent only the settings it takes', async () => {
+  const expected = {
+    'google/gemma-4-31b-it': { temperature: 0.2 },
+    'openai/gpt-6-luna': { reasoning: { effort: 'low' } },
+    'example/off-menu': { temperature: 0.2 },
+  }
+  assert.deepEqual(MODELS.map((m) => m.id), Object.keys(expected).slice(0, -1), 'every model on the menu is checked here')
+  for (const [model, settings] of Object.entries(expected)) {
+    const { post, sent } = recorded(PLAIN)
+    if (MODELS.some((m) => m.id === model)) await aiRoute(request({ ...EXPLAIN, model }), { post, count: signedIn })
+    else await ask([{ role: 'user', content: 'hi' }], post, model)
+    const { model: named, messages, max_tokens, provider, ...rest } = sent[0].body
+    assert.equal(named, model)
+    assert.ok(messages.length && max_tokens > 0, model)
+    assert.deepEqual(provider, { data_collection: 'deny' }, model)
+    assert.deepEqual(rest, settings, model)
+  }
+})
+
 test('the request holds the codes, their sentences and field names, and no coordinate or plot name', async () => {
   const { post, sent } = recorded(PLAIN)
   const withPlace = { job: 'explain', input: { ...EXPLAIN.input, coordinates: [[-63.0, -9.9]], name: 'Fazenda Boa Vista' } }
@@ -404,6 +426,48 @@ test('locate says when the AI ran out of room, beside an answer that fit', async
   assert.equal((await aiRoute(request(LOCATE), { post: answering(cut, 'stop'), count: signedIn })).body.error, AI_FOUND_NOTHING)
 })
 
+/* Plan 13, task 1: an answer the model ran out of room to finish may stop mid-sentence, so every
+ * job refuses it with its own sentence, beside the same answer, marked finished, shown. Each
+ * answer is one the job accepts, so only the finish reason differs. */
+test('every job refuses an answer cut off for length, beside the same answer finished', async () => {
+  const { AI_CUT_OFF, AI_TOO_MANY_COORDINATES } = wording
+  const answering = (content, finish_reason) => async () => Response.json({ choices: [{ message: { content }, finish_reason }] })
+  for (const [body, answer, cutOff] of [
+    [{ job: 'plot-chat', input: ['partial', 'loss'] }, 'The uncovered ground has no recorded reading.', AI_CUT_OFF],
+    [EXPLAIN, PLAIN, AI_CUT_OFF],
+    [{ job: 'summary', input: plotCategories(DISAGREE) }, 'The forest map shows no forest on the plot, while the loss map records tree cover lost there.', AI_CUT_OFF],
+    [COLUMNS, '{"latitude": "B", "longitude": "A", "area": "C", "name": "D"}', AI_CUT_OFF],
+    [LOCATE, answerOf(NEW_FARM), AI_TOO_MANY_COORDINATES],
+  ]) {
+    const shown = await aiRoute(request(body), { post: answering(answer, 'stop'), count: signedIn })
+    assert.equal(shown.status, 200, `${body.job}: the finished answer is shown`)
+    const cut = await aiRoute(request(body), { post: answering(answer, 'length'), count: signedIn })
+    assert.equal(cut.status, 502, `${body.job}: the cut answer is refused`)
+    assert.deepEqual(cut.body, { error: cutOff }, `${body.job}: only the sentence, nothing of the answer`)
+  }
+})
+
+/* Review PR68-5: an answer the provider stopped with its content filter or an error is not an
+ * answer, however it reads, so every job says the AI could not answer, beside the same answer
+ * finished and shown. */
+test('every job refuses an answer stopped by a filter or an error, beside the same answer finished', async () => {
+  const { AI_FAILED } = wording
+  const answering = (content, finish_reason) => async () => Response.json({ choices: [{ message: { content }, finish_reason }] })
+  for (const [body, answer] of [
+    [{ job: 'plot-chat', input: ['partial', 'loss'] }, 'The uncovered ground has no recorded reading.'],
+    [EXPLAIN, PLAIN],
+    [{ job: 'summary', input: plotCategories(DISAGREE) }, 'The forest map shows no forest on the plot, while the loss map records tree cover lost there.'],
+    [COLUMNS, '{"latitude": "B", "longitude": "A", "area": "C", "name": "D"}'],
+    [LOCATE, answerOf(NEW_FARM)],
+  ]) {
+    assert.equal((await aiRoute(request(body), { post: answering(answer, 'stop'), count: signedIn })).status, 200, `${body.job}: the finished answer is shown`)
+    for (const finish of ['content_filter', 'error']) {
+      const stopped = await aiRoute(request(body), { post: answering(answer, finish), count: signedIn })
+      assert.deepEqual([stopped.status, stopped.body], [502, { error: AI_FAILED }], `${body.job}: ${finish}`)
+    }
+  }
+})
+
 /* Review PR36 L1: the fences come off quickly even round a long run of spaces. */
 test('locate takes its JSON out of code fences quickly', async () => {
   assert.equal((await located('```json\n' + answerOf(NEW_FARM) + '\n```')).status, 200)
@@ -445,6 +509,106 @@ test('locate sends the pasted text and nothing else, and refuses an empty or ove
   }
   assert.equal(counted, 0)
   assert.equal((await aiRoute(request(LOCATE), { post, count })).status, 200, 'the same request with a real text is taken')
+})
+
+/* Plan 13, task 3: only the lines that can hold a coordinate leave the server. A name and an address
+ * on lines of their own are not sent; the coordinate lines are, and are read; a compass letter
+ * inside a possessive does not keep its line. */
+const PASTE = [
+  'Hello, this is Maria Gonçalves from Fazenda Boa Vista',
+  'Rua das Flores, Porto Velho',
+  'The farm lies at 9.91 south',
+  'and 63.02 west',
+  "It's a lovely place, see you soon",
+  'E-mail: maria@fazenda.example',
+  'Latitude',
+  'N',
+].join('\r\n')
+test('locate sends only the lines that hold a number or a direction, and reads them', async () => {
+  const { post, sent } = recorded(answerOf(NEW_FARM))
+  const reply = await aiRoute(request({ job: 'locate', input: { text: PASTE } }), { post, count: signedIn })
+  assert.equal(reply.status, 200)
+  assert.deepEqual(reply.body.pairs, [[-9.91, -63.02]], 'the coordinate lines are read')
+  assert.equal(sent[0].body.messages[1].content, 'The farm lies at 9.91 south\nand 63.02 west\n…\nLatitude\nN')
+  const wire = JSON.stringify(sent[0].body)
+  for (const left of ['Maria', 'Gonçalves', 'Fazenda', 'Rua das Flores', 'Porto Velho', 'lovely', 'maria@']) assert.ok(!wire.includes(left), `not sent: ${left}`)
+})
+
+/* Review P13-S1: a dropped line must not bring a number and a direction, lines apart, side by side.
+ * Beside it, the same direction on the very next line is still read as written beside the number. */
+test('a direction lines away from its number stays apart once the lines between are dropped', async () => {
+  const W = value('63.02', 'W')
+  const apart = { job: 'locate', input: { text: '63.02 W, 9.91\nnear the river\nS' } }
+  assert.equal((await located(answerOf({ lat: value('9.91', 'S'), lon: W }), apart)).status, 502, 'the S is not beside 9.91')
+  assert.deepEqual((await located(answerOf({ lat: value('9.91'), lon: W }), apart)).body.pairs, [[9.91, -63.02]], 'read with no direction, as written')
+  const beside = { job: 'locate', input: { text: '63.02 W, 9.91\nS' } }
+  assert.deepEqual((await located(answerOf({ lat: value('9.91', 'S'), lon: W }), beside)).body.pairs, [[-9.91, -63.02]], 'the control: the next line is beside')
+  // Old Mac and Unicode line breaks split lines too (P13-S2).
+  const { post, sent } = recorded(answerOf({ lat: value('9.91'), lon: W }))
+  await aiRoute(request({ job: 'locate', input: { text: 'Maria Gonçalves\r63.02 W, 9.91\u2028Call me' } }), { post, count: signedIn })
+  assert.equal(sent[0].body.messages[1].content, '63.02 W, 9.91')
+})
+
+/* Review PR68-1: code checks the AI's answer against the whole paste, not only the lines it was
+ * sent, so a direction on a line the filter drops (an "S." alone, dropped as an initial) still
+ * stops an answer that leaves it out. Beside it, the answer naming the direction is kept. */
+test('locate checks the answer against the whole paste, even a direction the AI was not sent', async () => {
+  const { AI_FOUND_NOTHING } = wording
+  const initial = { job: 'locate', input: { text: 'farm lat 9.91\nS.\nlon 63.02 W' } }
+  const { post, sent } = recorded(answerOf({ lat: value('9.91'), lon: value('63.02', 'W') }))
+  const reply = await aiRoute(request(initial), { post, count: signedIn })
+  assert.equal(sent[0].body.messages[1].content, 'farm lat 9.91\n…\nlon 63.02 W', 'the "S." line is not sent')
+  assert.deepEqual([reply.status, reply.body.error], [502, AI_FOUND_NOTHING], 'an answer leaving out the written S is refused')
+  assert.deepEqual((await located(answerOf({ lat: value('9.91', 'S'), lon: value('63.02', 'W') }), initial)).body.pairs, [[-9.91, -63.02]], 'the answer naming it is kept')
+})
+
+/* Review PR68F-1: the check and the line filter share one definition of a compass letter, so a
+ * line after a number starting "E-Mail" or "N/A" gives it no direction, and a lone lowercase
+ * letter is both sent and read. Beside them, a lone capital on the next line still counts. */
+test('a direction is read only where the line filter would send it', async () => {
+  const contact = { job: 'locate', input: { text: 'Lat: -9.91\nLon: -63.02\nE-Mail: maria@fazenda.example\nN/A' } }
+  assert.deepEqual((await located(answerOf({ lat: value('-9.91'), lon: value('-63.02') }), contact)).body.pairs, [[-9.91, -63.02]], 'E-Mail and N/A are not directions')
+  const lower = { job: 'locate', input: { text: 'farm lat 9.91\ns\nlon 63.02\nw' } }
+  const { post, sent } = recorded(answerOf({ lat: value('9.91', 'S'), lon: value('63.02', 'W') }))
+  assert.deepEqual((await aiRoute(request(lower), { post, count: signedIn })).body.pairs, [[-9.91, -63.02]])
+  assert.equal(sent[0].body.messages[1].content, 'farm lat 9.91\ns\nlon 63.02\nw', 'the lone letters are sent')
+  assert.equal((await located(answerOf({ lat: value('9.91'), lon: value('63.02') }), lower)).status, 502, 'leaving them out is refused')
+})
+
+/* Review PR68G-1 and PR68G-2: a direction right after a minutes mark, or before a slash leading to
+ * the next value, is still read as written beside its number, as main's check read it. Beside each,
+ * an answer leaving the direction out is refused. */
+test('a direction after a minutes mark or before a slash is still read', async () => {
+  const marks = { job: 'locate', input: { text: "Farm gate at 9°54'S and 63°01’W, by the road" } }
+  const gate = { lat: value('9', 'S', '54'), lon: value('63', 'W', '01') }
+  assert.equal((await located(answerOf(gate), marks)).status, 200, 'the directions after the marks are read')
+  assert.equal((await located(answerOf({ lat: value('9', null, '54'), lon: value('63', null, '01') }), marks)).status, 502, 'leaving them out is refused')
+  const slash = { job: 'locate', input: { text: 'Farm at 9.91S/63.02W by the road' } }
+  assert.deepEqual((await located(answerOf(NEW_FARM), slash)).body.pairs, [[-9.91, -63.02]], 'the S before the slash is read')
+  assert.equal((await located(answerOf({ lat: value('9.91'), lon: value('63.02') }), slash)).status, 502, 'leaving them out is refused')
+})
+
+/* Review PR68-2 and PR68-3: a name with an initial and a sentence with "long" in it are not sent;
+ * a capital letter standing alone and "Long:" as a label still are. */
+test('an initial, the word long and a lowercase letter in a sentence keep no line, beside a lone direction and a long label kept', async () => {
+  const { post, sent } = recorded(answerOf(NEW_FARM))
+  const text = ['Maria S. Lopez', 'It is a long drive from town', 'S', 'Long:', 'Fazenda Boa Vista e Santa Rita', 'w', 'at 9.91 south and 63.02 west'].join('\n')
+  await aiRoute(request({ job: 'locate', input: { text } }), { post, count: signedIn })
+  // PR68G-3: a lowercase letter keeps its line only as the whole line, so the Portuguese "e" does not.
+  assert.equal(sent[0].body.messages[1].content, 'S\nLong:\n…\nw\nat 9.91 south and 63.02 west')
+})
+
+test('a paste with no line that can hold a coordinate is answered without asking the AI or counting', async () => {
+  const { AI_FOUND_NOTHING } = wording
+  let counted = 0
+  const count = async () => (counted++, true)
+  const { post, sent } = recorded(answerOf(NEW_FARM))
+  const nothing = await aiRoute(request({ job: 'locate', input: { text: "Hello, it's Maria from the farm\nCall me back" } }), { post, count })
+  assert.equal(nothing.status, 422)
+  assert.equal(nothing.body.error, AI_FOUND_NOTHING)
+  assert.equal(sent.length + counted, 0, 'nothing sent, nothing counted')
+  assert.equal((await aiRoute(request({ job: 'locate', input: { text: 'Hello, it\'s Maria from the farm\nat 9.91 south and 63.02 west' } }), { post, count })).status, 200, 'the same paste with a coordinate line')
+  assert.equal(counted, 1)
 })
 
 // The chat's usage ring reads today's count and the limit for the signed-in person only, beside a
