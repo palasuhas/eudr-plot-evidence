@@ -32,6 +32,7 @@ a check that keeps them there.
 | P14D-6 | The result figures' wash and the map legend's green become named palette colours (DS-Q5, DS-Q6). |
 | P14D-7 | Two shadows, card and float; everything over the map takes float (DS-Q7). |
 | P14D-8 | Classes and shared looks; a page style file only for the map library's parts, print and complex "when this contains that" rules, using named values only (DS-Q8). |
+| P14D-9 | The reference page is an app page at `/design`, shown on a laptop and on preview links, answering 404 on the public site (DS-Q9, task 3). |
 
 ## The shape
 
@@ -90,7 +91,7 @@ approves each one before it merges.
 
 The inventory shows what is there. The reference page shows what should be: each size, corner, gap,
 colour and shared look, drawn from the real code in light and dark, with a line on when to use it.
-Where it lives is open (see *Open questions*).
+It lives at `/design` in the app, hidden on the public site (P14D-9).
 
 ## The order
 
@@ -121,11 +122,8 @@ can start now.
 
 ## Open questions
 
-- **Where does the reference page live?** Three options. A route inside the app, for example
-  `/design`, is drawn by the app itself and so is always true, but it ships to the public site
-  unless it is hidden. A page the inventory script generates into this folder uses the same real
-  styles, ships nowhere and needs no route, but is only as fresh as its last run. A Claude Design
-  System artifact is browsable and shareable, but lives outside the repo. Task 3 asks.
+- **Where does the reference page live?** Answered in task 3: in the app, hidden on the public
+  site (DS-Q9, P14D-9).
 - **The exact display sizes.** DS-Q1 chose two growing sizes. Their smallest and largest values come
   from the landing page's current headings and are set in task 1, with pictures for the owner.
 - **Does the lookup task split?** `LookupWorkspace.module.css` holds the start page, the intake row,

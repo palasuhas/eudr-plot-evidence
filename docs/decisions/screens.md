@@ -49,6 +49,9 @@ sizes, corners, colours and shadows are named in [`globals.css`](../../src/app/g
 - **One way of styling.** Classes and the shared looks in [`ui.ts`](../../src/components/ui.ts). A page
   style file keeps only what classes say badly: the map library's own parts, print, and complex
   "when this contains that" rules. What it keeps uses the named values only.
+- **One place to look a value up.** The app's own page at `/design` draws every value above and
+  every shared look, with a line on when to use each (plan 14, DS-Q9). It shows on a laptop and on
+  preview links, not on the public site.
 
 **Why.** Each screen was polished on its own and nothing stopped a hand-typed value, so by plan 13
 the app had 27 text sizes, 16 corners and 92 gaps ([inventory](../plans/14-design-system/inventory.html)),
