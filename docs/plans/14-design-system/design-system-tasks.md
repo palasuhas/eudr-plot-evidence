@@ -5,7 +5,7 @@
 **Purpose.** Turn the owner's chosen scales into ten tasks, each checkable on its own, that end with
 every screen on one system and a check that keeps it there.
 
-**Summary.** Written 2026-12-13. Tasks 1 to 7 are done on the plan branch. Plan 13's pull request
+**Summary.** Written 2026-12-13. Tasks 1 to 8 are done on the plan branch. Plan 13's pull request
 (#68), which tasks 4 to 8 waited for, merged on 2026-12-13, so tasks 4 to 8 can start.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
@@ -23,7 +23,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 5 | The map's pieces | done, not merged into main (on plan/design-system) | the layer menu on a phone; the map's notes |
 | 6 | Plot chat and the save form | done, not merged into main (on plan/design-system) | `ai-browser` not run (paid AI); the explanation box's look |
 | 7 | Reading pages | done, not merged into main (on plan/design-system) | signed-in Account and My plots; `focus-ring-browser` (no database) |
-| 8 | Landing page | not started | — |
+| 8 | Landing page | done, not merged into main (on plan/design-system) | other palettes; real phones, Safari, Firefox |
 | 9 | Lookup page | blocked by 4 to 8 | — |
 | 10 | Review and deliver | blocked by 9 | — |
 
@@ -361,6 +361,49 @@ development database; this worktree has no `.env.local`.
 (`interface-browser`), on this task's build and the one before it; left for task 9.
 
 **Not verified:** the Account and My plots pages signed in; real phones, Safari and Firefox.
+
+### Task 8: Landing page
+
+Done 2026-12-14 on `task/design-system/8-landing`, merged into `plan/design-system` the same day,
+after `main` was merged in (`AGENTS.md` kept the plan branch's version, which holds both main's
+and task 4's lines).
+
+- **`landing.module.css` is deleted.** Its 181 lines served only the landing page. Its looks are
+  classes named at the top of `src/app/page.tsx`. Nothing in it was a kind P14D-8 lets a style
+  file keep: its media queries became variants, and its three step pictures are a mask set by a
+  class.
+- **The growing sizes, onto the scale.** The hero title takes `display-lg` and "What the maps show"
+  takes `display`. The hero title's old height cap moved into `display-lg` itself: it is now
+  `clamp(36px, min(14cqi, 9svh), 88px)`, so on a short laptop screen it still shrinks to keep the
+  three steps on screen. The step titles take 24 (32 on a large, tall screen), the introduction 17
+  (24 there), the step text 15 (17 there), the buttons 17. On a phone the scale's own phone step
+  applies: titles 26, the hero title 50 on a 390 phone (it was 46); the introduction and the buttons
+  stay at 16 as before. The footer headings' weight 650 → 600.
+- **Two new variants** in `globals.css`, replacing the old file's sizes that grew and shrank with
+  the window: `wide`, a screen wider than 1024, where the introduction and the three steps fit the
+  window's height; and `poster`, a screen at least 1280 wide and 832 tall, where the page's text
+  and spacing take the next step up. `poster` first started at 720 tall, which pushed the steps
+  below the fold at 1280×720 and 1280×800; 832 keeps them on screen.
+- **Seen in the pictures:** at 1440 the two buttons now sit side by side (they were stacked, with
+  their words at 20); the header links sit 40 further right, since the room kept for the
+  light/dark switch is 64, the scale's largest gap, not 104; the "Sources" section's spacing is 64
+  where it was 72 to 86. On a tablet the step titles are 24 (they were 22.4), and the gutters
+  between the steps are 12 there, so "Read the evidence" stays on one line.
+- **Measured, not only seen:** every element of the page was measured before and after at the four
+  sizes below, light and dark. Beyond the changes above: gaps folded to the nearest step, the
+  header's words keep the page's ink colour with an `!` (the palette's rail rule would otherwise
+  give them the rail's body colour), and the logo keeps its size the same way.
+- **Strays:** 160 in 6 files before, 119 in 5 after. No entry is left for the landing page.
+- **Pictures,** before and after, light and dark, from production builds in a sealed headless
+  Chrome (before is this branch at `5e4018b`): [1440×900](pictures/task-8-landing-1440.webp),
+  [1280×600](pictures/task-8-landing-1280.webp), [768×1024](pictures/task-8-landing-768.webp) and
+  [390×844](pictures/task-8-landing-390.webp). The owner approved them on 2026-12-14.
+- **Checks,** on a fresh production build of this branch: `landing-fold-browser` passing at its 20
+  sizes (it passed at all 20 before the change too); `npm test`, 386 of 386 passing, none skipped;
+  lint; the type check; `palettes-browser`, `motion-browser`, `responsive-browser`, `shell-browser`, `csp-browser`, `font-browser` and `touch-size-browser` passing.
+
+**Not verified:** palettes other than Paper and moss in the pictures; real phones, Safari and
+Firefox.
 
 ## Tasks
 

@@ -24,7 +24,7 @@
  *   The window height is the viewport height (setDeviceMetricsOverride), so `svh` units resolve
  *   to it.
  *
- * → ./shoot.mjs, ../src/app/landing.module.css
+ * → ./shoot.mjs, ../src/app/page.tsx
  */
 import { withServer, withChrome } from './shoot.mjs'
 
