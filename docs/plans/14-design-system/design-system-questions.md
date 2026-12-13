@@ -197,3 +197,83 @@ look, with a line on when to use each, and must not drift from the code.
 cannot drift. Hiding it keeps the public site to what a visitor needs. Nothing on it is secret:
 every value is already in the stylesheet any visitor downloads. The public site answers 404 for it,
 by the proxy (`src/proxy.ts`), since a page rendered under Suspense cannot send its own 404.
+
+## Asked and answered during the unattended run (2026-12-14)
+
+**Purpose.** On 2026-12-14 the owner asked for the rest of plan 14 to run unattended. These
+questions came up during that run. Each was answered with its recommended option so the run could
+go on, and is kept here for the owner to review. Any of them can be undone by reverting its task.
+
+## DS-Q10. Does the lookup task split in two?
+
+**The question.** From task 9, and the plan's open question. The lookup's style file holds the
+start page, the intake row, the toolbar, the result and its phone sheet. The plan said the task
+splits into "start and intake, then the result" if its first pictures show many changes.
+
+**The options.**
+
+1. **One task** *(Recommended)*. The pictures show few changes: a larger title and figures,
+   lighter table headings, and spacing moved by a pixel or two.
+2. **Two tasks.** Start page and intake first, then the result, each with its own pictures.
+
+**Taken:** 1, without the owner.
+
+**Why.** Splitting buys a smaller review only when there is a lot to review. Here the before and
+after pictures differ in a handful of named places, so one set of pictures is easier to check.
+
+## DS-Q11. Which size do the lookup's headline figures take?
+
+**The question.** From task 9. The figures in a plot result's boxes and on a country's page ("62%",
+"924,240 hectares") were 28 pixels, off the scale.
+
+**The options.**
+
+1. **The smaller display size** *(Recommended)*. DS-Q1 named this fold: 28 goes to the smaller
+   display size. It grows with the window, from 28 on a phone to 40 on a wide screen.
+2. **32, the largest fixed size.** A little larger than today at every width.
+3. **24.** A little smaller, so the figures stand out less.
+
+**Taken:** 1, without the owner.
+
+**Why.** It is the fold the owner already chose in DS-Q1, so it adds no new decision. On a phone
+the figures stay 28; on a laptop they grow to about 38 to 40. If they read too large beside the
+map, option 2 is a one-line change.
+
+## DS-Q12. How much of the lookup's style file moves into classes?
+
+**The question.** From task 9. P14D-8 keeps a page style file only for the map library's parts,
+print, complex "when this contains that" rules, and animations. Most of the lookup file's rules
+change an element by the state of the whole page: the start page, a result being open, the chat
+being open, a touch screen.
+
+**The options.**
+
+1. **Fold every value; move the looks that stand alone** *(Recommended)*. Every value comes onto
+   the scale. Looks that belong to one element and no page state (the help line, the radius
+   buttons, the confirmation box, the country's tables, the splitters) become classes. Rules that
+   depend on the page's state stay in the file, as P14D-8 allows.
+2. **Move everything a class can say.** State rules become classes with data-attribute variants
+   spread through four components.
+3. **Fold values only.** The file keeps every rule.
+
+**Taken:** 1, without the owner.
+
+**Why.** It meets P14D-8 without rewriting an approved screen line by line, which DS-Q8 warned
+against. Moving the state rules would spread one page's layout across four files, harder to read,
+for no change on screen.
+
+## DS-Q13. May task 9 merge before the owner approves its pictures?
+
+**The question.** From task 9. Its done line asks for the owner's approval of the lookup pictures,
+and the owner is away.
+
+**The options.**
+
+1. **Leave task 9 on its own branch, pushed, with its pictures ready** *(Recommended)*. Task 10
+   waits for the approval.
+2. **Merge it now**, and let the owner review afterwards.
+
+**Taken:** 1, without the owner.
+
+**Why.** Every earlier task merged only after the owner saw its pictures; merging first would skip
+the one check the owner kept for themselves. Task 10 builds on all nine, so it waits too.

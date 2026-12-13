@@ -5,7 +5,7 @@
 **Purpose.** Turn the owner's chosen scales into ten tasks, each checkable on its own, that end with
 every screen on one system and a check that keeps it there.
 
-**Summary.** Written 2026-12-13. Tasks 1 to 8 are done on the plan branch. Plan 13's pull request
+**Summary.** Written 2026-12-13. Tasks 1 to 8 are done on the plan branch; task 9 is built and waits for the owner's picture approval. Plan 13's pull request
 (#68), which tasks 4 to 8 waited for, merged on 2026-12-13, so tasks 4 to 8 can start.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
@@ -24,7 +24,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 6 | Plot chat and the save form | done, not merged into main (on plan/design-system) | `ai-browser` not run (paid AI); the explanation box's look |
 | 7 | Reading pages | done, not merged into main (on plan/design-system) | signed-in Account and My plots; `focus-ring-browser` (no database) |
 | 8 | Landing page | done, not merged into main (on plan/design-system) | other palettes; real phones, Safari, Firefox |
-| 9 | Lookup page | blocked by 4 to 8 | — |
+| 9 | Lookup page | built, not merged (on task/design-system/9-lookup): pictures wait for the owner | owner's picture approval (DS-Q13); DS-Q10 to Q12 answered without you |
 | 10 | Review and deliver | blocked by 9 | — |
 
 ## Progress notes
@@ -404,6 +404,72 @@ and task 4's lines).
 
 **Not verified:** palettes other than Paper and moss in the pictures; real phones, Safari and
 Firefox.
+
+### Task 9: Lookup page
+
+Built 2026-12-14 on `task/design-system/9-lookup`, during the unattended run, after `main` was
+merged into the plan branch. **Not merged:** its pictures wait for the owner's approval (DS-Q13).
+
+- **Every value is on the scale.** `LookupWorkspace.module.css` had 95 off-scale uses; it now has
+  none but the 16-pixel text box under a finger, the scale's named exception. Its entry is gone
+  from the check's list.
+- **What the plan named:** the title takes the smaller display size (on a tablet beside the map and
+  on a phone, 24); the start page's box and the result card take the large corner, 16; the figure
+  boxes take the named wash from `palettes.css` instead of typed colours; table headings and the
+  plot's size line are semibold, 600, not 650; the narrowest touch toolbar keeps its border instead
+  of a shadow drawn inside.
+- **The figures** take the smaller display size too, as DS-Q1's fold says for 28 (DS-Q11): 28 on a
+  phone, about 38 to 40 on a laptop.
+- **The insets** that grew with the window are steps: 24 beside the page's words, and round the map
+  20 from 1280 wide, 16 below, 12 on a phone. The start page's room above the title still grows
+  with the window's height; it is now the grid's first row, held by an empty box, not a padding.
+- **Moved into classes** (DS-Q12): the help line, the radius buttons, the coordinate check box, the
+  country's head and tables, the plot's printed size, the table caption and the two splitters.
+  What stays in the file changes a part by the page's state (start page, open result or chat,
+  touch, window size), or is print or the map library's own parts. One dead rule, `.hint`, used
+  nowhere, is gone. The file is 745 lines (780 before).
+- **Seen in the pictures:** the larger title beside a result (33 → 40 at 1440) and figures (28 →
+  40); lighter table headings; the start page title a little smaller (41.6 → 40); on a phone the
+  title 26 and the toolbar's words 14, the scale's phone step. Corners move by a pixel (9 → 8,
+  7 → 6, 5 → 6). Spacing moves by one or two pixels.
+- **Measured, not only seen:** every element of the four states (start page, plot result, point
+  result, a country's page) at 1440×900, 1366×768 and 390×844, light and dark, before and after.
+  No colour or element changed except as above; the start page's title sits where it was.
+- **The scale check's self-test** used a lookup stray as its example; it now uses the loading
+  line's, since the lookup has none left.
+- **Strays:** 119 in 5 files before, 24 in 4 after.
+- **Pictures,** before and after, light and dark, from production builds in a sealed headless
+  Chrome, with made-up map answers (before is the plan branch at `e8d4c27`): the start page
+  ([1440](pictures/task-9-start-1440.webp), [1366](pictures/task-9-start-1366.webp),
+  [390](pictures/task-9-start-390.webp)), a plot result ([1440](pictures/task-9-plot-1440.webp),
+  [1366](pictures/task-9-plot-1366.webp), [390](pictures/task-9-plot-390.webp)), a point result
+  ([1440](pictures/task-9-point-1440.webp), [1366](pictures/task-9-point-1366.webp),
+  [390](pictures/task-9-point-390.webp)) and a country's page
+  ([1440](pictures/task-9-country-1440.webp), [1366](pictures/task-9-country-1366.webp),
+  [390](pictures/task-9-country-390.webp)). **Not yet approved by the owner.**
+- **Checks,** on a fresh production build of this branch: `npm test`, 386 of 386 passing; lint; the
+  type check. 34 browser checks pass, signed in on the development database where they need it:
+  `lookup-start`, `lookup-box`, `lookup-head`, `lookup-polish`, `lookup-intake`, `lookup-views`,
+  `plot-pane`, `plot-queue`, `spot-map`, `drawing-tools`, `map-controls`, `map-rebuild`,
+  `touch-size`, `shell`, `splitters`, `panes-motion`, `expand`, `outline`, `finish-place`,
+  `result-actions`, `save-dialog`, `saved-plots`, `country`, `chat-button`, `evidence-sheet`,
+  `guide`, `focus-ring`, `palettes`, `responsive`, `icon-align`, `sign-out-back`, `motion`, `csp`
+  and `phone-browser --fixture` (it failed once waiting for a page to load, then passed twice).
+- **Failing before and after alike,** on the plan branch without this task too: `circle` (the
+  accent shows on the map before anything is drawn: 151 pixels before, 160 after), `credit` (the
+  credit folds late), `result-text` (the time line reads "+5:30", this laptop's time zone),
+  `rail-return` (waits for "Boundary ready"), `intake-preview --local` (waits for the database
+  labels) and `interface` (below).
+
+**Found, not fixed:** on `/lookup`, signed out, Tab misses 20 of the page's 21 controls, and signed
+in it misses the radius's two buttons (which are out of the Tab order on purpose). Both fail the
+same way without this task.
+
+**Not run:** `ai-browser` and `plot-browser`, which spend live AI or map requests;
+`lookup-browser` and `preview-browser`, which need a preview link.
+
+**Not verified:** the owner's approval of the pictures; palettes other than Paper and moss; real
+phones, Safari and Firefox.
 
 ## Tasks
 

@@ -10,36 +10,44 @@
  * THE DETAIL, FOR DEVELOPERS
  * The workspace keeps globals.css's named grid areas. CountryResult also appears
  * on a reading page, so its card styles belong to the component itself.
+ * What stays here is what plan 14's P14D-8 lets a style file keep: rules that change a part by the
+ * state of the whole page (the start page, an open result or chat, a touch screen, the window's
+ * size), the map library's parts and print, with values from the scale only. A look that belongs
+ * to one element alone is a class in its component (plan 14, task 9).
  */
 .workspace {
   --tool: var(--control-dense);
   --choice: var(--control-standard);
   --action: var(--control-primary);
   --row: var(--control-primary);
-  --inset: clamp(1.25rem, 2.2vw, 2.5rem);
-  --map-inset: clamp(1rem, 1.5vw, 1.75rem);
-  --status-pad: .45rem;
+  /* The room beside the page's own words, and round the map. Steps on the scale (plan 14, task 9):
+   * 24 and, round the map, 20 on a wide screen and 16 below 1280; 12 on a phone. A margin or
+   * padding types the step as a number, since the scale check reads a value, not a name; the names
+   * stay for the widths worked out from them. */
+  --inset: 1.5rem;
+  --map-inset: 1.25rem;
+  --status-pad: .5rem;
   background: var(--color-canvas);
   align-content: start;
 }
 
 .head {
   text-align: center;
-  padding: clamp(1.25rem, 2vw, 2rem) var(--inset) 0;
+  padding: .75rem .75rem 0;
 }
 
 .title {
   color: var(--color-ink);
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -.044em;
   line-height: 1.1;
 }
 
-.title { font-size: clamp(1.75rem, 2.3vw, 2.15rem); }
+.title { font-size: var(--text-display); }
 /* As wide as its words, so between the start page and the workspace the title itself travels,
  * not a full-width box whose text only changes alignment (../lib/transition.ts morph). */
 .title { width: fit-content; max-width: 100%; margin-inline: auto; }
-.ways { min-width: 0; padding: 1rem var(--inset) .75rem; container: ways / inline-size; }
+.ways { min-width: 0; padding: .5rem .75rem; container: ways / inline-size; }
 
 /* The lookup's two switches, the three ways and the drawing tools, are one design: Odyss's theme
  * switch, which ./ThemeToggle.tsx copies (owner, 2026-11-21). A grey track with a hairline, and
@@ -57,7 +65,7 @@
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--color-line);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: var(--color-raised);
 }
 /* A block, not inline, so its auto margins centre it on the start page. */
@@ -67,10 +75,10 @@
   min-width: calc(var(--choice) - 4px);
   min-height: 0;
   justify-content: center;
-  gap: .35rem;
-  padding-inline: .7rem;
+  gap: .375rem;
+  padding-inline: .75rem;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-tip);
   background: transparent;
   box-shadow: none;
   color: var(--color-muted);
@@ -85,14 +93,14 @@
 }
 .workspace .modeTools button:disabled { color: var(--color-faint); }
 .workspace .modeTools button { width: calc(var(--choice) - 4px); padding: 0; }
-.workspace :global(.area-strip) { padding: 0 var(--inset); align-items: center; gap: .5rem; }
+.workspace :global(.area-strip) { padding: 0 .75rem; align-items: center; gap: .5rem; }
 .workspace :global(.area-strip) [role="toolbar"] { align-self: center; gap: .5rem; }
-.workspace [role="toolbar"] button:not([aria-pressed]) { height: var(--tool); min-width: var(--choice); font-size: .8125rem; }
+.workspace [role="toolbar"] button:not([aria-pressed]) { height: var(--tool); min-width: var(--choice); font-size: var(--text-13); }
 .workspace [role="toolbar"] svg, .switcher svg { width: .875rem; height: .875rem; }
 .workspace [data-look-up], .drawFoot button {
   height: var(--action);
   padding-inline: .75rem;
-  font-size: .8125rem;
+  font-size: var(--text-13);
 }
 .workspace [data-look-up] { min-width: 5rem; }
 .workspace [data-look-up] [aria-hidden="true"]:not([data-ring]) { display: none; }
@@ -102,7 +110,7 @@
  * line up top and bottom, on a desktop beside the method box and on a phone under the picker. */
 .workspace form:global(.area-strip) > label {
   flex-direction: row; align-items: center; gap: .5rem;
-  height: var(--row); padding-inline: .6rem;
+  height: var(--row); padding-inline: .5rem;
   border: 1px solid var(--color-outline); border-radius: var(--radius-control);
   background: var(--color-surface); white-space: nowrap; cursor: text;
 }
@@ -129,10 +137,10 @@
   .shortWay { display: inline; }
 }
 @container ways (max-width: 25rem) {
-  .switcher label { padding-inline: .55rem; }
+  .switcher label { padding-inline: .5rem; }
 }
 .workspace [data-look-up]:disabled { background-color: var(--color-overlay); }
-.workspace :global(.area-status)[role="alert"] { padding-inline: var(--inset); }
+.workspace :global(.area-status)[role="alert"] { padding-inline: 1.5rem; }
 /* One line of words and its room above and below, so the line under the boxes never touches the
  * map, and appearing moves nothing (owner, 2026-11-23: the map is cropped for it). */
 .statusSpace { min-height: calc(1.45rem + 2 * var(--status-pad)); }
@@ -143,26 +151,12 @@ main.workspace:has(.drawStrip:not([hidden])) .statusSpace { min-height: 1.45rem;
 
 /* The map is its own rounded frame; under Draw on map the drawing bar is a plain row above it and
  * the drawing's one button a plain row below it. */
-.map { margin: 0 var(--map-inset) var(--map-inset); }
+.map { margin: 0 1.25rem 1.25rem; }
 .map > div:not(.drawFoot) {
   overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
   background-color: var(--color-surface);
-}
-.hint {
-  position: absolute;
-  pointer-events: none;
-  bottom: 1.1rem;
-  left: 1.1rem;
-  max-width: min(26rem, calc(100% - 2.2rem));
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-control);
-  padding: .65rem .9rem;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  color: var(--color-body);
-  font-size: var(--text-13);
 }
 .map :global(.maplibregl-ctrl-top-right) { top: .3rem; right: .3rem; }
 .map :global(.maplibregl-ctrl-group) { overflow: hidden; border-radius: var(--radius-control); }
@@ -172,16 +166,16 @@ main.workspace:has(.drawStrip:not([hidden])) .statusSpace { min-height: 1.45rem;
 .resultPane {
   display: flex; flex-direction: column; gap: .75rem; min-height: 0;
   width: clamp(18rem, 34vw, 35rem);
-  margin: 0 var(--map-inset) var(--map-inset) 0;
+  margin: 0 1.25rem 1.25rem 0;
 }
-.resultCard { flex: 1 1 auto; width: auto; border-radius: 16px; }
+.resultCard { flex: 1 1 auto; width: auto; border-radius: var(--radius-main); }
 /* The result scrolls under its own row of glyphs, never under them (LP-3). Its scroll bar is
  * always kept, so nothing shifts when the result outgrows the pane (LP-4), and sits thin and
  * inset from the pane's edge and rounded corner, clear of the boxes (LP-2) (plan 10, task 11). */
 .resultCard > [data-pane-scroll] {
   /* Its foot as deep as its side, padding and margin together, so the space under the save line
    * matches the space beside the text (owner, 2026-11-23). */
-  padding-inline: 1rem .7rem; padding-block-end: .5rem; margin: 0 .3rem .5rem 0;
+  padding-inline: 1rem .75rem; padding-block-end: .5rem; margin: 0 .25rem .5rem 0;
   scrollbar-gutter: stable; scrollbar-width: thin;
 }
 /* The chat opened under the result (owner, plan 10, P10D-6): the result about 55, the chat about
@@ -241,22 +235,21 @@ main.workspace[data-sliding] .resultPane {
   .resultPane { opacity: 0; translate: 0 4px; }
 }
 .workspace:has(.resultPane) .map { margin-right: .75rem; }
-.plotResult { gap: .8rem; }
-.plotSize { font-weight: 600; font-size: var(--text-15); color: var(--color-ink); }
+.plotResult { gap: .75rem; }
 .countryResult [data-table] {
   min-width: 0;
   border: 1px solid var(--color-line);
-  padding: clamp(.95rem, 1.4vw, 1.35rem);
-  gap: .65rem;
+  padding: 1.25rem;
+  gap: .75rem;
 }
 .plotResult [data-source], .countryResult [data-source] {
-  padding-top: .4rem;
+  padding-top: .5rem;
   color: var(--color-muted);
   overflow-wrap: anywhere;
 }
-.plotResult th, .countryResult th { font-weight: 650; }
+.plotResult th, .countryResult th { font-weight: 600; }
 .countryResult td { padding-block: .5rem; }
-.plotResult td { padding-block: .3rem; }
+.plotResult td { padding-block: .25rem; }
 
 /* A plot's result on every screen (owner, 2026-11-20): its name and size, then one box for each
  * map, the result's only boxes, so the two figures are what the eye lands on: beside the map,
@@ -272,32 +265,31 @@ main.workspace[data-sliding] .resultPane {
 @media screen {
   .plotResult {
     container: result / inline-size;
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .7rem .6rem;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .75rem .5rem;
   }
   .plotResult > *, .plotResult [data-line] > * { grid-column: 1 / -1; }
-  .plotResult .plotSize { display: none; }
   .plotResult > :is(.summaryStrip, [data-saved-result]) { order: -4; }
   .plotResult .summaryStrip { display: block; }
   .summaryStrip :is(p, small) {
-    display: inline; color: var(--color-ink); font-size: var(--text-17); font-weight: 650; line-height: 1.3;
+    display: inline; color: var(--color-ink); font-size: var(--text-17); font-weight: 600; line-height: 1.3;
   }
   .summaryStrip p + small::before { content: " · "; }
 
   .plotResult [data-line] { display: contents; }
-  /* A step deeper than the raised shade, with an edge, so the boxes stand off the white card and
-   * never read as the page showing through it (owner, 2026-11-22). Mixed with the ink, so dark
-   * mode steps lighter. */
+  /* The figures' boxes sit on the logo's rose-to-sage wash, with an edge, so they stand off the
+   * white card (owner, 2026-11-22). The colours carry no classification meaning; each palette names
+   * its pair in ../app/palettes.css (plan 14, DS-Q5). */
   .plotResult [data-line] > .kpi {
     position: relative; order: -3; grid-column: auto; align-self: stretch;
-    padding: .7rem 2.3rem .75rem .8rem;
+    padding: .75rem 2.5rem .75rem .75rem;
     border: 1px solid var(--color-line); border-radius: var(--radius-panel);
-    background: color-mix(in srgb, var(--color-raised), var(--color-ink) 5%);
+    background: linear-gradient(110deg, var(--figure-wash-from), var(--figure-wash-to));
   }
   .kpi strong {
-    display: block; margin: 0 0 .3rem; color: var(--color-ink); overflow-wrap: anywhere;
-    font-size: 1.75rem; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1;
+    display: block; margin: 0 0 .25rem; color: var(--color-ink); overflow-wrap: anywhere;
+    font-size: var(--text-display); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1;
   }
-  .kpi strong[data-unavailable] { font-size: var(--text-15); font-weight: 650; letter-spacing: 0; line-height: 1.3; }
+  .kpi strong[data-unavailable] { font-size: var(--text-15); font-weight: 600; letter-spacing: 0; line-height: 1.3; }
   /* In its box the label is the figure's caption, not a pill, and leaves out the hectares the
    * figure above it already says. */
   .kpi [data-label] {
@@ -315,7 +307,7 @@ main.workspace[data-sliding] .resultPane {
   .kpi:not([data-unnamed]) [data-source] > div > span:first-child {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
-  .kpi[data-unnamed] [data-source] { margin-top: .3rem; font-size: var(--text-12); }
+  .kpi[data-unnamed] [data-source] { margin-top: .25rem; font-size: var(--text-12); }
   .plotResult [data-line] > p { color: var(--color-body); font-size: var(--text-13); font-weight: 400; }
   /* Signed out, the save line asks for the sign-in once, for saving and for the summary alike. */
   .plotResult:has([data-save-plot="signed-out"]) [data-ai-state="signed-out"] { display: none; }
@@ -335,29 +327,18 @@ main.workspace[data-sliding] .resultPane {
   .kpi [data-source] { order: 1; }
 }
 
-.countryResult { gap: .9rem; }
-/* The country's name as the page's title, its figure box under it (owner, 2026-11-21: every
- * title at one spot, a country's page leads with one figure box). */
-.countryHead {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: .5rem;
-  padding-bottom: .5rem;
-}
+.countryResult { gap: 1rem; }
 /* The country's figure box: a card on the page, as wide as its figure, holding the plot result's
  * figure and caption styles (.kpi). On screen only: paper prints the label in words, as a plot's
  * result does (review PR37-4). */
 @media screen {
-  .countryHead .kpi {
+  [data-country-head] .kpi {
     display: flex; flex-direction: column; width: fit-content; max-width: 100%;
     padding: .75rem 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-panel);
     background: var(--color-surface);
   }
 }
-.tables { display: grid; gap: 1rem; }
-.tables h3 { color: var(--color-ink); font-size: var(--text-17); font-weight: 600; }
-.countryResult [data-table] > table { margin-block: .3rem; }
+.countryResult [data-table] > table { margin-block: .25rem; }
 .countryResult [data-table] [data-source] { margin-top: auto; }
 
 /* Keep the map and its reading pane usable when browser chrome or the footer
@@ -370,11 +351,6 @@ main.workspace {
 
 @media (width >= 1024px) {
   .statusSpace { min-height: calc(1.45rem - 3px + 2 * var(--status-pad)); }
-  .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (width < 1024px) {
-  .hint { bottom: 2.1rem; }
 }
 
 /* Under the picker, on a phone or a tablet, a row's boxes share its width evenly and "Look up"
@@ -383,16 +359,21 @@ main.workspace {
   .workspace :global(.area-strip) label:has(input[inputmode="decimal"]) { flex: 1 1 8.5rem; }
 }
 
+@media (width < 1280px) {
+  .workspace { --map-inset: 1rem; }
+  .map { margin: 0 1rem 1rem; }
+  .resultPane { margin: 0 1rem 1rem 0; }
+}
 @media (width < 768px) {
   .workspace { --inset: .75rem; --map-inset: .75rem; }
-  .head { padding-top: .65rem; }
-  .title { font-size: 1.55rem; }
-  .ways { padding-block: .6rem .45rem; }
-  .workspace :global(.area-strip) [role="toolbar"] { gap: .35rem; }
+  .title { font-size: var(--text-24); }
+  .workspace :global(.area-strip) [role="toolbar"] { gap: .375rem; }
+  .workspace :global(.area-status)[role="alert"] { padding-inline: .75rem; }
   .statusSpace { min-height: .5rem; }
+  .map { margin: 0 .75rem .75rem; }
   .map > div:not(.drawFoot) { position: absolute; inset: 0; }
-  .hint { max-width: calc(100% - 1.4rem); left: .7rem; bottom: 3.35rem; padding: .55rem .75rem; }
   .countryResult { gap: .75rem; }
+  .countryResult [data-table] { padding: 1rem; }
 }
 
 @media (height < 37rem) {
@@ -408,8 +389,10 @@ main.workspace {
 .drawStrip { container: drawing / inline-size; }
 .workspace:has(.resultPane) .drawStrip {
   grid-column: 1;
-  margin-inline: var(--map-inset) .75rem;
+  margin-inline: 1.25rem .75rem;
 }
+@media (width < 1280px) { .workspace:has(.resultPane) .drawStrip { margin-inline: 1rem .75rem; } }
+@media (width < 768px) { .workspace:has(.resultPane) .drawStrip { margin-inline: .75rem; } }
 /* The toolbar fills its row and sits at its right end: the tools' switch, then Undo, Clear and the
  * note (owner, 2026-11-21). Undo and Clear are Odyss's glyph buttons at every width, a square with
  * the hover grey; their tooltips name them. */
@@ -427,10 +410,10 @@ main.workspace {
 }
 
 @media (max-width: 26rem) {
-  .workspace .drawStrip { padding-inline: .7rem; column-gap: .375rem; }
+  .workspace .drawStrip { padding-inline: .75rem; column-gap: .375rem; }
 }
 @container drawing (max-width: 22rem) {
-  .workspace .drawStrip [role="toolbar"], .drawActions { flex-wrap: wrap; gap: 1px; }
+  .workspace .drawStrip [role="toolbar"], .drawActions { flex-wrap: wrap; gap: 2px; }
 }
 /* Under a finger the controls grow in the layout, so their hit areas never overlap: to 36 pixels,
  * the primary button's own height, not the 44 of Apple's guidance, since at 44 the switches' knobs
@@ -449,9 +432,9 @@ main.workspace {
     .workspace .drawStrip { padding-inline: .25rem; }
   }
   /* On the narrowest touch screens seven tools only fit one row when the track gives up its gap
-   * and padding and draws its hairline inside. */
+   * and padding. Its hairline stays its border (plan 14, task 9: once a shadow drawn inside). */
   @container drawing (max-width: 22rem) {
-    .workspace .modeTools { gap: 0; padding: 0; border: 0; box-shadow: inset 0 0 0 1px var(--color-line); }
+    .workspace .modeTools { gap: 0; padding: 0; }
   }
 }
 
@@ -465,8 +448,8 @@ main.workspace {
 /* Finish boundary, and the Look up that takes its place once a shape is finished, below the map
  * and centred under it (owner, 2026-11-22, plan 10 task 14). The map's frame clips what spills
  * from it, so the row keeps room round the button for the keyboard's 4-pixel ring (review PR38-1). */
-.workspace .drawFoot { flex: none; display: flex; justify-content: center; padding: .65rem .75rem .4rem; }
-.drawFoot button { display: inline-flex; align-items: center; gap: .45rem; }
+.workspace .drawFoot { flex: none; display: flex; justify-content: center; padding: .75rem .75rem .5rem; }
+.drawFoot button { display: inline-flex; align-items: center; gap: .5rem; }
 
 
 @media (width < 768px) {
@@ -476,7 +459,7 @@ main.workspace {
 .summaryStrip { display: none; }
 
 @media screen and (min-width: 48rem) {
-  main.workspace .head { text-align: left; padding: 1.25rem var(--map-inset) .85rem; }
+  main.workspace .head { text-align: left; padding: 1.25rem 1.25rem .75rem; }
   /* The result's column starts beside the title, just under the theme switch in the window's
    * corner (globals.css .app-theme-corner), so it takes the room there (owner, 2026-11-22). */
   .resultPane { margin-top: 4rem; }
@@ -485,7 +468,7 @@ main.workspace {
   @media (width < 64rem) {
     /* One line's height, whatever the title's size. */
     main.workspace:not([data-start]) .head { padding-block: .75rem .25rem; min-height: 3.75rem; }
-    main.workspace:not([data-start]) .title { font-size: 1.55rem; }
+    main.workspace:not([data-start]) .title { font-size: var(--text-24); }
   }
   main.workspace .head h1 { padding-inline: 0; }
   main.workspace:not([data-start]) .head h1 { margin-inline: 0; }
@@ -503,7 +486,7 @@ main.workspace {
     grid-template-areas: "head pane" "ways pane" "strip pane" "status pane" "map pane";
     grid-template-rows: auto auto auto auto minmax(16rem, 1fr);
   }
-  .workspace .ways { container-type: normal; padding: 0 0 0 var(--map-inset); align-self: center; }
+  .workspace .ways { container-type: normal; padding: 0 0 0 1.25rem; align-self: center; }
   /* The switch starts at the map's left edge, above the tools' row, not centred over the map. */
   main.workspace:not([data-start]) .switcher { margin-inline: 0; }
   /* Beside the fields the switch takes its short names until the window has room for the long ones. */
@@ -511,7 +494,7 @@ main.workspace {
     .workspace:not([data-start]) .longWay { display: none; }
     .workspace:not([data-start]) .shortWay { display: inline; }
   }
-  .workspace :global(.area-strip) { padding-inline: var(--map-inset); margin-top: .5rem; }
+  .workspace :global(.area-strip) { padding-inline: 1.25rem; margin-top: .5rem; }
   .workspace:has(.resultPane) :global(.area-strip) { padding-right: .75rem; }
   /* The strip has a row of its own and stops at the map's edge, so a result's column never pulls
    * it past the map. `:not([data-start])` keeps it above the rule that puts it in the map's column
@@ -535,12 +518,17 @@ main.workspace {
   .workspace form:global(.area-strip) > label { flex: 0 1 11.5rem; }
   .workspace form:global(.area-strip) > label:has(textarea) { flex: 1 1 12rem; }
   .workspace form:global(.area-strip) > label textarea { min-width: 5rem; }
+  /* Below 1280 the map's inset is 16, so the rows beside it follow. */
+  @media (width < 1280px) {
+    main.workspace .head { padding-inline: 1rem; }
+    .workspace .ways { padding-left: 1rem; }
+    .workspace :global(.area-strip) { padding-inline: 1rem; }
+  }
 }
 @media (width < 48rem) {
   .workspace form.intake > label:has(textarea) { flex-basis:100%; }
 }
 
-.annualCaption { text-align: left; font-size: var(--text-13); font-weight: 650; padding-block: .25rem; }
 
 /* The text in the lookup's boxes is Odyss's (owner, 2026-11-21): the page's own typeface, and a
  * soft grey example standing in for the box's name, which is kept for screen readers only. */
@@ -550,11 +538,11 @@ main.workspace {
 .workspace .intake :is(textarea, input)::placeholder { color: var(--color-muted); opacity: 1; }
 
 /* What was read from the box, under it: a line, and the AI's offer where code could not read. */
-.reading { display: flex; flex-direction: column; gap: .4rem; min-width: 0; padding: var(--status-pad) var(--inset); }
+.reading { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding: .5rem 1.5rem; }
 .reading:empty { padding-block: 0; }
-@media (width >= 64rem) {
-  .reading { padding-inline: var(--map-inset); }
-}
+@media (width < 768px) { .reading { padding-inline: .75rem; } }
+@media (width >= 64rem) { .reading { padding-inline: 1rem; } }
+@media (width >= 80rem) { .reading { padding-inline: 1.25rem; } }
 
 
 /* The start page (owner, 2026-11-21, after Odyss's lookup): with no result on screen, Coordinates
@@ -566,42 +554,39 @@ main.workspace[data-start] {
   height: auto;
   min-height: 100%;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "ways" "help" "strip" "status";
-  grid-template-rows: none;
-  align-content: start;
+  grid-template-areas: "." "head" "ways" "help" "strip" "status";
   /* The title, switch and box sit near the window's middle, a little above it, where the eye
    * rests (owner, 2026-11-23, plan 12: "a bit more centered"). A fixed top room rather than
-   * centring, so a line appearing under the box never moves the title. */
-  padding-block: clamp(1.5rem, 24vh, 16rem) 2rem;
+   * centring, so a line appearing under the box never moves the title. The room is the grid's
+   * first row, held open by an empty box, since it is a place on the page and not a gap
+   * (plan 14, task 9). */
+  grid-template-rows: clamp(1.5rem, 24vh, 16rem);
+  align-content: start;
+  padding-block: 0 2rem;
 }
-.workspace[data-start] .head { padding: 0 var(--inset); text-align: center; }
+main.workspace[data-start]::before { content: ""; grid-area: 1 / 1; }
+.workspace[data-start] .head { padding: 0 1.5rem; text-align: center; }
 .workspace[data-start] .head :is(h1, p) { max-width: none; }
-.workspace[data-start] .title { font-size: clamp(1.75rem, 3.2vw, 2.6rem); }
+.workspace[data-start] .title { font-size: var(--text-display); }
 .workspace[data-start] .statusSpace { display: none; }
 
 /* The switch is the same size here as beside a result (owner, 2026-11-21). */
-.workspace[data-start] .ways { align-self: auto; padding: 1.25rem var(--inset) 0; container: ways / inline-size; }
+.workspace[data-start] .ways { align-self: auto; padding: 1.25rem 1.5rem 0; container: ways / inline-size; }
 
-/* Wider than the way switch and narrower than the card under it, so it reads as the card's caption
- * rather than a line across the page; balanced over its lines (owner, 2026-11-23, plan 12, P12-1). */
-.help {
-  grid-area: help; justify-self: center; max-width: calc(32rem + 2 * var(--inset)); padding: 1rem var(--inset) .85rem;
-  text-align: center; text-wrap: balance; color: var(--color-body); font-size: var(--text-13);
-}
 
 .workspace[data-start] .intake, .workspace[data-start] .reading {
   width: min(100% - 2 * var(--inset), 38rem); margin-inline: auto;
 }
 .workspace[data-start] .intake {
-  flex-wrap: wrap; align-items: center; gap: .6rem;
-  padding: .9rem .9rem .8rem;
+  flex-wrap: wrap; align-items: center; gap: .5rem;
+  padding: 1rem 1rem .75rem;
   /* In dark mode the box stands a step off the page and its edge a step brighter, as Odyss's
    * does: about 1.2 to 1 for the fill (Odyss's is 1.15) and 2 to 1 for the edge against it
    * (owner, 2026-11-21). Mixed from each palette's own card and line, so every palette follows;
    * scripts/contrast.test.mjs holds both (review PR38-10). The edge is every card's and tile's
    * since (owner, 2026-11-23): globals.css `--color-card-edge`, ui.ts CARD_EDGE. */
   border: 1px solid var(--color-card-edge);
-  border-radius: 1.1rem;
+  border-radius: var(--radius-main);
   background: light-dark(var(--color-surface), color-mix(in srgb, var(--color-surface), white 2%));
   box-shadow: var(--shadow-card);
 }
@@ -621,7 +606,7 @@ main.workspace[data-start] {
 :global([data-keys]) .workspace[data-start] form.intake > label:has(textarea):has(:focus-visible) { outline: 0; }
 .workspace[data-start] form.intake > label textarea {
   /* Five lines tall, measured in the text's own size, so the five-line example never scrolls. */
-  flex: none; width: 100%; height: calc(5 * 1.55em + .5rem); padding: .15rem .25rem; overflow: auto;
+  flex: none; width: 100%; height: calc(5 * 1.55em + .5rem); padding: .125rem .25rem; overflow: auto;
   font-size: var(--text-13); line-height: 1.55; white-space: pre-wrap;
   /* The text reads as the help line above it: its colour, and figures of their own width rather
    * than the table figures set on the whole page (owner, 2026-11-21). */
@@ -636,22 +621,6 @@ main.workspace[data-start] {
 }
 .workspace[data-start] .intake > .radius { flex: 0 1 15.5rem; }
 
-/* The radius box's up and down buttons, at the end of its row inside the box, in the glyph buttons'
- * quiet grey with their hover step (owner, 2026-11-23). Side by side, so each is big enough to hit;
- * two stacked halves of the box would be twelve pixels tall. The box is the label (the strip's
- * fields above), so they are its last items. */
-.steps { display: flex; gap: 2px; margin-inline-end: -.35rem; }
-.steps button {
-  display: grid; place-items: center; width: 1.6rem; height: calc(var(--row) - 8px);
-  border-radius: calc(var(--radius-control) - 3px); color: var(--color-muted); cursor: pointer;
-  transition: background-color .15s, color .15s;
-}
-.steps button:hover { background: var(--color-hover); color: var(--color-ink); }
-.steps button:active { background: var(--color-overlay); }
-/* Under a finger each step is the app's glyph square, 32 pixels: a full 36 would cover the box's
- * own edge, since the steps sit inside it (plan 13, task 5; touch-size-browser.mjs). */
-@media (pointer: coarse) { .steps button { width: var(--control-standard); height: var(--control-standard); } }
-
 /* Keep input groups compact even when the map gains spare space. */
 .workspace form.intake { flex-wrap: wrap; }
 .workspace:not([data-start]) form.intake > label:has(textarea) { flex: 1 1 20rem; max-width: 28rem; }
@@ -659,8 +628,6 @@ main.workspace[data-start] {
 .workspace form.intake > .intakeActions { display: flex; align-items: center; gap: .5rem; flex: none; margin-left: auto; }
 .workspace:not([data-start]) form.intake > .intakeActions { margin-left: 0; }
 .workspace form.intake > label textarea { overflow: auto; }
-.exampleHelp { white-space: normal; }
-@media (pointer: coarse) { .exampleHelp { display: none; } }
 @media (width < 768px), (pointer: coarse) {
   .workspace form.intake > label :is(textarea, input),
   .workspace[data-start] form.intake > label textarea,
@@ -671,8 +638,6 @@ main.workspace[data-start] {
 .workspace form.intake > .reading { flex: 1 0 100%; width: 100%; margin: 0; }
 .workspace form.intake > .reading:empty { display: none; }
 
-.confirmation { display: flex; flex-direction: column; gap: .65rem; padding: .9rem; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-raised); }
-.confirmation pre { max-height: 10rem; overflow: auto; font: inherit; white-space: pre-wrap; }
 
 /* The tools float inside the canvas frame with no panel round them (owner, 2026-11-23, plan 12,
  * P12-9): Outline and Circle keep their switch's box, and Undo, Clear and the i each stand on a box
@@ -682,12 +647,12 @@ main.workspace[data-start] {
   position: absolute; z-index: 4; bottom: .75rem; left: 50%; transform: translateX(-50%);
   width: max-content; max-width: calc(100% - 1rem); margin: 0; padding: 0; container-type: normal;
 }
-.workspace .map .drawStrip [role=toolbar] { justify-content: center; flex-wrap: nowrap; gap: .4rem; }
+.workspace .map .drawStrip [role=toolbar] { justify-content: center; flex-wrap: nowrap; gap: .5rem; }
 .workspace .map .drawStrip :is(.modeTools, .drawActions button) { box-shadow: var(--shadow-float); }
-.workspace .map .drawActions { gap: .4rem; }
+.workspace .map .drawActions { gap: .5rem; }
 .workspace .map .drawStrip .drawActions button {
   display: grid; place-items: center; width: calc(var(--choice) + 2px); height: calc(var(--choice) + 2px); padding: 0;
-  border: 1px solid var(--color-line); border-radius: 9px; background: var(--color-raised);
+  border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-raised);
 }
 .workspace .map .drawStrip .drawActions button:not(:disabled):hover { background: color-mix(in srgb, var(--color-raised), var(--color-ink) 8%); }
 /* The floating strip is no size container, so the `drawing` rule above no longer reaches it: below
@@ -706,17 +671,13 @@ main.workspace[data-start] {
 /* Opened, the credit keeps its i in the map's corner and wraps beside the drawing bar, as wide as
  * the room right of the bar (owner, 2026-11-23, plan 12, P12-6). Where a map is too narrow for
  * that, it stands above the bar instead. */
-.map:has([data-draw-toolbar]) :global(.maplibregl-ctrl-attrib.maplibregl-compact-show) { margin-bottom: 4.5rem; }
+.map:has([data-draw-toolbar]) :global(.maplibregl-ctrl-attrib.maplibregl-compact-show) { margin-bottom: 4rem; }
 @container drawmap (width >= 36rem) {
   .map:has([data-draw-toolbar]) :global(.maplibregl-ctrl-attrib.maplibregl-compact-show) {
-    margin-bottom: 10px; max-width: calc(50cqw - 11rem);
+    margin-bottom: .5rem; max-width: calc(50cqw - 11rem);
   }
 }
 
-/* Result figures borrow the logo wash; the colours carry no classification meaning. */
-@media screen {
- .plotResult [data-line] > .kpi { background: linear-gradient(110deg, light-dark(#ead8dc, #45373d), light-dark(#d7e6dd, #2b3c33)); }
-}
 /* The pictures, once asked for, and any error, under the figures. Their button is in the row. */
 .resultUtilities:not(:has(section, p)) { display: none; }
 /* One row (owner, 2026-11-23, plan 12, P12-11): Satellite pictures, Summarise or Chat more, the
@@ -736,12 +697,10 @@ main.workspace[data-start] {
 .resultActions [data-save-plot] { order: 2; }
 .resultActions [data-save-plot] { margin: 0; }
 /* Shared footer remains distinct from the scrollable evidence. */
-.resultCard [data-result-actions], .workspace [data-sheet] [data-result-actions] { flex: none; padding: .65rem 1rem; border-top: 1px solid var(--color-line); }
+.resultCard [data-result-actions], .workspace [data-sheet] [data-result-actions] { flex: none; padding: .75rem 1rem; border-top: 1px solid var(--color-line); }
 
 /* User sizes are applied only in the normal desktop arrangement; Expand remains temporary. */
 .resultPane { position:relative; }
-.widthSplitter { position:absolute; left:-11px; inset-block:0; }
-.heightSplitter { margin-block:-11px; }
 .resultPane[data-split-height] > .resultCard { flex:0 0 var(--result-height); min-height:0; }
 .resultPane[data-split-height] [data-plot-chat] { flex:1 1 0; min-height:180px; }
 /* Folded while the chat is open, the result keeps only its title and buttons, centred: the action
@@ -757,10 +716,10 @@ main.workspace[data-start] {
 @media (width >= 48rem) {
   main.workspace:not([data-start]) form.intake {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(10.75rem, max-content); grid-template-rows: minmax(var(--row), auto) auto;
-    column-gap: .5rem; row-gap: .4rem; align-items: stretch;
+    column-gap: .5rem; row-gap: .5rem; align-items: stretch;
   }
   main.workspace:not([data-start]) form.intake > label:has(textarea) {
-    grid-column: 1; grid-row: 1 / 3; max-width: none; height: auto; align-items: stretch; padding-block: .35rem;
+    grid-column: 1; grid-row: 1 / 3; max-width: none; height: auto; align-items: stretch; padding-block: .375rem;
   }
   main.workspace:not([data-start]) form.intake > label:has(textarea) textarea {
     height: 100%; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto;
@@ -773,8 +732,14 @@ main.workspace[data-start] {
   main.workspace:not([data-start]) form.intake > .reading { grid-column: 1 / -1; }
   /* Under File upload, Choose file stands over Look up, each the column's width (owner, 2026-11-23). */
   main.workspace:not([data-start]) form.intake[data-intake="file"] > .intakeActions {
-    grid-row: 1 / 3; flex-direction: column; align-items: stretch; justify-content: space-between; gap: .4rem;
+    grid-row: 1 / 3; flex-direction: column; align-items: stretch; justify-content: space-between; gap: .5rem;
   }
   main.workspace:not([data-start]) form.intake[data-intake="file"] > .intakeActions > *,
   main.workspace:not([data-start]) form.intake[data-intake="file"] > .intakeActions > span > button { width: 100%; justify-content: center; }
+}
+
+/* On a phone the start page's words keep the phone's inset, 12. */
+@media (width < 768px) {
+  .workspace[data-start] .head { padding-inline: .75rem; }
+  .workspace[data-start] .ways { padding-inline: .75rem; }
 }
