@@ -181,7 +181,7 @@ export const AI_JOBS = [
   },
   {
     button: 'Look up, on text code cannot read',
-    sends: `The lines with numbers or directions from the text you pasted or the file you dropped on the lookup page, as they are written: each line holding a digit, a compass direction (N, S, E, W, north, south, east or west) or a coordinate word (lat, lon, long, latitude or longitude). The other lines are not sent. The text may be up to ${LOCATE_TEXT_LIMIT.toLocaleString('en')} characters. The lines sent hold a plot's location, and anything else written on them, such as a phone number. They are sent only when you press Look up, and only when Deforest Lens's own code could not read the text; the page says so under the box first.`,
+    sends: `The lines with numbers or directions from the text you pasted or the file you dropped on the lookup page, as they are written: each line holding a digit, a compass direction (north, south, east or west, or a capital N, S, E or W standing alone) or a coordinate word (lat, lon, latitude or longitude, or long before a colon). The other lines are not sent. The text may be up to ${LOCATE_TEXT_LIMIT.toLocaleString('en')} characters. The lines sent hold a plot's location, and anything else written on them, such as a phone number. They are sent only when you press Look up, and only when Deforest Lens's own code could not read the text; the page says so under the box first.`,
   },
   {
     button: 'Chat more, or Ask about this plot after a failed summary',

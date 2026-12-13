@@ -447,6 +447,27 @@ test('every job refuses an answer cut off for length, beside the same answer fin
   }
 })
 
+/* Review PR68-5: an answer the provider stopped with its content filter or an error is not an
+ * answer, however it reads, so every job says the AI could not answer, beside the same answer
+ * finished and shown. */
+test('every job refuses an answer stopped by a filter or an error, beside the same answer finished', async () => {
+  const { AI_FAILED } = wording
+  const answering = (content, finish_reason) => async () => Response.json({ choices: [{ message: { content }, finish_reason }] })
+  for (const [body, answer] of [
+    [{ job: 'plot-chat', input: ['partial', 'loss'] }, 'The uncovered ground has no recorded reading.'],
+    [EXPLAIN, PLAIN],
+    [{ job: 'summary', input: plotCategories(DISAGREE) }, 'The forest map shows no forest on the plot, while the loss map records tree cover lost there.'],
+    [COLUMNS, '{"latitude": "B", "longitude": "A", "area": "C", "name": "D"}'],
+    [LOCATE, answerOf(NEW_FARM)],
+  ]) {
+    assert.equal((await aiRoute(request(body), { post: answering(answer, 'stop'), count: signedIn })).status, 200, `${body.job}: the finished answer is shown`)
+    for (const finish of ['content_filter', 'error']) {
+      const stopped = await aiRoute(request(body), { post: answering(answer, finish), count: signedIn })
+      assert.deepEqual([stopped.status, stopped.body], [502, { error: AI_FAILED }], `${body.job}: ${finish}`)
+    }
+  }
+})
+
 /* Review PR36 L1: the fences come off quickly even round a long run of spaces. */
 test('locate takes its JSON out of code fences quickly', async () => {
   assert.equal((await located('```json\n' + answerOf(NEW_FARM) + '\n```')).status, 200)
@@ -526,6 +547,30 @@ test('a direction lines away from its number stays apart once the lines between 
   const { post, sent } = recorded(answerOf({ lat: value('9.91'), lon: W }))
   await aiRoute(request({ job: 'locate', input: { text: 'Maria Gonçalves\r63.02 W, 9.91\u2028Call me' } }), { post, count: signedIn })
   assert.equal(sent[0].body.messages[1].content, '63.02 W, 9.91')
+})
+
+/* Review PR68-1: code checks the AI's answer against the whole paste, not only the lines it was
+ * sent, so a direction on a line of its own that the filter drops, a lowercase "s" here, still
+ * stops an answer that leaves it out. Beside it, the same answer for the same paste with the
+ * letter gone is kept, and the answer that names the direction is kept too. */
+test('locate checks the answer against the whole paste, even a direction the AI was not sent', async () => {
+  const lower = { job: 'locate', input: { text: 'farm lat 9.91\ns\nlon 63.02\nw' } }
+  const { post, sent } = recorded(answerOf({ lat: value('9.91'), lon: value('63.02') }))
+  const reply = await aiRoute(request(lower), { post, count: signedIn })
+  assert.equal(sent[0].body.messages[1].content, 'farm lat 9.91\n…\nlon 63.02', 'the lone letters are not sent')
+  assert.equal(reply.status, 502, 'an answer leaving out the written directions is refused')
+  const bare = { job: 'locate', input: { text: 'farm lat 9.91\nlon 63.02' } }
+  assert.deepEqual((await located(answerOf({ lat: value('9.91'), lon: value('63.02') }), bare)).body.pairs, [[9.91, 63.02]], 'the control: no direction written, none needed')
+  assert.deepEqual((await located(answerOf({ lat: value('9.91', 'S'), lon: value('63.02', 'W') }), lower)).body.pairs, [[-9.91, -63.02]], 'the answer naming them is kept')
+})
+
+/* Review PR68-2 and PR68-3: a name with an initial and a sentence with "long" in it are not sent;
+ * a capital letter standing alone and "Long:" as a label still are. */
+test('an initial and the word long keep no line, beside a lone direction and a long label kept', async () => {
+  const { post, sent } = recorded(answerOf(NEW_FARM))
+  const text = ['Maria S. Lopez', 'It is a long drive from town', 'S', 'Long:', 'at 9.91 south and 63.02 west'].join('\n')
+  await aiRoute(request({ job: 'locate', input: { text } }), { post, count: signedIn })
+  assert.equal(sent[0].body.messages[1].content, 'S\nLong:\nat 9.91 south and 63.02 west')
 })
 
 test('a paste with no line that can hold a coordinate is answered without asking the AI or counting', async () => {

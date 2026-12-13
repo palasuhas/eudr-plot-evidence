@@ -30,8 +30,8 @@
  *     Shared with the AI's reading (./ai.ts, job "locate"), so pairs found either way become a
  *     place by the same rules, and either reading can be swapped where both orders fit (review
  *     PR36 M3).
- *   LOCATE_TEXT_LIMIT
- *     The most text the automatic AI extraction fallback sends. Here because this file is safe in the browser and
+ *   LOCATE_TEXT_LIMIT, linesToSend
+ *     The most text the automatic AI extraction fallback sends, and the lines of it that are sent. Here because this file is safe in the browser and
  *     ./ai.ts is not; both the page and the server read this one number (review PR36 L3).
  *   TOKEN
  *     One coordinate: an optional compass word, a number, optional minutes and seconds under 60,
@@ -44,6 +44,45 @@ import { MAX_RADIUS_METRES, RADIUS_TOO_LARGE } from './geometry'
 
 /** The most text Look up sends to the AI, in characters; ./ai.ts refuses more. */
 export const LOCATE_TEXT_LIMIT = 6000
+
+/* Plan 13, task 3: the AI needs only the lines that can hold a coordinate, so a line is sent only
+ * if it holds a digit, a compass word or a coordinate word, and the rest, such as a name or an
+ * address on a line of its own, never leaves the server. Here, not in ./ai.ts, so the page knows
+ * before Look up whether anything would be sent (review PR68-4).
+ * A compass letter counts only as a capital standing alone, so "it's" or "John's" is not kept for
+ * its "s", nor "E-mail" or "N/A" for their capital (review P13-D2), nor an initial such as the
+ * "S." in "Maria S. Lopez" (review PR68-2). "long" counts only as a label, before a colon, so "a
+ * long drive" is not kept (review PR68-3); with a number beside it, the digit keeps the line.
+ * English words only, as the direction check in ./ai.ts's readLocated knows only those.
+ * Where lines are dropped between two kept ones, a line holding only GAP takes their place, so a
+ * number and a direction or a minus sign that were lines apart do not come to stand side by side
+ * for the AI (review P13-S1); code checks its answer against the whole text anyway (PR68-1). Every
+ * kind of line break counts, so a paste with old Mac or Unicode breaks is not sent as one line
+ * (P13-S2). */
+const COORDINATE_LINE = [
+  /\d/,
+  /(?<![\p{L}'’])[NSEW](?![\p{L}\-‐/.])/u,
+  /\b(?:north|south|east|west|lat|lon|latitude|longitude)\b/i,
+  /\blong\s*:/i,
+]
+const LINE_BREAK = /\r\n|[\n\r\u2028\u2029\u0085]/
+export const GAP = '…'
+/** The lines of a paste that can hold a coordinate, with GAP where lines were dropped between them;
+ *  empty when none can. */
+export function linesToSend(text: string): string {
+  const kept: string[] = []
+  let dropped = false
+  for (const line of text.split(LINE_BREAK)) {
+    if (!COORDINATE_LINE.some((pattern) => pattern.test(line))) {
+      dropped = true
+      continue
+    }
+    if (dropped && kept.length) kept.push(GAP)
+    kept.push(line)
+    dropped = false
+  }
+  return kept.join('\n')
+}
 
 /** The radius buttons' and arrow keys' step, in metres. */
 export const RADIUS_STEP = 10

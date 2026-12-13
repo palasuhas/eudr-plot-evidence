@@ -47,6 +47,8 @@ export function checkShipmentChat(t) {
         if (text==='__timeout__') throw new DOMException('deadline','TimeoutError')
         // '__cut__:<name>' answers <name> marked as cut off for length (plan 13, task 1).
         if (text.startsWith('__cut__:')) return Response.json({choices:[{message:{content:text.slice(8)},finish_reason:'length'}]})
+        // '__filtered__:<name>' answers <name> stopped by the provider's content filter (review PR68-5).
+        if (text.startsWith('__filtered__:')) return Response.json({choices:[{message:{content:text.slice(13)},finish_reason:'content_filter'}]})
         return Response.json({choices:[{message:{content:text}}]})
       }}
     const turn=(input,origin='https://test.invalid')=>chatTurn(new Request('https://test.invalid/api',{
@@ -90,9 +92,15 @@ export function checkShipmentChat(t) {
     assert.equal(cut.status,502)
     assert.equal((await cut.json()).error,'answer_cut_off')
     assert.equal(await calls(),4)
+    // The same choice stopped by a content filter: not an answer, so never acted on (review PR68-5).
+    choices=['__filtered__:read_source']
+    const filtered=await turn({...base(),question:'Show the source'})
+    assert.equal(filtered.status,502)
+    assert.equal((await filtered.json()).error,'model_unavailable')
+    assert.equal(await calls(),5)
     choices=['search_notes','search_notes']
     assert.equal((await turn(base())).status,502)
-    assert.equal(await calls(),6)
+    assert.equal(await calls(),7)
     choices=['__timeout__']
     assert.equal((await turn(base())).status,502)
     assert.equal((await turn({...base(),model:'off-menu'})).status,400)

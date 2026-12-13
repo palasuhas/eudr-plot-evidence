@@ -12,6 +12,8 @@
  *   - Nothing goes to the AI while typing, and nothing without Look up being pressed; the page says
  *     beforehand that it will (review of PR #50, H1, in ./PlotLookup.tsx).
  *   - A text code read but found wrong, such as a bad radius, is never sent: the person fixes it.
+ *   - A text with no line that could hold a coordinate is not sent either: the page says code
+ *     could not read it, with no AI notice and no sign-in asked (review PR68-4).
  *   - A signed-out person is asked to sign in first; the text stays as it was and the reading
  *     carries on once they have.
  *   - Editing the text, changing the radius or the way, or pressing Cancel drops a reading in
@@ -32,7 +34,7 @@
  * → ../../scripts/lookup-intake-browser.mjs
  */
 import { useEffect, useRef, useState } from "react";
-import { extractionEligible, LOCATE_TEXT_LIMIT, placeIn, type Pair, type Read } from "@/lib/read-place";
+import { extractionEligible, linesToSend, LOCATE_TEXT_LIMIT, placeIn, type Pair, type Read } from "@/lib/read-place";
 import { MODELS } from "@/lib/ai-models";
 import { send } from "@/lib/send";
 import { useSignInAction } from "./useSignInAction";
@@ -74,7 +76,9 @@ export function useLookupIntake(input: Snapshot, code: Read, lookup: Lookup) {
   const current = state?.key === key ? state : null;
   const prose = extractionEligible(code);
   const tooLong = prose && input.text.length > LOCATE_TEXT_LIMIT;
-  const willAskAi = prose && !tooLong;
+  /* Where no line could hold a coordinate the server would send the AI nothing, so the page says
+   * code could not read the text instead of announcing an AI request (review PR68-4). */
+  const willAskAi = prose && !tooLong && linesToSend(input.text) !== "";
   const swapped = current?.swapped ?? false;
   const confirmation = current?.phase === "confirm" && current.pairs ? asPlace(current.pairs, input.radius, swapped) : null;
 
