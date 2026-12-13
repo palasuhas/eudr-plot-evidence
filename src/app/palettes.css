@@ -14,8 +14,8 @@
  *     2026-11-21, replacing Mockup B's green and the aubergine knobs), and so does the display
  *     mode chosen in Settings (owner, 2026-12-13). The other three palettes
  *     mark a chosen thing a layer up, as before.
- *   - The result figures' quieter wash and the JRC map's legend green are named here too, so
- *     every colour on screen comes from this file or globals.css (plan 14).
+ *   - The result figures' quieter wash, the JRC map's legend green and the map buttons' hover are
+ *     named here too, so every colour on screen comes from this file or globals.css (plan 14).
  *   - Paper is untouched: printing keeps the plain print colours.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -63,8 +63,13 @@
     --figure-wash-to: light-dark(#d7e6dd, #2b3c33);
     /* The map legend's swatch for "JRC forest cover · 2020": the green that map draws with, so
      * the same in every palette and theme (plan 14, DS-Q6). Later legend colours go beside it.
-     * PlotMap.tsx still types its own copy until plan 14's task 5 points it here. */
+     * PlotMap.tsx's legend draws with it. */
     --map-jrc-forest: #4d9221;
+    /* A button on the map under a pointer: a solid step from the surface towards the ink, never
+     * the see-through --color-hover, which shows the map through the button (plan 12, P12-13).
+     * MapLibre's zoom buttons and the app's own map buttons (ui.ts MAP_GLYPH, MAP_ROUND) share it
+     * (plan 14, task 5). */
+    --map-hover: color-mix(in srgb, var(--color-surface), var(--color-ink) 9%);
   }
 
   [data-palette="eucalyptus"], [data-palette-swatch="eucalyptus"] {

@@ -36,11 +36,11 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
   BARE, CARD_EDGE, CHIP, CHOSEN, ERROR, FACT_LABEL, FACTS, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY,
-  FRAME, GLYPH, GREY, GREY_SM, LABEL, LINK, OUTLINE, OUTLINE_ICON, PANE, READING, RING, SEGMENTED,
+  FRAME, GLYPH, GREY, GREY_SM, LABEL, LINK, MAP_GLYPH, MAP_ROUND, MAP_ROUND_MAIN, OUTLINE, OUTLINE_ICON, PANE, READING, RING, SEGMENTED,
   SEGMENTED_OPTION, STATUS, STEP, STEPS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES,
   TOGGLE_HALF, TOGGLE_OFF, TOGGLE_ON,
 } from "@/components/ui";
-import { ChevronIcon, InfoIcon, PrinterIcon, SettingsIcon, TreeIcon } from "@/components/icons";
+import { ChevronIcon, CloseIcon, FinishIcon, InfoIcon, PrinterIcon, SettingsIcon, TreeIcon } from "@/components/icons";
 import { MoveLink } from "@/components/MoveLink";
 import { Measure } from "./Measure";
 import { COLOURS, GAPS, RADIUS, SHADOWS, TEXT, WEIGHTS } from "./scale";
@@ -194,6 +194,14 @@ export default function DesignReference() {
         </Row>
         <Row name="GLYPH" use="A square around an icon, always named.">
           <button type="button" className={GLYPH} aria-label="Settings"><SettingsIcon /></button>
+        </Row>
+        <Row name="MAP_GLYPH · MAP_ROUND · MAP_ROUND_MAIN" use="Buttons floating on the map: a square around an icon beside the zoom buttons, and the round cross and tick beside an outline's last corner. Float, with the map's solid hover.">
+          <span className="flex flex-wrap items-center gap-2">
+            <button type="button" className={`${MAP_GLYPH} text-confirm`} aria-label="JRC forest cover"><TreeIcon /></button>
+            <button type="button" className={MAP_ROUND_MAIN} aria-label="Finish the boundary"><FinishIcon /></button>
+            <button type="button" className={MAP_ROUND} aria-label="Drop the outline"><CloseIcon /></button>
+            <button type="button" className={MAP_ROUND_MAIN} aria-label="Finish the boundary" disabled><FinishIcon /></button>
+          </span>
         </Row>
         <Row name="CHOSEN" use="The one look of a chosen thing: the next layer up and a medium weight, never the accent.">
           <span className="flex flex-wrap gap-2">

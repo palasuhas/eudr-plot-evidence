@@ -5,7 +5,7 @@
 **Purpose.** Turn the owner's chosen scales into ten tasks, each checkable on its own, that end with
 every screen on one system and a check that keeps it there.
 
-**Summary.** Written 2026-12-13. Tasks 1 to 3 are done on the plan branch. Plan 13's pull request
+**Summary.** Written 2026-12-13. Tasks 1 to 5 are done on the plan branch. Plan 13's pull request
 (#68), which tasks 4 to 8 waited for, merged on 2026-12-13, so tasks 4 to 8 can start.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
@@ -20,7 +20,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 2 | The scale check, with today's strays listed | done, not merged into main (on plan/design-system) | inline styles in code are not read |
 | 3 | The reference page | done, not merged into main (on plan/design-system) | on a real Vercel preview and the live site |
 | 4 | Small pages: file check, account, settings, draw guide | done, not merged into main (on plan/design-system) | signed-in Settings; account-browser (no database) |
-| 5 | The map's pieces | not started | — |
+| 5 | The map's pieces | done, not merged into main (on plan/design-system) | the layer menu on a phone; the map's notes |
 | 6 | Plot chat and the save form | not started | — |
 | 7 | Reading pages | not started | — |
 | 8 | Landing page | not started | — |
@@ -217,6 +217,51 @@ day, after `main` was merged into the plan branch.
 **Not verified:** Settings and the sign-in window as a signed-in person, and `account-browser` and
 `settings-layout-browser`, all of which need the development database; the map's controls in dark
 mode, which need the data keys; a screen reader on the icon-only switch.
+
+### Task 5: The map's pieces
+
+Done 2026-12-14 on `task/design-system/5-map-pieces`, merged into `plan/design-system` the same
+day, after `main` was merged into the plan branch (only `docs/status.md` and `package-lock.json`
+came in, without a clash).
+
+- **Everything over the map takes float** (P14D-7): MapLibre's zoom buttons' box and the credit
+  in `globals.css`, the forest-layer button, "Zoom to plot", the tick and the cross, and the map's
+  two notes. Float's rim is their edge, so the buttons lost their own one-pixel line. The layer
+  menu and the plot's area label already took float.
+- **Three shared looks** in `ui.ts`, approved by the owner from the pictures: `MAP_GLYPH`, a square
+  around an icon beside the zoom buttons (the forest layer, Zoom to plot), and `MAP_ROUND` and
+  `MAP_ROUND_MAIN`, the cross and the tick. They are on `/design`. "Retry" in the layer menu takes
+  `LINK`.
+- **One solid hover on the map,** `--map-hover` in `palettes.css`: MapLibre's buttons typed it by
+  hand as a colour mix, and the cross used the see-through `--color-hover`, so the map showed
+  through it under the pointer, the fault plan 12's P12-13 fixed for the forest button. Both now
+  share the named one; it is on `/design`.
+- **Two owner decisions in the question panel** (2026-12-14): the legend swatch stays **square**,
+  as the forest map's cells are, so its dead `rounded-sm` went rather than becoming a corner; and
+  the zoom bar knob's 5-pixel shift, which centres it on its line, is a **named exception** in the
+  scale check, the sixth, recorded in [`screens.md`](../../decisions/screens.md#one-scale-for-type-corners-gaps-weights-colours-and-shadows).
+  The swatch draws with `--map-jrc-forest`; the zoom bar's track ends are fully round, as they
+  were at 2 pixels on a 4-pixel line.
+- **Strays:** 275 in 10 files before, 268 in 9 after. No map entry is left.
+- **Pictures,** before and after at 1280 and 390 wide, approved by the owner on 2026-12-14:
+  [close-up of the controls](pictures/task-5-map-closeup.webp), [light](pictures/task-5-map-light.webp),
+  [dark](pictures/task-5-map-dark.webp). Before is the plan branch at `b961939`, after this
+  branch's build; both from a production build in a sealed headless Chrome, with the lookup's
+  fixture answer.
+- **A check changed by this task:** `map-controls-browser` read the zoom-to-plot button's colour
+  the moment it switched the theme, and the shared look's colour fade made it read a colour
+  halfway. It now waits for every colour fade to end (fades only, since the loading ring turns for
+  ever), then passes.
+- **Checks,** on a fresh production build of this branch: `npm test`, 386 of 386 passing, none
+  skipped; lint; the type check; `map-browser`, `map-controls-browser`, `credit-browser` and
+  `drawing-tools-browser` passing.
+
+**Found, not fixed:** the layer menu and the plot's area label keep a one-pixel line inside float's
+rim, so their edge is drawn twice; left for task 10.
+
+**Not verified:** the layer menu on a phone, since closing the phone's result sheet clears the
+plot, so the phone pictures show drawing only; the two notes over the map, in no picture; real
+phones, Safari and Firefox.
 
 ## Tasks
 
