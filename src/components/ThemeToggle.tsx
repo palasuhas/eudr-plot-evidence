@@ -156,12 +156,12 @@ function currentTheme(): Theme {
 const serverTheme = () => null;
 
 /** Both controls read the applied theme, including when browser storage is unavailable. */
-export function ThemeChoices({ className = "" }: { className?: string }) {
+export function ThemeChoices() {
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, serverTheme);
   /* Glyphs only, each named by its tooltip, on the lookup switch's track: a hairline, a 2-pixel
    * gap and 28-pixel knobs, 44 under a finger (owner, 2026-12-13, Odyss's icon switch). In Paper
    * and moss the chosen knob takes the logo's wash (../app/palettes.css `data-theme-choices`). */
-  return <div role="group" aria-label="Display mode" data-theme-choices className={`inline-flex w-fit gap-0.5 rounded-control border border-line bg-raised p-0.5 ${className}`}>
+  return <div role="group" aria-label="Display mode" data-theme-choices className={`inline-flex w-fit gap-0.5 rounded-control border border-line bg-raised p-0.5`}>
     {OPTIONS.map(({ value, label, icon }) => (
       <Tooltip key={value} text={label} className="contents">
         <button type="button" aria-label={label} aria-pressed={theme === value}

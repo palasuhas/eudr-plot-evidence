@@ -78,7 +78,7 @@ const REFERENCE: Page[] = [
   { href: "/about", label: "About", icon: <InfoIcon /> },
 ];
 
-const ROW = `flex min-h-control-sm items-center gap-2.5 rounded-control px-2.5 py-1 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
+const ROW = `flex min-h-control-sm items-center gap-2 rounded-control px-3 py-1 text-13 text-body transition hover:bg-hover hover:text-ink ${CHOSEN}`;
 
 /* Tailwind's w-52, the sidebar's width before anyone drags it. */
 const RAIL_WIDTH = 208;
@@ -112,7 +112,7 @@ export function Rail({ account }: { account: Account }) {
 
   const pageList = (title: string, items: Page[], compact: boolean) => (
     <div>
-      <p aria-hidden="true" hidden={compact} className="mb-1.5 px-2.5 text-13 font-semibold text-muted">{title}</p>
+      <p aria-hidden="true" hidden={compact} className="mb-1.5 px-3 text-13 font-semibold text-muted">{title}</p>
       <ul aria-label={title} className="flex flex-col gap-0.5">
         {items.map(({ href, label, icon }) => (
           <li key={href}>

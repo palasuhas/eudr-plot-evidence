@@ -59,6 +59,10 @@ const lineFinder = (text) => {
 };
 // Split a CSS value on top-level spaces, keeping calc(), clamp() and friends whole.
 const parts = (v) => { const out = []; let depth = 0, cur = ""; for (const ch of v) { if (ch === "(") depth++; if (ch === ")") depth--; if (/\s/.test(ch) && depth === 0) { if (cur) out.push(cur); cur = ""; } else cur += ch; } if (cur) out.push(cur); return out; };
+// "The larger of a step and the device's safe area", as round a phone's notch or home bar: the
+// step is what was chosen, so it is what is judged; the safe area is the device's (owner,
+// 2026-12-14, plan 14, task 10). Anything else inside max() stays a calculation.
+const SAFE_AREA = /^max\(\s*([^,()]+?)\s*,\s*env\(safe-area-inset-(?:top|right|bottom|left)\)\s*\)$/;
 // A length as written, with its pixels beside it when it was not written in pixels.
 const shown = (raw, px) => /px$/.test(raw) || px === 0 ? `${fmt(px)}px` : `${fmt(px)}px (${raw})`;
 const RAW_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\([^)]*\)/g;
@@ -131,7 +135,7 @@ export function readDesign(root, { built = null } = {}) {
         for (const part of parts(v)) {
           if (/^(0|auto|inherit|initial)$/.test(part)) continue;
           if (/var\(--spacing/.test(part)) { add("space", part, "on", where, { raw: part, px: null, form: "token" }); continue; }
-          const px = toPx(part);
+          const px = toPx(SAFE_AREA.exec(part)?.[1] ?? part);
           if (px === null) add("space", part, "calc", where, { raw: part, px, form: "calc" });
           else add("space", shown(part.replace(/^-/, ""), Math.abs(px)), Math.abs(px) % 4 === 0 ? "raw" : "off", where, { raw: part, px: Math.abs(px), form: "typed" });
         }
@@ -155,7 +159,7 @@ export function readDesign(root, { built = null } = {}) {
       for (const t of body.matchAll(/\S+/g)) {
         const tok = t[0].replace(/^!|!$/g, "");
         if (!/^[a-z@\[-]/.test(tok) || tok.length > 80) continue;
-        const util = splitVariants(tok).pop().replace(/^-/, "-");
+        const util = splitVariants(tok).pop();
         const where = `${f.path}:${lineOf(m.index + 1 + t.index)}`;
         let cat = null, value = null, status = "on", px = null;
         let mm;
@@ -201,6 +205,20 @@ export function readDesign(root, { built = null } = {}) {
 // The gaps and weights have no names in globals.css, so their lists live here; the reasons are in
 // ../docs/decisions/screens.md#one-scale-for-type-corners-gaps-weights-colours-and-shadows.
 export const GAPS = [2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64];
+
+/** The scale's named exceptions, read by the scale check and the inventory page alike: file, category, value as written, how many, and why. */
+export const EXCEPTIONS = [
+  ["src/app/globals.css", "text", "16px", 1, "a dropdown under a finger: smaller, and an iPhone zooms the page in (DS-Q1)"],
+  ["src/components/LookupWorkspace.module.css", "text", "16px", 1, "the lookup's text box under a finger, for the same reason (DS-Q1)"],
+  ["src/app/globals.css", "text", "10pt", 1, "the print page's size, in points (DS-Q1)"],
+  ["src/components/PlotChat.tsx", "text", "text-[.75em]", 1, "the chat's source number, set relative to the text it follows (DS-Q1)"],
+  ["src/app/globals.css", "space", "-5px", 1, "the map zoom bar's knob centred on its line, half their widths' difference: a position, not a gap (owner, 2026-12-14, task 5)"],
+  ["src/app/globals.css", "space", "6.5rem", 1, "the phone's top bar keeps room on its right for the floating theme switch: a place, not a gap (owner, 2026-12-14, task 10)"],
+  ["src/app/page.tsx", "space", "pr-[6.5rem]", 1, "the landing header keeps the same room for the switch, which under a finger is 90 wide (task 10's review, by the owner's ruling for the phone bar)"],
+  ["src/app/globals.css", "space", "5.5rem", 1, "a page pane's title keeps room each side for the floating theme switch: a place, not a gap (owner, 2026-12-14, task 10)"],
+];
+/** Whether one find is one of the named exceptions above. */
+export const isException = (use) => EXCEPTIONS.some(([file, cat, raw]) => use.file === file && use.cat === cat && use.raw === raw);
 export const WEIGHT_SCALE = [400, 500, 600, 700];
 const WEIGHT_OK = new Set([...WEIGHT_SCALE.map(String), "normal", "bold", "inherit"]);
 

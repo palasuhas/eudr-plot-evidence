@@ -66,7 +66,8 @@ try {
           const words = e.getBoundingClientRect().width
           e.style.removeProperty('width')
           const look = getComputedStyle(e)
-          return { name: e.textContent.trim(), stretched: width - words > 1, edged: parseFloat(look.borderTopWidth) > 0 }
+          // Named as found: by its accessible name, since a busy button also holds its hidden busy words.
+          return { name: e.getAttribute('aria-label') || e.textContent.trim(), stretched: width - words > 1, edged: parseFloat(look.borderTopWidth) > 0 }
         })
     })()`)
     assert.deepEqual(actions.map((a) => a.name).sort(), [...ACTIONS].sort())

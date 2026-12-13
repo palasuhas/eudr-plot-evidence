@@ -42,7 +42,7 @@
  * → ../lib/file-check.ts, ../app/api/file-check/route.ts, ../lib/eu-file-rules.ts, ../lib/file-correct.ts,
  *   ../lib/spreadsheet.ts, ../app/api/spreadsheet/route.ts
  */
-import { CHIP, ERROR, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FRAME, GREY, LINK, OUTLINE, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILES } from "@/components/ui";
+import { CHIP, ERROR, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FRAME, GREY, LINK, OUTLINE, TABLE, TABLE_ROW, TD, TH, TILES } from "@/components/ui";
 import { AlertIcon, ChevronIcon, FileCheckIcon, FinishIcon, WrenchIcon } from "@/components/icons";
 import { useRef, useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
@@ -215,7 +215,9 @@ function PlotTable({ plots }: { plots: PlotCheck[] }) {
       <p className="mb-4 text-body">{[plotCount(plots.length), ...summary].join(" · ")}</p>
       <div className="max-h-[min(50vh,32rem)] max-w-full overflow-auto print:max-h-none print:overflow-visible" tabIndex={0} role="region" aria-label="Checked plots">
         <table className={`${TABLE} min-w-[32rem] max-[35rem]:min-w-[28rem]`}>
-          <thead><tr>{["Plot", "Country", "Geometry", "File check"].map((field) => <th scope="col" key={field} className={`${TH} ${TABLE_HEAD} ${CELL} sticky top-0 z-1`}>{field}</th>)}</tr></thead>
+          {/* The heading stays in view as the rows scroll under it, so it takes a solid fill, not
+           * TABLE_HEAD's see-through wash. */}
+          <thead><tr>{["Plot", "Country", "Geometry", "File check"].map((field) => <th scope="col" key={field} className={`${TH} ${CELL} sticky top-0 z-1 bg-raised text-body`}>{field}</th>)}</tr></thead>
           <tbody>{plots.map((plot, i) => {
             const places = plotPlaces(plot);
             return <tr key={i} className={TABLE_ROW}>

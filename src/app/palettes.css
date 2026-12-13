@@ -185,7 +185,7 @@
 
 .palette-choices {
   display: grid;
-  gap: .35rem;
+  gap: .5rem;
   min-width: 0;
   color: var(--color-body);
   font-size: var(--text-13);
@@ -194,9 +194,9 @@
 .palette-choices label {
   display: flex;
   align-items: center;
-  gap: .7rem;
+  gap: .75rem;
   min-height: 2.75rem;
-  padding: .4rem .65rem;
+  padding: .5rem .75rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   cursor: pointer;
@@ -212,6 +212,6 @@
   height: 1.25rem;
   flex: none;
   border: 1px solid var(--color-outline);
-  border-radius: .2rem;
+  border-radius: var(--radius-tip);
   background: linear-gradient(to right, var(--palette-rail) 32%, var(--palette-canvas) 32%);
 }
