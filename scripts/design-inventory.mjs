@@ -19,15 +19,16 @@
  *   Run `npm run build` first: the page inlines .next/static/css/*.css, and a Tailwind class is
  *   "does nothing" when its escaped selector is absent from that CSS. Then:
  *     node scripts/design-inventory.mjs [out.html]
- *   It is a text search, not a parser: string literals in .ts/.tsx are split on whitespace and
- *   only tokens shaped like a size, corner, gap, weight, shadow or colour utility are counted.
- *   CSS declarations are read line by line; custom-property lines are definitions, not uses.
- *   ui.ts is imported directly (Node strips its types) so its class strings are the real ones.
+ *   The reading is ./design-reader.mjs, shared with the scale check so the two read the code
+ *   alike. ui.ts is imported directly (Node strips its types) so its class strings are the real ones.
+ *
+ * → ./design-reader.mjs, ./design-scale.test.mjs
  */
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
-import { join, relative, extname } from "node:path";
+import { join } from "node:path";
 import { execSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { readDesign } from "./design-reader.mjs";
 
 const ROOT = process.cwd();
 const OUT = process.argv[2] ?? "docs/plans/14-design-system/inventory.html";
@@ -37,9 +38,6 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => {
   const p = join(dir, n);
   return statSync(p).isDirectory() ? walk(p) : [p];
 });
-const files = walk(join(ROOT, "src")).map((p) => ({ path: relative(ROOT, p).replaceAll("\\", "/"), text: readFileSync(p, "utf8") }));
-const cssFiles = files.filter((f) => extname(f.path) === ".css");
-const codeFiles = files.filter((f) => /\.(tsx?|mjs)$/.test(f.path));
 
 // ---------- built CSS ----------
 const cssDir = join(ROOT, ".next/static/css");
@@ -47,137 +45,10 @@ const chunksDir = join(ROOT, ".next/static/chunks");
 const builtFiles = [cssDir, chunksDir].filter(existsSync).flatMap(walk).filter((p) => p.endsWith(".css"));
 if (!builtFiles.length) throw new Error("No built CSS. Run `npm run build` first.");
 const built = builtFiles.map((p) => readFileSync(p, "utf8")).join("\n");
-const esc = (s) => s.replace(/[^a-zA-Z0-9_-]/g, (c) => "\\" + c);
-const inBuilt = (cls) => built.includes("." + esc(cls));
 
-// ---------- scales, read from globals.css ----------
-const globals = readFileSync(join(ROOT, "src/app/globals.css"), "utf8");
-const themeBlock = globals.slice(globals.indexOf("@theme {"), globals.indexOf("\n}", globals.indexOf("@theme {")));
-const scale = (re) => [...themeBlock.matchAll(re)].map((m) => ({ name: m[1], px: parseFloat(m[2]) }));
-const TEXT = scale(/--text-(\d+):\s*([\d.]+)px;/g);
-const RADIUS = scale(/--radius-([a-z]+):\s*([\d.]+)px;/g);
-const COLORS = [...themeBlock.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)].map((m) => m[1]).filter((n) => n !== "*");
-const textPx = new Set(TEXT.map((t) => t.px));
-const radiusPx = new Set(RADIUS.map((r) => r.px));
-
-// ---------- helpers ----------
+// ---------- every value the code uses, read by the shared reader ----------
+const { files, codeFiles, TEXT, RADIUS, COLORS, bags, deadClasses } = readDesign(ROOT, { built });
 const lineOf = (text, i) => text.slice(0, i).split("\n").length;
-const toPx = (v) => {
-  const m = /^(-?[\d.]+)(px|rem|em)?$/.exec(v.trim());
-  if (!m) return null;
-  const n = parseFloat(m[1]);
-  return m[2] === "rem" || m[2] === "em" ? n * 16 : m[2] === "px" || n === 0 ? n : null;
-};
-const fmt = (n) => (Math.round(n * 100) / 100).toString();
-
-// One bag per category: value -> { status, where: [file:line] }
-const bags = {};
-const add = (cat, value, status, where) => {
-  const bag = (bags[cat] ??= new Map());
-  const key = `${value}|${status}`;
-  const e = bag.get(key) ?? { value, status, where: [] };
-  e.where.push(where);
-  bag.set(key, e);
-};
-// Split a CSS value on top-level spaces, keeping calc(), clamp() and friends whole.
-const parts = (v) => { const out = []; let depth = 0, cur = ""; for (const ch of v) { if (ch === "(") depth++; if (ch === ")") depth--; if (/\s/.test(ch) && depth === 0) { if (cur) out.push(cur); cur = ""; } else cur += ch; } if (cur) out.push(cur); return out; };
-// A length as written, with its pixels beside it when it was not written in pixels.
-const shown = (raw, px) => /px$/.test(raw) || px === 0 ? `${fmt(px)}px` : `${fmt(px)}px (${raw})`;
-
-// ---------- CSS declarations ----------
-const RAW_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\([^)]*\)/g;
-for (const f of cssFiles) {
-  const text = f.text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
-  for (const m of text.matchAll(/(^|[;{\s])([a-z-]+)\s*:\s*([^;{}]+);/g)) {
-    const [, , prop, value] = m;
-    const where = `${f.path}:${lineOf(text, m.index + m[1].length)}`;
-    if (prop.startsWith("--")) continue; // a definition, not a use
-    const v = value.replace(/\s*!important/, "").trim();
-    if (prop === "font-size") {
-      const tok = /var\(--text-(\d+)\)/.exec(v);
-      if (tok) add("text", `${tok[1]}px`, "on", where);
-      else if (/^(inherit|1em|100%|smaller|larger)$/.test(v)) continue;
-      else { const px = toPx(v); if (px === null) add("text", v, "calc", where); else add("text", shown(v, px), textPx.has(px) ? "raw" : "off", where); }
-    }
-    if (prop === "border-radius" || /^border-(top|bottom|start|end)-(left|right|start|end)-radius$/.test(prop)) {
-      for (const part of parts(v)) {
-        const tok = /var\(--radius-([a-z]+)\)/.exec(part);
-        if (tok) { add("radius", RADIUS.find((r) => r.name === tok[1])?.px + "px", "on", where); continue; }
-        const px = toPx(part);
-        if (/^(50%|999+px|9999px|100vmax|calc\(infinity.*)$/.test(part)) add("radius", "pill", "on", where);
-        else if (px === 0) continue;
-        else if (px === null) add("radius", part, "calc", where);
-        else add("radius", shown(part, px), radiusPx.has(px) ? "raw" : "off", where);
-      }
-    }
-    if (/^(padding|margin|gap|row-gap|column-gap)(-(top|right|bottom|left|inline|block)(-(start|end))?)?$/.test(prop)) {
-      for (const part of parts(v)) {
-        if (/^(0|auto|inherit|initial)$/.test(part)) continue;
-        if (/var\(--spacing/.test(part)) { add("space", part, "on", where); continue; }
-        const px = toPx(part);
-        if (px === null) add("space", part, "calc", where);
-        else add("space", shown(part.replace(/^-/, ""), Math.abs(px)), Math.abs(px) % 4 === 0 ? "raw" : "off", where);
-      }
-    }
-    if (prop === "font-weight") add("weight", v, "on", where);
-    if (prop === "box-shadow" && v !== "none") add("shadow", v.length > 60 ? v.slice(0, 57) + "…" : v, /^var\(--shadow-(card|float)\)$/.test(v) ? "on" : "off", where);
-    for (const c of v.matchAll(RAW_COLOR)) add("color", c[0].replace(/\s+/g, " "), "off", where);
-    for (const c of v.matchAll(/var\(--color-([a-z0-9-]+)/g)) add("token", c[1], COLORS.includes(c[1]) ? "on" : "dead", where);
-  }
-}
-
-// ---------- Tailwind classes in code ----------
-const stripComments = (t) => t.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " ")).replace(/(^|[^:"'`\\])\/\/[^\n]*/g, (c, p) => p + " ".repeat(c.length - p.length));
-const splitVariants = (tok) => { let depth = 0, last = 0; const parts = []; for (let i = 0; i < tok.length; i++) { const ch = tok[i]; if (ch === "[" || ch === "(") depth++; else if (ch === "]" || ch === ")") depth--; else if (ch === ":" && depth === 0) { parts.push(tok.slice(last, i)); last = i + 1; } } parts.push(tok.slice(last)); return parts; };
-const TW_SPACE = /^-?(gap-x|gap-y|space-x|space-y|gap|px|py|pt|pr|pb|pl|ps|pe|p|mx|my|mt|mr|mb|ml|ms|me|m)-(.+)$/;
-const COLOR_PREFIX = /^(bg|text|border(?:-[trblxyse])?|outline|ring|fill|stroke|decoration|divide|placeholder|accent|caret|from|to|via)-(.+)$/;
-const deadClasses = new Map();
-const classUses = [];
-for (const f of codeFiles) {
-  if (f.path.endsWith(".test.mjs")) continue;
-  const text = stripComments(f.text);
-  for (const m of text.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*?)\1/gs)) {
-    const body = m[2].replace(/\$\{[^}]*\}/g, " ");
-    for (const t of body.matchAll(/\S+/g)) {
-      const tok = t[0].replace(/^!|!$/g, "");
-      if (!/^[a-z@\[-]/.test(tok) || tok.length > 80) continue;
-      const util = splitVariants(tok).pop().replace(/^-/, "-");
-      const where = `${f.path}:${lineOf(text, m.index + 1 + t.index)}`;
-      let cat = null, value = null, status = "on";
-      let mm;
-      if ((mm = /^text-(\d+|xs|sm|base|lg|xl|[2-9]xl)$/.exec(util))) { cat = "text"; value = /^\d+$/.test(mm[1]) ? `${mm[1]}px` : `text-${mm[1]}`; status = TEXT.some((x) => x.name === mm[1]) ? "on" : "dead"; }
-      else if ((mm = /^text-\[([\d.]+(?:px|rem|em))\]$/.exec(util))) { cat = "text"; const px = toPx(mm[1]); value = `${fmt(px)}px`; status = textPx.has(px) ? "raw" : "off"; }
-      else if ((mm = /^rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?(?:-(.+))?$/.exec(util))) {
-        cat = "radius"; const v = mm[1] ?? "";
-        if (v === "full") value = "pill";
-        else if (v === "none") continue;
-        else if (RADIUS.some((r) => r.name === v)) value = RADIUS.find((r) => r.name === v).px + "px";
-        else if (/^\[(.+)\]$/.test(v)) { const px = toPx(v.slice(1, -1)); value = px === null ? v : `${fmt(px)}px`; status = px !== null && radiusPx.has(px) ? "raw" : "off"; }
-        else { value = `rounded${v ? "-" + v : ""}`; status = "dead"; }
-      }
-      else if ((mm = TW_SPACE.exec(util))) {
-        cat = "space"; const v = mm[2];
-        if (/^[\d.]+$/.test(v)) { const px = parseFloat(v) * 4; if (px === 0) continue; value = `${fmt(px)}px`; status = px % 4 === 0 ? "on" : "off"; }
-        else if (v === "px") { value = "1px"; status = "off"; }
-        else if (/^\[(.+)\]$/.test(v)) { const px = toPx(v.slice(1, -1)); value = px === null ? v : `${fmt(px)}px`; status = px !== null && px % 4 === 0 ? "raw" : "off"; }
-        else if (v === "auto") continue;
-        else { value = v; status = "on"; }
-      }
-      else if ((mm = /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/.exec(util))) { cat = "weight"; value = { thin: 100, extralight: 200, light: 300, normal: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800, black: 900 }[mm[1]] + ""; }
-      else if ((mm = /^shadow(?:-(.+))?$/.exec(util)) && !/^(inner)$/.test(mm[1] ?? "")) { cat = "shadow"; const v = mm[1] ?? ""; value = /^\(--shadow-(card|float)\)$/.test(v) ? `var(--shadow-${v.match(/card|float/)[0]})` : `shadow${v ? "-" + v : ""}`; status = /^(card|float|none|\(--shadow-(card|float)\))$/.test(v) ? "on" : "dead"; if (v === "none") continue; }
-      else if ((mm = COLOR_PREFIX.exec(util))) {
-        const v = mm[2].split("/")[0];
-        if (/^\[(#|rgb|hsl|oklch)/.test(v)) { cat = "color"; value = v.slice(1, -1); status = "off"; }
-        else if (COLORS.includes(v)) { cat = "token"; value = v; }
-        else if (/^\(--color-([a-z0-9-]+)\)$/.test(v)) { cat = "token"; value = v.slice(9, -1); }
-      }
-      if (!cat) continue;
-      if (!inBuilt(tok) && !inBuilt(util) && !/^\[/.test(util)) { status = "dead"; deadClasses.set(tok, [...(deadClasses.get(tok) ?? []), where]); }
-      add(cat, value, status, where);
-      classUses.push(f.path);
-    }
-  }
-}
 
 // ---------- styling methods per component file ----------
 const ui = await import(pathToFileURL(join(ROOT, "src/components/ui.ts")).href);

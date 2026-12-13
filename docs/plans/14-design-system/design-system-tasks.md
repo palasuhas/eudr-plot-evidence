@@ -5,8 +5,8 @@
 **Purpose.** Turn the owner's chosen scales into ten tasks, each checkable on its own, that end with
 every screen on one system and a check that keeps it there.
 
-**Summary.** Written 2026-12-13. Task 1 is done on the plan branch. Plan 13's pull request (#68),
-which tasks 4 to 8 waited for, merged on 2026-12-13, so they wait only for task 2.
+**Summary.** Written 2026-12-13. Tasks 1 and 2 are done on the plan branch. Plan 13's pull request
+(#68), which tasks 4 to 8 waited for, merged on 2026-12-13, so tasks 3 to 8 can start.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
 plan branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -17,13 +17,13 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
 | 1 | Write the scales into the shared styles | done, not merged into main (on plan/design-system) | the new values on a real screen; no page uses them yet |
-| 2 | The scale check, with today's strays listed | blocked by 1 | — |
-| 3 | The reference page | blocked by 1 | — |
-| 4 | Small pages: file check, account, settings, draw guide | blocked by 2 | — |
-| 5 | The map's pieces | blocked by 2 | — |
-| 6 | Plot chat and the save form | blocked by 2 | — |
-| 7 | Reading pages | blocked by 2 | — |
-| 8 | Landing page | blocked by 2 | — |
+| 2 | The scale check, with today's strays listed | done, not merged into main (on plan/design-system) | inline styles in code are not read |
+| 3 | The reference page | not started | — |
+| 4 | Small pages: file check, account, settings, draw guide | not started | — |
+| 5 | The map's pieces | not started | — |
+| 6 | Plot chat and the save form | not started | — |
+| 7 | Reading pages | not started | — |
+| 8 | Landing page | not started | — |
 | 9 | Lookup page | blocked by 4 to 8 | — |
 | 10 | Review and deliver | blocked by 9 | — |
 
@@ -69,6 +69,45 @@ plan 14 entries in `docs/status.md` and `docs/plans/README.md`, settled by keepi
 **Not verified:** the new values on a real screen, since no page uses them until tasks 5 to 9; the
 pictures' sizes are set by script, so the hero's short-window cap (`9svh`) was copied in by hand;
 real phones, Safari and Firefox.
+
+### Task 2: The scale check, with today's strays listed
+
+Done 2026-12-13 on `task/design-system/2-scale-check`, merged into `plan/design-system` the same
+day, after `main` was merged into the plan branch.
+
+- **One reader.** The inventory script's reading code moved, unchanged in what it finds, into
+  `scripts/design-reader.mjs`. `design-inventory.mjs` now calls it. The inventory page written
+  after the move is byte-identical to the one written before it, on the same commit and build.
+  Its line lookup was rewritten to halve a list of line starts instead of counting from the top,
+  which took a read of `src/` from seconds to a quarter of one; the page stayed identical.
+- **The scale's rules,** `onScale` in the same file: a text size, corner or shadow in a style file
+  or class must be a named value (P14D-8), so one typed by hand is off even when its number is
+  right; a gap is judged by its pixels against the list, 2 to 64; a weight must be 400, 500, 600
+  or 700; every hand-typed colour is off. The display sizes count as named, as a class or a
+  `var()`.
+- **The check,** `scripts/design-scale.test.mjs`, runs under `npm test` with no build, since GitHub
+  runs the tests first. It fails on a value off the scale that is neither a named exception nor on
+  the list, saying the file, line and value, and fails when the list holds a stray the code no
+  longer has, saying to take it off. Four tests: the real code passes; each exception is still in
+  the code; on a copy with `font-size: 14px` added to `check.module.css` and a `rounded-[5px]` class
+  in a new file it fails, naming both, and the copy without them passes; on a copy with one listed
+  stray fixed it reports exactly that stray as fixed.
+- **Five named exceptions,** from DS-Q1 and DS-Q6, written in the check with their reasons: the
+  16-pixel dropdown on a touch screen (`globals.css`), the 16-pixel lookup text box on a touch
+  screen (`LookupWorkspace.module.css`), the print page's `10pt`, the chat's source number at `.75em`,
+  and the chat's fade mask, `#000`.
+- **The starting count,** in `scripts/design-scale-strays.json`: **291 uses, as 166 entries, in 14
+  files.** By kind: 236 gaps, 21 text sizes, 17 corners, 7 weights, 7 colours and 3 shadows (the
+  five exceptions are not counted). By file, most are in `LookupWorkspace.module.css` (95),
+  `editorial.module.css` (67), `landing.module.css` (41) and `PlotChat.module.css` (40).
+- **Checks,** on this branch: `npm test`, 379 of 379 passing, none skipped; lint; the type check.
+  The build was not rerun, since no app code changed.
+
+**Not verified:** inline `style={{}}` values in code, which the reader has never read; a class
+built from parts at run time, which a text search cannot see. The inventory page still sorts
+values by its own older rules (any multiple of 4 counts as a gap on the scale, every weight
+counts), so it and the check disagree on what is off the scale until task 10 moves the page onto
+`onScale`.
 
 ## Tasks
 
