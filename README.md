@@ -115,6 +115,7 @@ the record of how it was planned, decided and built.
 │   │   ├── countries/    Country overview
 │   │   ├── plots/        A signed-in person's saved plots and results
 │   │   ├── account/, sign-in/, sign-up/, settings/, privacy/, method/, about/ …
+│   │   ├── design/       The design reference: every value and shared look; not on the public site
 │   │   ├── api/          Server routes: lookup, file check, pictures, AI, plots, sign-in, health
 │   │   ├── globals.css   The app's design tokens: type, space, motion, light and dark
 │   │   └── palettes.css  The four colour palettes
@@ -122,7 +123,7 @@ the record of how it was planned, decided and built.
 │   ├── lib/              Code with no screen: reading coordinates and files, the EU file rules, map
 │   │   │                 labels, the AI helpers, the database, storage and sign-in
 │   │   └── sources/      The three outside sources (JRC forest map, Hansen loss, Sentinel-2), server only
-│   └── proxy.ts          The script policy every page is sent with
+│   └── proxy.ts          The script policy every page is sent with, and which pages answer 404
 ├── db/
 │   ├── migrations/       Hand-written SQL migrations, applied in number order
 │   ├── jobs/             The scheduled jobs: erasing unused accounts and expired evidence uploads
