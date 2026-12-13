@@ -5,7 +5,7 @@
 **Purpose.** Turn cut-off AI answers, the paste sent to the AI, the failing browser checks and the
 React Compiler into seven tasks, each checkable on its own.
 
-**Summary.** Started 2026-11-27 at the owner's go; from task 5 on it ran while the owner was away. Tasks 1 to 5 and the reviews are on `plan/ai-and-checks`, in a pull request waiting for the owner. Task 6 is built on its own branch and waits for the owner's approval of its new dependency.
+**Summary.** Started 2026-11-27 at the owner's go; from task 5 on it ran while the owner was away. On 2026-12-13 the owner answered the run's seven questions and approved task 6's dependency. All seven tasks are on `plan/ai-and-checks`, in [PR #68](https://github.com/palasuhas/eudr-plot-evidence/pull/68), which merges at the owner's word.
 
 **Branches.** `plan/ai-and-checks` off `main`. Each task is `task/ai-and-checks/<n>-<slug>` off the
 plan branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -20,8 +20,8 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 3 | Send only the lines needed | done, not merged into main (on `plan/ai-and-checks`) | The filter against a real model |
 | 4 | Find the failing browser checks | done, not merged into main (on `plan/ai-and-checks`) | The 22 checks needing an account, database or paid AI |
 | 5 | Fix or retire each failing check | done, not merged into main (on `plan/ai-and-checks`) | The map on the live site; Q1, Q2 answered without you |
-| 6 | React Compiler on | blocked: waiting for the owner's approval of the new dependency (built and checked on `task/ai-and-checks/6-react-compiler`, not merged) | Q3, Q4 answered without you |
-| 7 | Review and deliver | reviews done and fixed on `plan/ai-and-checks`; [PR #68](https://github.com/palasuhas/eudr-plot-evidence/pull/68) open, not merged | The owner's answers to Q1 to Q7 |
+| 6 | React Compiler on | done, not merged into main (on `plan/ai-and-checks`) | Sign-in and password change not tried by hand |
+| 7 | Review and deliver | reviews done and fixed on `plan/ai-and-checks`; [PR #68](https://github.com/palasuhas/eudr-plot-evidence/pull/68) open, not merged | The 2026-12-13 changes had no fresh review |
 
 ## Progress notes
 
@@ -278,6 +278,45 @@ Merging that branch into `plan/ai-and-checks` adds it to the plan's pull request
   faster was not measured; it was checked only to change nothing a check can see. The 19 browser
   checks that need an account, a preview or paid AI, other than the four run on the development
   database, did not run on the compiled build.
+
+#### 2026-12-13, with the owner
+
+Landed 2026-12-13: merged into `plan/ai-and-checks` once the owner approved the dependency and its
+decision entry (Q4), which now reads as approved in `docs/decisions/code.md`.
+
+- **The five left out are fixed** (owner, Q3, reversing the run's choice). Each shape the compiler
+  cannot read moved out of its component, with nothing changed for a person: sign-in's request is
+  `sendAccount` and where it goes next `goOn`, still inside the form's error catcher; the password
+  change's request is `sendChange`; the lookup's map preload is `preloadMap`; the lookup's and the
+  waiting timer's `try ... finally` became `.finally`. Fixing the first `PlotLookup` shape showed a
+  sixth, a function used before its declaration, so `lookUp` now sits above `useLookupIntake`.
+  `react-compiler.test.mjs` now expects no component left out.
+- **Four hand-written memos are kept on purpose** (owner, Q6, reversing the run's choice):
+  `PlotMap`'s file preview, `Workspace`'s pane ref and `PlotQueue`'s `Full`, put back, and
+  `PlotLookup`'s `looked`, which the map zooms to. The check counts them, one per file, so a
+  speed-only memo beside one fails (review P13-R2). `PlotLookup`'s other three memos and
+  `useWaiting`'s two went, since they only saved time.
+- **Reviewed** by a fresh `tc-diff-reviewer` read of these changes: no change a person sees in
+  normal use. Fixed: after a successful sign-in, a throw while moving on would have left the button
+  spinning (P13-R1), so the move sits in a catcher again; the check counts memos per file (P13-R2);
+  `status.md` no longer says five components are left out (P13-R3).
+- **Checks.** `npm test`, lint, the type check and the production build pass. On one build of these
+  changes, before the P13-R1 fix, 44 of 52 browser checks passed in the sealed headless Chrome of
+  `scripts/shoot.mjs`, `map-rebuild` among them; three need paid AI or a preview and did not run.
+  The eight that failed fail the same way on a build of the plan branch without the compiler, so
+  none comes from this task. `plot` and `responsive` pass when given no address (the run handed
+  them one by mistake). `phone`, `lookup`, `rail-return` and `credit` wait on the live forest and
+  street maps, which were slow from this laptop that day; `phone` passes with its `--fixture`
+  answer. `result-text` sees "+5:30" after the time, because the laptop is on India time.
+  `interface` fails on `main` too: it expects Tab to reach the radius buttons, which are kept out
+  of the Tab order on purpose, and a Tab in the empty lookup box fills in the example. After the
+  P13-R1 fix, on a fresh build of the committed code (`dFpmLPujLSKlzjfZhTvMO`), `npm test` (362 of
+  362), lint and the type check pass, and so do `sign-in-browser`, `account-browser`,
+  `sign-in-check`, `settings-layout-browser`, `sign-out-back-browser` and `map-rebuild-browser`.
+- **Not verified.** Nobody has signed in or changed a password by hand on the compiled app. The
+  four live-map checks were not seen passing that day. `interface` and `result-text` need updating
+  for the app as it is; that is past this plan. Whether the compiler makes screens faster was not
+  measured.
 
 ### Task 7: Review and deliver
 
