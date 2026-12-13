@@ -9,7 +9,8 @@
  *   - A short introduction and two equal buttons: "Look up a plot" opens the map lookup at
  *     /lookup, and "Check a plot file" opens the file check at /check. The owner chose two equal
  *     buttons on 2026-11-26 (review PR67-R2), because the introduction promises both checks.
- *   - Three steps (choose a place, read the evidence, keep a record) and the three named sources.
+ *   - Three steps (choose a place, read the evidence, keep a record), and the three named sources
+ *     with what each one shows, in plain sight so they can be compared.
  *   - It stands on its own: the app's sidebar and footer step aside on this page.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -25,11 +26,14 @@ import { MoveLink } from "@/components/MoveLink";
 import Image from "next/image";
 
 import { SOURCE_EXPLANATIONS, SOURCE_NAMES } from "@/lib/wording";
-import { Note } from "@/components/Note";
 import { FILLED } from "@/components/ui";
 import styles from "./landing.module.css";
 
-export const metadata = { title: "Explore forest evidence | Deforest Lens" };
+export const metadata = {
+  title: "Explore forest evidence | Deforest Lens",
+  description:
+    "See what public forest maps show on a farm plot since the end of 2020, with every source named, and check a plot file against EU file rules.",
+};
 
 export default function LandingPage() {
   return (
@@ -40,7 +44,7 @@ export default function LandingPage() {
             <span className="brand-signature" aria-hidden="true" />
           </a>
           <nav aria-label="Introduction">
-            <MoveLink href="/lookup">Plot lookup</MoveLink>
+            <MoveLink href="/lookup">Look up a plot</MoveLink>
             <a href="#how">How it works</a>
             <a href="#sources">Sources</a>
           </nav>
@@ -66,7 +70,7 @@ export default function LandingPage() {
         <section id="how" className={styles.how}>
           <h2 className="sr-only">How it works</h2>
           <ol>
-            <li><h3>Choose a place</h3><div><span aria-hidden="true" className={styles.placeArt} /><p>Draw a boundary, upload GeoJSON or mark a point.</p></div></li>
+            <li><h3>Choose a place</h3><div><span aria-hidden="true" className={styles.placeArt} /><p>Paste coordinates, upload a plot file or draw on the map.</p></div></li>
             <li><h3>Read the evidence</h3><div><span aria-hidden="true" className={styles.evidenceArt} /><p>Compare forest cover in 2020 with later tree-cover loss.</p></div></li>
             <li><h3>Keep a record</h3><div><span aria-hidden="true" className={styles.recordArt} /><p>Print an evidence sheet or sign in to save a plot.</p></div></li>
           </ol>
@@ -80,8 +84,8 @@ export default function LandingPage() {
           <ul>
             {(["gfc", "hansen", "sentinel"] as const).map((kind) => (
               <li key={kind}>
-                <span>{SOURCE_NAMES[kind]}</span>
-                <Note name={`About ${SOURCE_NAMES[kind]}`}>{SOURCE_EXPLANATIONS[kind]}</Note>
+                <h3>{SOURCE_NAMES[kind]}</h3>
+                <p>{SOURCE_EXPLANATIONS[kind]}</p>
               </li>
             ))}
           </ul>
