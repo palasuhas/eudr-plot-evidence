@@ -5,8 +5,8 @@
 **Purpose.** Turn the owner's chosen scales into ten tasks, each checkable on its own, that end with
 every screen on one system and a check that keeps it there.
 
-**Summary.** Written 2026-12-13. Tasks 1 to 8 are done on the plan branch; task 9 is built and waits for the owner's picture approval. Plan 13's pull request
-(#68), which tasks 4 to 8 waited for, merged on 2026-12-13, so tasks 4 to 8 can start.
+**Summary.** Written 2026-12-13. All ten tasks are done on the plan branch, and its pull request into
+`main` is open (2026-12-14). Nothing in the code is off the scale but eight named exceptions.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
 plan branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -24,8 +24,8 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 6 | Plot chat and the save form | done, not merged into main (on plan/design-system) | `ai-browser` not run (paid AI); the explanation box's look |
 | 7 | Reading pages | done, not merged into main (on plan/design-system) | signed-in Account and My plots; `focus-ring-browser` (no database) |
 | 8 | Landing page | done, not merged into main (on plan/design-system) | other palettes; real phones, Safari, Firefox |
-| 9 | Lookup page | built, not merged (on task/design-system/9-lookup): pictures wait for the owner | owner's picture approval (DS-Q13); DS-Q10 to Q12 answered without you |
-| 10 | Review and deliver | blocked by 9 | — |
+| 9 | Lookup page | done, not merged into main (on plan/design-system) | DS-Q10 to Q12 answered without the owner; other palettes |
+| 10 | Review and deliver | done, not merged into main (on plan/design-system); pull request open | print on paper; the Vercel preview |
 
 ## Progress notes
 
@@ -408,7 +408,8 @@ Firefox.
 ### Task 9: Lookup page
 
 Built 2026-12-14 on `task/design-system/9-lookup`, during the unattended run, after `main` was
-merged into the plan branch. **Not merged:** its pictures wait for the owner's approval (DS-Q13).
+merged into the plan branch. The owner approved the pictures the same day, and it merged into
+`plan/design-system` then.
 
 - **Every value is on the scale.** `LookupWorkspace.module.css` had 95 off-scale uses; it now has
   none but the 16-pixel text box under a finger, the scale's named exception. Its entry is gone
@@ -446,7 +447,7 @@ merged into the plan branch. **Not merged:** its pictures wait for the owner's a
   ([1440](pictures/task-9-point-1440.webp), [1366](pictures/task-9-point-1366.webp),
   [390](pictures/task-9-point-390.webp)) and a country's page
   ([1440](pictures/task-9-country-1440.webp), [1366](pictures/task-9-country-1366.webp),
-  [390](pictures/task-9-country-390.webp)). **Not yet approved by the owner.**
+  [390](pictures/task-9-country-390.webp)). The owner approved them on 2026-12-14.
 - **Checks,** on a fresh production build of this branch: `npm test`, 386 of 386 passing; lint; the
   type check. 34 browser checks pass, signed in on the development database where they need it:
   `lookup-start`, `lookup-box`, `lookup-head`, `lookup-polish`, `lookup-intake`, `lookup-views`,
@@ -468,8 +469,74 @@ same way without this task.
 **Not run:** `ai-browser` and `plot-browser`, which spend live AI or map requests;
 `lookup-browser` and `preview-browser`, which need a preview link.
 
-**Not verified:** the owner's approval of the pictures; palettes other than Paper and moss; real
-phones, Safari and Firefox.
+**Not verified:** palettes other than Paper and moss; real phones, Safari and Firefox.
+
+### Task 10: Review and deliver
+
+Done 2026-12-14 on `task/design-system/10-deliver`, during the unattended run, after `main` was
+merged into the plan branch.
+
+- **The list of strays is gone.** The last 24 values in four files came onto the scale: the
+  sidebar's rows and headings (gaps 10 → 8, side room 10 → 12), the loading line's gap, the page
+  footer's gap, the dropdown's options, the palette chooser, the splitter's grip (round now), and
+  the print sheet's margins and spacing (millimetres to pixels: 14 mm → 48, 2 mm → 8, 1 mm → 4,
+  0.6 mm → 2). `scripts/design-scale-strays.json` is deleted; the check passes with none.
+- **Two questions for the owner,** asked during the run and answered on 2026-12-14:
+  - *A padding round a phone's notch or home bar,* "the larger of a step and the safe area", is
+    judged by its step. The check now reads it so, and a self-test shows a step off the scale
+    there still failing.
+  - *The room kept for the floating theme switch* (104 pixels on the phone's top bar, 88 beside a
+    pane's title) stays as named exceptions, places rather than gaps.
+- **The exceptions are shared.** They moved from the check into `scripts/design-reader.mjs`, so
+  the inventory page names the same ones. Eight values, each with its reason.
+- **The inventory, rerun:** [inventory-after.html](inventory-after.html). It now judges text
+  sizes, corners and gaps as the check does (task 1's version knew only "a multiple of 4"):
+  **0** off the scale, against **57** in the first [inventory](inventory.html), and 7 named
+  exceptions. Its two "classes that do nothing", `gap-4` and `m-4` on the reference page, are
+  words in a sentence, not classes.
+- **The review of the whole plan branch** (`tc-diff-reviewer`, every code change against `main`)
+  found three things to fix, each checked here before fixing:
+  - *DS10-R1:* the file check's table heading, which stays in view as the rows scroll, had taken
+    the see-through wash of the shared table look; the rows showed through. It has its solid fill
+    again.
+  - *DS10-R2:* `design-page-browser` expected two shadows; the reference page has drawn three
+    since the shape's shadow came in. It failed every run; it passes now.
+  - *DS10-R3:* the landing header's room for the theme switch went from 104 to 64 in task 8.
+    Measured here: under a finger, where the switch shows all three knobs (90 wide), "Sources"
+    ran under it from 768 to 1100 wide. It has its 104 again, a named exception like the phone
+    bar's; the gap is now 25 to 40 pixels. With a mouse it was never covered.
+  - Also fixed: two shared looks, a prop and a text replace that nothing used (DS10-R5).
+- **The review's other findings, not fixed** (suggestions, none breaks anything today):
+  - *DS10-R4:* the check passes a misspelt named size or corner, a weight typed as `font-[650]`,
+    and a size inside the CSS `font` shorthand. Nothing in the code does these now.
+  - *DS10-R6:* the method page types its own section look; About and Next steps re-type the icon
+    box; the map's inset is typed in four places beside `--map-inset`.
+  - *DS10-R7:* the file check and Settings change a shared look by replacing words in it; if the
+    look's words change, the replacement silently stops.
+  - *DS10-R8:* the inventory page's prose still says gaps and weights have no written scale, it
+    judges weights the old way, and its list of shared looks misses four.
+- **The security scan** (`tc-nextjs-security-scanner`, every changed file) found nothing: no key,
+  no new browser-visible variable, no new package, no server route or action changed, the
+  security policy unchanged, and the inventory page escapes everything it reads.
+- **`settings-layout-browser`** failed on its first run, the first since task 4 rewrote it: it
+  named the Sign out button by every word inside it, hidden busy words too. It names it by its
+  accessible name now, and passes.
+- **Pictures:** the sidebar, before and after, light and dark, at 1440
+  ([sheet](pictures/task-10-sidebar-1440.webp)): rows a pixel or two closer. The rest of task
+  10's folds are print, a dropdown's options and a 2-pixel gap in the palette chooser.
+- **Checks,** on a fresh production build of this branch: `npm test`, 386 of 386 passing; lint;
+  the type check; the build. Browser checks passing, signed in on the development database where
+  they need it: `shell`, `palettes`, `splitters`, `responsive`, `motion`, `csp`, `touch-size`,
+  `focus-ring`, `icon-align`, `settings-layout`, `design-page`, `evidence-sheet`, `saved-plots`,
+  `plot-pane`, `plot-queue`, `lookup-polish`, `lookup-head`, `sign-out-back`, `panes-motion`,
+  `account`, `landing-fold`, `font` and `file-check`.
+
+**Still failing, as before the plan:** `circle`, `credit`, `result-text`, `rail-return`,
+`intake-preview --local` and `interface` (task 9's note). On `/lookup`, signed out, Tab still
+misses most controls.
+
+**Not verified:** the print sheet on paper; palettes other than Paper and moss; real phones,
+Safari and Firefox; the Vercel preview, which the pull request builds.
 
 ## Tasks
 
