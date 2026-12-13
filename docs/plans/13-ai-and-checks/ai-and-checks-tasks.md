@@ -21,7 +21,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 4 | Find the failing browser checks | done, merged into main | The 22 checks needing an account, database or paid AI |
 | 5 | Fix or retire each failing check | done, merged into main | The map on the live site; Q1, Q2 answered without you |
 | 6 | React Compiler on | done, merged into main | Sign-in and password change not tried by hand |
-| 7 | Review and deliver | done, merged into main ([PR #68](https://github.com/palasuhas/eudr-plot-evidence/pull/68), squashed after a final review on 2026-12-13) | Sign-in and password change by hand; the live site's headers |
+| 7 | Review and deliver | done, merged into main ([PR #68](https://github.com/palasuhas/eudr-plot-evidence/pull/68), squashed after a final review on 2026-12-13) | Sign-in and password change by hand; the live map's streets seen on screen |
 
 ## Progress notes
 
