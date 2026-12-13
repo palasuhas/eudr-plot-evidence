@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-30._
+_Updated 2026-12-13._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only. Its history up to 2026-11-19, run by run,
@@ -8,6 +8,8 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **Plan 14, one design system, written** (2026-12-13, owner's request; [`plans/14-design-system/`](plans/14-design-system/design-system.md)). An [inventory](plans/14-design-system/inventory.html) of `main` at `e67ce529` found 27 text sizes against a scale of six, 16 corners, 92 gaps and three ways of styling. The owner then chose the scales ([questions](plans/14-design-system/design-system-questions.md), DS-Q1 to DS-Q8): eight text sizes (two new display sizes), corners 6, 8, 12, 16 and round, a gap list in 4-pixel steps plus 2 and 6, four weights, palette-only colours, two shadows, and classes plus shared looks as the one way of styling. Ten tasks, none started; tasks 4 to 9 wait for plan 13's PR #68.
+  - **Not verified:** the inventory is a text search of `src/`, not the running app; how much each fold changes a screen (each screen task shows pictures).
 - **Plan 13, safer AI answers and checks that stay green, written** (2026-11-27, owner's request; [`plans/13-ai-and-checks/`](plans/13-ai-and-checks/ai-and-checks.md)). AI answers cut off for length are refused and each model gets only the settings it uses; "Look up" sends the AI only the pasted lines that can hold a coordinate; every browser check is rerun and each failing one fixed or retired; the React Compiler is switched on, with every component run through it. Seven tasks, none started; waiting for the owner's go.
   - **Not verified:** which browser checks fail today (task 4 finds out); which settings each AI model accepts on OpenRouter; how many components the compiler skips.
 
