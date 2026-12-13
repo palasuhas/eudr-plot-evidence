@@ -13,6 +13,8 @@
  *     lookup's chosen method and drawing tool take the logo's rose-to-sage wash (owner,
  *     2026-11-21, replacing Mockup B's green and the aubergine knobs). The other three palettes
  *     mark a chosen thing a layer up, as before.
+ *   - The result figures' quieter wash and the JRC map's legend green are named here too, so
+ *     every colour on screen comes from this file or globals.css (plan 14).
  *   - Paper is untouched: printing keeps the plain print colours.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -52,6 +54,16 @@
     --knob-to: light-dark(#b3d0c2, #a7c0cf);
     --knob-edge: light-dark(#a7bfb3, #bccdc4);
     --on-knob: light-dark(#1a362f, #13201c);
+    /* The lookup result's headline figures sit on the logo's rose-to-sage wash. It carries no
+     * meaning, and is its own pair so "chosen" keeps the stronger knob wash above (plan 14, DS-Q5).
+     * The other three palettes keep Paper and moss's, as before; each may set its own.
+     * LookupWorkspace.module.css still types the same values until plan 14's task 9. */
+    --figure-wash-from: light-dark(#ead8dc, #45373d);
+    --figure-wash-to: light-dark(#d7e6dd, #2b3c33);
+    /* The map legend's swatch for "JRC forest cover · 2020": the green that map draws with, so
+     * the same in every palette and theme (plan 14, DS-Q6). Later legend colours go beside it.
+     * PlotMap.tsx still types its own copy until plan 14's task 5 points it here. */
+    --map-jrc-forest: #4d9221;
   }
 
   [data-palette="eucalyptus"], [data-palette-swatch="eucalyptus"] {

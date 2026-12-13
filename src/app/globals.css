@@ -12,7 +12,8 @@
  *     field's outline; the aubergine accent with its tint and the words on it; the error red; the
  *     green that confirms an action; the result green and red, for a label naming its map; the
  *     main button's two gradient ends and the second-choice button's edge; a hover wash.
- *   - Six type sizes, three control heights and three corners, each a step up on a phone.
+ *   - Six type sizes, three control heights and three corners, each a step up on a phone; two
+ *     display sizes that grow with the room they have, and a large corner for a page's main object.
  *     Tailwind's own colours, sizes, corners, curves and animations are switched off, so a value
  *     outside these cannot be typed.
  *   - Four movement lengths, two curves and one entrance. Reduced motion cuts everything.
@@ -127,6 +128,18 @@
   --text-13--line-height: 1.45;
   --text-12: 12px;
   --text-12--line-height: 1.4;
+  /* Two display sizes, for a page's poster heading, above the six (plan 14, DS-Q1). Each grows
+   * between a smallest and a largest size, so it takes no phone step below.
+   * display-lg is the landing hero's. It grows with the width of its column (`cqi`), as the hero
+   * did, because beside the picture on a tablet the column is narrower than on a phone; where no
+   * column sets a width, it grows with the window. display is the landing sections' and the
+   * lookup title's, and grows with the window. */
+  --text-display-lg: clamp(36px, 14cqi, 88px);
+  --text-display-lg--line-height: 1.02;
+  --text-display-lg--letter-spacing: -0.065em;
+  --text-display: clamp(28px, 16px + 1.65vw, 40px);
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.044em;
 
   /* Control heights, by place: a page's main action, in a card or toolbar, inline. */
   --spacing-control: var(--control-primary);
@@ -138,6 +151,9 @@
   --radius-control: 8px;
   --radius-panel: 12px;
   --radius-tip: 6px;
+  /* A page's main object, the lookup box and the result card, so it reads apart from the tiles
+   * around it (plan 14, DS-Q2). Fully round is Tailwind's own `rounded-full`. */
+  --radius-main: 16px;
 
   --shadow-*: initial;
   --shadow-card: 0 1px 2px rgb(46 30 34 / 0.05), 0 2px 8px rgb(46 30 34 / 0.04);
