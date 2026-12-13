@@ -19,50 +19,6 @@
       "max(1rem, env(safe-area-inset-bottom))": 1
     }
   },
-  "src/app/landing.module.css": {
-    "space": {
-      ".15rem": 2,
-      ".2rem": 2,
-      ".3rem": 1,
-      ".4rem": 1,
-      ".65rem": 2,
-      ".8rem": 1,
-      ".9rem": 1,
-      "1.4rem": 1,
-      "1.6rem": 3,
-      "1.8rem": 1,
-      "2.75rem": 1,
-      "6.5rem": 1,
-      "clamp(.9rem, 2vw, 2rem)": 1,
-      "clamp(1.4rem, 2.4vw, 2.5rem)": 1,
-      "clamp(1.5rem, 2vw, 2.25rem)": 1,
-      "clamp(2.5rem, 5vw, 4.5rem)": 1,
-      "clamp(2rem, 6vw, 6rem)": 1,
-      "min(1.4rem, 2svh)": 1,
-      "min(1.8rem, 3svh)": 1,
-      "min(clamp(1.4rem, 2.4vw, 2.5rem), 3svh)": 1,
-      "min(clamp(1.5rem, 2vw, 2.25rem), 3svh)": 1,
-      "var(--hero-gap)": 1
-    },
-    "text": {
-      ".8125rem": 1,
-      ".95rem": 1,
-      "1rem": 1,
-      "clamp(.95rem, 1.21vw, 1.2rem)": 1,
-      "clamp(1.05rem, 1.7vw, 1.7rem)": 1,
-      "clamp(1.65rem, 3vw, 2.5rem)": 1,
-      "clamp(1rem, 1.4vw, 1.4rem)": 1,
-      "clamp(2.45rem, 11.8vw, 3rem)": 1,
-      "clamp(2.6rem, 12cqi, 4.6rem)": 1,
-      "clamp(2rem, 14cqi, 5.5rem)": 1,
-      "min(clamp(1.05rem, 1.7vw, 1.7rem), 2.6svh)": 1,
-      "min(clamp(1.4rem, 2.3vw, 2.4rem), 4.4svh)": 1,
-      "min(clamp(2rem, 14cqi, 5.5rem), 9svh)": 1
-    },
-    "weight": {
-      "650": 1
-    }
-  },
   "src/app/palettes.css": {
     "radius": {
       ".2rem": 1

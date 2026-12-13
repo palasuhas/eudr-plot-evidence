@@ -63,6 +63,12 @@
  * view, the rows scrolling between them. Narrower or shorter, the page scrolls as one (plan 14,
  * task 7, from the reading pages' old style file). */
 @custom-variant roomy (@media screen and (min-width: 64rem) and (min-height: 40rem));
+/* The landing page's two desktop steps (plan 14, task 8). `wide`: a screen wider than a tablet,
+ * where the introduction and the three steps fit the window's height without scrolling. `poster`:
+ * a large, tall screen, where the landing page's text and spacing take the next size up on the
+ * scale, as they grew with the window before. */
+@custom-variant wide (@media (width > 64rem));
+@custom-variant poster (@media (width >= 80rem) and (height >= 52rem));
 
 @theme {
   --brand-signature: url("/brand/pine-rose.svg");
@@ -137,8 +143,10 @@
    * display-lg is the landing hero's. It grows with the width of its column (`cqi`), as the hero
    * did, because beside the picture on a tablet the column is narrower than on a phone; where no
    * column sets a width, it grows with the window. display is the landing sections' and the
-   * lookup title's, and grows with the window. */
-  --text-display-lg: clamp(36px, 14cqi, 88px);
+   * lookup title's, and grows with the window. display-lg is also held under 9% of the window's
+   * height, so on a short laptop screen the landing page's three steps still show without
+   * scrolling (plan 14, task 8, from the landing page's old style file). */
+  --text-display-lg: clamp(36px, min(14cqi, 9svh), 88px);
   --text-display-lg--line-height: 1.02;
   --text-display-lg--letter-spacing: -0.065em;
   --text-display: clamp(28px, 16px + 1.65vw, 40px);
