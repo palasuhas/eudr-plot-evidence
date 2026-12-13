@@ -1,6 +1,6 @@
 # Plan 13: safer AI answers and checks that stay green
 
-*Written 2026-11-27. Tasks: [ai-and-checks-tasks.md](ai-and-checks-tasks.md). Nothing here is repeated there. Built 2026-11-27; on 2026-12-13 the owner answered the questions and approved task 6's dependency, so all seven tasks are on `plan/ai-and-checks`, in PR #68, which merges at the owner's word. Questions answered while the owner was away: [ai-and-checks-questions.md](ai-and-checks-questions.md).*
+*Written 2026-11-27. Tasks: [ai-and-checks-tasks.md](ai-and-checks-tasks.md). Nothing here is repeated there. Built 2026-11-27; on 2026-12-13 the owner answered the questions and approved task 6's dependency. **Shipped** 2026-12-13: all seven tasks squash-merged into `main` through PR #68 as `533eafc`, after a final review (ids `PR68-`, `PR68F-`, `PR68G-`). Questions answered while the owner was away: [ai-and-checks-questions.md](ai-and-checks-questions.md).*
 
 **Purpose.** Three things reach a person using Deforest Lens today. An AI explanation that ran out
 of room partway through is shown as if it were finished. "Look up" sends the whole pasted text to
