@@ -3,8 +3,9 @@
  *
  *   Checks, in a real browser, that the Settings page reads in order: for a guest and for a
  *   signed-in person, as the window over the lookup and as a page of its own, wide and narrow.
- *   Its action buttons share one width, the palette chooser stays hidden, and the change-password
- *   form keeps what was typed when the current password is wrong.
+ *   Every action is sized to its own words, a row that opens a page is a plain link, the palette
+ *   chooser stays hidden, and the change-password form keeps what was typed when the current
+ *   password is wrong.
  *
  * SUMMARY
  *
@@ -12,7 +13,8 @@
  *     node --env-file=.env.local scripts/settings-layout-browser.mjs [folder for pictures]
  *   - Signs up a throwaway account on the development database and deletes it at the end. The
  *     password change's answers are fixtures, so no password is really changed.
- *   - Checks: no palette chooser; five action buttons of one width; a wrong current password shows
+ *   - Checks: no palette chooser; five actions, none stretched past its words, and the three that
+ *     open a page drawn as links, not buttons (owner, 2026-12-13); a wrong current password shows
  *     the error and keeps the new one; a right one closes the form; no sideways scroll at 390 wide.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -20,7 +22,7 @@
  *   The password route is paused through the DevTools Fetch domain: the first call answers
  *   INVALID_PASSWORD, the second succeeds. Not in `npm test`: it needs a build and Chrome.
  *
- * → ../src/components/Settings.tsx, ../src/components/Settings.module.css,
+ * → ../src/components/Settings.tsx, ../src/components/settings-looks.ts,
  *   ../src/components/ChangePassword.tsx, ./dev-account.mjs
  */
 import assert from 'node:assert/strict'
@@ -32,7 +34,9 @@ requireDevelopmentDatabase()
 const SHOTS = process.argv[2]
 const account = throwawayAccount('settings')
 const has = (selector) => `!!document.querySelector(${JSON.stringify(selector)})`
-const ACTIONS = ['My plots', 'Privacy', 'Change password', 'Sign out', 'Review deletion']
+const ACTIONS = ['My plots', 'Privacy', 'Change password', 'Sign out', 'Delete account']
+/* The actions that only open a page: plain links, with no button's edge. */
+const LINKS = ['My plots', 'Privacy', 'Delete account']
 
 let made = false
 try {
@@ -46,20 +50,28 @@ try {
     assert.equal(await page.run(has('.palette-choices')), false, 'the palette chooser stays hidden')
     await shot('guest.png')
 
-    /* Signed in, as the window over the lookup: the action buttons share one width. */
+    /* Signed in, as the window over the lookup: every action sized to its words, links as links. */
     assert.equal(await signUp(page, account), 200)
     made = true
     await page.go(origin + '/lookup')
     await page.run(`document.querySelector('[data-rail] a[href="/settings"]').click()`)
     await page.wait(has('dialog:modal [data-settings]'))
-    const widths = await page.run(`(() => {
+    const actions = await page.run(`(() => {
       const labels = ${JSON.stringify(ACTIONS)}
       return [...document.querySelectorAll('[data-settings] a, [data-settings] button')]
         .filter((e) => labels.includes(e.getAttribute('aria-label') || e.textContent.trim()))
-        .map((e) => Math.round(e.getBoundingClientRect().width))
+        .map((e) => {
+          const width = e.getBoundingClientRect().width
+          e.style.setProperty('width', 'max-content')
+          const words = e.getBoundingClientRect().width
+          e.style.removeProperty('width')
+          const look = getComputedStyle(e)
+          return { name: e.textContent.trim(), stretched: width - words > 1, edged: parseFloat(look.borderTopWidth) > 0 }
+        })
     })()`)
-    assert.equal(widths.length, ACTIONS.length)
-    assert.equal(new Set(widths).size, 1, 'one width for every action')
+    assert.deepEqual(actions.map((a) => a.name).sort(), [...ACTIONS].sort())
+    assert.deepEqual(actions.filter((a) => a.stretched).map((a) => a.name), [], 'an action stretched past its words')
+    assert.deepEqual(actions.filter((a) => a.edged).map((a) => a.name).sort(), ACTIONS.filter((a) => !LINKS.includes(a)).sort(), 'only the buttons have an edge')
     await shot('account-modal.png')
 
     /* A wrong current password keeps what was typed; a right one closes the form. */

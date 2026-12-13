@@ -19,7 +19,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 1 | Write the scales into the shared styles | done, not merged into main (on plan/design-system) | the new values on a real screen; no page uses them yet |
 | 2 | The scale check, with today's strays listed | done, not merged into main (on plan/design-system) | inline styles in code are not read |
 | 3 | The reference page | done, not merged into main (on plan/design-system) | on a real Vercel preview and the live site |
-| 4 | Small pages: file check, account, settings, draw guide | not started | — |
+| 4 | Small pages: file check, account, settings, draw guide | done, not merged into main (on plan/design-system) | signed-in Settings; account-browser (no database) |
 | 5 | The map's pieces | not started | — |
 | 6 | Plot chat and the save form | not started | — |
 | 7 | Reading pages | not started | — |
@@ -172,6 +172,51 @@ need a lookup with the data keys this worktree lacks.
 
 **Not verified:** a real Vercel preview link and the live site; whether Vercel asks a visitor to
 sign in before a preview link (its Deployment Protection setting); a screen reader on the page.
+
+### Task 4: Small pages: file check, account, settings, draw guide
+
+Done 2026-12-13 on `task/design-system/4-small-pages`, merged into `plan/design-system` the same
+day, after `main` was merged into the plan branch.
+
+- **The four style files.** `AccountFrame.module.css` and `Settings.module.css` are deleted; their
+  looks are classes, Settings' in a new `settings-looks.ts`. `check.module.css` keeps one "when
+  this contains that" rule (the found h2, which the reading pages' `.page h2` would otherwise
+  shrink) and print. `DrawGuide.module.css` keeps the guide's keyframes and timing only.
+- **Two owner decisions in the question panel:** the pointer takes **float's version for a shape**,
+  `--shadow-float-shape` in `globals.css`: float's two soft shadows as `drop-shadow()`s, without the
+  rim, since a shape's outline is its rim. It is on `/design`, and `shadows.test.mjs` holds it to
+  float in light and both dark blocks, beside a drifted value failing. The guide's animation **stays
+  in its own file**, which adds a fourth allowed item to P14D-8: an animation of several parts on one
+  timeline. The spotlight now dims with `--color-scrim`, and the guide's words take float like
+  everything over the map.
+- **Changes the owner asked for from the pictures** (recorded in
+  [`screens.md`](../../decisions/screens.md#settings-fields-and-links-plan-14-task-4)): text fields
+  take their card's colour, not the page shade (sign-in, sign-up, the file check's paste box);
+  Settings is one flat list without group headings, one grey line per row only where it adds
+  something (mockup 2 of two); the display mode switch is three icons on the lookup switch's track,
+  in Paper and moss's wash when chosen; My plots, Privacy and Delete account are plain links; no
+  button is stretched past its words, except the sign-in and sign-up button, which the owner kept
+  wide. `settings-layout-browser.mjs` now checks that no action is stretched and that only buttons
+  have an edge; `palettes-browser.mjs` and `shell-browser.mjs` find the switch by its name.
+- **Wide buttons across the app,** measured on every page that opens without an account at 1280
+  and 390 wide: only the sign-in and sign-up button, kept by the owner. The lookup's "Radius, metres"
+  label spans its row (248 pixels for 121 of words); it is a label, in task 9's file.
+- **Strays:** 291 in 14 files before, 275 in 10 after. The scale check's own example of a fixed
+  stray moved to a lookup one, since the file check's is gone.
+- **Pictures,** before and after at 1280 and 390 wide, approved by the owner one screen at a time:
+  the file check ([light](pictures/task-4-file-check-light.webp), [dark](pictures/task-4-file-check-dark.webp)),
+  sign-in ([light](pictures/task-4-sign-in-light.webp), [dark](pictures/task-4-sign-in-dark.webp)),
+  Settings ([light](pictures/task-4-settings-light.webp), [dark](pictures/task-4-settings-dark.webp))
+  and the draw guide ([light](pictures/task-4-draw-guide-light.webp), [dark](pictures/task-4-draw-guide-dark.webp)).
+  Before is the plan branch at `75cf6f5`; after is this branch's last build.
+- **Checks,** on a fresh production build of this branch: `npm test`, 386 of 386 passing, none
+  skipped; lint; the type check; `file-check-browser`, `guide-browser` (with reduced motion),
+  `palettes-browser` and `shell-browser` passing. `account-browser` stopped before loading a page:
+  this worktree has no `.env.local`, because the main folder has none, so there is no database.
+
+**Not verified:** Settings and the sign-in window as a signed-in person, and `account-browser` and
+`settings-layout-browser`, all of which need the development database; the map's controls in dark
+mode, which need the data keys; a screen reader on the icon-only switch.
 
 ## Tasks
 

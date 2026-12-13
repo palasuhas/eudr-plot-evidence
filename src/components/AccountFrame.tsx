@@ -9,11 +9,21 @@
  *
  * THE DETAIL, FOR DEVELOPERS
  *   An intercepted route has a page underneath it in history. A direct visit closes to the lookup.
+ *   The window is sized to the screen and scrolls inside itself on a short one; the satellite
+ *   picture keeps its left column as the window narrows. The `[&_…]` classes on the form's column
+ *   reach into the form each page passes in: its gap, and its submit button, which spans the form
+ *   (owner, 2026-12-13: the one wide button kept). Its fields keep the card's own colour, as every
+ *   field does (owner, 2026-12-13: no field punched into its card).
  */
+
+/* The window's two widths, each kept 1rem inside the screen's edges. */
+const WIDE = "w-[min(51rem,calc(100%-2rem))]";
+const NARROW = "w-[min(36rem,calc(100%-2rem))] px-6 pb-2 max-[32rem]:px-4";
+/* The window's own heading: one size, set tight. */
+const HEADING = "text-24 font-semibold tracking-[-.035em]";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { GlyphButton, CloseIcon } from "./icons";
-import styles from "./AccountFrame.module.css";
 
 export function AccountFrame({ children, title, intercepted, compact = false }: {
   children: ReactNode;
@@ -56,25 +66,25 @@ export function AccountFrame({ children, title, intercepted, compact = false }: 
       ref={dialog}
       aria-label={title}
       data-account-card
-      className={`${styles.dialog} ${compact ? styles.compact : ""}`}
+      className={`${compact ? NARROW : WIDE} m-auto max-h-[calc(100dvh-2rem)] max-w-none overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface p-0 text-ink shadow-float`}
       onCancel={(event) => { event.preventDefault(); dismiss(); }}
       onPointerDown={(event) => { pointerStartedOutside.current = outside(event); }}
       onClick={(event) => { if (pointerStartedOutside.current && outside(event)) dismiss(); }}
     >
       {compact ? <>
-        <header className={styles.settingsHead}>
-          <Heading tabIndex={-1} autoFocus className="outline-none">{title}</Heading>
+        <header className="flex items-center justify-between gap-4 border-b border-line py-5">
+          <Heading tabIndex={-1} autoFocus className={`${HEADING} outline-none`}>{title}</Heading>
           <GlyphButton name="Close" icon={<CloseIcon />} onClick={dismiss} />
         </header>
         {children}
-      </> : <div className={styles.card}>
-        <div className={styles.landscape} aria-hidden="true" />
-        <div className={styles.content}>
-          <div className={styles.masthead}>
-            <span aria-hidden="true" className="brand-signature" />
+      </> : <div className="grid grid-cols-[minmax(0,.72fr)_minmax(0,1fr)] max-[52rem]:grid-cols-[clamp(3.25rem,calc(50vw-7.5rem),21.5rem)_minmax(0,1fr)]">
+        <div className="bg-[url(/sources/sentinel2.jpg)] bg-cover bg-position-[54%_center]" aria-hidden="true" />
+        <div className="flex min-w-0 flex-col gap-3 p-4 sm:p-6 lg:p-8 xl:p-10 [&_button[type=submit]]:self-stretch [&_form]:gap-4 [&>p]:text-13 [&>p]:leading-[1.55]">
+          <div className="flex items-center justify-between gap-4 max-[52rem]:gap-1">
+            <span aria-hidden="true" className="brand-signature max-[52rem]:min-w-0 max-[52rem]:max-w-full" />
             <GlyphButton name="Close" icon={<CloseIcon />} onClick={dismiss} />
           </div>
-          <Heading className={styles.title}>{title}</Heading>
+          <Heading className={`${HEADING} mt-3 border-t border-line pt-6 leading-[1.15] [@media(max-height:42rem)]:mt-0 [@media(max-height:42rem)]:pt-3`}>{title}</Heading>
           {children}
         </div>
       </div>}

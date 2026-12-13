@@ -78,6 +78,7 @@ export const WEIGHTS: (Entry & { weight: number })[] = [
 export const SHADOWS: Entry[] = [
   { name: "card", className: "shadow-card", use: "Things that rest on the page: cards, tiles, the chosen option. Off in dark mode." },
   { name: "float", className: "shadow-float", use: "Things that lie over something: menus, tooltips, and everything over the map." },
+  { name: "float-shape", className: "filter-(--shadow-float-shape)", use: "Float's version for a shape rather than a box, such as the draw guide's cursor; the shape's own outline is its rim." },
 ];
 
 /** Each colour's full custom property, and the line on its use. Grouped as the page shows them. */

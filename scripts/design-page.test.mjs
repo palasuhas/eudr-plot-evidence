@@ -19,7 +19,8 @@
  *   What counts
  *     From globals.css's `@theme`: each `--text-<name>` (its line height and letter spacing are
  *     part of the size), `--radius-<name>`, `--shadow-<name>` and `--color-<name>`. The page adds
- *     `full`, Tailwind's own round corner. From palettes.css's `:where(:root, [data-palette-swatch])`
+ *     `full`, Tailwind's own round corner. From globals.css's first `:root`: each shadow for a shape,
+ *     `--shadow-<name>-shape`, kept out of `@theme` (see its note there). From palettes.css's `:where(:root, [data-palette-swatch])`
  *     block: every custom property but `--palette-*`, which only feed the `--color-*` names.
  *   Drawn, not imported
  *     A shared look counts as drawn when the page writes it into a class: `{NAME}`, `${NAME}`.
@@ -54,7 +55,7 @@ export function disagreements({ css, palettes, ui, page, scale, gaps, weights })
   const want = {
     'text size': names(theme, /^\s*--text-([a-z0-9-]+?):/gm).filter((n) => !n.includes('--') && n !== '*'),
     corner: [...names(theme, /^\s*--radius-([a-z0-9-]+):/gm), 'full'],
-    shadow: names(theme, /^\s*--shadow-([a-z0-9-]+):/gm),
+    shadow: [...names(theme, /^\s*--shadow-([a-z0-9-]+):/gm), ...names(block(css, ':root {'), /^\s*--shadow-([a-z0-9-]+-shape):/gm)],
     colour: [
       ...names(theme, /^\s*(--color-[a-z0-9-]+):/gm),
       ...names(shared, /^\s*(--[a-z0-9-]+):/gm).filter((n) => !n.startsWith('--palette-')),

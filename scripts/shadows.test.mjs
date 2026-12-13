@@ -13,6 +13,9 @@
  *     shadow lines: each class must point at the value dark mode changes.
  *   - Checks both dark-mode blocks set those values, and never the shadows' theme names, which
  *     no class reads.
+ *   - Holds the float shadow for a shape (`--shadow-float-shape`, the draw guide's cursor) to the
+ *     float shadow's own two soft shadows, in light and in both dark blocks, so the two cannot
+ *     drift apart.
  *   - Seen failing on a shadow typed straight into the theme, beside the real lines passing.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -54,6 +57,24 @@ test('each shadow class follows the theme, beside a typed shadow keeping its lig
   assert.deepEqual(await frozen(themeShadows(CSS)), [])
   const typed = themeShadows(CSS).replace('var(--shadow-card-value)', '0 1px 2px rgb(46 30 34 / 0.05)')
   assert.deepEqual(await frozen(typed), ['card'])
+})
+
+/** The float shadow's soft shadows (its rim dropped), as the filter a shape takes. */
+const asShape = (float) => float.split(/,\s*(?![^()]*\))/).filter((s) => !s.includes('var(--color-rim)')).map((s) => `drop-shadow(${s.trim()})`).join(' ')
+
+test('the float shadow for a shape is the float shadow\'s two soft shadows, in light and dark, beside a drifted one failing', () => {
+  const blocks = [
+    CSS.slice(CSS.indexOf(':root {'), CSS.indexOf('}', CSS.indexOf(':root {'))),
+    CSS.slice(CSS.indexOf(':root:not([data-theme="light"]) {'), CSS.indexOf(':root[data-theme="dark"] {')),
+    CSS.slice(CSS.indexOf(':root[data-theme="dark"] {'), CSS.indexOf('}', CSS.indexOf(':root[data-theme="dark"] {'))),
+  ]
+  const drifted = (block) => {
+    const float = /--shadow-float-value: ([^;]+);/.exec(block)?.[1]
+    const shape = /--shadow-float-shape: ([^;]+);/.exec(block)?.[1]
+    return !float || !shape || shape !== asShape(float)
+  }
+  assert.deepEqual(blocks.map(drifted), [false, false, false])
+  assert.equal(drifted(blocks[0].replace('0 16px 40px', '0 12px 40px')), true, 'a float shadow changed without its shape twin was not caught')
 })
 
 test('both dark-mode blocks set the values the classes read, and never the theme names', () => {

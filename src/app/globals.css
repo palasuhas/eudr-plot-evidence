@@ -184,6 +184,12 @@
    * for its edge and a wide soft one for its height (owner, 2026-11-21: the note had no contrast
    * over the map). Odyss's single 0.12 blur read as flat. */
   --shadow-float-value: 0 0 0 1px var(--color-rim), 0 4px 10px rgb(46 30 34 / 0.12), 0 16px 40px rgb(46 30 34 / 0.26);
+  /* The float shadow for a shape rather than a box, such as the draw guide's cursor: the same two
+   * soft shadows as filters, which follow the shape's edge; the shape's own outline is its rim
+   * (owner, 2026-12-13, plan 14, task 4). Not in @theme: Tailwind wraps a theme drop shadow in one
+   * `drop-shadow()`, which holds one shadow, so a class reads it as `filter-(--shadow-float-shape)`.
+   * → ../../scripts/shadows.test.mjs */
+  --shadow-float-shape: drop-shadow(0 4px 10px rgb(46 30 34 / 0.12)) drop-shadow(0 16px 40px rgb(46 30 34 / 0.26));
   /* Lets a fold's height run to and from `auto` (plan 6, task 3; libraries.md L-N4). */
   interpolate-size: allow-keywords;
   --duration-state: 120ms;
@@ -245,6 +251,7 @@
     /* Odyss drops the blur in dark mode, but a note over the map sits on a lighter ground than the
      * page, where a dark shadow does part the two (owner, 2026-11-21). */
     --shadow-float-value: 0 0 0 1px var(--color-rim), 0 4px 12px rgb(0 0 0 / 0.55), 0 18px 48px rgb(0 0 0 / 0.75);
+    --shadow-float-shape: drop-shadow(0 4px 12px rgb(0 0 0 / 0.55)) drop-shadow(0 18px 48px rgb(0 0 0 / 0.75));
     --color-scrim: rgb(0 0 0 / 0.66);
     color-scheme: dark;
   }
@@ -282,6 +289,7 @@
   /* Odyss drops the blur in dark mode, but a note over the map sits on a lighter ground than the
    * page, where a dark shadow does part the two (owner, 2026-11-21). */
   --shadow-float-value: 0 0 0 1px var(--color-rim), 0 4px 12px rgb(0 0 0 / 0.55), 0 18px 48px rgb(0 0 0 / 0.75);
+  --shadow-float-shape: drop-shadow(0 4px 12px rgb(0 0 0 / 0.55)) drop-shadow(0 18px 48px rgb(0 0 0 / 0.75));
   --color-scrim: rgb(0 0 0 / 0.66);
   color-scheme: dark;
 }

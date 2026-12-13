@@ -126,12 +126,13 @@ test("on a copy of the code, a listed stray brought onto the scale is reported a
   const copy = mkdtempSync(join(tmpdir(), "design-scale-"));
   try {
     cpSync(join(ROOT, "src"), join(copy, "src"), { recursive: true });
-    const file = join(copy, "src/app/check/check.module.css");
+    // The lookup's file is folded last (plan 14, task 9), so its strays stay listed longest.
+    const file = join(copy, "src/components/LookupWorkspace.module.css");
     const before = readFileSync(file, "utf8");
-    assert.ok(STRAYS["src/app/check/check.module.css"]?.space?.[".45rem"], "the example stray is no longer listed; pick another");
-    writeFileSync(file, before.replace("gap: .45rem;", "gap: .5rem;"));
+    assert.equal(STRAYS["src/components/LookupWorkspace.module.css"]?.space?.[".45rem"], 2, "the example stray is no longer listed twice; pick another");
+    writeFileSync(file, before.replace(".drawFoot button { display: inline-flex; align-items: center; gap: .45rem; }", ".drawFoot button { display: inline-flex; align-items: center; gap: .5rem; }"));
     assert.deepEqual(problems(copy, STRAYS), [
-      "fixed, so take it off design-scale-strays.json: src/app/check/check.module.css space .45rem (1 listed, 0 left)",
+      "fixed, so take it off design-scale-strays.json: src/components/LookupWorkspace.module.css space .45rem (2 listed, 1 left)",
     ]);
   } finally {
     rmSync(copy, { recursive: true, force: true });

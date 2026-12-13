@@ -156,15 +156,20 @@ function currentTheme(): Theme {
 const serverTheme = () => null;
 
 /** Both controls read the applied theme, including when browser storage is unavailable. */
-export function ThemeChoices() {
+export function ThemeChoices({ className = "" }: { className?: string }) {
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, serverTheme);
-  return <div role="group" aria-label="Display mode" className="flex flex-wrap gap-1 rounded-control border border-line bg-raised p-1">
+  /* Glyphs only, each named by its tooltip, on the lookup switch's track: a hairline, a 2-pixel
+   * gap and 28-pixel knobs, 44 under a finger (owner, 2026-12-13, Odyss's icon switch). In Paper
+   * and moss the chosen knob takes the logo's wash (../app/palettes.css `data-theme-choices`). */
+  return <div role="group" aria-label="Display mode" data-theme-choices className={`inline-flex w-fit gap-0.5 rounded-control border border-line bg-raised p-0.5 ${className}`}>
     {OPTIONS.map(({ value, label, icon }) => (
-      <button key={value} type="button" aria-pressed={theme === value}
-        onClick={() => withTransition(() => apply(value))}
-        className={`flex min-h-control-sm cursor-pointer items-center justify-center gap-1.5 rounded-tip px-2 text-13 ${theme === value ? TOGGLE_ON : TOGGLE_OFF}`}>
-        {icon}{label}
-      </button>
+      <Tooltip key={value} text={label} className="contents">
+        <button type="button" aria-label={label} aria-pressed={theme === value}
+          onClick={() => withTransition(() => apply(value))}
+          className={`grid size-7 cursor-pointer place-items-center rounded-tip border border-transparent pointer-coarse:size-11 ${theme === value ? TOGGLE_ON : TOGGLE_OFF}`}>
+          {icon}
+        </button>
+      </Tooltip>
     ))}
   </div>;
 }

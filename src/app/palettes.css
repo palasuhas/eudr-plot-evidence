@@ -11,7 +11,8 @@
  *   - The sidebar repaints its text in its own colours, so a dark pine sidebar keeps light words.
  *   - Paper and moss alone fills a chosen thing with colour: the sidebar's current page and the
  *     lookup's chosen method and drawing tool take the logo's rose-to-sage wash (owner,
- *     2026-11-21, replacing Mockup B's green and the aubergine knobs). The other three palettes
+ *     2026-11-21, replacing Mockup B's green and the aubergine knobs), and so does the display
+ *     mode chosen in Settings (owner, 2026-12-13). The other three palettes
  *     mark a chosen thing a layer up, as before.
  *   - The result figures' quieter wash and the JRC map's legend green are named here too, so
  *     every colour on screen comes from this file or globals.css (plan 14).
@@ -169,7 +170,8 @@
   :root:not([data-palette]) .rail-shell [aria-current="page"] .text-muted { color: inherit; }
   /* The lookup's chosen method and the drawing tool in use take the logo's colours, so the main
    * button's aubergine stays the one strong fill on the page. */
-  :root:not([data-palette]) .workspace :is([role="toolbar"] button[aria-pressed="true"], .area-ways label:has(> input:checked)) {
+  /* So does the display mode chosen in Settings (owner, 2026-12-13, plan 14, task 4). */
+  :root:not([data-palette]) :is(.workspace :is([role="toolbar"] button[aria-pressed="true"], .area-ways label:has(> input:checked)), [data-theme-choices] button[aria-pressed="true"]) {
     border-color: var(--knob-edge);
     background: linear-gradient(90deg, var(--knob-from), var(--knob-mid) 60%, var(--knob-to));
     color: var(--on-knob);

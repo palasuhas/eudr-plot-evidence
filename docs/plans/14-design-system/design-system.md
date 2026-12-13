@@ -31,7 +31,7 @@ a check that keeps them there.
 | P14D-5 | Weights: 400, 500, 600, 700; 650 becomes 600 and 750 becomes 700 (DS-Q4). |
 | P14D-6 | The result figures' wash and the map legend's green become named palette colours (DS-Q5, DS-Q6). |
 | P14D-7 | Two shadows, card and float; everything over the map takes float (DS-Q7). |
-| P14D-8 | Classes and shared looks; a page style file only for the map library's parts, print and complex "when this contains that" rules, using named values only (DS-Q8). |
+| P14D-8 | Classes and shared looks; a page style file only for the map library's parts, print, complex "when this contains that" rules and, from task 4, an animation of several parts on one timeline, using named values only (DS-Q8; owner, 2026-12-13). |
 | P14D-9 | The reference page is an app page at `/design`, shown on a laptop and on preview links, answering 404 on the public site (DS-Q9, task 3). |
 
 ## The shape
