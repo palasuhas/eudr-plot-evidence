@@ -5,8 +5,8 @@
 **Purpose.** Turn the owner's chosen scales into ten tasks, each checkable on its own, that end with
 every screen on one system and a check that keeps it there.
 
-**Summary.** Written 2026-12-13. Tasks 1 and 2 are done on the plan branch. Plan 13's pull request
-(#68), which tasks 4 to 8 waited for, merged on 2026-12-13, so tasks 3 to 8 can start.
+**Summary.** Written 2026-12-13. Tasks 1 to 3 are done on the plan branch. Plan 13's pull request
+(#68), which tasks 4 to 8 waited for, merged on 2026-12-13, so tasks 4 to 8 can start.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
 plan branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -18,7 +18,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | --- | --- | --- | --- |
 | 1 | Write the scales into the shared styles | done, not merged into main (on plan/design-system) | the new values on a real screen; no page uses them yet |
 | 2 | The scale check, with today's strays listed | done, not merged into main (on plan/design-system) | inline styles in code are not read |
-| 3 | The reference page | not started | — |
+| 3 | The reference page | done, not merged into main (on plan/design-system) | on a real Vercel preview and the live site |
 | 4 | Small pages: file check, account, settings, draw guide | not started | — |
 | 5 | The map's pieces | not started | — |
 | 6 | Plot chat and the save form | not started | — |
@@ -108,6 +108,60 @@ built from parts at run time, which a text search cannot see. The inventory page
 values by its own older rules (any multiple of 4 counts as a gap on the scale, every weight
 counts), so it and the check disagree on what is off the scale until task 10 moves the page onto
 `onScale`.
+
+### Task 3: The reference page
+
+Done 2026-12-13 on `task/design-system/3-reference-page`, merged into `plan/design-system` the same
+day, after `main` was merged into the plan branch.
+
+- **Where it lives** (DS-Q9, P14D-9): an app page at `/design`. The owner chose it from four options
+  in the question panel. `src/proxy.ts` answers 404 for it when `VERCEL_ENV` is `production`, so the
+  public site never shows it; a laptop and Vercel's preview links do. It also tells search engines
+  not to list it, and no menu links to it.
+- **What it draws,** each with a line on when to use it: the eight text sizes, the five corners, the
+  twelve gaps, the four weights, 42 colours (the 27 `--color-*` names plus the sidebar's, the chosen
+  wash's, the figure wash and the JRC map green from `palettes.css`), the two shadows, and every
+  shared look in `ui.ts`, drawn with the real class strings. Beside each value it prints what the
+  browser measures (`src/app/design/Measure.tsx`), so it shows the styles as they are, in the theme
+  in use. The list and its lines are in `src/app/design/scale.ts`.
+- **Cannot drift:** `scripts/design-page.test.mjs`, under `npm test`, fails when `globals.css`,
+  `palettes.css`, the scale check's gaps or weights, or `ui.ts` hold anything the page leaves out,
+  or when the page lists something they dropped. Seen failing on a planted colour, a planted shared
+  look and a dropped corner, beside the real code passing.
+- **The gate:** `scripts/proxy.test.mjs` shows `/design` rewritten to the not-found page with
+  `VERCEL_ENV=production`, beside it going through for `preview`, `development` and unset.
+  `scripts/design-page-browser.mjs`, on a fresh production build of this branch, saw `/design`
+  answer 404 as the public site beside `/` answering 200, then 200 as a preview, with no script
+  errors. A first try sent the page to `/design/-/not-found`, which the gate caught again, and the
+  server answered 500; the target is now `/-/not-found`.
+- **Measured** at 1280 wide: the six fixed sizes 32, 24, 17, 15, 13, 12; corners 6, 8, 12, 16 and
+  fully round; the twelve gaps; weights 400 to 700; all 42 colours and both shadows printed a value.
+  At 390 wide the page does not scroll sideways.
+- **Pictures**, light and dark: [1280 light](pictures/task-3-reference-light-1280.webp),
+  [1280 dark](pictures/task-3-reference-dark-1280.webp), [390 light](pictures/task-3-reference-light-390.webp)
+  and [its end](pictures/task-3-reference-light-390-end.webp), [390 dark](pictures/task-3-reference-dark-390.webp)
+  and [its end](pictures/task-3-reference-dark-390-end.webp). The phone pictures are in two parts
+  because Chrome takes no picture taller than about 16,000 pixels.
+- **Checks,** on this branch: `npm test`, 383 of 383 passing, none skipped; lint; the type check; a
+  production build.
+
+**Found, not fixed** (outside this task):
+
+- **The shadow classes ignore dark mode.** Tailwind writes the light-mode shadow straight into
+  `shadow-card` and `shadow-float` when it builds them, so the 16 places that use those class names
+  (the map's note, buttons and menus, the confirm and save dialogs, the file menu, the phone
+  sidebar and result sheet, the main button, the chosen option, the skip link) keep the light shadow in dark mode. The card shadow should be off
+  there, and the float shadow deeper (owner, 2026-11-21). `shadow-(--shadow-card)`, as `ui.ts`'s
+  `CARD_EDGE` and `PANE` write it, follows the theme. The reference page shows the classes as they
+  are, so its dark picture shows the fault.
+- **Four shared looks are used by no screen:** `STATUS`, `FACTS`, `FACT_LABEL` and `STEPS`.
+  `FACTS`'s own note says three columns while its grid has two; the page draws it with the icon
+  inside the label.
+- **The "when to use" lines** for the 40, 48 and 64-pixel gaps are this session's reading of where
+  the landing page uses them; no class uses them yet.
+
+**Not verified:** a real Vercel preview link and the live site; whether Vercel asks a visitor to
+sign in before a preview link (its Deployment Protection setting); a screen reader on the page.
 
 ## Tasks
 

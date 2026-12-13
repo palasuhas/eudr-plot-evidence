@@ -10,6 +10,7 @@
  *   - Runs on the server before any page is sent.
  *   - Makes a new nonce for every request and names it in the page's script policy.
  *   - Adapted from Odyss's `src/proxy.ts`, without its sign-in gate: this app has no accounts.
+ *   - Answers "page not found" for the design reference page on the public site.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -32,6 +33,11 @@
  *     lib/countries.ts's own index, so it agrees with the page. The code is decoded with
  *     decodeURI, not decodeURIComponent, because Next leaves an escaped `/` or `+` encoded in
  *     params.code too (review PR31-L1). → ../scripts/proxy.test.mjs
+ *   hiddenOnLive
+ *     The design reference page (app/design) answers 404 on the public site, by the same rewrite
+ *     and for the same reason: the page renders under Suspense too (owner, 2026-12-13, plan 14,
+ *     DS-Q9). VERCEL_ENV is read on each request, since this file runs on Node. The target sits
+ *     outside /design: a target the gate matches again answered 500, not 404, on `next start`.
  *   config.matcher
  *     Skips the build's static files, the icon and the basemap relay's tiles, which run no script.
  *     The relay is skipped so each tile is not a proxy call as well (review DEP-L1); every other
@@ -70,8 +76,10 @@ export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers)
   headers.set(CSP_HEADER, csp)
   headers.set('x-nonce', nonce)
-  const response = unknownCountry(request.nextUrl.pathname)
-    ? NextResponse.rewrite(new URL('/countries/-/not-found', request.url), { request: { headers } })
+  const { pathname } = request.nextUrl
+  const nowhere = unknownCountry(pathname) ? '/countries/-/not-found' : hiddenOnLive(pathname) ? '/-/not-found' : null
+  const response = nowhere
+    ? NextResponse.rewrite(new URL(nowhere, request.url), { request: { headers } })
     : NextResponse.next({ request: { headers } })
   response.headers.set(CSP_HEADER, csp)
   return response
@@ -87,6 +95,12 @@ function unknownCountry(pathname: string) {
   } catch {
     return false // a malformed escape: left to Next, which refuses it
   }
+}
+
+/** The design reference page, on the public site. It is for whoever restyles a screen, so it shows
+ *  on a laptop and on Vercel's preview links, where VERCEL_ENV is "preview" or unset (DS-Q9). */
+function hiddenOnLive(pathname: string) {
+  return process.env.VERCEL_ENV === 'production' && /^\/design(\/|$)/.test(pathname)
 }
 
 export const config = {

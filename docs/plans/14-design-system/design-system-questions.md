@@ -15,6 +15,8 @@ session builds to them.
 - Four weights, every colour from the palette, two shadows. The map's controls take the float shadow.
 - One way of styling: classes and shared looks, with a page style file kept only where classes say
   a thing badly.
+- The reference page lives in the app at `/design`, shown on a laptop and on preview links, and
+  hidden on the public site (DS-Q9, asked in task 3).
 
 The numbers come from `scripts/design-inventory.mjs`, read from `main` at `e67ce529`. It is a text
 search of `src/`, not the running app. Question ids carry a `DS-` prefix so they cannot clash with
@@ -172,3 +174,24 @@ by line. A page style file stays only for what classes say badly:
 
 What stays in those files may use only the scale's named values, and the guard check (step 6 of the
 approach) enforces it.
+
+## DS-Q9. Where does the reference page live?
+
+**The question.** Asked at the start of task 3. The reference page draws every value and shared
+look, with a line on when to use each, and must not drift from the code.
+
+**The options.**
+
+1. **An app page at `/design`, hidden on the public site** *(Recommended)*. Drawn by the app, so
+   always true; shown on a laptop and on Vercel's preview links.
+2. **An app page, public.** The same page, also on the public site.
+3. **A generated file in the plan folder.** Ships nowhere, but needs a build to get real styles and
+   draws shared looks by copying class names.
+4. **A Claude artifact.** Easy to share, but nothing in the repo keeps it in step.
+
+**Taken:** 1 (owner, 2026-12-13).
+
+**Why.** Only the app can draw the shared looks with their real components, so only an app page
+cannot drift. Hiding it keeps the public site to what a visitor needs. Nothing on it is secret:
+every value is already in the stylesheet any visitor downloads. The public site answers 404 for it,
+by the proxy (`src/proxy.ts`), since a page rendered under Suspense cannot send its own 404.

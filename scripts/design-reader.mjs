@@ -201,7 +201,8 @@ export function readDesign(root, { built = null } = {}) {
 // The gaps and weights have no names in globals.css, so their lists live here; the reasons are in
 // ../docs/decisions/screens.md#one-scale-for-type-corners-gaps-weights-colours-and-shadows.
 export const GAPS = [2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64];
-const WEIGHT_OK = new Set(["400", "500", "600", "700", "normal", "bold", "inherit"]);
+export const WEIGHT_SCALE = [400, 500, 600, 700];
+const WEIGHT_OK = new Set([...WEIGHT_SCALE.map(String), "normal", "bold", "inherit"]);
 
 /**
  * Whether one find is on plan 14's scale. A style file uses named values only (P14D-8): a text
