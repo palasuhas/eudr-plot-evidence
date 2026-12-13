@@ -1,0 +1,224 @@
+/**
+ * PURPOSE
+ *
+ *   Two tools look at the app's look from the code: the design inventory, which draws every text
+ *   size, corner, gap, weight, shadow and colour on one page, and the scale check, which fails when
+ *   a new value strays off the scale. If each read the code its own way they could disagree about
+ *   what is there. This file is the one reader both use.
+ *
+ * SUMMARY
+ *
+ *   - Reads every style file and every component under src/.
+ *   - Finds each text size, corner, gap, weight, shadow and colour, with the file and line it is on.
+ *   - Sorts each find as the inventory always has: on the app's own scale, the right size but typed
+ *     by hand, off the scale, worked out from the window or a variable, or a class that does nothing.
+ *   - Keeps how each value was written, so the scale check can judge it against plan 14's scale.
+ *
+ * THE DETAIL, FOR DEVELOPERS
+ *
+ *   readDesign(root, { built })
+ *     `built` is the production build's CSS as one string, or null. With it, a Tailwind class
+ *     missing from the build is marked "dead". The scale check passes null, because the tests run
+ *     before the build on GitHub, and judges a class by its name alone.
+ *   A text search, not a parser
+ *     String literals in .ts/.tsx are split on whitespace, and only tokens shaped like a size,
+ *     corner, gap, weight, shadow or colour utility are counted. CSS declarations are read one at a
+ *     time; custom-property lines are definitions, not uses, and are skipped. Inline `style={{}}`
+ *     objects are not read.
+ *   uses
+ *     One record per find: { cat, value, status, where, file, raw, px, form }. `raw` is the value as
+ *     written, `px` its pixels where it has a fixed size, and `form` one of "token" (a named value
+ *     from globals.css), "typed" (a number written by hand), "calc" (worked out) or "class".
+ *
+ * → ./design-inventory.mjs, ./design-scale.test.mjs
+ * → ../docs/plans/14-design-system/design-system.md#the-check-early-and-shrinking
+ */
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative, extname } from "node:path";
+
+const walk = (dir) => readdirSync(dir).flatMap((n) => {
+  const p = join(dir, n);
+  return statSync(p).isDirectory() ? walk(p) : [p];
+});
+
+/** A length in pixels, or null when it has no fixed size (a percentage, a window unit, a calc). */
+export const toPx = (v) => {
+  const m = /^(-?[\d.]+)(px|rem|em)?$/.exec(v.trim());
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  return m[2] === "rem" || m[2] === "em" ? n * 16 : m[2] === "px" || n === 0 ? n : null;
+};
+export const fmt = (n) => (Math.round(n * 100) / 100).toString();
+
+/* The line a character is on, found by halving a list of where each line starts: counting from
+ * the top for every value made a read of src/ take seconds. */
+const lineFinder = (text) => {
+  const starts = [0];
+  for (let i = text.indexOf("\n"); i !== -1; i = text.indexOf("\n", i + 1)) starts.push(i + 1);
+  return (i) => { let lo = 0, hi = starts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= i) lo = mid; else hi = mid - 1; } return lo + 1; };
+};
+// Split a CSS value on top-level spaces, keeping calc(), clamp() and friends whole.
+const parts = (v) => { const out = []; let depth = 0, cur = ""; for (const ch of v) { if (ch === "(") depth++; if (ch === ")") depth--; if (/\s/.test(ch) && depth === 0) { if (cur) out.push(cur); cur = ""; } else cur += ch; } if (cur) out.push(cur); return out; };
+// A length as written, with its pixels beside it when it was not written in pixels.
+const shown = (raw, px) => /px$/.test(raw) || px === 0 ? `${fmt(px)}px` : `${fmt(px)}px (${raw})`;
+const RAW_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\([^)]*\)/g;
+const stripComments = (t) => t.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " ")).replace(/(^|[^:"'`\\])\/\/[^\n]*/g, (c, p) => p + " ".repeat(c.length - p.length));
+const splitVariants = (tok) => { let depth = 0, last = 0; const parts = []; for (let i = 0; i < tok.length; i++) { const ch = tok[i]; if (ch === "[" || ch === "(") depth++; else if (ch === "]" || ch === ")") depth--; else if (ch === ":" && depth === 0) { parts.push(tok.slice(last, i)); last = i + 1; } } parts.push(tok.slice(last)); return parts; };
+const TW_SPACE = /^-?(gap-x|gap-y|space-x|space-y|gap|px|py|pt|pr|pb|pl|ps|pe|p|mx|my|mt|mr|mb|ml|ms|me|m)-(.+)$/;
+const COLOR_PREFIX = /^(bg|text|border(?:-[trblxyse])?|outline|ring|fill|stroke|decoration|divide|placeholder|accent|caret|from|to|via)-(.+)$/;
+const WEIGHTS = { thin: 100, extralight: 200, light: 300, normal: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800, black: 900 };
+
+export function readDesign(root, { built = null } = {}) {
+  const files = walk(join(root, "src")).map((p) => ({ path: relative(root, p).replaceAll("\\", "/"), text: readFileSync(p, "utf8") }));
+  const cssFiles = files.filter((f) => extname(f.path) === ".css");
+  const codeFiles = files.filter((f) => /\.(tsx?|mjs)$/.test(f.path));
+
+  const esc = (s) => s.replace(/[^a-zA-Z0-9_-]/g, (c) => "\\" + c);
+  const inBuilt = (cls) => built === null || built.includes("." + esc(cls));
+
+  // ---------- scales, read from globals.css ----------
+  const globals = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  const themeBlock = globals.slice(globals.indexOf("@theme {"), globals.indexOf("\n}", globals.indexOf("@theme {")));
+  const scale = (re) => [...themeBlock.matchAll(re)].map((m) => ({ name: m[1], px: parseFloat(m[2]) }));
+  const TEXT = scale(/--text-(\d+):\s*([\d.]+)px;/g);
+  /* The display sizes grow with the window, so they have names but no fixed pixels (plan 14). */
+  const DISPLAY = [...themeBlock.matchAll(/--text-(display[a-z-]*):\s*[^;]+;/g)].map((m) => m[1]).filter((n) => !n.includes("--"));
+  const RADIUS = scale(/--radius-([a-z]+):\s*([\d.]+)px;/g);
+  const COLORS = [...themeBlock.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)].map((m) => m[1]).filter((n) => n !== "*");
+  const textPx = new Set(TEXT.map((t) => t.px));
+  const radiusPx = new Set(RADIUS.map((r) => r.px));
+
+  // One bag per category: value -> { status, where: [file:line] }; and every find, one by one.
+  const bags = {};
+  const uses = [];
+  const add = (cat, value, status, where, detail) => {
+    const bag = (bags[cat] ??= new Map());
+    const key = `${value}|${status}`;
+    const e = bag.get(key) ?? { value, status, where: [] };
+    e.where.push(where);
+    bag.set(key, e);
+    uses.push({ cat, value, status, where, file: where.replace(/:\d+$/, ""), ...detail });
+  };
+
+  // ---------- CSS declarations ----------
+  for (const f of cssFiles) {
+    const text = f.text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
+    const lineOf = lineFinder(text);
+    for (const m of text.matchAll(/(^|[;{\s])([a-z-]+)\s*:\s*([^;{}]+);/g)) {
+      const [, , prop, value] = m;
+      const where = `${f.path}:${lineOf(m.index + m[1].length)}`;
+      if (prop.startsWith("--")) continue; // a definition, not a use
+      const v = value.replace(/\s*!important/, "").trim();
+      if (prop === "font-size") {
+        const tok = /var\(--text-(\d+)\)/.exec(v), display = /var\(--text-(display[a-z-]*)\)/.exec(v);
+        if (tok) add("text", `${tok[1]}px`, "on", where, { raw: v, px: Number(tok[1]), form: "token" });
+        else if (display && DISPLAY.includes(display[1])) add("text", display[1], "on", where, { raw: v, px: null, form: "token" });
+        else if (/^(inherit|1em|100%|smaller|larger)$/.test(v)) continue;
+        else { const px = toPx(v); if (px === null) add("text", v, "calc", where, { raw: v, px, form: "calc" }); else add("text", shown(v, px), textPx.has(px) ? "raw" : "off", where, { raw: v, px, form: "typed" }); }
+      }
+      if (prop === "border-radius" || /^border-(top|bottom|start|end)-(left|right|start|end)-radius$/.test(prop)) {
+        for (const part of parts(v)) {
+          const tok = /var\(--radius-([a-z]+)\)/.exec(part);
+          if (tok) { const px = RADIUS.find((r) => r.name === tok[1])?.px; add("radius", px + "px", "on", where, { raw: part, px: px ?? null, form: "token" }); continue; }
+          const px = toPx(part);
+          if (/^(50%|999+px|9999px|100vmax|calc\(infinity.*)$/.test(part)) add("radius", "pill", "on", where, { raw: part, px: null, form: "token" });
+          else if (px === 0) continue;
+          else if (px === null) add("radius", part, "calc", where, { raw: part, px, form: "calc" });
+          else add("radius", shown(part, px), radiusPx.has(px) ? "raw" : "off", where, { raw: part, px, form: "typed" });
+        }
+      }
+      if (/^(padding|margin|gap|row-gap|column-gap)(-(top|right|bottom|left|inline|block)(-(start|end))?)?$/.test(prop)) {
+        for (const part of parts(v)) {
+          if (/^(0|auto|inherit|initial)$/.test(part)) continue;
+          if (/var\(--spacing/.test(part)) { add("space", part, "on", where, { raw: part, px: null, form: "token" }); continue; }
+          const px = toPx(part);
+          if (px === null) add("space", part, "calc", where, { raw: part, px, form: "calc" });
+          else add("space", shown(part.replace(/^-/, ""), Math.abs(px)), Math.abs(px) % 4 === 0 ? "raw" : "off", where, { raw: part, px: Math.abs(px), form: "typed" });
+        }
+      }
+      if (prop === "font-weight") add("weight", v, "on", where, { raw: v, px: null, form: "typed" });
+      if (prop === "box-shadow" && v !== "none") add("shadow", v.length > 60 ? v.slice(0, 57) + "…" : v, /^var\(--shadow-(card|float)\)$/.test(v) ? "on" : "off", where, { raw: v, px: null, form: /^var\(/.test(v) ? "token" : "typed" });
+      for (const c of v.matchAll(RAW_COLOR)) add("color", c[0].replace(/\s+/g, " "), "off", where, { raw: c[0], px: null, form: "typed", prop });
+      for (const c of v.matchAll(/var\(--color-([a-z0-9-]+)/g)) add("token", c[1], COLORS.includes(c[1]) ? "on" : "dead", where, { raw: c[0], px: null, form: "token" });
+    }
+  }
+
+  // ---------- Tailwind classes in code ----------
+  const deadClasses = new Map();
+  const classUses = [];
+  for (const f of codeFiles) {
+    if (f.path.endsWith(".test.mjs")) continue;
+    const text = stripComments(f.text);
+    const lineOf = lineFinder(text);
+    for (const m of text.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*?)\1/gs)) {
+      const body = m[2].replace(/\$\{[^}]*\}/g, " ");
+      for (const t of body.matchAll(/\S+/g)) {
+        const tok = t[0].replace(/^!|!$/g, "");
+        if (!/^[a-z@\[-]/.test(tok) || tok.length > 80) continue;
+        const util = splitVariants(tok).pop().replace(/^-/, "-");
+        const where = `${f.path}:${lineOf(m.index + 1 + t.index)}`;
+        let cat = null, value = null, status = "on", px = null;
+        let mm;
+        if ((mm = /^text-(\d+|xs|sm|base|lg|xl|[2-9]xl)$/.exec(util))) { cat = "text"; value = /^\d+$/.test(mm[1]) ? `${mm[1]}px` : `text-${mm[1]}`; px = /^\d+$/.test(mm[1]) ? Number(mm[1]) : null; status = TEXT.some((x) => x.name === mm[1]) ? "on" : "dead"; }
+        else if ((mm = /^text-(display[a-z-]*)$/.exec(util))) { cat = "text"; value = mm[1]; status = DISPLAY.includes(mm[1]) ? "on" : "dead"; }
+        else if ((mm = /^text-\[([\d.]+(?:px|rem|em))\]$/.exec(util))) { cat = "text"; px = toPx(mm[1]); value = `${fmt(px)}px`; status = textPx.has(px) ? "raw" : "off"; }
+        else if ((mm = /^rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?(?:-(.+))?$/.exec(util))) {
+          cat = "radius"; const v = mm[1] ?? "";
+          if (v === "full") value = "pill";
+          else if (v === "none") continue;
+          else if (RADIUS.some((r) => r.name === v)) { px = RADIUS.find((r) => r.name === v).px; value = px + "px"; }
+          else if (/^\[(.+)\]$/.test(v)) { px = toPx(v.slice(1, -1)); value = px === null ? v : `${fmt(px)}px`; status = px !== null && radiusPx.has(px) ? "raw" : "off"; }
+          else { value = `rounded${v ? "-" + v : ""}`; status = "dead"; }
+        }
+        else if ((mm = TW_SPACE.exec(util))) {
+          cat = "space"; const v = mm[2];
+          if (/^[\d.]+$/.test(v)) { px = parseFloat(v) * 4; if (px === 0) continue; value = `${fmt(px)}px`; status = px % 4 === 0 ? "on" : "off"; }
+          else if (v === "px") { px = 1; value = "1px"; status = "off"; }
+          else if (/^\[(.+)\]$/.test(v)) { px = toPx(v.slice(1, -1)); value = px === null ? v : `${fmt(px)}px`; status = px !== null && px % 4 === 0 ? "raw" : "off"; }
+          else if (v === "auto") continue;
+          else { value = v; status = "on"; }
+        }
+        else if ((mm = /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/.exec(util))) { cat = "weight"; value = WEIGHTS[mm[1]] + ""; }
+        else if ((mm = /^shadow(?:-(.+))?$/.exec(util)) && !/^(inner)$/.test(mm[1] ?? "")) { cat = "shadow"; const v = mm[1] ?? ""; value = /^\(--shadow-(card|float)\)$/.test(v) ? `var(--shadow-${v.match(/card|float/)[0]})` : `shadow${v ? "-" + v : ""}`; status = /^(card|float|none|\(--shadow-(card|float)\))$/.test(v) ? "on" : "dead"; if (v === "none") continue; }
+        else if ((mm = COLOR_PREFIX.exec(util))) {
+          const v = mm[2].split("/")[0];
+          if (/^\[(#|rgb|hsl|oklch)/.test(v)) { cat = "color"; value = v.slice(1, -1); status = "off"; }
+          else if (COLORS.includes(v)) { cat = "token"; value = v; }
+          else if (/^\(--color-([a-z0-9-]+)\)$/.test(v)) { cat = "token"; value = v.slice(9, -1); }
+        }
+        if (!cat) continue;
+        if (!inBuilt(tok) && !inBuilt(util) && !/^\[/.test(util)) { status = "dead"; deadClasses.set(tok, [...(deadClasses.get(tok) ?? []), where]); }
+        add(cat, value, status, where, { raw: tok, px, form: "class" });
+        classUses.push(f.path);
+      }
+    }
+  }
+
+  return { files, cssFiles, codeFiles, TEXT, DISPLAY, RADIUS, COLORS, bags, uses, deadClasses, classUses };
+}
+
+// ---------- plan 14's scale ----------
+// The gaps and weights have no names in globals.css, so their lists live here; the reasons are in
+// ../docs/decisions/screens.md#one-scale-for-type-corners-gaps-weights-colours-and-shadows.
+export const GAPS = [2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64];
+const WEIGHT_OK = new Set(["400", "500", "600", "700", "normal", "bold", "inherit"]);
+
+/**
+ * Whether one find is on plan 14's scale. A style file uses named values only (P14D-8): a text
+ * size, corner or shadow typed by hand is off the scale even when its number is right. A gap has
+ * no name, so it is judged by its pixels. Every colour typed by hand is off.
+ */
+export function onScale(use) {
+  switch (use.cat) {
+    case "text": case "radius": case "shadow":
+      return use.status === "on";
+    case "space":
+      return use.px !== null ? GAPS.includes(use.px) : use.status === "on";
+    case "weight":
+      return WEIGHT_OK.has(use.value);
+    case "color":
+      return false;
+    default:
+      return true;
+  }
+}
