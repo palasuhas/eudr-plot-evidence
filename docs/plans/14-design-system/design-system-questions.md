@@ -1,0 +1,174 @@
+# Plan 14: the design system's questions
+
+**Purpose.** The app's look had drifted: 27 text sizes against a scale of six, 16 corner roundings,
+92 gaps, and three ways of styling. Before anything is tidied, the owner chose which values the app
+may use and how a component gets its look, so the cleanup moves every screen towards one agreed
+system rather than towards a guess. This file keeps those answers and the reasons, so a later
+session builds to them.
+
+**Summary.**
+
+- The owner answered eight questions on 2026-12-13, all put in the question panel with the numbers
+  from the design inventory in front of them.
+- Text gets two display sizes on top of the six. Corners gain a large step, 16 pixels. Gaps snap to
+  a written list in 4-pixel steps, plus 2 and 6 pixels.
+- Four weights, every colour from the palette, two shadows. The map's controls take the float shadow.
+- One way of styling: classes and shared looks, with a page style file kept only where classes say
+  a thing badly.
+
+The numbers come from `scripts/design-inventory.mjs`, read from `main` at `e67ce529`. It is a text
+search of `src/`, not the running app. Question ids carry a `DS-` prefix so they cannot clash with
+other plans' ids.
+
+## DS-Q1. Text sizes: how should the scale handle big headings?
+
+**The question.** In plan 6 the owner closed the scale at six sizes: 32, 24, 17, 15, 13 and 12
+pixels, each one step up on a phone ([`redesign.md`](../6-redesign/redesign.md)). Since then the
+landing page's headings have come to grow with the window, up to 88 pixels for the hero title. The
+lookup page's title grows from 25 to 34. Together these add 13 sizes outside the scale.
+
+**The options.**
+
+1. **Add two display sizes** *(Recommended)*. Two named heading sizes that grow with the window
+   between fixed limits: one for the landing hero, one for the landing sections and the lookup
+   title.
+2. **Keep the scale at six.** The landing hero title drops to 32 pixels and loses its poster look.
+3. **The landing page stays free.** The scale rules the app's screens only.
+
+**Taken:** 1. This reopens plan 6's closed scale, by two sizes.
+
+**Why.** The landing page keeps its poster feel, and its type comes under the system instead of
+staying unmanaged. The other strays are near-copies that fold into the nearest size: 15.2 to 15,
+24.8 to 24, 28 to the smaller display size, and 16 to 15 or 17 by place. Three exceptions stay,
+each named in the scale:
+
+- 16-pixel form fields, which stop an iPhone zooming in.
+- The print page's size, which is in points.
+- The chat's source number, which is set relative to the text it follows.
+
+## DS-Q2. Corners: should a larger corner join the scale?
+
+**The question.** The scale has 6 (small marks), 8 (buttons and fields), 12 (cards and panels) and
+fully round. The lookup box and the result card use 16 to 17.6 pixels, which makes them read as the
+page's main object.
+
+**The options.**
+
+1. **Add a large corner, 16** *(Recommended)*.
+2. **Keep the scale as it is.** The lookup box and result card drop to 12.
+
+**Taken:** 1. The scale becomes 6, 8, 12, 16 and fully round.
+
+**Why.** A page's main object keeps what sets it apart from the tiles around it, and any later main
+object gets the same corner. The rest fold in: 7 and 9 to 8, the chat bubbles' 10.4 to 12, and the
+slider track, splitter handle and colour swatch to fully round.
+
+## DS-Q3. Gaps and padding: which scale?
+
+**The question.** No gap scale was written down. Classes typed in place mostly use 4-pixel steps
+(205 of 235 uses). The rest are 2, 6 and 10 pixels, mostly inside small controls. The page style
+files use their own fractions, such as 5.6, 7.2 and 10.4 pixels.
+
+**The options.**
+
+1. **4-pixel steps, plus 2 and 6** *(Recommended)*: 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64.
+2. **Strict 4-pixel steps.** The shared label, field and table looks shift.
+3. **8-pixel steps, 4 for tight spots.** The most visible change to screens already approved.
+
+**Taken:** 1.
+
+**Why.** It matches what the classes already use, keeps the shared looks unchanged, and still gives
+the page style files' fractions one place each to snap to. The 2 and 6 are for fine spacing inside
+small controls only.
+
+## DS-Q4. Text weights: where does 650 go?
+
+**The question.** Six weights are in use. Two are in-between weights found only on the lookup page
+and the landing footer: 650 (6 uses) and 750 (2 uses). 750 folds into 700 either way.
+
+**The options.**
+
+1. **Four weights, 650 becomes 600** *(Recommended)*.
+2. **Four weights, 650 becomes 700.**
+3. **Keep 650 as a fifth weight.**
+
+**Taken:** 1. The weights are 400, 500, 600 and 700.
+
+**Why.** The result's table headings and caption become semibold, the same weight as every other
+tile title in the app.
+
+## DS-Q5. Colours: what does the headline figures' wash become?
+
+**The question.** The lookup result's headline figures sit on a pale rose-to-sage wash. Its colours
+are typed by hand in `LookupWorkspace.module.css`, so every palette gets Paper and moss's wash. The
+palette already has a stronger wash that marks a chosen thing.
+
+**The options.**
+
+1. **Its own named palette colour** *(Recommended)*.
+2. **Reuse the chosen-thing wash.**
+3. **Drop the wash.**
+
+**Taken:** 1.
+
+**Why.** The figures look as they do today in Paper and moss, each palette can set its own, and
+"chosen" keeps its stronger wash, so the two meanings never mix.
+
+## DS-Q6. Colours: where does the map legend's green live?
+
+**The question.** The map's layer menu shows a green square beside "JRC forest cover · 2020". Its
+colour, `#4d9221`, copies the colour that map draws with. It is typed into `PlotMap.tsx`.
+
+**The options.**
+
+1. **A named map colour in the palette file** *(Recommended)*.
+2. **Leave it in the map's code**, as an exception the guard check allows.
+
+**Taken:** 1. It is named after its map and is the same in every palette and theme, because it must
+match the map's own picture. Later legend colours go beside it.
+
+**Why.** Every colour then comes from one file. The other hand-typed colours need no question: the
+chat's fade mask is a mask, not a colour, and the draw guide's dark spotlight joins the scrim colour.
+
+## DS-Q7. Shadows: what do the map's controls use?
+
+**The question.** The app has two shadows: card (faint, and off in dark mode) and float (a rim and a
+deep shadow). On 2026-11-21 the owner gave float to the note over the map, because it had no
+contrast there. The map's zoom buttons and credit use a thin line and the card shadow, so in dark
+mode they have only the line.
+
+**The options.**
+
+1. **Float, like the note** *(Recommended)*.
+2. **Card, as today.**
+
+**Taken:** 1. Everything over the map takes float.
+
+**Why.** The controls stand off the map in both themes, as the note already does. The other two
+hand-made shadows need no question: the lookup toolbar's outline becomes a plain border, and the
+drawing guide's pointer takes float.
+
+## DS-Q8. Which way of styling is the one way?
+
+**The question.** A component gets its look from the shared looks in `ui.ts`, from classes typed in
+place, or from a page style file. There are 10 page style files, the lookup page's at 772 lines. 18
+of 57 files mix two ways. Most off-scale values live in the page style files, where nothing stops a
+hand-typed size.
+
+**The options.**
+
+1. **Classes and shared looks; style files only where needed** *(Recommended)*.
+2. **Classes and shared looks only.** Every page style file is deleted.
+3. **Keep all three, enforce the scale.**
+
+**Taken:** 1.
+
+**Why.** It is one way, with a narrow, named exception, and without rewriting approved screens line
+by line. A page style file stays only for what classes say badly:
+
+- the map library's own parts;
+- print;
+- complex "when this contains that" rules.
+
+What stays in those files may use only the scale's named values, and the guard check (step 6 of the
+approach) enforces it.
