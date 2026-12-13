@@ -86,7 +86,8 @@ await withServer(
           kinds[kind] = (kinds[kind] ?? 0) + r.bytes
         }
         console.log(`ok   first map view: ${first.length} basemap requests, ${(total / 1024).toFixed(0)} KB on the wire ${JSON.stringify(kinds)}`)
-        assert.ok(first.some((r) => r.url.endsWith('.pbf') && r.url.includes('/planet/')), 'no vector tile was requested')
+        // OpenFreeMap names its planet `planet` or `backup_planet` (plan 13, task 4).
+        assert.ok(first.some((r) => r.url.endsWith('.pbf') && /\/(?:backup_)?planet\//.test(r.url)), 'no vector tile was requested')
 
         const credit = await page.run(`document.querySelector('.maplibregl-ctrl-attrib')?.textContent ?? ''`)
         for (const name of ['OpenFreeMap', 'OpenMapTiles', 'OpenStreetMap']) assert.ok(credit.includes(name), `the map does not credit ${name}`)

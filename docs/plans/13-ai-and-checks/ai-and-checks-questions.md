@@ -9,7 +9,8 @@ asked is written here, with the option it took and why, for the owner to review 
 **Summary.** Each entry names its task, the question, the options, the one taken and why. The option
 taken is always the one that breaks no hard constraint or convention, can be undone by reverting its
 task branch, does what the plan says and no more, and keeps every safety check at least as strict.
-Where no option met all four, the task was left blocked and nothing was merged.
+Where no option met all four, the task was left blocked and nothing was merged. The owner went
+through all seven in the question panel on 2026-12-13: five stand, and two (Q3, Q6) were reversed.
 
 ## Q1. How large are the radius plus and minus buttons under a finger? (task 5)
 
@@ -28,6 +29,8 @@ lets a button that shows only a symbol be a square of 32 to 36 pixels.
 **Taken:** 1. It meets the convention the check already holds, changes only the touch size, and is
 undone by reverting the task 5 branch.
 
+**Owner, 2026-12-13:** kept, option 1.
+
 ## Q2. What happens to the signed-out line `lookup-views` read? (task 5)
 
 **The question.** The owner chose to update `lookup-views`. Besides the drawing tools and the chat,
@@ -44,6 +47,8 @@ Nothing in `src/` says "summed up in words" any more.
 
 **Taken:** 1. It updates the check to the app as it is, adds nothing past the plan, and is undone
 by reverting the task 5 branch. Option 2 is a possible later check.
+
+**Owner, 2026-12-13:** kept, option 1.
 
 ## Q3. Fix the five components the compiler leaves out, or leave them? (task 6)
 
@@ -65,6 +70,11 @@ The plan says to fix a skip when the fix is small.
 that can be safely made without them; leaving them changes nothing for a person, and each fix is a
 small follow-up.
 
+**Owner, 2026-12-13: reversed, option 2, fix all five now.** Each request or wait moved out of its
+component, and `PlotLookup`'s lookup function moved above the hook it is handed, a sixth shape the
+compiler refused once the first was fixed. Every component and hook now compiles; the task list's
+task 6 notes say how each was checked.
+
 ## Q4. Merge task 6 into the plan branch? (task 6)
 
 **The question.** Task 6 adds a dependency, `babel-plugin-react-compiler`, and a decision entry for
@@ -82,6 +92,9 @@ run does not add a dependency or write a decision for the owner.
 `task/ai-and-checks/6-react-compiler` pushed and unmerged, and task 7's pull request covers tasks 1 to
 5. Merging the branch into `plan/ai-and-checks` adds it to that pull request.
 
+**Owner, 2026-12-13: approved.** The dependency and its decision entry, so task 6 merges into
+`plan/ai-and-checks` and ships with PR #68.
+
 ## Q5. Should the page check the lines before offering the AI? (task 7, P13-D6)
 
 **The question.** For a paste with no number, direction or coordinate word, the server now sends
@@ -96,6 +109,8 @@ the line saying Look up will send the text, and asks a signed-out person to sign
    but moves code the server relies on into a shared file the browser loads, past what the plan asked.
 
 **Taken:** 1. It does what the plan says and no more; option 2 is a small follow-up if wanted.
+
+**Owner, 2026-12-13:** kept, option 1.
 
 ## Q6. Keep three hand-written memos the compiler now holds? (task 7, P13-D3, P13-D5)
 
@@ -116,6 +131,11 @@ memo in a compiled component goes.
 **Taken:** 1, because it is what the plan's text asks and task 6 waits for the owner anyway. The
 reviewer recommends 2; it is the owner's call before merging task 6.
 
+**Owner, 2026-12-13: reversed, option 2, keep the three,** on the session's recommendation: React's
+own guidance keeps a hand-written memo where a value decides when an effect runs. The same reason
+keeps a fourth, `PlotLookup`'s `looked`, which the map zooms to; it came into reach when Q3's fix
+let the compiler compile `PlotLookup`. `react-compiler.test.mjs` names all four as kept on purpose.
+
 ## Q7. What is left open after the reviews? (task 7)
 
 **The question.** The reviews raised points that are real but past this plan, or the owner's.
@@ -126,3 +146,8 @@ plan names these words, and the notice's wording is the owner's); the live site'
 need one look in a browser after the merge (P13-V1); the preview bypass secret is not in the leak
 check, which predates this plan (P13-V2); and three tidy-ups, an unread `checked` date on each model,
 a one-job `nothingToSend` hook and two browser checks that copy a sign-in helper (P13-D10 to D12).
+
+**Owner, 2026-12-13:** the notice stays as it is, and the rest stay listed as later follow-ups. The
+session that lands PR #68 looks at the live site's headers after the merge (P13-V1). One correction
+to the question as asked: a lone initial keeps a line only when it is N, S, E or W, the compass
+letters the Sources and method page already lists.

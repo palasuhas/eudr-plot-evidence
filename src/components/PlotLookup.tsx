@@ -15,7 +15,8 @@
  *   - Coordinates and a file share one compact box. Code reads it as it is typed; only errors
  *     need a message, and an ambiguous coordinate order can be swapped beside Look up.
  *   - Look up reads the box with code first. Only where code finds no coordinates at all, a line
- *     under the box says Look up will send the text to the AI (review of PR #50, H1); the AI then
+ *     under the box says Look up will send its lines with numbers or directions to the AI (review
+ *     of PR #50, H1; plan 13); the AI then
  *     points at the coordinates, after sign-in if needed, with the text kept, and the person checks
  *     them before any map is searched.
  *   - The map is not on the start page. It comes with a result, or with Draw on map.
@@ -112,6 +113,9 @@ import {
 
 /* MapLibre needs `window`, so the map is never rendered on the server. */
 const PlotMap = dynamic(() => import("@/components/PlotMap"), { ssr: false });
+/* Starts fetching the map's code on Look up, before the answer needs it. Outside the component: the
+ * React Compiler cannot yet compile an import() inside one (owner, 2026-12-13, plan 13 Q3). */
+const preloadMap = () => void import("@/components/PlotMap");
 
 
 /* What the page sends: a drawn shape, a circle or a file, unparsed. Not geometry.ts's Place,
@@ -289,18 +293,50 @@ export function PlotLookup() {
   const tryable = start && typed && !text;
   const boxRadius = way === "coordinates" ? radius : "";
   /* Swap rewrites the box itself (read-place.ts swapPairs), so the text is always read as written. */
-  const code = useMemo(() => readPlace(text, boxRadius), [text, boxRadius]);
+  const code = readPlace(text, boxRadius);
   /* Only where Swap is offered: a pasted file may run to megabytes (review PR12-D9). */
-  const swappedText = useMemo(() => ("place" in code && code.swappable ? swapPairs(text) : null), [code, text]);
+  const swappedText = "place" in code && code.swappable ? swapPairs(text) : null;
   const read = code;
+  const error = refusal?.way === way ? refusal.says : null;
+  const setError = (says: string | null) => setRefusal(says === null ? null : { way, says });
+
+  /* A failed pick keeps the list, so another plot can be picked; a failed new file clears it.
+   * Declared before useLookupIntake, which is handed it: the React Compiler will not compile a
+   * component that uses a function before its declaration (owner, 2026-12-13, plan 13 Q3). */
+  async function lookUp(place: PlaceSent, pick = false, signal?: AbortSignal) {
+    setError(null);
+    const { claim, latest } = ask();
+    /* A lone coordinate is a spot; the server answers it with a spot's answer. */
+    const spotAsked = !("geojson" in place) && !("radiusMetres" in place);
+    await run(async () => {
+      const sent = await send<PlotAnswer | PlotChoices | LookupAnswer>("/api/lookup", place, signal);
+      /* A newer lookup, or a way chosen since, has the page now: this answer changes nothing
+       * (review PR36 M6). */
+      if (!latest() || signal?.aborted) return;
+      const body = "answer" in sent ? sent.answer : null;
+      setError("error" in sent ? sent.error : null);
+      if (spotAsked || (body && "point" in body)) {
+        const found = body && "point" in body ? body : null;
+        /* A refused spot takes its pin off the map with its result (review PR19-1). */
+        setSpotAnswer(found);
+        setSpot(found?.point ?? null);
+        if (found) claim("spot");
+        return;
+      }
+      if (body || !pick) setChoices(body && "choices" in body ? body.choices : null);
+      setAnswer(body && !("choices" in body) ? { result: body, place, n: ++lookups.current } : null);
+      if (body) claim("plot");
+      /* A refusal takes the result away, so an expanded pane gives its room back (review T10R-2). */
+      else setExpanded(false, false);
+    });
+  }
+
   const intake = useLookupIntake({ text, radius: boxRadius, way }, code, (place, signal) => lookUp(place, false, signal));
   /* Under Draw the map still shows the file in the File box, as it did before the box moved, so
    * a person can paste a plot and then draw beside it. Under the other two ways the box's own
    * reading is already that (review PR36 L10). */
-  const fileRead = useMemo(() => (typed ? null : readPlace(texts.file)), [typed, texts.file]);
+  const fileRead = typed ? null : readPlace(texts.file);
   const onMap = fileRead ?? read;
-  const error = refusal?.way === way ? refusal.says : null;
-  const setError = (says: string | null) => setRefusal(says === null ? null : { way, says });
   /* A refusal belongs to the text it was about, so a change to the text takes it away. */
   function setText(value: string) {
     fileRevision.current++;
@@ -345,7 +381,9 @@ export function PlotLookup() {
   }
 
   /* Made once per answer, so the map zooms to the plot when it arrives and not on every redraw, and
-   * drawn only while this plot's result holds the pane (wrap-up, M1). */
+   * drawn only while this plot's result holds the pane (wrap-up, M1). Kept by hand though the React
+   * Compiler compiles this component: the map's zoom runs whenever this value changes, so it must
+   * change only with the answer, whatever a later compiler does (owner, 2026-12-13, plan 13 Q6). */
   const shown = owner === "plot" ? answer : null;
   const outlined = shown && shown.n !== clearedLookup ? shown : null;
   const looked = useMemo(
@@ -356,35 +394,6 @@ export function PlotLookup() {
     } : null),
     [outlined],
   );
-
-  /* A failed pick keeps the list, so another plot can be picked; a failed new file clears it. */
-  async function lookUp(place: PlaceSent, pick = false, signal?: AbortSignal) {
-    setError(null);
-    const { claim, latest } = ask();
-    /* A lone coordinate is a spot; the server answers it with a spot's answer. */
-    const spotAsked = !("geojson" in place) && !("radiusMetres" in place);
-    await run(async () => {
-      const sent = await send<PlotAnswer | PlotChoices | LookupAnswer>("/api/lookup", place, signal);
-      /* A newer lookup, or a way chosen since, has the page now: this answer changes nothing
-       * (review PR36 M6). */
-      if (!latest() || signal?.aborted) return;
-      const body = "answer" in sent ? sent.answer : null;
-      setError("error" in sent ? sent.error : null);
-      if (spotAsked || (body && "point" in body)) {
-        const found = body && "point" in body ? body : null;
-        /* A refused spot takes its pin off the map with its result (review PR19-1). */
-        setSpotAnswer(found);
-        setSpot(found?.point ?? null);
-        if (found) claim("spot");
-        return;
-      }
-      if (body || !pick) setChoices(body && "choices" in body ? body.choices : null);
-      setAnswer(body && !("choices" in body) ? { result: body, place, n: ++lookups.current } : null);
-      if (body) claim("plot");
-      /* A refusal takes the result away, so an expanded pane gives its room back (review T10R-2). */
-      else setExpanded(false, false);
-    });
-  }
 
   const toolbar = way === "draw" ? (
       <div data-draw-toolbar className={styles.drawStrip}>
@@ -438,7 +447,7 @@ export function PlotLookup() {
         data-intake={way}
         onSubmit={(event) => {
           event.preventDefault();
-          void import("@/components/PlotMap");
+          preloadMap();
           if (!fileError) void intake.submit();
         }}
         onDragOver={(event) => event.preventDefault()}

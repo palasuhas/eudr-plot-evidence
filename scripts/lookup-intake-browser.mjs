@@ -11,8 +11,10 @@
  *   - Run after `npm run build`: node --env-file=.env.local scripts/lookup-intake-browser.mjs
  *   - The AI and the maps are answered by fixtures, so nothing is paid for; sign-in is real, on the
  *     development database, with a throwaway account deleted at the end.
- *   - Checks: code-read coordinates (no AI, one map lookup, no AI line shown); a sentence shows the
- *     line saying Look up will send it to the AI, with nothing sent yet (review of PR #50, H1);
+ *   - Checks: code-read coordinates (no AI, one map lookup, no AI line shown); prose with no line
+ *     that can hold a coordinate shows no AI line and leaves Look up off (review PR68-4); a
+ *     sentence shows the line saying Look up will send it to the AI, with nothing sent yet (review
+ *     of PR #50, H1);
  *     cancelling sign-in sends nothing and keeps the text; signing in carries on once; confirming
  *     looks up; an edit during a reading drops its answer.
  *
@@ -80,6 +82,17 @@ try {
     await page.wait(has('section[data-answer]'), { timeout: 20000 })
     assert.equal(ai, 0)
     assert.equal(maps, 1)
+
+    /* Prose with no line that can hold a coordinate: the server would send the AI nothing, so there
+     * is no line about the AI, Look up stays off and the page says code could not read it (review
+     * PR68-4). The sentence below, with numbers, is the control that does show the line. */
+    await page.go(origin + '/lookup')
+    await page.run(fill("Hello, it's Maria from the farm\nCall me back"))
+    await page.wait(`document.querySelector('form[data-intake] [data-look-up]').disabled`)
+    assert.equal(await page.run(has('[data-ai-notice]')), false, 'no AI line when nothing would be sent')
+    // The plain sentence from read-place.ts's NOT_READ, not just any status line (review PR68G-5).
+    assert.ok(await page.run(`[...document.querySelectorAll('form[data-intake] [role=status]')].some((p) => p.textContent.startsWith('Deforest Lens could not read coordinates from this.'))`), 'the could-not-read sentence shows')
+    assert.equal(ai, 0)
 
     /* A sentence: the line says Look up will send it, and nothing is sent before Look up. */
     await page.go(origin + '/lookup')

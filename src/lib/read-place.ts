@@ -30,8 +30,8 @@
  *     Shared with the AI's reading (./ai.ts, job "locate"), so pairs found either way become a
  *     place by the same rules, and either reading can be swapped where both orders fit (review
  *     PR36 M3).
- *   LOCATE_TEXT_LIMIT
- *     The most text the automatic AI extraction fallback sends. Here because this file is safe in the browser and
+ *   LOCATE_TEXT_LIMIT, linesToSend
+ *     The most text the automatic AI extraction fallback sends, and the lines of it that are sent. Here because this file is safe in the browser and
  *     ./ai.ts is not; both the page and the server read this one number (review PR36 L3).
  *   TOKEN
  *     One coordinate: an optional compass word, a number, optional minutes and seconds under 60,
@@ -44,6 +44,59 @@ import { MAX_RADIUS_METRES, RADIUS_TOO_LARGE } from './geometry'
 
 /** The most text Look up sends to the AI, in characters; ./ai.ts refuses more. */
 export const LOCATE_TEXT_LIMIT = 6000
+
+/* Plan 13, task 3: the AI needs only the lines that can hold a coordinate, so a line is sent only
+ * if it holds a digit, a compass word or a coordinate word, and the rest, such as a name or an
+ * address on a line of its own, never leaves the server. Here, not in ./ai.ts, so the page knows
+ * before Look up whether anything would be sent (review PR68-4).
+ * A compass letter counts only standing alone (LONE_COMPASS), so "it's" or "John's" is not kept
+ * for its "s", nor "E-mail" or "N/A" for their letter (review P13-D2); on a line with no digit, nor
+ * an initial such as the "S." in "Maria S. Lopez" (review PR68-2), nor a lowercase letter that is
+ * not the whole line (PR68G-3). "long" counts only as a label, before a colon, so "a
+ * long drive" is not kept (review PR68-3); with a number beside it, the digit keeps the line.
+ * English words only, as the direction check in ./ai.ts's readLocated knows only those.
+ * Where lines are dropped between two kept ones, a line holding only GAP takes their place, so a
+ * number and a direction or a minus sign that were lines apart do not come to stand side by side
+ * for the AI (review P13-S1); code checks its answer against the whole text anyway (PR68-1). Every
+ * kind of line break counts, so a paste with old Mac or Unicode breaks is not sent as one line
+ * (P13-S2). */
+/** A compass letter standing alone, in either case: not inside a word, nor after a letter and an
+ *  apostrophe as in "it's", nor before a hyphen or a slash that leads into a word as in "E-Mail"
+ *  or "N/A". A minutes mark or a slash between two values still lets it stand: "9°54'S",
+ *  "9.91S/63.02W" (review PR68G-1, PR68G-2). One definition for the lines sent to the AI and for
+ *  ./ai.ts's check of its answer against the whole paste, so the check never reads a direction the
+ *  AI could not have named (review PR68F-1). Use with the i and u flags. */
+const lone = (letters: string) => String.raw`(?<!\p{L}['’]?)[${letters}](?!\p{L}|[\-‐/]\p{L})`
+export const LONE_COMPASS = lone('nsew')
+/* For the lines sent, a capital standing alone counts anywhere, but a lowercase letter only as the
+ * whole line, so the Portuguese "e" of "Boa Vista e Santa Rita" sends no name to the AI (owner,
+ * 2026-12-13, review PR68G-3). A lowercase direction inside a line with no digit is then not sent,
+ * and if it stands beside a number, the check reads it and refuses the answer: the safe way round. */
+const COORDINATE_LINE = [
+  /\d/,
+  new RegExp(String.raw`${lone('NSEW')}(?!\.)`, 'u'),
+  /^\s*[nsew]\s*$/,
+  /\b(?:north|south|east|west|lat|lon|latitude|longitude)\b/i,
+  /\blong\s*:/i,
+]
+const LINE_BREAK = /\r\n|[\n\r\u2028\u2029\u0085]/
+export const GAP = '…'
+/** The lines of a paste that can hold a coordinate, with GAP where lines were dropped between them;
+ *  empty when none can. */
+export function linesToSend(text: string): string {
+  const kept: string[] = []
+  let dropped = false
+  for (const line of text.split(LINE_BREAK)) {
+    if (!COORDINATE_LINE.some((pattern) => pattern.test(line))) {
+      dropped = true
+      continue
+    }
+    if (dropped && kept.length) kept.push(GAP)
+    kept.push(line)
+    dropped = false
+  }
+  return kept.join('\n')
+}
 
 /** The radius buttons' and arrow keys' step, in metres. */
 export const RADIUS_STEP = 10

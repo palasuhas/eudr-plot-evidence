@@ -94,6 +94,19 @@ export type BoundaryEditor = { finish: () => void; undo: () => void; clear: () =
 
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
+/** A pasted or chosen file as the map shows it: the parsed value, and its corners when every one is
+ *  on the map. A corner off the map (swapped longitude and latitude, say) makes MapLibre throw, so
+ *  such a file is not shown; the server's geometry door says what is wrong with it (review CR-1). */
+function previewOf(file: string): { parsed: unknown; corners: [number, number][] } {
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(file);
+  } catch {}
+  const corners = positions(parsed);
+  const onMap = corners.every(([x, y]) => Math.abs(x) <= 180 && Math.abs(y) <= 90);
+  return { parsed, corners: onMap ? corners : [] };
+}
+
 /** Every [longitude, latitude] pair anywhere in a GeoJSON value, for fitting the map to it. */
 function positions(value: unknown): [number, number][] {
   if (!Array.isArray(value)) {
@@ -745,17 +758,10 @@ export default function PlotMap({
   }, [actions, layerBox]);
 
   /* A pasted or chosen file shows on the map as it is typed, before anything is sent. */
-  const preview = useMemo(() => {
-    let parsed: unknown = null;
-    try {
-      parsed = JSON.parse(file);
-    } catch {}
-    const corners = positions(parsed);
-    /* A corner off the map (swapped longitude and latitude, say) makes MapLibre throw, so such a
-     * file is not shown; the server's geometry door says what is wrong with it (review CR-1). */
-    const onMap = corners.every(([x, y]) => Math.abs(x) <= 180 && Math.abs(y) <= 90);
-    return { parsed, corners: onMap ? corners : [] };
-  }, [file]);
+  /* Kept by hand though the React Compiler compiles this component: the effect below fits the map
+   * whenever this value changes, so it must change only with the file, whatever a later compiler
+   * does (owner, 2026-12-13, plan 13 Q6; review P13-D3). */
+  const preview = useMemo(() => previewOf(file), [file]);
   const fileShown = !file.trim() || preview.corners.length > 0;
 
   useEffect(() => {

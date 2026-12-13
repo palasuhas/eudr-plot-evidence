@@ -106,7 +106,9 @@ function Lines({ body }: { body: unknown }) {
   );
 }
 
-/* Memoised: the hidden print copies would otherwise all redraw each time one more row answers (review CR4-9). */
+/* Memoised by hand though the React Compiler compiles this file: the hidden print copies would
+ * otherwise all redraw each time one more row answers (review CR4-9), and this keeps that true
+ * whatever a later compiler does (owner, 2026-12-13, plan 13 Q6; review P13-D5). */
 const Full = memo(function Full({ plot, row }: { plot: unknown; row: Row & { state: "answered" } }) {
   const request = requestFor(plot) ?? {};
   return "point" in (row.body as object) ? (

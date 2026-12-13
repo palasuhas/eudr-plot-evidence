@@ -21,6 +21,25 @@ import styles from "./Settings.module.css";
 const WRONG_CURRENT = "Your current password did not match.";
 const OTHERWISE = "Could not change your password. Try again.";
 
+/* The request, outside the component: the React Compiler cannot yet compile a try block with a
+ * finally clause, and outside it the form is compiled too (owner, 2026-12-13, plan 13 Q3). Null
+ * when the password changed, otherwise the sentence to show. */
+async function sendChange(fields: FormData): Promise<string | null> {
+  try {
+    const response = await fetch("/api/auth/change-password", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ currentPassword: fields.get("current"), newPassword: fields.get("next"), revokeOtherSessions: true }),
+    });
+    if (response.ok) return null;
+    const answer = await response.json().catch(() => null);
+    return response.status === 429 ? SENTENCES.TOO_MANY
+      : answer?.code === "INVALID_PASSWORD" ? WRONG_CURRENT
+      : (SENTENCES[answer?.code] ?? OTHERWISE);
+  } catch {
+    return "Could not reach Deforest Lens. Try again.";
+  }
+}
+
 export function ChangePassword() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -32,25 +51,11 @@ export function ChangePassword() {
     const fields = new FormData(event.currentTarget);
     setBusy(true);
     setError("");
-    try {
-      const response = await fetch("/api/auth/change-password", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ currentPassword: fields.get("current"), newPassword: fields.get("next"), revokeOtherSessions: true }),
-      });
-      if (!response.ok) {
-        const answer = await response.json().catch(() => null);
-        setError(response.status === 429 ? SENTENCES.TOO_MANY
-          : answer?.code === "INVALID_PASSWORD" ? WRONG_CURRENT
-          : (SENTENCES[answer?.code] ?? OTHERWISE));
-        return;
-      }
-      setSaved(true);
-      setOpen(false);
-    } catch {
-      setError("Could not reach Deforest Lens. Try again.");
-    } finally {
-      setBusy(false);
-    }
+    const failure = await sendChange(fields);
+    setBusy(false);
+    if (failure !== null) return setError(failure);
+    setSaved(true);
+    setOpen(false);
   }
 
   return <div className="flex flex-col gap-3 text-13">

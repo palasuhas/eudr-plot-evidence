@@ -146,20 +146,15 @@ await withServer(
                 const bounds = await page.run(`(() => {
                   const pane = document.querySelector('[data-result-pane]')
                   const map = document.querySelector('.area-map:not([hidden])').getBoundingClientRect()
-                  const buttons = [...document.querySelectorAll('.area-strip [role="toolbar"] button')]
-                    .map(button => button.getBoundingClientRect()).filter(rect => rect.width)
-                  if (!pane?.offsetWidth || !buttons.length) throw new Error('expected the results and drawing tools together')
-                  const left = Math.min(...buttons.map(rect => rect.left)) - map.left
-                  const right = map.right - Math.max(...buttons.map(rect => rect.right))
-                  const strip = document.querySelector('.area-strip [role="toolbar"]').closest('.area-strip')
-                  const box = strip.getBoundingClientRect(), style = getComputedStyle(strip)
-                  const startGap = Math.min(...buttons.map(rect => rect.left)) - box.left - parseFloat(style.paddingLeft)
-                  return { left, right, startGap }
+                  const strip = document.querySelector('.area-map:not([hidden]) [data-draw-toolbar]')
+                  if (!pane?.offsetWidth || !strip?.offsetWidth) throw new Error('expected the results and drawing tools together')
+                  const box = strip.getBoundingClientRect()
+                  return { left: box.left - map.left, right: map.right - box.right, offset: (box.left + box.right - map.left - map.right) / 2 }
                 })()`)
                 assert.ok(Math.min(bounds.left, bounds.right) >= 0, `drawing tools exceed the map at ${splitWidth}px`)
-                // The tools start at their row's left edge, under the way switch (owner, 2026-11-23,
-                // review R42, replacing the right end of 2026-11-21).
-                assert.ok(Math.abs(bounds.startGap) <= 4, `drawing tools not at the start of their row at ${splitWidth}px: ${JSON.stringify(bounds)}`)
+                // Since plan 11 the tools float centred at the map's foot, beside a result as without one
+                // (plan 13, task 5, replacing the row-start place of review R42).
+                assert.ok(Math.abs(bounds.offset) <= 2, `drawing tools not centred in the map at ${splitWidth}px: ${JSON.stringify(bounds)}`)
               }
               await page.resize(width, height)
             }
