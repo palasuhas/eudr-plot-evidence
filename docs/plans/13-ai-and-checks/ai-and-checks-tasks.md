@@ -15,13 +15,13 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
-| 1 | Refuse cut-off answers | done, not merged into main (on `plan/ai-and-checks`) | The new sentence on screen |
-| 2 | Settings per model | done, not merged into main (on `plan/ai-and-checks`) | Gemma 4's thinking left at its default |
-| 3 | Send only the lines needed | done, not merged into main (on `plan/ai-and-checks`) | The filter against a real model |
-| 4 | Find the failing browser checks | done, not merged into main (on `plan/ai-and-checks`) | The 22 checks needing an account, database or paid AI |
-| 5 | Fix or retire each failing check | done, not merged into main (on `plan/ai-and-checks`) | The map on the live site; Q1, Q2 answered without you |
-| 6 | React Compiler on | done, not merged into main (on `plan/ai-and-checks`) | Sign-in and password change not tried by hand |
-| 7 | Review and deliver | reviews done and fixed on `plan/ai-and-checks`; [PR #68](https://github.com/palasuhas/eudr-plot-evidence/pull/68) open, not merged; the owner asked for a final review in a new session, then the merge | Sign-in and password change by hand |
+| 1 | Refuse cut-off answers | done, merged into main | The new sentence on screen |
+| 2 | Settings per model | done, merged into main | Gemma 4's thinking left at its default |
+| 3 | Send only the lines needed | done, merged into main | The filter against a real model |
+| 4 | Find the failing browser checks | done, merged into main | The 22 checks needing an account, database or paid AI |
+| 5 | Fix or retire each failing check | done, merged into main | The map on the live site; Q1, Q2 answered without you |
+| 6 | React Compiler on | done, merged into main | Sign-in and password change not tried by hand |
+| 7 | Review and deliver | done, merged into main ([PR #68](https://github.com/palasuhas/eudr-plot-evidence/pull/68), squashed after a final review on 2026-12-13) | Sign-in and password change by hand; the live site's headers |
 
 ## Progress notes
 
@@ -360,6 +360,43 @@ Critical or High.
   merged (owner, 2026-11-27: "don't merge until I return").
 - **Not verified.** The owner has answered none of the findings; each choice taken without them is in
   [ai-and-checks-questions.md](ai-and-checks-questions.md). The live site, its map and its headers.
+
+### Final review of PR #68 (2026-12-13)
+
+Run in a session of its own at the owner's word ("review the pr in a new session and then merge and
+deploy"), on the whole pull request: a diff review, `/code-review`, the Next.js data-security scan
+and the Vercel deployment scan, ids `PR68-`. Nothing was Critical or High; the Vercel scan found
+nothing. The owner answered the four decisions in the question panel; every fix is on
+`plan/ai-and-checks` before the merge, and the fixes had two fresh reads of their own (ids `PR68F-`,
+`PR68G-`).
+
+| Finding | What was wrong | What happened |
+| --- | --- | --- |
+| A dropped direction let an answer in the other hemisphere through (PR68-1) | `readLocated` read only the lines sent, so a lone lowercase "s" on its own line was gone before the check | Fixed, owner's choice: the answer is checked against the whole paste; a check shows the refusal beside the same answer kept |
+| A name with an initial was sent (PR68-2) | The "S" of "Maria S. Lopez" counted as a compass letter | Fixed, owner's choice: a capital before a full stop keeps no line |
+| "long" sent ordinary sentences (PR68-3) | "a long drive" counted as a coordinate word | Fixed, owner's choice: "long" counts only before a colon |
+| The page announced an AI request that is never sent (PR68-4, earlier P13-D6, Q5) | With no line that can hold a coordinate, the notice and sign-in still showed | Fixed, owner's choice: the page runs the same line test (`linesToSend`, now in `read-place.ts`) and shows "could not read" |
+| An answer stopped by a filter or an error was shown (PR68-5) | Only `length` was treated as unfinished | Fixed: `content_filter` and `error` are a failure for every job and the shipment chat, each beside the same answer shown |
+| The motion check dropped a step without a reason (PR68-6) | The chat's button rising back went from `panes-motion-browser` | Fixed: the header says plan 12 removed that button |
+| The memo guard missed `useMemo<Type>(` (PR68-7) | Its pattern needed a bracket right after the name | Fixed |
+| The motion check started its server before the database guard (PR68-8) | The stand-in sign-in secret came after the server started | Fixed: the guard runs first, as in the sibling checks |
+| Checking the whole paste read "E-Mail" or "N/A" as a direction (PR68F-1, PR68F-2: a fresh read of the fixes) | After PR68-1, a line after a number starting "E-Mail:" counted as "E", which the AI was never sent, so a good answer was refused | Fixed: one definition of a lone compass letter, `LONE_COMPASS` in `read-place.ts`, for the line filter and the check; a lone lowercase letter is now sent as well as read |
+| The page change had no browser check (PR68F-3) | Nothing showed the plain message for prose with no coordinate line | Fixed: `lookup-intake-browser` checks it, beside the sentence that shows the AI line |
+| "Long" alone on a line is dropped (PR68F-4) | A "Long" label on its own line above its number is not sent | Left: the owner chose "only before a colon or a number"; the person confirms and can Swap |
+| The memo guard missed nested type arguments (PR68F-5) | `useMemo<Map<K, V>>(` was not counted | Fixed |
+| The shared definition stopped reading "9°54'S" and "9.91S/63.02W" (PR68G-1, PR68G-2: a second read) | It refused a letter after any apostrophe and before any slash, so a correct answer was refused | Fixed: only an apostrophe after a letter ("it's") and a hyphen or slash before a letter ("E-Mail", "N/A") stop it; a check for each, beside the answer that leaves the direction out refused |
+| A Portuguese "e" sent name lines (PR68G-3) | Counting a lone lowercase letter sent "Boa Vista e Santa Rita" | Fixed, owner's choice: a lowercase letter keeps its line only as the whole line |
+| A line of only "S." under a number can never succeed (PR68G-4) | The AI is not sent it, the check reads it | Left: the safe way round, from the owner's PR68-2 choice |
+| The new browser case accepted any status line (PR68G-5) | It did not look for the "could not read" sentence | Fixed |
+
+- **Checked, no action:** the headers in `next.config.ts` are unchanged; the compiler package is
+  pinned, a dev dependency, from the npm registry with a matching hash; no secret is in the diff;
+  the map relay admits only the two planet names; the reworked components behave the same; the
+  `.finally` workaround written twice is two lines and stays.
+- **Checks after the fixes:** `npm test` (367 of 367, on a fresh build), lint, the type check,
+  the build, and `lookup-intake-browser` with its new case.
+- **Not verified:** the line filter and the answer check against a real model (recorded answers
+  only); any paid AI call; sign-in and the password change by hand.
 
 ## Tasks
 

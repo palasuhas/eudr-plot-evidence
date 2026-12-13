@@ -648,6 +648,9 @@ main.workspace[data-start] {
 }
 .steps button:hover { background: var(--color-hover); color: var(--color-ink); }
 .steps button:active { background: var(--color-overlay); }
+/* Under a finger each step is the app's glyph square, 32 pixels: a full 36 would cover the box's
+ * own edge, since the steps sit inside it (plan 13, task 5; touch-size-browser.mjs). */
+@media (pointer: coarse) { .steps button { width: var(--control-standard); height: var(--control-standard); } }
 
 /* Keep input groups compact even when the map gains spare space. */
 .workspace form.intake { flex-wrap: wrap; }
@@ -691,6 +694,11 @@ main.workspace[data-start] {
  * 1024 the note keeps Undo and Clear's height here (owner, 2026-11-21; restored 2026-11-23). */
 @media (width < 1024px) {
   .workspace .map .drawStrip [role=toolbar] button:not([aria-pressed]) { height: var(--choice); }
+}
+/* Under a finger, Undo, Clear and How to draw are the convention's 36 square, as Outline and Circle
+ * are, rather than a choice plus the two pixels a mouse gets (plan 13, task 5; shell-browser.mjs). */
+@media (pointer: coarse) {
+  .workspace .map .drawStrip .drawActions button { width: var(--choice); height: var(--choice); }
 }
 .workspace .map .drawStrip .eraseTool:not(:disabled) { color: var(--color-error); }
 .workspace:has([data-draw-toolbar]) .statusSpace { min-height: 0; }

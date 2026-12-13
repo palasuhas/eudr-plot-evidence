@@ -50,6 +50,40 @@ export const SENTENCES: Record<string, string> = {
 };
 const OTHERWISE = "That did not work. Try again in a moment.";
 
+/* The request, outside the component: the React Compiler cannot yet compile a choice inside a try
+ * block, and outside it the form is compiled too (owner, 2026-12-13, plan 13 Q3). Null when the
+ * server accepted it, otherwise the sentence to show. */
+async function sendAccount(mode: "sign-in" | "sign-up", body: Record<string, string>): Promise<string | null> {
+  try {
+    const response = await fetch(`/api/auth/${mode}/email`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (response.ok) return null;
+    const answer = await response.json().catch(() => ({}));
+    return response.status === 429 ? SENTENCES.TOO_MANY : (SENTENCES[answer.code] ?? OTHERWISE);
+  } catch {
+    return OTHERWISE;
+  }
+}
+
+/* Where a person goes once signed in. Outside the component for the same reason as sendAccount;
+ * the form still catches a throw from it, as it did when this sat inside its try (review P13-R1). */
+function goOn(element: HTMLFormElement, intercepted: boolean, then: string, router: ReturnType<typeof useRouter>) {
+  if (!element.isConnected || !element.closest("dialog:modal")) {
+    router.refresh();
+  } else if (intercepted) {
+    window.dispatchEvent(new Event(AUTHENTICATED));
+    // Refresh the restored workspace after Back activates its history entry.
+    window.addEventListener("popstate", () => router.refresh(), { once: true });
+    router.back();
+  } else {
+    router.replace(then);
+    router.refresh();
+  }
+}
+
 /* then: a path ../lib/sign-in-path.ts's ownPath already checked on the server (review PR12-N2). */
 export function AccountForm({ mode, then = "/lookup", intercepted }: { mode: "sign-in" | "sign-up"; then?: string; intercepted: boolean }) {
   const [error, setError] = useState<string | null>(null);
@@ -63,31 +97,14 @@ export function AccountForm({ mode, then = "/lookup", intercepted }: { mode: "si
     const body = { email: String(form.get("email")), password: String(form.get("password")), ...(mode === "sign-up" ? { name: "" } : {}) };
     setBusy(true);
     setError(null);
-    try {
-      const response = await fetch(`/api/auth/${mode}/email`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (response.ok) {
-        if (!element.isConnected || !element.closest("dialog:modal")) {
-          router.refresh();
-        } else if (intercepted) {
-          window.dispatchEvent(new Event(AUTHENTICATED));
-          // Refresh the restored workspace after Back activates its history entry.
-          window.addEventListener("popstate", () => router.refresh(), { once: true });
-          router.back();
-        } else {
-          router.replace(then);
-          router.refresh();
-        }
+    const failure = await sendAccount(mode, body);
+    if (failure === null) {
+      try {
+        goOn(element, intercepted, then, router);
         return;
-      }
-      const answer = await response.json().catch(() => ({}));
-      setError(response.status === 429 ? SENTENCES.TOO_MANY : (SENTENCES[answer.code] ?? OTHERWISE));
-    } catch {
-      setError(OTHERWISE);
+      } catch {}
     }
+    setError(failure ?? OTHERWISE);
     setBusy(false);
   }
 

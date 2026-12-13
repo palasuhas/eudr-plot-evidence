@@ -21,7 +21,9 @@
  *   ALLOWED
  *     One pattern per kind of file, matched against the whole decoded path. No pattern admits a
  *     `..` or a second host. The planet's dated folder changes weekly, so its tile index is cached
- *     for an hour and the tiles under it, which never change, for a month.
+ *     for an hour and the tiles under it, which never change, for a month. OpenFreeMap's style names
+ *     the planet `planet` or, at times, `backup_planet`; both are let through, since refusing one
+ *     leaves the map with no streets, no place names and an empty credit (plan 13, task 4).
  *   rewrite
  *     To a path, not an address: the page adds its own origin in MapLibre's `transformRequest`, so
  *     a page served under any host asks that host, and the page's connect-src stays 'self'. The
@@ -47,8 +49,8 @@ const MONTH = 'public, max-age=86400, s-maxage=2592000'
 
 const ALLOWED: { pattern: RegExp; type: string; cache: string; rewrite?: true }[] = [
   { pattern: /^styles\/liberty$/, type: 'application/json', cache: HOUR, rewrite: true },
-  { pattern: /^planet$/, type: 'application/json', cache: HOUR, rewrite: true },
-  { pattern: /^planet\/\d{8}_\d{6}_pt\/\d{1,2}\/\d{1,5}\/\d{1,5}\.pbf$/, type: 'application/x-protobuf', cache: MONTH },
+  { pattern: /^(?:backup_)?planet$/, type: 'application/json', cache: HOUR, rewrite: true },
+  { pattern: /^(?:backup_)?planet\/\d{8}_\d{6}_pt\/\d{1,2}\/\d{1,5}\/\d{1,5}\.pbf$/, type: 'application/x-protobuf', cache: MONTH },
   { pattern: /^natural_earth\/ne2sr\/\d{1,2}\/\d{1,5}\/\d{1,5}\.png$/, type: 'image/png', cache: MONTH },
   { pattern: /^sprites\/ofm_f384\/ofm(@2x)?\.json$/, type: 'application/json', cache: MONTH },
   { pattern: /^sprites\/ofm_f384\/ofm(@2x)?\.png$/, type: 'image/png', cache: MONTH },

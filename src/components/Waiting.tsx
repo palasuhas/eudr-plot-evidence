@@ -38,7 +38,7 @@
  *
  * → ../lib/waiting.ts, ../../scripts/waiting.test.mjs
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { phaseAt } from "@/lib/waiting";
 import { RING } from "./ui";
 
@@ -59,19 +59,21 @@ export function useReveal<T extends HTMLElement>(arrived: unknown) {
 export function useWaiting() {
   const [since, setSince] = useState<number | null>(null);
   const turn = useRef(0);
-  const run = useCallback(async <T,>(work: () => Promise<T>): Promise<T> => {
+  /* .finally, not try/finally: the React Compiler cannot yet compile a try block with no catch
+   * clause, and it keeps run and retire the same functions between renders (owner, 2026-12-13,
+   * plan 13 Q3). The executor turns work that throws at once into a rejection, so the wait ends
+   * either way. */
+  const run = <T,>(work: () => Promise<T>): Promise<T> => {
     const mine = ++turn.current;
     setSince(Date.now());
-    try {
-      return await work();
-    } finally {
+    return new Promise<T>((resolve) => resolve(work())).finally(() => {
       if (mine === turn.current) setSince(null);
-    }
-  }, []);
-  const retire = useCallback(() => {
+    });
+  };
+  const retire = () => {
     turn.current++;
     setSince(null);
-  }, []);
+  };
   return { since, run, retire };
 }
 

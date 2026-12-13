@@ -45,32 +45,23 @@ await withServer(
           await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
           await page.wait('document.querySelector("main:not([data-start]) [data-plot-map] canvas")', { timeout: 30_000 })
           const tops = { draw: await page.run(`Math.round(document.querySelector('.area-map').getBoundingClientRect().top)`) }
+          // Since plan 11 the drawing tools float inside the map, centred at its foot, at every width
+          // (plan 13, task 5: this check still looked for them in the row above the map).
           const layout = await page.run(`(() => {
             const map = document.querySelector('.area-map:not([hidden])').getBoundingClientRect()
-            const tools = [...document.querySelectorAll('.area-strip [role="toolbar"] button')]
-              .map(button => button.getBoundingClientRect()).filter(rect => rect.width)
-            const left = Math.min(...tools.map(rect => rect.left))
-            const right = Math.max(...tools.map(rect => rect.right))
+            const tools = document.querySelector('.area-map:not([hidden]) [data-draw-toolbar]').getBoundingClientRect()
             const method = document.querySelector('fieldset.area-ways > div').getBoundingClientRect()
             return {
-              offset: (left + right - map.left - map.right) / 2,
-              inset: method.left - map.left, stripOffset: (() => {
-                const strip = document.querySelector('.area-strip [role="toolbar"]').closest('.area-strip')
-                const box = strip.getBoundingClientRect(), style = getComputedStyle(strip)
-                return (left + right - box.left - parseFloat(style.paddingLeft) - box.right + parseFloat(style.paddingRight)) / 2
-              })(),
+              offset: (tools.left + tools.right - map.left - map.right) / 2,
+              inside: tools.left >= map.left && tools.right <= map.right && tools.bottom <= map.bottom,
+              inset: method.left - map.left,
               footer: getComputedStyle(document.querySelector('[data-app-footer]')).backgroundColor,
               canvas: getComputedStyle(document.querySelector('[data-pane]')).backgroundColor,
             }
           })()`)
-          if (width >= 1024) {
-            // The switch of ways keeps the map's left edge; the tools stay centred in the room beside it,
-            // as PR #32 centred them (owner, 2026-11-20, review R33-W6).
-            assert.ok(Math.abs(layout.inset) <= 2, 'the desktop lookup method shares the map’s left edge')
-            assert.ok(Math.abs(layout.stripOffset) <= 2, `drawing tools off centre by ${layout.stripOffset}px at ${width}px`)
-          } else {
-            assert.ok(Math.abs(layout.offset) <= 2, `drawing tools off centre by ${layout.offset}px at ${width}px`)
-          }
+          // The switch of ways keeps the map's left edge on a desktop (owner, 2026-11-20, review R33-W6).
+          if (width >= 1024) assert.ok(Math.abs(layout.inset) <= 2, 'the desktop lookup method shares the map’s left edge')
+          assert.ok(layout.inside && Math.abs(layout.offset) <= 2, `drawing tools not centred inside the map at ${width}px: ${JSON.stringify(layout)}`)
           assert.equal(layout.footer, layout.canvas, 'privacy footer shares the workspace background')
           console.log(`ok   at ${width}: the map starts at ${JSON.stringify(tops)} pixels`)
           if (width === 1440) assert.ok(tops.draw <= BUDGET, `the map starts at ${tops.draw}, past the budget of ${BUDGET}`)

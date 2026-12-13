@@ -124,15 +124,32 @@ await withServer(async base => withChrome(async page => {
   await page.wait(ready, { timeout: 10_000 })
   console.log('Returning to cached forest tiles clears the loading indicator.')
   await page.resize(880, 780)
+  // Since plan 11 the layer's box folds behind its tree button a few seconds after it opens; the
+  // button opens it again, and its tick box is then clickable beside the compact results (plan 13,
+  // task 5).
+  await page.run(`(() => {
+    const button = document.querySelector('[data-layer-toggle]'), r = button.getBoundingClientRect()
+    if (document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('[data-layer-toggle]') !== button) throw new Error('the layer button is covered')
+    if (!document.querySelector('[data-layer-panel]').matches(':popover-open')) button.click()
+  })()`)
+  await page.wait("document.querySelector('[data-layer-panel]').matches(':popover-open')")
   assert.equal(await canToggle(), true, 'the control remains clickable beside the compact results')
   await toggle()
   await page.cdp('Network.setBlockedURLs', { urls: ['*/api/basemap/forest-2020/*'] })
   await toggle()
-  await page.wait("document.querySelector('[data-forest-baseline=unavailable] button')", { timeout: 20_000 })
+  // The box's first button is its tree button since plan 11, so Retry is found by its word (plan 13, task 5).
+  const RETRY = "[...document.querySelectorAll('[data-forest-baseline=unavailable] [data-layer-panel] button')].find(b => b.textContent.trim() === 'Retry')"
+  await page.wait(RETRY, { timeout: 20_000 })
   assert.ok(await page.run("!!document.querySelector('[data-area-tag]')"))
   await page.cdp('Network.setBlockedURLs', { urls: [] })
-  await page.run("document.querySelector('[data-forest-baseline=unavailable] button').click()")
-  await page.wait(ready, { timeout: 40_000 })
+  await page.run(`window.__retriedAt = performance.now(); ${RETRY}.click()`)
+  await page.wait(ready, { timeout: 40_000 }).catch(async error => {
+    console.error(await page.run(`({ state: document.querySelector('[data-forest-baseline]')?.dataset.forestBaseline,
+      panel: document.querySelector('[data-layer-panel]')?.innerText,
+      afterRetry: performance.getEntriesByType('resource').filter(r => r.name.includes('/forest-2020/') && r.startTime > window.__retriedAt).map(r => [r.name.split('/forest-2020/')[1], r.responseStatus]),
+      scriptErrors: window.__errors })`))
+    throw error
+  })
   assert.deepEqual(await page.run('window.__errors'), [])
   console.log('Baseline failure, preserved plot and successful retry verified.')
 }, { port: 9739, width: 1440, height: 900 }), { port: 3739 })
