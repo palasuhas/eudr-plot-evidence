@@ -367,7 +367,8 @@ Run in a session of its own at the owner's word ("review the pr in a new session
 deploy"), on the whole pull request: a diff review, `/code-review`, the Next.js data-security scan
 and the Vercel deployment scan, ids `PR68-`. Nothing was Critical or High; the Vercel scan found
 nothing. The owner answered the four decisions in the question panel; every fix is on
-`plan/ai-and-checks` before the merge, and the fixes had a fresh read of their own (ids `PR68F-`).
+`plan/ai-and-checks` before the merge, and the fixes had two fresh reads of their own (ids `PR68F-`,
+`PR68G-`).
 
 | Finding | What was wrong | What happened |
 | --- | --- | --- |
@@ -383,12 +384,16 @@ nothing. The owner answered the four decisions in the question panel; every fix 
 | The page change had no browser check (PR68F-3) | Nothing showed the plain message for prose with no coordinate line | Fixed: `lookup-intake-browser` checks it, beside the sentence that shows the AI line |
 | "Long" alone on a line is dropped (PR68F-4) | A "Long" label on its own line above its number is not sent | Left: the owner chose "only before a colon or a number"; the person confirms and can Swap |
 | The memo guard missed nested type arguments (PR68F-5) | `useMemo<Map<K, V>>(` was not counted | Fixed |
+| The shared definition stopped reading "9°54'S" and "9.91S/63.02W" (PR68G-1, PR68G-2: a second read) | It refused a letter after any apostrophe and before any slash, so a correct answer was refused | Fixed: only an apostrophe after a letter ("it's") and a hyphen or slash before a letter ("E-Mail", "N/A") stop it; a check for each, beside the answer that leaves the direction out refused |
+| A Portuguese "e" sent name lines (PR68G-3) | Counting a lone lowercase letter sent "Boa Vista e Santa Rita" | Fixed, owner's choice: a lowercase letter keeps its line only as the whole line |
+| A line of only "S." under a number can never succeed (PR68G-4) | The AI is not sent it, the check reads it | Left: the safe way round, from the owner's PR68-2 choice |
+| The new browser case accepted any status line (PR68G-5) | It did not look for the "could not read" sentence | Fixed |
 
 - **Checked, no action:** the headers in `next.config.ts` are unchanged; the compiler package is
   pinned, a dev dependency, from the npm registry with a matching hash; no secret is in the diff;
   the map relay admits only the two planet names; the reworked components behave the same; the
   `.finally` workaround written twice is two lines and stays.
-- **Checks after the fixes:** `npm test` (366 of 366, on a fresh build), lint, the type check,
+- **Checks after the fixes:** `npm test` (367 of 367, on a fresh build), lint, the type check,
   the build, and `lookup-intake-browser` with its new case.
 - **Not verified:** the line filter and the answer check against a real model (recorded answers
   only); any paid AI call; sign-in and the password change by hand.
