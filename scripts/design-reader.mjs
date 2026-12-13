@@ -159,7 +159,7 @@ export function readDesign(root, { built = null } = {}) {
       for (const t of body.matchAll(/\S+/g)) {
         const tok = t[0].replace(/^!|!$/g, "");
         if (!/^[a-z@\[-]/.test(tok) || tok.length > 80) continue;
-        const util = splitVariants(tok).pop().replace(/^-/, "-");
+        const util = splitVariants(tok).pop();
         const where = `${f.path}:${lineOf(m.index + 1 + t.index)}`;
         let cat = null, value = null, status = "on", px = null;
         let mm;
@@ -214,6 +214,7 @@ export const EXCEPTIONS = [
   ["src/components/PlotChat.tsx", "text", "text-[.75em]", 1, "the chat's source number, set relative to the text it follows (DS-Q1)"],
   ["src/app/globals.css", "space", "-5px", 1, "the map zoom bar's knob centred on its line, half their widths' difference: a position, not a gap (owner, 2026-12-14, task 5)"],
   ["src/app/globals.css", "space", "6.5rem", 1, "the phone's top bar keeps room on its right for the floating theme switch: a place, not a gap (owner, 2026-12-14, task 10)"],
+  ["src/app/page.tsx", "space", "pr-[6.5rem]", 1, "the landing header keeps the same room for the switch, which under a finger is 90 wide (task 10's review, by the owner's ruling for the phone bar)"],
   ["src/app/globals.css", "space", "5.5rem", 1, "a page pane's title keeps room each side for the floating theme switch: a place, not a gap (owner, 2026-12-14, task 10)"],
 ];
 /** Whether one find is one of the named exceptions above. */

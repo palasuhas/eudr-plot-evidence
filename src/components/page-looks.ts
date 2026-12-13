@@ -44,8 +44,6 @@ export const READING_PAGE = "[&>:not(header)]:max-w-[76ch]";
 /** A section's title on a reading page, kept in view when its link in the contents is followed. */
 export const SUBHEAD = "mb-4 scroll-mt-4";
 
-export const SECTION = "mt-10";
-
 export const NOTICE = "max-w-[65ch] py-2 wrap-anywhere text-body";
 
 /** The notice with an icon before its sentence. */
@@ -59,5 +57,3 @@ export const ILLUSTRATION =
 export const CAPTION =
   "absolute bottom-1.5 left-1.5 rounded-tip bg-surface px-1.5 py-0.5 text-12 leading-[1.45] text-ink";
 
-/** An icon in a square, level with its item's first line by the caller's height. */
-export const SYMBOL = "inline-grid shrink-0 place-items-center text-body";

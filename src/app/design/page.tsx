@@ -115,7 +115,7 @@ export default function DesignReference() {
         ))}
       </Section>
 
-      <Section id="gaps" note="Twelve steps, for gaps, padding and margins alike: in a class, step 4 is gap-4, p-4 or m-4, 16 pixels. 2 and 6 only inside small controls. Three named exceptions are places, not gaps: the zoom knob's 5-pixel shift, and the room kept for the floating theme switch on the phone's top bar and beside a pane's title. Beside a phone's notch or home bar, a padding takes the larger of its step and the safe area.">
+      <Section id="gaps" note="Twelve steps, for gaps, padding and margins alike: in a class, step 4 is gap-4, p-4 or m-4, 16 pixels. 2 and 6 only inside small controls. The named exceptions are places, not gaps: the zoom knob's 5-pixel shift, and the room kept for the floating theme switch on the phone's top bar, the landing header and beside a pane's title. Beside a phone's notch or home bar, a padding takes the larger of its step and the safe area.">
         {GAPS.map((g) => (
           <Row key={g.px} name={`${g.px} px · step ${g.name}`} use={g.use}>
             <Measure read="column-gap">

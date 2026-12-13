@@ -52,9 +52,11 @@ export const metadata = {
 const FRAME = "mx-auto w-[min(91%,90rem)] max-[25rem]:w-[calc(100%-2rem)]";
 const BAR = "sticky top-0 z-10 border-b border-line bg-rail text-ink! [@media(max-height:30rem)]:static";
 const LOGO = "inline-flex items-center";
-/* The header leaves room on the right for the theme switch the root layout pins there. */
+/* The header leaves room on the right for the theme switch the root layout pins there: 104
+ * pixels, a named exception to the gaps, since under a finger the switch shows all three knobs and
+ * is 90 wide (plan 14, task 10). */
 const BAR_INNER =
-  `${FRAME} flex min-h-[4.75rem] items-center justify-between pr-16 max-md:flex-col max-md:items-start max-md:pt-2 max-md:pr-0 ` +
+  `${FRAME} flex min-h-[4.75rem] items-center justify-between pr-[6.5rem] max-md:flex-col max-md:items-start max-md:pt-2 max-md:pr-0 ` +
   "[&_.brand-signature]:h-[clamp(1.75rem,2.65vw,2.65rem)]! [&_.brand-signature]:w-[clamp(10rem,15vw,15rem)]!";
 const BAR_NAV =
   "flex items-center gap-6 text-15 font-semibold [&_a:hover]:underline max-md:flex-wrap max-md:gap-5 max-md:[&_a]:flex max-md:[&_a]:min-h-10 max-md:[&_a]:items-center " +

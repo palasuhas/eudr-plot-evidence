@@ -76,7 +76,7 @@ await withServer(
         assert.deepEqual(corners.slice(0, 4), ['6px', '8px', '12px', '16px'], 'the named corners')
         assert.deepEqual(gaps, GAPS.map((g) => `${g}px`), 'the gaps')
         assert.deepEqual(weights, WEIGHT_SCALE.map(String), 'the weights')
-        assert.ok(shadows.length === 2 && shadows.every((s) => s !== 'none'), `both shadows draw in light mode: ${shadows}`)
+        assert.ok(shadows.length === 3 && shadows.every((s) => s !== 'none'), `all three shadows draw in light mode: ${shadows}`)
         assert.ok(colours.length > 30 && colours.every((c) => /^#[0-9a-f]{6}/.test(c)), `a colour did not print a value: ${colours}`)
         console.log(`ok   preview: /design answers 200; ${text.length} text sizes, ${corners.length} corners, ${gaps.length} gaps, ${weights.length} weights, ${colours.length} colours, ${shadows.length} shadows read as the scale says`)
 
