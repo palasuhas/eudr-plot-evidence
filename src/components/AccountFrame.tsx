@@ -11,9 +11,9 @@
  *   An intercepted route has a page underneath it in history. A direct visit closes to the lookup.
  *   The window is sized to the screen and scrolls inside itself on a short one; the satellite
  *   picture keeps its left column as the window narrows. The `[&_…]` classes on the form's column
- *   reach into the form each page passes in: its gap, and its submit button, sized to its words at
- *   the form's end as every form's main button is. Its fields keep the card's own colour, as every
- *   field does (owner, 2026-12-13: no field punched into its card, no button wider than it needs).
+ *   reach into the form each page passes in: its gap, and its submit button, which spans the form
+ *   (owner, 2026-12-13: the one wide button kept). Its fields keep the card's own colour, as every
+ *   field does (owner, 2026-12-13: no field punched into its card).
  */
 
 /* The window's two widths, each kept 1rem inside the screen's edges. */
@@ -79,7 +79,7 @@ export function AccountFrame({ children, title, intercepted, compact = false }: 
         {children}
       </> : <div className="grid grid-cols-[minmax(0,.72fr)_minmax(0,1fr)] max-[52rem]:grid-cols-[clamp(3.25rem,calc(50vw-7.5rem),21.5rem)_minmax(0,1fr)]">
         <div className="bg-[url(/sources/sentinel2.jpg)] bg-cover bg-position-[54%_center]" aria-hidden="true" />
-        <div className="flex min-w-0 flex-col gap-3 p-4 sm:p-6 lg:p-8 xl:p-10 [&_button[type=submit]]:self-end [&_form]:gap-4 [&>p]:text-13 [&>p]:leading-[1.55]">
+        <div className="flex min-w-0 flex-col gap-3 p-4 sm:p-6 lg:p-8 xl:p-10 [&_button[type=submit]]:self-stretch [&_form]:gap-4 [&>p]:text-13 [&>p]:leading-[1.55]">
           <div className="flex items-center justify-between gap-4 max-[52rem]:gap-1">
             <span aria-hidden="true" className="brand-signature max-[52rem]:min-w-0 max-[52rem]:max-w-full" />
             <GlyphButton name="Close" icon={<CloseIcon />} onClick={dismiss} />
