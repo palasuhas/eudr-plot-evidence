@@ -69,7 +69,7 @@ import { CHAT_NOTES, type ChatNote } from './plot-chat'
 import { asSignedInUser, sameOrigin } from './auth'
 import { EU_FILE_RULES, EU_PROPERTIES, type EuRuleCode } from './eu-file-rules'
 import { readBody } from './geometry'
-import { LOCATE_TEXT_LIMIT, linesToSend } from './read-place'
+import { LOCATE_TEXT_LIMIT, LONE_COMPASS, linesToSend } from './read-place'
 import { GFC2020_SOURCE } from './sources/gfc2020'
 import { HANSEN_SOURCE } from './sources/hansen'
 import { toNumber, type ColumnDescription, type Kind } from './spreadsheet'
@@ -295,9 +295,11 @@ function places(n: string, text: string): [number, number][] {
  * marks of its minutes and seconds ("9.91 S", "9° 54' S", "36 sec south"), as N, S, E or W; null
  * where none is. English letters and words only, since code can check only words it knows
  * (owner, 2026-11-21, review PR36 M1). */
-const COMPASS = 'north|south|east|west|[nsew]'
-const BEFORE = new RegExp(`(?:^|[^a-z])(${COMPASS})$`, 'i')
-const AFTER = new RegExp(String.raw`[\s°'"′″’”]*(?:(?:deg(?:rees?)?|min(?:utes?)?|sec(?:onds?)?)\.?[\s°'"′″’”]*)?(${COMPASS})(?![a-z])`, 'iy')
+/* A single letter counts only as read-place.ts's LONE_COMPASS, the line filter's own definition, so
+ * the check reads no direction in "E-Mail" or "N/A" on the next line (review PR68F-1). */
+const COMPASS = `north|south|east|west|${LONE_COMPASS}`
+const BEFORE = new RegExp(`(?:^|[^a-z])(${COMPASS})$`, 'iu')
+const AFTER = new RegExp(String.raw`[\s°'"′″’”]*(?:(?:deg(?:rees?)?|min(?:utes?)?|sec(?:onds?)?)\.?[\s°'"′″’”]*)?(${COMPASS})(?![a-z])`, 'iyu')
 function directionBefore(text: string, at: number): string | null {
   let i = at
   while (i > 0 && /[\s:]/.test(text[i - 1])) i--

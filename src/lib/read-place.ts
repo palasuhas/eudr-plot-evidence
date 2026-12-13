@@ -49,9 +49,9 @@ export const LOCATE_TEXT_LIMIT = 6000
  * if it holds a digit, a compass word or a coordinate word, and the rest, such as a name or an
  * address on a line of its own, never leaves the server. Here, not in ./ai.ts, so the page knows
  * before Look up whether anything would be sent (review PR68-4).
- * A compass letter counts only as a capital standing alone, so "it's" or "John's" is not kept for
- * its "s", nor "E-mail" or "N/A" for their capital (review P13-D2), nor an initial such as the
- * "S." in "Maria S. Lopez" (review PR68-2). "long" counts only as a label, before a colon, so "a
+ * A compass letter counts only standing alone (LONE_COMPASS), so "it's" or "John's" is not kept
+ * for its "s", nor "E-mail" or "N/A" for their letter (review P13-D2); on a line with no digit, nor
+ * an initial such as the "S." in "Maria S. Lopez" (review PR68-2). "long" counts only as a label, before a colon, so "a
  * long drive" is not kept (review PR68-3); with a number beside it, the digit keeps the line.
  * English words only, as the direction check in ./ai.ts's readLocated knows only those.
  * Where lines are dropped between two kept ones, a line holding only GAP takes their place, so a
@@ -59,9 +59,14 @@ export const LOCATE_TEXT_LIMIT = 6000
  * for the AI (review P13-S1); code checks its answer against the whole text anyway (PR68-1). Every
  * kind of line break counts, so a paste with old Mac or Unicode breaks is not sent as one line
  * (P13-S2). */
+/** A compass letter standing alone, in either case: not inside a word or after an apostrophe, and
+ *  not before a hyphen or a slash. One definition for the lines sent to the AI and for ./ai.ts's
+ *  check of its answer against the whole paste, so the check never reads a direction in "E-Mail"
+ *  or "N/A" that the AI could not have named (review PR68F-1). Use with the i and u flags. */
+export const LONE_COMPASS = String.raw`(?<![\p{L}'’])[nsew](?![\p{L}\-‐/])`
 const COORDINATE_LINE = [
   /\d/,
-  /(?<![\p{L}'’])[NSEW](?![\p{L}\-‐/.])/u,
+  new RegExp(String.raw`${LONE_COMPASS}(?!\.)`, 'iu'),
   /\b(?:north|south|east|west|lat|lon|latitude|longitude)\b/i,
   /\blong\s*:/i,
 ]

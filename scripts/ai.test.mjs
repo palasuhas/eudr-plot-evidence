@@ -550,18 +550,29 @@ test('a direction lines away from its number stays apart once the lines between 
 })
 
 /* Review PR68-1: code checks the AI's answer against the whole paste, not only the lines it was
- * sent, so a direction on a line of its own that the filter drops, a lowercase "s" here, still
- * stops an answer that leaves it out. Beside it, the same answer for the same paste with the
- * letter gone is kept, and the answer that names the direction is kept too. */
+ * sent, so a direction on a line the filter drops (an "S." alone, dropped as an initial) still
+ * stops an answer that leaves it out. Beside it, the answer naming the direction is kept. */
 test('locate checks the answer against the whole paste, even a direction the AI was not sent', async () => {
+  const { AI_FOUND_NOTHING } = wording
+  const initial = { job: 'locate', input: { text: 'farm lat 9.91\nS.\nlon 63.02 W' } }
+  const { post, sent } = recorded(answerOf({ lat: value('9.91'), lon: value('63.02', 'W') }))
+  const reply = await aiRoute(request(initial), { post, count: signedIn })
+  assert.equal(sent[0].body.messages[1].content, 'farm lat 9.91\n…\nlon 63.02 W', 'the "S." line is not sent')
+  assert.deepEqual([reply.status, reply.body.error], [502, AI_FOUND_NOTHING], 'an answer leaving out the written S is refused')
+  assert.deepEqual((await located(answerOf({ lat: value('9.91', 'S'), lon: value('63.02', 'W') }), initial)).body.pairs, [[-9.91, -63.02]], 'the answer naming it is kept')
+})
+
+/* Review PR68F-1: the check and the line filter share one definition of a compass letter, so a
+ * line after a number starting "E-Mail" or "N/A" gives it no direction, and a lone lowercase
+ * letter is both sent and read. Beside them, a lone capital on the next line still counts. */
+test('a direction is read only where the line filter would send it', async () => {
+  const contact = { job: 'locate', input: { text: 'Lat: -9.91\nLon: -63.02\nE-Mail: maria@fazenda.example\nN/A' } }
+  assert.deepEqual((await located(answerOf({ lat: value('-9.91'), lon: value('-63.02') }), contact)).body.pairs, [[-9.91, -63.02]], 'E-Mail and N/A are not directions')
   const lower = { job: 'locate', input: { text: 'farm lat 9.91\ns\nlon 63.02\nw' } }
-  const { post, sent } = recorded(answerOf({ lat: value('9.91'), lon: value('63.02') }))
-  const reply = await aiRoute(request(lower), { post, count: signedIn })
-  assert.equal(sent[0].body.messages[1].content, 'farm lat 9.91\n…\nlon 63.02', 'the lone letters are not sent')
-  assert.equal(reply.status, 502, 'an answer leaving out the written directions is refused')
-  const bare = { job: 'locate', input: { text: 'farm lat 9.91\nlon 63.02' } }
-  assert.deepEqual((await located(answerOf({ lat: value('9.91'), lon: value('63.02') }), bare)).body.pairs, [[9.91, 63.02]], 'the control: no direction written, none needed')
-  assert.deepEqual((await located(answerOf({ lat: value('9.91', 'S'), lon: value('63.02', 'W') }), lower)).body.pairs, [[-9.91, -63.02]], 'the answer naming them is kept')
+  const { post, sent } = recorded(answerOf({ lat: value('9.91', 'S'), lon: value('63.02', 'W') }))
+  assert.deepEqual((await aiRoute(request(lower), { post, count: signedIn })).body.pairs, [[-9.91, -63.02]])
+  assert.equal(sent[0].body.messages[1].content, 'farm lat 9.91\ns\nlon 63.02\nw', 'the lone letters are sent')
+  assert.equal((await located(answerOf({ lat: value('9.91'), lon: value('63.02') }), lower)).status, 502, 'leaving them out is refused')
 })
 
 /* Review PR68-2 and PR68-3: a name with an initial and a sentence with "long" in it are not sent;
