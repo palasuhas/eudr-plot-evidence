@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { lookupCountry } from "@/lib/countries";
 import { CountryResult } from "@/components/CountryResult";
 import { LINK } from "@/components/ui";
-import styles from "../../editorial.module.css";
+import { BACK_LINK, PAGE } from "@/components/page-looks";
 import { Loading } from "@/components/Loading";
 import { READING_COUNTRY } from "@/lib/wording";
 
@@ -23,14 +23,20 @@ export async function generateMetadata({ params }: PageProps<"/countries/[code]"
  * An unknown code never gets here: src/proxy.ts answers it with a 404 first. The notFound() in
  * Entry is the fallback, and arriving after the 200 it can only add noindex. */
 export default function Country({ params, searchParams }: PageProps<"/countries/[code]">) {
-  return <main id="main" className={styles.page}>
-    <Suspense fallback={<><MoveLink href="/countries" back className={`${LINK} ${styles.back}`}>{BACK}</MoveLink><Loading>{READING_COUNTRY}</Loading></>}>
+  return <main id="main" className={PAGE}>
+    <Suspense fallback={<><MoveLink href="/countries" back className={`${LINK} ${BACK_LINK}`}>{BACK}</MoveLink><Loading>{READING_COUNTRY}</Loading></>}>
       <Entry params={params} searchParams={searchParams} />
     </Suspense>
   </main>;
 }
 
 const BACK = "← Country overview";
+
+/* On its own page, each of the country's two tables sits on a card of its own, and each source line
+ * is muted, a step under its table; the background's sources sit tight under their words. */
+const DETAIL =
+  "[&_[data-table]]:rounded-panel [&_[data-table]]:border [&_[data-table]]:border-line [&_[data-table]]:bg-surface [&_[data-table]]:p-5 " +
+  "[&_[data-source]]:mt-2 [&_[data-source]]:text-muted [&_[data-background]_[data-source]]:mt-0";
 
 /** The country, and a link back to the list at the search and page the visitor came from. */
 async function Entry({ params, searchParams }: PageProps<"/countries/[code]">) {
@@ -43,7 +49,7 @@ async function Entry({ params, searchParams }: PageProps<"/countries/[code]">) {
     ...(Number.isSafeInteger(page) && page > 1 && { page: String(page) }),
   }).toString();
   return <>
-    <MoveLink href={`/countries${query && `?${query}`}`} back className={`${LINK} ${styles.back}`}>{BACK}</MoveLink>
-    <div className={styles.countryDetail}><CountryResult answer={result.answer} /></div>
+    <MoveLink href={`/countries${query && `?${query}`}`} back className={`${LINK} ${BACK_LINK}`}>{BACK}</MoveLink>
+    <div className={DETAIL}><CountryResult answer={result.answer} /></div>
   </>;
 }

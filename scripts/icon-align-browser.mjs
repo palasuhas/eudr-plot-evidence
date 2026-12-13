@@ -21,7 +21,7 @@
  *     The words' baseline is their text box's top plus the font's ascent, as the canvas reports
  *     it for the same font; the capitals' middle is half a cap height above the baseline.
  *
- * → ./shoot.mjs, ../src/app/globals.css (svg[data-glyph]), ../src/app/editorial.module.css
+ * → ./shoot.mjs, ../src/app/globals.css (svg[data-glyph]), ../src/components/page-looks.ts
  */
 import assert from 'node:assert/strict'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'

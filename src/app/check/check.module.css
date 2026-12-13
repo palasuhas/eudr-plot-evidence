@@ -12,7 +12,7 @@
  * THE DETAIL, FOR DEVELOPERS
  *
  *   [data-file-check] h2
- *     The reading page sets every h2 in it to the section size (../editorial.module.css `.page h2`),
+ *     The reading page sets every h2 in it to the section size (PAGE in ../../components/page-looks.ts),
  *     which a class on the heading cannot outrank. The file's result is the page's second title,
  *     so it takes the section-title size, as it did before plan 14.
  *   @media print

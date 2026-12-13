@@ -20,7 +20,7 @@
  * → ../../../docs/plans/5-interface/interface-tasks.md#5-the-file-check-page
  */
 import styles from "./check.module.css";
-import editorial from "../editorial.module.css";
+import { HEADING, PAGE } from "@/components/page-looks";
 import type { Metadata } from "next";
 import { FileCheck } from "@/components/FileCheck";
 
@@ -31,8 +31,8 @@ export const metadata: Metadata = {
 
 export default function Check() {
   return (
-    <main id="main" className={`${editorial.page} ${styles.page}`}>
-      <header className={editorial.heading}>
+    <main id="main" className={`${PAGE} ${styles.page}`}>
+      <header className={HEADING}>
         <h1>Check a plot file</h1>
         <p>Check a GeoJSON or CSV file against EU plot rules. Your file is never stored.</p>
       </header>

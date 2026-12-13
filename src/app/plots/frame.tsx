@@ -33,7 +33,7 @@ import { PlotTable } from "@/components/MyPlots";
 import { LINK, READING } from "@/components/ui";
 import { ACCOUNT_UNREACHABLE, MY_PLOTS, NO_SAVED_PLOTS, READING_PLOTS, SIGN_IN_FOR_PLOTS } from "@/lib/wording";
 import { OutlineIcon } from "@/components/icons";
-import styles from "../editorial.module.css";
+import { HEADING, NOTICE, NOTICE_ICON, PAGE } from "@/components/page-looks";
 import { signInHref } from "@/lib/sign-in-path";
 import { Loading } from "@/components/Loading";
 
@@ -41,8 +41,8 @@ import { Loading } from "@/components/Loading";
  * once its address is read (review PR14-1). */
 export function PlotsFrame({ pane, preload, back }: { pane: ReactNode; preload?: () => void; back: string | Promise<string> }) {
   return (
-    <main id="main" className={`${styles.page} flex flex-col md:h-full ${READING}`}>
-      <header className={styles.heading}><h1>{MY_PLOTS}</h1></header>
+    <main id="main" className={`${PAGE} flex flex-col md:h-full ${READING}`}>
+      <header className={HEADING}><h1>{MY_PLOTS}</h1></header>
       <Suspense fallback={<Loading>{READING_PLOTS}</Loading>}>
         <Plots pane={pane} preload={preload} back={back} />
       </Suspense>
@@ -56,13 +56,13 @@ async function Plots({ pane, preload, back }: { pane: ReactNode; preload?: () =>
   if (plots === "unreachable") return <p className="mt-1 text-body" data-plots="unreachable">{ACCOUNT_UNREACHABLE}</p>;
   if (!plots) {
     return (
-      <div className={styles.accountNotice} data-plots="signed-out">
+      <div className={NOTICE_ICON} data-plots="signed-out">
         <OutlineIcon aria-hidden="true" /><p>
         <MoveLink href={signInHref(await back)} className={LINK}>Sign in</MoveLink> {SIGN_IN_FOR_PLOTS}</p>
       </div>
     );
   }
-  if (plots.length === 0) return <p className={styles.accountNotice} data-plots="none">{NO_SAVED_PLOTS}</p>;
+  if (plots.length === 0) return <p className={NOTICE} data-plots="none">{NO_SAVED_PLOTS}</p>;
   return (
     <div className="mt-4 grid min-h-0 flex-1 gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
       <PlotTable plots={plots} />

@@ -22,7 +22,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 4 | Small pages: file check, account, settings, draw guide | done, not merged into main (on plan/design-system) | signed-in Settings; account-browser (no database) |
 | 5 | The map's pieces | done, not merged into main (on plan/design-system) | the layer menu on a phone; the map's notes |
 | 6 | Plot chat and the save form | done, not merged into main (on plan/design-system) | `ai-browser` not run (paid AI); the explanation box's look |
-| 7 | Reading pages | not started | — |
+| 7 | Reading pages | started (on task/design-system/7-reading-pages), pictures awaiting the owner | signed-in account and My plots pages |
 | 8 | Landing page | not started | — |
 | 9 | Lookup page | blocked by 4 to 8 | — |
 | 10 | Review and deliver | blocked by 9 | — |
@@ -303,6 +303,52 @@ task lets it be reported instead.
 picture, though `chat-button-browser` opens and shuts the note; the keyboard ring on the model
 menu and the source numbers now sits 2 pixels out, as everywhere else, rather than 1; real phones,
 Safari and Firefox.
+
+### Task 7: Reading pages
+
+Built 2026-12-14 on `task/design-system/7-reading-pages`, after `main` was merged in (only plan
+14's own doc copies came in).
+
+- **`editorial.module.css` is deleted.** Its 353 lines served 15 pages. The looks several pages
+  share are classes in a new `src/components/page-looks.ts`, as Settings' are in
+  `settings-looks.ts`: the frame (`PAGE`), the title and its line (`HEADING`), the narrowed reading
+  page, the empty or signed-out notice, the back link, and a source's picture and its caption. Each
+  page's own looks sit at the top of its file (the country list, Sources and method, About, Next
+  steps, a country's page). Nothing in the file was a kind P14D-8 lets a style file keep: the
+  "contains a picture or not" rules on the method page became a choice in the page's code, since
+  the code knows which sources have a picture.
+- **One new variant,** `roomy` in `globals.css`: a screen at least 1024 wide and 640 tall, where
+  the country list scrolls between its search and its pages. It is the old file's one media query,
+  named once rather than typed on ten classes.
+- **Folds,** each gap to the nearest step (for a 6.4-pixel gap, 8 unless it sits inside a small
+  mark): the page's foot 56 → 48; the method page's sections' spacing, a growing 24 to 36, now 32
+  (24 on a phone); the source cards' 21 → 20; a services row's 15 → 16; the countries' row
+  padding 18 → 20 across and 11 → 12 down; the Next steps steps' phone indent 54 → 48. The text
+  that the old file sized by hand now takes its size's own line height: 12-pixel text 18 → 16.8
+  tall, 13-pixel text 19.5 → 18.85, so the phone's country rows are a few pixels shorter.
+- **The h2 rule.** Every page's titles still take the section size from the frame, as `.page h2`
+  did; the method page's three section titles keep their 24 with an `!`, since a class on the
+  heading cannot outrank the frame's rule otherwise. The file check's found heading keeps its own
+  rule in `check.module.css`, whose note now points to `page-looks.ts`.
+- **Measured, not only seen:** every element of the 11 pages that used the file was measured
+  before and after, at 1440 and 390 wide, light and dark (32 properties each: sizes, weights,
+  colours, gaps, corners, borders, shadows). No text size, weight, colour, shadow, display or
+  position changed; no element was added or lost. Every difference is one of the folds above or a
+  line height, plus three that draw nothing: a border colour on a side with no border, the method
+  page's contents links' corner (they have no edge or fill), and the hidden "EU classification"
+  words' screen-reader offset.
+- **Strays:** 227 in 7 files before, 160 in 6 after (the file's 67 uses). No entry is left for it.
+- **Pictures,** before and after, light and dark, from production builds in a sealed headless
+  Chrome (before is this branch at `eb206fb`, after its build with the change): Sources and
+  method ([desktop](pictures/task-7-method-1440.webp), [phone](pictures/task-7-method-390.webp)),
+  the country list ([desktop](pictures/task-7-countries-1440.webp), [phone](pictures/task-7-countries-390.webp)),
+  About ([desktop](pictures/task-7-about-1440.webp), [phone](pictures/task-7-about-390.webp)) and
+  Next steps ([desktop](pictures/task-7-next-steps-1440.webp), [phone](pictures/task-7-next-steps-390.webp)).
+- **Checks,** on a fresh production build of this branch: `npm test`, 386 of 386 passing, none
+  skipped (the links check among them); lint; the type check.
+
+**Not verified:** the account and My plots pages signed in, since this worktree has no database
+keys; real phones, Safari and Firefox.
 
 ## Tasks
 

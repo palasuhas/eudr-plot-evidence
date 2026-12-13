@@ -59,6 +59,10 @@
 /* A label whose hidden radio has the focus draws the ring, for the keyboard only, as every focus
  * ring (`data-keys` below). `has-focus-visible:` alone rings a choice focused by a click or script. */
 @custom-variant key-focus (:where([data-keys]) &:has(:focus-visible));
+/* A screen wide and tall enough to keep the country list's search, its rows and its pages in one
+ * view, the rows scrolling between them. Narrower or shorter, the page scrolls as one (plan 14,
+ * task 7, from the reading pages' old style file). */
+@custom-variant roomy (@media screen and (min-width: 64rem) and (min-height: 40rem));
 
 @theme {
   --brand-signature: url("/brand/pine-rose.svg");
@@ -948,7 +952,7 @@ html[data-slow] [data-pane] {
   }
 }
 /* The lookup's centred title keeps clear of the theme switch on both sides; every other page's
- * title is left-aligned and keeps clear of it on the right (editorial.module.css .heading). */
+ * title is left-aligned and keeps clear of it on the right (HEADING in ../components/page-looks.ts). */
 @media (width >= 768px) {
   [data-pane] .area-head h1 { padding-inline: 5.5rem; }
 }
