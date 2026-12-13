@@ -170,7 +170,9 @@ by line. A page style file stays only for what classes say badly:
 
 - the map library's own parts;
 - print;
-- complex "when this contains that" rules.
+- complex "when this contains that" rules;
+- an animation of several parts on one timeline, such as the draw guide's. Added by the owner
+  in task 4 (2026-12-13), choosing to keep the guide's keyframes in their own file.
 
 What stays in those files may use only the scale's named values, and the guard check (step 6 of the
 approach) enforces it.

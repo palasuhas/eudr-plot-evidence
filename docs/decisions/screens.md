@@ -8,7 +8,8 @@ way and nobody re-argues it from taste.
 **Summary.**
 
 - Paper and moss is the default palette. The palette chooser is temporarily hidden; stored preferences and Light/Dark/System remain.
-- Paper and moss alone marks a chosen thing with colour: the logo's rose-to-sage wash on the sidebar's current page and on the lookup's chosen method and drawing tool.
+- Paper and moss alone marks a chosen thing with colour: the logo's rose-to-sage wash on the sidebar's current page, on the lookup's chosen method and drawing tool, and on the display mode chosen in Settings.
+- A text field takes its card's own colour, never the page shade. A link that only opens a page is a plain link, not a button.
 - Hover, selection and floating layers still step: darker in light mode, lighter in dark mode.
 - Every page title sits at one spot, left-aligned; every move between pages slides; every wait shows one ring and a line.
 - A focus ring shows only for the keyboard; a clicked text box takes its accent edge, the start box nothing.
@@ -46,9 +47,12 @@ sizes, corners, colours and shadows are named in [`globals.css`](../../src/app/g
   The JRC map's legend green (`--map-jrc-forest`) is one value for every palette and theme.
 - **Shadows, two.** `card`, faint and off in dark mode, for things that rest on the page; `float`,
   a rim and a deep shadow, for things that lie over something, and for everything over the map.
+  Float has one version for a shape rather than a box (`--shadow-float-shape`), its two soft
+  shadows without the rim, for the draw guide's pointer (owner, 2026-12-13, plan 14, task 4).
 - **One way of styling.** Classes and the shared looks in [`ui.ts`](../../src/components/ui.ts). A page
-  style file keeps only what classes say badly: the map library's own parts, print, and complex
-  "when this contains that" rules. What it keeps uses the named values only.
+  style file keeps only what classes say badly: the map library's own parts, print, complex
+  "when this contains that" rules, and an animation of several parts on one timeline, such as the
+  draw guide's (owner, 2026-12-13, plan 14, task 4). What it keeps uses the named values only.
 - **One place to look a value up.** The app's own page at `/design` draws every value above and
   every shared look, with a line on when to use each (plan 14, DS-Q9). It shows on a laptop and on
   preview links, not on the public site.
@@ -67,13 +71,40 @@ pictures for the owner to approve.
 
 ---
 
+## Settings, fields and links (plan 14, task 4)
+
+**Decision.** From the owner's review of the plan 14, task 4 pictures (2026-12-13):
+
+- **A text field takes its card's colour,** with the strong edge, as in Odyss. No field takes the
+  page shade.
+- **Settings is one flat list,** a hairline between rows and no group headings. Each row says its
+  setting once, with one grey line only where it adds something the row does not say (mockup 2 of
+  two). The first row is the account: Guest with Sign in, or the email with Sign out.
+- **The display mode switch is three icons** (sun, screen, moon) on the lookup switch's track, each
+  named in a tooltip, the chosen one in Paper and moss's wash.
+- **A link that only opens a page is a plain link:** My plots, Privacy and Delete account. Sign in,
+  Change password and Sign out stay buttons.
+- **No button is stretched wider than its words,** with one exception the owner kept: the sign-in
+  and sign-up window's main button spans its form.
+
+**Why.** A field in the page shade looked like a hole punched in the card. The Settings rows had
+headings, labels and grey lines that each said the same thing again, and buttons stretched to one
+width made a page link look like an action. Odyss, the reference app, does each of these the way
+chosen here.
+
+**What it cost.** It reverses plan 11's "Settings aligns its actions" and the 2026-11-20 field
+shade. `scripts/settings-layout-browser.mjs` now checks that no action is stretched and that only
+the buttons have an edge; it needs the development database, so it was not run in task 4.
+
+---
+
 ## Lookup actions stay with their results
 
 **Decision.** From plan 11 (owner, 2026-11-23), Look up uses code first, then eligible AI extraction after sign-in, preserving the draft and asking for compact coordinate confirmation. Only the result footer shows the model selector, Summarise and an icon that opens Save plot. A successful summary replaces Summarise with Chat more about this plot; summary and chat use the same model choice. Save uses My plots without folders. KPI cards use a soft rose-to-sage wash.
 
 The hand/pointer buttons are removed; clicking an active drawing tool or Escape returns to neutral navigation. The remaining drawing controls float bottom-centre in the map with a blurred backdrop, a red eraser and help behind i. JRC controls collapse to an icon; the target fits the current plot without geolocation. The sidebar, map/results width and results/chat height can be resized with pointer or keyboard, reset, and temporarily expanded without discarding the chosen sizes. Phone sheets have no resize handles.
 
-The first pointer-initiated Tab accepting an example skips the card's thick focus ring; subsequent navigation and keyboard-only entry retain rings. Guidance sits above the input. Settings keeps Light/Dark/System, hides palette selection without changing stored colours, and aligns its actions.
+The first pointer-initiated Tab accepting an example skips the card's thick focus ring; subsequent navigation and keyboard-only entry retain rings. Guidance sits above the input. Settings keeps Light/Dark/System and hides palette selection without changing stored colours. Its actions shared one width until plan 14, task 4 ([below](#settings-fields-and-links-plan-14-task-4)).
 
 **Changed in the PR's review (owner, 2026-11-23).** Before Look up is pressed, a line under the box says when it will send the text to the AI. "Ask about this plot", an icon in the result's row, opens the chat before any summary and without an account, since the chat's answers come from code; with a summary in, Chat more opens it too. A failed summary offers to try again. The Save window says saving clears the summary and chat. "Summarise" is spelt as the rest of the app. Beside the open chat the result's card starts at 62% of the column, so its readable part keeps about 55/45; on a phone or a very short window it may fall to 45%. A folded result hides the action row while the chat is open. ([PR #50](https://github.com/palasuhas/eudr-plot-evidence/pull/50))
 
@@ -227,7 +258,8 @@ surfaces read calmer; keeping the step for hover, selection and floating layers 
 2026-11-10 convention was for: telling what is on top, and what can be pressed.
 
 **What it cost.** Resting cards on the page no longer step away from it in dark mode by shade alone.
-Text fields inside a card take the page shade, so they read as set into the card in dark mode. The
+Text fields inside a card took the page shade, so they read as set into the card in dark mode, until
+plan 14, task 4 gave them the card's own colour ([below](#settings-fields-and-links-plan-14-task-4)). The
 review that found a pane's tiles blending into it (PR25-R2) added a check,
 `scripts/shared-pieces.test.mjs`, that a surface-coloured pane gives its tiles the raised shade.
 
