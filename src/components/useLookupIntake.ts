@@ -78,14 +78,15 @@ export function useLookupIntake(input: Snapshot, code: Read, lookup: Lookup) {
   const swapped = current?.swapped ?? false;
   const confirmation = current?.phase === "confirm" && current.pairs ? asPlace(current.pairs, input.radius, swapped) : null;
 
+  /* .finally, not try/finally: the React Compiler cannot yet compile a try block with no catch
+   * clause (owner, 2026-12-13, plan 13 Q3). The executor turns a lookup that throws at once into a
+   * rejection, so the request is let go either way. */
   async function run(place: Record<string, unknown>) {
     const controller = new AbortController();
     request.current = controller;
-    try {
-      await lookup(place, controller.signal);
-    } finally {
+    await new Promise<void>((resolve) => resolve(lookup(place, controller.signal))).finally(() => {
       if (request.current === controller) request.current = null;
-    }
+    });
   }
   function cancel() {
     request.current?.abort();

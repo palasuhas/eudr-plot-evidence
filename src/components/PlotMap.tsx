@@ -64,7 +64,7 @@
  *
  * → ./PlotLookup.tsx, ../lib/basemap.ts, ../proxy.ts
  */
-import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref, type ReactNode } from "react";
+import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type Ref, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type IControl, type TransformStyleFunction } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -758,9 +758,10 @@ export default function PlotMap({
   }, [actions, layerBox]);
 
   /* A pasted or chosen file shows on the map as it is typed, before anything is sent. */
-  /* Worked out again only when the file changes, so the effect below fits the map only then: the
-   * React Compiler keeps it (plan 13, task 6). */
-  const preview = previewOf(file);
+  /* Kept by hand though the React Compiler compiles this component: the effect below fits the map
+   * whenever this value changes, so it must change only with the file, whatever a later compiler
+   * does (owner, 2026-12-13, plan 13 Q6; review P13-D3). */
+  const preview = useMemo(() => previewOf(file), [file]);
   const fileShown = !file.trim() || preview.corners.length > 0;
 
   useEffect(() => {

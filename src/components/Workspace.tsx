@@ -74,7 +74,7 @@
  * → ./PlotLookup.tsx, ../app/lookup/page.tsx, ../app/globals.css
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { CloseIcon, ExpandIcon, FileCheckIcon, GlyphButton, MinimiseIcon, OutlineIcon, PinIcon, RestoreIcon, ShrinkIcon } from "./icons";
 import { foldForRoom, giveRoomBack } from "@/lib/sidebar-fold";
 import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
@@ -305,12 +305,13 @@ export function ResultPane({ id, foot, beside, children }: { id: Owner; foot?: F
    * readable part keeps the owner's "about 55" against the chat's 45 (P10D-6, review of PR #50).
    * The sizes dragged to are kept and only clamped to the room there is. */
   const [paneElement, setPaneElement] = useState<HTMLElement | null>(null);
-  /* One function for the life of the page, so React does not call it again on each render: the
-   * React Compiler keeps it (plan 13, task 6). */
-  const paneRef = (node: HTMLElement | null) => {
+  /* One function for the life of the page, so React does not call it again on each render. Kept by
+   * hand though the React Compiler compiles this component: a ref callback that changed would be
+   * detached and attached again (owner, 2026-12-13, plan 13 Q6; review P13-D3). */
+  const paneRef = useCallback((node: HTMLElement | null) => {
     aside.current = node;
     setPaneElement(node);
-  };
+  }, []);
   const bounds = useBoxSize(paneElement?.parentElement ?? null);
   const box = useBoxSize(paneElement);
   const [preferredWidth, setPreferredWidth] = useState<number | null>(null);

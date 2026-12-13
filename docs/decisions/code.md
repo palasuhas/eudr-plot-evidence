@@ -417,14 +417,14 @@ edits the slides runs `npm ci`, then `npm run build`, inside `presentation/`.
 
 ## The React Compiler memoises the screens
 
-**Decision.** Proposed 2026-11-27 during plan 13's unattended run, for the owner to approve (plan
-13, task 6; the owner asked for the compiler, P13D-2). `reactCompiler: true` in `next.config.ts`
+**Decision.** Approved by the owner on 2026-12-13 in the question panel (plan 13, task 6, Q4),
+after plan 13's unattended run proposed it on 2026-11-27; the owner asked for the compiler (P13D-2). `reactCompiler: true` in `next.config.ts`
 runs the React Compiler over the browser's code at build time, through one new development
 package, `babel-plugin-react-compiler` 1.0.0. The compiler does what hand-written `useMemo`,
-`useCallback` and `memo` did, so those are gone from every component it compiles and stay only in
-the components it leaves out. `scripts/react-compiler.test.mjs` runs every file in `src/` through it
-and names each component it leaves out, with the reason, so a new skip fails the check instead of
-passing in silence.
+`useCallback` and `memo` did, so those are gone from every component it compiles, but for the few
+that guard behaviour rather than speed: a value an effect runs on, a ref callback, the print copies
+(owner, 2026-12-13, Q6). `scripts/react-compiler.test.mjs` runs every file in `src/` through it,
+fails if it leaves any component out, and names each memo kept on purpose with its reason.
 
 **Why.** Telling React by hand which work to keep between renders is easy to get wrong in both
 directions: a missing memo redraws too much, and a wrong list of inputs shows stale values. The
@@ -435,7 +435,9 @@ option, though not on by default. It is thousands of lines of analysis, not a fe
 
 - **Licence:** MIT. One dependency, `@babel/types`, already installed for the lint tools.
 - **Maintained by a known publisher:** Meta's React team, github.com/facebook/react.
-- **npm audit:** `npm audit` finds 0 vulnerabilities with it installed (2026-11-27).
+- **npm audit:** no advisory against it or its one dependency (2026-12-13). On that day `npm audit`
+  lists two in other packages, already on `main`: `cross-spawn` through `@vercel/functions`, and
+  `minimatch` through the lint tools.
 - **No install script.**
 - **Pinned:** `"babel-plugin-react-compiler": "1.0.0"` as a development dependency, with its integrity
   hash in the lockfile. It runs only while building; nothing of it ships but the code it writes.
@@ -443,12 +445,12 @@ option, though not on by default. It is thousands of lines of analysis, not a fe
   no Babel package is added for it.
 
 **Cost.** Builds take longer, as Next.js warns: the compiler runs through Babel beside Next's own
-compiler. Five components and hooks are left uncompiled for code shapes the compiler cannot handle
-yet (a `try` with a `finally`, optional chaining inside a `try`, an `import()` inside a component),
-and keep their hand-written memos; plan 13's task list names them. The installed lint rules do not
-report those five, so the check, not lint, is what holds them. A component the compiler compiles
-now relies on it for what a memo held before, so an upgrade of the compiler reruns the browser
-checks, `map-rebuild-browser.mjs` among them.
+compiler. Code must keep to shapes the compiler can read: it does not yet handle a `try` with a
+`finally` or with no `catch`, a choice inside a `try`, an `import()` inside a component, or a
+function used before it is declared. Plan 13 moved five such shapes out of their components (Q3);
+the installed lint rules do not report them, so the check, not lint, catches the next one. A
+component the compiler compiles now relies on it for what a memo held before, so an upgrade of the
+compiler reruns the browser checks, `map-rebuild-browser.mjs` among them.
 
 ## One shape for one idea
 
