@@ -34,14 +34,9 @@
   },
   "src/app/globals.css": {
     "radius": {
-      "2px": 2,
       "4px": 1
     },
-    "shadow": {
-      "0 0 0 1px var(--color-line), var(--shadow-card)": 2
-    },
     "space": {
-      "-5px": 1,
       ".625rem": 1,
       ".6mm": 1,
       ".6rem": 1,
@@ -193,14 +188,6 @@
       ".7rem": 3,
       ".85rem": 2,
       ".8rem": 1
-    }
-  },
-  "src/components/PlotMap.tsx": {
-    "color": {
-      "bg-[#4d9221]": 1
-    },
-    "radius": {
-      "rounded-sm": 1
     }
   },
   "src/components/Rail.tsx": {

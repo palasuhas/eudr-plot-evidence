@@ -103,6 +103,10 @@ await withServer((origin) => withChrome(async (page) => {
   for (const palette of ['moss', 'eucalyptus', 'pine', 'fog']) {
     for (const mode of ['light', 'dark']) {
       await page.run(`document.documentElement.setAttribute('data-theme', '${mode}'); ${palette === 'moss' ? `document.documentElement.removeAttribute('data-palette')` : `document.documentElement.setAttribute('data-palette', '${palette}')`}`)
+      /* The app's map buttons fade their colours as every shared button does (ui.ts MAP_GLYPH), so
+       * a colour is read once each fade has ended, not halfway through it. Fades only: the loading
+       * ring turns for ever (plan 14, task 5). */
+      await page.run(`Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)).then(() => true)`)
       const seen = JSON.parse(await page.run(looks))
       const where = `${palette} ${mode}`
       assert.equal(seen.group, seen.surface, `${where}: the zoom buttons' box is not the surface`)

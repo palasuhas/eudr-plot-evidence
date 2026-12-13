@@ -12,6 +12,7 @@
  *   - GREY: a boxed choice that must be findable but is not the page's main action.
  *   - BARE: words that underline on hover, for clear, back and the like. GLYPH: a 32-pixel square
  *     around an icon, always named.
+ *   - MAP_GLYPH, MAP_ROUND and MAP_ROUND_MAIN: the buttons floating on the map.
  *   - FIELD and LABEL for typing; CHIP for a fact; SEGMENTED for a choice of a few, built on radio
  *     buttons so the arrow keys work with no code.
  *   - LINK: words that go somewhere, in the accent (plan 6, P6D-14).
@@ -73,6 +74,18 @@ export const OUTLINE_ICON = OUTLINE.replace("px-4", "w-control shrink-0 px-0");
 
 export const GLYPH =
   `group relative grid size-8 shrink-0 max-md:size-9 place-items-center rounded-control text-body hover:bg-hover hover:text-ink off:text-faint ${PRESS}`;
+
+/* A button floating on the map (plan 14, task 5): the surface and the float shadow, whose rim is
+ * its edge, as everything over the map takes (P14D-7), and the map's solid hover, since the
+ * see-through one shows the map through the button (plan 12, P12-13). MAP_GLYPH is a square
+ * around an icon, beside MapLibre's zoom buttons; the caller gives the icon its colour. MAP_ROUND
+ * and MAP_ROUND_MAIN are the cross and the tick beside an outline's last corner, a step larger on a
+ * phone and under a finger, as GLYPH is (review PR43-13). */
+const MAP_BUTTON = `grid shrink-0 place-items-center shadow-float ${PRESS}`;
+export const MAP_GLYPH = `${MAP_BUTTON} size-8 rounded-control bg-surface hover:bg-(--map-hover) off:text-faint`;
+const MAP_ROUND_SHAPE = "size-8 max-md:size-9 pointer-coarse:size-9 rounded-full";
+export const MAP_ROUND = `${MAP_BUTTON} ${MAP_ROUND_SHAPE} bg-surface text-ink hover:bg-(--map-hover) off:text-faint`;
+export const MAP_ROUND_MAIN = `${MAP_BUTTON} ${MAP_ROUND_SHAPE} bg-accent text-on-accent off:bg-overlay off:text-faint`;
 
 export const LABEL = "flex flex-col gap-1.5 text-12 font-medium text-muted";
 

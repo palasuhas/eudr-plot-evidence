@@ -40,15 +40,21 @@ sizes, corners, colours and shadows are named in [`globals.css`](../../src/app/g
   cards and panels (`panel`), 16 for a page's main object, the lookup box and the result card
   (`main`), and fully round.
 - **Gaps and padding, twelve.** 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48 and 64 pixels. 2 and 6
-  only inside small controls.
+  only inside small controls. One exception: the map zoom bar's knob is shifted 5 pixels to sit
+  centred on its line, a position rather than a gap (owner, 2026-12-14, plan 14, task 5).
 - **Weights, four.** 400, 500, 600 and 700.
 - **Colours.** Only the palette's named colours. The result figures' wash (`--figure-wash-from`,
   `--figure-wash-to`) is its own pair, apart from the stronger wash that marks a chosen thing.
-  The JRC map's legend green (`--map-jrc-forest`) is one value for every palette and theme.
+  The JRC map's legend green (`--map-jrc-forest`) is one value for every palette and theme; its
+  swatch stays square, as the map's cells are (owner, 2026-12-14). A button on the map takes the
+  map's own hover (`--map-hover`), a solid step from the surface, so the map never shows through it
+  (plan 14, task 5).
 - **Shadows, two.** `card`, faint and off in dark mode, for things that rest on the page; `float`,
   a rim and a deep shadow, for things that lie over something, and for everything over the map.
   Float has one version for a shape rather than a box (`--shadow-float-shape`), its two soft
   shadows without the rim, for the draw guide's pointer (owner, 2026-12-13, plan 14, task 4).
+  Buttons on the map take the shared looks `MAP_GLYPH`, `MAP_ROUND` and `MAP_ROUND_MAIN`, whose
+  float rim is their edge (plan 14, task 5).
 - **One way of styling.** Classes and the shared looks in [`ui.ts`](../../src/components/ui.ts). A page
   style file keeps only what classes say badly: the map library's own parts, print, complex
   "when this contains that" rules, and an animation of several parts on one timeline, such as the
