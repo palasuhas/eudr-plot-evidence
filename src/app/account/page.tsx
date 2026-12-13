@@ -26,7 +26,7 @@ import { DeleteAccount } from "@/components/DeleteAccount";
 import { LINK, READING } from "@/components/ui";
 import { ACCOUNT, ACCOUNT_UNREACHABLE, DELETE_ACCOUNT, INACTIVE_ERASED, PRIVACY, READING_ACCOUNT, SIGN_IN_FOR_ACCOUNT } from "@/lib/wording";
 import { LockIcon } from "@/components/icons";
-import styles from "../editorial.module.css";
+import { HEADING, NOTICE, NOTICE_ICON, PAGE, READING_PAGE } from "@/components/page-looks";
 import { signInHref } from "@/lib/sign-in-path";
 import { Loading } from "@/components/Loading";
 
@@ -38,8 +38,8 @@ export const metadata: Metadata = {
 
 export default function AccountPage() {
   return (
-    <main id="main" className={`${styles.page} ${styles.readingPage} ${READING}`}>
-      <header className={styles.heading}><h1>{ACCOUNT}</h1></header>
+    <main id="main" className={`${PAGE} ${READING_PAGE} ${READING}`}>
+      <header className={HEADING}><h1>{ACCOUNT}</h1></header>
       <Suspense fallback={<Loading>{READING_ACCOUNT}</Loading>}>
         <Account />
       </Suspense>
@@ -52,7 +52,7 @@ async function Account() {
   if (user === "unreachable") return <p className="mt-1 text-body" data-account-page="unreachable">{ACCOUNT_UNREACHABLE}</p>;
   if (!user) {
     return (
-      <div className={styles.accountNotice} data-account-page="signed-out">
+      <div className={NOTICE_ICON} data-account-page="signed-out">
         <LockIcon aria-hidden="true" /><p>
         <MoveLink href={signInHref("/account")} className={LINK}>Sign in</MoveLink> {SIGN_IN_FOR_ACCOUNT}</p>
       </div>
@@ -60,7 +60,7 @@ async function Account() {
   }
   return (
     <div className="mt-2 flex flex-col gap-6" data-account-page="signed-in">
-      <p className={styles.accountNotice}>
+      <p className={NOTICE}>
         Signed in as <span className="font-medium text-ink">{user.email}</span>. {INACTIVE_ERASED}{" "}
         <MoveLink href="/privacy" className={LINK}>{PRIVACY}</MoveLink>
       </p>
