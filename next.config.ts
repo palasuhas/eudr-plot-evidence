@@ -22,8 +22,8 @@
  *   cacheComponents, partialPrefetching, turbopack
  *     From the project's scaffold; Tailwind's loader runs through turbopack.
  *   reactCompiler
- *     The React Compiler, through babel-plugin-react-compiler, on browser code (plan 13, task 6;
- *     owner's decision P13D-2). It does the memoising useMemo, useCallback and memo did by hand.
+ *     The React Compiler, through babel-plugin-react-compiler, on every file with JSX or hooks
+ *     (plan 13, task 6; owner's decision P13D-2). It does the memoising useMemo, useCallback and memo did by hand.
  *     scripts/react-compiler.test.mjs names each component it leaves out, and why.
  *
  * → scripts/headers.test.mjs

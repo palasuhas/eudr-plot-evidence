@@ -15,6 +15,8 @@
  *     task 5).
  *   - The chat's way in, the summary's button, has no entrance of its own as the result opens, and
  *     a window resize does not slide the pane's width (review T15R-1, T15R-2).
+ *   - Closing the chat is no longer checked for a button rising back: plan 12 removed the closed
+ *     chat's own button, and the summary's button it returns to stays in its row (review PR68-6).
  *   - Each movement is read from the browser's own list of running animations and transitions,
  *     so it proves the movement starts, with the length the stylesheet's token gives; how it
  *     feels is for a person to judge.
@@ -34,7 +36,11 @@
 import assert from 'node:assert/strict'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
 import { fakeAnswers } from './fixtures/plot-answer.mjs'
-import { signInForChat } from './dev-account.mjs'
+import { requireDevelopmentDatabase, signInForChat } from './dev-account.mjs'
+
+/* Before the server starts, as the sibling checks do: the guard also sets a stand-in sign-in secret
+ * where .env.local has none, which the server must see when it starts (review PR68-8). */
+requireDevelopmentDatabase()
 
 const fill = `(() => {
   const set = (name, value) => { const box = document.querySelector('form[data-intake] [name="' + name + '"]'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
@@ -70,7 +76,8 @@ async function exercise(page, base) {
   // As the result opens, the chat's way in, the summary's button, comes with the pane's own
   // entrance, not one of its own.
   seen.footFirst = await page.run(`getComputedStyle(document.querySelector('${action}')).animationName`)
-  // The chat waits for a summary (plan 12): Summarise, then Chat more opens it.
+  // The chat waits for a summary (plan 12): Summarise, then Chat more opens it. Not dev-account's
+  // openChat, which presses Chat more itself: here pressAndRead must press it to read the entrance.
   await page.run(`document.querySelector('${action}').click()`)
   await page.wait(`document.querySelector('${action}').textContent.trim() === 'Chat more'`, { timeout: 15_000 })
   seen.chatOpens = await page.run(pressAndRead(action, `${PANE} [data-plot-chat]`))

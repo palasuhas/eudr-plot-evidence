@@ -93,7 +93,8 @@ test('the compiler compiles every component and hook but the ones named, with th
 
 test('a compiled component holds no hand-written memo but the ones kept on purpose', () => {
   /* Counted per file, so a second, speed-only memo beside a kept one fails too (review P13-R2). */
-  const MANUAL = /\b(?:useMemo|useCallback|memo)\(/g
+  /* With or without a type argument, so useMemo<Foo>(...) is counted too (review PR68-7). */
+  const MANUAL = /\b(?:useMemo|useCallback|memo)\s*(?:<[^>()]*>)?\(/g
   const held = {}
   for (const file of files.map(relative)) {
     if (Object.hasOwn(SKIPPED, file)) continue
