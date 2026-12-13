@@ -5,7 +5,7 @@
 **Purpose.** Turn the owner's chosen scales into ten tasks, each checkable on its own, that end with
 every screen on one system and a check that keeps it there.
 
-**Summary.** Written 2026-12-13. Tasks 1 to 6 are done on the plan branch. Plan 13's pull request
+**Summary.** Written 2026-12-13. Tasks 1 to 7 are done on the plan branch. Plan 13's pull request
 (#68), which tasks 4 to 8 waited for, merged on 2026-12-13, so tasks 4 to 8 can start.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
@@ -22,7 +22,7 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 | 4 | Small pages: file check, account, settings, draw guide | done, not merged into main (on plan/design-system) | signed-in Settings; account-browser (no database) |
 | 5 | The map's pieces | done, not merged into main (on plan/design-system) | the layer menu on a phone; the map's notes |
 | 6 | Plot chat and the save form | done, not merged into main (on plan/design-system) | `ai-browser` not run (paid AI); the explanation box's look |
-| 7 | Reading pages | started (on task/design-system/7-reading-pages), pictures awaiting the owner | signed-in account and My plots pages |
+| 7 | Reading pages | done, not merged into main (on plan/design-system) | signed-in Account and My plots; `focus-ring-browser` (no database) |
 | 8 | Landing page | not started | — |
 | 9 | Lookup page | blocked by 4 to 8 | — |
 | 10 | Review and deliver | blocked by 9 | — |
@@ -306,8 +306,8 @@ Safari and Firefox.
 
 ### Task 7: Reading pages
 
-Built 2026-12-14 on `task/design-system/7-reading-pages`, after `main` was merged in (only plan
-14's own doc copies came in).
+Done 2026-12-14 on `task/design-system/7-reading-pages`, merged into `plan/design-system` the same
+day, after `main` was merged in (only plan 14's own doc copies came in).
 
 - **`editorial.module.css` is deleted.** Its 353 lines served 15 pages. The looks several pages
   share are classes in a new `src/components/page-looks.ts`, as Settings' are in
@@ -344,11 +344,23 @@ Built 2026-12-14 on `task/design-system/7-reading-pages`, after `main` was merge
   the country list ([desktop](pictures/task-7-countries-1440.webp), [phone](pictures/task-7-countries-390.webp)),
   About ([desktop](pictures/task-7-about-1440.webp), [phone](pictures/task-7-about-390.webp)) and
   Next steps ([desktop](pictures/task-7-next-steps-1440.webp), [phone](pictures/task-7-next-steps-390.webp)).
+  The owner approved them on 2026-12-14.
 - **Checks,** on a fresh production build of this branch: `npm test`, 386 of 386 passing, none
-  skipped (the links check among them); lint; the type check.
+  skipped (the links check among them); lint; the type check; `country-browser`,
+  `result-text-browser --only=country`, `icon-align-browser`, `responsive-browser`,
+  `motion-browser`, `phone-browser --fixture`, `shell-browser`, `file-check-browser`, `csp-browser`
+  and `palettes-browser` passing. `interface-browser` passed every reading page signed out, then
+  failed twice outside this task: Tab never leaves the lookup page (the same failure on the build
+  before this task, at `eb206fb`), and its signed-in half needs the database. `phone-browser`
+  without `--fixture` waits for a live map answer, which needs the data keys.
 
-**Not verified:** the account and My plots pages signed in, since this worktree has no database
-keys; real phones, Safari and Firefox.
+**Not run:** `focus-ring-browser` and `interface-browser`'s signed-in half, which need the
+development database; this worktree has no `.env.local`.
+
+**Found, not fixed:** on `/lookup`, signed out, Tab misses 20 of the page's 21 controls
+(`interface-browser`), on this task's build and the one before it; left for task 9.
+
+**Not verified:** the Account and My plots pages signed in; real phones, Safari and Firefox.
 
 ## Tasks
 
