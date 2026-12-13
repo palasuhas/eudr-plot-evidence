@@ -64,6 +64,33 @@ pictures for the owner to approve.
 
 ---
 
+## Settings, fields and links (plan 14, task 4)
+
+**Decision.** From the owner's review of the plan 14, task 4 pictures (2026-12-13):
+
+- **A text field takes its card's colour,** with the strong edge, as in Odyss. No field takes the
+  page shade.
+- **Settings is one flat list,** a hairline between rows and no group headings. Each row says its
+  setting once, with one grey line only where it adds something the row does not say (mockup 2 of
+  two). The first row is the account: Guest with Sign in, or the email with Sign out.
+- **The display mode switch is three icons** (sun, screen, moon) on the lookup switch's track, each
+  named in a tooltip, the chosen one in Paper and moss's wash.
+- **A link that only opens a page is a plain link:** My plots, Privacy and Delete account. Sign in,
+  Change password and Sign out stay buttons.
+- **No button is stretched wider than its words,** with one exception the owner kept: the sign-in
+  and sign-up window's main button spans its form.
+
+**Why.** A field in the page shade looked like a hole punched in the card. The Settings rows had
+headings, labels and grey lines that each said the same thing again, and buttons stretched to one
+width made a page link look like an action. Odyss, the reference app, does each of these the way
+chosen here.
+
+**What it cost.** It reverses plan 11's "Settings aligns its actions" and the 2026-11-20 field
+shade. `scripts/settings-layout-browser.mjs` now checks that no action is stretched and that only
+the buttons have an edge; it needs the development database, so it was not run in task 4.
+
+---
+
 ## Lookup actions stay with their results
 
 **Decision.** From plan 11 (owner, 2026-11-23), Look up uses code first, then eligible AI extraction after sign-in, preserving the draft and asking for compact coordinate confirmation. Only the result footer shows the model selector, Summarise and an icon that opens Save plot. A successful summary replaces Summarise with Chat more about this plot; summary and chat use the same model choice. Save uses My plots without folders. KPI cards use a soft rose-to-sage wash.
