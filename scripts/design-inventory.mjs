@@ -10,8 +10,8 @@
  *   - Reads every style file and every component under src/.
  *   - Sorts each value it finds as on the app's own scale, on the scale but written by hand, off
  *     the scale, one of the scale's named exceptions, or a class that does nothing (it is missing
- *     from the built styles). Text sizes, corners and gaps are judged as the scale check judges
- *     them.
+ *     from the built styles). Text sizes, corners, gaps and weights are judged as the scale check
+ *     judges them.
  *   - Draws the buttons and fields the app actually uses with the app's real built styles, so they
  *     look as they do in the app, in light and dark.
  *   - Writes one self-contained page, stamped with the commit it read.
@@ -30,7 +30,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "
 import { join } from "node:path";
 import { execSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { readDesign, onScale, isException, GAPS } from "./design-reader.mjs";
+import { readDesign, onScale, isException, GAPS, WEIGHT_SCALE } from "./design-reader.mjs";
 
 const ROOT = process.cwd();
 const OUT = process.argv[2] ?? "docs/plans/14-design-system/inventory.html";
@@ -51,11 +51,12 @@ const built = builtFiles.map((p) => readFileSync(p, "utf8")).join("\n");
 // ---------- every value the code uses, read by the shared reader ----------
 const { files, codeFiles, TEXT, RADIUS, COLORS, bags, uses, deadClasses } = readDesign(ROOT, { built });
 
-// Text sizes, corners and gaps are judged by plan 14's finished scale, as the scale check judges
-// them: a gap on its twelve steps is the right size even if typed by hand, a size typed by hand
-// in a style file is off it (P14D-8), and the named exceptions are marked as such.
+// Text sizes, corners, gaps and weights are judged by plan 14's finished scale, as the scale check
+// judges them: a gap on its twelve steps is the right size even if typed by hand, a size typed by
+// hand in a style file is off it (P14D-8), a weight is one of four, and the named exceptions are
+// marked as such (review DS10-R8).
 const judged = (u) => isException(u) ? "named" : onScale(u) ? (u.status === "off" ? "raw" : u.status) : u.status === "dead" ? "dead" : u.status === "calc" && u.cat === "space" ? "calc" : "off";
-for (const cat of ["text", "radius", "space"]) {
+for (const cat of ["text", "radius", "space", "weight"]) {
   const bag = new Map();
   for (const u of uses.filter((x) => x.cat === cat)) {
     const status = judged(u), key = `${u.value}|${status}`;
@@ -145,7 +146,7 @@ const section = (id, title, line, cat, swatch) => {
 
 const cc = bags.color?.size ?? 0;
 const distinct = (cat, ...st) => new Set([...(bags[cat]?.values() ?? [])].filter((e) => st.includes(e.status)).map((e) => e.value)).size;
-const off = distinct("text", "off", "dead") + distinct("radius", "off", "dead") + distinct("space", "off");
+const off = distinct("text", "off", "dead") + distinct("radius", "off", "dead") + distinct("space", "off", "dead") + distinct("weight", "off");
 const valuesIn = (cat) => new Set([...(bags[cat]?.values() ?? [])].map((e) => e.value)).size;
 const summary = [
   ["Text sizes", valuesIn("text"), `different values · the scale has ${TEXT.length}`, "#text"],
@@ -163,7 +164,7 @@ const methodCounts = {
 const unusedTokens = COLORS.filter((c) => !files.some((f) => f.text.split("\n").some((l) => new RegExp(`(--color-|[a-z]-)${c}\\b`).test(l) && !new RegExp(`--color-${c}:`).test(l))));
 
 const handMade = controls.filter((c) => c.how === "hand-made" && c.cls);
-const DRAWN = ["FILLED", "OUTLINE", "OUTLINE_ICON", "GREY", "GREY_SM", "BARE", "GLYPH", "LINK", "CHIP", "FIELD", "SEGMENTED"];
+const DRAWN = ["FILLED", "OUTLINE", "OUTLINE_ICON", "GREY", "GREY_SM", "BARE", "GLYPH", "MAP_GLYPH", "MAP_ROUND", "MAP_ROUND_MAIN", "LINK", "CHIP", "FIELD", "FIELD_QUIET", "SEGMENTED"];
 const looks = new Map();
 for (const c of handMade) { const k = c.cls; looks.set(k, [...(looks.get(k) ?? []), c]); }
 
@@ -225,7 +226,7 @@ nav.jump{display:flex;gap:4px 16px;flex-wrap:wrap;margin:24px 0 0;font-size:14px
 </head>
 <body>
 <main>
-<h1>${off} sizes, corners and gaps sit off the app's own scale</h1>
+<h1>${off} sizes, corners, gaps and weights sit off the app's own scale</h1>
 <p class="meta">Read from the code at commit <code>${commit}</code> on ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. ${distinct("text", "named") + distinct("radius", "named") + distinct("space", "named")} more are the scale's named exceptions, each with its reason in the scale check. A text search of <code>src/</code>, not the running app.</p>
 <div class="hero">${summary.map(([k, n, of, href]) => `<a class="stat" href="${href}"><div class="n">${n}</div><div class="of">${of}</div><div class="k">${k}</div></a>`).join("")}</div>
 <div class="key"><span style="--c:var(--color-result-green)">On the scale</span><span style="--c:var(--color-outline)">Right size, typed by hand</span><span style="--c:var(--color-result-red)">Off the scale</span><span style="--c:var(--color-accent)">Worked out from the window or a variable</span><span style="--c:var(--color-ink)">Does nothing</span><span style="--c:var(--color-muted)">Named exception</span></div>
@@ -233,8 +234,8 @@ nav.jump{display:flex;gap:4px 16px;flex-wrap:wrap;margin:24px 0 0;font-size:14px
 
 ${section("text", "Text sizes", `The scale has ${TEXT.length} sizes: ${TEXT.map((t) => t.px + "px").join(", ")}, each one step larger on a phone. Each row shows a value at its real size.`, "text", (e) => `<span class="sw" style="font-size:${h(len(e, "15px"))}">Tree-cover loss</span>`)}
 ${section("corners", "Corners", `The scale has ${RADIUS.map((r) => `${r.name} ${r.px}px`).join(", ")}, plus fully round (pill).`, "radius", (e) => `<span class="box" style="border-radius:${e.value === "pill" ? "999px" : h(len(e, "0"))}"></span>`)}
-${section("space", "Gaps and padding", "No written scale yet. Tailwind's own steps go up by 4 pixels, so a value that is a multiple of 4 counts as on the scale here. Each bar is the gap at its real width.", "space", (e) => `<span class="gapbar" style="width:${h(len(e, "0"))}"></span>`)}
-${section("weights", "Weights", "How heavy text is. No written scale yet, so every weight counts as on it.", "weight", (e) => `<span class="sw" style="font-weight:${h(e.value)}">Tree-cover loss</span>`)}
+${section("space", "Gaps and padding", `The scale has ${GAPS.length} steps: ${GAPS.map((g) => g + "px").join(", ")}, for gaps, padding and margins alike. Each bar is the gap at its real width.`, "space", (e) => `<span class="gapbar" style="width:${h(len(e, "0"))}"></span>`)}
+${section("weights", "Weights", `How heavy text is. The scale has ${WEIGHT_SCALE.length}: ${WEIGHT_SCALE.join(", ")}.`, "weight", (e) => `<span class="sw" style="font-weight:${h(e.value)}">Tree-cover loss</span>`)}
 ${section("shadows", "Shadows", "The scale has two: card and float.", "shadow", () => `<span class="box" style="border:0;background:var(--color-surface)"></span>`)}
 <section id="colours"><h2>Colours</h2><p class="lede">The palette names ${COLORS.length} colours. ${bags.color?.size ?? 0} colours are typed by hand outside the palette, and ${unusedTokens.length} palette colours are never used: ${unusedTokens.map(h).join(", ") || "none"}.</p>
 <ul class="vals">${sorted("color").map((e) => row(e, `<span class="chip" style="background:${h(e.value)}"></span>`)).join("")}</ul>
@@ -242,7 +243,7 @@ ${section("shadows", "Shadows", "The scale has two: card and float.", "shadow", 
 <ul class="vals">${[...(bags.token?.values() ?? [])].sort((a, b) => b.where.length - a.where.length).map((e) => row(e, `<span class="chip" style="background:var(--color-${h(e.value)})"></span>`)).join("")}</ul></section>
 
 <section id="controls"><h2>Buttons and links</h2><p class="lede">The shared styles file names ${DRAWN.length} looks for buttons, links and fields. ${controls.filter((c) => c.shared).length} of ${controls.length} buttons and links found use one. Drawn here with the app's real styles: first the shared looks, then the ones typed in place.</p>
-<div class="looks">${DRAWN.map((n) => `<div class="look"><h3>${n}</h3><div class="stage">${n === "FIELD" ? `<input class="${h(ui[n])}" placeholder="Plot name">` : n === "SEGMENTED" ? `<div class="${h(ui[n])}"><label class="${h(ui.SEGMENTED_OPTION)}" data-chosen><input type="radio" class="sr-only" name="s" checked>Draw</label><label class="${h(ui.SEGMENTED_OPTION)}"><input type="radio" class="sr-only" name="s">Upload</label></div>` : n === "CHIP" ? `<span class="${h(ui[n])}">Brazil</span>` : n === "LINK" ? `<a class="${h(ui[n])}">Sources and method</a>` : `<button class="${h(ui[n])}">${/ICON|GLYPH/.test(n) ? "⎙" : "Look up"}</button>`}</div><p>Shared look · used ${usage[n]} times</p></div>`).join("")}
+<div class="looks">${DRAWN.map((n) => `<div class="look"><h3>${n}</h3><div class="stage">${n === "FIELD" ? `<input class="${h(ui[n])}" placeholder="Plot name">` : n === "FIELD_QUIET" ? `<select class="${h(ui[n])}"><option>Gemma 4</option></select>` : n === "SEGMENTED" ? `<div class="${h(ui[n])}"><label class="${h(ui.SEGMENTED_OPTION)}" data-chosen><input type="radio" class="sr-only" name="s" checked>Draw</label><label class="${h(ui.SEGMENTED_OPTION)}"><input type="radio" class="sr-only" name="s">Upload</label></div>` : n === "CHIP" ? `<span class="${h(ui[n])}">Brazil</span>` : n === "LINK" ? `<a class="${h(ui[n])}">Sources and method</a>` : `<button class="${h(ui[n])}">${/ICON|GLYPH|ROUND/.test(n) ? "⎙" : "Look up"}</button>`}</div><p>Shared look · used ${usage[n]} times</p></div>`).join("")}
 ${[...looks.entries()].sort((a, b) => b[1].length - a[1].length).map(([cls, list]) => `<div class="look"><h3>${h(list[0].where.split("/").pop())}</h3><div class="stage"><${list[0].tag === "summary" ? "span" : "button"} class="${h(cls.replace(/\bsr-only\b/, "px-3 py-1.5"))}">${list[0].label === "(no plain text)" ? "◎" : h(list[0].label)}</${list[0].tag === "summary" ? "span" : "button"}></div><p>Styled in place · ${list.length} place${list.length === 1 ? "" : "s"}${/\bsr-only\b/.test(cls) ? " · hidden until a keyboard reaches it" : ""}</p><details><summary>Where, and its classes</summary><ul>${list.map((c) => `<li><code>${h(c.where)}</code></li>`).join("")}</ul><code>${h(cls)}</code></details></div>`).join("")}
 </div>
 <p class="tally" style="margin-top:14px">Not drawn here. Styled by a page style file: ${controls.filter((c) => c.how === "page style file").map((c) => `<code>${h(c.where)}</code>`).join(", ") || "none"}. Given their look by the component that uses them: ${controls.filter((c) => c.how === "passed in from outside").map((c) => `<code>${h(c.where)}</code>`).join(", ") || "none"}.</p></section>
