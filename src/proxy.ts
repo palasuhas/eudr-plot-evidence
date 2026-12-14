@@ -9,7 +9,7 @@
  *
  *   - Runs on the server before any page is sent.
  *   - Makes a new nonce for every request and names it in the page's script policy.
- *   - Adapted from Odyss's `src/proxy.ts`, without its sign-in gate: this app has no accounts.
+ *   - Adapted from Odyss's `src/proxy.ts`, without its sign-in gate.
  *   - Answers "page not found" for the design reference page on the public site.
  *
  * THE DETAIL, FOR DEVELOPERS
