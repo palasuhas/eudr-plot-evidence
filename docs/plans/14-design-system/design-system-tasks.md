@@ -583,7 +583,8 @@ code; ids `PR72-`.
   - *PR72-R5:* the draw guide's darker shade is task 4's recorded choice, approved in its pictures.
 - **Seen, not fixed (from before the plan):** a page frame sets every `h2` and `h3` in it to 17
   pixels, overriding a component's own size: the saved plot's "Results" heading, the country
-  page's background label, a pane's title. It was the same with the old style file.
+  page's background label, a pane's title. It was the same with the old style file. Fixed after
+  the merge: see [*the heading override*](#after-the-merge-the-heading-override).
 - **Checks,** on a fresh production build of the fixed branch: `npm test` 387 of 387, lint, the type
   check and the build. 30 browser checks pass in a sealed headless Chrome, signed in on the development database where they need it: task 10's 23, and `map-controls`, `drawing-tools`, `lookup-start`, `chat-button`, `guide`, `phone` and `outline` for the screens the fixes touched. The six that fail on `main` without the plan were not rerun.
 - **Deploy:** GitHub's checks and Vercel's preview passed on the last code commit `96a5516` before the merge. Squash-merged into `main` as `e9d1b12` on 2026-12-14. Vercel reports its production deployment of `e9d1b12` complete. The live site serves it, checked the same day in a sealed headless Chrome: the landing page's styles carry the new display size, and `/design` answers "Page not found", so Vercel supplies `VERCEL_ENV` there (PR72-DEP-L1 closed).
@@ -638,6 +639,38 @@ a plan of its own.
   Vercel's preview passed on the head `e922224`, and the owner said merge.
 - **Not verified:** palettes other than Paper and moss; the static pages in dark mode; real phones,
   Safari and Firefox. The browser checks were not rerun after the review's fixes.
+
+### After the merge: the heading override
+
+Done 2026-12-14 on `fix/heading-fallback` off `main`, in a session of its own (owner), once PR #74
+had merged, since both change `page-looks.ts`. [PR #__PR__](https://github.com/palasuhas/eudr-plot-evidence/pull/__PR__).
+
+- **Why it went wrong:** the page frame (`PAGE` in `page-looks.ts`) styled the titles inside it
+  with rules that weigh more than one class, so a title's own size lost. "Background for the
+  country" on a country page asked for 15 and was drawn at 17.
+- **The fix:** the frame's title look is now a fallback. Its rules are written `[:where(&)_h2]`,
+  which Tailwind 4.3.3 compiles to `:where(.cls) h2`, the lowest weight a rule can have, so a
+  title's own size, weight or letter spacing wins and a plain title still takes the frame's 17 at
+  600. The method page's section title and the chat's title no longer need their `!`; neither
+  changes on screen.
+- **Measured, not only seen:** the size, weight, line height and letter spacing of all 184 `h1`,
+  `h2` and `h3` were read before and after in a sealed headless Chrome, through `shoot.mjs`: every
+  page at 1280 and 390 wide, the file check with a file, and signed in on the development database
+  a lookup result, the chat, the save dialog, My plots, a saved plot (also at 390), Account and
+  Settings. Four titles change, and the owner approved their before and after pictures:
+  "Background for the country" 17 → 15; the file check's "The file" title weight 600 → 500; My
+  plots' pane title "Saved plot" 17 at 600 → 15 at 700, as the lookup's pane title; and "Saved
+  results, newest first" 17 at 600 → 13 at 500. Their line height stays the frame's ratio (1.3 or
+  1.32) at the new size, since a size class takes the frame's line height when it sets none.
+- **Check:** `country-browser.mjs` now shows the background title at its own 15 inside the frame,
+  beside a plain title put in the same frame at 17 and weight 600. It failed on the build before
+  the fix.
+- **Checks:** `npm test` 392 of 392, lint, the type check and the build pass. `country`,
+  `file-check`, `saved-plots`, `chat-button`, `icon-align` and `landing-fold` pass in the browser,
+  the signed-in steps on the development database; `chat-button` timed out once waiting for a live
+  map result and passed when run again.
+- **Not verified:** palettes other than Paper and moss; real phones, Safari and Firefox; the error
+  pages' titles in a state that throws.
 
 ## Tasks
 

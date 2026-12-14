@@ -197,7 +197,7 @@ export function PlotChat({ answer, host, panelHost, model, onModelChange, open, 
         {/* A page frame sets the size, line and spacing of every title in it (page-looks.ts PAGE);
           * the chat's keeps its own on the file check and a saved plot, as on the lookup (review
           * PR72-R1, PR72-F2). */}
-        <h2 id={heading} className="text-15! leading-(--text-15--line-height)! font-bold! tracking-normal!">{CHAT_TITLE}</h2>
+        <h2 id={heading} className="text-15 font-bold tracking-normal">{CHAT_TITLE}</h2>
         {answer.plot.name && <span className="max-w-[12ch] truncate rounded-tip bg-raised px-1.5 py-0.5 text-12 text-body" title={answer.plot.name}>{answer.plot.name}</span>}
         <span className="ms-auto inline-flex gap-0.5">
           {/* The phone's sheet has nothing to fold beside and no wider place to go (P10D-12). */}
