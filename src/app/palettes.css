@@ -70,6 +70,10 @@
      * MapLibre's zoom buttons and the app's own map buttons (ui.ts MAP_GLYPH, MAP_ROUND) share it
      * (plan 14, task 5). */
     --map-hover: color-mix(in srgb, var(--color-surface), var(--color-ink) 9%);
+    /* The same step for a map button that rests on the raised layer: Undo and Clear, which share
+     * the drawing switch's box (LookupWorkspace.module.css). From the surface it would land about
+     * where they rest, and the hover would not show (review PR72-R7). */
+    --map-hover-raised: color-mix(in srgb, var(--color-raised), var(--color-ink) 9%);
   }
 
   [data-palette="eucalyptus"], [data-palette-swatch="eucalyptus"] {

@@ -13,9 +13,13 @@
  *   - BARE: words that underline on hover, for clear, back and the like. GLYPH: a 32-pixel square
  *     around an icon, always named.
  *   - MAP_GLYPH, MAP_ROUND and MAP_ROUND_MAIN: the buttons floating on the map.
- *   - FIELD and LABEL for typing, FIELD_QUIET for a dropdown read as a setting; CHIP for a fact;
+ *   - FIELD and LABEL for typing, FIELD_AREA for a pasted file, FIELD_QUIET for a dropdown read as
+ *     a setting; CHIP for a fact;
  *     SEGMENTED for a choice of a few, built on radio buttons so the arrow keys work with no code.
- *   - LINK: words that go somewhere, in the accent (plan 6, P6D-14).
+ *   - LINK: words that go somewhere, in the accent (plan 6, P6D-14); LINK_DELETE, in the error
+ *     colour, for one that deletes.
+ *   - FRAME: a list that scrolls inside itself; FRAME_TALL, a taller one with no edge, for tiles.
+ *     FOLD_SUMMARY_LG: a fold's title row a step taller.
  *   - TILE, FOLD, FACTS and STEPS: the four pieces every redesigned page is built
  *     from (plan 6, task 3), each on `--tile`: the card surface on a page, and one step past a
  *     surface-coloured pane, so a tile never blends into what holds it (review PR25-R2).
@@ -45,6 +49,11 @@
  *     ink's wash over that fill through `--wash`, so the gradient edge stays.
  *   SEGMENTED_OPTION
  *     A <label> holding a visually hidden radio and its words.
+ *   A look in another size or colour
+ *     Is its own name here. Where it shares the rest of a look, it is built from that look without
+ *     the size or colour (`*_UNSIZED`, `LINK_UNCOLOURED`), so the two stay twins; FRAME_TALL shares
+ *     only the scrolling, so it is typed on its own. A caller never replaces words in a look: the day
+ *     the look's words change, the replacement silently stops (review DS10-R7).
  *
  * → ../app/globals.css
  * → ../../docs/plans/5-interface/odyss-design.md#buttons
@@ -57,8 +66,9 @@ const PRESS = "cursor-pointer transition active:scale-98 off:cursor-default off:
 export const FILLED =
   `inline-flex h-control items-center justify-center gap-2 rounded-control border-t border-on-gradient/15 bg-gradient-main px-4 text-13 font-semibold text-on-gradient shadow-card hover:brightness-105 off:border-transparent off:bg-none off:bg-raised off:text-faint off:shadow-none off:brightness-100 ${PRESS}`;
 
-export const OUTLINE =
-  `inline-flex h-control items-center justify-center gap-2 rounded-control border border-transparent edge-gradient px-4 text-13 font-medium text-ink hover:[--wash:var(--color-hover)] off:border-line off:bg-none off:text-faint off:hover:[--wash:transparent] ${PRESS}`;
+const OUTLINE_UNSIZED =
+  `inline-flex h-control items-center justify-center gap-2 rounded-control border border-transparent edge-gradient text-13 font-medium text-ink hover:[--wash:var(--color-hover)] off:border-line off:bg-none off:text-faint off:hover:[--wash:transparent] ${PRESS}`;
+export const OUTLINE = `${OUTLINE_UNSIZED} px-4`;
 
 export const GREY =
   `inline-flex h-control items-center justify-center gap-2 rounded-control border border-outline px-3 text-13 font-medium text-body hover:bg-hover hover:text-ink off:border-line off:bg-raised off:text-faint ${PRESS}`;
@@ -70,7 +80,7 @@ export const BARE =
 
 /* The second button as a square holding only its glyph, named by its tooltip (owner, 2026-11-23,
  * plan 12: Print and Save are icons, in the second button's look). */
-export const OUTLINE_ICON = OUTLINE.replace("px-4", "w-control shrink-0 px-0");
+export const OUTLINE_ICON = `${OUTLINE_UNSIZED} w-control shrink-0 px-0`;
 
 export const GLYPH =
   `group relative grid size-8 shrink-0 max-md:size-9 place-items-center rounded-control text-body hover:bg-hover hover:text-ink off:text-faint ${PRESS}`;
@@ -90,8 +100,11 @@ export const MAP_ROUND_MAIN = `${MAP_BUTTON} ${MAP_ROUND_SHAPE} bg-accent text-o
 
 export const LABEL = "flex flex-col gap-1.5 text-12 font-medium text-muted";
 
-export const FIELD =
-  "min-h-control w-full rounded-control border border-outline bg-transparent px-3 py-1.5 text-13 font-normal text-ink transition-colors placeholder:text-faint hover:border-muted focus:border-accent disabled:border-line disabled:bg-raised disabled:text-faint";
+const FIELD_UNSIZED =
+  "w-full rounded-control border border-outline bg-transparent text-13 font-normal text-ink transition-colors placeholder:text-faint hover:border-muted focus:border-accent disabled:border-line disabled:bg-raised disabled:text-faint";
+export const FIELD = `${FIELD_UNSIZED} min-h-control px-3 py-1.5`;
+/** A box for pasting a whole file: taller, with more room round the text (the file check). */
+export const FIELD_AREA = `${FIELD_UNSIZED} min-h-36 max-[35rem]:min-h-32 p-4`;
 
 /* A quiet dropdown, read as a setting rather than a field: no edge, small words, as wide as its
  * choice, and a wash under the pointer (owner, 2026-11-23: the chat's model menu). The chevron and
@@ -116,6 +129,9 @@ export const PANE = "flex min-h-0 flex-col bg-surface [--fill:var(--color-surfac
 /** A list or table that scrolls inside itself when long, and is no taller than its rows when
  *  short. Callers add tabIndex={0}, role="region" and an aria-label, so a keyboard can scroll it. */
 export const FRAME = "max-h-80 overflow-auto border-y border-line";
+/** A frame for a long list of tiles (the file check's faults): taller, at most about half the
+ *  window, and with no edge, since each tile has its own. */
+export const FRAME_TALL = "max-h-[min(48vh,28rem)] overflow-auto";
 
 /** The fields of one way on the lookup page, shown only while it is the chosen one. */
 export const STRIP = "area-strip flex flex-wrap items-end gap-3 px-6 pb-3";
@@ -123,7 +139,10 @@ export const STRIP = "area-strip flex flex-wrap items-end gap-3 px-6 pb-3";
 /** A text link, or a button that reads as one, wherever it shows: the accent, underlined
  *  (plan 6, P6D-14). A link in a result is furniture, not a reading, so the result-colour check
  *  lets this one through. */
-export const LINK = "cursor-pointer text-accent underline underline-offset-2";
+const LINK_UNCOLOURED = "cursor-pointer underline underline-offset-2";
+export const LINK = `${LINK_UNCOLOURED} text-accent`;
+/** A link to something that deletes, such as deleting the account: in the error colour. */
+export const LINK_DELETE = `${LINK_UNCOLOURED} text-error`;
 
 /** The waiting ring, Odyss's: a hairline circle with one darker quarter, turning. Sized by the
  *  caller (`size-3.5` in a button, `size-4` beside a page's loading line). → ./Loading.tsx */
@@ -166,8 +185,10 @@ export const TILE = `flex flex-col gap-2 rounded-panel bg-(--tile) p-4 [--fill:v
 /** A tile whose body opens and shuts: put on a <details>, with FOLD_SUMMARY on its <summary> (the
  *  chevron inside it carries `data-chevron`) and FOLD_BODY round the rest. */
 export const FOLD = `fold rounded-panel bg-(--tile) [--fill:var(--tile)] ${CARD_EDGE}`;
-export const FOLD_SUMMARY =
-  "flex min-h-11 cursor-pointer items-center gap-2 rounded-panel px-4 text-15 font-semibold text-ink hover:bg-hover";
+const FOLD_SUMMARY_UNSIZED = "flex cursor-pointer items-center rounded-panel px-4 text-15 font-semibold text-ink hover:bg-hover";
+export const FOLD_SUMMARY = `${FOLD_SUMMARY_UNSIZED} min-h-11 gap-2`;
+/** A fold's title row a step taller, for a title with an icon before it (the file check's file). */
+export const FOLD_SUMMARY_LG = `${FOLD_SUMMARY_UNSIZED} min-h-15 gap-3 py-3`;
 export const FOLD_BODY = "flex flex-col gap-2 px-4 pb-4";
 
 /** A facts row: an icon, a label and a value, three columns that line up row under row. Put on a

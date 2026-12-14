@@ -23,8 +23,9 @@
  *   A text search, not a parser
  *     String literals in .ts/.tsx are split on whitespace, and only tokens shaped like a size,
  *     corner, gap, weight, shadow or colour utility are counted. CSS declarations are read one at a
- *     time; custom-property lines are definitions, not uses, and are skipped. Inline `style={{}}`
- *     objects are not read.
+ *     time; custom-property lines are definitions, not uses, and are skipped. A gap that uses a
+ *     custom property its own file defines takes the values the file gives it: on the scale when
+ *     each is a step. Inline `style={{}}` objects are not read.
  *   uses
  *     One record per find: { cat, value, status, where, file, raw, px, form }. `raw` is the value as
  *     written, `px` its pixels where it has a fixed size, and `form` one of "token" (a named value
@@ -119,6 +120,15 @@ export function readDesign(root, { built = null } = {}) {
   for (const f of cssFiles) {
     const text = f.text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
     const lineOf = lineFinder(text);
+    /* A spacing the file names for itself (`--map-inset: 1.25rem`, set again at each width) is
+     * judged by every value the file gives it, the last in a block too, with or without its
+     * semicolon: on the scale only if each is a step (review DS10-R6, PR74-R2). */
+    const own = new Map();
+    for (const d of text.matchAll(/(?:^|[;{\s])(--[a-z0-9-]+)\s*:\s*([^;{}]+)(?=[;}])/g)) own.set(d[1], [...(own.get(d[1]) ?? []), d[2].trim()]);
+    const ownStep = (part) => {
+      const values = own.get(/^var\((--[a-z0-9-]+)\)$/.exec(part)?.[1]);
+      return values?.every((v) => GAPS.includes(toPx(v))) ? values : null;
+    };
     for (const m of text.matchAll(/(^|[;{\s])([a-z-]+)\s*:\s*([^;{}]+);/g)) {
       const [, , prop, value] = m;
       const where = `${f.path}:${lineOf(m.index + m[1].length)}`;
@@ -152,6 +162,7 @@ export function readDesign(root, { built = null } = {}) {
           /* A spacing variable must be one the theme names; the bare `--spacing` step is Tailwind's
            * (review PR72-F1). */
           if (/var\(--spacing/.test(part)) { const named = [...part.matchAll(/var\(--spacing-([a-z0-9-]+)\)/g)].every((m) => SPACING.includes(m[1])); add("space", part, named ? "on" : "dead", where, { raw: part, px: null, form: "token" }); continue; }
+          if (ownStep(part)) { add("space", part, "on", where, { raw: part, px: null, form: "token" }); continue; }
           const px = toPx(SAFE_AREA.exec(part)?.[1] ?? part);
           if (px === null) add("space", part, "calc", where, { raw: part, px, form: "calc" });
           else add("space", shown(part.replace(/^-/, ""), Math.abs(px)), Math.abs(px) % 4 === 0 ? "raw" : "off", where, { raw: part, px: Math.abs(px), form: "typed" });

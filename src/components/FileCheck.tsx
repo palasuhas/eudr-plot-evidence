@@ -42,7 +42,7 @@
  * → ../lib/file-check.ts, ../app/api/file-check/route.ts, ../lib/eu-file-rules.ts, ../lib/file-correct.ts,
  *   ../lib/spreadsheet.ts, ../app/api/spreadsheet/route.ts
  */
-import { CHIP, ERROR, FIELD, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FRAME, GREY, LINK, OUTLINE, TABLE, TABLE_ROW, TD, TH, TILES } from "@/components/ui";
+import { CHIP, ERROR, FIELD, FIELD_AREA, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FOLD_SUMMARY_LG, FRAME, FRAME_TALL, GREY, LINK, OUTLINE, TABLE, TABLE_ROW, TD, TH, TILES } from "@/components/ui";
 import { AlertIcon, ChevronIcon, FileCheckIcon, FinishIcon, WrenchIcon } from "@/components/icons";
 import { useRef, useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
@@ -151,7 +151,7 @@ function Report({ result }: { result: Result }) {
     <div className={TILES}>
       <PlotTable plots={result.plots} />
       {broken.length > 0 && (
-      <div tabIndex={0} role="region" aria-label="Faults by plot" data-faults className={`${FRAME.replace("max-h-80", "max-h-[min(48vh,28rem)]")} flex flex-col gap-2 border-y-0 print:max-h-none print:overflow-visible`}>
+      <div tabIndex={0} role="region" aria-label="Faults by plot" data-faults className={`${FRAME_TALL} flex flex-col gap-2 print:max-h-none print:overflow-visible`}>
       {/* The first plot's fold starts open, as the mockup draws it; the rest wait to be opened. */}
       {broken.map(({ plot, i }, n) => (
         <details key={i} id={`plot-faults-${i}`} data-plot-check open={n === 0} className={FOLD}>
@@ -466,7 +466,7 @@ export function FileCheck() {
     <div className={`mt-6 ${TILES}`}>
       <div className="relative min-w-0">
       <details open={fileOpen} onToggle={(e) => setFileOpen(e.currentTarget.open)} data-file-section className={FOLD}>
-      <summary className={`${FOLD_SUMMARY.replace("min-h-11", "min-h-15").replace("gap-2", "gap-3")} py-3`}>
+      <summary className={FOLD_SUMMARY_LG}>
         <FileCheckIcon />
         {/* A long file name wraps here on a phone (review R4-2). */}
         <h2 id="file-section" className="font-medium wrap-anywhere">{fileName || (result ? (sheet ? "Pasted CSV" : "Pasted GeoJSON") : FILE_SECTION)}</h2>
@@ -486,7 +486,7 @@ export function FileCheck() {
             rows={4}
             spellCheck={false}
             placeholder='{"type": "FeatureCollection", "features": [...]}'
-            className={`${FIELD.replace("min-h-control", "min-h-36 max-[35rem]:min-h-32").replace("px-3 py-1.5", "p-4")} resize-y font-mono leading-[1.6] [tab-size:2]`}
+            className={`${FIELD_AREA} resize-y font-mono leading-[1.6] [tab-size:2]`}
           />
         </label>
         {/* A refusal sits on the button's row, beside what was pressed, and above it on a phone. */}

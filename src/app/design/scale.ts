@@ -172,6 +172,7 @@ export const COLOURS: { group: string; prefix: string; colours: { name: string; 
       { name: "figure-wash-to", use: "The result's headline figures' wash, sage end." },
       { name: "map-jrc-forest", use: "The JRC forest map's legend green, the same in every palette and theme." },
       { name: "map-hover", use: "A button on the map under a pointer: solid, so the map never shows through it." },
+      { name: "map-hover-raised", use: "The same step for a map button resting on the raised layer: Undo and Clear." },
     ],
   },
 ];

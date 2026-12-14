@@ -21,7 +21,7 @@ import { SignOutButton } from "./SignOutButton";
 import { ChangePassword } from "./ChangePassword";
 import { ThemeChoices } from "./ThemeToggle";
 import { Loading } from "./Loading";
-import { ACTION, ROW, ROW_LINK } from "./settings-looks";
+import { ACTION, ROW, ROW_LINK, ROW_LINK_DELETE } from "./settings-looks";
 
 const DETAIL = "mt-0.5 text-12 text-muted";
 
@@ -69,7 +69,7 @@ async function SettingsContent() {
       <p className={DETAIL}>What Deforest Lens keeps about you, and for how long.</p>
     </div>
     {account && <div>
-      <MoveLink href="/account" className={ROW_LINK.replace("text-accent", "text-error")}>Delete account</MoveLink>
+      <MoveLink href="/account" className={ROW_LINK_DELETE}>Delete account</MoveLink>
       <p className={DETAIL}>Erases your saved plots, files and results.</p>
     </div>}
   </div>;

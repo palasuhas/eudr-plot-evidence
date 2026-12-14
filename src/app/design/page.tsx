@@ -35,8 +35,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  BARE, CARD_EDGE, CHIP, CHOSEN, ERROR, FACT_LABEL, FACTS, FIELD, FIELD_QUIET, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY,
-  FRAME, GLYPH, GREY, GREY_SM, LABEL, LINK, MAP_GLYPH, MAP_ROUND, MAP_ROUND_MAIN, OUTLINE, OUTLINE_ICON, PANE, READING, RING, SEGMENTED,
+  BARE, CARD_EDGE, CHIP, CHOSEN, ERROR, FACT_LABEL, FACTS, FIELD, FIELD_AREA, FIELD_QUIET, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY,
+  FOLD_SUMMARY_LG, FRAME, FRAME_TALL, GLYPH, GREY, GREY_SM, LABEL, LINK, LINK_DELETE, MAP_GLYPH, MAP_ROUND, MAP_ROUND_MAIN, OUTLINE, OUTLINE_ICON, PANE, READING, RING, SEGMENTED,
   SEGMENTED_OPTION, STATUS, STEP, STEPS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES,
   TOGGLE_HALF, TOGGLE_OFF, TOGGLE_ON,
 } from "@/components/ui";
@@ -209,11 +209,14 @@ export default function DesignReference() {
             <button type="button" aria-pressed="false" className={`${GREY_SM} ${CHOSEN}`}>Not chosen</button>
           </span>
         </Row>
-        <Row name="LABEL · FIELD" use="Typing: a field under its label.">
-          <label className={`${LABEL} w-full max-w-80`}>
-            Plot name
-            <input className={FIELD} placeholder="North field" />
-          </label>
+        <Row name="LABEL · FIELD · FIELD_AREA" use="Typing: a field under its label. The area takes a whole pasted file.">
+          <span className="flex w-full flex-col gap-3">
+            <label className={`${LABEL} w-full max-w-80`}>
+              Plot name
+              <input className={FIELD} placeholder="North field" />
+            </label>
+            <textarea className={`${FIELD_AREA} font-mono`} aria-label="GeoJSON or CSV" placeholder='{"type": "FeatureCollection"}' />
+          </span>
         </Row>
         <Row name="FIELD_QUIET" use="A dropdown read as a setting rather than a field, such as the chat's AI model menu.">
           <select className={FIELD_QUIET} aria-label="AI model" defaultValue="a">
@@ -240,8 +243,11 @@ export default function DesignReference() {
             <span className={`${TOGGLE_HALF} ${TOGGLE_OFF} px-2 py-1`}>Dark</span>
           </span>
         </Row>
-        <Row name="LINK" use="Words that go somewhere, in the accent.">
-          <MoveLink href="/method" className={LINK}>Sources and method</MoveLink>
+        <Row name="LINK · LINK_DELETE" use="Words that go somewhere, in the accent; in the error colour for one that deletes.">
+          <span className="flex flex-wrap gap-4">
+            <MoveLink href="/method" className={LINK}>Sources and method</MoveLink>
+            <a href="#looks" className={LINK_DELETE}>Delete account</a>
+          </span>
         </Row>
         <Row name="RING" use="Waiting. Sized by its place: 14 pixels in a button, 16 beside a line.">
           <span aria-hidden="true" className={`${RING} size-4`} />
@@ -265,11 +271,17 @@ export default function DesignReference() {
             <section className={TILE}><h3 className="text-15 font-semibold text-ink">Sources</h3><p className="text-13 text-body">Tiles stand side by side or in a column, never nested.</p></section>
           </div>
         </Row>
-        <Row name="FOLD · FOLD_SUMMARY · FOLD_BODY" use="A tile whose body opens and shuts.">
-          <details className={`${FOLD} w-full`}>
-            <summary className={FOLD_SUMMARY}><ChevronIcon /> Why this year</summary>
-            <div className={FOLD_BODY}><p className="text-13 text-body">The body, shown when open.</p></div>
-          </details>
+        <Row name="FOLD · FOLD_SUMMARY · FOLD_SUMMARY_LG · FOLD_BODY" use="A tile whose body opens and shuts. The taller title row has an icon before its title.">
+          <span className="flex w-full flex-col gap-3">
+            <details className={`${FOLD} w-full`}>
+              <summary className={FOLD_SUMMARY}><ChevronIcon /> Why this year</summary>
+              <div className={FOLD_BODY}><p className="text-13 text-body">The body, shown when open.</p></div>
+            </details>
+            <details className={`${FOLD} w-full`}>
+              <summary className={FOLD_SUMMARY_LG}><TreeIcon /> plots.geojson</summary>
+              <div className={FOLD_BODY}><p className="text-13 text-body">The body, shown when open.</p></div>
+            </details>
+          </span>
         </Row>
         <Row name="FACTS · FACT_LABEL" use="Icon, label and value, lined up row under row.">
           <dl className={FACTS}>
@@ -301,10 +313,15 @@ export default function DesignReference() {
         <Row name="PANE" use="The reading pane beside a map or a list; it scrolls inside itself.">
           <div className={`${PANE} w-full p-4`}><p className="text-13 text-body">The result sits in here.</p></div>
         </Row>
-        <Row name="FRAME" use="A list or table that scrolls inside itself when long.">
-          <div className={`${FRAME} w-full`} tabIndex={0} role="region" aria-label="Example list">
-            <ul className="text-13 text-body">{["Plot A", "Plot B", "Plot C"].map((p) => <li key={p} className="py-1">{p}</li>)}</ul>
-          </div>
+        <Row name="FRAME · FRAME_TALL" use="A list or table that scrolls inside itself when long. The tall one holds tiles, so has no edge of its own.">
+          <span className="flex w-full flex-col gap-3">
+            <div className={`${FRAME} w-full`} tabIndex={0} role="region" aria-label="Example list">
+              <ul className="text-13 text-body">{["Plot A", "Plot B", "Plot C"].map((p) => <li key={p} className="py-1">{p}</li>)}</ul>
+            </div>
+            <div className={`${FRAME_TALL} flex w-full flex-col gap-2`} tabIndex={0} role="region" aria-label="Example tiles">
+              {["Plot A", "Plot B"].map((p) => <section key={p} className={TILE}><p className="text-13 text-body">{p}</p></section>)}
+            </div>
+          </span>
         </Row>
       </Section>
     </main>

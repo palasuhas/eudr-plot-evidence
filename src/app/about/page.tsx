@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ABOUT } from "@/lib/about";
 import { LINK } from "@/components/ui";
 import { BookIcon, FileCheckIcon, InfoIcon, LockIcon, PinIcon, PrinterIcon, ScaleIcon, UsersIcon } from "@/components/icons";
-import { HEADING, PAGE } from "@/components/page-looks";
+import { HEADING, ICON_BOX, PAGE } from "@/components/page-looks";
 
 export const metadata: Metadata = { title: "About · Deforest Lens", description: ABOUT.line };
 
@@ -20,15 +20,15 @@ const BRIEF = "flex items-center gap-5 py-5 @max-[39rem]/editorial:block @max-[3
 const PANELS = `my-8 grid grid-cols-[1.15fr_1fr] gap-8 ${NARROW_ONE} @max-[39rem]/editorial:my-6 @max-[39rem]/editorial:gap-6`;
 const PRINCIPLES = `grid grid-cols-4 gap-4 @max-[52rem]/editorial:grid-cols-2 ${NARROW_ONE} @max-[39rem]/editorial:gap-0`;
 /* The icon sits level with its item's first line, the bold title, not with the whole block. */
-const SYMBOL_HEIGHT = "h-[calc(var(--text-15)*var(--text-15--line-height))] [&_svg]:size-[1.3rem]";
+const SYMBOL_HEIGHT = "h-[calc(var(--text-15)*var(--text-15--line-height))]";
 const LOOKS = {
   panel: {
     item: "flex items-start gap-4 py-3 first:pt-0 last:pb-0",
-    symbol: `inline-grid w-10 shrink-0 place-items-center text-body ${SYMBOL_HEIGHT}`,
+    symbol: `${ICON_BOX} justify-items-center ${SYMBOL_HEIGHT}`,
   },
   principle: {
     item: "@max-[39rem]/editorial:flex @max-[39rem]/editorial:gap-3 @max-[39rem]/editorial:py-3",
-    symbol: `mb-1 inline-grid w-10 shrink-0 items-center justify-items-start text-body ${SYMBOL_HEIGHT} @max-[39rem]/editorial:w-[1.6rem]`,
+    symbol: `mb-1 ${ICON_BOX} justify-items-start ${SYMBOL_HEIGHT} @max-[39rem]/editorial:w-[1.6rem]`,
   },
 };
 
