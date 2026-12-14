@@ -7,14 +7,11 @@
  *
  *   - Everything the page shows on screen is drawn with classes and ui.ts's shared looks, in
  *     ../../components/FileCheck.tsx. This file keeps only what classes say badly (plan 14,
- *     P14D-8): print, and the result's heading, which outranks the reading page's own.
+ *     P14D-8): print. The result's heading takes its larger size from its own class, since the
+ *     page frame's title look is only a fallback (review PR75-R3).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
- *   [data-file-check] h2
- *     The reading page sets every h2 in it to the section size (PAGE in ../../components/page-looks.ts),
- *     which a class on the heading cannot outrank. The file's result is the page's second title,
- *     so it takes the section-title size, as it did before plan 14.
  *   @media print
  *     The page's frame is opened up to print in one flow, everything but the page is hidden, and
  *     each closed plot fold is printed open. The scroll boxes drop their height in FileCheck.tsx
@@ -23,7 +20,6 @@
  * → ./page.tsx, ../../components/FileCheck.tsx
  * → ../../../docs/decisions/screens.md#one-scale-for-type-corners-gaps-weights-colours-and-shadows
  */
-.page [data-file-check] h2 { font-size: var(--text-24); line-height: var(--text-24--line-height); }
 @media print {
   body:has(.page [data-file-check]),
   body :has(.page [data-file-check]) { display: block; height: auto; overflow: visible; }
