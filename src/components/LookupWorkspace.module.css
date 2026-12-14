@@ -384,10 +384,9 @@ main.workspace {
   .resultPane:has([data-plot-chat]) { max-height: 34rem; }
 }
 
-/* The toolbar fills its row and sits at its right end: the tools' switch, then Undo, Clear and the
- * note (owner, 2026-11-21). Undo and Clear are Odyss's glyph buttons at every width, a square with
- * the hover grey; their tooltips name them. */
-.drawStrip [role="toolbar"] { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
+/* Undo and Clear are Odyss's glyph buttons at every width, a square with the hover grey; their
+ * tooltips name them (owner, 2026-11-21). Where the toolbar sits is the map's: see the floating
+ * strip below (review PR72-F4 removed its old place in the page's grid). */
 .drawActions { display: flex; align-items: center; gap: .25rem; }
 .workspace .drawStrip [role="toolbar"] .clearTool {
   width: var(--choice); height: var(--choice); padding: 0; justify-content: center; border-radius: var(--radius-control);
@@ -468,14 +467,6 @@ main.workspace {
   }
   .workspace :global(.area-strip) { padding-inline: 1.25rem; margin-top: .5rem; }
   .workspace:has(.resultPane) :global(.area-strip) { padding-right: .75rem; }
-  /* The strip has a row of its own and stops at the map's edge, so a result's column never pulls
-   * it past the map. `:not([data-start])` keeps it above the rule that puts it in the map's column
-   * when a pane is open on a narrower screen; drawing is never the start page. */
-  main.workspace:not([data-start]) .drawStrip { grid-area: strip; margin: .5rem 0 0; }
-  /* On their own row under the way switch, the tools start at the same left edge as the switch, so
-   * the two rows line up (owner, 2026-11-23, review R42, replacing the right end of 2026-11-21,
-   * when the tools shared the switch's row). */
-  main.workspace:not([data-start]) .drawStrip [role="toolbar"] { justify-content: flex-start; }
   /* Undo, Clear and the note only: the switch's knobs keep the switch's size. */
   .workspace .drawStrip button:not([aria-pressed]) { min-height: var(--choice); }
 
