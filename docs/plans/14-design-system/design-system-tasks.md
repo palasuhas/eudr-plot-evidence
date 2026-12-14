@@ -591,8 +591,9 @@ code; ids `PR72-`.
 ### After the merge: the looks still typed in several places
 
 Done 2026-12-14 on `fix/shared-looks` off `main`, in a session of its own, as the owner asked when
-landing PR #72; [PR #74](https://github.com/palasuhas/eudr-plot-evidence/pull/74) is open. The
-owner chose this list for the record, over a plan of its own.
+landing PR #72; [PR #74](https://github.com/palasuhas/eudr-plot-evidence/pull/74) was
+squash-merged into `main` as `74ba453` the same day. The owner chose this list for the record, over
+a plan of its own.
 
 - **DS10-R6:** the map, the result's column and the rows beside them use `--map-inset` by name
   instead of typed numbers, so the inset is set once at each width. The scale check now judges a
@@ -621,8 +622,22 @@ owner chose this list for the record, over a plan of its own.
   database. `dropdowns.test.mjs` now imports `FIELD` rather than matching its text.
 - **The heading override** (see *Seen, not fixed* above) goes to a session of its own (owner,
   2026-12-14).
+- **Review (ids `PR74-`):** a diff review, `/code-review` and two security scans. The scans found
+  nothing in scope. Nothing was Critical or High; all seven findings were fixed on the branch:
+  - Undo and Clear's own grey hover, which a stronger rule always hid, is removed, and the guard
+    now sees their rule (R1).
+  - The scale check counts a named spacing's last value written without a semicolon (R2).
+  - The ui.ts header and this record say `FRAME_TALL` is typed on its own (R3), and status.md no
+    longer claims every screen matched pixel for pixel (CR1).
+  - The design page's delete sample is a real link (CR3).
+  - By the owner's answers: the guard fires only on names the shared-look files export, and its
+    header says what it cannot catch (R4); the design inventory draws `LINK_DELETE` and
+    `FIELD_AREA`, and `shared-pieces.test.mjs` imports the looks (R5).
+  After the fixes, `npm test` passed 391 tests, plus `db-timeout`, which timed out under the full
+  run's load and passes alone; lint, the type check and the build pass. GitHub's checks and
+  Vercel's preview passed on the head `e922224`, and the owner said merge.
 - **Not verified:** palettes other than Paper and moss; the static pages in dark mode; real phones,
-  Safari and Firefox.
+  Safari and Firefox. The browser checks were not rerun after the review's fixes.
 
 ## Tasks
 
