@@ -121,9 +121,10 @@ export function readDesign(root, { built = null } = {}) {
     const text = f.text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
     const lineOf = lineFinder(text);
     /* A spacing the file names for itself (`--map-inset: 1.25rem`, set again at each width) is
-     * judged by every value the file gives it: on the scale only if each is a step (review DS10-R6). */
+     * judged by every value the file gives it, the last in a block too, with or without its
+     * semicolon: on the scale only if each is a step (review DS10-R6, PR74-R2). */
     const own = new Map();
-    for (const d of text.matchAll(/(?:^|[;{\s])(--[a-z0-9-]+)\s*:\s*([^;{}]+);/g)) own.set(d[1], [...(own.get(d[1]) ?? []), d[2].trim()]);
+    for (const d of text.matchAll(/(?:^|[;{\s])(--[a-z0-9-]+)\s*:\s*([^;{}]+)(?=[;}])/g)) own.set(d[1], [...(own.get(d[1]) ?? []), d[2].trim()]);
     const ownStep = (part) => {
       const values = own.get(/^var\((--[a-z0-9-]+)\)$/.exec(part)?.[1]);
       return values?.every((v) => GAPS.includes(toPx(v))) ? values : null;

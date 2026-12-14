@@ -133,7 +133,7 @@ test("on a copy of the code, a spacing named in its file passes when every value
     const css = join(copy, "src/app/check/check.module.css");
     appendFileSync(css, "\n.namedForTheCheck { --check-inset: 1.25rem; margin: 0 var(--check-inset); }\n@media (width < 768px) { .namedForTheCheck { --check-inset: .75rem; } }\n");
     assert.deepEqual(problems(copy), [], "20 and 12 are both steps");
-    appendFileSync(css, "\n@media (width < 400px) { .namedForTheCheck { --check-inset: .7rem; } }\n");
+    appendFileSync(css, "\n@media (width < 400px) { .namedForTheCheck { --check-inset: .7rem } }\n");
     const found = problems(copy);
     assert.equal(found.length, 1, found.join("\n"));
     assert.ok(found[0].includes("src/app/check/check.module.css") && found[0].includes("var(--check-inset)"), found[0]);
