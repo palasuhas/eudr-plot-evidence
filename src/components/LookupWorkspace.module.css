@@ -381,14 +381,15 @@ main.workspace {
   .resultPane:has([data-plot-chat]) { max-height: 34rem; }
 }
 
-/* Undo and Clear are Odyss's glyph buttons at every width, a square with the hover grey; their
- * tooltips name them (owner, 2026-11-21). Where the toolbar sits is the map's: see the floating
+/* Undo and Clear are Odyss's glyph buttons at every width, a square; their tooltips name them
+ * (owner, 2026-11-21). Under the pointer they take the map's raised hover, on the floating strip
+ * below (review PR72-R7), and no underline. Where the toolbar sits is the map's: see the floating
  * strip below (review PR72-F4 removed its old place in the page's grid). */
 .drawActions { display: flex; align-items: center; gap: .25rem; }
 .workspace .drawStrip [role="toolbar"] .clearTool {
   width: var(--choice); height: var(--choice); padding: 0; justify-content: center; border-radius: var(--radius-control);
 }
-.workspace .clearTool:not(:disabled):hover { background: var(--color-hover); text-decoration: none; }
+.workspace .clearTool:not(:disabled):hover { text-decoration: none; }
 .workspace .clearTool:disabled { color: var(--color-faint); }
 
 /* Under a finger the controls grow in the layout, so their hit areas never overlap: to 36 pixels,
