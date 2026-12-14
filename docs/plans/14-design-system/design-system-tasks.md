@@ -566,6 +566,12 @@ code; ids `PR72-`.
     empty box (hiding it moved nothing at four window sizes, measured), and a settings link's
     placement in a plain block. The inventory page now states the gap and weight scales, judges
     weights by them and draws the four looks it missed.
+- **A fresh read of the fixes** (ids `PR72-F`), before the merge, found the scale check still
+  passing a misspelt spacing variable (`gap-(--spacing-contrl)`, `var(--spacing-typo)`), now failed
+  against the theme's spacing names (*F1*); the chat title still taking the frame's line height and
+  letter spacing, now its own (*F2*); a weight inside the `font` shorthand unjudged (*F3*); two
+  inert rules from the toolbar's old place in the page grid, removed (*F4*); and the inventory's
+  headline skipping unbuilt weights (*F5*). All five fixed; the self-test now adds nine slips.
 - **Left for a session of its own (owner, 2026-12-14):** DS10-R6, DS10-R7 and PR72-R7, looks typed
   in several places and two map hovers a shade apart. Fixing them moves screens the owner would see
   first.
@@ -579,8 +585,8 @@ code; ids `PR72-`.
   pixels, overriding a component's own size: the saved plot's "Results" heading, the country
   page's background label, a pane's title. It was the same with the old style file.
 - **Checks,** on a fresh production build of the fixed branch: `npm test` 387 of 387, lint, the type
-  check and the build. 30 browser checks pass in a sealed headless Chrome, signed in on the development database where they need it: task 10's 23, and `map-controls`, `drawing-tools`, `lookup-start`, `chat-button`, `guide`, `phone` and `outline` for the screens the fixes touched. `panes-motion` timed out once waiting on the live maps and passed when rerun. The six that fail on `main` without the plan were not rerun.
-- **Deploy:** GitHub's checks and Vercel's preview passed on the fixed head `09583bf` before the merge.
+  check and the build. 30 browser checks pass in a sealed headless Chrome, signed in on the development database where they need it: task 10's 23, and `map-controls`, `drawing-tools`, `lookup-start`, `chat-button`, `guide`, `phone` and `outline` for the screens the fixes touched. The six that fail on `main` without the plan were not rerun.
+- **Deploy:** GitHub's checks and Vercel's preview passed on the last code commit `96a5516` before the merge.
 
 ## Tasks
 
