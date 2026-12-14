@@ -643,7 +643,10 @@ a plan of its own.
 ### After the merge: the heading override
 
 Done 2026-12-14 on `fix/heading-fallback` off `main`, in a session of its own (owner), once PR #74
-had merged, since both change `page-looks.ts`. [PR #75](https://github.com/palasuhas/eudr-plot-evidence/pull/75).
+had merged, since both change `page-looks.ts`. [PR #75](https://github.com/palasuhas/eudr-plot-evidence/pull/75)
+was squash-merged into `main` as `d23266e` the same day at the owner's word, after GitHub's checks
+and Vercel's preview passed on its head `9ac5c4e`; Vercel reports its production deployment of
+`d23266e` complete.
 
 - **Why it went wrong:** the page frame (`PAGE` in `page-looks.ts`) styled the titles inside it
   with rules that weigh more than one class, so a title's own size lost. "Background for the
