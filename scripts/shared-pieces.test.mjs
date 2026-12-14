@@ -30,14 +30,15 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { region } from './jsx-region.mjs'
+/* The shared looks as the app builds them (review PR74-R5). */
+import * as UI from '@/components/ui'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
-const UI = readFileSync(path.join(ROOT, 'src/components/ui.ts'), 'utf8')
 const CSS = readFileSync(path.join(ROOT, 'src/app/globals.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const BOXES = ['TILE', 'FOLD', 'STEP']
 
-/** The value of `export const NAME = …;` in ui.ts. */
-const shared = (name) => new RegExp(`export const ${name} =([\\s\\S]*?);`).exec(UI)?.[1] ?? ''
+/** A shared look as the app builds it, not as one line of ui.ts spells it (review PR74-R5). */
+const shared = (name) => UI[name] ?? ''
 
 /** Every box opened inside another box in `source`, as "where: OUTER holds INNER". */
 export function nested(where, source) {

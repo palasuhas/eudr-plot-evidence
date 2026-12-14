@@ -600,8 +600,9 @@ owner chose this list for the record, over a plan of its own.
   value failing beside a right one passing. About and Next steps share `ICON_BOX` (page-looks.ts).
   The method page's section title is `SUBHEAD` at 24.
 - **DS10-R7:** no shared look is changed by replacing its words. `OUTLINE_ICON`, `FIELD_AREA`,
-  `FOLD_SUMMARY_LG`, `FRAME_TALL`, `LINK_DELETE` and `ROW_LINK_DELETE` are named variants, each
-  built from the look without its size or colour, and the design page draws each one (owner
+  `FOLD_SUMMARY_LG`, `FRAME_TALL`, `LINK_DELETE` and `ROW_LINK_DELETE` are named variants, built
+  from the look without its size or colour where they share the rest of it (`FRAME_TALL`, with
+  no edge, shares only the scrolling), and the design page draws each one (owner
   approved the pictures). `OUTLINE_ICON` in ui.ts had the same flaw and was fixed too.
   `scripts/shared-looks.test.mjs` fails if a replacement comes back, or if a hover over the map is
   typed by hand.

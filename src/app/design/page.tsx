@@ -246,7 +246,7 @@ export default function DesignReference() {
         <Row name="LINK · LINK_DELETE" use="Words that go somewhere, in the accent; in the error colour for one that deletes.">
           <span className="flex flex-wrap gap-4">
             <MoveLink href="/method" className={LINK}>Sources and method</MoveLink>
-            <span className={LINK_DELETE}>Delete account</span>
+            <a href="#looks" className={LINK_DELETE}>Delete account</a>
           </span>
         </Row>
         <Row name="RING" use="Waiting. Sized by its place: 14 pixels in a button, 16 beside a line.">

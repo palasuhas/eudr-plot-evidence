@@ -18,6 +18,8 @@
  *     SEGMENTED for a choice of a few, built on radio buttons so the arrow keys work with no code.
  *   - LINK: words that go somewhere, in the accent (plan 6, P6D-14); LINK_DELETE, in the error
  *     colour, for one that deletes.
+ *   - FRAME: a list that scrolls inside itself; FRAME_TALL, a taller one with no edge, for tiles.
+ *     FOLD_SUMMARY_LG: a fold's title row a step taller.
  *   - TILE, FOLD, FACTS and STEPS: the four pieces every redesigned page is built
  *     from (plan 6, task 3), each on `--tile`: the card surface on a page, and one step past a
  *     surface-coloured pane, so a tile never blends into what holds it (review PR25-R2).
@@ -48,8 +50,9 @@
  *   SEGMENTED_OPTION
  *     A <label> holding a visually hidden radio and its words.
  *   A look in another size or colour
- *     Is its own name here, built from the shared part without the size or colour (`*_UNSIZED`,
- *     `LINK_UNCOLOURED`), so the two stay twins. A caller never replaces words in a look: the day
+ *     Is its own name here. Where it shares the rest of a look, it is built from that look without
+ *     the size or colour (`*_UNSIZED`, `LINK_UNCOLOURED`), so the two stay twins; FRAME_TALL shares
+ *     only the scrolling, so it is typed on its own. A caller never replaces words in a look: the day
  *     the look's words change, the replacement silently stops (review DS10-R7).
  *
  * → ../app/globals.css
