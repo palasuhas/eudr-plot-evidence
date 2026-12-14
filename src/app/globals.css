@@ -143,10 +143,9 @@
    * display-lg is the landing hero's. It grows with the width of its column (`cqi`), as the hero
    * did, because beside the picture on a tablet the column is narrower than on a phone; where no
    * column sets a width, it grows with the window. display is the landing sections' and the
-   * lookup title's, and grows with the window. display-lg is also held under 9% of the window's
-   * height, so on a short laptop screen the landing page's three steps still show without
-   * scrolling (plan 14, task 8, from the landing page's old style file). */
-  --text-display-lg: clamp(36px, min(14cqi, 9svh), 88px);
+   * lookup title's, and grows with the window. On a desktop screen display-lg is also held under
+   * 9% of the window's height: see the :root block below. */
+  --text-display-lg: clamp(36px, 14cqi, 88px);
   --text-display-lg--line-height: 1.02;
   --text-display-lg--letter-spacing: -0.065em;
   --text-display: clamp(28px, 16px + 1.65vw, 40px);
@@ -202,6 +201,13 @@
    * `drop-shadow()`, which holds one shadow, so a class reads it as `filter-(--shadow-float-shape)`.
    * → ../../scripts/shadows.test.mjs */
   --shadow-float-shape: drop-shadow(0 4px 10px rgb(46 30 34 / 0.12)) drop-shadow(0 16px 40px rgb(46 30 34 / 0.26));
+  /* On a desktop screen the hero size is held under 9% of the window's height too, so on a short
+   * laptop the landing page's three steps still show without scrolling. Phones and tablets, up to
+   * 1024 wide, are not held to the window's height (owner, 2026-11-23; restored by review
+   * PR72-R2, owner, 2026-12-14). The same breakpoint as the `wide` variant above. */
+  @media (width > 64rem) {
+    --text-display-lg: clamp(36px, min(14cqi, 9svh), 88px);
+  }
   /* Lets a fold's height run to and from `auto` (plan 6, task 3; libraries.md L-N4). */
   interpolate-size: allow-keywords;
   --duration-state: 120ms;
