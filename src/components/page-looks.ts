@@ -17,6 +17,7 @@
  *   - NOTICE: the one empty or signed-out state, an icon in the colour of its words and one
  *     sentence. BACK_LINK: a back link above a title, in the frame's top margin.
  *   - ILLUSTRATION and CAPTION: a source's photograph and its "Illustration" mark.
+ *   - ICON_BOX: the box an icon sits in beside its words, on About and Next steps.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -53,6 +54,11 @@ export const BACK_LINK = "-mt-5 mb-1 inline-block text-13";
 
 export const ILLUSTRATION =
   "relative overflow-hidden rounded-control [&_img]:absolute [&_img]:inset-0 [&_img]:size-full [&_img]:object-cover";
+
+/** An icon's box beside its words (About, Next steps): 40 wide, the icon 21 and in the body's
+ *  colour, held in the middle of the box's height. Each page sets the height and whether the icon
+ *  sits in the middle of the width or at its start (review DS10-R6). */
+export const ICON_BOX = "inline-grid w-10 shrink-0 items-center text-body [&_svg]:size-[1.3rem]";
 
 export const CAPTION =
   "absolute bottom-1.5 left-1.5 rounded-tip bg-surface px-1.5 py-0.5 text-12 leading-[1.45] text-ink";

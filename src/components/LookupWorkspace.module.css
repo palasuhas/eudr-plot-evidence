@@ -21,9 +21,9 @@
   --action: var(--control-primary);
   --row: var(--control-primary);
   /* The room beside the page's own words, and round the map. Steps on the scale (plan 14, task 9):
-   * 24 and, round the map, 20 on a wide screen and 16 below 1280; 12 on a phone. A margin or
-   * padding types the step as a number, since the scale check reads a value, not a name; the names
-   * stay for the widths worked out from them. */
+   * 24 and, round the map, 20 on a wide screen and 16 below 1280; 12 on a phone. The map, the
+   * result's column and the rows beside them take `--map-inset` by name, so it is set in one place
+   * at each width (review DS10-R6); the scale check judges each value the name is given. */
   --inset: 1.5rem;
   --map-inset: 1.25rem;
   --status-pad: .5rem;
@@ -151,7 +151,7 @@ main.workspace:has(.drawStrip:not([hidden])) .statusSpace { min-height: 1.45rem;
 
 /* The map is its own rounded frame; under Draw on map the drawing bar is a plain row above it and
  * the drawing's one button a plain row below it. */
-.map { margin: 0 1.25rem 1.25rem; }
+.map { margin: 0 var(--map-inset) var(--map-inset); }
 .map > div:not(.drawFoot) {
   overflow: hidden;
   border: 1px solid var(--color-line);
@@ -166,7 +166,7 @@ main.workspace:has(.drawStrip:not([hidden])) .statusSpace { min-height: 1.45rem;
 .resultPane {
   display: flex; flex-direction: column; gap: .75rem; min-height: 0;
   width: clamp(18rem, 34vw, 35rem);
-  margin: 0 1.25rem 1.25rem 0;
+  margin: 0 var(--map-inset) var(--map-inset) 0;
 }
 .resultCard { flex: 1 1 auto; width: auto; border-radius: var(--radius-main); }
 /* The result scrolls under its own row of glyphs, never under them (LP-3). Its scroll bar is
@@ -361,8 +361,6 @@ main.workspace {
 
 @media (width < 1280px) {
   .workspace { --map-inset: 1rem; }
-  .map { margin: 0 1rem 1rem; }
-  .resultPane { margin: 0 1rem 1rem 0; }
 }
 @media (width < 768px) {
   .workspace { --inset: .75rem; --map-inset: .75rem; }
@@ -370,7 +368,6 @@ main.workspace {
   .workspace :global(.area-strip) [role="toolbar"] { gap: .375rem; }
   .workspace :global(.area-status)[role="alert"] { padding-inline: .75rem; }
   .statusSpace { min-height: .5rem; }
-  .map { margin: 0 .75rem .75rem; }
   .map > div:not(.drawFoot) { position: absolute; inset: 0; }
   .countryResult { gap: .75rem; }
   .countryResult [data-table] { padding: 1rem; }
@@ -430,7 +427,7 @@ main.workspace {
 .summaryStrip { display: none; }
 
 @media screen and (min-width: 48rem) {
-  main.workspace .head { text-align: left; padding: 1.25rem 1.25rem .75rem; }
+  main.workspace .head { text-align: left; padding: 1.25rem var(--map-inset) .75rem; }
   /* The result's column starts beside the title, just under the theme switch in the window's
    * corner (globals.css .app-theme-corner), so it takes the room there (owner, 2026-11-22). */
   .resultPane { margin-top: 4rem; }
@@ -457,7 +454,7 @@ main.workspace {
     grid-template-areas: "head pane" "ways pane" "strip pane" "status pane" "map pane";
     grid-template-rows: auto auto auto auto minmax(16rem, 1fr);
   }
-  .workspace .ways { container-type: normal; padding: 0 0 0 1.25rem; align-self: center; }
+  .workspace .ways { container-type: normal; padding: 0 0 0 var(--map-inset); align-self: center; }
   /* The switch starts at the map's left edge, above the tools' row, not centred over the map. */
   main.workspace:not([data-start]) .switcher { margin-inline: 0; }
   /* Beside the fields the switch takes its short names until the window has room for the long ones. */
@@ -465,7 +462,7 @@ main.workspace {
     .workspace:not([data-start]) .longWay { display: none; }
     .workspace:not([data-start]) .shortWay { display: inline; }
   }
-  .workspace :global(.area-strip) { padding-inline: 1.25rem; margin-top: .5rem; }
+  .workspace :global(.area-strip) { padding-inline: var(--map-inset); margin-top: .5rem; }
   .workspace:has(.resultPane) :global(.area-strip) { padding-right: .75rem; }
   /* Undo, Clear and the note only: the switch's knobs keep the switch's size. */
   .workspace .drawStrip button:not([aria-pressed]) { min-height: var(--choice); }
@@ -481,12 +478,6 @@ main.workspace {
   .workspace form:global(.area-strip) > label { flex: 0 1 11.5rem; }
   .workspace form:global(.area-strip) > label:has(textarea) { flex: 1 1 12rem; }
   .workspace form:global(.area-strip) > label textarea { min-width: 5rem; }
-  /* Below 1280 the map's inset is 16, so the rows beside it follow. */
-  @media (width < 1280px) {
-    main.workspace .head { padding-inline: 1rem; }
-    .workspace .ways { padding-left: 1rem; }
-    .workspace :global(.area-strip) { padding-inline: 1rem; }
-  }
 }
 @media (width < 48rem) {
   .workspace form.intake > label:has(textarea) { flex-basis:100%; }
@@ -616,7 +607,7 @@ main.workspace[data-start] {
   display: grid; place-items: center; width: calc(var(--choice) + 2px); height: calc(var(--choice) + 2px); padding: 0;
   border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-raised);
 }
-.workspace .map .drawStrip .drawActions button:not(:disabled):hover { background: color-mix(in srgb, var(--color-raised), var(--color-ink) 8%); }
+.workspace .map .drawStrip .drawActions button:not(:disabled):hover { background: var(--map-hover-raised); }
 /* The strip always floats on the map, so its size is set here, not by the strip's width (review
  * PR72-R3 removed the rules that read that width and never applied): below 1024 the note keeps
  * Undo and Clear's height (owner, 2026-11-21; restored 2026-11-23). */

@@ -2,7 +2,7 @@
 import { MoveLink } from "@/components/MoveLink";
 import { BookIcon, LayersIcon, PinIcon, PrinterIcon, ScaleIcon, WrenchIcon } from "@/components/icons";
 import { EU_PAGES } from "@/lib/eu-file-rules";
-import { HEADING, PAGE, SUBHEAD } from "@/components/page-looks";
+import { HEADING, ICON_BOX, PAGE, SUBHEAD } from "@/components/page-looks";
 
 export const metadata = { title: "Next steps · Deforest Lens" };
 
@@ -25,7 +25,7 @@ const STEPS = "grid grid-cols-4 py-5 @max-[52rem]/editorial:grid-cols-2 @max-[52
 const STEP = "flex min-w-0 flex-col px-5 @max-[52rem]/editorial:p-4 @max-[39rem]/editorial:relative @max-[39rem]/editorial:block @max-[39rem]/editorial:py-4 @max-[39rem]/editorial:pr-0 @max-[39rem]/editorial:pl-12";
 const MARKER = "mb-5 flex items-center justify-between @max-[39rem]/editorial:mb-1 @max-[39rem]/editorial:block";
 /* The icon sits level with the step's first line, its number. */
-const STEP_ICON = "inline-grid size-10 shrink-0 place-items-center text-body [&_svg]:size-[1.3rem] @max-[39rem]/editorial:absolute @max-[39rem]/editorial:top-[1.1rem] @max-[39rem]/editorial:left-0 @max-[39rem]/editorial:h-[calc(var(--text-12)*1.5)]";
+const STEP_ICON = `${ICON_BOX} h-10 justify-items-center @max-[39rem]/editorial:absolute @max-[39rem]/editorial:top-[1.1rem] @max-[39rem]/editorial:left-0 @max-[39rem]/editorial:h-[calc(var(--text-12)*1.5)]`;
 const ACTION = "mt-auto inline-flex items-baseline gap-2 self-start pt-5 text-13 font-semibold text-body underline underline-offset-[.2em] @max-[39rem]/editorial:pt-3";
 const REFERENCES = "mt-5 grid grid-cols-[1.12fr_1fr] items-start gap-4 @max-[39rem]/editorial:mt-4 @max-[39rem]/editorial:grid-cols-1 @max-[39rem]/editorial:gap-3";
 const READ_MORE = "flex items-center justify-between py-3 text-13 text-body hover:bg-hover hover:underline";

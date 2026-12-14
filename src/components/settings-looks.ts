@@ -11,7 +11,8 @@
  *     the row stacks.
  *   - ACTION: a button, for a row that does something (change the password, sign out), and Sign in,
  *     a guest's main action here. ROW_LINK: a plain link, for a row that only opens another page
- *     (owner, 2026-12-13: not every link needs a button).
+ *     (owner, 2026-12-13: not every link needs a button); ROW_LINK_DELETE, in the error colour,
+ *     for Delete account.
  *   - No control is stretched to a common width (owner, 2026-12-13, reversing plan 11's one
  *     column of equal buttons).
  *
@@ -25,7 +26,7 @@
  * → ./Settings.tsx, ./ChangePassword.tsx, ./ThemeToggle.tsx, ./ui.ts
  * → ../../scripts/settings-layout-browser.mjs
  */
-import { GREY_SM, LINK } from "./ui";
+import { GREY_SM, LINK, LINK_DELETE } from "./ui";
 
 /** A row's control: at the right, or at the left under its words once the row stacks. */
 export const PLACE = "justify-self-end @max-[27rem]/settings:justify-self-start";
@@ -42,3 +43,4 @@ export const ACTION = `${GREY_SM} ${ACTION_SIZE} ${PLACE}`;
 /** A row that only opens another page: a plain link, above its line of detail, so it needs no
  *  place in a row (review PR72-R3). */
 export const ROW_LINK = `${LINK} text-13`;
+export const ROW_LINK_DELETE = `${LINK_DELETE} text-13`;

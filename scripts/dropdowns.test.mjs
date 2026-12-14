@@ -31,6 +31,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
+/* The field's look as the app builds it, not as one line of ui.ts spells it (review DS10-R7). */
+import { FIELD } from '@/components/ui'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
@@ -102,7 +104,6 @@ test('globals.css holds the shared dropdown look', () => {
   assert.match(drawn, /::picker\(select\) \{[^}]*background: var\(--color-surface\)[^}]*box-shadow: var\(--shadow-float\)/, 'the open list is not the floating layer')
   assert.match(drawn, /option:checked \{[^}]*var\(--color-overlay\)[^}]*font-weight: 500/, 'the chosen row lost the chosen look')
   assert.match(drawn, /option:is\(:hover, :focus-visible\) \{[^}]*var\(--color-hover\)/, 'the open list lost its hover')
-  const FIELD = /export const FIELD =\s*"([^"]*)"/.exec(readFileSync(path.join(ROOT, 'src/components/ui.ts'), 'utf8'))?.[1] ?? ''
   for (const part of ['rounded-control', 'border-outline', 'text-ink', 'hover:border-muted', 'focus:border-accent', 'disabled:text-faint'])
     assert.ok(FIELD.split(' ').includes(part), `FIELD lost ${part}`)
 })

@@ -14,6 +14,8 @@
  *   - Shows itself catching a new stray: on a copy of the code with one added, it fails, naming the
  *     file and the value; on the same copy without it, it passes. The same for a padding that is
  *     the larger of a step and a phone's safe area, which is judged by its step.
+ *   - Shows the same for a spacing a style file names for itself, which is judged by every value
+ *     the file gives it (review DS10-R6).
  *   - Shows the same for the slips the plan's reviews found (DS10-R4, PR72-R8): a misspelt size or
  *     corner token, a weight typed as a number, a size or weight inside the `font` shorthand, and
  *     a spacing class or variable with no name on the scale.
@@ -118,6 +120,23 @@ test("on a copy of the code, a safe-area padding passes with a step on the scale
     const found = problems(copy);
     assert.equal(found.length, 1, found.join("\n"));
     assert.ok(found[0].includes("src/app/check/check.module.css") && found[0].includes("1.1rem"), found[0]);
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+// A file's own name for a spacing, such as the lookup's `--map-inset`, is judged by each value it is given.
+test("on a copy of the code, a spacing named in its file passes when every value it is given is a step, and fails when one is not", () => {
+  const copy = mkdtempSync(join(tmpdir(), "design-scale-"));
+  try {
+    cpSync(join(ROOT, "src"), join(copy, "src"), { recursive: true });
+    const css = join(copy, "src/app/check/check.module.css");
+    appendFileSync(css, "\n.namedForTheCheck { --check-inset: 1.25rem; margin: 0 var(--check-inset); }\n@media (width < 768px) { .namedForTheCheck { --check-inset: .75rem; } }\n");
+    assert.deepEqual(problems(copy), [], "20 and 12 are both steps");
+    appendFileSync(css, "\n@media (width < 400px) { .namedForTheCheck { --check-inset: .7rem; } }\n");
+    const found = problems(copy);
+    assert.equal(found.length, 1, found.join("\n"));
+    assert.ok(found[0].includes("src/app/check/check.module.css") && found[0].includes("var(--check-inset)"), found[0]);
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }
