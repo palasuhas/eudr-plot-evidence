@@ -588,6 +588,41 @@ code; ids `PR72-`.
   check and the build. 30 browser checks pass in a sealed headless Chrome, signed in on the development database where they need it: task 10's 23, and `map-controls`, `drawing-tools`, `lookup-start`, `chat-button`, `guide`, `phone` and `outline` for the screens the fixes touched. The six that fail on `main` without the plan were not rerun.
 - **Deploy:** GitHub's checks and Vercel's preview passed on the last code commit `96a5516` before the merge. Squash-merged into `main` as `e9d1b12` on 2026-12-14. Vercel reports its production deployment of `e9d1b12` complete. The live site serves it, checked the same day in a sealed headless Chrome: the landing page's styles carry the new display size, and `/design` answers "Page not found", so Vercel supplies `VERCEL_ENV` there (PR72-DEP-L1 closed).
 
+### After the merge: the looks still typed in several places
+
+Done 2026-12-14 on `fix/shared-looks` off `main`, in a session of its own, as the owner asked when
+landing PR #72; [PR #74](https://github.com/palasuhas/eudr-plot-evidence/pull/74) is open. The
+owner chose this list for the record, over a plan of its own.
+
+- **DS10-R6:** the map, the result's column and the rows beside them use `--map-inset` by name
+  instead of typed numbers, so the inset is set once at each width. The scale check now judges a
+  style file's own named spacing by every value the file gives it. Its self-test shows a wrong
+  value failing beside a right one passing. About and Next steps share `ICON_BOX` (page-looks.ts).
+  The method page's section title is `SUBHEAD` at 24.
+- **DS10-R7:** no shared look is changed by replacing its words. `OUTLINE_ICON`, `FIELD_AREA`,
+  `FOLD_SUMMARY_LG`, `FRAME_TALL`, `LINK_DELETE` and `ROW_LINK_DELETE` are named variants, each
+  built from the look without its size or colour, and the design page draws each one (owner
+  approved the pictures). `OUTLINE_ICON` in ui.ts had the same flaw and was fixed too.
+  `scripts/shared-looks.test.mjs` fails if a replacement comes back, or if a hover over the map is
+  typed by hand.
+- **PR72-R7:** Undo and Clear hover with `--map-hover-raised` (palettes.css): the map hover's step,
+  taken from the raised box they rest on. The owner chose this from pictures, over the zoom buttons'
+  hover, which lands about where these buttons rest in light mode and barely shows.
+- **Pictures:** each changed screen was shot before and after in a sealed headless Chrome through
+  `scripts/shoot.mjs`, the before set on an untouched copy of `main`. About, Next steps, Sources and
+  method, the file check, Settings signed in and a lookup result at two widths match pixel for
+  pixel. The only other differences were a throwaway account's e-mail address and the map's zoom
+  slider caught mid-move. The lookup's map layout measures the same at 1440, 1024 and 390, light and
+  dark.
+- **Checks:** `npm test` 392 of 392, lint, the type check and the build pass. `design-page`,
+  `drawing-tools`, `file-check`, `settings-layout`, `map`, `icon-align`, `shell`, `responsive`,
+  `lookup-views` and `expand` pass in the browser, with the signed-in steps on the development
+  database. `dropdowns.test.mjs` now imports `FIELD` rather than matching its text.
+- **The heading override** (see *Seen, not fixed* above) goes to a session of its own (owner,
+  2026-12-14).
+- **Not verified:** palettes other than Paper and moss; the static pages in dark mode; real phones,
+  Safari and Firefox.
+
 ## Tasks
 
 Every screen task (4 to 9) follows the four steps in the plan's *Screens, one at a time*: pictures
