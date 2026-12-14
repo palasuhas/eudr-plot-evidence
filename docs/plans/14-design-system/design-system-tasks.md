@@ -6,7 +6,7 @@
 every screen on one system and a check that keeps it there.
 
 **Summary.** Written 2026-12-13. All ten tasks are done and **shipped**: merged into `main` through
-PR #72 on 2026-12-14, after a final review (ids `PR72-`). Nothing in the code is off the scale but
+PR #72 as `e9d1b12` on 2026-12-14, after a final review (ids `PR72-`). Nothing in the code is off the scale but
 eight named exceptions.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
@@ -586,7 +586,7 @@ code; ids `PR72-`.
   page's background label, a pane's title. It was the same with the old style file.
 - **Checks,** on a fresh production build of the fixed branch: `npm test` 387 of 387, lint, the type
   check and the build. 30 browser checks pass in a sealed headless Chrome, signed in on the development database where they need it: task 10's 23, and `map-controls`, `drawing-tools`, `lookup-start`, `chat-button`, `guide`, `phone` and `outline` for the screens the fixes touched. The six that fail on `main` without the plan were not rerun.
-- **Deploy:** GitHub's checks and Vercel's preview passed on the last code commit `96a5516` before the merge.
+- **Deploy:** GitHub's checks and Vercel's preview passed on the last code commit `96a5516` before the merge. Squash-merged into `main` as `e9d1b12` on 2026-12-14. Vercel reports its production deployment of `e9d1b12` complete. The live site serves it, checked the same day in a sealed headless Chrome: the landing page's styles carry the new display size, and `/design` answers "Page not found", so Vercel supplies `VERCEL_ENV` there (PR72-DEP-L1 closed).
 
 ## Tasks
 
