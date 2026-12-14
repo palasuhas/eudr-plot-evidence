@@ -649,10 +649,11 @@ had merged, since both change `page-looks.ts`. [PR #75](https://github.com/palas
   with rules that weigh more than one class, so a title's own size lost. "Background for the
   country" on a country page asked for 15 and was drawn at 17.
 - **The fix:** the frame's title look is now a fallback. Its rules are written `[:where(&)_h2]`,
-  which Tailwind 4.3.3 compiles to `:where(.cls) h2`, the lowest weight a rule can have, so a
-  title's own size, weight or letter spacing wins and a plain title still takes the frame's 17 at
-  600. The method page's section title and the chat's title no longer need their `!`; neither
-  changes on screen.
+  which Tailwind 4.3.3 compiles to `:where(.cls) h2`, weighing less than any one class, so a
+  title's own size, weight, line height or letter spacing wins and a plain title still takes the
+  frame's 17 at 600. The frame's line height rides on its size (`text-17/[1.3]`), so a title that
+  sets only its size gets that size's own line height (review PR75-R1, below). The method page's
+  section title and the chat's title no longer need their `!`.
 - **Measured, not only seen:** the size, weight, line height and letter spacing of all 184 `h1`,
   `h2` and `h3` were read before and after in a sealed headless Chrome, through `shoot.mjs`: every
   page at 1280 and 390 wide, the file check with a file, and signed in on the development database
@@ -660,15 +661,32 @@ had merged, since both change `page-looks.ts`. [PR #75](https://github.com/palas
   Settings. Four titles change, and the owner approved their before and after pictures:
   "Background for the country" 17 → 15; the file check's "The file" title weight 600 → 500; My
   plots' pane title "Saved plot" 17 at 600 → 15 at 700, as the lookup's pane title; and "Saved
-  results, newest first" 17 at 600 → 13 at 500. Their line height stays the frame's ratio (1.3 or
-  1.32) at the new size, since a size class takes the frame's line height when it sets none.
-- **Check:** `country-browser.mjs` now shows the background title at its own 15 inside the frame,
-  beside a plain title put in the same frame at 17 and weight 600. It failed on the build before
-  the fix.
-- **Checks:** `npm test` 392 of 392, lint, the type check and the build pass. `country`,
-  `file-check`, `saved-plots`, `chat-button`, `icon-align` and `landing-fold` pass in the browser,
-  the signed-in steps on the development database; `chat-button` timed out once waiting for a live
-  map result and passed when run again.
+  results, newest first" 17 at 600 → 13 at 500. After the review, the same set was measured again
+  with the chat opened on a saved plot too, and the owner approved a second set of pictures:
+  those titles take their own size's line height (the background and pane titles 22.5, "Saved
+  results" 18.85), and the method page's three section titles 31.2 → 28.8, their 24's own 1.2. The
+  chat's title on a saved plot is 15 at 700 with a 22.5 line, as on the lookup.
+- **Check:** `country-browser.mjs` now shows the background title at its own 15 and its own line
+  height inside the frame, beside a plain title put in the same frame at 17 and weight 600. It
+  failed on the build before the fix.
+- **Checks,** after the review's fixes: `npm test` 392 of 392, lint, the type check and the build
+  pass. `country`, `file-check`, `saved-plots`, `chat-button`, `icon-align` and `design-page` pass
+  in the browser, the signed-in steps on the development database. Before the fixes `landing-fold`
+  passed too, and `chat-button` timed out once waiting for a live map result and passed when run
+  again.
+- **Review (ids `PR75-` for the diff review, `CR` for `/code-review`):** a diff review,
+  `/code-review` and a Next.js security scan against the installed `data-security.md` and
+  `content-security-policy.md`. The scan found nothing. Nothing was Critical or High:
+  - *PR75-R1, CR1, CR2:* the frame's `leading-` classes set `--tw-leading`, which every size class
+    reads first, so the chat's title on a saved plot fell from a 22.5 to a 19.5 line and any title
+    setting only its size kept the frame's line height. The owner chose to fix the frame, with new
+    pictures (above). The first `/code-review` also placed the chat on the file check; it has none.
+  - *PR75-R2, R4, R5, R7, CR3, CR5:* notes in `page-looks.ts`, `PlotChat.tsx` and this record that
+    overclaimed or were out of date, reworded. *CR4:* the check compared size only; it now compares
+    line height too.
+  - *PR75-R3, R6,* by the owner's choice: the file check's found heading takes its 24 from a class,
+    and its rule in `check.module.css` is gone; the country tables' titles take the frame's look,
+    with only their colour on `TILE_TITLE`. Both measure the same as before.
 - **Not verified:** palettes other than Paper and moss; real phones, Safari and Firefox; the error
   pages' titles in a state that throws.
 
