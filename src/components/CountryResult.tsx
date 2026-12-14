@@ -43,7 +43,7 @@ import {
 const hectares = (n: number) => n.toLocaleString("en");
 
 /* A table tile's title, its map's glyph beside it in the colour of its words. */
-const TILE_TITLE = "flex items-center gap-2";
+const TILE_TITLE = "flex items-center gap-2 text-ink";
 
 /* The two datasets' tables, each in its own tile with its words and its source line under it:
  * side by side from 1024 wide, stacked below (plan 6, task 5). */
@@ -81,7 +81,7 @@ export function CountryResult({ answer }: { answer: CountryAnswer }) {
         <Source kind="eu" name={answer.sources.eu.name} link={answer.sources.eu.link} detail={answer.sources.eu.date}>Read from the Official Journal.</Source>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2 [&_h3]:text-17 [&_h3]:font-semibold [&_h3]:text-ink">
+      <div className="grid gap-4 lg:grid-cols-2">
         <div data-table="tmf" className={TILE}>
           <h3 className={TILE_TITLE}><TreeIcon />Tropical moist forest</h3>
           <p className="text-13">{TMF_COUNTRY_WORDS}</p>

@@ -25,9 +25,9 @@ const GROUPS = [
  * it from the one before; and under Data sources its two groups, at the 17-pixel size. On a narrow
  * page (@max-[40rem]/editorial:) the sources stack, each picture beside its name. */
 const SECTION = "mt-10 border-t border-line pt-8";
-/* A section's title: a reading page's section title (SUBHEAD) at Odyss's 24, weight 600. The `!`
- * outranks the page's own 17 for every h2. */
-const SECTION_TITLE = `${SUBHEAD} text-24!`;
+/* A section's title: a reading page's section title (SUBHEAD) at Odyss's 24, weight 600. Its own
+ * size wins over the page's 17 for every h2, which is only a fallback (page-looks.ts). */
+const SECTION_TITLE = `${SUBHEAD} text-24`;
 const CONTENTS = "mt-3 flex flex-wrap gap-x-5 gap-y-1";
 const CONTENTS_LINK = "inline-flex min-h-control-sm items-center py-1 text-13 text-body underline decoration-outline underline-offset-[.25em]";
 const SOURCE_GRID = "grid grid-cols-3 gap-5 @max-[40rem]/editorial:grid-cols-1 @max-[40rem]/editorial:gap-3";

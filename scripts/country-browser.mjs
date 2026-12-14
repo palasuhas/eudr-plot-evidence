@@ -16,6 +16,8 @@
  *     not scroll; at 390 the second sits below the first and nothing scrolls sideways.
  *   - Each table's tile holds a source line, its figures are right-aligned, and the background
  *     tile is labelled as background.
+ *   - "Background for the country" keeps its own smaller size inside the page frame, beside a plain
+ *     heading put in the same frame, which still takes the frame's 17 (review of plan 14).
  *   - The country list, at 1440, 1024, 820 and 390 wide: a zero-loss country's figure reads 0, a
  *     country with no data reads Not available, the widest figure (Canada's) fits its cell, and
  *     on a wide screen each figure lines up with its column head (review PR37-1, PR37-3).
@@ -26,7 +28,7 @@
  *   sealed headless instance, torn down by process id. The words themselves are held by
  *   result-text-browser.mjs --only=country.
  *
- * → ../src/components/CountryResult.tsx
+ * → ../src/components/CountryResult.tsx, ../src/components/page-looks.ts
  * → ./shoot.mjs, ./result-text-browser.mjs
  */
 import assert from 'node:assert/strict'
@@ -63,9 +65,28 @@ await withServer(
                 tableLabel: !!document.querySelector('[data-table=hansen] [data-label]'),
                 windowScrolls: document.scrollingElement.scrollHeight > innerHeight,
                 sideways: document.scrollingElement.scrollWidth > innerWidth,
+                // The page frame's title look is a fallback (page-looks.ts): the background heading's
+                // own text-15 wins inside it, beside a plain h2 put in the same frame by this check,
+                // which still takes the frame's 17 at 600. Each is compared with a span of that size,
+                // since a phone draws every step a little larger: size and line height both, since
+                // the frame once passed its line height on to a title that set only its size
+                // (review PR75-R1).
+                headings: (() => {
+                  const own = document.querySelector('[data-country] > h2')
+                  const probe = (html) => { const t = document.createElement('template'); t.innerHTML = html; const e = t.content.firstChild; own.after(e); return e }
+                  const plain = probe('<h2>Plain heading</h2>'), at15 = probe('<span class="text-15">a</span>'), at17 = probe('<span class="text-17">a</span>')
+                  const size = (e) => getComputedStyle(e).fontSize + ' / ' + getComputedStyle(e).lineHeight
+                  const seen = { own: size(own), plain: size(plain), plainWeight: getComputedStyle(plain).fontWeight, at15: size(at15), at17: size(at17) }
+                  for (const e of [plain, at15, at17]) e.remove()
+                  return seen
+                })(),
                 errors: window.__errors,
               }
             })())`))
+            assert.equal(seen.headings.own, seen.headings.at15, `the background heading's own text-15 (size / line height) lost to the page frame: ${JSON.stringify(seen.headings)}`)
+            assert.equal(seen.headings.plain, seen.headings.at17, `a plain heading in the frame is not at the frame's 17: ${JSON.stringify(seen.headings)}`)
+            assert.equal(seen.headings.plainWeight, '600', 'a plain heading in the frame is not at the frame\'s weight 600')
+            assert.notEqual(seen.headings.at15, seen.headings.at17, 'the two sizes are the same, so the check shows nothing')
             if (width === 1440) {
               assert.ok(seen.sideBySide, 'the two tables are not side by side at 1440')
               assert.equal(seen.windowScrolls, false, 'the window scrolls at 1440 by 900')
@@ -78,6 +99,7 @@ await withServer(
             assert.equal(seen.sideways, false, `the page scrolls sideways at ${width}`)
             assert.deepEqual(seen.errors, [], 'script errors')
             console.log(`ok   ${theme} at ${width}: the tables ${width === 1440 ? 'side by side' : 'stacked'}, each with its source, figures right-aligned`)
+            console.log(`ok   ${theme} at ${width}: the background heading keeps its own ${seen.headings.own} inside the page frame, beside a plain heading at the frame's ${seen.headings.plain}`)
             if (SHOTS) await page.shot(path.join(SHOTS, `task-5-country-${theme}-${width}.png`))
           }
         }

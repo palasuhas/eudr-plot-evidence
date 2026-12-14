@@ -10,7 +10,7 @@
  *
  *   - PAGE: one width (1280 at most), one gutter (40, 24 on a phone) and one top for every page.
  *     The title is 32 pixels at weight 700, a step down on a phone; a section's and a card's
- *     titles are 17 at 600.
+ *     titles are 17 at 600, unless a title sets its own.
  *   - HEADING: the title and its one line, left-aligned at the frame's edge, clear of the theme
  *     switch in the corner.
  *   - READING_PAGE: a reading page narrows its text, never the frame, so its title does not move.
@@ -23,9 +23,14 @@
  *
  *   PAGE names its container `editorial`, so a page's grids fold by the page's own width
  *   (`@max-[39rem]/editorial:`), not the window's, since the sidebar takes part of the window.
- *   Its `[&_h2]` rules reach every title on the page, as `.page h2` did in the style file this
- *   replaced (plan 14, task 7); the file check's found heading keeps its larger size from its own
- *   style file. Every value is on the scale.
+ *   Its `[:where(&)_h2]` rules reach every title on the page, as `.page h2` did in the style file
+ *   this replaced (plan 14, task 7), but only as a fallback: they compile to `:where(.cls) h2`,
+ *   which weighs less than any one class, so a title's own size, weight, line height or letter
+ *   spacing wins without a `!`. Written `[&_h2]`, they beat a title's own `text-15` and drew it at
+ *   17 (review of plan 14). The line height rides on the size (`text-17/[1.3]`) rather than a
+ *   `leading-` class, because a `leading-` class also sets `--tw-leading`, which every size class
+ *   reads first: a title that set only its size would still take the frame's line height (review
+ *   PR75-R1). Every value is on the scale.
  *
  * → ../../docs/decisions/screens.md#every-page-title-sits-at-one-spot
  * → ../../docs/decisions/screens.md#one-scale-for-type-corners-gaps-weights-colours-and-shadows
@@ -33,9 +38,9 @@
 
 export const PAGE =
   "@container/editorial mx-auto w-full max-w-[80rem] px-10 pt-8 pb-12 text-ink max-md:px-6 max-md:pt-6 max-md:pb-10 " +
-  "[&_h1]:text-32 [&_h1]:leading-[1.15] [&_h1]:font-bold [&_h1]:tracking-[-.042em] max-md:[&_h1]:text-24 " +
-  "[&_:is(h2,h3)]:font-semibold [&_:is(h2,h3)]:tracking-[-.025em] [&_:is(h2,h3)]:text-pretty " +
-  "[&_h2]:text-17 [&_h2]:leading-[1.3] [&_h3]:text-17 [&_h3]:leading-[1.32]";
+  "[:where(&)_h1]:text-32/[1.15] [:where(&)_h1]:font-bold [:where(&)_h1]:tracking-[-.042em] max-md:[:where(&)_h1]:text-24/[1.15] " +
+  "[:where(&)_:is(h2,h3)]:font-semibold [:where(&)_:is(h2,h3)]:tracking-[-.025em] [:where(&)_:is(h2,h3)]:text-pretty " +
+  "[:where(&)_h2]:text-17/[1.3] [:where(&)_h3]:text-17/[1.32]";
 
 export const HEADING =
   "mb-6 pr-16 text-balance max-md:mb-5 max-md:pr-0 [&>p]:mt-2 [&>p]:max-w-[65ch] [&>p]:text-body [&>p]:text-pretty";

@@ -520,7 +520,7 @@ export function FileCheck() {
       {result && (
         <section aria-live="polite" aria-labelledby="found-section" data-file-check className={`${TILES} min-w-0 pt-6`}>
           <div className="flex items-center gap-3">
-            <h2 id="found-section" className="text-17 font-semibold">{FOUND_SECTION}</h2>
+            <h2 id="found-section" className="text-24 font-semibold">{FOUND_SECTION}</h2>
             <span data-fault-count className={placesToFix(result.check, result.problems?.length) ? CHIP : "sr-only"}>
               <AlertIcon />
               {faultCount(placesToFix(result.check, result.problems?.length))}
