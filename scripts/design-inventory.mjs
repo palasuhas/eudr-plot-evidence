@@ -146,7 +146,7 @@ const section = (id, title, line, cat, swatch) => {
 
 const cc = bags.color?.size ?? 0;
 const distinct = (cat, ...st) => new Set([...(bags[cat]?.values() ?? [])].filter((e) => st.includes(e.status)).map((e) => e.value)).size;
-const off = distinct("text", "off", "dead") + distinct("radius", "off", "dead") + distinct("space", "off", "dead") + distinct("weight", "off");
+const off = distinct("text", "off", "dead") + distinct("radius", "off", "dead") + distinct("space", "off", "dead") + distinct("weight", "off", "dead");
 const valuesIn = (cat) => new Set([...(bags[cat]?.values() ?? [])].map((e) => e.value)).size;
 const summary = [
   ["Text sizes", valuesIn("text"), `different values · the scale has ${TEXT.length}`, "#text"],

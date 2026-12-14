@@ -15,8 +15,8 @@
  *     file and the value; on the same copy without it, it passes. The same for a padding that is
  *     the larger of a step and a phone's safe area, which is judged by its step.
  *   - Shows the same for the slips the plan's reviews found (DS10-R4, PR72-R8): a misspelt size or
- *     corner token, a weight typed as a number, a size inside the `font` shorthand, and a spacing
- *     class with no name on the scale.
+ *     corner token, a weight typed as a number, a size or weight inside the `font` shorthand, and
+ *     a spacing class or variable with no name on the scale.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -124,7 +124,7 @@ test("on a copy of the code, a safe-area padding passes with a step on the scale
 });
 
 // The gaps review DS10-R4 and PR72-R8 found: each slip now fails, and its right spelling passes.
-test("on a copy of the code, a misspelt token, a numbered weight, a size in the font shorthand and an unnamed spacing fail, and their right spellings pass", () => {
+test("on a copy of the code, a misspelt token, a numbered weight, a size or weight in the font shorthand and an unnamed spacing fail, and their right spellings pass", () => {
   const copy = mkdtempSync(join(tmpdir(), "design-scale-"));
   try {
     cpSync(join(ROOT, "src"), join(copy, "src"), { recursive: true });
@@ -134,13 +134,14 @@ test("on a copy of the code, a misspelt token, a numbered weight, a size in the 
     writeFileSync(tsx, 'export const RIGHT = "font-[600] p-control gap-(--spacing-control-sm)";\n');
     assert.deepEqual(problems(copy), [], "the right spellings are on the scale");
 
-    appendFileSync(css, "\n.wrongForTheCheck { font-size: var(--text-14); border-radius: var(--radius-pannel); font: bold 1.3rem/1.2 serif; }\n");
-    writeFileSync(tsx, 'export const RIGHT = "font-[600] p-control gap-(--spacing-control-sm)";\nexport const WRONG = "font-[650] p-(--inset) gap-foo";\n');
+    appendFileSync(css, "\n.wrongForTheCheck { font-size: var(--text-14); border-radius: var(--radius-pannel); font: 650 1.3rem/1.2 serif; padding: var(--spacing-contrl); }\n");
+    writeFileSync(tsx, 'export const RIGHT = "font-[600] p-control gap-(--spacing-control-sm)";\nexport const WRONG = "font-[650] p-(--inset) gap-foo gap-(--spacing-contrl)";\n');
     const found = problems(copy);
-    for (const value of ["var(--text-14)", "var(--radius-pannel)", "1.3rem", "font-[650]", "p-(--inset)", "gap-foo"]) {
+    const wrong = ["var(--text-14)", "var(--radius-pannel)", "1.3rem", ": 650 ", "var(--spacing-contrl)", "font-[650]", "p-(--inset)", "gap-foo", "gap-(--spacing-contrl)"];
+    for (const value of wrong) {
       assert.ok(found.some((p) => p.includes(value)), `${value} should fail:\n${found.join("\n")}`);
     }
-    assert.equal(found.length, 6, found.join("\n"));
+    assert.equal(found.length, wrong.length, found.join("\n"));
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }

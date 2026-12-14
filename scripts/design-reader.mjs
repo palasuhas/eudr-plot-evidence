@@ -125,11 +125,15 @@ export function readDesign(root, { built = null } = {}) {
       if (prop.startsWith("--")) continue; // a definition, not a use
       const v = value.replace(/\s*!important/, "").trim();
       if (prop === "font-size") textSize(v, where);
-      /* The `font` shorthand carries a size too, before any `/line-height` (review DS10-R4). */
+      /* The `font` shorthand carries a size, before any `/line-height`, and may carry a weight;
+       * each is judged as its own property would be (review DS10-R4, PR72-F3). */
       if (prop === "font" && !/^(inherit|initial|unset|revert)$/.test(v)) {
-        const size = parts(v).map((p) => p.split("/")[0]).find((p) => /^var\(--text-/.test(p) || /^(clamp|calc|min|max)\(/.test(p) || toPx(p) !== null);
+        const words = parts(v).map((p) => p.split("/")[0]);
+        const size = words.find((p) => /^var\(--text-/.test(p) || /^(clamp|calc|min|max)\(/.test(p) || toPx(p) !== null || /^(1em|100%|smaller|larger)$/.test(p));
         if (size) textSize(size, where);
         else add("text", v, "calc", where, { raw: v, px: null, form: "calc" });
+        const weight = words.find((p) => /^([1-9]00|[1-9]\d{2}|bold|bolder|lighter)$/.test(p) && p !== size);
+        if (weight) add("weight", weight, "on", where, { raw: weight, px: null, form: "typed" });
       }
       if (prop === "border-radius" || /^border-(top|bottom|start|end)-(left|right|start|end)-radius$/.test(prop)) {
         for (const part of parts(v)) {
@@ -145,7 +149,9 @@ export function readDesign(root, { built = null } = {}) {
       if (/^(padding|margin|gap|row-gap|column-gap)(-(top|right|bottom|left|inline|block)(-(start|end))?)?$/.test(prop)) {
         for (const part of parts(v)) {
           if (/^(0|auto|inherit|initial)$/.test(part)) continue;
-          if (/var\(--spacing/.test(part)) { add("space", part, "on", where, { raw: part, px: null, form: "token" }); continue; }
+          /* A spacing variable must be one the theme names; the bare `--spacing` step is Tailwind's
+           * (review PR72-F1). */
+          if (/var\(--spacing/.test(part)) { const named = [...part.matchAll(/var\(--spacing-([a-z0-9-]+)\)/g)].every((m) => SPACING.includes(m[1])); add("space", part, named ? "on" : "dead", where, { raw: part, px: null, form: "token" }); continue; }
           const px = toPx(SAFE_AREA.exec(part)?.[1] ?? part);
           if (px === null) add("space", part, "calc", where, { raw: part, px, form: "calc" });
           else add("space", shown(part.replace(/^-/, ""), Math.abs(px)), Math.abs(px) % 4 === 0 ? "raw" : "off", where, { raw: part, px: Math.abs(px), form: "typed" });
@@ -193,7 +199,7 @@ export function readDesign(root, { built = null } = {}) {
           else if (v === "auto") continue;
           /* Anything else must be a named spacing or a variable naming one; a misspelt word or another
            * variable is off the scale (review PR72-R8). */
-          else { value = v; status = SPACING.includes(v) || /^\(--spacing-[a-z0-9-]+\)$/.test(v) ? "on" : "dead"; }
+          else { value = v; status = SPACING.includes(v) || SPACING.includes(/^\(--spacing-([a-z0-9-]+)\)$/.exec(v)?.[1]) ? "on" : "dead"; }
         }
         else if ((mm = /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/.exec(util))) { cat = "weight"; value = WEIGHTS[mm[1]] + ""; }
         /* A weight typed as a number in a class is judged by that number (review DS10-R4). */
