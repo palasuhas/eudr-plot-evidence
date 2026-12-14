@@ -89,6 +89,8 @@ export function readDesign(root, { built = null } = {}) {
   const DISPLAY = [...themeBlock.matchAll(/--text-(display[a-z-]*):\s*[^;]+;/g)].map((m) => m[1]).filter((n) => !n.includes("--"));
   const RADIUS = scale(/--radius-([a-z]+):\s*([\d.]+)px;/g);
   const COLORS = [...themeBlock.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)].map((m) => m[1]).filter((n) => n !== "*");
+  /* The control heights, named spacing a class may use (`p-control`), judged by name like a size. */
+  const SPACING = [...themeBlock.matchAll(/--spacing-([a-z0-9-]+):/g)].map((m) => m[1]);
   const textPx = new Set(TEXT.map((t) => t.px));
   const radiusPx = new Set(RADIUS.map((r) => r.px));
 
@@ -105,6 +107,15 @@ export function readDesign(root, { built = null } = {}) {
   };
 
   // ---------- CSS declarations ----------
+  /* A text size as a style file writes it. A token must name a size the scale has: a misspelt one
+   * draws nothing and fails (review DS10-R4). */
+  const textSize = (v, where) => {
+    const tok = /^var\(--text-(\d+)\)$/.exec(v), display = /^var\(--text-(display[a-z-]*)\)$/.exec(v);
+    if (tok) add("text", `${tok[1]}px`, TEXT.some((t) => t.name === tok[1]) ? "on" : "dead", where, { raw: v, px: Number(tok[1]), form: "token" });
+    else if (display) add("text", display[1], DISPLAY.includes(display[1]) ? "on" : "dead", where, { raw: v, px: null, form: "token" });
+    else if (/^(inherit|1em|100%|smaller|larger)$/.test(v)) return;
+    else { const px = toPx(v); if (px === null) add("text", v, "calc", where, { raw: v, px, form: "calc" }); else add("text", shown(v, px), textPx.has(px) ? "raw" : "off", where, { raw: v, px, form: "typed" }); }
+  };
   for (const f of cssFiles) {
     const text = f.text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
     const lineOf = lineFinder(text);
@@ -113,17 +124,17 @@ export function readDesign(root, { built = null } = {}) {
       const where = `${f.path}:${lineOf(m.index + m[1].length)}`;
       if (prop.startsWith("--")) continue; // a definition, not a use
       const v = value.replace(/\s*!important/, "").trim();
-      if (prop === "font-size") {
-        const tok = /var\(--text-(\d+)\)/.exec(v), display = /var\(--text-(display[a-z-]*)\)/.exec(v);
-        if (tok) add("text", `${tok[1]}px`, "on", where, { raw: v, px: Number(tok[1]), form: "token" });
-        else if (display && DISPLAY.includes(display[1])) add("text", display[1], "on", where, { raw: v, px: null, form: "token" });
-        else if (/^(inherit|1em|100%|smaller|larger)$/.test(v)) continue;
-        else { const px = toPx(v); if (px === null) add("text", v, "calc", where, { raw: v, px, form: "calc" }); else add("text", shown(v, px), textPx.has(px) ? "raw" : "off", where, { raw: v, px, form: "typed" }); }
+      if (prop === "font-size") textSize(v, where);
+      /* The `font` shorthand carries a size too, before any `/line-height` (review DS10-R4). */
+      if (prop === "font" && !/^(inherit|initial|unset|revert)$/.test(v)) {
+        const size = parts(v).map((p) => p.split("/")[0]).find((p) => /^var\(--text-/.test(p) || /^(clamp|calc|min|max)\(/.test(p) || toPx(p) !== null);
+        if (size) textSize(size, where);
+        else add("text", v, "calc", where, { raw: v, px: null, form: "calc" });
       }
       if (prop === "border-radius" || /^border-(top|bottom|start|end)-(left|right|start|end)-radius$/.test(prop)) {
         for (const part of parts(v)) {
           const tok = /var\(--radius-([a-z]+)\)/.exec(part);
-          if (tok) { const px = RADIUS.find((r) => r.name === tok[1])?.px; add("radius", px + "px", "on", where, { raw: part, px: px ?? null, form: "token" }); continue; }
+          if (tok) { const px = RADIUS.find((r) => r.name === tok[1])?.px; add("radius", px === undefined ? part : px + "px", px === undefined ? "dead" : "on", where, { raw: part, px: px ?? null, form: "token" }); continue; }
           const px = toPx(part);
           if (/^(50%|999+px|9999px|100vmax|calc\(infinity.*)$/.test(part)) add("radius", "pill", "on", where, { raw: part, px: null, form: "token" });
           else if (px === 0) continue;
@@ -157,7 +168,7 @@ export function readDesign(root, { built = null } = {}) {
     for (const m of text.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*?)\1/gs)) {
       const body = m[2].replace(/\$\{[^}]*\}/g, " ");
       for (const t of body.matchAll(/\S+/g)) {
-        const tok = t[0].replace(/^!|!$/g, "");
+        const tok = t[0].replace(/[,;]$/, "").replace(/^!|!$/g, ""); // a word in a sentence may end in a comma; a class never does
         if (!/^[a-z@\[-]/.test(tok) || tok.length > 80) continue;
         const util = splitVariants(tok).pop();
         const where = `${f.path}:${lineOf(m.index + 1 + t.index)}`;
@@ -180,9 +191,13 @@ export function readDesign(root, { built = null } = {}) {
           else if (v === "px") { px = 1; value = "1px"; status = "off"; }
           else if (/^\[(.+)\]$/.test(v)) { px = toPx(v.slice(1, -1)); value = px === null ? v : `${fmt(px)}px`; status = px !== null && px % 4 === 0 ? "raw" : "off"; }
           else if (v === "auto") continue;
-          else { value = v; status = "on"; }
+          /* Anything else must be a named spacing or a variable naming one; a misspelt word or another
+           * variable is off the scale (review PR72-R8). */
+          else { value = v; status = SPACING.includes(v) || /^\(--spacing-[a-z0-9-]+\)$/.test(v) ? "on" : "dead"; }
         }
         else if ((mm = /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/.exec(util))) { cat = "weight"; value = WEIGHTS[mm[1]] + ""; }
+        /* A weight typed as a number in a class is judged by that number (review DS10-R4). */
+        else if ((mm = /^font-\[(\d+)\]$/.exec(util))) { cat = "weight"; value = mm[1]; }
         else if ((mm = /^shadow(?:-(.+))?$/.exec(util)) && !/^(inner)$/.test(mm[1] ?? "")) { cat = "shadow"; const v = mm[1] ?? ""; value = /^\(--shadow-(card|float)\)$/.test(v) ? `var(--shadow-${v.match(/card|float/)[0]})` : `shadow${v ? "-" + v : ""}`; status = /^(card|float|none|\(--shadow-(card|float)\))$/.test(v) ? "on" : "dead"; if (v === "none") continue; }
         else if ((mm = COLOR_PREFIX.exec(util))) {
           const v = mm[2].split("/")[0];
