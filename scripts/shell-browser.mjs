@@ -251,7 +251,7 @@ async function checkSettingsDialog(page, base, width) {
     assert.equal(await page.run(`document.querySelector('input[name=q]').value`), 'Ghana', 'the unfinished search survives Settings')
   }
   await openSettings()
-  await page.run(`[...document.querySelectorAll('${dialog} [aria-label="Display mode"] button')].find(b => b.textContent.trim() === 'Dark').click()`)
+  await page.run(`[...document.querySelectorAll('${dialog} [aria-label="Display mode"] button')].find(b => b.getAttribute('aria-label') === 'Dark').click()`)
   await page.wait(`document.documentElement.dataset.theme === 'dark'`, { timeout: 3000 })
   await page.wait(`document.querySelector('[data-theme-corner] button[aria-pressed=true]')?.getAttribute('aria-label') === 'Dark'`)
   await page.key('Escape')

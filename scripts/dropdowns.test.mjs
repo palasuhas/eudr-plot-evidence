@@ -10,9 +10,9 @@
  *
  *   - globals.css still holds the shared dropdown block: the chevron, the room for it, and the
  *     palette's open list where the browser lets a page draw it.
- *   - Every <select> in the app carries FIELD, the shared box, and no CSS of its own that brings
- *     back the browser's arrow, repaints the background (which holds the chevron) or takes back
- *     the chevron's room. A Tailwind class cannot: the shared block is not in a layer, so it wins.
+ *   - Every <select> in the app carries FIELD, the shared box, or FIELD_QUIET, its quiet form for a
+ *     setting (plan 14, task 6), and no CSS of its own that brings back the browser's arrow,
+ *     repaints the background (which holds the chevron) or takes back the chevron's room. A Tailwind class cannot: the shared block is not in a layer, so it wins.
  *   - The rule is seen catching planted bad dropdowns beside a planted good one passing.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -65,7 +65,7 @@ export function selectProblems(files) {
       selects++
       const tag = source.slice(match.index, source.indexOf('</select>', match.index))
       const expression = classNameOf(tag)
-      if (!expression || !/\bFIELD\b/.test(expression)) { found.push(`${file}: a <select> without FIELD`); continue }
+      if (!expression || !/\bFIELD(_QUIET)?\b/.test(expression)) { found.push(`${file}: a <select> without FIELD`); continue }
       const sheet = /import (\w+) from ["'](\.\/[\w.-]+\.module\.css)["']/.exec(source)
       for (const [, name, cls] of expression.matchAll(/\b(\w+)\.(\w+)\b/g)) {
         if (!sheet || name !== sheet[1]) continue

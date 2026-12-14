@@ -75,7 +75,7 @@ import { focusBounds } from "@/lib/map-focus";
 import { absoluteSprite } from "@/lib/sprite";
 import { basemapMode } from "@/lib/map-appearance";
 import { DISCARD_OUTLINE, DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FINISH_BOUNDARY, SELECT_SHAPE, FILE_NOT_SHOWN, GFC2020_MAP_CREDIT, MAP_LABEL } from "@/lib/wording";
-import { RING } from "./ui";
+import { LINK, MAP_GLYPH, MAP_ROUND, MAP_ROUND_MAIN, RING } from "./ui";
 import { CloseIcon, FinishIcon, TreeIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
 import { DrawGuide, markFinished, type GuideStep } from "./DrawGuide";
@@ -273,9 +273,6 @@ class ZoomBar implements IControl {
 /** Where the tick and cross sit beside the outline's last corner, in pixels up and to the right,
  *  clear of the corner so a click near it still places one. */
 const ACTIONS_OFFSET: [number, number] = [14, -14];
-/* The tick and cross: round, floating, and a step larger on a phone as the app's other icon
- * buttons are (ui.ts GLYPH; review PR43-13), and under a finger as the lookup's controls are. */
-const ROUND_ACTION = "grid size-8 max-md:size-9 pointer-coarse:size-9 place-items-center rounded-full shadow-float";
 /* No open outline: one empty list, so a check for a change of corners can hold (review PR43-3). */
 const NO_CORNERS: [number, number][] = [];
 
@@ -418,7 +415,7 @@ function ForestBaseline({ map }: { map: MapLibre }) {
     <div data-forest-baseline={shown ? far ? "zoom-in" : status : "hidden"} onPointerDownCapture={() => { pinned.current = true; }} onFocusCapture={() => { pinned.current = true; }}>
       <Tooltip text={`JRC forest cover · 2020 (${shown ? "on" : "off"})`}>
         <button ref={button} type="button" popoverTarget={id} aria-label={`JRC forest cover · 2020 (${shown ? "on" : "off"})`} aria-expanded={expanded}
-          className={`grid size-8 place-items-center rounded-control border border-line bg-surface shadow-card ${shown ? "text-confirm" : "text-muted"}`} data-layer-toggle data-enabled={shown || undefined}>
+          className={`${MAP_GLYPH} ${shown ? "text-confirm" : "text-muted"}`} data-layer-toggle data-enabled={shown || undefined}>
           <TreeIcon />
         </button>
       </Tooltip>
@@ -432,13 +429,14 @@ function ForestBaseline({ map }: { map: MapLibre }) {
         }}>
       {/* The swatch and the name first, the tick box at the row's right end (owner, 2026-11-22). */}
       <label className="flex cursor-pointer items-center gap-1.5">
-        <span className="size-2.5 shrink-0 rounded-sm border border-ink/20 bg-[#4d9221]" aria-hidden="true" />
+        {/* Square, as the forest map's cells are (owner, 2026-12-14, plan 14 task 5). */}
+        <span className="size-2.5 shrink-0 border border-ink/20 bg-(--map-jrc-forest)" aria-hidden="true" />
         JRC forest cover · 2020
         <input type="checkbox" className="ml-1" checked={shown} onChange={event => { setStatus("loading"); setShown(event.target.checked); }} />
       </label>
       {shown && <div role="status" className="text-muted">
         {far ? "Zoom in to see this layer." : status === "loading" ? <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`${RING} size-3`} />Loading baseline…</span> : status === "unavailable"
-          ? <>Baseline unavailable. <button type="button" className="underline" onClick={() => { setStatus("loading"); setAttempt(n => n + 1); }}>Retry</button></> : null}
+          ? <>Baseline unavailable. <button type="button" className={LINK} onClick={() => { setStatus("loading"); setAttempt(n => n + 1); }}>Retry</button></> : null}
       </div>}
       </div>
     </div>
@@ -891,19 +889,19 @@ export default function PlotMap({
         * forest layer's box above them once a plot is looked up (review PR43-2). */}
       <div data-map-notes className={`pointer-events-none absolute top-2 left-2 z-1 flex ${plot ? "max-w-[calc(100%-13rem)]" : "max-w-[calc(100%-4rem)]"} flex-col items-start gap-1.5 *:pointer-events-auto`}>
         {refused && (
-          <p role="alert" className="rounded-tip bg-overlay px-2 py-1 text-13 text-body shadow-card">
+          <p role="alert" className="rounded-tip bg-overlay px-2 py-1 text-13 text-body shadow-float">
             Undo a corner and adjust the boundary before finishing.
           </p>
         )}
         {!fileShown && (
-          <p className="rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-card">{FILE_NOT_SHOWN}</p>
+          <p className="rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-float">{FILE_NOT_SHOWN}</p>
         )}
       </div>
       {readyMap && createPortal(<div className="flex flex-col items-end gap-2">
         {plot && <ForestBaseline map={readyMap} />}
         <Tooltip text="Zoom to plot">
           <button type="button" aria-label="Zoom to plot" data-zoom-to-plot disabled={!focus && !(mode !== "static" && (placedCount > 0 || drawing))} onClick={zoomToPlot}
-            className="grid size-8 place-items-center rounded-control border border-line bg-surface text-ink shadow-card disabled:text-faint">
+            className={`${MAP_GLYPH} text-ink`}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
           </button>
         </Tooltip>
@@ -916,13 +914,13 @@ export default function PlotMap({
         <div data-draw-actions className="flex gap-1.5">
           <Tooltip text={FINISH_BOUNDARY}>
             <button type="button" data-draw-finish aria-label={FINISH_BOUNDARY} disabled={placedCount < 3} onClick={() => outline.current?.finish()}
-              className={`${ROUND_ACTION} bg-accent text-on-accent disabled:bg-overlay disabled:text-faint`}>
+              className={MAP_ROUND_MAIN}>
               <FinishIcon />
             </button>
           </Tooltip>
           <Tooltip text={DISCARD_OUTLINE}>
             <button type="button" data-draw-discard aria-label={DISCARD_OUTLINE} onClick={() => outline.current?.cleanUp()}
-              className={`${ROUND_ACTION} border border-line bg-surface text-ink hover:bg-hover`}>
+              className={MAP_ROUND}>
               <CloseIcon />
             </button>
           </Tooltip>

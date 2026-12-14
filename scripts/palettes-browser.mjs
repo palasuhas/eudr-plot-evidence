@@ -66,7 +66,7 @@ async function exercise(base, page) {
     await page.run(`localStorage.${key === 'moss' ? "removeItem('eudr:palette')" : `setItem('eudr:palette', '${key}')`}`)
     await page.go(`${base}/settings`)
   }
-  const chooseMode = name => page.run(`[...document.querySelectorAll('[aria-label="Display mode"] button')].find(b => b.textContent.trim() === '${name}').click()`)
+  const chooseMode = name => page.run(`[...document.querySelectorAll('[aria-label="Display mode"] button')].find(b => b.getAttribute('aria-label') === '${name}').click()`)
   const assertChoice = async (key) => page.wait(`!document.querySelector('.palette-choices') && (document.documentElement.dataset.palette || 'moss') === '${key}'`)
   await assertChoice('moss')
   for (const [palette, modes] of Object.entries(options)) {

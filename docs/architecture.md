@@ -272,6 +272,7 @@ the firewall. **GET** only fetches; **POST** sends something in, such as a coord
 |---|---|---|---|---|
 | `/`, `/lookup`, `/check`, `/countries`, `/countries/<code>`, `/method`, `/about`, `/next-steps` | Pages | A person's browser | No source calls when rendering their content | No |
 | `/settings` | Page or intercepted window | The rail or a direct visit | Neon to read the session; theme choices stay on the device | No |
+| `/design` | Page, answering 404 on the public site (`src/proxy.ts`, plan 14, DS-Q9) | Whoever restyles a screen, on a laptop or a preview link | No | No |
 | `/api/lookup` | POST | Look-up and file check pages | JRC and Hansen maps | Yes |
 | `/api/pictures` | POST | Look-up page, on request | Copernicus, with the key | Yes |
 | `/api/file-check` | POST | File check page | No | Yes |

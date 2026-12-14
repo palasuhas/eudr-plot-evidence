@@ -11,8 +11,11 @@
  *   - The sidebar repaints its text in its own colours, so a dark pine sidebar keeps light words.
  *   - Paper and moss alone fills a chosen thing with colour: the sidebar's current page and the
  *     lookup's chosen method and drawing tool take the logo's rose-to-sage wash (owner,
- *     2026-11-21, replacing Mockup B's green and the aubergine knobs). The other three palettes
+ *     2026-11-21, replacing Mockup B's green and the aubergine knobs), and so does the display
+ *     mode chosen in Settings (owner, 2026-12-13). The other three palettes
  *     mark a chosen thing a layer up, as before.
+ *   - The result figures' quieter wash, the JRC map's legend green and the map buttons' hover are
+ *     named here too, so every colour on screen comes from this file or globals.css (plan 14).
  *   - Paper is untouched: printing keeps the plain print colours.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -52,6 +55,21 @@
     --knob-to: light-dark(#b3d0c2, #a7c0cf);
     --knob-edge: light-dark(#a7bfb3, #bccdc4);
     --on-knob: light-dark(#1a362f, #13201c);
+    /* The lookup result's headline figures sit on the logo's rose-to-sage wash. It carries no
+     * meaning, and is its own pair so "chosen" keeps the stronger knob wash above (plan 14, DS-Q5).
+     * The other three palettes keep Paper and moss's, as before; each may set its own.
+     * ../components/LookupWorkspace.module.css draws the figure boxes with them (plan 14, task 9). */
+    --figure-wash-from: light-dark(#ead8dc, #45373d);
+    --figure-wash-to: light-dark(#d7e6dd, #2b3c33);
+    /* The map legend's swatch for "JRC forest cover · 2020": the green that map draws with, so
+     * the same in every palette and theme (plan 14, DS-Q6). Later legend colours go beside it.
+     * PlotMap.tsx's legend draws with it. */
+    --map-jrc-forest: #4d9221;
+    /* A button on the map under a pointer: a solid step from the surface towards the ink, never
+     * the see-through --color-hover, which shows the map through the button (plan 12, P12-13).
+     * MapLibre's zoom buttons and the app's own map buttons (ui.ts MAP_GLYPH, MAP_ROUND) share it
+     * (plan 14, task 5). */
+    --map-hover: color-mix(in srgb, var(--color-surface), var(--color-ink) 9%);
   }
 
   [data-palette="eucalyptus"], [data-palette-swatch="eucalyptus"] {
@@ -157,7 +175,8 @@
   :root:not([data-palette]) .rail-shell [aria-current="page"] .text-muted { color: inherit; }
   /* The lookup's chosen method and the drawing tool in use take the logo's colours, so the main
    * button's aubergine stays the one strong fill on the page. */
-  :root:not([data-palette]) .workspace :is([role="toolbar"] button[aria-pressed="true"], .area-ways label:has(> input:checked)) {
+  /* So does the display mode chosen in Settings (owner, 2026-12-13, plan 14, task 4). */
+  :root:not([data-palette]) :is(.workspace :is([role="toolbar"] button[aria-pressed="true"], .area-ways label:has(> input:checked)), [data-theme-choices] button[aria-pressed="true"]) {
     border-color: var(--knob-edge);
     background: linear-gradient(90deg, var(--knob-from), var(--knob-mid) 60%, var(--knob-to));
     color: var(--on-knob);
@@ -166,7 +185,7 @@
 
 .palette-choices {
   display: grid;
-  gap: .35rem;
+  gap: .5rem;
   min-width: 0;
   color: var(--color-body);
   font-size: var(--text-13);
@@ -175,9 +194,9 @@
 .palette-choices label {
   display: flex;
   align-items: center;
-  gap: .7rem;
+  gap: .75rem;
   min-height: 2.75rem;
-  padding: .4rem .65rem;
+  padding: .5rem .75rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   cursor: pointer;
@@ -193,6 +212,6 @@
   height: 1.25rem;
   flex: none;
   border: 1px solid var(--color-outline);
-  border-radius: .2rem;
+  border-radius: var(--radius-tip);
   background: linear-gradient(to right, var(--palette-rail) 32%, var(--palette-canvas) 32%);
 }

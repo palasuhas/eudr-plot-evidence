@@ -153,7 +153,8 @@ export function PlotResult({ answer, place, head, summarySlot, utilitiesHost }: 
         {answer.plot.name && <p>{answer.plot.name}</p>}
         <small>{plotArea(answer.plot.hectares)}</small>
       </div>
-      <p className={styles.plotSize}>
+      {/* On screen the summary strip above says the size; paper says it here. */}
+      <p className="hidden text-15 font-semibold text-ink print:block">
         {answer.plot.name ? `${answer.plot.name}. ` : ""}
         {plotSize(answer.plot.hectares)}
       </p>
@@ -191,7 +192,7 @@ export function PlotResult({ answer, place, head, summarySlot, utilitiesHost }: 
           <>
             <p className="text-13">{HANSEN_PLOT_WORDS}</p>
             {measuredLoss.length > 0 && <table className={TABLE}>
-              <caption className={styles.annualCaption}>Tree-cover loss by year</caption>
+              <caption className="py-1 text-left text-13 font-semibold">Tree-cover loss by year</caption>
               <thead>
                 <tr className={TABLE_HEAD}>
                   <th className={`${TH} text-left`}>Year</th>
@@ -229,6 +230,10 @@ const unnamed = (text: string) => text === NOT_AVAILABLE || text === LABEL_PART_
 /* A tool in use looks chosen, as every chosen thing does (review P5D-5); Paper and moss fills it
  * with the logo's rose-to-sage wash instead (../app/palettes.css). */
 const TOOL = `${GREY_SM} ${CHOSEN}`;
+/** The radius box's up and down buttons, inside the box at the end of its row. */
+const STEP =
+  "grid h-[calc(var(--row)-8px)] w-[1.6rem] cursor-pointer place-items-center rounded-tip text-muted transition-colors " +
+  "hover:bg-hover hover:text-ink active:bg-overlay pointer-coarse:size-(--control-standard)";
 const TOOL_ICONS = { polygon: <OutlineIcon />, circle: <CircleIcon /> };
 const TOOL_NAMES = Object.fromEntries(MODES) as Record<Mode, string>;
 /* Two switches (owner, P10D-8): what the mouse does to the map and what is on it, then what the
@@ -490,12 +495,16 @@ export function PlotLookup() {
                 }}
                 /* Beside a result the box is only as wide as Swap and Look up (owner, 2026-11-23). */
                 placeholder={start ? "Radius in metres (optional)" : "Radius, metres"} className={FIELD} />
-            {/* Out of the Tab order: the arrow keys step the box itself, as a number box's do. */}
-            <span className={styles.steps}>
-                <button type="button" tabIndex={-1} aria-label={radiusUp(RADIUS_STEP)} data-radius-step="up" onClick={() => setRadius(steppedRadius(radius, 1))}>
+            {/* Out of the Tab order: the arrow keys step the box itself, as a number box's do. At the
+              * end of the box's row, in the glyph buttons' quiet grey with their hover step (owner,
+              * 2026-11-23); side by side, so each is big enough to hit. Under a finger each is the
+              * app's 32-pixel glyph square, not 36, which would cover the box's own edge (plan 13,
+              * task 5; touch-size-browser.mjs). */}
+            <span className="-me-1.5 flex gap-0.5">
+                <button type="button" tabIndex={-1} aria-label={radiusUp(RADIUS_STEP)} data-radius-step="up" className={STEP} onClick={() => setRadius(steppedRadius(radius, 1))}>
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
                 </button>
-                <button type="button" tabIndex={-1} aria-label={radiusDown(RADIUS_STEP)} data-radius-step="down" onClick={() => setRadius(steppedRadius(radius, -1))}>
+                <button type="button" tabIndex={-1} aria-label={radiusDown(RADIUS_STEP)} data-radius-step="down" className={STEP} onClick={() => setRadius(steppedRadius(radius, -1))}>
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                 </button>
             </span>
@@ -523,7 +532,7 @@ export function PlotLookup() {
           )}
           {intake.since !== null && <p role="status">{AI_READING} <button type="button" className={LINK} onClick={intake.cancel}>{CANCEL}</button></p>}
           {intake.confirmation && "place" in intake.confirmation && (
-            <section data-extraction-confirmation aria-live="polite" aria-label={CHECK_COORDINATES} className={styles.confirmation}>
+            <section data-extraction-confirmation aria-live="polite" aria-label={CHECK_COORDINATES} className="flex flex-col gap-3 rounded-control border border-line bg-raised p-4 [&_pre]:max-h-40 [&_pre]:overflow-auto [&_pre]:whitespace-pre-wrap [&_pre]:[font:inherit]">
               <p className="font-medium">{CHECK_COORDINATES}</p>
               <p className="text-muted">{intake.label}</p>
               <pre>{intake.pairs?.map(([lat, lon]) => `${lat}, ${lon}`).join("\n")}</pre>

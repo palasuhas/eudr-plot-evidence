@@ -13,10 +13,10 @@
  */
 import { useState, type FormEvent } from "react";
 import { SENTENCES } from "./AccountForm";
-import { ERROR, FIELD, FILLED, GREY_SM, LABEL } from "./ui";
+import { ERROR, FIELD, FILLED, LABEL } from "./ui";
 import { Busy } from "./Waiting";
 import { SAVING } from "@/lib/wording";
-import styles from "./Settings.module.css";
+import { ACTION, ACTION_SIZE, ROW } from "./settings-looks";
 
 const WRONG_CURRENT = "Your current password did not match.";
 const OTHERWISE = "Could not change your password. Try again.";
@@ -59,19 +59,19 @@ export function ChangePassword() {
   }
 
   return <div className="flex flex-col gap-3 text-13">
-    <div className={styles.row}>
+    <div className={ROW}>
       <p>Password</p>
-      <button type="button" aria-expanded={open} aria-controls="change-password" disabled={busy} className={`${GREY_SM} ${styles.action}`}
+      <button type="button" aria-expanded={open} aria-controls="change-password" disabled={busy} className={ACTION}
         onClick={() => { setOpen(!open); setSaved(false); setError(""); }}>
         {open ? "Cancel" : "Change password"}
       </button>
     </div>
     <div id="change-password" hidden={!open}>
-      {open && <form onSubmit={submit} className={`grid gap-3 ${styles.password}`}>
+      {open && <form onSubmit={submit} className="ml-auto grid max-w-[30rem] gap-3 rounded-control border border-line bg-raised p-4 @max-[27rem]/settings:ml-0 @max-[27rem]/settings:max-w-full">
         <label className={LABEL}>Current password<input className={FIELD} name="current" type="password" autoComplete="current-password" required /></label>
         <label className={LABEL}>New password<input className={FIELD} name="next" type="password" autoComplete="new-password" minLength={8} maxLength={128} required /></label>
         <p className="text-12 text-muted">Use at least 8 characters.</p>
-        <button type="submit" disabled={busy} className={`${FILLED} ${styles.action} justify-self-end`}><Busy since={busy} idle="Save password" busy={SAVING} /></button>
+        <button type="submit" disabled={busy} className={`${FILLED} ${ACTION_SIZE} justify-self-end`}><Busy since={busy} idle="Save password" busy={SAVING} /></button>
         {error && <p role="alert" className={ERROR}>{error}</p>}
       </form>}
     </div>

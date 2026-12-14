@@ -33,7 +33,7 @@
 import { useEffect } from "react";
 import { GREY } from "@/components/ui";
 import { TRY_AGAIN } from "@/lib/wording";
-import editorial from "./editorial.module.css";
+import { HEADING, PAGE } from "@/components/page-looks";
 
 export default function PageError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
@@ -41,9 +41,9 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
   }, [error]);
 
   return (
-    <main id="main" className={editorial.page} data-page-error>
+    <main id="main" className={PAGE} data-page-error>
       <title>Something went wrong · Deforest Lens</title>
-      <header className={editorial.heading}>
+      <header className={HEADING}>
         <h1>Something went wrong</h1>
         <p>This page could not be shown. Nothing you saved was lost.</p>
       </header>

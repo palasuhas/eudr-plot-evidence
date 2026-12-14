@@ -48,6 +48,11 @@ export type GuideStep =
 /* The waits (owner, P10D-10): longer once a shape is under way. */
 const FIRST_WAIT = 6000;
 const LATER_WAIT = 8000;
+
+/* The guide's strokes: the person's own plot colour at 60%, dashed, so they read as a hint. */
+const DASHED = "stroke-current stroke-3 opacity-60 [stroke-dasharray:6_5]";
+/* A circle drawn from its own centre: the click ring and the circle tool's ring. */
+const SHAPE = "fill-none stroke-current origin-center [transform-box:fill-box]";
 /** A step is played at most this many times. */
 const PLAYS = 2;
 
@@ -140,20 +145,22 @@ export function DrawGuide({ map, tool, stepKey, where }: { map: MapLibre; tool: 
   const anchor = step.kind === "next" ? project(step.from) : step.kind === "close" ? step.at : step.kind === "edge" ? project(step.centre) : middle;
   const target: At = step.kind === "next" ? [anchor[0] + 90, anchor[1] + 40] : step.kind === "edge" ? [anchor[0] + 70, anchor[1]] : anchor;
   return (
-    <div key={play.n} aria-hidden="true" data-draw-guide={step.kind} className={styles.guide}
+    <div key={play.n} aria-hidden="true" data-draw-guide={step.kind} className={`${styles.guide} pointer-events-none absolute inset-0 z-2 text-accent`}
       style={{ "--x": `${target[0]}px`, "--y": `${target[1]}px` } as CSSProperties}>
       {/* The map dims round the step, so the eye goes where the cursor does, until the pointer
         * moves (owner, 2026-11-22). */}
-      {still && <div data-guide-shade className={styles.shade} />}
-      <svg className={styles.drawing} width="100%" height="100%">
-        {step.kind === "next" && <line className={styles.line} x1={anchor[0]} y1={anchor[1]} x2={target[0]} y2={target[1]} />}
-        {(step.kind === "centre" || step.kind === "edge") && <circle className={styles.ring} cx={anchor[0]} cy={anchor[1]} r="70" />}
-        {(step.kind === "first" || step.kind === "centre" || step.kind === "close") && <circle className={styles.press} cx={anchor[0]} cy={anchor[1]} r="20" />}
+      {still && <div data-guide-shade className={`${styles.shade} absolute inset-0`} />}
+      <svg className={`${styles.drawing} absolute inset-0 overflow-visible`} width="100%" height="100%">
+        {step.kind === "next" && <line className={`${styles.line} ${DASHED}`} x1={anchor[0]} y1={anchor[1]} x2={target[0]} y2={target[1]} />}
+        {(step.kind === "centre" || step.kind === "edge") && <circle className={`${styles.ring} ${DASHED} ${SHAPE}`} cx={anchor[0]} cy={anchor[1]} r="70" />}
+        {(step.kind === "first" || step.kind === "centre" || step.kind === "close") && <circle className={`${styles.press} ${SHAPE} stroke-3`} cx={anchor[0]} cy={anchor[1]} r="20" />}
       </svg>
-      <svg className={styles.cursor} style={{ left: target[0], top: target[1] }} width="40" height="40" viewBox="0 0 24 24">
+      {/* The cursor's tip, at 4 by 2.5 of its 24-unit drawing, sits on the point it is placed at.
+        * Over the map, it takes the float shadow, in its version for a shape. */}
+      <svg className={`${styles.cursor} absolute -translate-x-[7px] -translate-y-[4px] overflow-visible fill-surface/75 stroke-current stroke-[1.4] filter-(--shadow-float-shape)`} style={{ left: target[0], top: target[1] }} width="40" height="40" viewBox="0 0 24 24">
         <path d="M4 2.5 19.5 13l-7 1.2-3.7 6.6Z" />
       </svg>
-      <p className={styles.words}>{WORDS[step.kind](tap)}</p>
+      <p className={`${styles.words} absolute bottom-18 left-1/2 max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-tip bg-overlay px-3 py-1 text-center text-15 font-medium text-body shadow-float`}>{WORDS[step.kind](tap)}</p>
     </div>
   );
 }

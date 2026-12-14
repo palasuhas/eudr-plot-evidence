@@ -40,6 +40,9 @@ const STYLESHEET = "../src/app/globals.css";
  *  the light block, and the dark theme written twice — once under the media query and once
  *  under the attribute selector the theme toggle sets. */
 const LIGHT_BLOCK = "@theme";
+/** The plain root block after it, which holds the light values no class is built from: the
+ *  motion lengths and, since plan 14's task 3, the shadows' values (`--shadow-card-value`). */
+const LIGHT_ROOT_BLOCK = "\n:root {";
 const DARK_MEDIA_BLOCK = "@media (prefers-color-scheme: dark)";
 const DARK_ATTR_BLOCK = ':root[data-theme="dark"]';
 
@@ -79,7 +82,7 @@ const declarations = (text) =>
     [...text.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)].map(([, k, v]) => [k, v.trim()]),
   );
 
-const LIGHT = declarations(block(CSS, LIGHT_BLOCK));
+const LIGHT = { ...declarations(block(CSS, LIGHT_BLOCK)), ...declarations(block(CSS, LIGHT_ROOT_BLOCK)) };
 const DARK_MEDIA = declarations(block(CSS, DARK_MEDIA_BLOCK));
 const DARK_ATTR = declarations(block(CSS, DARK_ATTR_BLOCK));
 
@@ -303,6 +306,27 @@ for (const mode of ["light", "dark"]) {
       const fill = parseColour(paletteValue(PALETTE_BASE[stop], PALETTE_BASE, mode, {}));
       assert.ok(contrast(words, fill) >= AA, `${mode} ${stop}: ${contrast(words, fill).toFixed(2)}`);
     }
+  });
+}
+
+// The result's headline figures sit on their own wash (plan 14, DS-Q5): the figure in ink, its
+// label in the result green, the result red or muted, the label's words in body, the source's
+// note in muted. Each clears text's floor on both ends of the wash, in every palette and mode.
+const ON_FIGURE_WASH = ["ink", "body", "muted", "result-green", "result-red"];
+for (const scenario of SCENARIOS) {
+  const [palette, mode] = scenario.split(" ");
+  test(`${scenario} palette: the words on the result figures' wash clear their floor on both ends`, () => {
+    const short = [];
+    for (const stop of ["--figure-wash-from", "--figure-wash-to"]) {
+      const raw = PALETTE_SETS[palette][stop];
+      assert.ok(raw, `${stop} is not named for ${palette}`);
+      const fill = parseColour(paletteValue(raw, PALETTE_SETS[palette], mode, {}));
+      for (const word of ON_FIGURE_WASH) {
+        const ratio = contrast(colour(scenario, word), fill);
+        if (ratio < AA) short.push(`${word} on ${stop}: ${ratio.toFixed(2)} < ${AA}`);
+      }
+    }
+    assert.deepEqual(short, [], "words under their floor on the figures' wash");
   });
 }
 

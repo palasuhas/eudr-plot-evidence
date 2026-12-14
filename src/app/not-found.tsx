@@ -23,14 +23,14 @@ import type { Metadata } from "next";
 import { MoveLink } from "@/components/MoveLink";
 import { GREY } from "@/components/ui";
 import { GO_HOME, NOTHING_LOST, NOT_FOUND } from "@/lib/wording";
-import editorial from "./editorial.module.css";
+import { HEADING, PAGE } from "@/components/page-looks";
 
 export const metadata: Metadata = { title: "Page not found · Deforest Lens" };
 
 export default function NotFound() {
   return (
-    <main id="main" className={editorial.page} data-not-found>
-      <header className={editorial.heading}>
+    <main id="main" className={PAGE} data-not-found>
+      <header className={HEADING}>
         <h1>{NOT_FOUND}</h1>
         <p>{NOTHING_LOST}</p>
       </header>

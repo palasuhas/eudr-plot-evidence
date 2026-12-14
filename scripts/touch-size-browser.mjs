@@ -19,7 +19,7 @@
  *   Touch is the DevTools Protocol's touch emulation, which makes `(pointer: coarse)` match. The
  *   lookups are answered with ./fixtures/plot-answer.mjs. Sizes are rounded to whole pixels.
  *
- * → ../src/components/LookupWorkspace.module.css, ../src/components/PlotChat.module.css
+ * → ../src/components/LookupWorkspace.module.css, ../src/components/PlotChat.tsx
  */
 import assert from 'node:assert/strict'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'

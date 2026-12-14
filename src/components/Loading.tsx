@@ -48,8 +48,8 @@ export function Loading({ children }: { children: string }) {
     return () => clearTimeout(stall);
   }, []);
   return (
-    <div role="status" aria-live="polite" data-loading className="flex min-h-16 items-center gap-2.5 py-4 text-13 text-muted">
-      <span data-loading-line className="inline-flex animate-rise items-center gap-2.5">
+    <div role="status" aria-live="polite" data-loading className="flex min-h-16 items-center gap-2 py-4 text-13 text-muted">
+      <span data-loading-line className="inline-flex animate-rise items-center gap-2">
         {!stalled && <span aria-hidden="true" className={`${RING} size-4`} />}
         <span className={stalled ? "text-body" : ""}>{stalled ? LOAD_STALLED : children}</span>
       </span>
