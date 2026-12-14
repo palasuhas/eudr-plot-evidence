@@ -5,8 +5,9 @@
 **Purpose.** Turn the owner's chosen scales into ten tasks, each checkable on its own, that end with
 every screen on one system and a check that keeps it there.
 
-**Summary.** Written 2026-12-13. All ten tasks are done on the plan branch, and its pull request into
-`main` is open (2026-12-14). Nothing in the code is off the scale but eight named exceptions.
+**Summary.** Written 2026-12-13. All ten tasks are done and **shipped**: merged into `main` through
+PR #72 on 2026-12-14, after a final review (ids `PR72-`). Nothing in the code is off the scale but
+eight named exceptions.
 
 **Branches.** `plan/design-system` off `main`. Each task is `task/design-system/<n>-<slug>` off the
 plan branch, in a worktree of its own, merged back when its done line is true; the `sp-land-a-task`
@@ -16,16 +17,16 @@ skill lands each. Merge `main` into the plan branch at the start of each task.
 
 | # | Task | Status | Not verified |
 | --- | --- | --- | --- |
-| 1 | Write the scales into the shared styles | done, not merged into main (on plan/design-system) | the new values on a real screen; no page uses them yet |
-| 2 | The scale check, with today's strays listed | done, not merged into main (on plan/design-system) | inline styles in code are not read |
-| 3 | The reference page | done, not merged into main (on plan/design-system) | on a real Vercel preview and the live site |
-| 4 | Small pages: file check, account, settings, draw guide | done, not merged into main (on plan/design-system) | signed-in Settings; account-browser (no database) |
-| 5 | The map's pieces | done, not merged into main (on plan/design-system) | the layer menu on a phone; the map's notes |
-| 6 | Plot chat and the save form | done, not merged into main (on plan/design-system) | `ai-browser` not run (paid AI); the explanation box's look |
-| 7 | Reading pages | done, not merged into main (on plan/design-system) | signed-in Account and My plots; `focus-ring-browser` (no database) |
-| 8 | Landing page | done, not merged into main (on plan/design-system) | other palettes; real phones, Safari, Firefox |
-| 9 | Lookup page | done, not merged into main (on plan/design-system) | DS-Q10 to Q12 answered without the owner; other palettes |
-| 10 | Review and deliver | done, not merged into main (on plan/design-system); pull request open | print on paper; the Vercel preview |
+| 1 | Write the scales into the shared styles | done, merged into main | the new values on a real screen; no page uses them yet |
+| 2 | The scale check, with today's strays listed | done, merged into main | inline styles in code are not read |
+| 3 | The reference page | done, merged into main | on a real Vercel preview and the live site |
+| 4 | Small pages: file check, account, settings, draw guide | done, merged into main | signed-in Settings; account-browser (no database) |
+| 5 | The map's pieces | done, merged into main | the layer menu on a phone; the map's notes |
+| 6 | Plot chat and the save form | done, merged into main | `ai-browser` not run (paid AI); the explanation box's look |
+| 7 | Reading pages | done, merged into main | signed-in Account and My plots; `focus-ring-browser` (no database) |
+| 8 | Landing page | done, merged into main | other palettes; real phones, Safari, Firefox |
+| 9 | Lookup page | done, merged into main | DS-Q10 to Q12 answered without the owner; other palettes |
+| 10 | Review and deliver | done, merged into main | print on paper |
 
 ## Progress notes
 
@@ -537,6 +538,49 @@ misses most controls.
 
 **Not verified:** the print sheet on paper; palettes other than Paper and moss; real phones,
 Safari and Firefox; the Vercel preview, which the pull request builds.
+
+### Pull request #72: final review and merge
+
+Reviewed 2026-12-14 in a session of its own, at the owner's request, after `main` (docs only, up to
+`317979e`) was merged into the plan branch. Four reviews ran at once: the diff reviewer,
+`/code-review`, and the Next.js and Vercel security scanners. Each finding was checked against the
+code; ids `PR72-`.
+
+- **Fixed, no decision needed:**
+  - *PR72-R1:* on the file check and a saved plot, the page frame's title size overrode the chat
+    panel's title, which drew larger and lighter than on the lookup. It keeps its own size.
+  - *PR72-R6:* the map's shared buttons darkened under the pointer while disabled ("Zoom to plot"
+    before anything is drawn); before the plan they had no hover. Only an enabled button does now.
+  - *PR72-C3:* the proxy's header still said the app has no accounts. The phrase is gone.
+- **Fixed, by the owner's answers (2026-12-14):**
+  - *DS10-R4, PR72-R8:* the scale check now fails a misspelt size or corner token in a style file,
+    a weight typed as a number (`font-[650]`), a size inside the `font` shorthand, and a spacing
+    class with no name on the scale (`p-(--inset)`, `gap-foo`). A new self-test adds each to a copy
+    of the code and sees it fail, beside the right spelling of each passing. Two words in a sentence
+    on the reference page ("gap-4,", "m-4,") were read as classes; a trailing comma now ends a word.
+  - *PR72-R2:* the landing hero size was held to 9% of the window's height on every screen; the
+    owner's convention of 2026-11-23 holds only desktops (wider than 1024) to it. Restored. Measured:
+    40 pixels on a phone turned sideways (844×390), as on `main`; 65 at 1440×720.
+  - *PR72-R3, PR72-R4, DS10-R8:* removed style rules that could never apply (the drawing toolbar
+    always floats on the map, which switches off the container they asked about), the start page's
+    empty box (hiding it moved nothing at four window sizes, measured), and a settings link's
+    placement in a plain block. The inventory page now states the gap and weight scales, judges
+    weights by them and draws the four looks it missed.
+- **Left for a session of its own (owner, 2026-12-14):** DS10-R6, DS10-R7 and PR72-R7, looks typed
+  in several places and two map hovers a shade apart. Fixing them moves screens the owner would see
+  first.
+- **Checked, no action:**
+  - *PR72-S1 (Next.js scan), wrong:* `/%64esign` does not reach the design page on the live site. On
+    a production build it answers 404 with the gate off too: Next does not match an encoded path.
+  - *PR72-DEP-L1 (Vercel scan):* the page's gate reads `VERCEL_ENV`, which Vercel supplies when the
+    project's system variables are on. Sign-in already reads `VERCEL_URL` from the same setting.
+  - *PR72-R5:* the draw guide's darker shade is task 4's recorded choice, approved in its pictures.
+- **Seen, not fixed (from before the plan):** a page frame sets every `h2` and `h3` in it to 17
+  pixels, overriding a component's own size: the saved plot's "Results" heading, the country
+  page's background label, a pane's title. It was the same with the old style file.
+- **Checks,** on a fresh production build of the fixed branch: `npm test` 387 of 387, lint, the type
+  check and the build. 30 browser checks pass in a sealed headless Chrome, signed in on the development database where they need it: task 10's 23, and `map-controls`, `drawing-tools`, `lookup-start`, `chat-button`, `guide`, `phone` and `outline` for the screens the fixes touched. `panes-motion` timed out once waiting on the live maps and passed when rerun. The six that fail on `main` without the plan were not rerun.
+- **Deploy:** GitHub's checks and Vercel's preview passed on the fixed head `09583bf` before the merge.
 
 ## Tasks
 

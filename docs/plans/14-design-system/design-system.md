@@ -1,6 +1,6 @@
 # Plan 14: one design system
 
-*Written 2026-12-13. Tasks: [design-system-tasks.md](design-system-tasks.md). Nothing here is repeated there. The owner's answers: [design-system-questions.md](design-system-questions.md). The measurement this plan argues from: [inventory.html](inventory.html).*
+*Written 2026-12-13. Tasks: [design-system-tasks.md](design-system-tasks.md). **Shipped** 2026-12-14: all ten tasks squash-merged into `main` through PR #72, after a final review (ids `PR72-`). Nothing here is repeated there. The owner's answers: [design-system-questions.md](design-system-questions.md). The measurement this plan argues from: [inventory.html](inventory.html).*
 
 **Purpose.** Deforest Lens looks slightly different from screen to screen. The same heading is two
 sizes on two pages, cards round their corners four ways, and gaps come in 92 sizes. Nobody chose
