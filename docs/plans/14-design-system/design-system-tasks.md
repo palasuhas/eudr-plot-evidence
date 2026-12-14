@@ -643,7 +643,7 @@ a plan of its own.
 ### After the merge: the heading override
 
 Done 2026-12-14 on `fix/heading-fallback` off `main`, in a session of its own (owner), once PR #74
-had merged, since both change `page-looks.ts`. [PR #__PR__](https://github.com/palasuhas/eudr-plot-evidence/pull/__PR__).
+had merged, since both change `page-looks.ts`. [PR #75](https://github.com/palasuhas/eudr-plot-evidence/pull/75).
 
 - **Why it went wrong:** the page frame (`PAGE` in `page-looks.ts`) styled the titles inside it
   with rules that weigh more than one class, so a title's own size lost. "Background for the
