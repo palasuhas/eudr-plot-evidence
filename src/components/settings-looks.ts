@@ -39,5 +39,6 @@ export const ACTION_SIZE = "min-h-control justify-center whitespace-nowrap";
 /** A row's button: the grey button, sized to its words. */
 export const ACTION = `${GREY_SM} ${ACTION_SIZE} ${PLACE}`;
 
-/** A row that only opens another page: a plain link. */
-export const ROW_LINK = `${LINK} text-13 ${PLACE}`;
+/** A row that only opens another page: a plain link, above its line of detail, so it needs no
+ *  place in a row (review PR72-R3). */
+export const ROW_LINK = `${LINK} text-13`;

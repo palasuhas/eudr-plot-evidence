@@ -384,15 +384,6 @@ main.workspace {
   .resultPane:has([data-plot-chat]) { max-height: 34rem; }
 }
 
-/* The preview pane can be narrow even on a desktop. Measure the drawing strip
- * itself so the map gains the same room as it does on a phone. */
-.drawStrip { container: drawing / inline-size; }
-.workspace:has(.resultPane) .drawStrip {
-  grid-column: 1;
-  margin-inline: 1.25rem .75rem;
-}
-@media (width < 1280px) { .workspace:has(.resultPane) .drawStrip { margin-inline: 1rem .75rem; } }
-@media (width < 768px) { .workspace:has(.resultPane) .drawStrip { margin-inline: .75rem; } }
 /* The toolbar fills its row and sits at its right end: the tools' switch, then Undo, Clear and the
  * note (owner, 2026-11-21). Undo and Clear are Odyss's glyph buttons at every width, a square with
  * the hover grey; their tooltips name them. */
@@ -404,17 +395,6 @@ main.workspace {
 .workspace .clearTool:not(:disabled):hover { background: var(--color-hover); text-decoration: none; }
 .workspace .clearTool:disabled { color: var(--color-faint); }
 
-@container drawing (max-width: 49rem) {
-  .workspace .drawStrip [role="toolbar"] button:not([aria-pressed]) { height: var(--choice); }
-  .workspace .drawStrip [role="toolbar"] { flex-wrap: nowrap; gap: .25rem; }
-}
-
-@media (max-width: 26rem) {
-  .workspace .drawStrip { padding-inline: .75rem; column-gap: .375rem; }
-}
-@container drawing (max-width: 22rem) {
-  .workspace .drawStrip [role="toolbar"], .drawActions { flex-wrap: wrap; gap: 2px; }
-}
 /* Under a finger the controls grow in the layout, so their hit areas never overlap: to 36 pixels,
  * the primary button's own height, not the 44 of Apple's guidance, since at 44 the switches' knobs
  * read as tall boxes round a small glyph (owner, 2026-11-22, plan 10 task 13). 36 is half again
@@ -428,14 +408,6 @@ main.workspace {
   .workspace { --tool: var(--control-primary); --choice: var(--control-primary); }
   .workspace :is(.switcher label, .modeTools button) { height: var(--choice); min-width: var(--choice); }
   .workspace .modeTools button { width: var(--choice); }
-  @media (width <= 22rem) {
-    .workspace .drawStrip { padding-inline: .25rem; }
-  }
-  /* On the narrowest touch screens seven tools only fit one row when the track gives up its gap
-   * and padding. Its hairline stays its border (plan 14, task 9: once a shadow drawn inside). */
-  @container drawing (max-width: 22rem) {
-    .workspace .modeTools { gap: 0; padding: 0; }
-  }
 }
 
 .workspace .map:has([data-draw-toolbar]) { display: flex; flex-direction: column; }
@@ -558,13 +530,12 @@ main.workspace[data-start] {
   /* The title, switch and box sit near the window's middle, a little above it, where the eye
    * rests (owner, 2026-11-23, plan 12: "a bit more centered"). A fixed top room rather than
    * centring, so a line appearing under the box never moves the title. The room is the grid's
-   * first row, held open by an empty box, since it is a place on the page and not a gap
-   * (plan 14, task 9). */
+   * first row, a place on the page and not a gap (plan 14, task 9); a sized row stays open with
+   * nothing in it (review PR72-R4 removed the empty box that once held it). */
   grid-template-rows: clamp(1.5rem, 24vh, 16rem);
   align-content: start;
   padding-block: 0 2rem;
 }
-main.workspace[data-start]::before { content: ""; grid-area: 1 / 1; }
 .workspace[data-start] .head { padding: 0 1.5rem; text-align: center; }
 .workspace[data-start] .head :is(h1, p) { max-width: none; }
 .workspace[data-start] .title { font-size: var(--text-display); }
@@ -645,7 +616,7 @@ main.workspace[data-start]::before { content: ""; grid-area: 1 / 1; }
  * had only the panel to divide. */
 .workspace .map .drawStrip {
   position: absolute; z-index: 4; bottom: .75rem; left: 50%; transform: translateX(-50%);
-  width: max-content; max-width: calc(100% - 1rem); margin: 0; padding: 0; container-type: normal;
+  width: max-content; max-width: calc(100% - 1rem); margin: 0; padding: 0;
 }
 .workspace .map .drawStrip [role=toolbar] { justify-content: center; flex-wrap: nowrap; gap: .5rem; }
 .workspace .map .drawStrip :is(.modeTools, .drawActions button) { box-shadow: var(--shadow-float); }
@@ -655,8 +626,9 @@ main.workspace[data-start]::before { content: ""; grid-area: 1 / 1; }
   border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-raised);
 }
 .workspace .map .drawStrip .drawActions button:not(:disabled):hover { background: color-mix(in srgb, var(--color-raised), var(--color-ink) 8%); }
-/* The floating strip is no size container, so the `drawing` rule above no longer reaches it: below
- * 1024 the note keeps Undo and Clear's height here (owner, 2026-11-21; restored 2026-11-23). */
+/* The strip always floats on the map, so its size is set here, not by the strip's width (review
+ * PR72-R3 removed the rules that read that width and never applied): below 1024 the note keeps
+ * Undo and Clear's height (owner, 2026-11-21; restored 2026-11-23). */
 @media (width < 1024px) {
   .workspace .map .drawStrip [role=toolbar] button:not([aria-pressed]) { height: var(--choice); }
 }
