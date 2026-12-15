@@ -67,3 +67,9 @@ next-env.d.ts
 
 # brainstorming companion (superpowers): mockups and server state, kept out of git
 /.superpowers/
+
+# Impeccable design tool: its local mockups, question rolls and review state, kept out of git.
+# Its surface briefs in /.impeccable/surfaces/ are committed.
+/.impeccable/mocks/
+/.impeccable/questions/
+/.impeccable/review/

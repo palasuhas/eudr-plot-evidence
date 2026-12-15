@@ -23,7 +23,7 @@ FIRST VIEWPORT: Header in the sheet's top margin (logo left, four menu links rig
 
 FORM: Map sheet, position 1 on the ordered list (IMPECCABLE'S PICK, chosen by the owner). seed:ad8ff67f10760d89
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, the decision in docs/decisions/screens.md (this project keeps no DESIGN.md), and every shipping raster carrying its provenance
 
 ## Signature interaction
 

@@ -35,7 +35,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  BARE, CARD_EDGE, CHIP, CHOSEN, ERROR, FACT_LABEL, FACTS, FIELD, FIELD_AREA, FIELD_QUIET, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY,
+  BARE, CARD_EDGE, CHIP, CHOSEN, ERROR, FACT_LABEL, FACTS, FIELD, FIELD_AREA, FIELD_QUIET, FILLED, FOLD, INK, FOLD_BODY, FOLD_SUMMARY,
   FOLD_SUMMARY_LG, FRAME, FRAME_TALL, GLYPH, GREY, GREY_SM, LABEL, LINK, LINK_DELETE, MAP_GLYPH, MAP_ROUND, MAP_ROUND_MAIN, OUTLINE, OUTLINE_ICON, PANE, READING, RING, SEGMENTED,
   SEGMENTED_OPTION, STATUS, STEP, STEPS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES,
   TOGGLE_HALF, TOGGLE_OFF, TOGGLE_ON,
@@ -174,6 +174,11 @@ export default function DesignReference() {
           <span className="flex flex-wrap gap-2">
             <button type="button" className={FILLED}>Look up</button>
             <button type="button" className={FILLED} disabled>Look up</button>
+          </span>
+        </Row>
+        <Row name="INK" use="The landing page's two equal solid buttons, in the map sheet's ink. The landing page only.">
+          <span className="flex flex-wrap gap-2">
+            <button type="button" className={`inline-flex h-control items-center px-4 text-13 ${INK}`}>Look up a plot</button>
           </span>
         </Row>
         <Row name="OUTLINE · OUTLINE_ICON" use="A real second choice, such as save or print. As an icon, named by its tooltip.">

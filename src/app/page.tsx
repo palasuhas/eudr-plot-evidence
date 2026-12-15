@@ -50,6 +50,7 @@ import { Familjen_Grotesk } from "next/font/google";
 import Image from "next/image";
 
 import { MoveLink } from "@/components/MoveLink";
+import { INK, LINK } from "@/components/ui";
 import { SOURCE_EXPLANATIONS, SOURCE_NAMES } from "@/lib/wording";
 
 export const metadata = {
@@ -100,11 +101,9 @@ const INTRO = "mt-4 mb-6 max-w-[34ch] text-17 leading-[1.45] text-body max-md:te
  * padding, gap and arrow, and 8.65em of words). landing-fold-browser.mjs fails if the two differ. */
 const ACTIONS =
   "flex max-w-[calc(2*var(--button)_+_1rem)] flex-wrap gap-3 text-17 max-md:text-15 [--button:calc(4.2rem_+_8.65em)]";
-const ACTION =
-  "inline-flex min-h-[3.3rem] min-w-[min(100%,var(--button))] items-center justify-between gap-4 bg-ink px-6 font-semibold text-canvas " +
-  "transition-colors hover:bg-body active:scale-98";
+const ACTION = `inline-flex min-h-[3.3rem] min-w-[min(100%,var(--button))] items-center justify-between gap-4 px-6 ${INK}`;
 const LEGEND =
-  "relative z-1 scroll-mt-20 bg-canvas p-6 max-md:p-4 wide:absolute wide:right-0 wide:bottom-0 wide:w-[24rem] poster:w-[26rem] wide:border-t-2 wide:border-l-2 wide:border-ink wide:px-6 wide:py-5 animate-rise";
+  "relative z-1 scroll-mt-20 bg-canvas p-6 max-md:scroll-mt-[6.5rem] max-md:p-4 wide:absolute wide:right-0 wide:bottom-0 wide:w-[24rem] poster:w-[26rem] wide:border-t-2 wide:border-l-2 wide:border-ink wide:px-6 wide:py-5 animate-rise";
 const LEGEND_HEAD = "flex items-baseline justify-between gap-4 border-b border-ink pb-2";
 const KEY = "grid grid-cols-[2rem_1fr] items-start gap-3 py-1.5";
 const HOW = "scroll-mt-20 grid grid-cols-3 border-y-2 border-ink max-md:scroll-mt-[6.5rem] max-md:grid-cols-1";
@@ -117,7 +116,7 @@ const FOOTER_TITLE = "mb-0.5 text-12 font-semibold";
 export default function LandingPage() {
   return (
     <div id="top" data-landing className={`${familjen.variable} min-h-full bg-canvas font-(family-name:--font-landing) text-ink`}>
-      <header data-palette-rail className={BAR}>
+      <header className={BAR}>
         <div className={BAR_INNER}>
           <a href="#top" aria-label="Deforest Lens home" className={`${LOGO} min-h-[2.75rem]`}>
             <span className="brand-signature" aria-hidden="true" />
@@ -126,7 +125,7 @@ export default function LandingPage() {
             <MoveLink href="/lookup">Look up a plot</MoveLink>
             <MoveLink href="/check">Check a plot file</MoveLink>
             <a href="#how">How it works</a>
-            <a href="#sources">Sources</a>
+            <a href="#sources">Legend</a>
           </nav>
         </div>
       </header>
@@ -151,7 +150,7 @@ export default function LandingPage() {
           <section id="sources" aria-labelledby="sources-title" className={LEGEND}>
             <div className={LEGEND_HEAD}>
               <h2 id="sources-title" className="text-17 font-bold">Legend</h2>
-              <MoveLink href="/method" className="text-13 text-accent underline underline-offset-[.22em]">Sources and method</MoveLink>
+              <MoveLink href="/method" className={`text-13 ${LINK}`}>Sources and method</MoveLink>
             </div>
             <p className="mt-2 text-13 text-body">Each source answers a different question about the same plot.</p>
             <ul className="mt-1">
@@ -166,7 +165,7 @@ export default function LandingPage() {
           </section>
         </section>
         <section id="how" aria-labelledby="how-title" className="mt-12 mb-16 max-md:mt-8 max-md:mb-10">
-          <h2 id="how-title" className="mb-4 text-display font-bold tracking-[-.04em]">How it works</h2>
+          <h2 id="how-title" className="mb-4 text-display font-bold">How it works</h2>
           <ol className={HOW}>
             {STEP_LIST.map(({ title, art, text }, index) => (
               <li key={title} className={STEP}>
@@ -180,7 +179,7 @@ export default function LandingPage() {
           </ol>
         </section>
       </main>
-      <footer data-palette-rail className="border-t-2 border-ink bg-canvas">
+      <footer className="border-t-2 border-ink bg-canvas">
         <div className={`${FRAME} grid grid-cols-[2fr_1fr_1fr] gap-10 py-12 max-md:grid-cols-2 max-md:gap-6`}>
           <div className={`${FOOTER_COLUMN} max-md:col-span-full`}>
             <a href="#top" aria-label="Deforest Lens home" className={`${LOGO} min-h-8`}>
@@ -214,9 +213,9 @@ export default function LandingPage() {
   );
 }
 
-/* A legend key, drawn the way the app draws each thing: the plot as its accent outline, the JRC
- * forest map as its own green square cell, tree-cover loss as an ink hatch, and satellite pictures
- * as a dashed frame. */
+/* A legend key. The plot is the accent outline the app's map draws it with, and the JRC forest map
+ * its own green. Tree-cover loss is an ink hatch and satellite pictures a dashed frame, drawn for
+ * this legend only: the result red is kept for labels a written rule sets. */
 function Swatch({ kind }: { kind: "plot" | "gfc" | "hansen" | "sentinel" }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 32 20" className="mt-0.5 h-5 w-8 overflow-visible">
