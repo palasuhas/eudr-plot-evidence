@@ -191,7 +191,7 @@ export const TYPE_II_COUNTRY = {
 } as const
 
 /* NOT ADOPTED. Rules other tools check that the EU's pages do not state, or that a file cannot show.
- * Compared on 16 November 2026 with Polygon One's list in docs/1_Idea and Research/deforest-lens-competing-tools.md.
+ * Compared on 16 November 2026 with Polygon One's list; the tools compared are summed up in docs/research.md.
  *
  *   Too few decimals (Polygon One; the EU's FAQ says "a minimum of 6 decimal digits")
  *     JSON drops trailing zeros, so 4.5 and 4.500000 are the same number in a file, and the EU's own
