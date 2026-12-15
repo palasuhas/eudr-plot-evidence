@@ -135,8 +135,8 @@ The owner chose and approved the first history rewrite on 2026-11-24; it complet
 7. Check with Turing College, and have them confirm in writing whether this repository is to be
    kept private (owner, 2026-11-26). It stays private until that answer is in writing. On
    2026-12-14 the owner said they want the repository public and confirmed that the Turing
-   College submission repository is private; whether this written answer is still needed was not
-   said.
+   College submission repository is private. On 2026-12-15 the owner accepted the recommendation
+   to get that written answer, so this gate stays open until it arrives.
 
 ## References
 
