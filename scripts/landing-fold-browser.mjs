@@ -1,20 +1,23 @@
 /**
  * PURPOSE
  *
- *   On a desktop screen the landing page should show its introduction and all three steps
- *   ("Choose a place", "Read the evidence", "Keep a record") without scrolling. This check opens
- *   the page at common desktop sizes and fails if any step is cut off at the bottom of the window,
- *   or if the page's equal buttons or its footer's edges drift at any size.
+ *   On a desktop screen the landing page's first screen is one map sheet: the headline, the two
+ *   buttons and the legend of the three sources, framed together (owner, 2026-12-15). This check
+ *   opens the page at common desktop sizes and fails if the sheet is cut off at the bottom of the
+ *   window or its title box and legend run into each other, or if the page's equal buttons or its
+ *   footer's edges drift at any size.
  *
  * SUMMARY
  *
  *   - Serves the production build and opens it in a sealed headless Chrome (./shoot.mjs).
- *   - At each desktop size, fails if the bottom of the three steps falls below the window.
+ *   - At each desktop size, fails if the bottom of the map sheet falls below the window, or if the
+ *     title box and the legend overlap. The three steps start under the sheet (owner, 2026-12-15,
+ *     replacing 2026-11-23's rule that they fit the first screen).
  *   - At every size, fails if the two equal buttons differ in size, wrap a label or are missing, if
  *     either edge of the footer is off the page's, or if the page scrolls sideways.
  *   - Takes a screenshot at every size, phones and tablets too, and prints each section's box, so
- *     a phone or tablet layout can be compared before and after a change. The steps may fall below
- *     the window at those sizes.
+ *     a phone or tablet layout can be compared before and after a change. The sheet unfolds into
+ *     one column at those sizes and may run below the window.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -43,7 +46,9 @@ const MEASURE = `JSON.stringify((() => {
   /* The app's own pane scrolls, not the document, so sideways scroll is read from both. */
   const pane = document.querySelector('[data-pane]')
   const scrollX = Math.max(document.documentElement.scrollWidth - innerWidth, pane.scrollWidth - pane.clientWidth)
-  return { bar: box('header'), hero: box('main section'), image: box('main figure img'), how: box('#how'), h1: getComputedStyle(document.querySelector('h1')).fontSize, buttons, footer, scrollX }
+  const title = document.querySelector('#intro').parentElement.getBoundingClientRect(), legend = document.querySelector('#sources').getBoundingClientRect()
+  const overlap = title.right > legend.left && title.bottom > legend.top
+  return { overlap, bar: box('header'), hero: box('main section'), image: box('main figure img'), how: box('#how'), h1: getComputedStyle(document.querySelector('h1')).fontSize, buttons, footer, scrollX }
 })())`
 
 let failures = 0
@@ -54,11 +59,14 @@ await withServer(async (base) => {
       await page.go(`${base}/`)
       await page.wait('[...document.images].every((img) => img.complete)')
       const m = JSON.parse(await page.run(MEASURE))
-      const bottom = m.how[1] + m.how[3]
+      /* The map sheet, its outer rule included (4px off, 1px thick), fits the window on a desktop
+       * screen; the steps start under it (owner, 2026-12-15). */
+      const bottom = m.hero[1] + m.hero[3] + 5
       const desktop = DESKTOP.some(([w, h]) => w === width && h === height)
       const fits = bottom <= height
       const faults = [
-        desktop && !fits && `the steps are cut off by ${bottom - height}px`,
+        desktop && !fits && `the map sheet is cut off by ${bottom - height}px`,
+        desktop && m.overlap && 'the title box and the legend overlap',
         m.buttons.some(([w]) => w === 0) && 'a button is missing',
         [0, 1].some((i) => Math.abs(m.buttons[0][i] - m.buttons[1][i]) > 1) && 'the two buttons differ in size',
         m.buttons.some(([, h]) => h > 60) && 'a button’s label wraps',

@@ -922,6 +922,25 @@ dialog::backdrop,
   right: max(1.5rem, env(safe-area-inset-right));
   display: flex;
 }
+/* On the landing page the switch wears the map sheet's look (owner, 2026-12-15): square corners,
+ * the sheet's ink rule, and the chosen glyph in solid ink like the page's two buttons. Only its
+ * look changes, from here; ThemeToggle.tsx, copied whole from Odyss (P6D-9), is untouched, and
+ * every other page keeps Odyss's switch. page.tsx marks the landing page with data-landing. */
+html:has([data-landing]) [data-theme-corner] > div,
+html:has([data-landing]) [data-theme-corner] [role="group"],
+html:has([data-landing]) [data-theme-corner] [role="group"] button {
+  border-radius: 0;
+}
+html:has([data-landing]) [data-theme-corner] [role="group"] {
+  border: 2px solid var(--color-ink);
+  background: var(--color-canvas);
+}
+html:has([data-landing]) [data-theme-corner] [role="group"] button[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  box-shadow: none;
+}
+
 /* A loading block's line waits as a busy button's words do, 0.4 seconds, so a quick answer never
  * flashes it (Loading.tsx). A delay, not a timer, since it is drawn by the server. */
 [data-loading-line] {
