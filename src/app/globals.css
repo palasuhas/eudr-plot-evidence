@@ -64,7 +64,8 @@
  * task 7, from the reading pages' old style file). */
 @custom-variant roomy (@media screen and (min-width: 64rem) and (min-height: 40rem));
 /* The landing page's two desktop steps (plan 14, task 8). `wide`: a screen wider than a tablet,
- * where the introduction and the three steps fit the window's height without scrolling. `poster`:
+ * where the map sheet fills the window's height and its title box and legend sit over the map
+ * (owner, 2026-12-15). `poster`:
  * a large, tall screen, where the landing page's text and spacing take the next size up on the
  * scale, as they grew with the window before. */
 @custom-variant wide (@media (width > 64rem));
@@ -140,9 +141,8 @@
   --text-12--line-height: 1.4;
   /* Two display sizes, for a page's poster heading, above the six (plan 14, DS-Q1). Each grows
    * between a smallest and a largest size, so it takes no phone step below.
-   * display-lg is the landing hero's. It grows with the width of its column (`cqi`), as the hero
-   * did, because beside the picture on a tablet the column is narrower than on a phone; where no
-   * column sets a width, it grows with the window. display is the landing sections' and the
+   * display-lg is the landing title box's. It grows with the width of that box (`cqi`); where no
+   * box sets a width, it grows with the window. display is the landing sections' and the
    * lookup title's, and grows with the window. On a desktop screen display-lg is also held under
    * 9% of the window's height: see the :root block below. */
   --text-display-lg: clamp(36px, 14cqi, 88px);
@@ -202,8 +202,9 @@
    * → ../../scripts/shadows.test.mjs */
   --shadow-float-shape: drop-shadow(0 4px 10px rgb(46 30 34 / 0.12)) drop-shadow(0 16px 40px rgb(46 30 34 / 0.26));
   /* On a desktop screen the hero size is held under 9% of the window's height too, so on a short
-   * laptop the landing page's three steps still show without scrolling. Phones and tablets, up to
-   * 1024 wide, are not held to the window's height (owner, 2026-11-23; restored by review
+   * laptop the landing page's title box stays short enough to clear the legend over the map
+   * (owner, 2026-12-15; the cap first kept the three steps on screen, 2026-11-23). Phones and
+   * tablets, up to 1024 wide, are not held to the window's height (owner, 2026-11-23; restored by review
    * PR72-R2, owner, 2026-12-14). The same breakpoint as the `wide` variant above. */
   @media (width > 64rem) {
     --text-display-lg: clamp(36px, min(14cqi, 9svh), 88px);
@@ -922,6 +923,25 @@ dialog::backdrop,
   right: max(1.5rem, env(safe-area-inset-right));
   display: flex;
 }
+/* On the landing page the switch wears the map sheet's look (owner, 2026-12-15): square corners,
+ * the sheet's ink rule, and the chosen glyph in solid ink like the page's two buttons. Only its
+ * look changes, from here; ThemeToggle.tsx, copied whole from Odyss (P6D-9), is untouched, and
+ * every other page keeps Odyss's switch. page.tsx marks the landing page with data-landing. */
+html:has([data-landing]) [data-theme-corner] > div,
+html:has([data-landing]) [data-theme-corner] [role="group"],
+html:has([data-landing]) [data-theme-corner] [role="group"] button {
+  border-radius: 0;
+}
+html:has([data-landing]) [data-theme-corner] [role="group"] {
+  border: 2px solid var(--color-ink);
+  background: var(--color-canvas);
+}
+html:has([data-landing]) [data-theme-corner] [role="group"] button[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  box-shadow: none;
+}
+
 /* A loading block's line waits as a busy button's words do, 0.4 seconds, so a quick answer never
  * flashes it (Loading.tsx). A delay, not a timer, since it is drawn by the server. */
 [data-loading-line] {

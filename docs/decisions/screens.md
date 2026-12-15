@@ -18,9 +18,47 @@ way and nobody re-argues it from taste.
 - Every dropdown has one look in the palette's colours; a phone keeps its own picker.
 - Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab, and the radius box steps.
 - One scale for the app's look: eight text sizes, five corners, twelve gaps, four weights, palette colours only and two shadows, styled with classes and shared looks (plan 14).
+- The landing page is one sheet of a printed survey map: the plot on the map face, the headline in its title box, the three sources as its legend. It has its own face, Familjen Grotesk, and keeps the app's colours.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
 belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
+
+---
+
+## The landing page is a map sheet
+
+**Decision.** From the owner's choice between three sketched directions (2026-12-15), for the
+landing page only:
+
+- **The first screen is one sheet of a printed survey map,** framed by a thick ink rule with a thin
+  one outside it, with grid letters and numbers in its margin. The field illustration is the map
+  face. The headline, introduction and buttons sit in a title box cut into its top-left corner, and
+  the three sources are its legend, cut into the bottom-right corner beside "Your plot".
+- **The legend's colours are the app's own:** the accent the app draws a plot's outline with, and
+  the JRC map's legend green. Tree-cover loss is an ink hatch and satellite pictures a dashed frame,
+  since the result red is kept for labels a written rule sets.
+- **Familjen Grotesk replaces Georgia** on the landing page, loaded through Next.js's font loader
+  for that page only. The app keeps Public Sans.
+- **Both hero buttons are solid ink and identical,** keeping the 2026-11-26 decision that neither
+  check looks secondary. The menu names both checks (closing LP-1).
+- **The theme switch takes the sheet's look on this page only:** square corners, the sheet's ink
+  rule, and the chosen mode in solid ink like the buttons. The styles live in `globals.css`, keyed
+  to the page's `data-landing` mark, so `ThemeToggle.tsx` stays Odyss's copy (P6D-9) and every
+  other page keeps the rounded switch.
+- **The three steps start under the sheet,** no longer inside the first screen. The sheet itself
+  must fit a desktop window, which `scripts/landing-fold-browser.mjs` now checks, along with the
+  title box and legend never overlapping.
+- **The first visitor is compliance staff at EU companies.** `PRODUCT.md` records this for the
+  design tool.
+
+**Why.** The old page was a split hero (copy left, picture right, steps below) that any product
+could use. A map sheet shows the product's idea before a word is read: a plot on a map, and the
+named maps that describe it. Georgia came installed with the computer and read as a default.
+
+**What it cost.** It reverses 2026-11-23's rule that the steps fit the first screen, and the
+"What the maps show" section folds into the legend. The sheet's own drawing-in animation was
+dropped, since the app allows one entrance (`animate-rise`). New words await the owner's approval:
+"Legend", "Your plot", "Pasted, uploaded or drawn." and "Illustration, not to scale".
 
 ---
 

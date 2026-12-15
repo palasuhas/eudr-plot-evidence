@@ -8,6 +8,12 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **Landing page rebuilt as a map sheet, in review** (2026-12-15, owner's request; branch `design/landing-facelift`). The first screen is one printed survey-map sheet: the plot on the map face, the headline and two equal ink buttons in its title box, the three sources as its legend. It uses Familjen Grotesk, has the menu name both checks (LP-1), puts the steps under the sheet, and restyles the theme switch on this page only. Decisions in [`decisions/screens.md`](decisions/screens.md#the-landing-page-is-a-map-sheet); product facts for the design tool in `PRODUCT.md`.
+  - **Checked:** 392 of 392 tests, lint, the type check, the build, and `landing-fold-browser` at 20 sizes, on local production builds; screenshots in light and dark at desktop, laptop, tablet and phone width; an independent design review, whose main point (the legend covering the plot) is fixed at 1440×900.
+  - **Words approved by the owner** (2026-12-15): "Legend", "Your plot", "Pasted, uploaded or drawn." and "Illustration, not to scale"; the menu's link to the legend now says "Legend" too (review PR77-R8).
+  - **Reviewed** in [PR #77](https://github.com/palasuhas/eudr-plot-evidence/pull/77) by the diff, code and security reviews. Fixed there: the header and footer under a stored pine palette (PR77-R1), the ink buttons as a shared look `INK` in `ui.ts` (PR77-R2), stale comments (PR77-R3, R4, R7), the shared link look (PR77-R5), the legend's scroll gap on a phone (CR-1) and the design tool's ignore rules (VS-1).
+  - **Not verified:** real phones, Safari and Firefox, keyboard focus on the new buttons, measured contrast; on a short laptop window (1280×600) the title box and legend still cover much of the plot.
+
 - **README trimmed of course talk; research moved out** (2026-12-15, owner's request). The README now mentions the course in one line and drops its course-brief section and rubric table. `docs/1_Idea and Research/` moved to the owner's private backup folder (`Capstone - reference - private backup/research-2026-12-15/`); [`research.md`](research.md) sums it up in a few lines.
   - **Code comment:** `src/lib/eu-file-rules.ts` now points at `research.md`, through [PR #76](https://github.com/palasuhas/eudr-plot-evidence/pull/76), squash-merged as `7d9e5a0` after GitHub's checks and Vercel's preview passed.
   - **Not verified:** the README as GitHub renders it; the research folder still sits in older Git commits.
