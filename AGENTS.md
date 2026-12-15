@@ -33,7 +33,8 @@ number traces to a public source, and a label says only what a named map shows, 
 conclusion. Its plans and task lists
 are in `docs/plans/`, its decisions in `docs/decisions/`, and its tracker in the atlas's Deforest Lens project
 section, linked from `docs/status.md` (owner, 2026-11-19). The paused first idea,
-a food footprint hotspot finder, is in [`docs/1_Idea and Research/Capstone Idea and Research.md`](docs/1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
+a food footprint hotspot finder, and the competing tools are summed up in [`docs/research.md`](docs/research.md);
+the full research notes are in the owner's private backup folder, outside the repository (owner, 2026-12-15).
 
 **Read [`docs/status.md`](docs/status.md) first.** It says what is live, what is open and what nobody
 has checked.
@@ -48,7 +49,6 @@ has checked.
 | `npx next typegen`, then `npx tsc --noEmit` | Type check. On a fresh clone `LayoutProps` is missing until types are generated |
 | `npm test` | Every check in `scripts/*.test.mjs`. `scripts/pending/` is not run |
 | `node --test --conditions=react-server --import ./scripts/bundler-resolve.mjs scripts/<name>.test.mjs` | Run one check |
-| `python "docs/1_Idea and Research/C_Build Scripts/build_pdf.py" "<doc>.md"` | Rebuild a doc's PDF beside it. Needs `markdown`, PyMuPDF, and Chrome or Edge |
 
 ## Hard constraints
 

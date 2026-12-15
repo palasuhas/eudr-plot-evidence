@@ -20,8 +20,7 @@ None yet, though plans 5 and 6 built the screen (the rail, the map and the readi
 
 ## The domain
 
-The research doc's own glossary, in section 12 of
-[`1_Idea and Research/Capstone Idea and Research.md`](1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md), explains the footprint terms
+The paused footprint idea's research notes, kept privately (see [`research.md`](research.md)), explain the footprint terms
 (LCA, Agribalyse, PEF, DQR and the rest). An entry here fixes a word this project uses in one exact
 sense. The first is open: the research doc says "stand-in", "proxy" and "match" for the Agribalyse
 entry used in place of a product. It is needed only if the paused food app comes back; then one is

@@ -11,6 +11,3 @@ course material.
 - They are gone from the whole Git history too: no branch or pull request holds them (checked
   2026-12-15). The repository remains private pending the
   [publication cleanup](../public-release-readiness.md).
-
-The project's [idea comparison](../1_Idea%20and%20Research/Capstone%20Ideas.md) records how the
-brief informed the choice. Its remaining course-derived summary needs review before publication.

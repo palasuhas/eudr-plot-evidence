@@ -24,7 +24,7 @@ backups. It also adds the checks that prove each one works.
 - Setup is done when a local run, a preview and production each show a different test row, and the
   README says where each one's settings come from.
 
-The idea itself is in [`../../1_Idea and Research/Capstone Idea and Research.md`](../../1_Idea%20and%20Research/Capstone%20Idea%20and%20Research.md).
+The idea itself was in `docs/1_Idea and Research/Capstone Idea and Research.md`, moved to the owner's private notes on 2026-12-15 ([summary](../../research.md)).
 This plan assumes it, with one change: the owner's brief of 2026-11-05 replaced Supabase with Neon.
 
 ## The shape

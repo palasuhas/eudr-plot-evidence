@@ -7,7 +7,8 @@ This app shows what public forest maps and satellite pictures say about a farm p
 2020, and checks the plot file against the EU's format rules. Every number traces to a public source,
 and nothing on screen reads as a verdict.
 
-**Live at https://deforestlens.eu.** The implementation overview is under [*How it meets the course brief*](#how-it-meets-the-course-brief).
+**Live at https://deforestlens.eu.** Built as the capstone project of Turing College's *Building with AI*
+programme; the course's review is complete ([submission record](docs/submission-maintenance.md)).
 
 **Publication status (2026-11-24).** This repository is private during security and third-party
 content cleanup. It is not cleared for republication. See the
@@ -15,12 +16,6 @@ content cleanup. It is not cleared for republication. See the
 There is no repository-level open-source licence for the project's original code; third-party
 code and data retain their own terms. The original code is shared as a portfolio to read: all
 rights reserved, and reusing it needs the author's permission.
-
-**Repository maintenance.** Scheduled cleanup and backup workflows are enabled in
-`palasuhas/eudr-plot-evidence` and disabled in `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`.
-Code checks remain enabled in both repositories. The capstone review is complete, so updates to
-the original repository no longer need to be copied to the submission repository.
-See the [submission maintenance record](docs/submission-maintenance.md) (2026-11-24).
 
 ![The Look up a plot page under Draw on map: the three ways in on the left, the drawing tools at the right as two switches, the corner count and hint above a world map, Finish boundary centred below it, with the sidebar on the left](docs/images/lookup-page.png)
 
@@ -54,9 +49,7 @@ Map imagery: [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://ope
 - Sample plot files and a spreadsheet to try the app by hand are in [`samples/`](samples/README.md),
   each with what it should show.
 
-## How it meets the course brief
-
-The course rubric is omitted from the publication copy. The project capabilities and their implementation references follow.
+## What it does and where to find it
 
 | What Deforest Lens does | Where to see it |
 |---|---|
@@ -66,24 +59,6 @@ The course rubric is omitted from the publication copy. The project capabilities
 | A map workspace with a result pane and a printable evidence sheet. A signed-in person saves a plot, and every lookup of it is kept as a dated result | `/`, `/check`, `/plots`; `db/migrations/` |
 | A nightly job backs the database up to Cloudflare R2 and then erases accounts unused for 12 months. It runs on GitHub Actions, not the `schedule` skill, because a scheduled call must never go through the app to the database | [`.github/workflows/backup.yml`](.github/workflows/backup.yml) |
 | Deployed on Vercel in Frankfurt; security scans before every merge to `main`, keys only in Vercel and `.env.local` | The live address above; [plan 4's task 23](docs/plans/4-finish/finish-tasks.md#task-23-security-scan-and-the-reviewed-pull-request) |
-
-| Project practice | Where to see it |
-|---|---|
-| On Vercel from `main`; no account needed to look up | https://deforestlens.eu |
-| One map workspace, two planned design rounds, reviewed page by page | [plan 5](docs/plans/5-interface/interface.md), [plan 6](docs/plans/6-redesign/redesign.md) |
-| README explaining the product and its setup | This file |
-| Every change came from a written plan, run by directed Claude Code sessions | [`docs/plans/`](docs/plans/README.md) |
-| Next.js 16, Neon Postgres and Better Auth | [*Accounts*](#accounts-the-database-and-deleting-your-data) |
-| Vercel; separate production, preview and local databases | [*Three environments*](#three-environments-three-databases) |
-| Project instructions, skills, commands and reviewers used during development | [*How it was built*](#how-it-was-built) |
-| Every plan merged through a subagent-reviewed PR, findings recorded | [*How it was built*](#how-it-was-built) |
-| Keys only in `.env.local` and Vercel; their code is `server-only` | [`.env.example`](.env.example) |
-| Row-level security forced on every table; a check proves people can't touch each other's plots | `scripts/row-rules-check.mjs`, [evaluation](docs/evaluation.md#row-security-and-delete-my-data) |
-| Next.js, Vercel, database and diff scans; no Critical or High left | [plan 4, task 23](docs/plans/4-finish/finish-tasks.md#task-23-security-scan-and-the-reviewed-pull-request) |
-| "AI-generated" and the model's name on every AI text | `src/components/AiText.tsx` |
-| One button deletes files, account, plots and results | `/account`, [`/privacy`](src/app/privacy/page.tsx) |
-| SCR order and a SMART goal | [`docs/presentation.md`](docs/presentation.md) |
-| Ten known plots agree with the map makers' own viewers | [`docs/evaluation.md`](docs/evaluation.md) |
 
 One limit is deliberate: **the AI never finds, counts or judges anything.** Code makes every map
 reading and finds every file error; the AI only rewords what code found, holds no digits, and is
@@ -143,7 +118,8 @@ the record of how it was planned, decided and built.
 │   ├── presentation.md   The capstone presentation
 │   ├── reference/        Pinned docs, design references and approved mock-ups
 │   ├── images/           The picture at the top of this file
-│   ├── 1_Idea and Research/ … 4_Tool Guides/   The idea, the owner's briefs, the course brief
+│   ├── research.md       Why Deforest Lens, and the free tools it was tried against
+│   ├── 2_Suhas's Briefs/ … 4_Tool Guides/   The owner's briefs, the course brief, tool guides
 │   └── archive/          Superseded records
 ├── .github/workflows/    CI checks on every pull request, the nightly backup, upload expiry
 ├── .claude/              The public Claude Code skills used to build it, credited in .claude/README.md
@@ -199,7 +175,7 @@ kept and how one person is kept out of another's.
 
 Open **Settings** from the sidebar or phone menu. Light, Dark and System remain available. The colour-palette chooser is temporarily hidden; existing palette preferences still apply. When signed in, you can also open **My plots**, change your password, sign out or review account deletion. Changing a password requires the current password.
 
-- **Neon, not Supabase.** The course stack names Supabase; the owner chose Neon in a brief of
+- **Neon.** The owner chose Neon in a brief of
   2026-11-05, kept in [`docs/2_Suhas's Briefs/`](docs/2_Suhas's%20Briefs/2026-11-05-neon-brief.md).
   The app talks plain Postgres through `pg`, with hand-written SQL migrations in `db/migrations/`
   (owner, 2026-11-17, in place of Drizzle). Production and development are separate Neon projects
@@ -224,7 +200,7 @@ Open **Settings** from the sidebar or phone menu. Light, Dark and System remain 
 Deforest Lens combines public map data with optional AI explanations, with one limit set by its
 `CLAUDE.md`: code finds every file error and every map reading, and the AI only rewords what code
 found, never a number. It was built by Claude Code sessions directed by the owner, who is not a
-developer. This section names the techniques the course asks for, each with where it was used here.
+developer. This section names the techniques used, each with where it was used.
 
 - **`CLAUDE.md`** holds the rules every session follows; their reasons are in
   [`docs/decisions/`](docs/decisions/README.md). [`docs/status.md`](docs/status.md) is read first

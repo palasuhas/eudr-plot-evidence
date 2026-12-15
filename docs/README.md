@@ -19,7 +19,7 @@ numbered folder has a README saying what every file in it holds.
 
 | | |
 |---|---|
-| [`1_Idea and Research/`](1_Idea%20and%20Research/README.md) | The footprint hotspot finder and the research behind it. Start with `Capstone Idea and Research.md`. The ideas it beat, every eco-score source link, the documents other people wrote, and the script that rebuilds a doc's PDF sit beside it. |
+| [`research.md`](research.md) | Why Deforest Lens was built, and the free tools it was tried against, in a few lines. The full research notes are kept privately. |
 | [`2_Suhas's Briefs/`](2_Suhas's%20Briefs/README.md) | The owner's briefs, word for word. They are the owner's own writing: read, never edited. |
 | [`3_Course Brief/`](3_Course%20Brief/README.md) | Course source and publication restriction; the handbooks and decks are excluded. |
 | [`4_Tool Guides/`](4_Tool%20Guides/README.md) | Guides to free tools and libraries and their licences, each a dated snapshot. |
