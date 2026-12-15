@@ -1,4 +1,4 @@
-# Public repository readiness — updated 14 December 2026
+# Public repository readiness — updated 15 December 2026
 
 **Purpose.** Decide whether this repository can be published without exposing material the owner
 did not intend to share, and record the security fixes that need review before deployment.
@@ -27,10 +27,10 @@ publication decisions; passing application tests does not clear an IP or history
 | PUB-1 | Course material could be distributed without its owner's permission. | The owner confirmed the Turing College documents must not be published. Removed both PDF handbooks and both PPTX guides from `docs/3_Course Brief/` in this branch. | Included in the first branch rewrite; cached commits and PR references remain a publication gate. |
 | PUB-2 | Other publishers' reports could be redistributed without verified permission. | Removed the GS1 handbook, Utopia/Lidl PDF, Siemens/Quantis/BCG report and its summary deck. Research links remain. No redistribution permission was established. | Included in the first branch rewrite; the second review and cached-reference cleanup remain open. |
 | PUB-3 | An apparently clean main page could hide restricted files in older commits or other refs. | The repository has many retained branches. A normal deletion does not remove historical blobs, PR refs, artifacts, forks or clones. | Keep private until a separately approved history cleanup or clean public snapshot is verified. Never mirror-push the owner's checkout. |
-| PUB-4 | Visitors could mistake a portfolio for openly licensed software, or reuse third-party assets under the wrong terms. | No root licence exists. Several vendored skills declare MIT but do not include a local full licence file; `frontend-design` includes Apache-2.0 text. `deploy-to-vercel/Archive.zip` contains skill scripts and macOS metadata. | Unverified vendored materials were excluded in the first rewrite. Reviewed notice corrections were merged in PR #63; no root code licence was invented. Since 2026-11-25 (owner, PR #64), public skills are kept and credited in `.claude/README.md`, `senior-backend` carries its MIT licence, and the owner's own and `tc-` skills are ignored. |
+| PUB-4 | Visitors could mistake a portfolio for openly licensed software, or reuse third-party assets under the wrong terms. | No root licence exists. Several vendored skills declare MIT but do not include a local full licence file; `frontend-design` includes Apache-2.0 text. `deploy-to-vercel/Archive.zip` contains skill scripts and macOS metadata. | Unverified vendored materials were excluded in the first rewrite. Reviewed notice corrections were merged in PR #63; no root code licence was invented; the README states portfolio only, all rights reserved (owner, 2026-12-15). Since 2026-11-25 (owner, PR #64), public skills are kept and credited in `.claude/README.md`, `senior-backend` carries its MIT licence, and the owner's own and `tc-` skills are ignored. |
 | SEC-1 | An account could exceed the shipment storage allowance through corrections, extracted records, evidence or conversation replies. | A shared account lock is taken before row locks; PostgreSQL measures final raw content plus JSONB text inside each transaction. Growth above 20 MiB throws and rolls back all changes in that transaction. | Merged as c870def after independent review; intake remains disabled pending its release gates. |
 | SEC-2 | Known leaked credentials or vulnerable packages could enter unnoticed. | Enabled and verified secret scanning, push protection, Dependabot alerts and automatic security fixes while public, at the owner's direction. Added private reporting and `SECURITY.md`. | Dependabot remains enabled while private. Secret-scanning settings are absent and private reporting returns 404 while private; reverify on republication. |
-| SEC-3 | An administrator could merge changes whose checks failed. | `Checks must pass` permits the repository-admin role to bypass; `Protect main` forbids deletion and non-fast-forward updates without bypass. | Admin bypass unchanged pending owner decision. Removing it means docs also use checked PRs. |
+| SEC-3 | An administrator could merge changes whose checks failed. | `Checks must pass` permits the repository-admin role to bypass; `Protect main` forbids deletion and non-fast-forward updates without bypass. | Admin bypass kept for now (owner, 2026-12-15; see step 4 below). Removing it means docs and minor session endings also use checked PRs. |
 | SEC-4 | Development tools could be stalled by a crafted glob. | Updated the locked typescript-eslint chain from 8.72.1 to 8.73.0, bringing minimatch to a patched release. No new direct dependency. | npm audit reports zero advisories after update. The fix is merged on main. |
 | SEC-5 | A slow or excessive upstream response could hold server resources. | Range readers now stream at most the requested bytes and reject a short response. Shared transport imposes a 15-second read deadline; public lookups and pictures use a 25-second overall deadline. Copernicus caps: token 64 KiB, catalogue 1 MiB, image 4 MiB. | Merged as c870def; recorded-response tests passed. Live upstream compatibility is not rechecked here. |
 | PUB-5 | A researcher could publish vulnerability details because no reporting route is documented. | Enabled private reporting while public and added the policy. | Policy prepared; reporting form must be re-enabled/verified before public release. |
@@ -120,9 +120,15 @@ The owner chose and approved the first history rewrite on 2026-11-24; it complet
    the local archive in any clone, mirror, new repository or history rewrite.
 4. Decide whether to retain admin bypass. Without it, every agent uses a branch and PR, waits for
    tests/type check/lint/build, fixes failures, and merges only after success. Documentation follows
-   the same route. No agent needs an admin bypass for ordinary development.
+   the same route. No agent needs an admin bypass for ordinary development. **Decided
+   (owner, 2026-12-15): keep the bypass for now; it does not block publication.** Removing it
+   would also refuse the minor ending of the owner's session-ending skill, which squash-merges and
+   pushes to `main` without a PR, and the AGENTS.md rule that docs may go straight to `main`.
+   Those change first, then the bypass is removed.
 5. Decide portfolio-only versus an explicit code reuse licence. A root licence must not silently
-   cover third-party materials. No open-source licence was added in this change.
+   cover third-party materials. **Decided (owner, 2026-12-15): portfolio only.** The README says
+   the original code is all rights reserved and its reuse needs permission. No licence file was
+   added.
 6. Recheck secret scanning, push protection, Dependabot and private reporting after the final
    visibility change. Read settings back; do not assume they survived the transition. Obtain the
    owner's explicit instruction before making any repository public.

@@ -13,7 +13,8 @@ and nothing on screen reads as a verdict.
 content cleanup. It is not cleared for republication. See the
 [readiness audit](docs/public-release-readiness.md) and [security-reporting policy](SECURITY.md).
 There is no repository-level open-source licence for the project's original code; third-party
-code and data retain their own terms.
+code and data retain their own terms. The original code is shared as a portfolio to read: all
+rights reserved, and reusing it needs the author's permission.
 
 **Repository maintenance.** Scheduled cleanup and backup workflows are enabled in
 `palasuhas/eudr-plot-evidence` and disabled in `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1`.
