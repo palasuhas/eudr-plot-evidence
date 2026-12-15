@@ -69,7 +69,7 @@ sizes, corners, colours and shadows are named in [`globals.css`](../../src/app/g
 [`palettes.css`](../../src/app/palettes.css); the gaps and weights are held by the scale check (plan 14, task 2).
 
 - **Text, eight sizes.** 32, 24, 17, 15, 13 and 12 pixels, each a step up on a phone, and two
-  display sizes that grow with the room they have: `display-lg`, the landing hero's, from 36 to 88 pixels by the width of its column,
+  display sizes that grow with the room they have: `display-lg`, the landing hero's (since 2026-12-15 its title box's), from 36 to 88 pixels by the width of its column,
   and `display`, the landing sections' and the lookup title's, from 28 to 40 (values approved by the owner from pictures at desktop, tablet and phone width, 2026-12-13). Three exceptions,
   each named where it is used: 16-pixel form fields on a touch screen, so an iPhone does not zoom
   in; the print page's sizes, in points; and the chat's source number, set relative to the text
