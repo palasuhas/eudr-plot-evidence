@@ -15,6 +15,6 @@ Visitor: sustainability or compliance staff at EU companies checking supplier pl
 
 THESIS: The first screen is a map with its legend, drawn as the app draws a map: a rounded frame with floating cards. Opening a check should feel like going further in.
 
-FIRST VIEWPORT: Header in the sidebar's colours (logo left, four menu links right). Below it the map fills the rest of the window. Title card top-left: headline at display-lg, intro, the two equal buttons. Legend card bottom-right: "Your plot" and the three sources with their wording.ts names and explanations, and the method link. "Illustration, not to scale" in the map's bottom-left corner.
+FIRST VIEWPORT: Header in the sidebar's colours (logo left, four menu links right). Below it the map fills the rest of the window. Title card top-left: headline at display-lg, intro, the two equal buttons. Legend card bottom-right: "Your plot" and the three sources with their wording.ts names and explanations, and the method link. "AI-generated picture, not a real place" in the map's bottom-left corner.
 
 The decision and its reasons are in docs/decisions/screens.md, "The landing page wears the app's look".

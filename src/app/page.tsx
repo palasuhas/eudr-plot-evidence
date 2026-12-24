@@ -7,10 +7,11 @@
  *
  * SUMMARY
  *
- *   - The first screen is a map: the field illustration in the app's rounded frame, with the
- *     headline and the two buttons on one floating card and the legend, "Your plot" and the three
- *     named sources, on another. The owner chose it on 2026-12-24 from three previews, replacing
- *     the printed map sheet of 2026-12-15, which did not match the app.
+ *   - The first screen is a map: an AI-generated aerial photo of a farm at a forest's edge (owner's
+ *     choice, 2026-12-24) in the app's rounded frame, with the headline and the two buttons on one
+ *     floating card and the legend, "Your plot" and the three named sources, on another. The owner
+ *     chose this layout on 2026-12-24 from three previews, replacing the printed map sheet of
+ *     2026-12-15, which did not match the app.
  *   - "Look up a plot" opens the map lookup at /lookup and "Check a plot file" the file check at
  *     /check. They are equal, the same size and the same look (owner, 2026-11-26), because the
  *     introduction promises both checks. The menu names both (owner, 2026-12-15, LP-1).
@@ -31,10 +32,11 @@
  *
  *   The map
  *     Above 64rem (wide:) it fills the window under the header and the two cards float over it.
- *     Below that it unfolds into one column: title card, map, legend. The picture is scaled up from
- *     its left edge so the plot sits clear of the title card and above the legend on a 1440 by 900
- *     window; on a short laptop window the cards still cover part of it. The legend's colours are
- *     the accent the app draws a plot's outline with, and the JRC map's own green.
+ *     Below that it unfolds into one column: title card, map, legend. The photo was
+ *     composed with its plot right of centre, clear of the title card and above the legend on a 1440
+ *     by 900 window; on a short laptop window the cards still cover part of it. The plot's white
+ *     line is part of the file, drawn by code (public/brand/README.md). The legend's colours are the
+ *     accent the app draws a plot's outline with, and the JRC map's own green.
  *
  *   Motion
  *     The two cards take the app's one entrance, `animate-rise`. Reduced motion shows them at rest
@@ -122,10 +124,10 @@ export default function LandingPage() {
             </div>
           </div>
           <figure className={FACE}>
-            <Image className="object-cover wide:origin-left wide:scale-[1.25]" src="/brand/field-atlas.jpg" fill preload
+            <Image className="object-cover object-[62%_50%]" src="/brand/forest-edge.jpg" fill preload
               sizes="(max-width: 1024px) 92vw, 90rem"
-              alt="A farm boundary traced in plum among fields, woodland and a winding river." />
-            <figcaption className="absolute bottom-3 left-3 rounded-tip bg-surface px-2 py-0.5 text-12 text-body">Illustration, not to scale</figcaption>
+              alt="AI-generated aerial view of farmland beside dense forest and a river at dawn, with one plot outlined in white." />
+            <figcaption className="absolute bottom-3 left-3 rounded-tip bg-surface px-2 py-0.5 text-12 text-body">AI-generated picture, not a real place</figcaption>
           </figure>
           <section id="sources" aria-labelledby="sources-title" className={LEGEND}>
             <div className="mb-2 flex items-baseline justify-between gap-4">
