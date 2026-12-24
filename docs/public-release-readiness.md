@@ -6,7 +6,8 @@ did not intend to share, and record the security fixes that need review before d
 **Summary.**
 
 - **Turing College said yes in writing on 2026-12-18 (gate 7).** Its three
-  conditions were met on 2026-12-24. What is left: the owner makes the repository public, then gate 6. The submission repository
+  conditions were met on 2026-12-24. The owner made the
+  repository public the same day, and gate 6 passed. The submission repository
   `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1` stays private and was not changed or synced.
 - The first approved cleanup completed on 2026-11-24 across 70 branches, with a verified fresh clone.
   A second review found the remaining course brief and personal career notes. Their additional
@@ -134,6 +135,7 @@ The owner chose and approved the first history rewrite on 2026-11-24; it complet
 6. Recheck secret scanning, push protection, Dependabot and private reporting after the final
    visibility change. Read settings back; do not assume they survived the transition. Obtain the
    owner's explicit instruction before making any repository public.
+   **Done 2026-12-24:** after the switch, all four read back as on, with no open alerts.
 7. Check with Turing College, and have them confirm in writing whether this repository is to be
    kept private (owner, 2026-11-26). It stays private until that answer is in writing. On
    2026-12-14 the owner said they want the repository public and confirmed that the Turing
