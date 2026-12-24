@@ -8,11 +8,10 @@ unverified stock image or a missing redistribution permission.
 - The landing page's hero picture, `field-atlas.jpg`, is an OpenAI ImageGen illustration made
   for this project, on the owner's word of 2026-11-26. It is back in place of `field-atlas.svg`,
   the stand-in drawn during the cleanup of 2026-11-24.
-- `step-{place,evidence,record}.svg` were drawn directly as original SVG geometry for this
-  project by Codex on 2026-11-24. They contain no imported artwork, font, script, remote
-  resource or real geographic observation. They replace three raster files whose source the
-  owner could not confirm; those files stay in the owner's private pre-cleanup backup and out
-  of publication history.
+- `step-{place,evidence,record}.svg`, original drawings made for this project by Codex on
+  2026-11-24, were removed on 2026-12-24: the landing page's steps now use the app's own icons.
+  They had replaced three raster files whose source the owner could not confirm; those files stay
+  in the owner's private pre-cleanup backup and out of publication history.
 - Existing signatures and source-card illustrations retain the dated evidence described below.
 
 ## The hero picture
