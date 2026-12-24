@@ -8,8 +8,8 @@
  * SUMMARY
  *
  *   - FILLED: the one loud button on a page, with the theme’s action gradient. At most one per page.
- *   - INK: the landing page's two equal solid buttons, in the map sheet's ink (owner, 2026-12-15).
- *     The landing page alone uses it; the app's pages keep FILLED.
+ *   - FILLED_LG: FILLED a step taller, for the landing page's two equal buttons (owner,
+ *     2026-12-24). The landing page alone uses it, and alone may show two.
  *   - OUTLINE: a real second choice, such as save or print, with a thin gradient edge.
  *   - GREY: a boxed choice that must be findable but is not the page's main action.
  *   - BARE: words that underline on hover, for clear, back and the like. GLYPH: a 32-pixel square
@@ -65,10 +65,11 @@ export const CHOSEN = "chosen:bg-overlay chosen:font-medium chosen:text-ink";
 
 const PRESS = "cursor-pointer transition active:scale-98 off:cursor-default off:active:scale-100";
 
-/** The landing page's two equal buttons: solid ink, the map sheet's look. The page sets the size. */
-export const INK = `bg-ink font-semibold text-canvas hover:bg-body ${PRESS}`;
-export const FILLED =
-  `inline-flex h-control items-center justify-center gap-2 rounded-control border-t border-on-gradient/15 bg-gradient-main px-4 text-13 font-semibold text-on-gradient shadow-card hover:brightness-105 off:border-transparent off:bg-none off:bg-raised off:text-faint off:shadow-none off:brightness-100 ${PRESS}`;
+const FILLED_UNSIZED =
+  `inline-flex items-center justify-center gap-2 rounded-control border-t border-on-gradient/15 bg-gradient-main font-semibold text-on-gradient shadow-card hover:brightness-105 off:border-transparent off:bg-none off:bg-raised off:text-faint off:shadow-none off:brightness-100 ${PRESS}`;
+export const FILLED = `${FILLED_UNSIZED} h-control px-4 text-13`;
+/** The landing page's two equal buttons: FILLED a step taller. The page sets the width. */
+export const FILLED_LG = `${FILLED_UNSIZED} min-h-12 px-6 text-15`;
 
 const OUTLINE_UNSIZED =
   `inline-flex h-control items-center justify-center gap-2 rounded-control border border-transparent edge-gradient text-13 font-medium text-ink hover:[--wash:var(--color-hover)] off:border-line off:bg-none off:text-faint off:hover:[--wash:transparent] ${PRESS}`;
