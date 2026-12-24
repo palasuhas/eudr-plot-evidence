@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-24._
+_Updated 2026-12-25._
 
 **Purpose.** Every session starts here, so it knows what is live, what is still open, and what
 nobody has checked yet. This page holds the present only. Its history up to 2026-11-19, run by run,
@@ -8,6 +8,9 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **The results page's buttons sit in a row under the theme switch, open for review** ([PR #89](https://github.com/palasuhas/eudr-plot-evidence/pull/89), 2026-12-25, owner's request). The light/dark switch covered "New lookup" when it slid open. It now has the top row to itself, 18 pixels above the buttons, with one right edge.
+  - **Checked:** 423 of 423 tests, lint on the changed components and check script, the type check, the build, and `result-edges` (now opens the switch and measures the gap), `result-tabs`, `shell`, `lookup-start` and `lookup-polish` on a local production build.
+  - **Not verified:** `result-actions`, which needs the development database address; a touch screen, Safari and Firefox.
 - **The results page is one box with four tabs, merged** ([PR #88](https://github.com/palasuhas/eudr-plot-evidence/pull/88), squashed into `main` as `95b01a9` on 2026-12-24 at the owner's word, after they tried the preview and GitHub's checks and Vercel's preview passed on the PR head `8965a49`). After a lookup the form is put away, and Overview, Loss by year, Satellite pictures and Ask share one box beside the map. A plot's size in hectares shows on the map while it is drawn, and says so when it is over 10,000. The owner chose the layout and the spacing from drawn options. Decision in [`screens.md`](decisions/screens.md#a-result-is-one-box-with-four-tabs).
   - **Reviewed** by a fresh session: no security problem. Its four faults and one tidy-up (PR88-R1 to R5) are fixed and read again by the same reviewer, and the new `result-edges-browser` failed on each fault before the fixes. `touch-size` still fails on JRC's "Retry" link, the open fault under PR #80.
   - **Checked:** 423 of 423 tests, lint, the type check, the build, and 31 browser checks on local production builds with PRs #85 to #87 merged in, `phone` on saved answers. `credit` failed several times before that merge and passed once after it; the cause was not found.

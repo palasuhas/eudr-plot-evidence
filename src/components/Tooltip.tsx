@@ -5,7 +5,8 @@
  *
  *   Odyss's private repository at commit 9711aa9 (9711aa93a5eef94aa7eacdb25278cd0968ece9c7), copied whole by the owner's
  *   decision P6D-9 ("The design and code should be exactly the same for odyss and this app").
- *   Adapted to this app's tokens and measured against the visible viewport. Every
+ *   Adapted to this app's tokens and measured against the visible viewport. `side="left"` is this
+ *   app's own addition (owner, 2026-12-25, PR #89). Every
  *   "→" path and dated note below is Odyss's and points into that repository, not this one;
  *   a pointer to its docs is written as a plain name, as this repo's link check reads them.
  *   → ../../docs/plans/6-redesign/redesign-questions.md
@@ -33,6 +34,9 @@
  *     top layer and would cover a tooltip left in `document.body`. The handlers are on the
  *     wrapper, not the button, so a `disabled` button with `pointer-events-none` still shows
  *     its reason. `className` replaces the wrapper's own, for a control that must stretch.
+ *   side="left"
+ *     Left of the whole group the control sits in, not of the control, whose neighbours it would
+ *     cover. The group is watched too, so the label moves along as the theme switch slides open.
  *   tip, on-tip, shadow-(--shadow-tip)
  *     Its own tokens, from the user's two reference screenshots (2026-10-09): near-black with
  *     white text in light; in dark, the same with the 1px rim a floating thing wears there.
@@ -64,7 +68,7 @@ export function Tooltip({
   children,
 }: {
   text: string;
-  side?: "top" | "right";
+  side?: "top" | "right" | "left";
   className?: string;
   children: ReactNode;
 }) {
@@ -82,6 +86,7 @@ export function Tooltip({
     const wrapper = ref.current;
     if (!tip.shown || !label || !wrapper) return;
     const anchor = wrapper.firstElementChild ?? wrapper;
+    const group = side === "left" ? wrapper.parentElement : null;
     // A manual popover floats above clipped panels, including when the trigger is in a dialog.
     label.showPopover?.();
     const viewport = window.visualViewport;
@@ -98,8 +103,9 @@ export function Tooltip({
       const { width, height } = label.getBoundingClientRect();
       const above = trigger.top - gap - top;
       const below = bottom - trigger.bottom - gap;
-      const beside = side === "right" && trigger.right + gap + width <= right;
-      const x = beside ? trigger.right + gap : trigger.left + (trigger.width - width) / 2;
+      const before = group ? group.getBoundingClientRect().left - gap - width : left - 1;
+      const beside = before >= left || (side === "right" && trigger.right + gap + width <= right);
+      const x = before >= left ? before : beside ? trigger.right + gap : trigger.left + (trigger.width - width) / 2;
       const y = beside ? trigger.top + (trigger.height - height) / 2
         : above >= height || above >= below ? trigger.top - gap - height : trigger.bottom + gap;
       label.style.left = `${Math.max(left, Math.min(x, right - width))}px`;
@@ -110,6 +116,7 @@ export function Tooltip({
     observer.observe(label);
     observer.observe(anchor);
     if (wrapper !== anchor) observer.observe(wrapper);
+    if (group) observer.observe(group);
     const escape = (event: KeyboardEvent) => { if (event.key === "Escape") hide(); };
     document.addEventListener("keydown", escape);
     document.addEventListener("transitionend", place);

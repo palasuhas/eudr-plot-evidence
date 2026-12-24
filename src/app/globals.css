@@ -933,6 +933,14 @@ dialog::backdrop,
   right: max(1.5rem, env(safe-area-inset-right));
   display: flex;
 }
+/* Over a result the switch sits above the result's buttons, so its right edge is theirs: the
+ * lookup's --map-inset at each width (../components/LookupWorkspace.module.css). */
+@media (width >= 768px) {
+  body:has([data-result-head]) .app-theme-corner { right: max(1rem, env(safe-area-inset-right)); }
+}
+@media (width >= 1280px) {
+  body:has([data-result-head]) .app-theme-corner { right: max(1.25rem, env(safe-area-inset-right)); }
+}
 /* A loading block's line waits as a busy button's words do, 0.4 seconds, so a quick answer never
  * flashes it (Loading.tsx). A delay, not a timer, since it is drawn by the server. */
 [data-loading-line] {

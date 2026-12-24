@@ -24,7 +24,9 @@
   /* The room beside the page's own words, and round the map. Steps on the scale (plan 14, task 9):
    * 24 and, round the map, 20 on a wide screen and 16 below 1280; 12 on a phone. The map, the
    * result's column and the rows beside them take `--map-inset` by name, so it is set in one place
-   * at each width (review DS10-R6); the scale check judges each value the name is given. */
+   * at each width (review DS10-R6), and repeated only by the theme switch's edge over a result
+   * (`.app-theme-corner` in ../app/globals.css), which sits outside this page. The scale
+   * check judges each value the name is given. */
   --inset: 1.5rem;
   --map-inset: 1.25rem;
   --status-pad: .5rem;
@@ -415,13 +417,23 @@ main.workspace {
   main.workspace .head h1 { padding-inline: 0; }
   main.workspace:not([data-start]) .head h1 { margin-inline: 0; }
   /* Clear of the theme switch in the window's corner, which slides open to the left. Over a
-   * result the heading keeps clear of it as a whole (.resultHead). */
+   * result the buttons take a row of their own under it (.resultHead). */
   main.workspace .head :is(h1,p) { max-width: calc(100% - 12rem); }
   /* The result's heading takes the page's title's place, across the map and the result. */
   main.workspace:has([data-result-head]) .head { display: none; }
   .resultHead {
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    max-width: calc(100% - 3.5rem); padding: 1.25rem var(--map-inset) 1rem;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    padding: 1.25rem var(--map-inset);
+  }
+  /* The switch has the row above to itself: kept beside it, New lookup was covered when the switch
+   * slid open (owner, 2026-12-25). */
+  .resultButtons { margin-top: 3rem; }
+  /* A short window scrolls the page under the switch, which stays put, so there the buttons stand
+   * at the left, under the title (review PR89-R1). The height is the one that lets the page scroll,
+   * above. */
+  @media (height < 37rem) {
+    .resultHead { flex-direction: column; }
+    .resultButtons { margin-top: 0; }
   }
   .workspace .resultHead h1 { margin-inline: 0; padding-inline: 0; }
   @media (width < 64rem) { .workspace .resultHead h1 { font-size: var(--text-24); } }

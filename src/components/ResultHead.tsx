@@ -11,7 +11,8 @@
  *   - "Change plot" beside that line opens the form again over the map, still holding what was
  *     typed, with the result kept; pressed again it puts the form away.
  *   - At the right, Print and Save for a plot, then "New lookup", the page's one main button,
- *     which starts again from an empty form.
+ *     which starts again from an empty form. They sit a row below the window's theme switch, which
+ *     slides open to the left and would otherwise cover them.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -40,7 +41,7 @@ export function ResultHead({ title, line, change, changing, onChange, onNew, chi
           <button type="button" data-change-plot aria-expanded={changing} onClick={onChange} className={`${LINK} pointer-coarse:h-9`}>{change}</button>
         </p>
       </div>
-      <div className="flex flex-none flex-wrap items-center justify-end gap-2">
+      <div className={`flex flex-none flex-wrap items-center justify-end gap-2 ${styles.resultButtons}`}>
         {children}
         <button type="button" data-new-lookup onClick={onNew} className={FILLED}>{NEW_LOOKUP}</button>
       </div>

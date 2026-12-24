@@ -1,9 +1,10 @@
 /**
  * PURPOSE
  *
- *   Four ways a person could lose something on the results page, found by the review of PR #88:
+ *   Ways a person could lose something on the results page. The review of PR #88 found four:
  *   Print and Save gone after the window narrows, New lookup pushed off the screen by a long saved
- *   name, an old result opening after New lookup, and no form left after a refused lookup.
+ *   name, an old result opening after New lookup, and no form left after a refused lookup. The
+ *   fifth is New lookup covered by the light/dark switch or its name label (PR #89).
  *
  * SUMMARY
  *
@@ -14,6 +15,9 @@
  *   - PR88-R3: New lookup drops a drawn plot's waiting answer; left alone, that answer opens.
  *   - PR88-R4: a refused single location brings the form back though it was shut meanwhile, and
  *     shutting the form while the AI reads the text stops the reading.
+ *   - The theme switch, slid open, stays a row above the result's buttons, 16 pixels clear and with one right edge, at
+ *     1440, 1024 and 800 wide, for a plot and for a single location. Its name label covers no button.
+ *   - PR89-R1: in a short window, where the page scrolls under the switch, the open switch covers no button.
  *   - Every part runs, and the check fails at the end naming each that did not hold.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -36,6 +40,11 @@ const NAME = 'Fazenda Boa Esperanca do Rio Madeira, northern block beside the ol
 const LOOK_UP = `[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent)`
 const RESULT = `document.querySelector('[data-result-pane] :is([data-plot-answer], [data-spot-answer], [data-pane-scroll] > *)')`
 const FORM = `!!document.querySelector('form[data-intake]')?.offsetParent`
+/* The switch's name label is on screen and lies over none of the heading's buttons. */
+const LABEL_CLEAR = `(() => {
+  const tip = [...document.querySelectorAll('[role=tooltip]')].find((t) => t.offsetWidth)?.getBoundingClientRect()
+  return !!tip && [...document.querySelectorAll('[data-result-head] button')].map((b) => b.getBoundingClientRect())
+    .every((b) => tip.right <= b.left || tip.left >= b.right || tip.bottom <= b.top || tip.top >= b.bottom) })()`
 const press = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`
 const type = (coordinates, radius) => `(() => {
   const set = (name, value) => { const box = document.querySelector('form[data-intake] [name="' + name + '"]'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set.call(box, value); box.dispatchEvent(new Event('input', { bubbles: true })) }
@@ -92,6 +101,49 @@ await withServer((base) => withChrome(async (page) => {
     await page.wait(RESULT)
     await sleep(700)
   }
+  await part('the theme switch, slid open, stays a row above the buttons', async () => {
+    for (const [width, radius] of [[1440, '600'], [1024, '600'], [800, '600'], [1440, '0'], [800, '0']]) {
+      await lookUp(width, radius)
+      const at = await page.run(`(() => { const r = document.querySelector('[data-theme-corner] [role=group]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width } })()`)
+      await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y })
+      await sleep(600)
+      const seen = await page.run(`(() => {
+        const box = (e) => e.getBoundingClientRect()
+        const theme = box(document.querySelector('[data-theme-corner] [role=group]'))
+        const all = [...document.querySelectorAll('[data-result-head] button:not([data-change-plot])')].map(box)
+        const title = box(document.querySelector('[data-result-head] h1'))
+        return { open: theme.width, gap: Math.min(...all.map((b) => b.top)) - theme.bottom,
+          edge: Math.abs(Math.max(...all.map((b) => b.right)) - theme.right), oneRow: new Set(all.map((b) => Math.round(b.top))).size === 1, inside: all.every((b) => b.right <= innerWidth),
+          titleClear: title.right <= theme.left || title.top >= theme.bottom, label: ${LABEL_CLEAR} }
+      })()`)
+      await shot(`theme-open-${width}-${radius}`)
+      assert.ok(seen.open > at.width * 2, `the switch did not open at ${width}: ${JSON.stringify(seen)}`)
+      assert.ok(seen.gap >= 16 && seen.edge < 1 && seen.oneRow && seen.inside && seen.titleClear && seen.label, `at ${width}, radius ${radius}: ${JSON.stringify(seen)}`)
+      await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 400 })
+    }
+  })
+  await part('PR89-R1: in a short window the open switch covers no button, however far the page is scrolled', async () => {
+    for (const width of [1100, 800]) {
+      await lookUp(width)
+      await page.resize(width, 500)
+      await sleep(400)
+      const at = await page.run(`(() => { const r = document.querySelector('[data-theme-corner] [role=group]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width } })()`)
+      await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y })
+      await sleep(600)
+      const seen = await page.run(`(() => {
+        const pane = document.querySelector('[data-pane]')
+        pane.scrollTop = 48
+        const theme = document.querySelector('[data-theme-corner] [role=group]').getBoundingClientRect()
+        const all = [...document.querySelectorAll('[data-result-head] button:not([data-change-plot])')].map((b) => b.getBoundingClientRect())
+        return { scrolled: pane.scrollTop, open: theme.width, sameHeight: all.some((b) => b.top < theme.bottom && b.bottom > theme.top), clear: theme.left - Math.max(...all.map((b) => b.right)) }
+      })()`)
+      await shot(`short-window-${width}`)
+      assert.ok(seen.scrolled === 48 && seen.open > at.width * 2 && seen.sameHeight, `the short window was not set up at ${width}: ${JSON.stringify(seen)}`)
+      assert.ok(seen.clear >= 8, `at ${width}: ${JSON.stringify(seen)}`)
+      await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 300 })
+    }
+  })
+
   const buttons = (inside) => `['[data-print-sheet]', '[data-save-plot]'].map((b) => !!document.querySelector('${inside} ' + b)?.offsetParent)`
 
   await part('PR88-R3: New lookup drops a drawn plot\'s waiting answer, which opens when left alone', async () => {
