@@ -37,6 +37,8 @@ belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
   colours, and the theme switch looks as it does everywhere else.
 - **The two buttons are the app's plum main button, a step taller** (`FILLED_LG`). They stay equal
   (owner, 2026-11-26), so this page alone shows two of a button every other page shows once.
+- **The step icons sit on the paler wash** (`--figure-wash-from`, `--figure-wash-to`), the one that
+  carries no meaning. The stronger wash stays for a chosen thing (owner, 2026-12-24).
 - **The menu still says "Legend",** the word approved on 2026-12-15, since that is the title of the
   box it leads to.
 
@@ -47,7 +49,9 @@ different product. The owner saw it as inconsistent.
 **What it cost.** The page is less distinctive than the printed sheet. Familjen Grotesk, the ink
 button, the square theme switch, the grid letters and the three step drawings are gone. The legend
 loses its line "Each source answers a different question about the same plot", and the footer its
-two link columns; every page they led to is still linked from the page.
+two link columns; every page they led to is still linked from the page. "Back to top" goes too (the footer's logo
+still leads there), the steps lose their visible 1, 2 and 3, and "How it works" takes the app's
+24-pixel section title in place of the larger display size.
 
 ---
 
@@ -99,7 +103,7 @@ sizes, corners, colours and shadows are named in [`globals.css`](../../src/app/g
 
 - **Text, eight sizes.** 32, 24, 17, 15, 13 and 12 pixels, each a step up on a phone, and two
   display sizes that grow with the room they have: `display-lg`, the landing hero's (now its title card's), from 36 to 88 pixels by the width of its column,
-  and `display`, the landing sections' and the lookup title's, from 28 to 40 (values approved by the owner from pictures at desktop, tablet and phone width, 2026-12-13). Three exceptions,
+  and `display`, the lookup title's (the landing sections' too until 2026-12-24), from 28 to 40 (values approved by the owner from pictures at desktop, tablet and phone width, 2026-12-13). Three exceptions,
   each named where it is used: 16-pixel form fields on a touch screen, so an iPhone does not zoom
   in; the print page's sizes, in points; and the chat's source number, set relative to the text
   it follows.

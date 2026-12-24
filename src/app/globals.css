@@ -138,8 +138,8 @@
   /* Two display sizes, for a page's poster heading, above the six (plan 14, DS-Q1). Each grows
    * between a smallest and a largest size, so it takes no phone step below.
    * display-lg is the landing title card's. It grows with the width of that box (`cqi`); where no
-   * box sets a width, it grows with the window. display is the landing sections' and the
-   * lookup title's, and grows with the window. On a desktop screen display-lg is also held under
+   * box sets a width, it grows with the window. display is the lookup
+   * title's, and grows with the window. On a desktop screen display-lg is also held under
    * 9% of the window's height: see the :root block below. */
   --text-display-lg: clamp(36px, 14cqi, 88px);
   --text-display-lg--line-height: 1.02;
@@ -198,7 +198,7 @@
    * → ../../scripts/shadows.test.mjs */
   --shadow-float-shape: drop-shadow(0 4px 10px rgb(46 30 34 / 0.12)) drop-shadow(0 16px 40px rgb(46 30 34 / 0.26));
   /* On a desktop screen the hero size is held under 9% of the window's height too, so on a short
-   * laptop the landing page's title box stays short enough to clear the legend over the map
+   * laptop the landing page's title card stays short enough to clear the legend over the map
    * (owner, 2026-12-15; the cap first kept the three steps on screen, 2026-11-23). Phones and
    * tablets, up to 1024 wide, are not held to the window's height (owner, 2026-11-23; restored by review
    * PR72-R2, owner, 2026-12-14). The same breakpoint as the `wide` variant above. */

@@ -6,7 +6,7 @@ This page is that hop, grouped by the question you are asking.
 
 **Summary.**
 
-- [Public-release readiness](public-release-readiness.md): publication blockers and the security remediation.
+- [Public-release readiness](public-release-readiness.md): what was checked before the repository became public on 2026-12-24, and the security remediation.
 - **Start with [`status.md`](status.md)**: the live commit, what is open, and what is not verified.
 - The rules are in [`../AGENTS.md`](../AGENTS.md). The reason for each is in [`decisions/`](decisions/README.md).
 - Anything under `archive/` is the record, not the current rule.

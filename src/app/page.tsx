@@ -83,10 +83,13 @@ const LEGEND = `${CARD} scroll-mt-24 max-lg:scroll-mt-32 p-6 wide:right-6 wide:b
 const FACE =
   "relative aspect-[867/532] overflow-hidden rounded-main border border-card-edge wide:absolute wide:inset-0 wide:aspect-auto";
 /* The two buttons are equal: each takes half the row, or the whole row where they stack.
+ * 12.25rem is the least width that keeps the longer label on one line.
  * landing-fold-browser.mjs fails if the two differ. */
-const ACTIONS = "grid grid-cols-[repeat(auto-fit,minmax(min(100%,11.5rem),1fr))] gap-3";
+const ACTIONS = "grid grid-cols-[repeat(auto-fit,minmax(min(100%,12.25rem),1fr))] gap-3";
+/* The wash that carries no meaning, never the stronger one that marks a chosen thing (owner,
+ * 2026-12-24). */
 const STEP_MARK =
-  "mb-1 grid size-9 place-items-center rounded-control bg-linear-to-r from-(--knob-from) to-(--knob-to) text-(--on-knob)";
+  "mb-1 grid size-9 place-items-center rounded-control bg-linear-to-r from-(--figure-wash-from) to-(--figure-wash-to) text-ink";
 const FOOTER_NAV =
   "flex flex-wrap gap-x-6 gap-y-2 [&_a]:text-13 [&_a]:text-body [&_a:hover]:text-ink [&_a:hover]:underline max-md:gap-y-0 max-md:[&_a]:inline-flex max-md:[&_a]:min-h-[2.75rem] max-md:[&_a]:items-center";
 
@@ -156,7 +159,7 @@ export default function LandingPage() {
             <a href="#top" aria-label="Deforest Lens home" className="inline-flex min-h-8 items-center">
               <span className="brand-signature" aria-hidden="true" />
             </a>
-            <nav aria-label="Learn" className={FOOTER_NAV}>
+            <nav aria-label="More pages" className={FOOTER_NAV}>
               <MoveLink href="/countries">Country overview</MoveLink>
               <MoveLink href="/method">Sources and method</MoveLink>
               <MoveLink href="/about">About Deforest Lens</MoveLink>
