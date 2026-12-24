@@ -217,7 +217,7 @@ await withServer(async (base) => {
     await page.run(`${LOOK_UP}.click()`)
     await page.wait(`!document.querySelector('main[data-start]') && document.querySelector('[data-plot-answer]')`, { timeout: 20_000 })
     await new Promise((resolve) => setTimeout(resolve, 1200))
-    const fileRow = JSON.parse(await page.run(rects({ box: 'form[data-intake=file] > label:has(textarea)', choose: 'form[data-intake=file] [aria-haspopup=menu]', look: 'form[data-intake=file] [data-look-up]' })))
+    const fileRow = JSON.parse(await page.run(rects({ box: 'form[data-intake=file] > label:has(textarea)', choose: 'form[data-intake=file] [data-choose-file]', look: 'form[data-intake=file] [data-look-up]' })))
     assert.ok(fileRow.box.height >= 2 * fileRow.look.height, `the file box is two rows tall: ${fileRow.box.height} against ${fileRow.look.height}`)
     // Choose file stands over Look up, the two as wide as each other (owner, 2026-11-23).
     for (const button of ['choose', 'look']) assert.ok(fileRow[button].left >= fileRow.box.right, `${button} sits right of the file box`)

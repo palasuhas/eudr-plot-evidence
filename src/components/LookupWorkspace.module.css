@@ -579,7 +579,8 @@ main.workspace[data-start] {
 .workspace form.intake { flex-wrap: wrap; }
 .workspace:not([data-start]) form.intake > label:has(textarea) { flex: 1 1 20rem; max-width: 28rem; }
 .workspace:not([data-start]) form.intake > label.radius { flex: 0 1 11rem; }
-.workspace form.intake > .intakeActions { display: flex; align-items: center; gap: .5rem; flex: none; margin-left: auto; }
+/* On the narrowest phones the file buttons and Look up wrap rather than spill. */
+.workspace form.intake > .intakeActions { display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; align-items: center; gap: .5rem; flex: none; margin-left: auto; }
 .workspace:not([data-start]) form.intake > .intakeActions { margin-left: 0; }
 .workspace form.intake > label textarea { overflow: auto; }
 @media (width < 768px), (pointer: coarse) {
@@ -687,10 +688,9 @@ main.workspace[data-start] {
   main.workspace:not([data-start]) form.intake > .reading { grid-column: 1 / -1; }
   /* Under File upload, Choose file stands over Look up, each the column's width (owner, 2026-11-23). */
   main.workspace:not([data-start]) form.intake[data-intake="file"] > .intakeActions {
-    grid-row: 1 / 3; flex-direction: column; align-items: stretch; justify-content: space-between; gap: .5rem;
+    grid-row: 1 / 3; flex-flow: column nowrap; align-items: stretch; justify-content: space-between; gap: .5rem;
   }
-  main.workspace:not([data-start]) form.intake[data-intake="file"] > .intakeActions > *,
-  main.workspace:not([data-start]) form.intake[data-intake="file"] > .intakeActions > span > button { width: 100%; justify-content: center; }
+  main.workspace:not([data-start]) form.intake[data-intake="file"] > .intakeActions > * { width: 100%; justify-content: center; }
 }
 
 /* On a phone the start page's words keep the phone's inset, 12. */

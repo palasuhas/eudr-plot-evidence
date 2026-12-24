@@ -1,15 +1,17 @@
 /**
  * PURPOSE
  *
- *   Checks, in a real browser, the File way's "Choose file" menu: it works by keyboard, its sample
- *   file goes in exactly as the same file uploaded would, the same file can be picked twice, a
+ *   Checks, in a real browser, the File way's two buttons: "Choose file" opens the file picker at
+ *   once, "Try a sample" shows on the start page and not beside a result, the sample goes in exactly as the same file uploaded would, the same file can be picked twice, a
  *   kind of file the app cannot read is refused, and a slow file read that finishes after the
  *   person typed something else never overwrites what they typed. None of it asks the server.
  *
  * SUMMARY
  *
+ *   - At 1440, 390 and 320 pixels wide the buttons stay inside the box; one row down to 390.
  *   - Run after `npm run build`: node scripts/plot-file-browser.mjs
- *   - Nothing needs .env.local; every request to /api/ is counted and must be none.
+ *   - Nothing needs .env.local; every request to /api/ is counted and must be none,
+ *     until the last step, whose one lookup is answered by ./fixtures/plot-answer.mjs.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -17,14 +19,15 @@
  *   File.prototype.text for one that waits for `window.__finishFile`. Not in `npm test`: it needs a
  *   build and Chrome.
  *
- * → ../src/components/PlotFileMenu.tsx, ../src/components/PlotLookup.tsx takeFile, ../src/data/sample-plot.json
+ * → ../src/components/PlotFileButtons.tsx, ../src/components/PlotLookup.tsx takeFile, ../src/data/sample-plot.json
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { withServer, withChrome } from './shoot.mjs'
+import { fakeAnswers } from './fixtures/plot-answer.mjs'
 
 const sample = readFileSync(new URL('../src/data/sample-plot.json', import.meta.url), 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n')
-const MENU = `[...document.querySelectorAll('button')].find((b) => b.textContent === 'Choose file')`
+const SAMPLE = `[...document.querySelectorAll('form[data-intake=file] button')].find((b) => b.textContent === 'Try a sample')`
 const BOX = `document.querySelector('textarea').value`
 const upload = (name, text, slow = false) => `(() => {
   const input = document.querySelector('input[type=file]')
@@ -44,18 +47,31 @@ await withServer((origin) => withChrome(async (page) => {
   await page.run(`document.querySelector('input[name=way][value=file]').click()`)
   await page.wait(`document.querySelector('form[data-intake=file]')`)
 
-  /* The menu by keyboard: End reaches the sample, Escape returns to the button. */
-  await page.run(`${MENU}.click()`)
-  await page.wait(`!!document.querySelector('[role=menu]:popover-open')`)
-  await page.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
-  await page.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
-  assert.equal(await page.run('document.activeElement.textContent'), 'Try a sample file')
-  await page.key('Escape')
-  assert.equal(await page.run('document.activeElement.textContent'), 'Choose file')
+  /* Every button is in plain sight, inside the box, and on one row down to a 390-pixel phone. */
+  for (const width of [1440, 390, 320]) {
+    await page.resize(width, 844)
+    const row = await page.run(`(() => {
+      const box = document.querySelector('form[data-intake=file]').getBoundingClientRect()
+      const buttons = [${SAMPLE}, document.querySelector('[data-choose-file]'), document.querySelector('[data-look-up]')].map((b) => b.getBoundingClientRect())
+      return { inside: buttons.every((b) => b.width > 0 && b.left >= box.left && b.right <= box.right && b.bottom <= box.bottom), rows: new Set(buttons.map((b) => Math.round(b.top))).size, spills: document.documentElement.scrollWidth > innerWidth }
+    })()`)
+    assert.equal(row.inside, true, `${width}: a button leaves the box`)
+    assert.equal(row.spills, false, `${width}: the page spills sideways`)
+    if (width >= 390) assert.equal(row.rows, 1, `${width}: the buttons are not on one row`)
+  }
+  await page.resize(1280, 900)
+
+  /* Choose file opens the file picker itself, at one real click. */
+  let pickers = 0
+  page.on(({ method }) => { if (method === 'Page.fileChooserOpened') pickers++ })
+  await page.cdp('Page.setInterceptFileChooserDialog', { enabled: true })
+  const at = await page.run(`(() => { const r = document.querySelector('[data-choose-file]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })()`)
+  await page.press(...at)
+  for (let tries = 0; !pickers && tries < 30; tries++) await new Promise((resolve) => setTimeout(resolve, 100))
+  assert.equal(pickers, 1, 'Choose file opens the file picker')
 
   /* The sample goes in as the file it is. */
-  await page.run(`${MENU}.click()`)
-  await page.run(`[...document.querySelectorAll('[role=menuitem]')].find((b) => b.textContent === 'Try a sample file').click()`)
+  await page.run(`${SAMPLE}.click()`)
   await page.wait(`${BOX}.includes('demonstration')`)
   assert.deepEqual(JSON.parse(await page.run(BOX)), JSON.parse(sample))
   assert.deepEqual(await page.run('window.__calls'), [])
@@ -82,5 +98,14 @@ await withServer((origin) => withChrome(async (page) => {
   })()`)
   await page.wait(`${BOX} === '-8, -62'`)
   assert.deepEqual(await page.run('window.__calls'), [])
-  console.log('PASS file menu keyboard, sample/upload equivalence, no requests, repeated file, unsupported file, stale read')
+
+  /* Beside a result the sample is gone and Choose file stays. */
+  await fakeAnswers(page)
+  await page.run(upload('same.geojson', sample))
+  await page.wait(`!document.querySelector('[data-look-up]').disabled`)
+  await page.run(`document.querySelector('[data-look-up]').click()`)
+  await page.wait(`!document.querySelector('main[data-start]') && document.querySelector('[data-plot-answer]')`, { timeout: 20_000 })
+  assert.equal(await page.run(`!!${SAMPLE}`), false)
+  assert.equal(await page.run(`!!document.querySelector('[data-choose-file]').offsetParent`), true)
+  console.log('PASS buttons in sight at three widths, file picker, sample on the start page only, sample/upload equivalence, no requests, repeated file, unsupported file, stale read')
 }, { port: 9464 }), { port: 3264 })

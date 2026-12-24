@@ -71,7 +71,7 @@ import { NotAvailable } from "@/components/NotAvailable";
 import { ResultLabel } from "@/components/ResultLabel";
 import { resultLabels } from "@/lib/labels";
 import { SatellitePictures } from "@/components/SatellitePictures";
-import { PlotFileMenu } from "./PlotFileMenu";
+import { PlotFileButtons } from "./PlotFileButtons";
 import { useLookupIntake } from "./useLookupIntake";
 import { SavePlot } from "@/components/SavePlot";
 import { PlotConversation } from "./PlotConversation";
@@ -520,7 +520,7 @@ export function PlotLookup() {
               </button>
             </Tooltip>
           )}
-          {way === "file" && <PlotFileMenu takeFile={file => void takeFile(file)} />}
+          {way === "file" && <PlotFileButtons takeFile={file => void takeFile(file)} offerSample={start} />}
           <LookUp since={since ?? intake.since} disabled={!!fileError || !intake.canSubmit || !!intake.confirmation} />
         </div>
 
