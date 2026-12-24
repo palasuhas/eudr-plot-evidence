@@ -18,9 +18,8 @@ using synthetic data. Include the commit or deployment tested. Redact credential
 personal information and other people's records. Do not test destructive actions against the
 live service or access another person's data.
 
-## Publication gate
+## Checked at publication
 
-Right after the repository becomes public, verify that private vulnerability reporting, secret
-scanning and push protection are enabled. They were enabled while public on 2026-11-24, but their
-availability changed when the repository became private. See the
-[readiness audit](docs/public-release-readiness.md) for the remaining blockers.
+The repository became public on 2026-12-24. Private vulnerability reporting, secret scanning and push
+protection were read back as on the same day. Check them again after any change of visibility, which
+can switch them off. The [readiness audit](docs/public-release-readiness.md) holds the full record.
