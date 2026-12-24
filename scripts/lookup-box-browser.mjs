@@ -217,7 +217,7 @@ await withServer(async (base) => {
     await page.run(`${LOOK_UP}.click()`)
     await page.wait(`!document.querySelector('main[data-start]') && document.querySelector('[data-plot-answer]')`, { timeout: 20_000 })
     await new Promise((resolve) => setTimeout(resolve, 1200))
-    const fileRow = JSON.parse(await page.run(rects({ box: 'form[data-intake=file] > label:has(textarea)', choose: 'form[data-intake=file] [aria-haspopup=menu]', look: 'form[data-intake=file] [data-look-up]' })))
+    const fileRow = JSON.parse(await page.run(rects({ box: 'form[data-intake=file] > label:has(textarea)', choose: 'form[data-intake=file] [data-choose-file]', look: 'form[data-intake=file] [data-look-up]' })))
     assert.ok(fileRow.box.height >= 2 * fileRow.look.height, `the file box is two rows tall: ${fileRow.box.height} against ${fileRow.look.height}`)
     // Choose file stands over Look up, the two as wide as each other (owner, 2026-11-23).
     for (const button of ['choose', 'look']) assert.ok(fileRow[button].left >= fileRow.box.right, `${button} sits right of the file box`)
@@ -226,6 +226,11 @@ await withServer(async (base) => {
     assert.ok(fileRow.look.top >= fileRow.choose.bottom, 'Look up sits under Choose file')
     near(fileRow.choose.width, fileRow.look.width, 'Choose file and Look up are one width')
     if (SHOTS) await page.shot(path.join(SHOTS, 'result-row-file.png'))
+    // Text that reads in either order brings Swap into the column, as wide as the two (PR80-R1).
+    await page.run(`(() => { const box = document.querySelector('${BOX}'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '-9.9, -63.0'); box.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+    await page.wait(`document.querySelector('form[data-intake=file] [data-swap-order]')`)
+    const swapRow = JSON.parse(await page.run(rects({ swap: 'form[data-intake=file] [data-swap-order]', look: 'form[data-intake=file] [data-look-up]' })))
+    near(swapRow.swap.width, swapRow.look.width, 'Swap and Look up are one width under File upload')
     await page.resize(1024, 768)
     await new Promise((resolve) => setTimeout(resolve, 400))
     assert.equal(await page.run(`(() => { const f = document.querySelector('form[data-intake]'); return f.scrollWidth <= f.clientWidth })()`), true, 'the row spills at 1024 wide')
