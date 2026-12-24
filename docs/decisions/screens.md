@@ -20,6 +20,7 @@ way and nobody re-argues it from taste.
 - Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab, and the radius box steps.
 - One scale for the app's look: eight text sizes, five corners, twelve gaps, four weights, palette colours only and two shadows, styled with classes and shared looks (plan 14).
 - The landing page wears the app's look: a map in the app's rounded frame, with the headline and the legend on two floating cards. It has no typeface, button or corner of its own.
+- The landing page answers eight questions on one card, one answer open at a time.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
 belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
