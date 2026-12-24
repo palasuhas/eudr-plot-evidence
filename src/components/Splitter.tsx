@@ -2,8 +2,8 @@
 /**
  * PURPOSE
  *
- *   The thin divider between two panes, such as the sidebar and the page or the result and the
- *   chat, that a person drags to give one more room. It works by mouse, by touch and by keyboard,
+ *   The thin divider between two panes, the sidebar and the page today, that a person
+ *   drags to give one more room. It works by mouse, by touch and by keyboard,
  *   and a screen reader announces it as a divider with its current size.
  *
  * SUMMARY

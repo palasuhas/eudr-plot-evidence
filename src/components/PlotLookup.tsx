@@ -288,6 +288,11 @@ const EXAMPLE = {
   file: '{"type": "Polygon", "coordinates": [[[-63.0, -9.9], [-62.991, -9.9], [-62.991, -9.909], [-63.0, -9.9]]]}',
 };
 
+type Place = (element: HTMLSpanElement | null) => void;
+const Places = ({ utilities, save }: { utilities: Place; save: Place }) => (
+  <><span ref={utilities} data-utilities-slot className="contents" /><span ref={save} data-save-slot className="contents" /></>
+);
+
 export function PlotLookup() {
   const { way, start, ask, owner, setOwner, spot, setSpot, putAway, changing, setChanging } = useWorkspace();
   const narrow = useNarrow();
@@ -304,13 +309,22 @@ export function PlotLookup() {
   /* `n` counts lookups, so each new answer gets a fresh result card even for the same place, and an
    * earlier save line or AI summary never shows under it (DR3-3); a save keeps the same `n`. */
   const [answer, setAnswer] = useState<{ result: PlotAnswer; place: PlaceSent; n: number } | null>(null);
-  const [saveHost, setSaveHost] = useState<HTMLSpanElement | null>(null);
-  const [utilitiesHost, setUtilitiesHost] = useState<HTMLSpanElement | null>(null);
+  /* Where Print and Save draw their buttons: over the result, or in a phone's sheet. Each has its own
+   * pair of places, since the heading and the sheet do not change over in one step: with a shared
+   * pair the one leaving emptied what the other had just set, and both buttons vanished (PR88-R1). */
+  const [headUtilities, setHeadUtilities] = useState<HTMLSpanElement | null>(null);
+  const [headSave, setHeadSave] = useState<HTMLSpanElement | null>(null);
+  const [sheetUtilities, setSheetUtilities] = useState<HTMLSpanElement | null>(null);
+  const [sheetSave, setSheetSave] = useState<HTMLSpanElement | null>(null);
+  const utilitiesHost = narrow ? sheetUtilities : headUtilities;
+  const saveHost = narrow ? sheetSave : headSave;
   const [summaryHost, setSummaryHost] = useState<HTMLDivElement | null>(null);
   const [chatHost, setChatHost] = useState<HTMLDivElement | null>(null);
   /* The result's open tab, kept with its lookup, so a new result opens on its Overview. */
   const [picked, setPicked] = useState<{ n: number; tab: Tab }>({ n: 0, tab: "overview" });
   const lookups = useRef(0);
+  /* The lookup of a drawing or of a plot picked from a file, which New lookup lets go of. */
+  const sent = useRef<AbortController | null>(null);
   const [choices, setChoices] = useState<PlotChoices["choices"] | null>(null);
   /* A refusal belongs to the way it was given under, so it never shows under another way's box
    * (review PR36 M6). */
@@ -345,30 +359,35 @@ export function PlotLookup() {
   /* A failed pick keeps the list, so another plot can be picked; a failed new file clears it.
    * Declared before useLookupIntake, which is handed it: the React Compiler will not compile a
    * component that uses a function before its declaration (owner, 2026-12-13, plan 13 Q3). */
-  async function lookUp(place: PlaceSent, pick = false, signal?: AbortSignal) {
+  async function lookUp(place: PlaceSent, pick = false, typedSignal?: AbortSignal) {
     setError(null);
+    sent.current?.abort();
+    const own = new AbortController();
+    sent.current = own;
+    const signal = typedSignal ?? own.signal;
     const { claim, latest } = ask();
     /* A lone coordinate is a spot; the server answers it with a spot's answer. */
     const spotAsked = !("geojson" in place) && !("radiusMetres" in place);
     await run(async () => {
-      const sent = await send<PlotAnswer | PlotChoices | LookupAnswer>("/api/lookup", place, signal);
+      const reply = await send<PlotAnswer | PlotChoices | LookupAnswer>("/api/lookup", place, signal);
       /* A newer lookup, or a way chosen since, has the page now: this answer changes nothing
        * (review PR36 M6). */
-      if (!latest() || signal?.aborted) return;
-      const body = "answer" in sent ? sent.answer : null;
-      setError("error" in sent ? sent.error : null);
+      if (!latest() || signal.aborted) return;
+      const body = "answer" in reply ? reply.answer : null;
+      setError("error" in reply ? reply.error : null);
       if (spotAsked || (body && "point" in body)) {
         const found = body && "point" in body ? body : null;
         /* A refused spot takes its pin off the map with its result (review PR19-1). */
         setSpotAnswer(found);
         setSpot(found?.point ?? null);
         if (found) claim("spot");
+        else setChanging(true);
         return;
       }
       if (body || !pick) setChoices(body && "choices" in body ? body.choices : null);
       setAnswer(body && !("choices" in body) ? { result: body, place, n: ++lookups.current } : null);
       if (body) claim("plot");
-      /* A refusal takes the result away, so the form comes back to say why. */
+      /* A refusal takes the result away, so the form comes back to say why, a spot's too (PR88-R4). */
       else setChanging(true);
     });
   }
@@ -459,6 +478,8 @@ export function PlotLookup() {
   /* New lookup starts again from an empty form; Change plot is the way back to what was typed. */
   function startAgain() {
     intake.cancel();
+    /* An answer still on its way must not open its result over the empty form (PR88-R3). */
+    sent.current?.abort();
     if (typed) {
       setText("");
       setRadius("");
@@ -468,8 +489,12 @@ export function PlotLookup() {
     }
     setOwner(null);
   }
-  /* Where Print and Save draw their buttons: over the result, or in a phone's sheet. */
-  const places = <><span ref={setUtilitiesHost} data-utilities-slot className="contents" /><span ref={setSaveHost} data-save-slot className="contents" /></>;
+  /* Shutting the form while the AI reads its text, or waits for its coordinates to be confirmed,
+   * stops that, so nothing waits where it cannot be seen (PR88-R4). */
+  function toggleForm() {
+    if (changing && (intake.since !== null || intake.confirmation)) intake.cancel();
+    setChanging(!changing);
+  }
 
   const toolbar = way === "draw" && !putAway ? (
       <div data-draw-toolbar className={styles.drawStrip}>
@@ -515,8 +540,8 @@ export function PlotLookup() {
     <div className="contents">
       {evidence && owner && !narrow && (
         <ResultHead title={resultTitle(owner)} line={line} change={owner === "spot" ? CHANGE_LOCATION : CHANGE_PLOT} changing={changing}
-          onChange={() => setChanging(!changing)} onNew={startAgain}>
-          {owner === "plot" && !choices && places}
+          onChange={toggleForm} onNew={startAgain}>
+          {owner === "plot" && !choices && <Places utilities={setHeadUtilities} save={setHeadSave} />}
         </ResultHead>
       )}
 
@@ -681,7 +706,7 @@ export function PlotLookup() {
         <Fragment key={shown.n}><PlotConversation answer={shown.result} tabs={{ host: chatHost, summaryHost, asking: tab === "ask", onAsk: () => openTab("ask") }} />
         <SavePlot glyph={narrow} host={saveHost} place={shown.place} name={shown.result.plot.name} onSaved={result => setAnswer(now => now?.n === shown.n ? {...now, result} : now)} /></Fragment>
       )}
-      <ResultPane id="plot" {...(shown && !choices && { foot: setChatHost, tools: places, shown: tab, tabs: <ResultTabs tab={tab} onTab={openTab} /> })}>
+      <ResultPane id="plot" {...(shown && !choices && { foot: setChatHost, tools: <Places utilities={setSheetUtilities} save={setSheetSave} />, shown: tab, tabs: <ResultTabs tab={tab} onTab={openTab} /> })}>
         {choices ? (
           <section data-choices className="flex flex-col gap-2">
             <p>{ONE_PLOT_PER_LOOKUP}</p>

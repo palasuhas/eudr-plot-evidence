@@ -103,8 +103,10 @@ export function SavePlot({ place, name, onSaved, host, glyph }: {
   }
 
   const action = saved ? (
-    <p data-save-plot="saved" role="status" className="text-13 text-muted">
-      {savedAs(saved.name)} <MoveLink href={`/plots/${saved.plotId}`} className={LINK}>{MY_PLOTS}</MoveLink>
+    /* A long name is cut short on screen, whole in its tooltip and when read aloud, so the title and
+     * New lookup beside it keep their room (PR88-R2). */
+    <p data-save-plot="saved" role="status" className="flex max-w-36 items-center gap-1 text-13 text-muted md:max-w-48 lg:max-w-72">
+      <span className="min-w-0 truncate" title={savedAs(saved.name)}>{savedAs(saved.name)}</span>{" "}<MoveLink href={`/plots/${saved.plotId}`} className={`${LINK} flex-none`}>{MY_PLOTS}</MoveLink>
     </p>
   ) : !glyph ? (
     <button type="button" data-save-plot="open" onClick={(event) => open(event.currentTarget)} className={OUTLINE}><SaveIcon /> {SAVE_PLOT}</button>
