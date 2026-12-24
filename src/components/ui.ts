@@ -39,7 +39,7 @@
  *   h-button
  *     Every button with words, and OUTLINE_ICON, is 32 pixels tall with a mouse, 36 on a phone or
  *     under a finger (owner, 2026-12-24). The value is `--spacing-button` in globals.css.
- *     FILLED_LG alone is taller.
+ *     FILLED_LG alone is taller, and PILL alone smaller.
  *   CHOSEN
  *     The one look of a chosen thing: a chosen way, theme, drawing tool or the current page takes
  *     the next layer up and a medium weight, never the accent, so colour stays off the furniture
@@ -57,7 +57,7 @@
  *     A <label> holding a visually hidden radio and its words.
  *   A look in another size or colour
  *     Is its own name here. Where it shares the rest of a look, it is built from that look without
- *     the size or colour (`*_UNSIZED`, `LINK_UNCOLOURED`), so the two stay twins; FRAME_TALL shares
+ *     the size or colour (`*_UNSIZED`, `LINK_UNCOLOURED`, `BOX_UNCOLOURED`), so the two stay twins; FRAME_TALL shares
  *     only the scrolling, so it is typed on its own. A caller never replaces words in a look: the day
  *     the look's words change, the replacement silently stops (review DS10-R7).
  *
@@ -79,18 +79,18 @@ const OUTLINE_UNSIZED =
   `inline-flex h-button items-center justify-center gap-2 rounded-control border border-transparent edge-gradient text-13 font-medium text-ink hover:[--wash:var(--color-hover)] off:border-line off:bg-none off:text-faint off:hover:[--wash:transparent] ${PRESS}`;
 export const OUTLINE = `${OUTLINE_UNSIZED} px-4`;
 
-export const GREY =
-  `inline-flex h-button items-center justify-center gap-2 rounded-control border border-outline px-3 text-13 font-medium text-body hover:bg-hover hover:text-ink off:border-line off:bg-raised off:text-faint ${PRESS}`;
+const BOX_UNCOLOURED =
+  `inline-flex h-button items-center justify-center gap-2 rounded-control border text-13 hover:bg-hover off:border-line off:bg-raised off:text-faint ${PRESS}`;
+export const GREY = `${BOX_UNCOLOURED} border-outline px-3 font-medium text-body hover:text-ink`;
 
 /** The button that really deletes, in the "are you sure?" dialog: the error colour on its words and
  *  edge, no fill, so it never reads as Cancel (owner, 2026-12-24). */
-export const OUTLINE_DELETE =
-  `inline-flex h-button items-center justify-center gap-2 rounded-control border border-error px-4 text-13 font-semibold text-error hover:bg-hover off:border-line off:bg-raised off:text-faint ${PRESS}`;
+export const OUTLINE_DELETE = `${BOX_UNCOLOURED} border-error px-4 font-semibold text-error`;
 
 /** The plot chat's small buttons, its suggested questions and Explain: a round accent tint with no
- *  edge (owner, 2026-12-24). The chat adds its touch size. */
+ *  edge (owner, 2026-12-24). Smaller than a button with a mouse, a button's height under a finger. */
 export const PILL =
-  `inline-flex min-h-control-xs items-center justify-center rounded-full bg-accent-soft px-3 py-1 text-12 font-medium text-ink hover:brightness-95 off:bg-raised off:text-faint off:brightness-100 ${PRESS}`;
+  `inline-flex min-h-control-xs pointer-coarse:min-h-button pointer-coarse:min-w-button items-center justify-center rounded-full bg-accent-soft px-3 py-1 text-12 font-medium text-ink hover:bg-accent-soft-hover off:bg-raised off:text-faint ${PRESS}`;
 
 export const BARE =
   "inline-flex h-button cursor-pointer items-center gap-2 px-1 text-13 font-medium text-body hover:text-ink hover:underline off:cursor-default off:text-faint off:no-underline";

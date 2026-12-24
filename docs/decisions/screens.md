@@ -34,11 +34,12 @@ belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
 - **Every button with words is 32 pixels tall,** the main button included, and 36 on a phone or under
   a finger. The one value is `--spacing-button` in [`globals.css`](../../src/app/globals.css). The
   landing page's two buttons stay a step taller. A field that shares a row with a button takes the
-  button's height (`FIELD_SM`); a field in a form of its own keeps 36.
+  button's height (`FIELD_SM`); a field in a form of its own keeps its height, 36, or 40 on a phone.
 - **The button that really deletes** has red words and a red edge, no fill (`OUTLINE_DELETE`). It shows
   only in the "are you sure?" dialog, after Cancel. The button that opens the dialog stays grey.
 - **The plot chat's suggested questions and Explain** are one look, a round accent tint with no edge
-  (`PILL`). Send stays the round accent button.
+  (`PILL`), the one small exception to the height: 28 with a mouse, 36 under a finger. The tint
+  deepens when pointed at. Send stays the round accent button.
 
 **Why.** The plain box came in two heights, so Edit and Cancel stood shorter than "Confirm and look
 up" beside them, and "Choose file" differed between two pages. In the dialog, Delete looked exactly

@@ -80,12 +80,12 @@ import { Busy } from "./Waiting";
  * panel is a card of its own, with every card's edge, the lookup box's (owner, 2026-11-23). */
 const CHAT = `flex min-h-0 min-w-0 flex-col overflow-hidden rounded-panel bg-surface text-13 text-ink animate-rise print:hidden ${CARD_EDGE}`;
 const HEADER = "flex flex-none flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-3 py-1";
-/* Under a finger every button takes the lookup's 36-pixel touch size (owner, 2026-11-22, plan 10
+/* Under a finger Send takes the lookup's 36-pixel touch size (owner, 2026-11-22, plan 10
  * task 13). */
 const TOUCH = "pointer-coarse:min-h-control pointer-coarse:min-w-control";
 /* "Try asking" and its questions as small pills on one line, wrapping where narrow (owner,
  * 2026-11-22, replacing P10D-4's card), tinted as Explain is (owner, 2026-12-24). */
-const TRY_BUTTON = `${PILL} ${TOUCH}`;
+const TRY_BUTTON = PILL;
 /* Scrolls on its own and keeps its scroll; text leaving at the foot fades rather than being cut,
  * and the padding lets the latest reply clear the fade (owner, 2026-11-23). */
 const HISTORY = "min-h-0 flex-[1_1_12rem] overflow-auto overscroll-contain px-3 pt-2 pb-6 [scrollbar-width:thin] mask-b-from-[calc(100%-1.5rem)]";
@@ -95,7 +95,7 @@ const QUESTION = "max-w-[87%] self-end rounded-panel rounded-br-tip bg-accent-so
 const CITE = "ms-1 px-0.5 align-super text-[.75em] font-semibold leading-none text-accent no-underline underline-offset-2 hover:underline";
 const BYLINE = "text-12 text-muted";
 /* The per-reply AI button (review R33-W2), switched off while any explanation is being written. */
-const EXPLAIN = `${PILL} mt-2 ${TOUCH}`;
+const EXPLAIN = `${PILL} mt-2`;
 /* Clicked into, the accent edge; the ring for the keyboard only (owner, 2026-11-21; globals.css
  * `data-keys`). The box inside draws no ring of its own, hence its `!`: the app's keyboard ring
  * sits outside Tailwind's layers and would otherwise win. */

@@ -396,8 +396,8 @@ main.workspace {
  * the primary button's own height, not the 44 of Apple's guidance, since at 44 the switches' knobs
  * read as tall boxes round a small glyph (owner, 2026-11-22, plan 10 task 13). 36 is half again
  * WCAG 2.5.8's 24, and the knobs stay square. */
-/* A phone steps every button up to 40 (globals.css); the lookup's, the result sheet's included,
- * keep the 36 its controls take under a finger, so the page's buttons are one height. */
+/* A phone steps a field up to 40 (globals.css); the lookup's, the result sheet's included, keep
+ * the 36 its buttons take, so a field and the buttons near it are one height. */
 @media (width < 768px) {
   .workspace { --spacing-control: var(--control-primary); }
 }

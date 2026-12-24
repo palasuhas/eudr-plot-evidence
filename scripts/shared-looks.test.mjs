@@ -14,8 +14,8 @@
  *     address, may be edited (review PR74-R4). A look in another size or colour is its own name.
  *   - Fails on a hover over the lookup's map, or on Undo and Clear wherever their rule sits, typed
  *     as its own colour rather than one of the map's named hovers in palettes.css (PR72-R7, PR74-R1).
- *   - Fails if a button with words leaves the one height, `h-button` (owner, 2026-12-24). The landing
- *     page's FILLED_LG alone is taller.
+ *   - Fails if a shared look for a button with words leaves the one height, `h-button`, or that
+ *     height loses its 32 or 36 pixels (owner, 2026-12-24). FILLED_LG and PILL are the exceptions.
  *   - Shows itself catching each, beside the right spelling passing.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -23,7 +23,7 @@
  *   The app's code is every .ts and .tsx file under src. A lower-case `.replace(` on text, such as
  *   a file name, is not a look and is left alone.
  *   What it does not catch
- *     A look edited another way: a replace on a copy (`${FIELD}`.replace), a split and filter, or
+ *     A button given another height where it is used, or by a style file. A look edited another way: a replace on a copy (`${FIELD}`.replace), a split and filter, or
  *     a page's own looks held in an object (About's `LOOKS.panel.symbol`). A reviewer still reads
  *     for those.
  *
@@ -69,10 +69,11 @@ test('a planted replacement fails, beside its named variant passing', () => {
   assert.deepEqual(replaced([wrong]), ['src/Planted.tsx: ROW_LINK.replace('])
 })
 
-/** Each button look with words that is not at the one height. */
+/** Each button look with words that is not at the one height. FILLED_LG is taller and PILL smaller, by
+ *  the owner's choice, so neither is listed. */
 const WORD_BUTTONS = ['FILLED', 'OUTLINE', 'OUTLINE_ICON', 'GREY', 'OUTLINE_DELETE', 'BARE']
 const offHeight = (looks) => WORD_BUTTONS.filter((n) => {
-  const heights = (looks[n] ?? '').split(' ').filter((c) => /^(min-)?h-/.test(c))
+  const heights = (looks[n] ?? '').split(' ').filter((c) => /^(\S+:)?((min|max)-)?h-/.test(c))
   return heights.length !== 1 || heights[0] !== 'h-button'
 })
 
@@ -80,9 +81,18 @@ test('every button with words is one height', () => {
   assert.deepEqual(offHeight(ui), [])
 })
 
+test('the one height is 32 pixels, and 36 on a phone or under a finger', () => {
+  const css = readFileSync(path.join(ROOT, 'src/app/globals.css'), 'utf8')
+  assert.match(css, /--spacing-button: var\(--control-standard\);/)
+  assert.match(css, /@media \(width < 768px\), \(pointer: coarse\) \{\s*:root \{\s*--spacing-button: var\(--control-primary\);/)
+  assert.match(css, /--control-standard: 2rem;/)
+  assert.match(css, /--control-primary: 2\.25rem;/)
+})
+
 test('a planted second height fails, beside the shared one passing', () => {
   assert.deepEqual(offHeight({ ...ui, GREY: 'inline-flex h-button px-3' }), [])
   assert.deepEqual(offHeight({ ...ui, GREY: 'inline-flex h-control px-3' }), ['GREY'])
+  assert.deepEqual(offHeight({ ...ui, GREY: 'inline-flex h-button max-md:h-10 px-3' }), ['GREY'])
 })
 
 test('every hover over the lookup map takes one of the map\'s named hovers', () => {

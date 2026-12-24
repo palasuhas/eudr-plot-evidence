@@ -12,7 +12,7 @@
  *     field's outline; the aubergine accent with its tint and the words on it; the error red; the
  *     green that confirms an action; the result green and red, for a label naming its map; the
  *     main button's two gradient ends and the second-choice button's edge; a hover wash.
- *   - Six type sizes, three control heights and three corners, each a step up on a phone; two
+ *   - Six type sizes, three control heights, a button's own height and three corners, each a step up on a phone; two
  *     display sizes that grow with the room they have, and a large corner for a page's main object.
  *     Tailwind's own colours, sizes, corners, curves and animations are switched off, so a value
  *     outside these cannot be typed.
@@ -92,10 +92,11 @@
   /* Meanings: press this, refused or failed, an action the person took is done. */
   /* The accent is an aubergine (plan 6, P6D-13): links, the focus ring and the plot's outline. */
   --color-accent: #6a3a75;
-  /* accent-soft and confirm are not on a screen yet: the tint is for a chosen thing, and green
-   * confirms an action the person took, both first needed by task 6 (plan 5, Q2). The contrast
-   * check holds them already, so they arrive passing. */
+  /* accent-soft is the plot chat's tint: a question, an explanation and the small buttons. Green
+   * confirms an action the person took (plan 5, Q2). The contrast check holds them all. */
   --color-accent-soft: rgb(106 58 117 / 0.14);
+  /* The tint under the mouse: the same accent, stronger, so it darkens in light and lightens in dark. */
+  --color-accent-soft-hover: rgb(106 58 117 / 0.26);
   --color-on-accent: #ffffff;
   --color-error: #bc242c;
   --color-confirm: #206f41;
@@ -148,7 +149,7 @@
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.044em;
 
-  /* Control heights, by place: a page's main action, in a card or toolbar, inline. */
+  /* Control heights: a field, a choice in a card or toolbar, a small thing inline. */
   --spacing-control: var(--control-primary);
   --spacing-control-sm: var(--control-standard);
   /* Every button with words: one height, a step up on a phone or under a finger, below (owner,
@@ -252,6 +253,7 @@
     --color-outline: #898b87;
     --color-accent: #e0b9da;
     --color-accent-soft: rgb(224 185 218 / 0.14);
+    --color-accent-soft-hover: rgb(224 185 218 / 0.26);
     --color-on-accent: #171817;
     --color-error: #f57e83;
     --color-confirm: #45b674;
@@ -290,6 +292,7 @@
   --color-outline: #898b87;
   --color-accent: #e0b9da;
   --color-accent-soft: rgb(224 185 218 / 0.14);
+  --color-accent-soft-hover: rgb(224 185 218 / 0.26);
   --color-on-accent: #171817;
   --color-error: #f57e83;
   --color-confirm: #45b674;
