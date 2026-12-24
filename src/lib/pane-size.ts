@@ -1,9 +1,9 @@
 /**
  * PURPOSE
  *
- *   The sidebar, the result pane and the chat can each be made wider or taller by dragging a
- *   divider. This keeps every one of them usable when the window gets smaller: a pane never grows
- *   so wide that its neighbour has no room, and never shrinks below a size that can still be read.
+ *   The sidebar can be made wider by dragging its divider. This keeps it and the page beside it
+ *   usable when the window gets smaller: the sidebar never grows so wide that the page has no room,
+ *   and never shrinks below a size that can still be read.
  *
  * SUMMARY
  *
@@ -17,7 +17,7 @@
  *   size the person dragged to and clamps only what it shows, so widening the window again brings
  *   that size back. A size that is not a number falls to the smallest.
  *
- * → ../components/Splitter.tsx, ../components/Rail.tsx, ../components/Workspace.tsx
+ * → ../components/Splitter.tsx, ../components/Rail.tsx
  * → ../../scripts/pane-size.test.mjs
  */
 

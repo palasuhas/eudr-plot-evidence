@@ -162,32 +162,10 @@ export const CloseIcon = () => (
   </Glyph>
 );
 
-/** Widen the result to half the page. Lucide "maximize-2". */
-export const ExpandIcon = () => (
-  <Glyph>
-    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-  </Glyph>
-);
-
-/** Give the result its usual width back. Lucide "minimize-2". */
-export const ShrinkIcon = () => (
-  <Glyph>
-    <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
-  </Glyph>
-);
-
-/** Fold a box in the result's column down to its row of buttons. Also steps a number down. Lucide "minus". */
+/** Step a number down. Lucide "minus". */
 export const MinimiseIcon = () => (
   <Glyph>
     <path d="M5 12h14" />
-  </Glyph>
-);
-
-/** Open a folded box again: a small window, as a desktop's restore button draws it. Lucide
- *  "square". */
-export const RestoreIcon = () => (
-  <Glyph>
-    <rect width="18" height="18" x="3" y="3" rx="2" />
   </Glyph>
 );
 

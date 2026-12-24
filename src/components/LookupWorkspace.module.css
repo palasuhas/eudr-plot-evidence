@@ -4,8 +4,9 @@
  *
  * SUMMARY
  * The page opens as a start page with one card and no map. Once the map is open, the
- * picker has three places and the chosen method's fields are one row of boxes at one height. On a desktop the result opens in a pane on the map's right. A plot's result
- * leads with one box per map and repeats nothing.
+ * picker has three places and the chosen method's fields are one row of boxes at one height. On a
+ * desktop a result puts the form away and opens in one box on the map's right, a plot's with four
+ * tabs. Its Overview leads with one box per map and repeats nothing.
  *
  * THE DETAIL, FOR DEVELOPERS
  * The workspace keeps globals.css's named grid areas. CountryResult also appears
@@ -49,7 +50,7 @@
 .title { width: fit-content; max-width: 100%; margin-inline: auto; }
 .ways { min-width: 0; padding: .5rem .75rem; container: ways / inline-size; }
 
-/* The lookup's two switches, the three ways and the drawing tools, are one design: Odyss's theme
+/* The lookup's switches, the three ways, the drawing tools and the result's tabs, are one design: Odyss's theme
  * switch, which ./ThemeToggle.tsx copies (owner, 2026-11-21). A grey track with a hairline, and
  * the chosen choice raised on it as a knob a layer up with a soft shadow. A choice not chosen is
  * muted words on the bare track, and a hover only darkens its words, as Odyss's switch does
@@ -58,7 +59,7 @@
  * gap; corners 9 outside and 7 inside, the outside less the gap. The drawing tools are glyphs
  * only, so their knobs are square. Under a finger the knob grows to the touch size and the track
  * with it. In Paper and moss the knob takes the logo's rose-to-sage wash (../app/palettes.css). */
-.switcher, .modeTools {
+.switcher, .modeTools, .tabs {
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -70,7 +71,7 @@
 }
 /* A block, not inline, so its auto margins centre it on the start page. */
 .switcher { display: flex; justify-content: center; width: fit-content; max-width: 100%; margin-inline: auto; }
-.workspace :is(.switcher label, .modeTools button) {
+.workspace :is(.switcher label, .modeTools button, .tabs button) {
   height: calc(var(--choice) - 4px);
   min-width: calc(var(--choice) - 4px);
   min-height: 0;
@@ -87,8 +88,8 @@
   white-space: nowrap;
   transition: color var(--duration-state, 120ms) var(--ease-out), background-color var(--duration-state, 120ms) var(--ease-out);
 }
-.workspace :is(.switcher label, .modeTools button):hover:not(:disabled) { background: transparent; color: var(--color-ink); text-decoration: none; }
-.workspace :is(.switcher label:has(> input:checked), .modeTools button[aria-pressed="true"]) {
+.workspace :is(.switcher label, .modeTools button, .tabs button):hover:not(:disabled) { background: transparent; color: var(--color-ink); text-decoration: none; }
+.workspace :is(.switcher label:has(> input:checked), .modeTools button[aria-pressed="true"], .tabs button[aria-selected="true"]) {
   background: var(--color-overlay); color: var(--color-ink); font-weight: 500; box-shadow: var(--shadow-card);
 }
 .workspace .modeTools button:disabled { color: var(--color-faint); }
@@ -162,50 +163,36 @@ main.workspace:has(.drawStrip:not([hidden])) .statusSpace { min-height: 1.45rem;
 .map :global(.maplibregl-ctrl-top-right) { top: .3rem; right: .3rem; }
 .map :global(.maplibregl-ctrl-group) { overflow: hidden; border-radius: var(--radius-control); }
 
-/* The right column: the result's card and, opened, the chat's card under it, each a card of its
- * own (owner, 2026-11-23, review R42). */
-.resultPane {
-  display: flex; flex-direction: column; gap: .75rem; min-height: 0;
-  width: clamp(18rem, 34vw, 35rem);
-  margin: 0 var(--map-inset) var(--map-inset) 0;
+/* The result: one box beside the map, its tabs at the top and only the open tab's part under them
+ * (owner, 2026-12-24, layout C). */
+.resultPane { margin: 0 var(--map-inset) var(--map-inset) 0; }
+@media (width >= 768px) {
+  .resultPane { width: clamp(20rem, 40vw, 34rem); border-radius: var(--radius-main); overflow: hidden; }
 }
-.resultCard { flex: 1 1 auto; width: auto; border-radius: var(--radius-main); }
 /* The result scrolls under its own row of glyphs, never under them (LP-3). Its scroll bar is
  * always kept, so nothing shifts when the result outgrows the pane (LP-4), and sits thin and
  * inset from the pane's edge and rounded corner, clear of the boxes (LP-2) (plan 10, task 11). */
-.resultCard > [data-pane-scroll] {
+.resultPane > [data-pane-scroll] {
   /* Its foot as deep as its side, padding and margin together, so the space under the save line
    * matches the space beside the text (owner, 2026-11-23). */
-  padding-inline: 1rem .75rem; padding-block-end: .5rem; margin: 0 .25rem .5rem 0;
+  padding-inline: 1rem .75rem; padding-block: 1rem .5rem; margin: 0 .25rem .5rem 0;
   scrollbar-gutter: stable; scrollbar-width: thin;
 }
-/* The chat opened under the result (owner, plan 10, P10D-6): the result about 55, the chat about
- * 45, each scrolling on its own, so the typing box stays in view (owner, 2026-11-22, from 60 and
- * 40). The chat keeps room for its
- * header, both "Try asking" questions and its typing box, so in a short pane it takes a little
- * more than 45; that floor rose from 16rem to 17rem with the 45 (owner's round of 2026-11-22; the
- * reason for the exact figure was not recorded, review PR43-9). In the phone's sheet too
- * (P10D-12), which then takes its full height, so the split has a height to divide. */
-.workspace dialog[data-sheet]:has([data-plot-chat]) > [data-pane-scroll],
-.resultPane:has([data-plot-chat]) > .resultCard { flex: 5 1 0; }
-/* Minimised, a card keeps only its row of buttons and the other card takes the column (owner,
- * 2026-11-23). The result keeps its foot, where the chat's button waits while the chat is shut. */
-.resultPane > .resultCard[data-minimised] { flex: none; }
-/* The button row has room above it only, since the result's text sits under it. Alone in a folded
- * card it takes the same room below, so the title and buttons sit in the card's middle. */
-.resultCard[data-minimised] > :first-child { padding-bottom: .5rem; }
-.resultCard[data-minimised] > [data-pane-scroll] { display: none; }
-.resultPane [data-plot-chat][data-minimised] { flex: none; min-height: 0; }
-/* Expanded (owner, plan 10, P10D-5): the result's column takes half the page, the chat too. */
+/* The tabs, in the switch look above; narrower than its words, the row scrolls sideways. */
+.tabRow { flex: none; padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-line); }
+/* Under the tabs' band the result has 1.5rem on every side, the kept scroll bar counted in the
+ * right one (owner, 2026-12-24, spacing option C). */
 @media (width >= 768px) {
-  main.workspace[data-expanded] .resultPane { width: calc(50vw - var(--map-inset)); }
-  /* For the satellite pictures, about two thirds, and never narrower than half (owner,
-   * 2026-11-22). It leaves 26rem of the window where the window allows, which the map shares with
-   * the folded sidebar and the margins, so the map itself gets a little less (review PR43-8). */
-  main.workspace[data-expanded="wide"] .resultPane { width: calc(max(50vw, min(66vw, 100vw - 26rem)) - var(--map-inset)); }
+  .resultPane > .tabRow + [data-pane-scroll] { padding: 1.5rem .5rem 1rem 1.5rem; }
 }
-.workspace [data-plot-chat] { flex: 4 1 0; min-height: 17rem; margin: 0 .75rem .75rem; }
-.resultPane [data-plot-chat] { margin: 0; }
+.tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; position: relative; }
+.tabs button { flex: none; }
+/* The chat fills the Ask tab and scrolls inside itself, so its typing box stays in view; in a
+ * phone's sheet it takes the sheet's full height. */
+.workspace [data-pane-foot] { padding: 1rem .75rem 0; }
+@media (width < 768px) {
+  .tabRow + [data-pane-scroll] { padding-top: 1.5rem; }
+}
 .workspace dialog[data-sheet]:has([data-plot-chat]) { height: calc(100% * 5 / 6); }
 /* The sheet grows to that height over its own travel, as it rises, where the browser can run a
  * height to and from its content's (`interpolate-size`, globals.css); elsewhere it would wait,
@@ -214,23 +201,8 @@ main.workspace:has(.drawStrip:not([hidden])) .statusSpace { min-height: 1.45rem;
 @supports (interpolate-size: allow-keywords) {
   .workspace dialog[data-sheet] { transition-property: opacity, transform, overlay, display, height; }
 }
-/* A short window keeps the result its share: the chat's empty screen scrolls instead (review T9R-3;
- * lowered by task 11, whose row of glyphs takes height from the result). */
-@media (height < 47rem) {
-  .workspace [data-plot-chat] { min-height: 9.5rem; }
-}
 .resultPane {
   transition: opacity var(--duration-enter) var(--ease-out), translate var(--duration-enter) var(--ease-out);
-}
-/* Expand and Shrink slide the width rather than jump; a window resize does not (plan 10, task 15). */
-main.workspace[data-sliding] .resultPane {
-  transition: opacity var(--duration-enter) var(--ease-out), translate var(--duration-enter) var(--ease-out),
-    width var(--duration-enter) var(--ease-out);
-}
-.resultPane[data-closing] {
-  transition-duration: var(--duration-exit);
-  opacity: 0;
-  translate: 0 4px;
 }
 @starting-style {
   .resultPane { opacity: 0; translate: 0 4px; }
@@ -309,13 +281,18 @@ main.workspace[data-sliding] .resultPane {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   .kpi[data-unnamed] [data-source] { margin-top: .25rem; font-size: var(--text-12); }
-  .plotResult [data-line] > p { color: var(--color-body); font-size: var(--text-13); font-weight: 400; }
+  .plotResult [data-line] > p { color: var(--color-body); font-size: var(--text-13); font-weight: 400; line-height: 1.5; }
   /* Signed out, the save line asks for the sign-in once, for saving and for the summary alike. */
   .plotResult:has([data-save-plot="signed-out"]) [data-ai-state="signed-out"] { display: none; }
 
   /* The satellite pictures side by side only where each keeps about 240 pixels or more (LP-1). */
   @container result (max-width: 33rem) {
-    .plotResult [data-pictures] > div:has(> figure) { grid-template-columns: minmax(0, 1fr); }
+    .plotResult:not([data-tab]) [data-pictures] > div:has(> figure) { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* In their own tab they stay side by side down to about 200 each, so a desktop shows both without
+   * scrolling (owner, 2026-12-24). */
+  @container result (max-width: 26rem) {
+    .plotResult[data-tab] [data-pictures] > div:has(> figure) { grid-template-columns: minmax(0, 1fr); }
   }
   /* A narrow result stacks the two boxes. */
   @container result (max-width: 19rem) {
@@ -377,9 +354,7 @@ main.workspace {
 @media (height < 37rem) {
   main.workspace { height: auto; grid-template-rows: auto auto auto auto auto; }
   .workspace .map { min-height: 18rem; }
-  .resultPane { max-height: 21rem; }
-  /* Room for the chat's header, a line of it and its typing box under the result. */
-  .resultPane:has([data-plot-chat]) { max-height: 34rem; }
+  .resultPane { max-height: 34rem; }
 }
 
 /* Undo and Clear are Odyss's glyph buttons at every width, a square; their tooltips name them
@@ -404,7 +379,7 @@ main.workspace {
 }
 @media (pointer: coarse) {
   .workspace { --tool: var(--control-primary); --choice: var(--control-primary); }
-  .workspace :is(.switcher label, .modeTools button) { height: var(--choice); min-width: var(--choice); }
+  .workspace :is(.switcher label, .modeTools button, .tabs button) { height: var(--choice); min-width: var(--choice); }
   .workspace .modeTools button { width: var(--choice); }
 }
 
@@ -430,9 +405,6 @@ main.workspace {
 
 @media screen and (min-width: 48rem) {
   main.workspace .head { text-align: left; padding: 1.25rem var(--map-inset) .75rem; }
-  /* The result's column starts beside the title, just under the theme switch in the window's
-   * corner (globals.css .app-theme-corner), so it takes the room there (owner, 2026-11-22). */
-  .resultPane { margin-top: 4rem; }
   /* On a tablet the workspace's title is a line, not the start page's heading and sentence, so the
    * map keeps the room (owner, 2026-11-23, review R42). */
   @media (width < 64rem) {
@@ -442,18 +414,24 @@ main.workspace {
   }
   main.workspace .head h1 { padding-inline: 0; }
   main.workspace:not([data-start]) .head h1 { margin-inline: 0; }
-  /* Clear of the theme switch in the window's corner, which slides open to the left. Beside a
-   * result the switch is over the result's column, so the title keeps its full width. */
+  /* Clear of the theme switch in the window's corner, which slides open to the left. Over a
+   * result the heading keeps clear of it as a whole (.resultHead). */
   main.workspace .head :is(h1,p) { max-width: calc(100% - 12rem); }
-  main.workspace:has(.resultPane) .head :is(h1,p) { max-width: none; }
+  /* The result's heading takes the page's title's place, across the map and the result. */
+  main.workspace:has([data-result-head]) .head { display: none; }
+  .resultHead {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    max-width: calc(100% - 3.5rem); padding: 1.25rem var(--map-inset) 1rem;
+  }
+  .workspace .resultHead h1 { margin-inline: 0; padding-inline: 0; }
+  @media (width < 64rem) { .workspace .resultHead h1 { font-size: var(--text-24); } }
   /* One arrangement (owner, plan 10, P10D-3): the map in the middle, the result's column on its
    * right. The way switch, then the drawing tools or the form on a row of their own at the map's
-   * width, so the tools keep one row; the result's column runs up beside them from the title's
-   * row, so the room above it is the result's (owner, 2026-11-23, review R42; 2026-11-22, from
-   * the switch's row). */
+   * width, so the tools keep one row; the result's box runs up beside them. With the form put away
+   * those rows are empty, and the map and the box start together under the heading. */
   main.workspace {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "head pane" "ways pane" "strip pane" "status pane" "map pane";
+    grid-template-areas: "head head" "ways pane" "strip pane" "status pane" "map pane";
     grid-template-rows: auto auto auto auto minmax(16rem, 1fr);
   }
   .workspace .ways { container-type: normal; padding: 0 0 0 var(--map-inset); align-self: center; }
@@ -641,7 +619,7 @@ main.workspace[data-start] {
 }
 
 /* The pictures, once asked for, and any error, under the figures. Their button is in the row. */
-.resultUtilities:not(:has(section, p)) { display: none; }
+.plotResult:not([data-tab]) .resultUtilities:not(:has(section, p)) { display: none; }
 /* One row (owner, 2026-11-23, plan 12, P12-11): Satellite pictures, Summarise or Chat more, the
  * chat's own glyph after a failed summary, then Print and Save. Each keeps one line. */
 .resultActions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem; width: 100%; container: actions / inline-size; }
@@ -656,20 +634,50 @@ main.workspace[data-start] {
 .resultActions button { flex: none; white-space: nowrap; }
 .resultActions [data-show-pictures] { order: -1; }
 .resultActions [data-print-sheet] { order: 1; }
-.resultActions [data-save-plot] { order: 2; }
-.resultActions [data-save-plot] { margin: 0; }
-/* Shared footer remains distinct from the scrollable evidence. */
-.resultCard [data-result-actions], .workspace [data-sheet] [data-result-actions] { flex: none; padding: .75rem 1rem; border-top: 1px solid var(--color-line); }
+/* One tab at a time, on screen only: paper prints every part (owner, 2026-12-24). `data-part` lists
+ * the tabs a part belongs to. */
+@media screen {
+  .plotResult[data-tab="overview"] [data-part]:not([data-part~="overview"]),
+  .plotResult[data-tab="years"] [data-part]:not([data-part~="years"]),
+  .plotResult[data-tab="pictures"] [data-part]:not([data-part~="pictures"]),
+  .plotResult[data-tab="ask"] [data-part] { display: none; }
+  /* Under the Overview's two boxes, each map's words stand under its own box. */
+  @container result (min-width: 24rem) {
+    .plotResult[data-tab="overview"] [data-line] > p[data-part] { grid-column: auto; }
+  }
+  /* Thin lines between the groups, 1.5rem on each side: the grid's own 1rem and .5rem more above,
+   * the padding below (owner, 2026-12-24, spacing option C). */
+  .plotResult[data-tab] { gap: 1rem 1.5rem; }
+  .plotResult[data-tab] [data-line] > .kpi { padding: 1rem 2.5rem 1rem 1rem; }
+  .plotResult[data-tab] .kpi strong { margin-bottom: .5rem; }
+  .plotResult[data-tab] td { padding-block: .5rem; }
+  .plotResult[data-tab="overview"] [data-summary-slot],
+  .plotResult[data-tab="years"] [data-line] > div[data-part="years"],
+  .plotResult[data-tab="pictures"] [data-pictures] > [data-source] {
+    margin-top: .5rem; padding-top: 1.5rem; border-top: 1px solid var(--color-line);
+  }
+  /* A source's line is as tall as its button, so it stands a step closer to look the same. */
+  .plotResult[data-tab="years"] [data-line] > div[data-part="years"],
+  .plotResult[data-tab="pictures"] [data-pictures] > [data-source] { padding-top: 1rem; }
+  .plotResult[data-tab="years"] div[data-part="years"] > [data-source] { padding-top: 0; }
+  /* The arriving pictures scroll to the top with their space above them kept. */
+  .plotResult[data-tab="pictures"] [data-result-utilities] > div { scroll-margin-top: 1.5rem; }
+  /* On a phone the two figures stand closer, so their labels keep their lines. */
+  @container result (max-width: 26rem) {
+    .plotResult[data-tab] [data-line="gfc2020"] > .kpi { margin-right: -.375rem; }
+    .plotResult[data-tab] [data-line="hansen"] > .kpi { margin-left: -.375rem; }
+  }
+  @container result (max-width: 19rem) {
+    .plotResult[data-tab] [data-line] > .kpi { margin-inline: 0; }
+  }
+  .plotResult[data-tab] [data-pictures] { gap: 1rem; }
+  .plotResult[data-tab] [data-pictures] > div:has(> figure) { gap: 1.5rem; }
+  .plotResult[data-tab] [data-pictures] figure { gap: .5rem; }
+  /* The heading over the box says the plot's name and size; a phone's sheet has no heading. */
+  .resultPane .plotResult .summaryStrip { display: none; }
+}
 
-/* User sizes are applied only in the normal desktop arrangement; Expand remains temporary. */
-.resultPane { position:relative; }
-.resultPane[data-split-height] > .resultCard { flex:0 0 var(--result-height); min-height:0; }
-.resultPane[data-split-height] [data-plot-chat] { flex:1 1 0; min-height:180px; }
-/* Folded while the chat is open, the result keeps only its title and buttons, centred: the action
- * row goes with the evidence, as the chat beside it is where the person is (review of PR #50). */
-.resultPane:has([data-plot-chat]) > .resultCard[data-minimised] [data-result-actions] { display: none; }
-
-@media print { .resultActions { display: none !important; } }
+@media print { .resultActions, .tabRow { display: none !important; } }
 
 /* Beside a result the box is two lines tall and takes the row's spare width; on its right the
  * radius sits over Swap and Look up, and under File upload, Choose file and Look up sit at the

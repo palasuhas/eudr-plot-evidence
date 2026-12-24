@@ -128,7 +128,9 @@ await withServer(async (base) => {
     await page.wait(`document.querySelector('[data-plot-answer] [data-line=gfc2020]')`, { timeout: 20_000 })
     await page.wait('document.querySelector("[data-area-tag]")', { timeout: 20_000 })
     await new Promise((resolve) => setTimeout(resolve, 1200))
-    // Beside a result the strip's box takes Tab as any box does.
+    // Beside a result the form is put away until Change plot; its box then takes Tab as any box does.
+    await page.run(`document.querySelector('[data-change-plot]').click()`)
+    await page.wait(`document.querySelector('${BOX}')?.getClientRects().length`)
     await page.run(`(() => { const box = document.querySelector('${BOX}'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ''); box.dispatchEvent(new Event('input', { bubbles: true })) })()`)
     await focusBox(page)
     await page.key('Tab')
@@ -171,7 +173,7 @@ await withServer(async (base) => {
     console.log('ok   beside a result the box is two rows tall, the radius on its right, Swap and Look up under it')
 
 
-    const TILE = '[data-plot-answer] [data-line=gfc2020]', PANE_CARD = '[data-result-pane] > div:has(> [data-pane-scroll])'
+    const TILE = '[data-plot-answer] [data-line=gfc2020]', PANE_CARD = 'aside[data-result-pane]'
     const light = { tile: await page.run(edgeOf(TILE)), pane: await page.run(edgeOf(PANE_CARD)), line: await page.run(lineColour) }
     for (const part of ['tile', 'pane']) {
       assert.equal(light[part].width, '1px', `the ${part} has a one-pixel edge`)
@@ -217,6 +219,9 @@ await withServer(async (base) => {
     await page.run(`${LOOK_UP}.click()`)
     await page.wait(`!document.querySelector('main[data-start]') && document.querySelector('[data-plot-answer]')`, { timeout: 20_000 })
     await new Promise((resolve) => setTimeout(resolve, 1200))
+    await page.run(`document.querySelector('[data-change-plot]').click()`)
+    await page.wait(`document.querySelector('${BOX}')?.getClientRects().length`)
+    await new Promise((resolve) => setTimeout(resolve, 600))
     const fileRow = JSON.parse(await page.run(rects({ box: 'form[data-intake=file] > label:has(textarea)', choose: 'form[data-intake=file] [data-choose-file]', look: 'form[data-intake=file] [data-look-up]' })))
     assert.ok(fileRow.box.height >= 2 * fileRow.look.height, `the file box is two rows tall: ${fileRow.box.height} against ${fileRow.look.height}`)
     // Choose file stands over Look up, the two as wide as each other (owner, 2026-11-23).

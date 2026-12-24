@@ -43,6 +43,8 @@
  *     again on 2026-11-27 (owner's choice, plan 13 task 5) from the build after plan 12, which
  *     dropped a repeated sentence and moved the heading and the pictures' button; every figure
  *     still matched.
+ *     Since the tabs (owner, 2026-12-24) the summary's heading, the pictures' tab and the second
+ *     source line under Loss by year are new words round the same result, and are left out.
  *   OLD_COUNTRY_ORDER
  *     Name, background, its source, the tables' label, both datasets' words, the old combined
  *     table's head, each year's row as year, TMF deforested, TMF degraded and Hansen loss, then the
@@ -62,7 +64,7 @@ const SAVE = process.argv.includes('--save')
 const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice('--only='.length)
 const SHOTS = process.argv.slice(2).find((a) => !a.startsWith('--'))
 const CASES = [
-  { name: 'plot', box: '-9.9, -63.0', radius: '300', result: '[data-plot-answer]', ready: 'hectares' },
+  { name: 'plot', box: '-9.9, -63.0', radius: '300', result: '[data-plot-answer]', ready: 'Source' },
   { name: 'spot', box: '-4.5, -64.0', radius: '', result: '[data-answer]', ready: 'Source' },
   { name: 'country', page: '/countries/CIV', result: '[data-country]', ready: 'Source' },
 ]
@@ -120,7 +122,7 @@ await withServer(
             `[...document.querySelectorAll('${c.result}')].some((e) => e.offsetParent && e.innerText.includes(${JSON.stringify(c.ready)}))`,
             { timeout: 60_000 },
           )
-          seen[c.name] = MASK(await page.run(c.name === 'country' ? OLD_COUNTRY_ORDER : `(() => { const r = [...document.querySelectorAll('${c.result}')].find((e) => e.offsetParent).cloneNode(true); r.querySelectorAll('[data-label]').forEach((e) => e.remove()); return r.textContent })()`))
+          seen[c.name] = MASK(await page.run(c.name === 'country' ? OLD_COUNTRY_ORDER : `(() => { const r = [...document.querySelectorAll('${c.result}')].find((e) => e.offsetParent).cloneNode(true); r.querySelectorAll('[data-label], [data-in-plain-words], [data-part=pictures], [data-part=years][class*=print]').forEach((e) => e.remove()); return r.textContent })()`))
           console.log(`read ${c.name}: ${seen[c.name].slice(0, 90)}…`)
           // A country's own page is a reading page and scrolls as one.
           if (SAVE || c.page) continue
@@ -133,9 +135,9 @@ await withServer(
               await page.shot(path.join(SHOTS, `task-4-home-${theme}-1440.png`))
             }
             await page.theme('light')
-            await page.run(`document.querySelector('[aria-label="Close the result"]').click()`)
+            await page.run(`document.querySelector('[data-new-lookup]').click()`)
             await page.wait(`document.querySelector('main[data-start]')`)
-            console.log('ok   the pane scrolls by itself while the window holds still; closing it goes back to the start page')
+            console.log('ok   the pane scrolls by itself while the window holds still; New lookup goes back to the start page')
           }
         }
         assert.deepEqual(await page.run('window.__errors'), [], 'script errors')

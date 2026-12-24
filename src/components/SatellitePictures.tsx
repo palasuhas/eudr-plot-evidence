@@ -11,9 +11,8 @@
  *
  *   - Sends the place it is given, as the lookup sends it; the server checks it again.
  *   - A picture Copernicus could not give reads "Not available"; the other one still shows.
- *   - On the lookup, pressing it widens the result to about two thirds of the page (plan 10,
- *     P10D-13; owner, 2026-11-22); on a saved
- *     plot or a phone nothing moves.
+ *   - On the lookup it has a tab of its own, with its button in it; on a saved plot the button is
+ *     in the row of actions and the pictures open in the result.
  *   - A refusal is shown in the server's own words. A request that never left, or that the
  *     server could not answer, says which.
  *
@@ -23,8 +22,8 @@
  *     The answer's shape lives here, not beside the Copernicus reader: scripts/secrets.test.mjs
  *     fails if a browser file imports that reader in any way, a type-only import included. The
  *     reader imports these types instead, which are erased before anything runs.
- *   Placed by PlotResult in PlotLookup.tsx: the pictures in the result, the button in the row of
- *   actions under it, through `utilitiesHost` (plan 12).
+ *   Placed by PlotResult in PlotLookup.tsx. `utilitiesHost` is the saved plot's row of actions
+ *   (plan 12); left out, the button is drawn here.
  *   The image is a data: URL, which the CSP's img-src already allows.
  *
  * → ../lib/sources/sentinel2.ts, ../lib/pictures.ts, ../lib/wording.ts
@@ -38,12 +37,13 @@ import { Busy, useReveal, useWaiting } from "@/components/Waiting";
 import { NotAvailable } from "@/components/NotAvailable";
 import type { PlaceSent } from "@/components/PlotLookup";
 import { Source } from "@/components/Source";
-import { useWorkspace } from "@/components/Workspace";
 import { send } from "@/lib/send";
 import {
   BEFORE_PICTURE,
+  GET_PICTURES,
   NOT_AVAILABLE,
   PICTURE_WORDS,
+  PICTURES_ASK,
   PICTURES_BUSY,
   RECENT_PICTURE,
   SHOW_PICTURES,
@@ -59,21 +59,20 @@ export type Pictures = {
 };
 
 /** `utilitiesHost`, where given, is where the button goes: the result's one row of actions, while the
- *  pictures stay in the result (owner, 2026-11-23, plan 12, P12-11). Null until that row is drawn. */
-export function SatellitePictures({ place, utilitiesHost }: { place: PlaceSent; utilitiesHost: HTMLElement | null }) {
+ *  pictures stay in the result (owner, 2026-11-23, plan 12, P12-11). Null until that row is drawn;
+ *  left out under the lookup's own tab. */
+export function SatellitePictures({ place, utilitiesHost }: { place: PlaceSent; utilitiesHost?: HTMLElement | null }) {
   const { since, run } = useWaiting();
   const [answer, setAnswer] = useState<Pictures | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { setExpanded } = useWorkspace();
   /* The pictures, or the reason there are none, scroll into view as they first arrive; pressed
    * again with the pictures showing, the result stays put (plan 12, P12-8). */
+  const inTab = utilitiesHost === undefined;
+  const complete = answer && answer.before !== NOT_AVAILABLE && answer.recent !== NOT_AVAILABLE;
   const arrival = useReveal<HTMLDivElement>(answer ? "pictures" : error);
 
   async function show() {
     if (since !== null) return;
-    /* On the lookup the result widens first, to about two thirds of the page, so the pictures
-     * have room (plan 10, P10D-13; owner, 2026-11-22). */
-    setExpanded("wide");
     setError(null);
     await run(async () => {
       const sent = await send<Pictures>("/api/pictures", place);
@@ -89,13 +88,20 @@ export function SatellitePictures({ place, utilitiesHost }: { place: PlaceSent; 
       {/* Switched off by aria-disabled, not disabled, so the keyboard stays on it while it waits
         * (owner, 2026-11-23, review PR12-D2). */}
       <button type="button" data-show-pictures onClick={show} aria-disabled={since !== null || undefined} className={FILLED}>
-        <ImageIcon /><span data-word><Busy since={since} idle={SHOW_PICTURES} busy={PICTURES_BUSY} /></span>
+        <ImageIcon /><span data-word><Busy since={since} idle={inTab ? GET_PICTURES : SHOW_PICTURES} busy={PICTURES_BUSY} /></span>
       </button>
     </Tooltip>
   );
   return (
     <div ref={arrival} className="flex flex-col gap-3">
       {utilitiesHost && createPortal(button, utilitiesHost)}
+      {/* Under its own tab the button goes once both pictures are in, and stays to try again. */}
+      {inTab && !complete && (
+        <div className="flex flex-col items-start gap-3 print:hidden">
+          {!answer && <p className="text-13 text-body">{PICTURES_ASK}</p>}
+          {button}
+        </div>
+      )}
 
       {error && (
         <p role="alert" className={ERROR}>
@@ -104,7 +110,7 @@ export function SatellitePictures({ place, utilitiesHost }: { place: PlaceSent; 
       )}
 
       {answer && (
-        <section aria-live="polite" data-pictures className="flex animate-rise flex-col gap-3 rounded-control border border-line bg-surface p-4">
+        <section aria-live="polite" data-pictures className={`flex animate-rise flex-col gap-3 ${inTab ? "" : "rounded-control border border-line bg-surface p-4"}`}>
           <p className="text-13 text-muted">{PICTURE_WORDS}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             {([

@@ -66,19 +66,19 @@ import type { PlotAnswer } from "@/lib/lookup";
 import { answerPlotQuestion, type PlotReply } from "@/lib/plot-chat";
 import { signInHref } from "@/lib/sign-in-path";
 import { send } from "@/lib/send";
-import { AI_ASKING, AI_MISTAKES, AI_MODEL, CHAT_CLOSE, CHAT_EXPAND, CHAT_EXPLAIN, CHAT_MINIMISE, CHAT_RESTORE, CHAT_SHRINK, CHAT_SOURCE_OPEN, CHAT_SUGGESTIONS, CHAT_TITLE, CHAT_TRY, SOURCE_EXPLANATIONS, SOURCE_NAMES, aiUsage } from "@/lib/wording";
+import { AI_ASKING, AI_MISTAKES, AI_MODEL, CHAT_CLOSE, CHAT_EXPLAIN, CHAT_SOURCE_OPEN, CHAT_SUGGESTIONS, CHAT_TITLE, CHAT_TRY, SOURCE_EXPLANATIONS, SOURCE_NAMES, aiUsage } from "@/lib/wording";
 import { ModelOptions } from "./AiText";
 import { useAccount } from "./Account";
-import { ChatIcon, CloseIcon, ExpandIcon, GlyphButton, MinimiseIcon, RestoreIcon, SendIcon, ShrinkIcon, SparklesIcon } from "./icons";
+import { ChatIcon, CloseIcon, GlyphButton, SendIcon, SparklesIcon } from "./icons";
 import { ResultLabel } from "./ResultLabel";
 import { Tooltip } from "./Tooltip";
-import { useWorkspace } from "./Workspace";
 import { CARD_EDGE, ERROR, FIELD_QUIET, LINK, PILL } from "./ui";
 import { Busy } from "./Waiting";
 
 /* The chat's looks, on plan 14's scale (task 6): classes rather than a style file of its own. The
  * panel is a card of its own, with every card's edge, the lookup box's (owner, 2026-11-23). */
-const CHAT = `flex min-h-0 min-w-0 flex-col overflow-hidden rounded-panel bg-surface text-13 text-ink animate-rise print:hidden ${CARD_EDGE}`;
+const CHAT = "flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface text-13 text-ink print:hidden";
+const CHAT_CARD = `${CHAT} rounded-panel animate-rise ${CARD_EDGE}`;
 const HEADER = "flex flex-none flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-3 py-1";
 /* Under a finger Send takes the touch size: 36 on the lookup, 40 on a saved plot's phone page (owner, 2026-11-22, plan 10
  * task 13). */
@@ -108,18 +108,12 @@ const SOURCE_NUMBER = { gfc: 1, hansen: 2 } as const;
 type Usage = { used: number; limit: number };
 type Turn = { question: string; evidence: PlotReply; explanation?: Explanation; error?: string; pending: boolean };
 
-/** Kept for the open plot only. Closing it, or shrinking to a phone, keeps the conversation.
- *  `host` holds the button, at the result's foot; `panelHost`, where there is one (a desktop's
- *  result column), holds the opened chat as a card of its own, and the phone's sheet holds both. */
-export function PlotChat({ answer, host, panelHost, model, onModelChange, open, onOpenChange, focusRequest }: { answer: PlotAnswer; host: HTMLElement | null; panelHost?: HTMLElement | null; model: string; onModelChange: (model: string) => void; open: boolean; focusRequest: number; onOpenChange: (open: boolean) => void }) {
+/** Kept for the open plot only, so choosing another tab, or shrinking to a phone, keeps the
+ *  conversation. In the lookup's Ask tab it fills `host` and has no header, since the tab names it;
+ *  given `onClose`, as on a saved plot, it is a card of its own with a title and a close button. */
+export function PlotChat({ answer, host, model, onModelChange, open, onClose, focusRequest }: { answer: PlotAnswer; host: HTMLElement | null; model: string; onModelChange: (model: string) => void; open: boolean; focusRequest: number; onClose?: () => void }) {
   const account = useAccount();
-  const { expanded, setExpanded, setChat } = useWorkspace();
-  const [foldedAt, setFoldedAt] = useState<number | null>(null);
   const focusSeen = useRef(0);
-  /* Folding is the desktop column's; the phone's sheet has no other card to give the room to, so
-   * there the chat is never folded, even one minimised before the window shrank (review RV2). */
-  const minimised = foldedAt === focusRequest && !!panelHost;
-  const heading = useId();
   const panel = useId();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
@@ -128,13 +122,6 @@ export function PlotChat({ answer, host, panelHost, model, onModelChange, open, 
   const log = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => () => { request.current?.abort(); }, []);
-  /* The pane offers its divider between result and chat only while the chat is open and unfolded
-   * there (./Workspace.tsx ResultPane); told here, not read from the page (review of PR #50, S2). */
-  const shown = open && !!host;
-  useEffect(() => {
-    setChat({ open: shown, folded: minimised });
-    return () => setChat({ open: false, folded: false });
-  }, [shown, minimised, setChat]);
   /* Today's AI count, read when the chat opens and after each Explain. A failed read shows no ring. */
   const readUsage = () => fetch("/api/ai", { cache: "no-store" })
     .then(response => response.ok ? response.json() as Promise<Usage> : null)
@@ -150,7 +137,6 @@ export function PlotChat({ answer, host, panelHost, model, onModelChange, open, 
     focusSeen.current = focusRequest;
     input.current?.focus();
   }, [open, focusRequest]);
-  const toggle = (next: boolean) => { setFoldedAt(null); onOpenChange(next); };
 
   function ask(question: string) {
     const text = question.trim();
@@ -186,28 +172,20 @@ export function PlotChat({ answer, host, panelHost, model, onModelChange, open, 
     ask(draft);
   }
   const busy = turns.some(turn => turn.pending);
-  if (!host) return null;
-  /* The phone's sheet has no place beside the result, so there the chat opens in its foot. */
-  const place = panelHost ?? host;
-  if (!open) return null;
+  if (!host || !open) return null;
   return createPortal(
-    <section id={panel} data-plot-chat="" data-minimised={minimised || undefined} aria-labelledby={heading} className={CHAT}>
-      <div className={HEADER}>
+    <section id={panel} data-plot-chat="" aria-label={CHAT_TITLE} className={onClose ? CHAT_CARD : `${CHAT} flex-1`}>
+      {onClose && <div className={HEADER}>
         <ChatIcon />
         {/* A page frame's title look is only a fallback (page-looks.ts PAGE), so the chat's own
           * size, weight and spacing hold on a saved plot as on the lookup (review PR72-R1, PR75-R4). */}
-        <h2 id={heading} className="text-15 font-bold tracking-normal">{CHAT_TITLE}</h2>
+        <h2 className="text-15 font-bold tracking-normal">{CHAT_TITLE}</h2>
         {answer.plot.name && <span className="max-w-[12ch] truncate rounded-tip bg-raised px-1.5 py-0.5 text-12 text-body" title={answer.plot.name}>{answer.plot.name}</span>}
         <span className="ms-auto inline-flex gap-0.5">
-          {/* The phone's sheet has nothing to fold beside and no wider place to go (P10D-12). */}
-          {panelHost && <GlyphButton name={minimised ? CHAT_RESTORE : CHAT_MINIMISE} icon={minimised ? <RestoreIcon /> : <MinimiseIcon />}
-            aria-pressed={minimised} data-chat-minimise onClick={() => setFoldedAt(minimised ? null : focusRequest)} />}
-          {panelHost && <GlyphButton name={expanded ? CHAT_SHRINK : CHAT_EXPAND} icon={expanded ? <ShrinkIcon /> : <ExpandIcon />}
-            aria-pressed={!!expanded} data-chat-expand onClick={() => setExpanded(!expanded)} />}
-          <GlyphButton name={CHAT_CLOSE} icon={<CloseIcon />} onClick={() => toggle(false)} />
+          <GlyphButton name={CHAT_CLOSE} icon={<CloseIcon />} onClick={onClose} />
         </span>
-      </div>
-      {minimised ? null : turns.length === 0
+      </div>}
+      {turns.length === 0
         ? <div className="min-h-0 flex-auto overflow-auto overscroll-contain px-3 py-2 text-muted">
             <div className="flex flex-wrap items-center gap-2">
               <p className="me-0.5 text-12">{CHAT_TRY}</p>
@@ -236,7 +214,7 @@ export function PlotChat({ answer, host, panelHost, model, onModelChange, open, 
               </li>
             ))}
           </ol>}
-      {!minimised && <form className="flex-none px-3 py-2" onSubmit={submit}>
+      <form className="flex-none px-3 py-2" onSubmit={submit}>
         {!account && <p className={`${BYLINE} mb-1 text-center`}><MoveLink href={signInHref("/lookup")} className={LINK}>Sign in</MoveLink> for AI explanations.</p>}
         <div className={COMPOSER}>
           <input ref={input} className="min-h-control min-w-0 flex-1 bg-transparent text-ink focus:outline-none!" aria-label="Question about this plot" maxLength={600} autoComplete="off" value={draft}
@@ -251,9 +229,9 @@ export function PlotChat({ answer, host, panelHost, model, onModelChange, open, 
           </select>
           {usage && <UsageRing {...usage} />}
         </div>}
-      </form>}
+      </form>
     </section>,
-    place,
+    host,
   );
 }
 

@@ -48,7 +48,7 @@
 /* Every way a thing says it is chosen: a pressed button, the current page, a checked radio inside
  * a label. One variant, so a chosen thing has one look (ui.ts CHOSEN, review P5D-5). */
 @custom-variant chosen {
-  &:is([aria-pressed="true"], [aria-current="page"], :has(> input:checked)) {
+  &:is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], :has(> input:checked)) {
     @slot;
   }
 }

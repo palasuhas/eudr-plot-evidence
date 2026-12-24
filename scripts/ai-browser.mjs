@@ -149,7 +149,7 @@ try {
       await page.run(`document.querySelector('form[data-intake] button[type=submit]').click()`)
       await page.wait('!!document.querySelector("[data-summary-action]")', { timeout: 60_000 })
       // Summary and chat share one model, picked only in the chat beside the AI use ring (owner, 2026-11-23).
-      assert.equal(await page.run('!!document.querySelector("[data-result-actions] select")'), false, 'the action row has no model menu')
+      assert.equal(await page.run('!!document.querySelector("[data-result-pane] select")'), false, 'the Overview has no model menu')
       await page.run('document.querySelector("[data-summary-action]").click()')
       await page.wait('!!document.querySelector("[data-ai=summary] [data-ai-text], [data-ai=summary] [role=alert]")', { timeout: 40_000 })
       const summary = await page.run('document.querySelector("[data-plot-answer] [data-ai=summary] [data-ai-text]")?.innerText ?? null')

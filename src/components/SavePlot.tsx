@@ -32,16 +32,18 @@ import { MoveLink } from "./MoveLink";
 import { useSignInAction } from "./useSignInAction";
 import { Busy } from "./Waiting";
 import { GlyphButton, SaveIcon } from "./icons";
-import { ERROR, FIELD, FILLED, GREY, LABEL, LINK, OUTLINE_ICON } from "./ui";
+import { ERROR, FIELD, FILLED, GREY, LABEL, LINK, OUTLINE, OUTLINE_ICON } from "./ui";
 import { send } from "@/lib/send";
 import type { SavedAnswer } from "@/lib/saved";
 import { CANCEL, MY_PLOTS, PLOT_NAME, PLOT_NAME_LIMIT, SAVE, SAVE_NOTE, SAVE_PLOT, SAVING, savedAs } from "@/lib/wording";
 
-export function SavePlot({ place, name, onSaved, host }: {
+export function SavePlot({ place, name, onSaved, host, glyph }: {
   place: Record<string, unknown>;
   name: string | null;
   onSaved: (answer: SavedAnswer) => void;
   host: HTMLElement | null;
+  /** The icon alone, for a phone's sheet; the words beside it in the heading over a result. */
+  glyph: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,9 +103,13 @@ export function SavePlot({ place, name, onSaved, host }: {
   }
 
   const action = saved ? (
-    <p data-save-plot="saved" role="status" className="text-13 text-muted">
-      {savedAs(saved.name)} <MoveLink href={`/plots/${saved.plotId}`} className={LINK}>{MY_PLOTS}</MoveLink>
+    /* A long name is cut short on screen, whole in its tooltip and when read aloud, so the title and
+     * New lookup beside it keep their room (PR88-R2). */
+    <p data-save-plot="saved" role="status" className="flex max-w-36 items-center gap-1 text-13 text-muted md:max-w-48 lg:max-w-72">
+      <span className="min-w-0 truncate" title={savedAs(saved.name)}>{savedAs(saved.name)}</span>{" "}<MoveLink href={`/plots/${saved.plotId}`} className={`${LINK} flex-none`}>{MY_PLOTS}</MoveLink>
     </p>
+  ) : !glyph ? (
+    <button type="button" data-save-plot="open" onClick={(event) => open(event.currentTarget)} className={OUTLINE}><SaveIcon /> {SAVE_PLOT}</button>
   ) : (
     <GlyphButton name={SAVE_PLOT} icon={<SaveIcon />} look={OUTLINE_ICON} data-save-plot="open" onClick={(event) => open(event.currentTarget)} />
   );

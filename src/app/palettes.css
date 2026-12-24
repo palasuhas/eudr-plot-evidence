@@ -178,11 +178,11 @@
   }
   /* The sign-in row's arrow takes the row's own words colour (review R35-S1). */
   :root:not([data-palette]) .rail-shell [aria-current="page"] .text-muted { color: inherit; }
-  /* The lookup's chosen method and the drawing tool in use take the logo's colours, so the main
+  /* The lookup's chosen method, the drawing tool in use and the result's open tab take the logo's colours, so the main
    * button's aubergine stays the one strong fill on the page. */
   /* So does the display mode chosen in Settings (owner, 2026-12-13, plan 14, task 4), and the
    * landing page's chosen question (owner, 2026-12-24). */
-  :root:not([data-palette]) :is(.workspace :is([role="toolbar"] button[aria-pressed="true"], .area-ways label:has(> input:checked)), [data-theme-choices] button[aria-pressed="true"], [data-faq] button[aria-expanded="true"]) {
+  :root:not([data-palette]) :is(.workspace :is([role="toolbar"] button[aria-pressed="true"], [role="tab"][aria-selected="true"], .area-ways label:has(> input:checked)), [data-theme-choices] button[aria-pressed="true"], [data-faq] button[aria-expanded="true"]) {
     border-color: var(--knob-edge);
     background: linear-gradient(90deg, var(--knob-from), var(--knob-mid) 60%, var(--knob-to));
     color: var(--on-knob);

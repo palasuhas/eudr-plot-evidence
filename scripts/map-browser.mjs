@@ -227,17 +227,21 @@ await withServer(
         const beforeZoom = await page.run(markerPosition)
         await page.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaY: -160, deltaX: 0 })
         await page.wait(`Math.abs(${markerPosition} - ${beforeZoom}) > 2`)
+        // The drawing's own status line is put away with the form until Change plot.
+        await page.run(`document.querySelector('[data-change-plot]').click()`)
+        await page.wait(`!!document.querySelector('[data-draw-toolbar]')`)
         assert.equal(await page.run(status), 'Boundary ready')
         console.log('ok   drag pans and the mouse wheel zooms around the pointer with the finished boundary intact')
 
-        // A screen reader hears the arrival in the one status line (P5R-14); closing the pane
-        // puts focus back on Look up (P5R-13), beside the pane closing at all.
+        // A screen reader hears the arrival in the one status line (P5R-14); New lookup, which
+        // clears the drawing, puts focus on the chosen way (P5R-13), beside the result going.
         await page.wait(`document.getElementById('waits')?.textContent === 'The result is shown.'`, { timeout: 3000 })
-        await page.run(`document.querySelector('[aria-label="Close the result"]').focus()`)
-        await page.run(`document.querySelector('[aria-label="Close the result"]').click()`)
+        await page.run(`document.querySelector('[data-new-lookup]').focus()`)
+        await page.run(`document.querySelector('[data-new-lookup]').click()`)
         await page.wait(`!document.querySelector('[data-result-pane]')`, { timeout: 3000 })
-        assert.ok(await page.run(`document.activeElement === ${lookUp}`), `focus went to ${await page.run('document.activeElement.outerHTML.slice(0, 80)')}`)
-        console.log('ok   the arrival was said in the status line; closing the pane returned focus to Look up')
+        await sleep(200)
+        assert.ok(await page.run(`document.activeElement.matches('input[name=way]:checked')`), `focus went to ${await page.run('document.activeElement.outerHTML.slice(0, 80)')}`)
+        console.log('ok   the arrival was said in the status line; New lookup put the focus on the chosen way')
         if (SHOTS) console.log(`     ${await page.shot(path.join(SHOTS, 'map-answer.png'))}`)
 
         const own = new URL(base).origin

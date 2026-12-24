@@ -160,10 +160,11 @@ await withServer(async (base) => {
     })()`)
     await page.run(`document.querySelector('form[data-intake] [data-look-up]').click()`)
     await page.wait(`document.querySelector('[data-result-pane]') && !document.querySelector('main[data-start]') && !document.documentElement.dataset.motion`)
-    await walk('result', 'coordinates', `document.querySelector('[data-result-pane]')`)
-    /* The same with the switch and the box off screen, as a layout may put them beside a result. */
-    await page.run(`document.querySelectorAll('fieldset:has(input[name=way]), form[data-intake]').forEach((e) => { e.style.display = 'none' })`)
-    await walk('result-hidden', 'coordinates', `document.querySelector('[data-result-pane]')`, true)
+    /* A result puts the switch and the box away; Change plot brings them back beside it. */
+    await walk('result', 'coordinates', `document.querySelector('[data-result-pane]')`, true)
+    await page.run(`document.querySelector('[data-change-plot]').click()`)
+    await page.wait(`${way('coordinates')}.getClientRects().length`)
+    await walk('result-changing', 'coordinates', `document.querySelector('[data-result-pane]')`)
     await page.go(`${base}/lookup`)
     await page.run(`${way('draw')}.click()`)
     await page.wait(`!document.querySelector('main[data-start]') && !document.documentElement.dataset.motion`)

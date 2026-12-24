@@ -117,6 +117,8 @@ export type Place = { outline: Outline } | { choices: Choice[] } | { error: stri
 /* The largest outline one lookup reads. Set from task 1's timing, which keeps a lookup under 10
  * seconds. A circle may be no larger than the same area. */
 export const MAX_HECTARES = 10_000 // task 1: Hansen and GFC2020 took about 4 s cold at this size
+/** Said by the map while a shape is drawn, and by the server when one is sent. */
+export const isTooLarge = (area: number) => area > MAX_HECTARES
 export const MAX_RADIUS_METRES = Math.floor(Math.sqrt((MAX_HECTARES * 10_000) / Math.PI))
 /* Said by the server here and by the page before anything is sent (./read-place.ts). */
 export const RADIUS_TOO_LARGE = `That circle is too large. The largest radius Deforest Lens can look up is ${MAX_RADIUS_METRES.toLocaleString('en')} metres.`
@@ -272,7 +274,7 @@ function outline(polygons: Polygon[], name: string | null): { outline: Outline }
     return fail(`That plot stretches too far. All of it must fit within ${MAX_SPAN_KM} km from edge to edge.`)
   }
   const area = hectares(polygons)
-  if (area > MAX_HECTARES) {
+  if (isTooLarge(area)) {
     return fail(`That plot is about ${count(area)} hectares. The largest Deforest Lens can look up at once is ${count(MAX_HECTARES)} hectares.`)
   }
   return { outline: { name, polygons, hectares: area } }
