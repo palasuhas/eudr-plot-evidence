@@ -11,6 +11,10 @@ GitHub history on 26 November at the owner's word, across the three remaining br
 on 25 November: the owner's own skills are now excluded and public skills are kept with credits
 (see the second cleanup's table).
 
+**Since then.** The owner made this repository public on 24 December 2026, after the gates in
+[`public-release-readiness.md`](public-release-readiness.md) closed. Below is the dated record of
+the cleanup, so where it says "private" or "pending" it describes November.
+
 **Summary.**
 
 - PR #61 merged as `c870def` after independent diff, application/database and deployment reviews.
