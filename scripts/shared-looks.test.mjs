@@ -14,6 +14,8 @@
  *     address, may be edited (review PR74-R4). A look in another size or colour is its own name.
  *   - Fails on a hover over the lookup's map, or on Undo and Clear wherever their rule sits, typed
  *     as its own colour rather than one of the map's named hovers in palettes.css (PR72-R7, PR74-R1).
+ *   - Fails if a button with words leaves the one height, `h-button` (owner, 2026-12-24). The landing
+ *     page's FILLED_LG alone is taller.
  *   - Shows itself catching each, beside the right spelling passing.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -33,6 +35,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
+import * as ui from '@/components/ui'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const code = readdirSync(path.join(ROOT, 'src'), { recursive: true })
@@ -64,6 +67,22 @@ test('a planted replacement fails, beside its named variant passing', () => {
   const wrong = { file: 'src/Planted.tsx', text: 'const a = ROW_LINK.replace("text-accent", "text-error")' }
   assert.deepEqual(replaced([right]), [])
   assert.deepEqual(replaced([wrong]), ['src/Planted.tsx: ROW_LINK.replace('])
+})
+
+/** Each button look with words that is not at the one height. */
+const WORD_BUTTONS = ['FILLED', 'OUTLINE', 'OUTLINE_ICON', 'GREY', 'OUTLINE_DELETE', 'BARE']
+const offHeight = (looks) => WORD_BUTTONS.filter((n) => {
+  const heights = (looks[n] ?? '').split(' ').filter((c) => /^(min-)?h-/.test(c))
+  return heights.length !== 1 || heights[0] !== 'h-button'
+})
+
+test('every button with words is one height', () => {
+  assert.deepEqual(offHeight(ui), [])
+})
+
+test('a planted second height fails, beside the shared one passing', () => {
+  assert.deepEqual(offHeight({ ...ui, GREY: 'inline-flex h-button px-3' }), [])
+  assert.deepEqual(offHeight({ ...ui, GREY: 'inline-flex h-control px-3' }), ['GREY'])
 })
 
 test('every hover over the lookup map takes one of the map\'s named hovers', () => {

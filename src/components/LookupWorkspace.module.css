@@ -18,7 +18,7 @@
 .workspace {
   --tool: var(--control-dense);
   --choice: var(--control-standard);
-  --action: var(--control-primary);
+  --action: var(--spacing-button);
   --row: var(--control-primary);
   /* The room beside the page's own words, and round the map. Steps on the scale (plan 14, task 9):
    * 24 and, round the map, 20 on a wide screen and 16 below 1280; 12 on a phone. The map, the
@@ -642,7 +642,7 @@ main.workspace[data-start] {
 /* In a narrow result, as on a tablet, Satellite pictures keeps only its glyph, so the four keep one
  * line and the result its share of the column; its tooltip names it. */
 @container actions (width < 25rem) {
-  .resultActions [data-show-pictures] { width: var(--spacing-control); padding: 0; }
+  .resultActions [data-show-pictures] { width: var(--spacing-button); padding: 0; }
   .resultActions [data-show-pictures] [data-word] {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }

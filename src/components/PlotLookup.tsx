@@ -55,7 +55,7 @@
  *
  * → ../lib/lookup.ts, ../lib/read-place.ts, ../lib/wording.ts, ./SatellitePictures.tsx
  */
-import { BARE, CHOSEN, ERROR, FIELD, FILLED, GREY_SM, LABEL, LINK, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
+import { BARE, CHOSEN, ERROR, FIELD, FILLED, GREY, LABEL, LINK, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
 import { ChartIcon, CircleIcon, EraserIcon, FinishIcon, OutlineIcon, TreeIcon, UndoIcon } from "@/components/icons";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -229,7 +229,7 @@ const unnamed = (text: string) => text === NOT_AVAILABLE || text === LABEL_PART_
 
 /* A tool in use looks chosen, as every chosen thing does (review P5D-5); Paper and moss fills it
  * with the logo's rose-to-sage wash instead (../app/palettes.css). */
-const TOOL = `${GREY_SM} ${CHOSEN}`;
+const TOOL = `${GREY} ${CHOSEN}`;
 /** The radius box's up and down buttons, inside the box at the end of its row. */
 const STEP =
   "grid h-[calc(var(--row)-8px)] w-[1.6rem] cursor-pointer place-items-center rounded-tip text-muted transition-colors " +
@@ -514,7 +514,7 @@ export function PlotLookup() {
           {"place" in read && read.swappable && swappedText !== null && (
             <Tooltip text={SWAP_ORDER}>
               <button type="button" data-swap-order aria-label={SWAP_ORDER}
-                onClick={() => setText(swappedText)} className={GREY_SM}>
+                onClick={() => setText(swappedText)} className={GREY}>
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4" /></svg>
                 <span>Swap</span>
               </button>
@@ -537,10 +537,10 @@ export function PlotLookup() {
               <p className="text-muted">{intake.label}</p>
               <pre>{intake.pairs?.map(([lat, lon]) => `${lat}, ${lon}`).join("\n")}</pre>
               <div className="flex flex-wrap gap-2">
-                {intake.confirmation.swappable && <button type="button" className={GREY_SM} onClick={intake.swapConfirmation}>{SWAP_ORDER}</button>}
+                {intake.confirmation.swappable && <button type="button" className={GREY} onClick={intake.swapConfirmation}>{SWAP_ORDER}</button>}
                 <button type="button" className={FILLED} onClick={() => void intake.confirm()}>{CONFIRM_LOOK_UP}</button>
-                <button type="button" className={GREY_SM} onClick={() => { intake.cancel(); document.querySelector<HTMLTextAreaElement>('form[data-intake] textarea')?.focus(); }}>Edit</button>
-                <button type="button" className={GREY_SM} onClick={intake.cancel}>{CANCEL}</button>
+                <button type="button" className={GREY} onClick={() => { intake.cancel(); document.querySelector<HTMLTextAreaElement>('form[data-intake] textarea')?.focus(); }}>Edit</button>
+                <button type="button" className={GREY} onClick={intake.cancel}>{CANCEL}</button>
               </div>
             </section>
           )}

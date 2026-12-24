@@ -35,7 +35,7 @@
 import { MoveLink } from "./MoveLink";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAccount } from "./Account";
-import { ERROR, FIELD, GREY_SM, LINK } from "./ui";
+import { ERROR, FIELD_SM, GREY, LINK } from "./ui";
 import { MODELS } from "@/lib/ai-models";
 import { send } from "@/lib/send";
 import { AI_ASKING, AI_MODEL_PICK, AI_NEEDS_ACCOUNT, aiModelOption } from "@/lib/wording";
@@ -96,10 +96,10 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
     <div data-ai={job} className="flex flex-col gap-2">
       {text === null && (
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <button type="button" disabled={busy} onClick={askAi} className={GREY_SM}>
+          <button type="button" disabled={busy} onClick={askAi} className={GREY}>
             <Busy since={busy} idle={label} busy={AI_ASKING} />
           </button>
-          {/* The label and its menu wrap as one, so a phone never leaves the label behind. FIELD
+          {/* The label and its menu wrap as one, so a phone never leaves the label behind. FIELD_SM
             * fills its box; the inner span gives the box a width the longest name fits in. */}
           <span className="flex items-center gap-2">
           <label htmlFor={menuId} className="text-12 text-muted">{AI_MODEL_PICK}</label>
@@ -110,7 +110,7 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
               value={model}
               disabled={busy}
               onChange={(e) => setModel(e.target.value)}
-              className={FIELD}
+              className={FIELD_SM}
             >
               <ModelOptions />
             </select>

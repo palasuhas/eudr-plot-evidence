@@ -26,7 +26,7 @@
  * → ./Settings.tsx, ./ChangePassword.tsx, ./ThemeToggle.tsx, ./ui.ts
  * → ../../scripts/settings-layout-browser.mjs
  */
-import { GREY_SM, LINK, LINK_DELETE } from "./ui";
+import { GREY, LINK, LINK_DELETE } from "./ui";
 
 /** A row's control: at the right, or at the left under its words once the row stacks. */
 export const PLACE = "justify-self-end @max-[27rem]/settings:justify-self-start";
@@ -34,11 +34,8 @@ export const PLACE = "justify-self-end @max-[27rem]/settings:justify-self-start"
 export const ROW =
   "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3 text-13 *:min-w-0 @max-[27rem]/settings:grid-cols-1 @max-[27rem]/settings:gap-2";
 
-/** A button's height and words, the main button's height. */
-export const ACTION_SIZE = "min-h-control justify-center whitespace-nowrap";
-
 /** A row's button: the grey button, sized to its words. */
-export const ACTION = `${GREY_SM} ${ACTION_SIZE} ${PLACE}`;
+export const ACTION = `${GREY} whitespace-nowrap ${PLACE}`;
 
 /** A row that only opens another page: a plain link, above its line of detail, so it needs no
  *  place in a row (review PR72-R3). */

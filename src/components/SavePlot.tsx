@@ -30,6 +30,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { MoveLink } from "./MoveLink";
 import { useSignInAction } from "./useSignInAction";
+import { Busy } from "./Waiting";
 import { GlyphButton, SaveIcon } from "./icons";
 import { ERROR, FIELD, FILLED, GREY, LABEL, LINK, OUTLINE_ICON } from "./ui";
 import { send } from "@/lib/send";
@@ -138,7 +139,7 @@ export function SavePlot({ place, name, onSaved, host }: {
           {error && <p role="alert" className={ERROR}>{error}</p>}
           <div className="flex justify-end gap-2">
             <button type="button" disabled={busy} className={GREY} onClick={() => dialog.current?.close()}>{CANCEL}</button>
-            <button type="submit" disabled={busy || !draft.trim()} className={FILLED}>{busy ? SAVING : SAVE}</button>
+            <button type="submit" disabled={busy || !draft.trim()} className={FILLED}><Busy since={busy} idle={SAVE} busy={SAVING} /></button>
           </div>
         </form>
       </dialog>

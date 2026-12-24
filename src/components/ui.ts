@@ -3,7 +3,7 @@
  *
  *   Every button, field, chip and choice in the app takes its look from here, so two of the same
  *   thing can never drift apart and a page cannot grow a second loud button by accident. A
- *   button's look says how much it matters; where it sits says its size.
+ *   button's look says how much it matters; every button with words is one height.
  *
  * SUMMARY
  *
@@ -12,10 +12,12 @@
  *     2026-12-24). The landing page alone uses it, and alone may show two.
  *   - OUTLINE: a real second choice, such as save or print, with a thin gradient edge.
  *   - GREY: a boxed choice that must be findable but is not the page's main action.
+ *   - OUTLINE_DELETE: the last step of a delete, red words and a red edge. PILL: the chat's small
+ *     tinted buttons.
  *   - BARE: words that underline on hover, for clear, back and the like. GLYPH: a 32-pixel square
  *     around an icon, always named.
  *   - MAP_GLYPH, MAP_ROUND and MAP_ROUND_MAIN: the buttons floating on the map.
- *   - FIELD and LABEL for typing, FIELD_AREA for a pasted file, FIELD_QUIET for a dropdown read as
+ *   - FIELD and LABEL for typing, FIELD_SM beside a button in a row, FIELD_AREA for a pasted file, FIELD_QUIET for a dropdown read as
  *     a setting; CHIP for a fact;
  *     SEGMENTED for a choice of a few, built on radio buttons so the arrow keys work with no code.
  *   - LINK: words that go somewhere, in the accent (plan 6, P6D-14); LINK_DELETE, in the error
@@ -34,8 +36,10 @@
  *   dialog's Cancel off a small screen. Each string has its hover, its press to 98%, its disabled
  *   look and the hand cursor. Adapted from Odyss's src/components/ui.ts (read on GitHub,
  *   2026-11-16): the tiers and the reasons are Odyss's, the tokens are this app's.
- *   *_SM
- *     The same tier at the 32-pixel height, for a toolbar or a row inside a card.
+ *   h-button
+ *     Every button with words, and OUTLINE_ICON, is 32 pixels tall with a mouse, 36 on a phone or
+ *     under a finger (owner, 2026-12-24). The value is `--spacing-button` in globals.css.
+ *     FILLED_LG alone is taller.
  *   CHOSEN
  *     The one look of a chosen thing: a chosen way, theme, drawing tool or the current page takes
  *     the next layer up and a medium weight, never the accent, so colour stays off the furniture
@@ -67,25 +71,33 @@ const PRESS = "cursor-pointer transition active:scale-98 off:cursor-default off:
 
 const FILLED_UNSIZED =
   `inline-flex items-center justify-center gap-2 rounded-control border-t border-on-gradient/15 bg-gradient-main font-semibold text-on-gradient shadow-card hover:brightness-105 off:border-transparent off:bg-none off:bg-raised off:text-faint off:shadow-none off:brightness-100 ${PRESS}`;
-export const FILLED = `${FILLED_UNSIZED} h-control px-4 text-13`;
+export const FILLED = `${FILLED_UNSIZED} h-button px-4 text-13`;
 /** The landing page's two equal buttons: FILLED a step taller. The page sets the width. */
 export const FILLED_LG = `${FILLED_UNSIZED} min-h-12 px-6 text-15`;
 
 const OUTLINE_UNSIZED =
-  `inline-flex h-control items-center justify-center gap-2 rounded-control border border-transparent edge-gradient text-13 font-medium text-ink hover:[--wash:var(--color-hover)] off:border-line off:bg-none off:text-faint off:hover:[--wash:transparent] ${PRESS}`;
+  `inline-flex h-button items-center justify-center gap-2 rounded-control border border-transparent edge-gradient text-13 font-medium text-ink hover:[--wash:var(--color-hover)] off:border-line off:bg-none off:text-faint off:hover:[--wash:transparent] ${PRESS}`;
 export const OUTLINE = `${OUTLINE_UNSIZED} px-4`;
 
 export const GREY =
-  `inline-flex h-control items-center justify-center gap-2 rounded-control border border-outline px-3 text-13 font-medium text-body hover:bg-hover hover:text-ink off:border-line off:bg-raised off:text-faint ${PRESS}`;
-export const GREY_SM =
-  `inline-flex h-control-sm items-center justify-center gap-2 rounded-control border border-outline px-3 text-13 font-medium text-body hover:bg-hover hover:text-ink off:border-line off:bg-raised off:text-faint ${PRESS}`;
+  `inline-flex h-button items-center justify-center gap-2 rounded-control border border-outline px-3 text-13 font-medium text-body hover:bg-hover hover:text-ink off:border-line off:bg-raised off:text-faint ${PRESS}`;
+
+/** The button that really deletes, in the "are you sure?" dialog: the error colour on its words and
+ *  edge, no fill, so it never reads as Cancel (owner, 2026-12-24). */
+export const OUTLINE_DELETE =
+  `inline-flex h-button items-center justify-center gap-2 rounded-control border border-error px-4 text-13 font-semibold text-error hover:bg-hover off:border-line off:bg-raised off:text-faint ${PRESS}`;
+
+/** The plot chat's small buttons, its suggested questions and Explain: a round accent tint with no
+ *  edge (owner, 2026-12-24). The chat adds its touch size. */
+export const PILL =
+  `inline-flex min-h-control-xs items-center justify-center rounded-full bg-accent-soft px-3 py-1 text-12 font-medium text-ink hover:brightness-95 off:bg-raised off:text-faint off:brightness-100 ${PRESS}`;
 
 export const BARE =
-  "inline-flex h-control-sm cursor-pointer items-center gap-2 px-1 text-13 font-medium text-body hover:text-ink hover:underline off:cursor-default off:text-faint off:no-underline";
+  "inline-flex h-button cursor-pointer items-center gap-2 px-1 text-13 font-medium text-body hover:text-ink hover:underline off:cursor-default off:text-faint off:no-underline";
 
 /* The second button as a square holding only its glyph, named by its tooltip (owner, 2026-11-23,
  * plan 12: Print and Save are icons, in the second button's look). */
-export const OUTLINE_ICON = `${OUTLINE_UNSIZED} w-control shrink-0 px-0`;
+export const OUTLINE_ICON = `${OUTLINE_UNSIZED} w-button shrink-0 px-0`;
 
 export const GLYPH =
   `group relative grid size-8 shrink-0 max-md:size-9 place-items-center rounded-control text-body hover:bg-hover hover:text-ink off:text-faint ${PRESS}`;
@@ -108,6 +120,8 @@ export const LABEL = "flex flex-col gap-1.5 text-12 font-medium text-muted";
 const FIELD_UNSIZED =
   "w-full rounded-control border border-outline bg-transparent text-13 font-normal text-ink transition-colors placeholder:text-faint hover:border-muted focus:border-accent disabled:border-line disabled:bg-raised disabled:text-faint";
 export const FIELD = `${FIELD_UNSIZED} min-h-control px-3 py-1.5`;
+/** A field that shares a row with a button, at the button's height, so the row lines up. */
+export const FIELD_SM = `${FIELD_UNSIZED} min-h-button px-3 py-1`;
 /** A box for pasting a whole file: taller, with more room round the text (the file check). */
 export const FIELD_AREA = `${FIELD_UNSIZED} min-h-36 max-[35rem]:min-h-32 p-4`;
 
@@ -193,7 +207,7 @@ export const FOLD = `fold rounded-panel bg-(--tile) [--fill:var(--tile)] ${CARD_
 const FOLD_SUMMARY_UNSIZED = "flex cursor-pointer items-center rounded-panel px-4 text-15 font-semibold text-ink hover:bg-hover";
 export const FOLD_SUMMARY = `${FOLD_SUMMARY_UNSIZED} min-h-11 gap-2`;
 /** A fold's title row a step taller, for a title with an icon before it (the file check's file). */
-export const FOLD_SUMMARY_LG = `${FOLD_SUMMARY_UNSIZED} min-h-15 gap-3 py-3`;
+export const FOLD_SUMMARY_LG = `${FOLD_SUMMARY_UNSIZED} min-h-[calc(var(--spacing-button)+1.5rem)] gap-3 py-3`;
 export const FOLD_BODY = "flex flex-col gap-2 px-4 pb-4";
 
 /** A facts row: an icon, a label and a value, three columns that line up row under row. Put on a

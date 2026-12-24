@@ -151,6 +151,9 @@
   /* Control heights, by place: a page's main action, in a card or toolbar, inline. */
   --spacing-control: var(--control-primary);
   --spacing-control-sm: var(--control-standard);
+  /* Every button with words: one height, a step up on a phone or under a finger, below (owner,
+   * 2026-12-24; ui.ts `h-button`). */
+  --spacing-button: var(--control-standard);
   --spacing-control-xs: var(--control-dense);
 
   /* A corner is a quarter of the control's height. */
@@ -549,6 +552,13 @@ details.fold[open] > summary [data-chevron] {
     --spacing-control: 40px;
     --spacing-control-sm: 36px;
     --spacing-control-xs: 32px;
+  }
+}
+
+/* Under a finger as on a phone, a button is 36 tall (owner, 2026-11-22, plan 10 task 13). */
+@media (width < 768px), (pointer: coarse) {
+  :root {
+    --spacing-button: var(--control-primary);
   }
 }
 

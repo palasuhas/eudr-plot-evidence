@@ -164,7 +164,7 @@ const methodCounts = {
 const unusedTokens = COLORS.filter((c) => !files.some((f) => f.text.split("\n").some((l) => new RegExp(`(--color-|[a-z]-)${c}\\b`).test(l) && !new RegExp(`--color-${c}:`).test(l))));
 
 const handMade = controls.filter((c) => c.how === "hand-made" && c.cls);
-const DRAWN = ["FILLED", "OUTLINE", "OUTLINE_ICON", "GREY", "GREY_SM", "BARE", "GLYPH", "MAP_GLYPH", "MAP_ROUND", "MAP_ROUND_MAIN", "LINK", "LINK_DELETE", "CHIP", "FIELD", "FIELD_AREA", "FIELD_QUIET", "SEGMENTED"];
+const DRAWN = ["FILLED", "OUTLINE", "OUTLINE_ICON", "GREY", "OUTLINE_DELETE", "PILL", "BARE", "GLYPH", "MAP_GLYPH", "MAP_ROUND", "MAP_ROUND_MAIN", "LINK", "LINK_DELETE", "CHIP", "FIELD", "FIELD_AREA", "FIELD_QUIET", "SEGMENTED"];
 const looks = new Map();
 for (const c of handMade) { const k = c.cls; looks.set(k, [...(looks.get(k) ?? []), c]); }
 

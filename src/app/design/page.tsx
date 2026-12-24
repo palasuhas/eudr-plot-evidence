@@ -35,8 +35,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  BARE, CARD_EDGE, CHIP, CHOSEN, ERROR, FACT_LABEL, FACTS, FIELD, FIELD_AREA, FIELD_QUIET, FILLED, FILLED_LG, FOLD, FOLD_BODY, FOLD_SUMMARY,
-  FOLD_SUMMARY_LG, FRAME, FRAME_TALL, GLYPH, GREY, GREY_SM, LABEL, LINK, LINK_DELETE, MAP_GLYPH, MAP_ROUND, MAP_ROUND_MAIN, OUTLINE, OUTLINE_ICON, PANE, READING, RING, SEGMENTED,
+  BARE, CARD_EDGE, CHIP, CHOSEN, ERROR, FACT_LABEL, FACTS, FIELD, FIELD_AREA, FIELD_QUIET, FIELD_SM, FILLED, FILLED_LG, FOLD, FOLD_BODY, FOLD_SUMMARY,
+  FOLD_SUMMARY_LG, FRAME, FRAME_TALL, GLYPH, GREY, LABEL, LINK, LINK_DELETE, MAP_GLYPH, MAP_ROUND, MAP_ROUND_MAIN, OUTLINE, OUTLINE_DELETE, OUTLINE_ICON, PANE, PILL, READING, RING, SEGMENTED,
   SEGMENTED_OPTION, STATUS, STEP, STEPS, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES,
   TOGGLE_HALF, TOGGLE_OFF, TOGGLE_ON,
 } from "@/components/ui";
@@ -169,7 +169,7 @@ export default function DesignReference() {
         ))}
       </Section>
 
-      <Section id="looks" note="From ui.ts. A button's look says how much it matters; where it sits says its size.">
+      <Section id="looks" note="From ui.ts. A button's look says how much it matters; every button with words is one height.">
         <Row name="FILLED" use="The one loud button on a page. At most one per page.">
           <span className="flex flex-wrap gap-2">
             <button type="button" className={FILLED}>Look up</button>
@@ -188,10 +188,21 @@ export default function DesignReference() {
             <button type="button" className={OUTLINE} disabled>Save plot</button>
           </span>
         </Row>
-        <Row name="GREY · GREY_SM" use="A boxed choice that must be findable but is not the page's main action. The small one in a toolbar or a row.">
+        <Row name="GREY" use="A boxed choice that must be findable but is not the page's main action.">
           <span className="flex flex-wrap items-center gap-2">
             <button type="button" className={GREY}>Upload a file</button>
-            <button type="button" className={GREY_SM}>Upload a file</button>
+          </span>
+        </Row>
+        <Row name="OUTLINE_DELETE" use="The button that really deletes, in the are-you-sure dialog, after Cancel.">
+          <span className="flex flex-wrap gap-2">
+            <button type="button" className={GREY}>Cancel</button>
+            <button type="button" className={OUTLINE_DELETE}>Delete this plot</button>
+          </span>
+        </Row>
+        <Row name="PILL" use="The plot chat's small buttons: a suggested question, and Explain.">
+          <span className="flex flex-wrap gap-2">
+            <button type="button" className={PILL}>What do the maps show?</button>
+            <button type="button" className={PILL} disabled>Explain</button>
           </span>
         </Row>
         <Row name="BARE" use="Words that underline on hover: clear, back and the like.">
@@ -210,16 +221,20 @@ export default function DesignReference() {
         </Row>
         <Row name="CHOSEN" use="The one look of a chosen thing: the next layer up and a medium weight, never the accent.">
           <span className="flex flex-wrap gap-2">
-            <button type="button" aria-pressed="true" className={`${GREY_SM} ${CHOSEN}`}>Chosen</button>
-            <button type="button" aria-pressed="false" className={`${GREY_SM} ${CHOSEN}`}>Not chosen</button>
+            <button type="button" aria-pressed="true" className={`${GREY} ${CHOSEN}`}>Chosen</button>
+            <button type="button" aria-pressed="false" className={`${GREY} ${CHOSEN}`}>Not chosen</button>
           </span>
         </Row>
-        <Row name="LABEL · FIELD · FIELD_AREA" use="Typing: a field under its label. The area takes a whole pasted file.">
+        <Row name="LABEL · FIELD · FIELD_SM · FIELD_AREA" use="Typing: a field under its label. The small one shares a row with a button. The area takes a whole pasted file.">
           <span className="flex w-full flex-col gap-3">
             <label className={`${LABEL} w-full max-w-80`}>
               Plot name
               <input className={FIELD} placeholder="North field" />
             </label>
+            <span className="flex gap-2">
+              <input className={`${FIELD_SM} max-w-60`} aria-label="Country" placeholder="Country name or code" />
+              <button type="button" className={GREY}>Clear</button>
+            </span>
             <textarea className={`${FIELD_AREA} font-mono`} aria-label="GeoJSON or CSV" placeholder='{"type": "FeatureCollection"}' />
           </span>
         </Row>
