@@ -102,7 +102,7 @@ export function linesToSend(text: string): string {
 export const RADIUS_STEP = 10
 
 /** The radius one step up or down from what is typed, on the step's grid, from 0 to the
- *  largest the server takes. Text that is not a number above zero counts as nothing typed. */
+ *  largest the server takes. Text that is not a number above zero counts as 0, the exact point. */
 export function steppedRadius(typed: string, direction: 1 | -1): string {
   const now = Number(typed.trim())
   const from = typed.trim() && Number.isFinite(now) && now > 0 ? now : 0
@@ -139,7 +139,7 @@ export const OFF_THE_MAP =
   'A coordinate lies outside the map: latitude runs from -90 to 90 and longitude from -180 to 180.'
 export const SAME_AXIS = 'Two values on one line are both a latitude, or both a longitude.'
 export const RADIUS_ONE_ONLY = 'A radius goes with one coordinate. Remove the radius to look up these corners as a plot.'
-export const BAD_RADIUS = 'The radius must be a number of metres above zero, such as 300.'
+export const BAD_RADIUS = 'The radius must be 0 or more metres, such as 300.'
 /** What an empty radius box means: 0 metres, the exact point. */
 export const DEFAULT_RADIUS = 0
 /* The radius as typed, with 0 read as an empty box. */

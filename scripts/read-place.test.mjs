@@ -56,7 +56,7 @@ test('one pair with a radius is a circle; a bad radius is refused', () => {
   assert.deepEqual(read('-9.9, -63.0', '300').place, { latitude: -9.9, longitude: -63, radiusMetres: 300 })
   assert.equal(refused('-9.9, -63.0', '-5'), BAD_RADIUS)
   assert.equal(refused('-9.9, -63.0', 'wide'), BAD_RADIUS)
-  /* Too large says so, with the largest radius, not "above zero" (review of PR #50, L1). */
+  /* Too large says so, with the largest radius, not that it must be 0 or more (review of PR #50, L1). */
   assert.equal(read('-9.9, -63.0', String(MAX_RADIUS_METRES)).place.radiusMetres, MAX_RADIUS_METRES)
   assert.equal(refused('-9.9, -63.0', String(MAX_RADIUS_METRES + 1)), RADIUS_TOO_LARGE)
   /* The same rule holds for pairs the AI pointed at. */
