@@ -23,6 +23,7 @@ way and nobody re-argues it from taste.
 - Every icon is Lucide's, in one line weight; a button with words takes one only when its action has an obvious picture, and one picture keeps one meaning.
 - One scale for the app's look: eight text sizes, five corners, twelve gaps, four weights, palette colours only and two shadows, styled with classes and shared looks (plan 14).
 - The landing page wears the app's look: a map in the app's rounded frame, with the headline and the legend on two floating cards. It has no typeface, button or corner of its own.
+- The landing page answers eight questions on one card, one answer open at a time.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
 belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
@@ -85,6 +86,27 @@ loses its line "Each source answers a different question about the same plot", a
 two link columns; every page they led to is still linked from the page. "Back to top" goes too (the footer's logo
 still leads there), the steps lose their visible 1, 2 and 3, and "How it works" takes the app's
 24-pixel section title in place of the larger display size.
+
+---
+
+## The landing page answers questions
+
+**Decision.** From the owner's request (2026-12-24): a "Frequently asked questions" section follows
+"How it works", and the menu links to it as "FAQ". It is one card: eight questions on the left and
+the chosen answer on the right, or under its question on a narrow window. One answer is always open.
+The owner chose it from three previews, after rejecting eight stacked folds. The chosen question
+takes the logo's wash, as a chosen thing does elsewhere. The words are plain and short, in
+`src/lib/faq.ts`. An answer about the EU's rules links to the EU page it rests on.
+
+**Why.** A visitor had to leave the page to learn when the rules start, what a result means, or
+whether a plot is kept. The owner asked for language anyone can understand, with no filler. The
+stacked folds were eight identical boxes beside an empty column; one card fills the page's width and
+stays short.
+
+**What it cost.** A short answer leaves room under it on a desktop. Without JavaScript only the first
+answer shows. The starting dates are typed in, and nothing follows a change on the EU's page,
+which was last read on 2026-12-24. Whether the EU's 2020 forest map is legally binding is left out,
+because the pages that say so could not be opened that day.
 
 ---
 
