@@ -30,7 +30,8 @@
  *     the middle.
  *   way
  *     The way of giving a plot the stop needs shown. The tour presses it on the start page only:
- *     beside a result, choosing another way would put that result away.
+ *     beside a result, choosing another way would put that result away, so there the stop points at
+ *     the way's own button instead (review PR85-R1).
  *
  * → ../components/Tour.tsx, ../components/Rail.tsx
  * → ../../scripts/tour.test.mjs, ../../scripts/tour-browser.mjs
@@ -45,7 +46,9 @@ export const TAKE_TOUR = "Take a tour";
 export type Seen = "skipped" | "done";
 export type Stop = { target: string[]; title: string; body: string; way?: "coordinates" | "file"; side?: "right" };
 
-const FORM = "form[data-intake]";
+const wayButton = (way: "coordinates" | "file" | "draw") => `label:has(> input[name="way"][value="${way}"])`;
+/* The box on the start page; beside a result or a drawing map, the button that opens that way. */
+const box = (way: "coordinates" | "file") => ["main[data-start] form[data-intake]", wayButton(way)];
 const page = (href: string) => [`[data-rail] a[href="${href}"]`, '.app-mobile-nav [popovertarget="drawer"]'];
 
 export const STOPS: Stop[] = [
@@ -56,19 +59,19 @@ export const STOPS: Stop[] = [
     body: "See what public forest maps show on a farm plot since the end of 2020, with every source named. Here is where to start.",
   },
   {
-    target: [FORM],
+    target: box("coordinates"),
     way: "coordinates",
     title: "Paste coordinates",
     body: "One pair looks up a single location. Three or more are read as the corners of a plot.",
   },
   {
-    target: [FORM],
+    target: box("file"),
     way: "file",
     title: "Or use a plot file",
     body: `"${CHOOSE_FILE}" opens one from your computer. No file yet? "${TRY_SAMPLE}" puts one in for you.`,
   },
   {
-    target: ['label:has(> input[name="way"][value="draw"])'],
+    target: [wayButton("draw")],
     way: "coordinates",
     title: "Or draw it",
     body: '"Draw on map" opens a map, where you mark the boundary of the plot yourself.',

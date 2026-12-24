@@ -46,7 +46,8 @@ import { CloseIcon } from "./icons";
 import { BARE, FILLED, GLYPH } from "./ui";
 import { useExit } from "./useExit";
 
-/** How far the light reaches past what it shows. None round a sidebar link, whose neighbours touch it. */
+/** How far the light reaches past what it shows. None round a sidebar link or a
+ *  way's button, whose neighbours touch it. */
 const HALO = 6;
 /** The hole's corner: a panel's, as `--radius-panel` in globals.css. */
 const CORNER = 12;
@@ -130,10 +131,11 @@ function TourCard({ stop, onBack, onNext, onClose }: { stop: number | null; onBa
       const room = { width: window.innerWidth, height: window.innerHeight };
       /* offsetWidth, not the drawn box, which is mid-rise when the card first opens. */
       const size = { width: card.current.offsetWidth, height: card.current.offsetHeight };
-      const lit = find(STOPS[stop])?.getBoundingClientRect();
+      const shown = find(STOPS[stop]);
+      const lit = shown?.getBoundingClientRect();
       setAt({
         ...standAt(lit ?? null, size, room, STOPS[stop].side),
-        shade: shade(room, lit, STOPS[stop].side ? 0 : HALO),
+        shade: shade(room, lit, shown?.matches("a, label") ? 0 : HALO),
         glide,
       });
     };

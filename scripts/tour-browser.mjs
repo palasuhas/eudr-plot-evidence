@@ -10,7 +10,9 @@
  *     window, does not cover a small control it points at, and has the keyboard's focus.
  *   - Closed, it stays closed on the next visit. "Take a tour" opens it, from another page too.
  *   - Escape, Tab and Back work. Leaving mid-tour takes the card off the screen.
- *   - Nothing asks the server for a lookup, and the page logs no error.
+ *   - Beside a result and on the drawing map, the ways' stops light their own buttons, and the
+ *     result or the map stays (review PR85-R1).
+ *   - The tour asks the server for no lookup, and the page logs no error.
  *   - Run after `npm run build`:
  *     node --import ./scripts/bundler-resolve.mjs scripts/tour-browser.mjs. SHOTS=<folder> keeps pictures.
  *
@@ -23,8 +25,9 @@
  */
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { withServer, withChrome, WATCH_ERRORS, CODE_READ } from './shoot.mjs'
 import { STOPS, TAKE_TOUR } from '../src/lib/tour.ts'
+import { fakeAnswers } from './fixtures/plot-answer.mjs'
 
 const SHOTS = process.env.SHOTS
 const CARD = `document.querySelector('[data-tour]')`
@@ -114,6 +117,41 @@ await withServer(async (base) => {
     assert.equal(await page.run(`!!document.querySelector('#drawer:popover-open')`), false)
 
     assert.equal(await page.run(lookups), 0)
+
+    /* Beside a result, whose answer is made up, and then on the drawing map. */
+    await page.resize(1440, 900)
+    await fakeAnswers(page)
+    const way = (value) => `document.querySelector('label:has(> input[name="way"][value="${value}"])')`
+    /* The shade's hole starts at its top edge, a 12-pixel corner in from the left. */
+    const lights = (element) => `(() => {
+      const [, x, y] = document.querySelector('[data-tour-shade]').style.clipPath.match(/Z ?M ?([\\d.]+)[ ,]+([\\d.]+)/)
+      const { left, top } = ${element}.getBoundingClientRect()
+      return Math.abs(x - 12 - left) < 1 && Math.abs(y - top) < 1
+    })()`
+    const walk = async (where, chosen, kept) => {
+      await page.run(`${take}.click()`)
+      for (let stop = 0; stop < STOPS.length; stop++) {
+        await page.wait(at(stop))
+        const shown = ['', 'coordinates', 'file', 'draw'][stop]
+        if (shown) assert.ok(await page.run(lights(way(shown))), `${where}, stop ${stop + 1}: its own button is lit`)
+        assert.equal(await page.run(`document.querySelector('input[name=way]:checked').value`), chosen, `${where}, stop ${stop + 1}: the way is left alone`)
+        assert.ok(await page.run(`!!${kept}`), `${where}, stop ${stop + 1}: what was open stays`)
+        await shot(`${where}-${stop + 1}`)
+        await page.run(`${button(stop === STOPS.length - 1 ? 'Done' : 'Next')}.click()`)
+      }
+      await page.wait(`!${CARD}`)
+    }
+    await page.go(`${base}/lookup`)
+    await page.run(`(() => { const box = document.querySelector('form[data-intake] textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '-9.905, -63.005'); box.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+    await page.wait(CODE_READ)
+    await page.run(`document.querySelector('form[data-intake] [data-look-up]').click()`)
+    await page.wait(`document.querySelector('[data-result-pane]') && !document.querySelector('main[data-start]') && !document.documentElement.dataset.motion`)
+    await walk('result', 'coordinates', `document.querySelector('[data-result-pane]')`)
+    await page.go(`${base}/lookup`)
+    await page.run(`${way('draw')}.click()`)
+    await page.wait(`!document.querySelector('main[data-start]') && !document.documentElement.dataset.motion`)
+    await walk('draw', 'draw', `document.querySelector('[data-plot-map]')`)
+
     /* A page slow to arrive cuts its slide short (../src/lib/transition.ts), which the browser reports. */
     assert.deepEqual((await page.run('window.__errors')).filter((error) => !error.includes('Transition was skipped')), [])
   }, { port: 9417, width: 1440, height: 900, tour: true, limit: 120_000 })
