@@ -137,7 +137,9 @@ const DELETE_AFTERWARDS =
  */
 export function launch(command, args, { folder, ...options } = {}) {
   cleanUpOnExit()
-  const child = spawn(command, args, { ...options, stdio: 'ignore' })
+  /* Outside Windows the program leads a process group of its own, so its children can be ended with
+   * it. On Windows it must not be detached, or it would outlive a run killed outright. */
+  const child = spawn(command, args, { ...options, stdio: 'ignore', detached: process.platform !== 'win32' })
   let helper
   if (folder) {
     helper = spawn(process.execPath, ['-e', DELETE_AFTERWARDS, folder], { detached: true, windowsHide: true, stdio: ['pipe', 'ignore', 'ignore'] })
@@ -151,11 +153,22 @@ export function launch(command, args, { folder, ...options } = {}) {
      * spawned; it reaches no other server and no other Chrome. Judged by whether the process is
      * gone, not by taskkill's answer: that is an error too when a child had just left by itself. */
     if (alive(child)) {
-      let kill
-      if (process.platform === 'win32') kill = spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { encoding: 'utf8', windowsHide: true, timeout: 60_000 })
-      if (alive(child)) child.kill('SIGKILL')
-      for (let i = 0; i < 50 && alive(child); i++) pause(100)
-      if (alive(child)) console.warn(`could not end process ${child.pid} (${command}), it is still running: ${kill?.error?.message ?? kill?.stderr.trim() ?? ''}`)
+      let failed
+      if (process.platform === 'win32') {
+        const kill = spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { encoding: 'utf8', windowsHide: true, timeout: 60_000 })
+        if (alive(child)) child.kill('SIGKILL')
+        for (let i = 0; i < 50 && alive(child); i++) pause(100)
+        if (alive(child)) failed = kill.error?.message ?? kill.stderr.trim()
+      } else {
+        /* The minus sign means the whole group. Not checked with `alive`: here an ended process
+         * still counts as there until node, which is busy in this very function, takes note. */
+        try {
+          process.kill(-child.pid, 'SIGKILL')
+        } catch (error) {
+          failed = error.message
+        }
+      }
+      if (failed !== undefined) console.warn(`could not end process ${child.pid} (${command}), it may still be running: ${failed}`)
     }
     if (!folder) return
     try {
