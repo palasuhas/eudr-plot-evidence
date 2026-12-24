@@ -13,7 +13,8 @@
  *   - The current page is marked as every chosen thing is, a layer up and a medium weight, and
  *     says so to a screen reader. The default palette, Paper and moss, fills it with its green
  *     instead (owner's Mockup B, 2026-11-20; ../app/palettes.css).
- *   - At its foot, "Sign in", or the signed-in account's email address, which opens the account
+ *   - At its foot, "Take a tour", which opens the intro tour on the lookup page, then Settings.
+ *   - Under them, "Sign in", or the signed-in account's email address, which opens the account
  *     page, and "Sign out".
  *   - Below 768 pixels wide it folds into a drawer behind a menu button in a slim top bar, the
  *     browser's own pop-over, closed by Escape, a tap outside or choosing a page.
@@ -56,13 +57,14 @@ import { go } from "@/lib/transition";
 import { MoveLink } from "./MoveLink";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookIcon, BookmarkIcon, ChecklistIcon, ChevronIcon, CloseIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, PersonIcon, PinIcon, SettingsIcon, SignOutIcon } from "./icons";
+import { BookIcon, BookmarkIcon, ChecklistIcon, ChevronIcon, CloseIcon, CompassIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, PersonIcon, PinIcon, SettingsIcon, SignOutIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
 import type { Account } from "./Account";
 import { CHOSEN } from "./ui";
 import { SignOutButton } from "./SignOutButton";
 import { MY_PLOTS } from "@/lib/wording";
 import { signInHref } from "@/lib/sign-in-path";
+import { showStop, TAKE_TOUR, TOUR_PAGE } from "@/lib/tour";
 
 type Page = { href: string; label: string; icon: ReactNode; signedInOnly?: true };
 
@@ -139,6 +141,13 @@ export function Rail({ account }: { account: Account }) {
     </div>
   );
 
+  /* The drawer shuts first, so it does not cover the tour. */
+  const takeTour = () => {
+    close();
+    showStop(0);
+    if (path !== TOUR_PAGE) go(() => router.push(TOUR_PAGE), "backward", TOUR_PAGE);
+  };
+
   const contents = (inDrawer: boolean) => {
     const compact = !inDrawer && collapsed;
     const toggleLabel = compact ? "Expand sidebar" : "Collapse sidebar";
@@ -165,6 +174,12 @@ export function Rail({ account }: { account: Account }) {
           {pageList("Reference", REFERENCE, compact)}
         </div>
         <div className="mx-1 mt-2 flex shrink-0 flex-col gap-0.5 border-t border-line pt-3" data-account>
+          <Tooltip text={compact ? TAKE_TOUR : ""} side="right" className="block">
+            <button type="button" aria-label={TAKE_TOUR} onClick={takeTour} className={`${ROW} w-full cursor-pointer text-left`}>
+              <CompassIcon />
+              {!compact && TAKE_TOUR}
+            </button>
+          </Tooltip>
           <Tooltip text={compact ? "Settings" : ""} side="right" className="block">
             <Link href="/settings" aria-label="Settings" aria-current={current("/settings") ? "page" : undefined} onClick={close} className={ROW}>
               <SettingsIcon />

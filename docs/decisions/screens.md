@@ -17,6 +17,7 @@ way and nobody re-argues it from taste.
 - A legal question in the plot chat gets the EUDR's cut-off and both maps against it, never a verdict; replies are quiet text with numbered map links.
 - Every dropdown has one look in the palette's colours; a phone keeps its own picker.
 - Two choices are two buttons, not a menu: under File upload, Choose file and Try a sample stand side by side.
+- A short intro tour opens by itself once, on the first visit to the lookup, and again only when asked for.
 - Every button with words is one height, 32 pixels, 36 on a phone or under a finger; the button that really deletes has red words and a red edge; the plot chat's small buttons are tinted pills.
 - Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab.
 - The radius box shows its default, 0 for the exact point, with − and + buttons; a refused lookup's red line, the hint for unreadable text and the AI's notice and reading line sit under the box, never in it.
@@ -471,3 +472,16 @@ From 768px the sidebar starts at 208px and folds to a 56px strip. As in Odyss, t
 **Why.** Nothing on the button said that it opened a menu, and a visitor with no file of their own found the sample only by opening it. With just two choices, a menu hid more than it saved. A dropdown with an arrow was drawn beside this and not chosen: it still cost an extra click and still hid the sample.
 
 **What it cost.** The start page's row holds three buttons. They fit one row on a 390-pixel phone and wrap on narrower ones; once the box holds text there are two, so "Look up" has room to grow while it runs. `scripts/plot-file-browser.mjs` checks both.
+
+## The intro tour opens once
+
+**Decision.** On the first visit to the lookup, a tour of eight short stops opens by itself: a welcome, the three ways to give a plot, "Look up", then "Check a plot file", "Country overview" and "Sources and method" (owner, 2026-12-24). It follows Odyss's tour: the page is shaded, the control being described stays lit, and a small card says what it is for. Closed or finished, it does not open again. "Take a tour" in the sidebar opens it at any time. This replaces plan 5's decision to have no first-visit tour.
+
+- **It is a named exception to "nothing happens by itself".** It creates, saves and looks up nothing. The one thing it changes is which way of giving a plot is chosen, on the start page only, so a result on screen is never put away.
+- **"Next" and "Done" are the filled main button** (owner, 2026-12-24). Odyss gives them an edge only, so the card does not outshout the page; here the page behind is shaded, so the card's one action should look like it.
+- **The page still works under the shade.** Pressing something else is never blocked.
+- **It remembers one word in the browser** (`eudr:toured`, "skipped" or "done"). A browser that refuses storage gets no tour by itself, since it could never remember that it was closed.
+
+**Why.** A newcomer met three ways to give a plot with nothing saying where to begin, and a tour that waits to be asked for is easily missed. Plan 10's research found that long tours before use do not raise success, so each stop is a sentence or two and the close button is on every card.
+
+**What it cost.** One surface that opens unasked, and one more row at the sidebar's foot. On a phone the sidebar is shut, so the last three stops all point at the menu button. Every browser check now marks the tour as seen (`scripts/shoot.mjs`), since a fresh browser is a first visit. `scripts/tour-browser.mjs` walks it at desktop and phone width, and `scripts/tour.test.mjs` holds the rest.

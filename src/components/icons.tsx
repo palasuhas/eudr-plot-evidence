@@ -507,3 +507,11 @@ export const SaveIcon = () => (
     <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7" />
   </Glyph>
 );
+
+/** Take the intro tour. Lucide "compass". */
+export const CompassIcon = () => (
+  <Glyph>
+    <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />
+    <circle cx="12" cy="12" r="10" />
+  </Glyph>
+);
