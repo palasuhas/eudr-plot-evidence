@@ -15,7 +15,8 @@
  *   - "Look up a plot" opens the map lookup at /lookup and "Check a plot file" the file check at
  *     /check. They are equal, the same size and the same look (owner, 2026-11-26), because the
  *     introduction promises both checks. The menu names both (owner, 2026-12-15, LP-1).
- *   - The three steps start under the map, drawn as the app's step strip.
+ *   - The three steps start under the map, drawn as the app's step strip. The questions and answers
+ *     follow them (owner, 2026-12-24; ../components/Faq.tsx).
  *   - It stands on its own: the app's sidebar and footer step aside on this page, and its header
  *     and footer take the sidebar's colours.
  *
@@ -47,6 +48,7 @@
  */
 import Image from "next/image";
 
+import { Faq } from "@/components/Faq";
 import { FileCheckIcon, LayersIcon, PinIcon, SaveIcon } from "@/components/icons";
 import { MoveLink } from "@/components/MoveLink";
 import { FILLED_LG, LINK, STEP, STEPS } from "@/components/ui";
@@ -65,11 +67,12 @@ const BAR = "sticky top-0 z-10 border-b border-line bg-rail [@media(max-height:3
  * is 90 wide (plan 14, task 10). */
 const BAR_INNER =
   `${FRAME} flex min-h-[4.5rem] items-center justify-between pr-[6.5rem] max-lg:flex-col max-lg:items-start max-lg:pt-3 max-lg:pr-0`;
-/* On a phone the four links stay on one line and the line scrolls sideways inside itself, so the
+/* On a phone the five links stay on one line and the line scrolls sideways inside itself, so the
  * sticky header keeps one row and the page never scrolls sideways. Its right edge fades, to show
- * there is more. */
+ * there is more, and the row ends with as much empty space, so the last link is clear of the fade
+ * once the line is scrolled to its end. */
 const BAR_NAV =
-  "-mx-3 flex items-center gap-1 max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:overflow-x-auto max-md:px-1 max-md:whitespace-nowrap max-md:[scrollbar-width:none] " +
+  "-mx-3 flex items-center gap-1 max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:overflow-x-auto max-md:pl-1 max-md:pr-16 max-md:whitespace-nowrap max-md:[scrollbar-width:none] " +
   "max-md:[mask-image:linear-gradient(to_right,black_85%,transparent)]";
 const BAR_LINK =
   "inline-flex min-h-control-sm shrink-0 items-center rounded-control px-3 text-13 font-medium text-body transition hover:bg-hover hover:text-ink max-lg:min-h-10";
@@ -108,6 +111,7 @@ export default function LandingPage() {
             <MoveLink href="/check" className={BAR_LINK}>Check a plot file</MoveLink>
             <a href="#how" className={BAR_LINK}>How it works</a>
             <a href="#sources" className={BAR_LINK}>Legend</a>
+            <a href="#faq" className={BAR_LINK}>FAQ</a>
           </nav>
         </div>
       </header>
@@ -154,6 +158,7 @@ export default function LandingPage() {
             ))}
           </ol>
         </section>
+        <Faq />
       </main>
       <footer data-palette-rail className="border-t border-line bg-rail">
         <div className={`${FRAME} flex flex-col gap-4 py-8`}>
