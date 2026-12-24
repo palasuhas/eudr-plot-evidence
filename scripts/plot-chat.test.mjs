@@ -34,7 +34,7 @@ test('plot conversation answers a dated loss question, its follow-ups, and the s
   assert.match(first.lines.join(' '), /0.42 ha .* 2022/)
   assert.match(first.lines.join(' '), /10%/)
   assert.deepEqual(first.sources, ['hansen'])
-  assert.deepEqual(first.notes, ['loss', 'partial'])
+  assert.deepEqual(first.notes, ['loss', 'partial_loss'])
   const next = answerPlotQuestion('And the next year?', answer, first.focus)
   assert.match(next.lines[0], /0.42 ha .*2023/)
   assert.deepEqual(answerPlotQuestion('Which source?', answer, next.focus).sources, ['hansen'])
@@ -58,7 +58,7 @@ test('zero, unavailable, fully uncovered, missing years and partial coverage hav
   assert.ok(!missing.lines.join(' ').includes('0 ha'))
   const coverage = answerPlotQuestion('Is there coverage?', answer)
   assert.ok(coverage.lines.every(line => line.includes('90%')))
-  assert.deepEqual(coverage.notes, ['partial'])
+  assert.deepEqual(coverage.notes, ['partial_forest', 'partial_loss'])
 })
 
 // With one map unavailable, the AI was told a reading was missing but not which, and said loss was
@@ -90,10 +90,55 @@ test('the AI is told only about the map that gave a reading, and nothing when no
   assert.deepEqual(ask(forest, loss, 'Loss in 2030?').notes, [])
   const partly = { value: { ...loss.value, notCovered: .1 } }
   assert.deepEqual(ask(forest, partly, 'Loss in 2030?').notes, [], 'part coverage is no reading for a year the map lacks')
-  assert.deepEqual(ask(forest, partly, 'Loss in 2023?').notes, ['loss', 'partial'])
+  assert.deepEqual(ask(forest, partly, 'Loss in 2023?').notes, ['loss', 'partial_loss'])
   // The same questions with both maps there are explained as before.
   assert.deepEqual(ask(forest, loss).notes, ['baseline', 'loss'])
   assert.deepEqual(ask(forest, loss, 'Was it forest in 2020?').notes, ['baseline'])
+})
+
+// Review CF-1 to CF-3, 2026-12-24: a note claims no more than the reading behind it, and a map's
+// gap is told as that map's own, so a complete Hansen reading is never put in doubt by JRC's gap.
+test('a note covers only the years read and names the map whose coverage is incomplete', () => {
+  const gone = { value: NOT_AVAILABLE, unreachable: true }
+  const forest = notCovered => ({ value: { forest: .73, notForest: .27 - notCovered, notCovered } })
+  const loss = (notCovered, last = 1.36) => ({ value: { years: [{ year: 2021, hectares: 0 }, { year: 2023, hectares: last }], notCovered } })
+  const ask = (question, gfc2020, hansen, previous) => answerPlotQuestion(question, { ...answer, gfc2020, hansen }, previous)
+  const overview = 'What do the maps show?'
+
+  // No loss in the years read says nothing of a year without a reading (CF-1).
+  for (const question of ['Hansen loss in 2020 and 2021?', 'loss from 2021 to 2030']) {
+    const none = ask(question, forest(0), loss(0, 0))
+    assert.deepEqual(none.notes, ['no_loss'], question)
+    assert.match(CHAT_NOTES.no_loss, /only for the years it reported/)
+  }
+  assert.match(ask('Hansen loss in 2020 and 2021?', forest(0), loss(0, 0)).lines.join(' '), /2020: Not available.* 0 ha .*2021/)
+
+  // Each gap follows its own map's reading and names that map only (CF-2).
+  assert.deepEqual(ask(overview, forest(.1), loss(0)).notes, ['baseline', 'partial_forest', 'loss'])
+  assert.deepEqual(ask(overview, forest(0), loss(.1)).notes, ['baseline', 'loss', 'partial_loss'])
+  assert.deepEqual(ask(overview, forest(.1), loss(.1)).notes, ['baseline', 'partial_forest', 'loss', 'partial_loss'])
+  assert.match(CHAT_NOTES.partial_forest, /^The forest map covers only part.*applies to the forest map only/)
+  assert.doesNotMatch(CHAT_NOTES.partial_forest, /Hansen|loss|lost/)
+  assert.match(CHAT_NOTES.partial_loss, /^Hansen covers only part.*applies to Hansen only/)
+  assert.doesNotMatch(CHAT_NOTES.partial_loss, /forest/)
+
+  // Coverage, with one map gone or incomplete.
+  assert.deepEqual(ask('Is there coverage?', gone, loss(0)).notes, ['coverage'])
+  assert.deepEqual(ask('Is there coverage?', gone, loss(.1)).notes, ['partial_loss'])
+  assert.deepEqual(ask('Is there coverage?', forest(.1), gone).notes, ['partial_forest'])
+  assert.deepEqual(ask('Is there coverage?', forest(.1), loss(0)).notes, ['partial_forest', 'coverage'])
+
+  // A period with no reported year has nothing to explain, beside one that has.
+  assert.deepEqual(ask('loss since 2025', forest(0), loss(.1)).notes, [])
+  assert.deepEqual(ask('loss since 2022', forest(0), loss(0)).notes, ['loss'])
+
+  // A follow-up keeps the same notes, and JRC's 2020 reading, shown for a later year, stays explained.
+  const first = ask(overview, gone, loss(0))
+  assert.deepEqual(first.notes, ['loss'])
+  assert.deepEqual(ask('Why?', gone, loss(0), first.focus), first)
+  const later = ask('Was it forest in 2022?', forest(0), loss(0))
+  assert.deepEqual(later.notes, ['baseline'])
+  assert.match(later.lines.join(' '), /2022: Not available.*73%.*2020/)
 })
 
 test('area and unrelated requests stay local', () => {

@@ -56,7 +56,7 @@ const EXPLAIN = { job: 'explain', input: { codes: ['polygon-not-closed', 'area-n
 
 test('plot chat sends only predefined evidence notes and shares account, quota and output checks', async () => {
   const { post, sent } = recorded('The uncovered ground has no recorded reading.')
-  const body = { job: 'plot-chat', input: ['partial', 'loss'], question: 'My plot is called KP04', year: 2023 }
+  const body = { job: 'plot-chat', input: ['loss', 'partial_loss'], question: 'My plot is called KP04', year: 2023 }
   assert.equal((await aiRoute(request(body), { post, count: async () => null })).status, 401)
   assert.equal((await aiRoute(request(body), { post, count: async () => false })).status, 429)
   // 'missing' was a note until 2026-12-24: the AI is told of no map without a reading.
@@ -67,7 +67,7 @@ test('plot chat sends only predefined evidence notes and shares account, quota a
   assert.equal(reply.status, 200)
   assert.equal(reply.body.label, LABEL)
   const messages = JSON.stringify(sent[0].body.messages)
-  assert.match(messages, /Coverage is incomplete/)
+  assert.match(messages, /Hansen covers only part of this plot/)
   assert.match(messages, /mapped tree cover loss on this plot/)
   assert.doesNotMatch(messages, /KP04|2023|My plot/)
   const refused = recorded('It lost 12 hectares.')
@@ -435,7 +435,7 @@ test('every job refuses an answer cut off for length, beside the same answer fin
   const { AI_CUT_OFF, AI_TOO_MANY_COORDINATES } = wording
   const answering = (content, finish_reason) => async () => Response.json({ choices: [{ message: { content }, finish_reason }] })
   for (const [body, answer, cutOff] of [
-    [{ job: 'plot-chat', input: ['partial', 'loss'] }, 'The uncovered ground has no recorded reading.', AI_CUT_OFF],
+    [{ job: 'plot-chat', input: ['loss', 'partial_loss'] }, 'The uncovered ground has no recorded reading.', AI_CUT_OFF],
     [EXPLAIN, PLAIN, AI_CUT_OFF],
     [{ job: 'summary', input: plotCategories(DISAGREE) }, 'The forest map shows no forest on the plot, while the loss map records tree cover lost there.', AI_CUT_OFF],
     [COLUMNS, '{"latitude": "B", "longitude": "A", "area": "C", "name": "D"}', AI_CUT_OFF],
@@ -456,7 +456,7 @@ test('every job refuses an answer stopped by a filter or an error, beside the sa
   const { AI_FAILED } = wording
   const answering = (content, finish_reason) => async () => Response.json({ choices: [{ message: { content }, finish_reason }] })
   for (const [body, answer] of [
-    [{ job: 'plot-chat', input: ['partial', 'loss'] }, 'The uncovered ground has no recorded reading.'],
+    [{ job: 'plot-chat', input: ['loss', 'partial_loss'] }, 'The uncovered ground has no recorded reading.'],
     [EXPLAIN, PLAIN],
     [{ job: 'summary', input: plotCategories(DISAGREE) }, 'The forest map shows no forest on the plot, while the loss map records tree cover lost there.'],
     [COLUMNS, '{"latitude": "B", "longitude": "A", "area": "C", "name": "D"}'],

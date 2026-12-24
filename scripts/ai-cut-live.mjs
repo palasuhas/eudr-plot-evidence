@@ -49,7 +49,7 @@ const MESSY = [
   '-5,4;6,4;3;"Hof ""West"""',
 ].join('\n')
 const INPUTS = {
-  'plot-chat': ['partial', 'loss'],
+  'plot-chat': ['loss', 'partial_loss'],
   explain: { codes: ['polygon-not-closed', 'area-not-number'], fields: ['Area'] },
   summary: { gfc2020: 'forest', hansen: 'loss' },
   columns: { columns: describe(readCsv(MESSY)) },
