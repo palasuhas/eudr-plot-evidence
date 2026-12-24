@@ -196,9 +196,9 @@ test("what the reader hands on is a place the server's door accepts", () => {
 })
 
 // The radius box's − and + buttons and arrow keys (owner, 2026-11-23): ten metres a step, on
-// the step's grid, never to zero or past the largest circle the server takes. Each stepped value is
-// one the reader takes as a circle's radius, beside a refused one.
-test('the radius steps by ten metres, from one step to the largest circle', () => {
+// the step's grid, never below 0, the exact point, or past the largest circle the server takes.
+// Each stepped value is one the reader takes, beside a refused one.
+test('the radius steps by ten metres, from 0 to the largest circle', () => {
   assert.equal(RADIUS_STEP, 10)
   assert.equal(steppedRadius('', 1), '10', 'from nothing, up starts at one step')
   assert.equal(steppedRadius('', -1), '0', 'from nothing, down stays at 0, the exact point')

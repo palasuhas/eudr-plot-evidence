@@ -140,7 +140,6 @@
   .switcher label { padding-inline: .5rem; }
 }
 .workspace [data-look-up]:disabled { background-color: var(--color-overlay); }
-.workspace :global(.area-status)[role="alert"] { padding-inline: 1.5rem; }
 /* The lines under the box: a refusal, the AI's notice, that the AI is reading, or why code could not read the text. */
 .underBox { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding-inline: 1.5rem; }
 /* One line of words and its room above and below, so the line under the boxes never touches the
@@ -368,7 +367,6 @@ main.workspace {
   .workspace { --inset: .75rem; --map-inset: .75rem; }
   .title { font-size: var(--text-24); }
   .workspace :global(.area-strip) [role="toolbar"] { gap: .375rem; }
-  .workspace :global(.area-status)[role="alert"] { padding-inline: .75rem; }
   .underBox { padding-inline: .75rem; }
   .statusSpace { min-height: .5rem; }
   .map > div:not(.drawFoot) { position: absolute; inset: 0; }
