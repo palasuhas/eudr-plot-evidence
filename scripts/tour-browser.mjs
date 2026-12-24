@@ -10,8 +10,8 @@
  *     window, does not cover a small control it points at, and has the keyboard's focus.
  *   - Closed, it stays closed on the next visit. "Take a tour" opens it, from another page too.
  *   - Escape, Tab and Back work. Leaving mid-tour takes the card off the screen.
- *   - Beside a result and on the drawing map, the ways' stops light their own buttons, and the
- *     result or the map stays (review PR85-R1).
+ *   - Beside a result and on the drawing map, the ways' stops light their own buttons, or
+ *     nothing where those are hidden, and the result or the map stays (review PR85-R1).
  *   - The tour asks the server for no lookup, and the page logs no error.
  *   - Run after `npm run build`:
  *     node --import ./scripts/bundler-resolve.mjs scripts/tour-browser.mjs. SHOTS=<folder> keeps pictures.
@@ -34,6 +34,8 @@ const CARD = `document.querySelector('[data-tour]')`
 const OPEN = `${CARD} && ${CARD}.contains(document.activeElement)`
 const button = (words) => `[...${CARD}.querySelectorAll('button')].find((b) => b.textContent === '${words}')`
 const title = `${CARD}?.querySelector('h2').textContent`
+/* The shade's hole has no corner, so no size: nothing is lit. */
+const UNLIT = `/a ?0[ ,]/.test(document.querySelector('[data-tour-shade]').style.clipPath)`
 /* Every glide and rise has ended. */
 const STILL = `[${CARD}, document.querySelector('[data-tour-shade]')].every((e) => e.getAnimations().every((a) => a.playState !== 'running'))`
 const at = (stop) => `${OPEN} && ${title} === ${JSON.stringify(STOPS[stop].title)} && ${STILL}`
@@ -128,12 +130,17 @@ await withServer(async (base) => {
       const { left, top } = ${element}.getBoundingClientRect()
       return Math.abs(x - 12 - left) < 1 && Math.abs(y - top) < 1
     })()`
-    const walk = async (where, chosen, kept) => {
+    const walk = async (where, chosen, kept, hidden = false) => {
       await page.run(`${take}.click()`)
       for (let stop = 0; stop < STOPS.length; stop++) {
         await page.wait(at(stop))
         const shown = ['', 'coordinates', 'file', 'draw'][stop]
-        if (shown) assert.ok(await page.run(lights(way(shown))), `${where}, stop ${stop + 1}: its own button is lit`)
+        /* The way's own button, or nothing where a layout hides it; never another control. */
+        if (shown) {
+          const seen = await page.run(`!!${way(shown)}?.getClientRects().length`)
+          assert.equal(seen, !hidden, `${where}, stop ${stop + 1}: the way's button is ${hidden ? 'hidden' : 'on screen'}`)
+          assert.ok(await page.run(seen ? lights(way(shown)) : UNLIT), `${where}, stop ${stop + 1}: ${seen ? 'its own button' : 'nothing'} is lit`)
+        }
         assert.equal(await page.run(`document.querySelector('input[name=way]:checked').value`), chosen, `${where}, stop ${stop + 1}: the way is left alone`)
         assert.ok(await page.run(`!!${kept}`), `${where}, stop ${stop + 1}: what was open stays`)
         await shot(`${where}-${stop + 1}`)
@@ -142,11 +149,21 @@ await withServer(async (base) => {
       await page.wait(`!${CARD}`)
     }
     await page.go(`${base}/lookup`)
-    await page.run(`(() => { const box = document.querySelector('form[data-intake] textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '-9.905, -63.005'); box.dispatchEvent(new Event('input', { bubbles: true })) })()`)
-    await page.wait(CODE_READ)
+    /* Typed again until the page has read it, since a slow page is not listening yet. */
+    await page.wait(`(() => {
+      if (${CODE_READ}) return true
+      const box = document.querySelector('form[data-intake] textarea')
+      for (const text of ['', '-9.905, -63.005']) {
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, text)
+        box.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+    })()`)
     await page.run(`document.querySelector('form[data-intake] [data-look-up]').click()`)
     await page.wait(`document.querySelector('[data-result-pane]') && !document.querySelector('main[data-start]') && !document.documentElement.dataset.motion`)
     await walk('result', 'coordinates', `document.querySelector('[data-result-pane]')`)
+    /* The same with the switch and the box off screen, as a layout may put them beside a result. */
+    await page.run(`document.querySelectorAll('fieldset:has(input[name=way]), form[data-intake]').forEach((e) => { e.style.display = 'none' })`)
+    await walk('result-hidden', 'coordinates', `document.querySelector('[data-result-pane]')`, true)
     await page.go(`${base}/lookup`)
     await page.run(`${way('draw')}.click()`)
     await page.wait(`!document.querySelector('main[data-start]') && !document.documentElement.dataset.motion`)
