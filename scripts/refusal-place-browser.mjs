@@ -1,13 +1,16 @@
 /**
  * PURPOSE
  *
- *   When a lookup is refused, the red line saying why sits under the lookup box, and the box stays
- *   the size it was. It used to open inside the box and stretch it (owner, 2026-12-24).
+ *   The red line saying why a lookup was refused, the grey line for text code cannot read, and the
+ *   line saying Look up will use the AI all sit under the lookup box, and the box stays the size it
+ *   was. They used to open inside the box and stretch it (owner, 2026-12-24).
  *
  * SUMMARY
  *
  *   - At 1280 and 390 wide: a lookup answered with an error shows its line below the box's bottom
- *     edge, inside the window's width, and the box's height is what it was before.
+ *     edge, inside the window's width, and the box's height is what it was before. The same holds
+ *     for the grey line and the AI's line, beside a coordinate that shows neither.
+ *   - Draw on map shows no line about the box's text; going back to Coordinates shows it again.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -21,6 +24,7 @@ import path from 'node:path'
 import { withServer, withChrome, CODE_READ } from './shoot.mjs'
 
 const SHOTS = process.argv[2]
+const FIND = { unread: ['[data-code-unread]', "Hello, it's Maria"], notice: ['[data-ai-notice]', 'The farm is at -9.9, -63.0'] }
 const REFUSED = "The test's own refusal, long enough to need a second line where the window is narrow."
 const BOX = `document.querySelector('form[data-intake]').getBoundingClientRect()`
 
@@ -30,11 +34,30 @@ await withServer((origin) => withChrome(async (page) => {
   for (const width of [1280, 390]) {
     await page.resize(width, 800)
     await page.go(origin + '/lookup')
-    await page.run(`{ const t = document.querySelector('form[data-intake] textarea')
-      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(t, '-9.9, -63.0')
+    const type = (words) => page.run(`{ const t = document.querySelector('form[data-intake] textarea')
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(t, ${JSON.stringify(words)})
       t.dispatchEvent(new Event('input', { bubbles: true })) }`)
+    await type('-9.9, -63.0')
     await page.wait(CODE_READ)
     const before = await page.run(`${BOX}.height`)
+    assert.equal(await page.run(`!!document.querySelector('[data-under-box]')`), false, 'a coordinate code reads shows no line')
+    for (const [name, [line, words]] of Object.entries(FIND)) {
+      await type(words)
+      await page.wait(`document.querySelector('${line}')`)
+      const at = JSON.parse(await page.run(`JSON.stringify((() => { const p = document.querySelector('${line}').getBoundingClientRect(), box = ${BOX}
+        return { below: p.top >= box.bottom, fits: p.left >= 0 && p.right <= innerWidth, height: box.height } })())`))
+      if (SHOTS) await page.shot(path.join(SHOTS, `${name}-${width}.png`))
+      assert.deepEqual(at, { below: true, fits: true, height: before }, name)
+      console.log(`ok   at ${width}: the ${name} line sits under the box, which keeps its height`)
+    }
+    const way = (value) => page.run(`document.querySelector('input[type=radio][value=${value}]').click()`)
+    await way('draw')
+    await page.wait(`document.querySelector('form[data-intake]').hidden`)
+    assert.equal(await page.run(`!!document.querySelector('[data-under-box]')`), false, 'drawing shows no line about the text')
+    await way('coordinates')
+    await page.wait(`document.querySelector('[data-ai-notice]')`)
+    await type('-9.9, -63.0')
+    await page.wait(CODE_READ)
     await page.run(`document.querySelector('[data-look-up]').click()`)
     await page.wait(`document.querySelector('[data-refusal]')`)
     const seen = JSON.parse(await page.run(`JSON.stringify((() => { const line = document.querySelector('[data-refusal]').getBoundingClientRect(), box = ${BOX}

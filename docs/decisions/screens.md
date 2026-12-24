@@ -19,7 +19,7 @@ way and nobody re-argues it from taste.
 - Two choices are two buttons, not a menu: under File upload, Choose file and Try a sample stand side by side.
 - Every button with words is one height, 32 pixels, 36 on a phone or under a finger; the button that really deletes has red words and a red edge; the plot chat's small buttons are tinted pills.
 - Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab.
-- The radius box shows its default, 0 for the exact point, with − and + buttons; a refused lookup's red line sits under the box, never in it.
+- The radius box shows its default, 0 for the exact point, with − and + buttons; a refused lookup's red line, the hint for unreadable text and the AI's notice sit under the box, never in it.
 - Every icon is Lucide's, in one line weight; a button with words takes one only when its action has an obvious picture, and one picture keeps one meaning.
 - One scale for the app's look: eight text sizes, five corners, twelve gaps, four weights, palette colours only and two shadows, styled with classes and shared looks (plan 14).
 - The landing page wears the app's look: a map in the app's rounded frame, with the headline and the legend on two floating cards. It has no typeface, button or corner of its own.
@@ -191,13 +191,15 @@ pictures for the owner to approve.
 
 - **The radius box reads "Radius in metres (0)",** with − and + buttons that step ten metres. 0 is
   the default and means the exact point, typed or left empty, so no one-point lookup changed.
-- **The red line saying why a lookup was refused sits under the lookup box,** never in it.
+- **The red line saying why a lookup was refused sits under the lookup box,** never in it. So do the
+  grey line for text the app cannot read and the notice that Look up will use the AI, their words
+  unchanged (owner, 2026-12-24, second round). The notice still shows before anything is sent.
 
 **Why.** "(optional)" did not say what an empty box does. The error opened inside the box and
-stretched it, which looked wrong.
+stretched it, which looked wrong. The other two did the same as a person typed.
 
 **What it cost.** A typed 0, refused before, is now read as the exact point.
-`scripts/refusal-place-browser.mjs` holds the error's place.
+`scripts/refusal-place-browser.mjs` holds the three lines' places.
 
 ---
 

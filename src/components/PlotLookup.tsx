@@ -402,7 +402,11 @@ export function PlotLookup() {
     [outlined],
   );
 
+  /* The lines under the box: why a lookup was refused, that Look up will send the text to the AI,
+   * and why code could not read the text. The last two are about the box, so drawing shows neither. */
   const refusedLine = typed ? fileError || error || intake.error : error;
+  const willSend = typed && intake.willAskAi && !intake.error && intake.since === null && !intake.confirmation;
+  const codeUnread = typed && !("place" in code) && text.trim() && !intake.canSubmit && !intake.error && !error ? code.unread : null;
 
   const toolbar = way === "draw" ? (
       <div data-draw-toolbar className={styles.drawStrip}>
@@ -529,10 +533,6 @@ export function PlotLookup() {
         </div>
 
         <div className={styles.reading}>
-          {/* Said before Look up is pressed, so the text never leaves unannounced (review of PR #50, H1). */}
-          {intake.willAskAi && !intake.error && intake.since === null && !intake.confirmation && (
-            <p data-ai-notice role="status" className="text-muted">{AI_WILL_READ}</p>
-          )}
           {intake.since !== null && <p role="status">{AI_READING} <button type="button" className={LINK} onClick={intake.cancel}>{CANCEL}</button></p>}
           {intake.confirmation && "place" in intake.confirmation && (
             <section data-extraction-confirmation aria-live="polite" aria-label={CHECK_COORDINATES} className="flex flex-col gap-3 rounded-control border border-line bg-raised p-4 [&_pre]:max-h-40 [&_pre]:overflow-auto [&_pre]:whitespace-pre-wrap [&_pre]:[font:inherit]">
@@ -547,13 +547,20 @@ export function PlotLookup() {
               </div>
             </section>
           )}
-          {!("place" in code) && text.trim() && !intake.canSubmit && !intake.error && !error && <p role="status" className="text-muted">{code.unread}</p>}
         </div>
 
       </form>
 
-      {/* Under the box, not in it, so a refusal never makes the box taller (owner, 2026-12-24). */}
-      {refusedLine && <p role="alert" data-refusal className={`area-status ${ERROR}`}>{refusedLine}</p>}
+      {/* Under the box, not in it, so no line makes the box taller as a person types or is refused
+        * (owner, 2026-12-24). The AI's line stays beside a refusal, since Look up still sends then. */}
+      {(refusedLine || willSend || codeUnread) && (
+        <div data-under-box className={`area-status text-13 ${styles.underBox}`}>
+          {refusedLine && <p role="alert" data-refusal className={ERROR}>{refusedLine}</p>}
+          {/* Said before Look up is pressed, so the text never leaves unannounced (review of PR #50, H1). */}
+          {willSend && <p data-ai-notice role="status" className="text-muted">{AI_WILL_READ}</p>}
+          {codeUnread && <p data-code-unread role="status" className="text-muted">{codeUnread}</p>}
+        </div>
+      )}
 
       {/* The start page shows no map: it is made when a result or Draw on map first needs it, then
         * kept and only hidden, so where a person panned and zoomed survives a trip to the start

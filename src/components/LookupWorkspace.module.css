@@ -141,6 +141,8 @@
 }
 .workspace [data-look-up]:disabled { background-color: var(--color-overlay); }
 .workspace :global(.area-status)[role="alert"] { padding-inline: 1.5rem; }
+/* The lines under the box: a refusal, the AI's notice, or why code could not read the text. */
+.underBox { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding-inline: 1.5rem; }
 /* One line of words and its room above and below, so the line under the boxes never touches the
  * map, and appearing moves nothing (owner, 2026-11-23: the map is cropped for it). */
 .statusSpace { min-height: calc(1.45rem + 2 * var(--status-pad)); }
@@ -367,6 +369,7 @@ main.workspace {
   .title { font-size: var(--text-24); }
   .workspace :global(.area-strip) [role="toolbar"] { gap: .375rem; }
   .workspace :global(.area-status)[role="alert"] { padding-inline: .75rem; }
+  .underBox { padding-inline: .75rem; }
   .statusSpace { min-height: .5rem; }
   .map > div:not(.drawFoot) { position: absolute; inset: 0; }
   .countryResult { gap: .75rem; }
@@ -492,7 +495,7 @@ main.workspace {
 }
 .workspace .intake :is(textarea, input)::placeholder { color: var(--color-muted); opacity: 1; }
 
-/* What was read from the box, under it: a line, and the AI's offer where code could not read. */
+/* In the box: that the AI is reading, and the coordinates it found for the person to confirm. */
 .reading { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding: .5rem 1.5rem; }
 .reading:empty { padding-block: 0; }
 @media (width < 768px) { .reading { padding-inline: .75rem; } }
@@ -523,9 +526,9 @@ main.workspace[data-start] {
 .workspace[data-start] .head :is(h1, p) { max-width: none; }
 .workspace[data-start] .title { font-size: var(--text-display); }
 .workspace[data-start] .statusSpace { display: none; }
-/* A refusal sits under the card, as wide as it and level with its text, so the card keeps its height
+/* The lines sit under the card, as wide as it and level with its text, so the card keeps its height
  * (owner, 2026-12-24). */
-.workspace[data-start] [data-refusal] {
+.workspace[data-start] .underBox {
   width: min(100% - 2 * var(--inset), 38rem); margin-inline: auto; padding: .75rem 1.25rem 0;
 }
 
