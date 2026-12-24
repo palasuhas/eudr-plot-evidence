@@ -65,9 +65,10 @@ conclusion. The file check lists each fault with the EU page that states it.
 
 ## Evidence on Hand
 
-- `public/brand/field-atlas.jpg`: an aerial illustration of fields with a plot outlined in plum,
-  generated with OpenAI ImageGen (asset record in `public/brand/README.md`). It is an illustration,
-  not satellite imagery, and must be labelled as such wherever shown.
+- `public/brand/forest-edge.jpg`: a photorealistic aerial view of a farm at a forest's edge with a
+  plot outlined in white, generated with Google's Gemini 3.1 Flash Image (asset record in
+  `public/brand/README.md`). It shows no real place and is not satellite imagery, and must be
+  labelled as AI-generated wherever shown.
 - `docs/evaluation.md`: ten known plots checked against the map makers' own layers.
 - `samples/`: sample plot files and a spreadsheet to try the app.
 - No customers, testimonials, press or usage figures exist. None may be invented.
