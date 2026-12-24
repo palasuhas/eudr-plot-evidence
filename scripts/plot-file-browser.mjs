@@ -2,9 +2,10 @@
  * PURPOSE
  *
  *   Checks, in a real browser, the File way's two buttons: "Choose file" opens the file picker at
- *   once, "Try a sample" shows on the start page and not beside a result, the sample goes in exactly as the same file uploaded would, the same file can be picked twice, a
- *   kind of file the app cannot read is refused, and a slow file read that finishes after the
- *   person typed something else never overwrites what they typed. None of it asks the server.
+ *   once, "Try a sample" shows on the start page only while the box is empty, the sample goes in
+ *   exactly as the same file uploaded would, the same file can be picked twice, a kind of file the
+ *   app cannot read is refused, and a slow file read that finishes after the person typed something
+ *   else never overwrites what they typed. None of it asks the server.
  *
  * SUMMARY
  *
@@ -74,6 +75,9 @@ await withServer((origin) => withChrome(async (page) => {
   await page.run(`${SAMPLE}.click()`)
   await page.wait(`${BOX}.includes('demonstration')`)
   assert.deepEqual(JSON.parse(await page.run(BOX)), JSON.parse(sample))
+  /* With text in the box the sample is gone, and the focus is on Choose file, not lost. */
+  assert.equal(await page.run(`!!${SAMPLE}`), false, 'the sample is offered over text')
+  assert.equal(await page.run(`document.activeElement.matches('[data-choose-file]')`), true, 'the focus is lost')
   assert.deepEqual(await page.run('window.__calls'), [])
 
   /* The same file uploaded reads the same, and can be picked twice. */
@@ -102,10 +106,11 @@ await withServer((origin) => withChrome(async (page) => {
   /* Beside a result the sample is gone and Choose file stays. */
   await fakeAnswers(page)
   await page.run(upload('same.geojson', sample))
-  await page.wait(`!document.querySelector('[data-look-up]').disabled`)
+  /* The box still held the last step's text, so wait for the file's own (review PR80-R5). */
+  await page.wait(`${BOX} === ${JSON.stringify(sample)} && !document.querySelector('[data-look-up]').disabled`)
   await page.run(`document.querySelector('[data-look-up]').click()`)
   await page.wait(`!document.querySelector('main[data-start]') && document.querySelector('[data-plot-answer]')`, { timeout: 20_000 })
   assert.equal(await page.run(`!!${SAMPLE}`), false)
   assert.equal(await page.run(`!!document.querySelector('[data-choose-file]').offsetParent`), true)
-  console.log('PASS buttons in sight at three widths, file picker, sample on the start page only, sample/upload equivalence, no requests, repeated file, unsupported file, stale read')
+  console.log('PASS buttons in sight at three widths, file picker, sample only on an empty start page, sample/upload equivalence, no requests, repeated file, unsupported file, stale read')
 }, { port: 9464 }), { port: 3264 })

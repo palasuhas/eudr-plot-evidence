@@ -332,8 +332,8 @@ From 768px the sidebar starts at 208px and folds to a 56px strip. As in Odyss, t
 
 ## The file way shows two buttons, not a menu
 
-**Decision.** On the lookup's File way, "Choose file" opens the computer's file picker at once, and "Try a sample" stands beside it (owner, 2026-12-24). This replaces plan 11's menu, where "Choose file" opened a list of "Upload from computer" and "Try a sample file". The sample is offered on the start page only; beside a result, "Choose file" stands over "Look up".
+**Decision.** On the lookup's File way, "Choose file" opens the computer's file picker at once, and "Try a sample" stands beside it (owner, 2026-12-24). This replaces plan 11's menu, where "Choose file" opened a list of "Upload from computer" and "Try a sample file". The sample is offered on the start page only, while the box is empty, so a stray press never replaces what a person pasted (review PR80-R4); beside a result, "Choose file" stands over "Look up".
 
 **Why.** Nothing on the button said that it opened a menu, and a visitor with no file of their own found the sample only by opening it. With just two choices, a menu hid more than it saved. A dropdown with an arrow was drawn beside this and not chosen: it still cost an extra click and still hid the sample.
 
-**What it cost.** The start page's row holds three buttons. They fit one row on a 390-pixel phone and wrap on narrower ones. `scripts/plot-file-browser.mjs` checks both.
+**What it cost.** The start page's row holds three buttons. They fit one row on a 390-pixel phone and wrap on narrower ones; once the box holds text there are two, so "Look up" has room to grow while it runs. `scripts/plot-file-browser.mjs` checks both.

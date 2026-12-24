@@ -520,7 +520,7 @@ export function PlotLookup() {
               </button>
             </Tooltip>
           )}
-          {way === "file" && <PlotFileButtons takeFile={file => void takeFile(file)} offerSample={start} />}
+          {way === "file" && <PlotFileButtons takeFile={file => void takeFile(file)} offerSample={tryable} />}
           <LookUp since={since ?? intake.since} disabled={!!fileError || !intake.canSubmit || !!intake.confirmation} />
         </div>
 
