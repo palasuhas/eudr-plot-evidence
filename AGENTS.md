@@ -1,15 +1,3 @@
-## Next session: sync first (one-time note, added 2026-11-25)
-
-This repo was changed on GitHub on 2026-11-25. The agent rules moved from `CLAUDE.md` into this
-file (`CLAUDE.md` is now one line that loads it), and the skills, commands and plugins this repo
-uses now live in `.claude/` instead of on the machine. Before any other work:
-
-1. Pull the default branch into the local folder, and rebase any open worktree branch on it, so the
-   local copy matches GitHub.
-2. Pull the owner's private agent kit and run
-   `node <kit folder>/scripts/sync-skills.mjs .` from this repo. Commit what it changes, if anything.
-3. Delete this section and push.
-
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

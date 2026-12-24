@@ -9,5 +9,5 @@ course material.
 - The two PDF handbooks and two PPTX guides have been removed from this repository.
 - Enrolled learners should obtain the brief through Turing College's course platform.
 - They are gone from the whole Git history too: no branch or pull request holds them (checked
-  2026-12-15). The repository remains private pending the
-  [publication cleanup](../public-release-readiness.md).
+  2026-12-15). The checks before publication are in the
+  [readiness audit](../public-release-readiness.md).

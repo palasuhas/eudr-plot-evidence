@@ -10,9 +10,7 @@ and nothing on screen reads as a verdict.
 **Live at https://deforestlens.eu.** Built as the capstone project of Turing College's *Building with AI*
 programme; the course's review is complete ([submission record](docs/submission-maintenance.md)).
 
-**Publication status (2026-11-24).** This repository is private during security and third-party
-content cleanup. It is not cleared for republication. See the
-[readiness audit](docs/public-release-readiness.md) and [security-reporting policy](SECURITY.md).
+**Reuse and security.** To report a security problem, see [`SECURITY.md`](SECURITY.md).
 There is no repository-level open-source licence for the project's original code; third-party
 code and data retain their own terms. The original code is shared as a portfolio to read: all
 rights reserved, and reusing it needs the author's permission.
@@ -220,15 +218,9 @@ developer. This section names the techniques used, each with where it was used.
   the plan's task list, for example plan 4's *The review of pull request 10*.
 - **Reviewed pull requests.** Each plan reaches `main` through a pull request reviewed before the
   owner merges it, the later ones with `sp-review-and-land-a-pr` (diff, security and database
-  reviews in parallel): [#2](https://github.com/palasuhas/eudr-plot-evidence/pull/2),
-  [#3](https://github.com/palasuhas/eudr-plot-evidence/pull/3),
-  [#4](https://github.com/palasuhas/eudr-plot-evidence/pull/4),
-  [#5](https://github.com/palasuhas/eudr-plot-evidence/pull/5),
-  [#6](https://github.com/palasuhas/eudr-plot-evidence/pull/6),
-  [#7](https://github.com/palasuhas/eudr-plot-evidence/pull/7),
-  [#9](https://github.com/palasuhas/eudr-plot-evidence/pull/9) and
-  [#11](https://github.com/palasuhas/eudr-plot-evidence/pull/11), and, into the plan branch,
-  [#10](https://github.com/palasuhas/eudr-plot-evidence/pull/10).
+  reviews in parallel). Pull requests 1 to 66 were deleted from GitHub when the history was cleaned
+  before publication, so links to them in older records no longer open; what each review found is in
+  the plans' task lists.
 - **MCP and the command line.** By the project's rule, a one-off step goes through a command line
   (`gh`, `npx`, `node`), and an MCP tool is for repeated work or work that reacts to the screen.
   Browser checks never use a browser-driving MCP tool: each script starts its own sealed headless

@@ -1,20 +1,21 @@
-# Public repository readiness — updated 15 December 2026
+# Public repository readiness — updated 24 December 2026
 
 **Purpose.** Decide whether this repository can be published without exposing material the owner
 did not intend to share, and record the security fixes that need review before deployment.
 
 **Summary.**
 
-- **Not ready to republish yet; the owner wants it public (2026-12-14).** The owner made `palasuhas/eudr-plot-evidence` private during cleanup.
-  The submission repository `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1` is also private and
-  was not changed or synced.
+- **Turing College said yes in writing on 2026-12-18 (gate 7).** What is left is the owner's: confirm
+  the live site's AI key is not the course's study key and has a spending limit, then make the
+  repository public, then gate 6. The submission repository
+  `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1` stays private and was not changed or synced.
 - The first approved cleanup completed on 2026-11-24 across 70 branches, with a verified fresh clone.
   A second review found the remaining course brief and personal career notes. Their additional
   cleanup replaced GitHub history on 2026-11-26. GitHub Support deleted PRs 1 to 62 and cleared the
-  cache on 2026-11-27; PRs 63 to 66 still point at pre-rewrite commits (follow-up ticket #5146052).
+  cache on 2026-11-27; PRs 63 to 66 were found gone on 2026-12-24 (follow-up ticket #5146052).
 - Shipment storage limits now cover every content write. Map and picture reads have deadlines and
   response-size limits. The development dependency update removes the reported minimatch advisory.
-- The GitHub Support request for PRs 63 to 66 is pending. The local conversation archive
+- The local conversation archive
   was not opened, changed, deleted or pushed by this work.
 
 ## Findings and disposition
@@ -116,7 +117,9 @@ The owner chose and approved the first history rewrite on 2026-11-24; it complet
 3. Wait for GitHub to confirm the Support cleanup. On 2026-11-26 the owner asked Support (ticket
    #5053198) to delete pull requests 1 to 66, which still point at pre-rewrite commits, and clear
    the cache. Support deleted 1 to 62 and cleared the cache on 2026-11-27. Pull requests 63 to 66
-   were missed; follow-up ticket #5146052 (2026-12-14) asks for them. Do not repeat it or publish
+   were missed; follow-up ticket #5146052 (2026-12-14) asked for them. **Done:** on 2026-12-24
+   GitHub answered "not found" for pull requests 63 to 66 and for five sampled pre-rewrite commits.
+   Do not repeat it or publish
    the local archive in any clone, mirror, new repository or history rewrite.
 4. Decide whether to retain admin bypass. Without it, every agent uses a branch and PR, waits for
    tests/type check/lint/build, fixes failures, and merges only after success. Documentation follows
@@ -136,8 +139,15 @@ The owner chose and approved the first history rewrite on 2026-11-24; it complet
    kept private (owner, 2026-11-26). It stays private until that answer is in writing. On
    2026-12-14 the owner said they want the repository public and confirmed that the Turing
    College submission repository is private. On 2026-12-15 the owner accepted the recommendation
-   to get that written answer, and sent the request to Turing College the same day. This gate stays
-   open until the answer arrives.
+   to get that written answer, and sent the request to Turing College the same day. **Answered
+   2026-12-18:** the submission repository stays private and the owner may make this one public, on
+   three conditions: no API keys in the code; the study OpenRouter key is not used in an app that
+   stays running publicly; and a spending limit is set before the link is shared.
+   - *No keys in the code:* met. A pattern scan on 2026-12-24 of every branch and pull request on
+     GitHub (803 commits, 3,732 files' versions) found only dummy local test addresses, and
+     none inside the ZIP, PDF and slide files. Text shown inside pictures was not read.
+   - *Not the study key, and a spending limit:* the owner confirms both in OpenRouter. On 2026-11-17
+     the key had a limit of 33 dollars that does not refill; it has not been read since.
 
 ## References
 
