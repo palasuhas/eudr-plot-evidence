@@ -393,7 +393,7 @@ main.workspace {
 .workspace .clearTool:disabled { color: var(--color-faint); }
 
 /* Under a finger the controls grow in the layout, so their hit areas never overlap: to 36 pixels,
- * the primary button's own height, not the 44 of Apple's guidance, since at 44 the switches' knobs
+ * a button's own height there, not the 44 of Apple's guidance, since at 44 the switches' knobs
  * read as tall boxes round a small glyph (owner, 2026-11-22, plan 10 task 13). 36 is half again
  * WCAG 2.5.8's 24, and the knobs stay square. */
 /* A phone steps a field up to 40 (globals.css); the lookup's, the result sheet's included, keep

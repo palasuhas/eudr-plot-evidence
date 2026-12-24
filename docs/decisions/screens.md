@@ -38,7 +38,7 @@ belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
 - **The button that really deletes** has red words and a red edge, no fill (`OUTLINE_DELETE`). It shows
   only in the "are you sure?" dialog, after Cancel. The button that opens the dialog stays grey.
 - **The plot chat's suggested questions and Explain** are one look, a round accent tint with no edge
-  (`PILL`), the one small exception to the height: 28 with a mouse, 36 under a finger. The tint
+  (`PILL`), the one small exception to the height: 28 with a mouse, 32 in a narrow window, 36 under a finger. The tint
   deepens when pointed at. Send stays the round accent button.
 
 **Why.** The plain box came in two heights, so Edit and Cancel stood shorter than "Confirm and look

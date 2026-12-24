@@ -80,7 +80,7 @@ import { Busy } from "./Waiting";
  * panel is a card of its own, with every card's edge, the lookup box's (owner, 2026-11-23). */
 const CHAT = `flex min-h-0 min-w-0 flex-col overflow-hidden rounded-panel bg-surface text-13 text-ink animate-rise print:hidden ${CARD_EDGE}`;
 const HEADER = "flex flex-none flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-3 py-1";
-/* Under a finger Send takes the lookup's 36-pixel touch size (owner, 2026-11-22, plan 10
+/* Under a finger Send takes the touch size: 36 on the lookup, 40 on a saved plot's phone page (owner, 2026-11-22, plan 10
  * task 13). */
 const TOUCH = "pointer-coarse:min-h-control pointer-coarse:min-w-control";
 /* "Try asking" and its questions as small pills on one line, wrapping where narrow (owner,
