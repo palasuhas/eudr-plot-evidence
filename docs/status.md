@@ -12,7 +12,7 @@ is in [`archive/status.md`](archive/status.md).
   - **All three conditions met 2026-12-24.** No keys found in any branch or pull request on GitHub, ZIP files included. The live site had been using the course's key; the owner replaced it in Vercel with one from their own OpenRouter workspace, and a live summary was counted against it. The owner confirmed that key has a spending limit and that auto top-up is off.
   - **Also done:** pull requests 63 to 66 are gone. [PR #78](https://github.com/palasuhas/eudr-plot-evidence/pull/78) (semver, a medium advisory in the build tools) is merged as `f9068e7`; `npm audit` reports zero.
   - **Security settings read back after the switch (gate 6):** secret scanning, push protection, Dependabot alerts and fixes, and private reporting are on, with no open alerts; both `main` rulesets are active. A signed-out visitor sees the repository, not the submission repository.
-  - **Open, the owner's:** before running the app's AI on the laptop, replace the course's key in `.env.local` too.
+  - **The course's key is for the laptop only** (owner, 2026-12-24): it stays in `.env.local` for development and testing, never in Vercel. That day Turing College's OpenAI models were temporarily unavailable, so GPT-6 Luna answers error 403 on the laptop; Gemma 4, the default, works.
   - **Open, outside the app:** on 2026-12-24 JRC's server redirected its 2020 forest map to a "temporary unavailability" page, so lookups show that map as "Not available". Recheck with `scripts/gfc2020-live.mjs`.
   - **Not verified:** the limit's amount, which the session did not see; Vercel's protection for pull requests from forks; most of the 435 job logs (18 sampled, nothing sensitive); text shown inside pictures.
 - **The lookup's file menu is two buttons, merged** ([PR #80](https://github.com/palasuhas/eudr-plot-evidence/pull/80), squashed into `main` as `b3a57fd` on 2026-12-24 at the owner's word, after GitHub's checks and Vercel's preview passed on the PR head `3573714`). Under File upload, "Choose file" opens the file picker at once and "Try a sample" stands beside it, on the start page only and while the box is empty. Decision in [`decisions/screens.md`](decisions/screens.md#the-file-way-shows-two-buttons-not-a-menu).
@@ -369,9 +369,9 @@ is in [`archive/status.md`](archive/status.md).
   review found a real redirect to other sites after sign-in (PR14-SEC-1), fixed before the merge:
   sign-in now returns only to four listed pages. Sign-up keeps the page too. Recorded in
   [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#pr-14s-own-review-2026-11-19).
-- **This machine:** `.env.local` holds only dev owner strings (`DEV_LOCAL_OWNER_URL`,
-  `DEV_MAIN_OWNER_URL`, `DEV_PREVIEW_OWNER_URL`), so no script has a default database; a run passes
-  one as `OWNER_DATABASE_URL`. The Vercel, Neon and GitHub CLIs are signed in. Commits are signed as
+- **This machine:** the main folder's `.env.local` was missing and was made again on 2026-12-24 with
+  `OPENROUTER_API_KEY` only. Sign-in, saved plots, satellite pictures and every check that uses the
+  database need their keys put back first. The Vercel, Neon and GitHub CLIs are signed in. Commits are signed as
   `palasuhas`. Node.js 26 runs here; GitHub Actions runs 24.
 
 ## Before submission, in order
