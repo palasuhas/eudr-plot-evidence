@@ -34,7 +34,7 @@ export type Entry = { name: string; className: string; use: string };
 
 export const TEXT: Entry[] = [
   { name: "display-lg", className: "text-display-lg font-bold", use: "The landing page's hero title only. Grows with its column, from 36 to 88 pixels." },
-  { name: "display", className: "text-display font-bold", use: "The landing page's section titles and the lookup's title. Grows with the window, from 28 to 40." },
+  { name: "display", className: "text-display font-bold", use: "The lookup's title. Grows with the window, from 28 to 40." },
   { name: "32", className: "text-32 font-bold", use: "A page's title." },
   { name: "24", className: "text-24 font-semibold", use: "A section's title on a page." },
   { name: "17", className: "text-17 font-semibold", use: "A small title: a card's or a step's heading." },
@@ -62,7 +62,7 @@ export const GAPS: (Entry & { px: number })[] = [
   { px: 20, name: "5", className: "gap-5", use: "Between groups inside a card." },
   { px: 24, name: "6", className: "gap-6", use: "A page's side padding; steps side by side." },
   { px: 32, name: "8", className: "gap-8", use: "Between a page's sections." },
-  { px: 40, name: "10", className: "gap-10", use: "Between the landing page's blocks on a phone." },
+  { px: 40, name: "10", className: "gap-10", use: "Between a reading page's sections." },
   { px: 48, name: "12", className: "gap-12", use: "Between the landing page's blocks." },
   { px: 64, name: "16", className: "gap-16", use: "Between the landing page's sections, the widest step." },
 ];
