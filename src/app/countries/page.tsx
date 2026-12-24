@@ -6,7 +6,7 @@ import { countryDirectory, EU_RISK_SOURCE, HANSEN_COUNTRY_SOURCE } from "@/lib/c
 import { NotAvailable } from "@/components/NotAvailable";
 import { Tinted } from "@/components/ResultLabel";
 import { Source } from "@/components/Source";
-import { FIELD, FILLED, GREY, LABEL, LINK } from "@/components/ui";
+import { FIELD_SM, FILLED, GREY, LABEL, LINK } from "@/components/ui";
 import { CAPTION, HEADING, ILLUSTRATION, PAGE } from "@/components/page-looks";
 import { Loading } from "@/components/Loading";
 import { COUNTRY_COLUMNS, READING_COUNTRIES, lossFigure } from "@/lib/wording";
@@ -99,7 +99,7 @@ async function Directory({ searchParams }: Pick<PageProps<"/countries">, "search
         <div className={TOOLS}>
           <form action="/countries" className="flex w-[min(100%,30rem)] min-w-0 flex-wrap items-end gap-2">
             <label className={`${LABEL} min-w-0 flex-1`}>Find a country
-              <input key={query} name="q" type="search" maxLength={100} defaultValue={query} placeholder="Country name or code" className={FIELD} />
+              <input key={query} name="q" type="search" maxLength={100} defaultValue={query} placeholder="Country name or code" className={FIELD_SM} />
             </label>
             <button className={FILLED}>Search</button>
             {query && <MoveLink href="/countries" className={GREY}>Clear</MoveLink>}
