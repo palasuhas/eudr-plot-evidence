@@ -2,23 +2,21 @@
  * PURPOSE
  *
  *   The first page a visitor sees: what Deforest Lens is for, which public maps it reads, and a
- *   clear way into each of its two checks. It is drawn as one sheet of a printed survey map, so a
- *   visitor sees a plot on a map and the maps that describe it before reading a word of method.
+ *   clear way into each of its two checks. It wears the app's own look, so opening a check feels
+ *   like going further in rather than arriving somewhere else.
  *
  * SUMMARY
  *
- *   - The first screen is the map sheet: the field illustration as the map face, the headline and
- *     the two equal buttons in the sheet's title box, and the three named sources as its legend,
- *     beside "Your plot". The owner chose this look on 2026-12-15, for the landing page only; the
- *     app behind it keeps Paper and moss.
+ *   - The first screen is a map: the field illustration in the app's rounded frame, with the
+ *     headline and the two buttons on one floating card and the legend, "Your plot" and the three
+ *     named sources, on another. The owner chose it on 2026-12-24 from three previews, replacing
+ *     the printed map sheet of 2026-12-15, which did not match the app.
  *   - "Look up a plot" opens the map lookup at /lookup and "Check a plot file" the file check at
- *     /check. They are equal, the same size and the same look (owner, 2026-11-26 and 2026-12-15),
- *     because the introduction promises both checks. The menu names both (owner, 2026-12-15, LP-1).
- *   - The three steps start right under the sheet (owner, 2026-12-15, replacing 2026-11-23's rule
- *     that they fit the first screen).
- *   - It stands on its own: the app's sidebar and footer step aside on this page.
- *   - The theme switch in the corner takes the sheet's look here: square, ink-ruled, the chosen
- *     mode in solid ink (owner, 2026-12-15). globals.css finds this page by `data-landing`.
+ *     /check. They are equal, the same size and the same look (owner, 2026-11-26), because the
+ *     introduction promises both checks. The menu names both (owner, 2026-12-15, LP-1).
+ *   - The three steps start under the map, drawn as the app's step strip.
+ *   - It stands on its own: the app's sidebar and footer step aside on this page, and its header
+ *     and footer take the sidebar's colours.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -27,30 +25,29 @@
  *     "/", so this page draws its own header and footer. The owner chose the landing entry on
  *     2026-11-19 (PR #23).
  *
- *   The face
- *     Familjen Grotesk, loaded through next/font for this page only, so no visitor's browser asks
- *     Google and no other page pays for the file.
+ *   data-palette-rail
+ *     Gives the header and footer the sidebar's words, lines and hovers in every palette
+ *     (palettes.css), so a stored pine palette keeps light words on its dark strip.
  *
- *   The sheet
- *     Above 64rem (wide:) the sheet fills the window under the header; the title box and the legend
- *     are cut into its top-left and bottom-right corners. Below that it unfolds into one column:
- *     title box, map face, legend. The picture is scaled up from its left edge so the plot sits
- *     clear of the title box and above the legend on a 1440 by 900 window; on a short laptop
- *     window the boxes still cover part of it. Colour comes only from the legend's swatches: the accent the app
- *     draws a plot's outline with, and the JRC map's own green.
+ *   The map
+ *     Above 64rem (wide:) it fills the window under the header and the two cards float over it.
+ *     Below that it unfolds into one column: title card, map, legend. The picture is scaled up from
+ *     its left edge so the plot sits clear of the title card and above the legend on a 1440 by 900
+ *     window; on a short laptop window the cards still cover part of it. The legend's colours are
+ *     the accent the app draws a plot's outline with, and the JRC map's own green.
  *
  *   Motion
- *     The title box and the legend take the app's one entrance, `animate-rise`. Reduced motion
- *     shows them at rest (globals.css).
+ *     The two cards take the app's one entrance, `animate-rise`. Reduced motion shows them at rest
+ *     (globals.css).
  *
- * → ./globals.css, ./lookup/page.tsx, ./check/page.tsx, ../components/Rail.tsx, ../components/AppFooter.tsx,
- *   ../../.impeccable/surfaces/src-app-page-tsx.md
+ * → ./globals.css, ./palettes.css, ./lookup/page.tsx, ./check/page.tsx, ../components/ui.ts
+ * → ../../docs/decisions/screens.md#the-landing-page-wears-the-apps-look
  */
-import { Familjen_Grotesk } from "next/font/google";
 import Image from "next/image";
 
+import { FileCheckIcon, LayersIcon, PinIcon, SaveIcon } from "@/components/icons";
 import { MoveLink } from "@/components/MoveLink";
-import { INK, LINK } from "@/components/ui";
+import { FILLED_LG, LINK, STEP, STEPS } from "@/components/ui";
 import { SOURCE_EXPLANATIONS, SOURCE_NAMES } from "@/lib/wording";
 
 export const metadata = {
@@ -59,176 +56,147 @@ export const metadata = {
     "See what public forest maps show on a farm plot since the end of 2020, with every source named, and check a plot file against EU file rules.",
 };
 
-const familjen = Familjen_Grotesk({ variable: "--font-landing", subsets: ["latin", "latin-ext"] });
-
-const FRAME = "mx-auto w-[min(91%,90rem)] max-[25rem]:w-[calc(100%-2rem)]";
-const BAR = "sticky top-0 z-10 border-b border-ink bg-canvas text-ink [@media(max-height:30rem)]:static";
-const LOGO = "inline-flex items-center";
+const FRAME = "mx-auto w-[min(91%,90rem)] max-md:w-[calc(100%-2rem)]";
+const BAR = "sticky top-0 z-10 border-b border-line bg-rail [@media(max-height:30rem)]:static";
 /* The header leaves room on the right for the theme switch the root layout pins there: 104
  * pixels, a named exception to the gaps, since under a finger the switch shows all three knobs and
  * is 90 wide (plan 14, task 10). */
 const BAR_INNER =
-  `${FRAME} flex min-h-16 items-center justify-between pr-[6.5rem] max-lg:flex-col max-lg:items-start max-lg:pt-2 max-lg:pr-0 ` +
-  "[&_.brand-signature]:h-8! [&_.brand-signature]:w-[11.5rem]!";
+  `${FRAME} flex min-h-[4.5rem] items-center justify-between pr-[6.5rem] max-lg:flex-col max-lg:items-start max-lg:pt-3 max-lg:pr-0`;
 /* On a phone the four links stay on one line and the line scrolls sideways inside itself, so the
  * sticky header keeps one row and the page never scrolls sideways. Its right edge fades, to show
  * there is more. */
 const BAR_NAV =
-  "flex items-center gap-6 text-15 font-semibold [&_a]:underline-offset-4 [&_a:hover]:underline " +
-  "max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:gap-5 max-md:overflow-x-auto max-md:px-4 max-md:whitespace-nowrap max-md:[scrollbar-width:none] " +
-  "max-md:[&_a]:flex max-md:[&_a]:min-h-10 max-md:[&_a]:shrink-0 max-md:[&_a]:items-center " +
+  "-mx-3 flex items-center gap-1 max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:overflow-x-auto max-md:px-1 max-md:whitespace-nowrap max-md:[scrollbar-width:none] " +
   "max-md:[mask-image:linear-gradient(to_right,black_85%,transparent)]";
+const BAR_LINK =
+  "inline-flex min-h-control-sm shrink-0 items-center rounded-control px-3 text-13 font-medium text-body transition hover:bg-hover hover:text-ink max-lg:min-h-10";
 
-/* The sheet: a thick ink border with a thin one outside it, the way a printed map is framed. On a
- * desktop window it fills the height under the header (4rem) and its margins (2rem above for the
- * grid letters, 1.5rem below), but never shrinks under 30rem; a shorter window scrolls. */
-const SHEET =
-  "relative mt-8 mb-6 border-2 border-ink outline outline-ink outline-offset-4 max-md:mt-6 " +
-  "flex flex-col wide:block wide:h-[max(30rem,calc(100svh-7.5rem))]";
-/* Grid letters along the top and numbers down the left: a map's reference grid, ticks included. */
-const REF_TOP = "pointer-events-none absolute inset-x-0 -top-6 hidden grid-cols-6 text-12 font-medium text-muted wide:grid";
-const REF_LEFT = "pointer-events-none absolute inset-y-0 -left-6 hidden grid-rows-4 text-12 font-medium text-muted wide:grid";
-const REF_CELL_TOP = "flex items-start justify-center border-l border-ink/40 first:border-l-0";
-const REF_CELL_LEFT = "flex items-center justify-center border-t border-ink/40 first:border-t-0";
-const FACE = "relative aspect-[867/532] overflow-hidden border-y-2 border-ink wide:absolute wide:inset-0 wide:aspect-auto wide:border-0";
-const FACE_IMAGE = "object-cover wide:origin-left wide:scale-[1.25]";
-const NOTE = "absolute bottom-2 left-2 bg-canvas px-2 py-0.5 text-12 text-body";
-const TITLE =
-  "@container relative z-1 bg-canvas p-6 max-md:p-4 wide:absolute wide:top-0 wide:left-0 wide:w-[clamp(32rem,40%,38rem)] wide:border-r-2 wide:border-b-2 wide:border-ink wide:p-8 animate-rise";
-const H1 = "text-display-lg font-bold tracking-[-.045em] text-balance";
-const INTRO = "mt-4 mb-6 max-w-[34ch] text-17 leading-[1.45] text-body max-md:text-15 wide:mt-3 wide:mb-5 poster:mt-6 poster:mb-8";
-/* The two buttons are equal: each is --button wide, the room the longer label needs (4.2rem of
- * padding, gap and arrow, and 8.65em of words). landing-fold-browser.mjs fails if the two differ. */
-const ACTIONS =
-  "flex max-w-[calc(2*var(--button)_+_1rem)] flex-wrap gap-3 text-17 max-md:text-15 [--button:calc(4.2rem_+_8.65em)]";
-const ACTION = `inline-flex min-h-[3.3rem] min-w-[min(100%,var(--button))] items-center justify-between gap-4 px-6 ${INK}`;
-const LEGEND =
-  "relative z-1 scroll-mt-20 bg-canvas p-6 max-md:scroll-mt-[6.5rem] max-md:p-4 wide:absolute wide:right-0 wide:bottom-0 wide:w-[24rem] poster:w-[26rem] wide:border-t-2 wide:border-l-2 wide:border-ink wide:px-6 wide:py-5 animate-rise";
-const LEGEND_HEAD = "flex items-baseline justify-between gap-4 border-b border-ink pb-2";
-const KEY = "grid grid-cols-[2rem_1fr] items-start gap-3 py-1.5";
-const HOW = "scroll-mt-20 grid grid-cols-3 border-y-2 border-ink max-md:scroll-mt-[6.5rem] max-md:grid-cols-1";
-const STEP = "min-w-0 p-6 [&+&]:border-l [&+&]:border-ink max-md:px-0 max-md:py-5 max-md:[&+&]:border-l-0 max-md:[&+&]:border-t";
-const STEP_ART = "size-10 flex-none bg-ink [mask:var(--step-art)_center/contain_no-repeat]";
-const FOOTER_COLUMN = "flex flex-col items-start gap-3";
-const FOOTER_NAV = `${FOOTER_COLUMN} max-md:gap-0.5 [&_a]:text-13 [&_a]:text-body [&_a:hover]:text-ink [&_a:hover]:underline max-md:[&_a]:flex max-md:[&_a]:min-h-[2.75rem] max-md:[&_a]:items-center`;
-const FOOTER_TITLE = "mb-0.5 text-12 font-semibold";
+/* On a desktop window the map fills the height under the header (4.5rem and its hairline) and its
+ * margins (1.25rem above and below), but never shrinks under 30rem; a shorter window scrolls. */
+const MAP = "relative my-5 flex flex-col gap-4 wide:block wide:h-[max(30rem,calc(100svh-7.125rem))]";
+/* A card over the map floats, as everything over a map does; in the one-column page it rests. */
+const CARD =
+  "relative z-1 rounded-main bg-surface animate-rise border border-card-edge shadow-(--shadow-card) wide:absolute wide:border-0 wide:shadow-float";
+const TITLE = `${CARD} p-6 wide:top-6 wide:left-6 wide:w-[29.5rem] wide:p-8`;
+const LEGEND = `${CARD} scroll-mt-24 max-lg:scroll-mt-32 p-6 wide:right-6 wide:bottom-6 wide:w-[21rem] wide:p-5`;
+const FACE =
+  "relative aspect-[867/532] overflow-hidden rounded-main border border-card-edge wide:absolute wide:inset-0 wide:aspect-auto";
+/* The two buttons are equal: each takes half the row, or the whole row where they stack.
+ * landing-fold-browser.mjs fails if the two differ. */
+const ACTIONS = "grid grid-cols-[repeat(auto-fit,minmax(min(100%,11.5rem),1fr))] gap-3";
+const STEP_MARK =
+  "mb-1 grid size-9 place-items-center rounded-control bg-linear-to-r from-(--knob-from) to-(--knob-to) text-(--on-knob)";
+const FOOTER_NAV =
+  "flex flex-wrap gap-x-6 gap-y-2 [&_a]:text-13 [&_a]:text-body [&_a:hover]:text-ink [&_a:hover]:underline max-md:gap-y-0 max-md:[&_a]:inline-flex max-md:[&_a]:min-h-[2.75rem] max-md:[&_a]:items-center";
 
 export default function LandingPage() {
   return (
-    <div id="top" data-landing className={`${familjen.variable} min-h-full bg-canvas font-(family-name:--font-landing) text-ink`}>
-      <header className={BAR}>
+    <div id="top" className="min-h-full bg-canvas text-ink">
+      <header data-palette-rail className={BAR}>
         <div className={BAR_INNER}>
-          <a href="#top" aria-label="Deforest Lens home" className={`${LOGO} min-h-[2.75rem]`}>
+          <a href="#top" aria-label="Deforest Lens home" className="inline-flex min-h-[2.75rem] items-center">
             <span className="brand-signature" aria-hidden="true" />
           </a>
           <nav aria-label="Introduction" className={BAR_NAV}>
-            <MoveLink href="/lookup">Look up a plot</MoveLink>
-            <MoveLink href="/check">Check a plot file</MoveLink>
-            <a href="#how">How it works</a>
-            <a href="#sources">Legend</a>
+            <MoveLink href="/lookup" className={BAR_LINK}>Look up a plot</MoveLink>
+            <MoveLink href="/check" className={BAR_LINK}>Check a plot file</MoveLink>
+            <a href="#how" className={BAR_LINK}>How it works</a>
+            <a href="#sources" className={BAR_LINK}>Legend</a>
           </nav>
         </div>
       </header>
       <main id="main" className={FRAME}>
-        <section className={SHEET} aria-labelledby="intro">
-          <div aria-hidden="true" className={REF_TOP}>{"ABCDEF".split("").map((letter) => <span key={letter} className={REF_CELL_TOP}>{letter}</span>)}</div>
-          <div aria-hidden="true" className={REF_LEFT}>{"1234".split("").map((number) => <span key={number} className={REF_CELL_LEFT}>{number}</span>)}</div>
+        <section className={MAP} aria-labelledby="intro">
           <div className={TITLE}>
-            <h1 id="intro" className={H1}>What changed on this plot?</h1>
-            <p className={INTRO}>For companies sending farm plot files under the EU Deforestation Regulation: see what public forest maps show on a plot since the end of 2020, and which EU file rules the file breaks.</p>
+            <div className="@container">
+              <h1 id="intro" className="text-display-lg font-bold text-balance">What changed on this plot?</h1>
+            </div>
+            <p className="mt-4 mb-6 text-15 text-body">For companies sending farm plot files under the EU Deforestation Regulation: see what public forest maps show on a plot since the end of 2020, and which EU file rules the file breaks.</p>
             <div className={ACTIONS}>
-              <MoveLink href="/lookup" className={ACTION}>Look up a plot <span aria-hidden="true">→</span></MoveLink>
-              <MoveLink href="/check" className={ACTION}>Check a plot file <span aria-hidden="true">→</span></MoveLink>
+              <MoveLink href="/lookup" className={FILLED_LG}><PinIcon />Look up a plot</MoveLink>
+              <MoveLink href="/check" className={FILLED_LG}><FileCheckIcon />Check a plot file</MoveLink>
             </div>
           </div>
           <figure className={FACE}>
-            <Image className={FACE_IMAGE} src="/brand/field-atlas.jpg" fill preload
+            <Image className="object-cover wide:origin-left wide:scale-[1.25]" src="/brand/field-atlas.jpg" fill preload
               sizes="(max-width: 1024px) 92vw, 90rem"
               alt="A farm boundary traced in plum among fields, woodland and a winding river." />
-            <figcaption className={NOTE}>Illustration, not to scale</figcaption>
+            <figcaption className="absolute bottom-3 left-3 rounded-tip bg-surface px-2 py-0.5 text-12 text-body">Illustration, not to scale</figcaption>
           </figure>
           <section id="sources" aria-labelledby="sources-title" className={LEGEND}>
-            <div className={LEGEND_HEAD}>
-              <h2 id="sources-title" className="text-17 font-bold">Legend</h2>
+            <div className="mb-2 flex items-baseline justify-between gap-4">
+              <h2 id="sources-title" className="text-15 font-semibold">Legend</h2>
               <MoveLink href="/method" className={`text-13 ${LINK}`}>Sources and method</MoveLink>
             </div>
-            <p className="mt-2 text-13 text-body">Each source answers a different question about the same plot.</p>
-            <ul className="mt-1">
-              <li className={KEY}><Swatch kind="plot" /><div><h3 className="text-15 font-semibold">Your plot</h3><p className="text-13 text-body">Pasted, uploaded or drawn.</p></div></li>
+            <ul className="divide-y divide-line">
+              <Key kind="plot" name="Your plot" text="Pasted, uploaded or drawn." />
               {(["gfc", "hansen", "sentinel"] as const).map((kind) => (
-                <li key={kind} className={KEY}>
-                  <Swatch kind={kind} />
-                  <div><h3 className="text-15 font-semibold">{SOURCE_NAMES[kind]}</h3><p className="text-13 text-body">{SOURCE_EXPLANATIONS[kind]}</p></div>
-                </li>
+                <Key key={kind} kind={kind} name={SOURCE_NAMES[kind]} text={SOURCE_EXPLANATIONS[kind]} />
               ))}
             </ul>
           </section>
         </section>
-        <section id="how" aria-labelledby="how-title" className="mt-12 mb-16 max-md:mt-8 max-md:mb-10">
-          <h2 id="how-title" className="mb-4 text-display font-bold">How it works</h2>
-          <ol className={HOW}>
-            {STEP_LIST.map(({ title, art, text }, index) => (
+        <section id="how" aria-labelledby="how-title" className="mt-12 mb-16 scroll-mt-24 max-lg:scroll-mt-32 max-md:mt-8 max-md:mb-12">
+          <h2 id="how-title" className="mb-4 text-24 font-semibold">How it works</h2>
+          <ol className={STEPS}>
+            {STEP_LIST.map(({ title, icon, text }) => (
               <li key={title} className={STEP}>
-                <div className="flex items-center justify-between gap-4">
-                  <h3 className="text-24 font-bold tracking-[-.03em]"><span className="mr-3 text-muted tabular-nums">{index + 1}</span>{title}</h3>
-                  <span aria-hidden="true" className={`${STEP_ART} ${art}`} />
-                </div>
-                <p className="mt-2 max-w-[34ch] text-15 leading-[1.45] text-body">{text}</p>
+                <span aria-hidden="true" className={STEP_MARK}>{icon}</span>
+                <h3 className="text-15 font-semibold">{title}</h3>
+                <p className="text-13 text-body">{text}</p>
               </li>
             ))}
           </ol>
         </section>
       </main>
-      <footer className="border-t-2 border-ink bg-canvas">
-        <div className={`${FRAME} grid grid-cols-[2fr_1fr_1fr] gap-10 py-12 max-md:grid-cols-2 max-md:gap-6`}>
-          <div className={`${FOOTER_COLUMN} max-md:col-span-full`}>
-            <a href="#top" aria-label="Deforest Lens home" className={`${LOGO} min-h-8`}>
+      <footer data-palette-rail className="border-t border-line bg-rail">
+        <div className={`${FRAME} flex flex-col gap-4 py-8`}>
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+            <a href="#top" aria-label="Deforest Lens home" className="inline-flex min-h-8 items-center">
               <span className="brand-signature" aria-hidden="true" />
             </a>
-            <p className="max-w-[34ch] text-13 leading-[1.65] text-muted">Explore what public forest maps show about a farm plot, with a source for every finding.</p>
-            <small className="text-12 text-muted">Plots are saved only when you choose.</small>
+            <nav aria-label="Learn" className={FOOTER_NAV}>
+              <MoveLink href="/countries">Country overview</MoveLink>
+              <MoveLink href="/method">Sources and method</MoveLink>
+              <MoveLink href="/about">About Deforest Lens</MoveLink>
+              <MoveLink href="/privacy">Privacy</MoveLink>
+            </nav>
           </div>
-          <nav aria-label="Product" className={FOOTER_NAV}>
-            <h2 className={FOOTER_TITLE}>Product</h2>
-            <MoveLink href="/lookup">Look up a plot</MoveLink>
-            <MoveLink href="/check">Check a plot file</MoveLink>
-            <MoveLink href="/countries">Country overview</MoveLink>
-          </nav>
-          <nav aria-label="Learn" className={FOOTER_NAV}>
-            <h2 className={FOOTER_TITLE}>Learn</h2>
-            <a href="#how">How it works</a>
-            <MoveLink href="/method">Sources and method</MoveLink>
-            <MoveLink href="/about">About Deforest Lens</MoveLink>
-            <MoveLink href="/privacy">Privacy</MoveLink>
-          </nav>
-        </div>
-        <div className="border-t border-line text-12 text-muted">
-          <div className={`${FRAME} flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 py-4`}>
-            <p className="leading-[1.6]">© 2026 Deforest Lens · Sources: JRC Global Forest Cover, Hansen Global Forest Change and Copernicus Sentinel-2 · Developed by <a href="https://suhaspala.com" className="text-body underline underline-offset-[.2em]">Suhas Pala</a></p>
-            <a href="#top" className="text-body underline underline-offset-[.2em] max-md:inline-flex max-md:min-h-[2.75rem] max-md:items-center">Back to top ↑</a>
-          </div>
+          <p className="text-12 text-body">Plots are saved only when you choose. © 2026 Deforest Lens · Sources: JRC Global Forest Cover, Hansen Global Forest Change and Copernicus Sentinel-2 · Developed by <a href="https://suhaspala.com" className="underline underline-offset-2">Suhas Pala</a></p>
         </div>
       </footer>
     </div>
   );
 }
 
+type Kind = "plot" | "gfc" | "hansen" | "sentinel";
+
+function Key({ kind, name, text }: { kind: Kind; name: string; text: string }) {
+  return (
+    <li className="grid grid-cols-[2rem_1fr] items-start gap-3 py-2">
+      <Swatch kind={kind} />
+      <div><h3 className="text-13 font-semibold">{name}</h3><p className="text-12 text-muted">{text}</p></div>
+    </li>
+  );
+}
+
 /* A legend key. The plot is the accent outline the app's map draws it with, and the JRC forest map
- * its own green. Tree-cover loss is an ink hatch and satellite pictures a dashed frame, drawn for
- * this legend only: the result red is kept for labels a written rule sets. */
-function Swatch({ kind }: { kind: "plot" | "gfc" | "hansen" | "sentinel" }) {
+ * its own green. Tree-cover loss is a hatch and satellite pictures a dashed frame, drawn for this
+ * legend only: the result red is kept for labels a written rule sets. */
+function Swatch({ kind }: { kind: Kind }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 32 20" className="mt-0.5 h-5 w-8 overflow-visible">
-      {kind === "plot" && <path d="M3 17 7 6 17 4 29 7 27 16Z" fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinejoin="round" />}
+      {kind === "plot" && <path d="M3 17 7 6 17 4 29 7 27 16Z" fill="var(--color-accent-soft)" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinejoin="round" />}
       {kind === "gfc" && <rect x="6" y="0" width="20" height="20" fill="var(--map-jrc-forest)" />}
-      {kind === "hansen" && <g stroke="var(--color-ink)" strokeWidth="1.5"><rect x="1" y="1" width="30" height="18" fill="none" /><path d="M1 13 7 19M1 7 13 19M1 1 19 19M7 1 25 19M13 1 31 19M19 1 31 13M25 1 31 7" /></g>}
-      {kind === "sentinel" && <rect x="1" y="1" width="30" height="18" fill="none" stroke="var(--color-ink)" strokeWidth="1.5" strokeDasharray="4 3" />}
+      {kind === "hansen" && <path d="M1 1H31V19H1ZM1 13 7 19M1 7 13 19M1 1 19 19M7 1 25 19M13 1 31 19M19 1 31 13M25 1 31 7" fill="none" stroke="var(--color-muted)" strokeWidth="1.5" />}
+      {kind === "sentinel" && <rect x="1" y="1" width="30" height="18" rx="3" fill="none" stroke="var(--color-muted)" strokeWidth="1.5" strokeDasharray="4 3" />}
     </svg>
   );
 }
 
 const STEP_LIST = [
-  { title: "Choose a place", art: "[--step-art:url(/brand/step-place.svg)]", text: "Paste coordinates, upload a plot file or draw on the map." },
-  { title: "Read the evidence", art: "[--step-art:url(/brand/step-evidence.svg)]", text: "Compare forest cover in 2020 with later tree-cover loss." },
-  { title: "Keep a record", art: "[--step-art:url(/brand/step-record.svg)]", text: "Print an evidence sheet or sign in to save a plot." },
+  { title: "Choose a place", icon: <PinIcon />, text: "Paste coordinates, upload a plot file or draw on the map." },
+  { title: "Read the evidence", icon: <LayersIcon />, text: "Compare forest cover in 2020 with later tree-cover loss." },
+  { title: "Keep a record", icon: <SaveIcon />, text: "Print an evidence sheet or sign in to save a plot." },
 ];

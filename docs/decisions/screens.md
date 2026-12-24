@@ -18,14 +18,43 @@ way and nobody re-argues it from taste.
 - Every dropdown has one look in the palette's colours; a phone keeps its own picker.
 - Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab, and the radius box steps.
 - One scale for the app's look: eight text sizes, five corners, twelve gaps, four weights, palette colours only and two shadows, styled with classes and shared looks (plan 14).
-- The landing page is one sheet of a printed survey map: the plot on the map face, the headline in its title box, the three sources as its legend. It has its own face, Familjen Grotesk, and keeps the app's colours.
+- The landing page wears the app's look: a map in the app's rounded frame, with the headline and the legend on two floating cards. It has no typeface, button or corner of its own.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
 belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
 
 ---
 
+## The landing page wears the app's look
+
+**Decision.** From the owner's choice between three previews (2026-12-24, preview A, "the map stays"):
+
+- **The idea of a map with its legend stays; the printed-sheet styling goes.** The field
+  illustration sits in the app's rounded frame. The headline and buttons are on one floating card
+  and the legend on another, as things over the app's own map are.
+- **Everything comes from the app's scale and shared looks:** Public Sans, the palette's colours, the
+  five corners, the two shadows and the step strip. The header and footer take the sidebar's
+  colours, and the theme switch looks as it does everywhere else.
+- **The two buttons are the app's plum main button, a step taller** (`FILLED_LG`). They stay equal
+  (owner, 2026-11-26), so this page alone shows two of a button every other page shows once.
+- **The menu still says "Legend",** the word approved on 2026-12-15, since that is the title of the
+  box it leads to.
+
+**Why.** The map sheet had its own typeface, square ink boxes, thick rules and black buttons, and
+none of them appear in the app. A visitor who pressed a button landed somewhere that looked like a
+different product. The owner saw it as inconsistent.
+
+**What it cost.** The page is less distinctive than the printed sheet. Familjen Grotesk, the ink
+button, the square theme switch, the grid letters and the three step drawings are gone. The legend
+loses its line "Each source answers a different question about the same plot", and the footer its
+two link columns; every page they led to is still linked from the page.
+
+---
+
 ## The landing page is a map sheet
+
+**Replaced on 2026-12-24** by [the entry above](#the-landing-page-wears-the-apps-look). Kept because
+the map, the legend's colours, the menu's words and the steps' place under the map come from it.
 
 **Decision.** From the owner's choice between three sketched directions (2026-12-15), for the
 landing page only:
@@ -69,7 +98,7 @@ sizes, corners, colours and shadows are named in [`globals.css`](../../src/app/g
 [`palettes.css`](../../src/app/palettes.css); the gaps and weights are held by the scale check (plan 14, task 2).
 
 - **Text, eight sizes.** 32, 24, 17, 15, 13 and 12 pixels, each a step up on a phone, and two
-  display sizes that grow with the room they have: `display-lg`, the landing hero's (since 2026-12-15 its title box's), from 36 to 88 pixels by the width of its column,
+  display sizes that grow with the room they have: `display-lg`, the landing hero's (now its title card's), from 36 to 88 pixels by the width of its column,
   and `display`, the landing sections' and the lookup title's, from 28 to 40 (values approved by the owner from pictures at desktop, tablet and phone width, 2026-12-13). Three exceptions,
   each named where it is used: 16-pixel form fields on a touch screen, so an iPhone does not zoom
   in; the print page's sizes, in points; and the chat's source number, set relative to the text
