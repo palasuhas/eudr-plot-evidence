@@ -42,6 +42,11 @@ belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
   carries no meaning. The stronger wash stays for a chosen thing (owner, 2026-12-24).
 - **The menu still says "Legend",** the word approved on 2026-12-15, since that is the title of the
   box it leads to.
+- **The picture is an AI-generated photo of a farm at a forest's edge** (owner, 2026-12-24, number 3
+  of eight), replacing the field illustration. The owner asked for a photorealistic picture and a
+  more modern plot marking: a white line with plum corner dots. It shows no real place, so its
+  caption says "AI-generated picture, not a real place". How it was made, and the runner-up, are in
+  [`public/brand/README.md`](../../public/brand/README.md).
 
 **Why.** The map sheet had its own typeface, square ink boxes, thick rules and black buttons, and
 none of them appear in the app. A visitor who pressed a button landed somewhere that looked like a
