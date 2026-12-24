@@ -78,7 +78,7 @@ export const FAQ: Question[] = [
   {
     question: 'Does AI decide the results?',
     answer:
-      'No. Ordinary software reads the maps and checks the files. With an account, you can ask AI to explain a result, marked “AI-generated”. If our software can’t read coordinates you paste, “Look up” sends the lines with numbers or directions to an AI service, and you check what it finds.',
+      'No. Ordinary software reads the maps and checks the files. If you sign in, AI can explain a result, marked “AI-generated”. It can also find coordinates our software can’t read: “Look up” then sends the lines with numbers or directions to an AI service, and you check what it finds.',
     link: { href: '/method#ai', words: 'What we send to the AI' },
   },
 ]
