@@ -103,7 +103,7 @@
   font-size: var(--text-13);
 }
 .workspace [data-look-up] { min-width: 5rem; }
-.workspace [data-look-up] [aria-hidden="true"]:not([data-ring]) { display: none; }
+.workspace [data-look-up] [aria-hidden="true"]:not([data-ring], [data-glyph]) { display: none; }
 .workspace :global(.area-strip) :is(input:not([type="file"]), select) { min-height: var(--choice); }
 /* A method's fields, at every width (owner, 2026-11-20): each is one box with its name inside,
  * and the box, the file button and "Look up" share one height, `--row`. So the things on a row
@@ -140,7 +140,8 @@
   .switcher label { padding-inline: .5rem; }
 }
 .workspace [data-look-up]:disabled { background-color: var(--color-overlay); }
-.workspace :global(.area-status)[role="alert"] { padding-inline: 1.5rem; }
+/* The lines under the box: a refusal, the AI's notice, that the AI is reading, or why code could not read the text. */
+.underBox { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding-inline: 1.5rem; }
 /* One line of words and its room above and below, so the line under the boxes never touches the
  * map, and appearing moves nothing (owner, 2026-11-23: the map is cropped for it). */
 .statusSpace { min-height: calc(1.45rem + 2 * var(--status-pad)); }
@@ -366,7 +367,7 @@ main.workspace {
   .workspace { --inset: .75rem; --map-inset: .75rem; }
   .title { font-size: var(--text-24); }
   .workspace :global(.area-strip) [role="toolbar"] { gap: .375rem; }
-  .workspace :global(.area-status)[role="alert"] { padding-inline: .75rem; }
+  .underBox { padding-inline: .75rem; }
   .statusSpace { min-height: .5rem; }
   .map > div:not(.drawFoot) { position: absolute; inset: 0; }
   .countryResult { gap: .75rem; }
@@ -492,7 +493,7 @@ main.workspace {
 }
 .workspace .intake :is(textarea, input)::placeholder { color: var(--color-muted); opacity: 1; }
 
-/* What was read from the box, under it: a line, and the AI's offer where code could not read. */
+/* In the box: the coordinates the AI found, for the person to confirm. */
 .reading { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding: .5rem 1.5rem; }
 .reading:empty { padding-block: 0; }
 @media (width < 768px) { .reading { padding-inline: .75rem; } }
@@ -523,6 +524,11 @@ main.workspace[data-start] {
 .workspace[data-start] .head :is(h1, p) { max-width: none; }
 .workspace[data-start] .title { font-size: var(--text-display); }
 .workspace[data-start] .statusSpace { display: none; }
+/* The lines sit under the card, as wide as it and level with its text, so the card keeps its height
+ * (owner, 2026-12-24). */
+.workspace[data-start] .underBox {
+  width: min(100% - 2 * var(--inset), 38rem); margin-inline: auto; padding: .75rem 1.25rem 0;
+}
 
 /* The switch is the same size here as beside a result (owner, 2026-11-21). */
 .workspace[data-start] .ways { align-self: auto; padding: 1.25rem 1.5rem 0; container: ways / inline-size; }

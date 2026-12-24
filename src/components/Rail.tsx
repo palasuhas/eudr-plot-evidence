@@ -57,7 +57,7 @@ import { go } from "@/lib/transition";
 import { MoveLink } from "./MoveLink";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookIcon, ChevronIcon, CloseIcon, CompassIcon, LayersIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, OutlineIcon, PinIcon, SettingsIcon, SignOutIcon, UsersIcon } from "./icons";
+import { BookIcon, BookmarkIcon, ChecklistIcon, ChevronIcon, CloseIcon, CompassIcon, GlobeIcon, FileCheckIcon, GlyphButton, InfoIcon, MenuIcon, PersonIcon, PinIcon, SettingsIcon, SignOutIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
 import type { Account } from "./Account";
 import { CHOSEN } from "./ui";
@@ -71,12 +71,12 @@ type Page = { href: string; label: string; icon: ReactNode; signedInOnly?: true 
 const WORKSPACE: Page[] = [
   { href: "/lookup", label: "Look up a plot", icon: <PinIcon /> },
   { href: "/check", label: "Check a plot file", icon: <FileCheckIcon /> },
-  { href: "/plots", label: MY_PLOTS, icon: <OutlineIcon />, signedInOnly: true },
+  { href: "/plots", label: MY_PLOTS, icon: <BookmarkIcon />, signedInOnly: true },
   { href: "/countries", label: "Country overview", icon: <GlobeIcon /> },
 ];
 const REFERENCE: Page[] = [
   { href: "/method", label: "Sources and method", icon: <BookIcon /> },
-  { href: "/next-steps", label: "Next steps", icon: <LayersIcon /> },
+  { href: "/next-steps", label: "Next steps", icon: <ChecklistIcon /> },
   { href: "/about", label: "About", icon: <InfoIcon /> },
 ];
 
@@ -188,7 +188,7 @@ export function Rail({ account }: { account: Account }) {
           </Tooltip>
           <Tooltip text={compact || account ? accountLabel : ""} side="right" className="block">
             <MoveLink href={account ? "/account" : signInHref(path)} aria-label={accountLabel} aria-current={current(account ? "/account" : "/sign-in") ? "page" : undefined} onClick={close} className={ROW}>
-              <UsersIcon />
+              <PersonIcon />
               {!compact && <span className="truncate py-0.5">{accountLabel}</span>}
               {!account && !compact && <span aria-hidden="true" className="ml-auto inline-flex -rotate-90 text-muted"><ChevronIcon /></span>}
             </MoveLink>

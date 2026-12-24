@@ -35,6 +35,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ERROR, FIELD, FILLED, LABEL } from "./ui";
 import { AUTHENTICATED } from "./useSignInAction";
+import { SignInIcon } from "./icons";
 import { Busy } from "./Waiting";
 import { CREATING_ACCOUNT, SIGNING_IN } from "@/lib/wording";
 
@@ -126,7 +127,7 @@ export function AccountForm({ mode, then = "/lookup", intercepted }: { mode: "si
         />
       </label>
       <button type="submit" disabled={busy} className={`${FILLED} self-start`}>
-        <Busy since={busy} idle={mode === "sign-up" ? "Create account" : "Sign in"} busy={mode === "sign-up" ? CREATING_ACCOUNT : SIGNING_IN} />
+        <Busy icon={mode === "sign-in" && <SignInIcon />} since={busy} idle={mode === "sign-up" ? "Create account" : "Sign in"} busy={mode === "sign-up" ? CREATING_ACCOUNT : SIGNING_IN} />
       </button>
       {error && (
         <p role="alert" className={ERROR}>

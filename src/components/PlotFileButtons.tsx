@@ -27,6 +27,7 @@
  * → ../../scripts/plot-file-browser.mjs
  */
 import { useRef } from "react";
+import { UploadIcon } from "./icons";
 import { GREY } from "./ui";
 import { CHOOSE_FILE, TRY_SAMPLE } from "@/lib/wording";
 import sample from "@/data/sample-plot.json";
@@ -49,7 +50,7 @@ export function PlotFileButtons({ takeFile, offerSample }: { takeFile: (file?: F
           {TRY_SAMPLE}
         </button>
       )}
-      <button ref={choose} type="button" data-choose-file className={GREY} onClick={() => input.current?.click()}>{CHOOSE_FILE}</button>
+      <button ref={choose} type="button" data-choose-file className={GREY} onClick={() => input.current?.click()}><UploadIcon />{CHOOSE_FILE}</button>
       <input
         ref={input}
         type="file"

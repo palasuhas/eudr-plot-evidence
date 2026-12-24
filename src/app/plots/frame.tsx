@@ -32,7 +32,7 @@ import { myPlots } from "@/lib/plots";
 import { PlotTable } from "@/components/MyPlots";
 import { LINK, READING } from "@/components/ui";
 import { ACCOUNT_UNREACHABLE, MY_PLOTS, NO_SAVED_PLOTS, READING_PLOTS, SIGN_IN_FOR_PLOTS } from "@/lib/wording";
-import { OutlineIcon } from "@/components/icons";
+import { BookmarkIcon } from "@/components/icons";
 import { HEADING, NOTICE, NOTICE_ICON, PAGE } from "@/components/page-looks";
 import { signInHref } from "@/lib/sign-in-path";
 import { Loading } from "@/components/Loading";
@@ -57,7 +57,7 @@ async function Plots({ pane, preload, back }: { pane: ReactNode; preload?: () =>
   if (!plots) {
     return (
       <div className={NOTICE_ICON} data-plots="signed-out">
-        <OutlineIcon aria-hidden="true" /><p>
+        <BookmarkIcon aria-hidden="true" /><p>
         <MoveLink href={signInHref(await back)} className={LINK}>Sign in</MoveLink> {SIGN_IN_FOR_PLOTS}</p>
       </div>
     );

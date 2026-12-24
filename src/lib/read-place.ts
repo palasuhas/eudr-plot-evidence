@@ -18,8 +18,8 @@
  *   - A GeoJSON file goes on as it is; a GeoJSON point becomes a single location.
  *   - A word it does not know stops the reading, so "9.9 south of the river" is never read as a
  *     bare 9.9.
- *   - The radius box's up and down buttons step it by ten metres, never to zero or past the
- *     largest circle the server takes (owner, 2026-11-23).
+ *   - The radius is 0 unless one is given, and 0 is the exact point (owner, 2026-12-24). The radius
+ *     box's − and + buttons step it by ten metres, from 0 to the largest circle the server takes.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -101,15 +101,15 @@ export function linesToSend(text: string): string {
 /** The radius buttons' and arrow keys' step, in metres. */
 export const RADIUS_STEP = 10
 
-/** The radius one step up or down from what is typed, on the step's grid, from one step to the
- *  largest the server takes. Text that is not a number above zero counts as nothing typed. */
+/** The radius one step up or down from what is typed, on the step's grid, from 0 to the
+ *  largest the server takes. Text that is not a number above zero counts as 0, the exact point. */
 export function steppedRadius(typed: string, direction: 1 | -1): string {
   const now = Number(typed.trim())
   const from = typed.trim() && Number.isFinite(now) && now > 0 ? now : 0
   const next = direction > 0
     ? Math.floor(from / RADIUS_STEP) * RADIUS_STEP + RADIUS_STEP
     : Math.ceil(from / RADIUS_STEP) * RADIUS_STEP - RADIUS_STEP
-  return String(Math.min(MAX_RADIUS_METRES, Math.max(RADIUS_STEP, next)))
+  return String(Math.min(MAX_RADIUS_METRES, Math.max(0, next)))
 }
 
 /** Latitude first, as people write a coordinate. GeoJSON's order is the other way round. */
@@ -139,7 +139,11 @@ export const OFF_THE_MAP =
   'A coordinate lies outside the map: latitude runs from -90 to 90 and longitude from -180 to 180.'
 export const SAME_AXIS = 'Two values on one line are both a latitude, or both a longitude.'
 export const RADIUS_ONE_ONLY = 'A radius goes with one coordinate. Remove the radius to look up these corners as a plot.'
-export const BAD_RADIUS = 'The radius must be a number of metres above zero, such as 300.'
+export const BAD_RADIUS = 'The radius must be 0 or more metres, such as 300.'
+/** What an empty radius box means: 0 metres, the exact point. */
+export const DEFAULT_RADIUS = 0
+/* The radius as typed, with 0 read as an empty box. */
+const givenRadius = (typed: string) => (/^0+(\.0+)?$/.test(typed.trim()) ? '' : typed.trim())
 /* The one rule for the radius box, used before reading (so a bad radius never sends text to the
  * AI) and again when pairs become a place (review of PR #50, L1). */
 const radiusFault = (metres: string): string | null =>
@@ -264,7 +268,7 @@ export function placeOf(pairs: Pair[], radius: string, swappable = false): Read 
   if (!pairs.length) return unread(NOT_READ)
   if (!pairs.every(onMap)) return unread(OFF_THE_MAP)
   if (pairs.length === 2) return unread(TWO_PAIRS)
-  const metres = radius.trim()
+  const metres = givenRadius(radius)
   if (pairs.length === 1) {
     const [[latitude, longitude]] = pairs
     const preview = JSON.stringify({ type: 'Point', coordinates: [longitude, latitude] })
@@ -306,7 +310,7 @@ export function readPlace(text: string, radius = '', swap = false): Read {
   const trimmed = text.trim()
   if (!trimmed) return unread(NOTHING_TO_READ)
   if (trimmed.includes('\0')) return unread(BINARY_FILE)
-  const fault = radiusFault(radius.trim())
+  const fault = radiusFault(givenRadius(radius))
   if (fault) return unread(fault)
 
   if (trimmed.startsWith('{')) {
@@ -318,7 +322,7 @@ export function readPlace(text: string, radius = '', swap = false): Read {
     }
     const point = lonePoint(value)
     if (point) return placeOf([[point[1], point[0]]], radius)
-    if (radius.trim()) return unread(RADIUS_ONE_ONLY)
+    if (givenRadius(radius)) return unread(RADIUS_ONE_ONLY)
     /* The server's geometry door reads the file and says what is wrong with it, if anything. */
     return { place: { geojson: trimmed }, preview: trimmed, found: 'A GeoJSON file.', swappable: false }
   }

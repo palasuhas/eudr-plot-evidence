@@ -75,7 +75,7 @@
  * → ../../docs/plans/5-interface/interface.md#the-shape
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { CloseIcon, ExpandIcon, FileCheckIcon, GlyphButton, MinimiseIcon, OutlineIcon, PinIcon, RestoreIcon, ShrinkIcon } from "./icons";
+import { CloseIcon, ExpandIcon, GlyphButton, MinimiseIcon, OutlineIcon, PinIcon, RestoreIcon, SearchIcon, ShrinkIcon, UploadIcon } from "./icons";
 import { foldForRoom, giveRoomBack } from "@/lib/sidebar-fold";
 import { FILLED, OUTLINE, PANE, SEGMENTED, SEGMENTED_OPTION } from "./ui";
 import { announcer, Busy } from "./Waiting";
@@ -95,7 +95,7 @@ type Expanded = boolean | "wide";
  * of help. Draw has none, since choosing it opens the map. */
 const WAYS: [Way, string, string, ReactNode, string][] = [
   ["coordinates", "Coordinates", "Coordinates", <PinIcon key="coordinates" />, START_HELP_COORDINATES],
-  ["file", "File upload", "File", <FileCheckIcon key="file" />, START_HELP_FILE],
+  ["file", "File upload", "File", <UploadIcon key="file" />, START_HELP_FILE],
   ["draw", "Draw on map", "Draw", <OutlineIcon key="draw" />, ""],
 ];
 
@@ -267,7 +267,7 @@ export function Workspace({ head, children }: { head: ReactNode; children: React
 export function LookUp({ since, disabled = false, onClick }: { since: number | null; disabled?: boolean; onClick?: () => void }) {
   return (
     <button type={onClick ? "button" : "submit"} onClick={onClick} disabled={since !== null || disabled} data-look-up className={FILLED}>
-      <Busy since={since} idle={LOOK_UP} busy={LOOKING_UP} />
+      <Busy icon={<SearchIcon />} since={since} idle={LOOK_UP} busy={LOOKING_UP} />
     </button>
   );
 }

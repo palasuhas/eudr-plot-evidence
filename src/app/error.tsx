@@ -31,6 +31,7 @@
  * → ../../node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/error.md
  */
 import { useEffect } from "react";
+import { RetryIcon } from "@/components/icons";
 import { GREY } from "@/components/ui";
 import { TRY_AGAIN } from "@/lib/wording";
 import { HEADING, PAGE } from "@/components/page-looks";
@@ -49,7 +50,7 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
       </header>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => retry()} className={GREY}>
-          {TRY_AGAIN}
+          <RetryIcon />{TRY_AGAIN}
         </button>
         {/* A full load on purpose: a link to the page already shown would change nothing. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

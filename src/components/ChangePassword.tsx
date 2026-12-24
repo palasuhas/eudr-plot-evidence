@@ -16,7 +16,8 @@ import { SENTENCES } from "./AccountForm";
 import { ERROR, FIELD, FILLED, LABEL } from "./ui";
 import { Busy } from "./Waiting";
 import { SAVING } from "@/lib/wording";
-import { ACTION, ROW } from "./settings-looks";
+import { KeyIcon } from "./icons";
+import { ACTION, ROW, ROW_ICON, ROW_NAME } from "./settings-looks";
 
 const WRONG_CURRENT = "Your current password did not match.";
 const OTHERWISE = "Could not change your password. Try again.";
@@ -60,7 +61,7 @@ export function ChangePassword() {
 
   return <div className="flex flex-col gap-3 text-13">
     <div className={ROW}>
-      <p>Password</p>
+      <div className={ROW_NAME}><span className={ROW_ICON}><KeyIcon /></span><p>Password</p></div>
       <button type="button" aria-expanded={open} aria-controls="change-password" disabled={busy} className={ACTION}
         onClick={() => { setOpen(!open); setSaved(false); setError(""); }}>
         {open ? "Cancel" : "Change password"}

@@ -76,7 +76,7 @@ import { absoluteSprite } from "@/lib/sprite";
 import { basemapMode } from "@/lib/map-appearance";
 import { DISCARD_OUTLINE, DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FINISH_BOUNDARY, SELECT_SHAPE, FILE_NOT_SHOWN, GFC2020_MAP_CREDIT, MAP_LABEL } from "@/lib/wording";
 import { LINK, MAP_GLYPH, MAP_ROUND, MAP_ROUND_MAIN, RING } from "./ui";
-import { CloseIcon, FinishIcon, TreeIcon } from "./icons";
+import { CloseIcon, FinishIcon, TargetIcon, TreeIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
 import { DrawGuide, markFinished, type GuideStep } from "./DrawGuide";
 
@@ -902,7 +902,7 @@ export default function PlotMap({
         <Tooltip text="Zoom to plot">
           <button type="button" aria-label="Zoom to plot" data-zoom-to-plot disabled={!focus && !(mode !== "static" && (placedCount > 0 || drawing))} onClick={zoomToPlot}
             className={`${MAP_GLYPH} text-ink`}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+            <TargetIcon />
           </button>
         </Tooltip>
       </div>, layerBox)}

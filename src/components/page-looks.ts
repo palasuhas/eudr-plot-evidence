@@ -55,7 +55,7 @@ export const NOTICE = "max-w-[65ch] py-2 wrap-anywhere text-body";
 /** The notice with an icon before its sentence. */
 export const NOTICE_ICON = `${NOTICE} flex items-center gap-3 [&>svg]:size-5 [&>svg]:flex-none [&>svg]:text-muted`;
 
-export const BACK_LINK = "-mt-5 mb-1 inline-block text-13";
+export const BACK_LINK = "-mt-5 mb-1 inline-flex items-center gap-1 text-13";
 
 export const ILLUSTRATION =
   "relative overflow-hidden rounded-control [&_img]:absolute [&_img]:inset-0 [&_img]:size-full [&_img]:object-cover";

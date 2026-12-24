@@ -26,6 +26,7 @@
  */
 import { useEffect } from "react";
 import "./globals.css";
+import { RetryIcon } from "@/components/icons";
 import { GREY } from "@/components/ui";
 
 export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
@@ -44,7 +45,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
           </p>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
             <button type="button" onClick={() => retry()} className={GREY}>
-              Try again
+              <RetryIcon />Try again
             </button>
             {/* A full load on purpose: the app's own frame is what broke. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
