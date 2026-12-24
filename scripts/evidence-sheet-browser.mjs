@@ -56,7 +56,7 @@ async function drive(base) {
       })()`)
       await page.wait(CODE_READ)
       await page.run(`document.querySelector('textarea[name=geojson]').form.querySelector('button[type=submit]').click()`)
-      await page.wait('!!document.querySelector("aside [data-print-sheet]")', { timeout: 60_000 })
+      await page.wait('!!document.querySelector("[data-plot-answer]") && !!document.querySelector("[data-print-sheet]")', { timeout: 60_000 })
 
       await page.run(`window.print = () => { window.__printed = true }; document.querySelector('[data-print-sheet]').click()`)
       assert.ok(await page.run('window.__printed === true'), 'the button did not open print')
