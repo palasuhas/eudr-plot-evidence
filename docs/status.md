@@ -27,7 +27,7 @@ is in [`archive/status.md`](archive/status.md).
   - **Also done:** pull requests 63 to 66 are gone. [PR #78](https://github.com/palasuhas/eudr-plot-evidence/pull/78) (semver, a medium advisory in the build tools) is merged as `f9068e7`; `npm audit` reports zero.
   - **Security settings read back after the switch (gate 6):** secret scanning, push protection, Dependabot alerts and fixes, and private reporting are on, with no open alerts; both `main` rulesets are active. A signed-out visitor sees the repository, not the submission repository.
   - **The course's key is for the laptop only** (owner, 2026-12-24): it stays in `.env.local` for development and testing, never in Vercel. That day Turing College's OpenAI models were temporarily unavailable, so GPT-6 Luna answers error 403 on the laptop; Gemma 4, the default, works.
-  - **Open, outside the app:** on 2026-12-24 JRC's server redirected its 2020 forest map to a "temporary unavailability" page, so lookups show that map as "Not available". Recheck with `scripts/gfc2020-live.mjs`.
+  - **Open, outside the app:** on 2026-12-24 JRC's server redirected its 2020 forest map to a "temporary unavailability" page, so lookups show that map as "Not available"; a lookup on the live site that day showed it, while the Hansen map answered. JRC's notice says "temporarily unavailable until 4 January". Recheck with `scripts/gfc2020-live.mjs`.
   - **Not verified:** the limit's amount, which the session did not see; Vercel's protection for pull requests from forks; most of the 435 job logs (18 sampled, nothing sensitive); text shown inside pictures.
 - **The landing page shows an AI-generated photo, merged** ([PR #82](https://github.com/palasuhas/eudr-plot-evidence/pull/82), squashed into `main` as `3deca9e` on 2026-12-24 at the owner's word, after GitHub's checks and Vercel's preview passed on the PR head `c6a6940`). A photorealistic view of a farm at a forest's edge, the owner's pick from eight, replaces the field illustration. Code draws its plot marking, a white line with plum corner dots, and its caption says "AI-generated picture, not a real place". The owner's runner-up, number 7, is kept in `docs/reference/landing-photos/`. Decision in [`decisions/screens.md`](decisions/screens.md#the-landing-page-wears-the-apps-look); how it was made in [`public/brand/README.md`](../public/brand/README.md).
   - **Checked:** 394 of 394 tests, lint, the build and `landing-fold-browser` at 22 sizes, on a local production build; screenshots viewed in dark at desktop, tablet and phone width, and in light at 1440×900.
@@ -459,6 +459,12 @@ Waiting on the owner:
     (L2, the palette's own knob colours are too pale behind dark mode's text); the old strip rules
     for the drawing toolbar in `LookupWorkspace.module.css` are still there under the new floating
     ones (L3, removing them needs a look at every layout).
+- **The LinkedIn launch post waits until 5 January 2027 or later** (owner, 2026-12-24), because JRC's 2020
+  forest map is down until 4 January and visitors would see half a result. The draft, a script for a
+  30 to 45 second screen recording and a checklist are in the owner's Claude Docs, "LinkedIn post:
+  launching Deforest Lens". Before recording, look up -7.57488, -63.04779 with a 100 metre radius and
+  see that both maps give a figure. **Not verified** on the live site: the satellite pictures, the
+  evidence sheet and the sample file check that the recording would show.
 - **Parked: country facts inside ChatGPT** (plan 15; owner, 2026-12-24), and "Sign in with ChatGPT" with it,
   until OpenAI's features are available in the EU. Nothing is built, and the exception to "The AI never
   writes a number" is neither approved nor refused. Start from
