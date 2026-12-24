@@ -139,7 +139,8 @@ export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can s
 export const START_HELP_COORDINATES = 'Paste or type coordinates: one for a single location, three or more for the corners of a plot.'
 /* After the start help: Tab in the empty box puts the example in (owner, 2026-11-23). */
 export const TAB_TO_TRY = 'Press Tab in the empty box to try the example.'
-/* The radius box's up and down buttons, read aloud. */
+/* The radius box's + and − buttons, read aloud. */
+export const radiusBox = (byDefault: number, short: boolean) => `${short ? 'Radius, metres' : 'Radius in metres'} (${byDefault})`
 export const radiusUp = (metres: number) => `Radius ${metres} metres more`
 export const radiusDown = (metres: number) => `Radius ${metres} metres less`
 export const START_HELP_FILE = 'Drop in a plot file, or paste what it holds: GeoJSON, or a list of coordinates.'

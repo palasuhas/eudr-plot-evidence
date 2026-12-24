@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { countryDirectory, EU_RISK_SOURCE, HANSEN_COUNTRY_SOURCE } from "@/lib/countries";
 import { NotAvailable } from "@/components/NotAvailable";
 import { Tinted } from "@/components/ResultLabel";
+import { ForwardIcon, SearchIcon } from "@/components/icons";
 import { Source } from "@/components/Source";
 import { FIELD_SM, FILLED, GREY, LABEL, LINK } from "@/components/ui";
 import { CAPTION, HEADING, ILLUSTRATION, PAGE } from "@/components/page-looks";
@@ -47,7 +48,7 @@ const CLASSIFICATION =
 /* "View country": words and an arrow, no box, underlined on the row's hover (owner's ChatGPT
  * mockups; Odyss's bare tier). The column is a fixed width, so the header lines up with the rows. */
 const ARROW =
-  "justify-self-end whitespace-nowrap text-13 font-medium text-body group-hover:text-ink group-hover:underline group-hover:underline-offset-2 " +
+  "inline-flex items-center gap-1 justify-self-end whitespace-nowrap text-13 font-medium text-body group-hover:text-ink group-hover:underline group-hover:underline-offset-2 " +
   "@max-[39rem]/editorial:col-start-2 @max-[39rem]/editorial:row-start-1 @max-[39rem]/editorial:[&>span]:hidden";
 const FOOT = "mt-3 flex flex-wrap items-start justify-between gap-4 roomy:flex-none [&_[data-source]]:max-w-[63ch] [&_[data-source]]:text-muted";
 
@@ -101,7 +102,7 @@ async function Directory({ searchParams }: Pick<PageProps<"/countries">, "search
             <label className={`${LABEL} min-w-0 flex-1`}>Find a country
               <input key={query} name="q" type="search" maxLength={100} defaultValue={query} placeholder="Country name or code" className={FIELD_SM} />
             </label>
-            <button className={FILLED}>Search</button>
+            <button className={FILLED}><SearchIcon />Search</button>
             {query && <MoveLink href="/countries" className={GREY}>Clear</MoveLink>}
           </form>
           {countries.length > 0 && <p className="pb-2 text-13 whitespace-nowrap text-muted @max-[39rem]/editorial:pb-0">Showing {first + 1}–{last} of {countries.length}</p>}
@@ -128,7 +129,7 @@ async function Directory({ searchParams }: Pick<PageProps<"/countries">, "search
                       {loss === undefined ? <NotAvailable /> : <>{lossFigure(loss)}<span className="sr-only"> hectares</span><span aria-hidden="true" className={UNIT}> ha</span></>}
                     </Tinted>
                     <span className={CLASSIFICATION}><span>EU classification (background) · </span>{risk}</span>
-                    <span aria-hidden="true" className={ARROW}><span>View country</span> →</span>
+                    <span aria-hidden="true" className={ARROW}><span>View country</span><ForwardIcon /></span>
                   </MoveLink>
                 </li>
               );

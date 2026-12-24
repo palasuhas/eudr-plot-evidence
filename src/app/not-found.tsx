@@ -21,6 +21,7 @@
  */
 import type { Metadata } from "next";
 import { MoveLink } from "@/components/MoveLink";
+import { PinIcon } from "@/components/icons";
 import { GREY } from "@/components/ui";
 import { GO_HOME, NOTHING_LOST, NOT_FOUND } from "@/lib/wording";
 import { HEADING, PAGE } from "@/components/page-looks";
@@ -35,7 +36,7 @@ export default function NotFound() {
         <p>{NOTHING_LOST}</p>
       </header>
       <MoveLink href="/lookup" className={GREY}>
-        {GO_HOME}
+        <PinIcon />{GO_HOME}
       </MoveLink>
     </main>
   );

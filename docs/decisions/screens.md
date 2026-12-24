@@ -183,6 +183,44 @@ pictures for the owner to approve.
 
 ---
 
+## The radius says its default, and an error sits under the box
+
+**Decision.** From the owner, 2026-12-24:
+
+- **The radius box reads "Radius in metres (0)",** with − and + buttons that step ten metres. 0 is
+  the default and means the exact point, typed or left empty, so no one-point lookup changed.
+- **The red line saying why a lookup was refused sits under the lookup box,** never in it.
+
+**Why.** "(optional)" did not say what an empty box does. The error opened inside the box and
+stretched it, which looked wrong.
+
+**What it cost.** A typed 0, refused before, is now read as the exact point.
+`scripts/refusal-place-browser.mjs` holds the error's place.
+
+---
+
+## One icon set
+
+**Decision.** From the owner's answers of 2026-12-24:
+
+- **Every icon is Lucide's,** in the app's own frame and one line weight, kept in
+  `src/components/icons.tsx` with nothing installed. A typed arrow or star is an icon too.
+- **A button with words takes an icon when its action has an obvious picture:** Look up, Choose
+  file, Download, Search, Swap, Try again, Stop, Sign in, Sign out, Delete. Cancel, Edit, Clear, the
+  chat's suggested questions and links inside sentences stay words.
+- **One picture keeps one meaning.** In the sidebar, My plots is a bookmark (it had the Draw
+  outline tool's shape), Next steps a checklist (it had the map layers') and the account one person.
+- **Each Settings row starts with an icon,** in one column, so the rows read like the sidebar's.
+
+**Why.** Half the icons were Lucide's, the rest drawn by hand or copied from Odyss, and a few buttons
+had a drawing of their own with a thicker or thinner line. An icon helps a person find an action,
+but one on every button is clutter.
+
+**What it cost.** Look up, Choose file and a few other buttons are wider by one icon. `scripts/icons.test.mjs`
+fails when an icon is drawn or typed outside the one file.
+
+---
+
 ## Settings, fields and links (plan 14, task 4)
 
 **Decision.** From the owner's review of the plan 14, task 4 pictures (2026-12-13):

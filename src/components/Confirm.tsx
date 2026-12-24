@@ -31,6 +31,7 @@
  */
 import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { DeleteIcon } from "./icons";
 import { GREY, OUTLINE_DELETE } from "./ui";
 import { CANCEL } from "@/lib/wording";
 
@@ -76,7 +77,7 @@ export function useConfirm(): [ReactNode, (question: string, action: string) => 
             {CANCEL}
           </button>
           <button value="yes" className={OUTLINE_DELETE} data-confirm-yes>
-            {asked.action}
+            <DeleteIcon />{asked.action}
           </button>
         </div>
       </form>

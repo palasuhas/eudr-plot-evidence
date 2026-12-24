@@ -9,6 +9,7 @@
  *
  *   - ROW: the two-column row. PLACE: where a row's control sits, at the right, or at the left once
  *     the row stacks.
+ *   - ROW_NAME and ROW_ICON: a row's icon and words, on the left.
  *   - ACTION: a button, for a row that does something (change the password, sign out), and Sign in,
  *     a guest's main action here. ROW_LINK: a plain link, for a row that only opens another page
  *     (owner, 2026-12-13: not every link needs a button); ROW_LINK_DELETE, in the error colour,
@@ -33,6 +34,11 @@ export const PLACE = "justify-self-end @max-[27rem]/settings:justify-self-start"
 
 export const ROW =
   "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3 text-13 *:min-w-0 @max-[27rem]/settings:grid-cols-1 @max-[27rem]/settings:gap-2";
+
+/** A row's name: its icon, then its words. The icon stands in a column as wide as the first row's
+ *  round initial, so every row's words start on one line (owner, 2026-12-24). */
+export const ROW_NAME = "flex min-w-0 items-center gap-3";
+export const ROW_ICON = "grid w-10 shrink-0 place-items-center text-muted";
 
 /** A row's button: the grey button, sized to its words. */
 export const ACTION = `${GREY} whitespace-nowrap ${PLACE}`;

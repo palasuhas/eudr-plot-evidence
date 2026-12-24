@@ -13,7 +13,7 @@
  *     the text as it is. The file box does the same with its GeoJSON example.
  *   - Beside a result the strip's box takes Tab as any box does: nothing is put in. Drawing keeps
  *     one line of room under the boxes, so a refused drawing's line moves nothing.
- *   - The radius buttons and arrow keys step 10, 20, back to 10, and never below; 205 steps to 210.
+ *   - The radius buttons and arrow keys step 10, 20, back to 0, and never below; 205 steps to 210.
  *     The buttons are out of the Tab order.
  *   - A result's tiles and its pane have a one-pixel edge in the card-edge colour and the card
  *     shadow in light mode; in dark mode the shadow is off and the edge is a step brighter than
@@ -105,10 +105,10 @@ await withServer(async (base) => {
     await page.run(`[...document.querySelectorAll('input[name=way]')].find(r => r.value === 'coordinates').click()`)
     await page.wait(`document.querySelector('form[data-intake=coordinates] textarea')`)
 
-    // The radius steps by ten, never below one step, and lands on the grid.
+    // The radius steps by ten, never below 0, and lands on the grid.
     const up = `document.querySelector('[data-radius-step=up]')`, down = `document.querySelector('[data-radius-step=down]')`
     assert.deepEqual(await page.run(`[${up}.tabIndex, ${down}.tabIndex, ${up}.getAttribute('aria-label')]`), [-1, -1, 'Radius 10 metres more'], 'the buttons are named and out of the Tab order')
-    for (const [press, expected] of [[`${up}.click()`, '10'], [`${up}.click()`, '20'], [`${down}.click()`, '10'], [`${down}.click()`, '10'], [arrow('ArrowUp'), '20'], [arrow('ArrowDown'), '10']]) {
+    for (const [press, expected] of [[`${up}.click()`, '10'], [`${up}.click()`, '20'], [`${down}.click()`, '10'], [`${down}.click()`, '0'], [`${down}.click()`, '0'], [arrow('ArrowUp'), '10'], [arrow('ArrowDown'), '0']]) {
       await page.run(press)
       await page.wait(`${radius} === '${expected}'`)
     }
@@ -119,7 +119,7 @@ await withServer(async (base) => {
       return { inside: b.right <= box.right && b.left >= box.left && b.top >= box.top && b.bottom <= box.bottom, height: Math.round(b.height) } })()`)
     assert.ok(steps.inside && steps.height >= 24, `the buttons sit inside the radius box's edge: ${JSON.stringify(steps)}`)
     if (SHOTS) await page.shot(path.join(SHOTS, 'start-radius-moss-light.png'))
-    console.log('ok   the radius buttons and arrow keys step 10, 20, back to 10 and never below; 205 steps to 210')
+    console.log('ok   the radius buttons and arrow keys step 10, 20, back to 0 and never below; 205 steps to 210')
 
     // A result: its tiles and pane wear the card edge.
     await page.run(`(() => { const box = document.querySelector('form[data-intake] [name=radius]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, ''); box.dispatchEvent(new Event('input', { bubbles: true })) })()`)

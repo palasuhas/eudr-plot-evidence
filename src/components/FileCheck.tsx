@@ -43,7 +43,7 @@
  *   ../lib/spreadsheet.ts, ../app/api/spreadsheet/route.ts
  */
 import { CHIP, ERROR, FIELD, FIELD_AREA, FILLED, FOLD, FOLD_BODY, FOLD_SUMMARY, FOLD_SUMMARY_LG, FRAME, FRAME_TALL, GREY, LINK, OUTLINE, TABLE, TABLE_ROW, TD, TH, TILES } from "@/components/ui";
-import { AlertIcon, ChevronIcon, FileCheckIcon, FinishIcon, WrenchIcon } from "@/components/icons";
+import { AlertIcon, ChevronIcon, FileCheckIcon, DownloadIcon, FinishIcon, UploadIcon, WrenchIcon } from "@/components/icons";
 import { useRef, useState } from "react";
 import { Busy, useWaiting } from "@/components/Waiting";
 import { GEOMETRY_TYPES, isIso2, placesToFix, plotPlaces, type FileCheck as Result, type PlotCheck } from "@/lib/file-check";
@@ -312,7 +312,7 @@ function Corrections({ file, result }: { file: unknown; result: Extract<Result, 
       </ul>
       </div>
       <button type="button" onClick={() => download(applyCorrections(file, ticked), "corrected.geojson")} disabled={ticked.size === 0} className={`${OUTLINE} self-start md:self-end`}>
-        {DOWNLOAD_CORRECTED}
+        <DownloadIcon /> {DOWNLOAD_CORRECTED}
       </button>
       </div>
       {needsYou && <p className="text-13">{NEEDS_YOU}</p>}
@@ -473,7 +473,7 @@ export function FileCheck() {
         <span className="inline-flex text-muted"><ChevronIcon /></span>
         {/* Room for Choose file, which lies over this row from outside the fold so it stays usable
           * folded: an unseen copy of the button, so a long name wraps short of it at any width. */}
-        <span aria-hidden="true" className={`${GREY} invisible ml-auto max-h-0`}>Choose file</span>
+        <span aria-hidden="true" className={`${GREY} invisible ml-auto max-h-0`}><UploadIcon />Choose file</span>
       </summary>
       <div className={`${FOLD_BODY} lg:px-6`}>
       <form onSubmit={(event) => { event.preventDefault(); void check(); }} className="flex flex-col gap-4">
@@ -497,7 +497,7 @@ export function FileCheck() {
             </p>
           )}
           <button type="submit" disabled={since !== null || !text.trim()} className={`${FILLED} ml-auto self-start`}>
-            <Busy since={since} idle={CHECK_FILE} busy={CHECKING_FILE} />
+            <Busy icon={<FileCheckIcon />} since={since} idle={CHECK_FILE} busy={CHECKING_FILE} />
           </button>
         </div>
       </form>
@@ -506,7 +506,7 @@ export function FileCheck() {
       </div>
       </details>
       <label className={`${GREY} absolute top-3 right-3 key-focus:outline-2 key-focus:outline-offset-2 key-focus:outline-accent print:hidden`}>
-        Choose file
+        <UploadIcon />Choose file
         <input type="file" className="absolute inset-0 w-full cursor-pointer opacity-0" aria-label="Choose a GeoJSON plot file or a CSV spreadsheet to check"
           accept=".geojson,.json,.csv,application/geo+json,application/json,text/csv"
           onChange={(e) => {
@@ -531,7 +531,7 @@ export function FileCheck() {
               {"plots" in result.check && <p className="font-medium">{plotsBuilt(result.check.plots.length)}</p>}
               {"plots" in result.check && (
                 <button type="button" data-download-built onClick={() => download(result.file, "plots.geojson")} className={`${OUTLINE} self-start`}>
-                  {DOWNLOAD_BUILT}
+                  <DownloadIcon /> {DOWNLOAD_BUILT}
                 </button>
               )}
               {result.problems.map((p) => (

@@ -12,7 +12,7 @@ import { ERROR, RING } from "./ui";
 import { Busy } from "./Waiting";
 import { SIGNING_OUT } from "@/lib/wording";
 
-/** `icon` stays outside the wait, beside the words; `label={false}` (the narrow sidebar) shows the
+/** `icon` gives its place to the ring while it works; `label={false}` (the narrow sidebar) shows the
  *  ring in the icon's place while it works, since there is no room for words. */
 export function SignOutButton({ className, icon, label = true }: { className: string; icon?: ReactNode; label?: boolean }) {
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
@@ -27,7 +27,7 @@ export function SignOutButton({ className, icon, label = true }: { className: st
   }
   return <>
     <button type="button" aria-label={state === "busy" ? SIGNING_OUT : "Sign out"} disabled={state === "busy"} onClick={signOut} className={className}>
-      {label ? <>{icon}<Busy since={state === "busy"} idle="Sign out" busy={SIGNING_OUT} /></>
+      {label ? <Busy icon={icon} since={state === "busy"} idle="Sign out" busy={SIGNING_OUT} />
         : state === "busy" ? <span aria-hidden="true" className={`${RING} size-3.5`} /> : icon}
     </button>
     {state === "failed" && <p role="alert" className={`${ERROR} px-2`} data-sign-out-failed>Signing out did not work. Try again in a moment.</p>}

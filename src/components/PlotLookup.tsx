@@ -22,7 +22,8 @@
  *   - The map is not on the start page. It comes with a result, or with Draw on map.
  *   - On the start page an empty box shows its example lightly, and Tab puts the example in so a
  *     visitor can try the app; the instruction above the box names the shortcut. The radius
- *     box steps ten metres with its up and down buttons or the arrow keys (owner, 2026-11-23).
+ *     box names its default, 0 for the exact point, and steps ten metres with its − and + buttons
+ *     or the arrow keys (owner, 2026-12-24).
  *   - A file with several plots shows them as a list; picking one looks that plot up.
  *   - A single location is zoomed to and pinned on the map, and its result holds the pane
  *     (review SPOT-1).
@@ -56,14 +57,14 @@
  * → ../lib/lookup.ts, ../lib/read-place.ts, ../lib/wording.ts, ./SatellitePictures.tsx
  */
 import { BARE, CHOSEN, ERROR, FIELD, FILLED, GREY, LABEL, LINK, STRIP, TABLE, TABLE_HEAD, TABLE_ROW, TD, TH, TILE, TILES } from "@/components/ui";
-import { ChartIcon, CircleIcon, EraserIcon, FinishIcon, OutlineIcon, TreeIcon, UndoIcon } from "@/components/icons";
+import { ChartIcon, CircleIcon, EraserIcon, FinishIcon, MinimiseIcon, OutlineIcon, PlusIcon, SearchIcon, SwapIcon, TreeIcon, UndoIcon } from "@/components/icons";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Tooltip } from "@/components/Tooltip";
 import { Note } from "@/components/Note";
 import { LookUp, ResultPane, useWorkspace, type Way } from "@/components/Workspace";
 import { SpotResult } from "@/components/SpotResult";
-import { BINARY_FILE, RADIUS_STEP, readPlace, steppedRadius, swapPairs } from "@/lib/read-place";
+import { BINARY_FILE, DEFAULT_RADIUS, RADIUS_STEP, readPlace, steppedRadius, swapPairs } from "@/lib/read-place";
 import { MODES, type BoundaryEditor, type Drawn, type Mode } from "@/components/PlotMap";
 import dynamic from "next/dynamic";
 import { useWaiting } from "@/components/Waiting";
@@ -100,6 +101,7 @@ import {
   plotArea,
   plotSize,
   FINISH_BOUNDARY,
+  radiusBox,
   radiusDown,
   radiusUp,
   AI_READING,
@@ -230,7 +232,7 @@ const unnamed = (text: string) => text === NOT_AVAILABLE || text === LABEL_PART_
 /* A tool in use looks chosen, as every chosen thing does (review P5D-5); Paper and moss fills it
  * with the logo's rose-to-sage wash instead (../app/palettes.css). */
 const TOOL = `${GREY} ${CHOSEN}`;
-/** The radius box's up and down buttons, inside the box at the end of its row. */
+/** The radius box's − and + buttons, inside the box at the end of its row. */
 const STEP =
   "grid h-[calc(var(--row)-8px)] w-[1.6rem] cursor-pointer place-items-center rounded-tip text-muted transition-colors " +
   "hover:bg-hover hover:text-ink active:bg-overlay pointer-coarse:size-(--control-standard)";
@@ -400,6 +402,8 @@ export function PlotLookup() {
     [outlined],
   );
 
+  const refusedLine = typed ? fileError || error || intake.error : error;
+
   const toolbar = way === "draw" ? (
       <div data-draw-toolbar className={styles.drawStrip}>
         {/* Mockup B's rule before the tools went with their centring: at the row's right end it
@@ -494,18 +498,18 @@ export function PlotLookup() {
                   setRadius(steppedRadius(radius, e.key === "ArrowUp" ? 1 : -1));
                 }}
                 /* Beside a result the box is only as wide as Swap and Look up (owner, 2026-11-23). */
-                placeholder={start ? "Radius in metres (optional)" : "Radius, metres"} className={FIELD} />
+                placeholder={radiusBox(DEFAULT_RADIUS, !start)} className={FIELD} />
             {/* Out of the Tab order: the arrow keys step the box itself, as a number box's do. At the
               * end of the box's row, in the glyph buttons' quiet grey with their hover step (owner,
               * 2026-11-23); side by side, so each is big enough to hit. Under a finger each is the
               * app's 32-pixel glyph square, not 36, which would cover the box's own edge (plan 13,
               * task 5; touch-size-browser.mjs). */}
             <span className="-me-1.5 flex gap-0.5">
-                <button type="button" tabIndex={-1} aria-label={radiusUp(RADIUS_STEP)} data-radius-step="up" className={STEP} onClick={() => setRadius(steppedRadius(radius, 1))}>
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
-                </button>
                 <button type="button" tabIndex={-1} aria-label={radiusDown(RADIUS_STEP)} data-radius-step="down" className={STEP} onClick={() => setRadius(steppedRadius(radius, -1))}>
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                  <MinimiseIcon />
+                </button>
+                <button type="button" tabIndex={-1} aria-label={radiusUp(RADIUS_STEP)} data-radius-step="up" className={STEP} onClick={() => setRadius(steppedRadius(radius, 1))}>
+                  <PlusIcon />
                 </button>
             </span>
           </label>
@@ -515,7 +519,7 @@ export function PlotLookup() {
             <Tooltip text={SWAP_ORDER}>
               <button type="button" data-swap-order aria-label={SWAP_ORDER}
                 onClick={() => setText(swappedText)} className={GREY}>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4" /></svg>
+                <SwapIcon />
                 <span>Swap</span>
               </button>
             </Tooltip>
@@ -525,7 +529,6 @@ export function PlotLookup() {
         </div>
 
         <div className={styles.reading}>
-          {(fileError || error || intake.error) && <p role="alert" className={ERROR}>{fileError || error || intake.error}</p>}
           {/* Said before Look up is pressed, so the text never leaves unannounced (review of PR #50, H1). */}
           {intake.willAskAi && !intake.error && intake.since === null && !intake.confirmation && (
             <p data-ai-notice role="status" className="text-muted">{AI_WILL_READ}</p>
@@ -537,8 +540,8 @@ export function PlotLookup() {
               <p className="text-muted">{intake.label}</p>
               <pre>{intake.pairs?.map(([lat, lon]) => `${lat}, ${lon}`).join("\n")}</pre>
               <div className="flex flex-wrap gap-2">
-                {intake.confirmation.swappable && <button type="button" className={GREY} onClick={intake.swapConfirmation}>{SWAP_ORDER}</button>}
-                <button type="button" className={FILLED} onClick={() => void intake.confirm()}>{CONFIRM_LOOK_UP}</button>
+                {intake.confirmation.swappable && <button type="button" className={GREY} onClick={intake.swapConfirmation}><SwapIcon />{SWAP_ORDER}</button>}
+                <button type="button" className={FILLED} onClick={() => void intake.confirm()}><SearchIcon />{CONFIRM_LOOK_UP}</button>
                 <button type="button" className={GREY} onClick={() => { intake.cancel(); document.querySelector<HTMLTextAreaElement>('form[data-intake] textarea')?.focus(); }}>Edit</button>
                 <button type="button" className={GREY} onClick={intake.cancel}>{CANCEL}</button>
               </div>
@@ -549,7 +552,8 @@ export function PlotLookup() {
 
       </form>
 
-      {!typed && error && <p role="alert" className={`area-status ${ERROR}`}>{error}</p>}
+      {/* Under the box, not in it, so a refusal never makes the box taller (owner, 2026-12-24). */}
+      {refusedLine && <p role="alert" data-refusal className={`area-status ${ERROR}`}>{refusedLine}</p>}
 
       {/* The start page shows no map: it is made when a result or Draw on map first needs it, then
         * kept and only hidden, so where a person panned and zoomed survives a trip to the start
