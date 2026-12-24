@@ -16,8 +16,12 @@
  *
  *   EU_RULES_PAGE
  *     Read on 2026-12-24, when it said it was last updated on 21 December 2026. It gives the
- *     starting dates and the 31 December 2020 cut-off. The dates have moved before, so read it again
- *     when they do; nothing follows it automatically.
+ *     starting dates and the products. The dates have moved before, so read it again when they do;
+ *     nothing follows it automatically. It also gives 30 December 2027 for products newly added to
+ *     the rules, which the answer leaves to the page.
+ *   EU_PAGES.faq
+ *     Read the same day. It, and not the page above, states the 31 December 2020 cut-off and the
+ *     whole point-or-outline rule with its cattle exception.
  *   The 4 hectares
  *     Comes from eu-file-rules.ts, as the file check's own rule does, so the two cannot disagree.
  *
@@ -35,24 +39,24 @@ export const FAQ: Question[] = [
   {
     question: 'When do the EU rules start?',
     answer:
-      'On 30 December 2026 for large and medium companies, and on 30 June 2027 for most small ones. They cover cattle, cocoa, coffee, oil palm, rubber, soy and wood, and many products made from them.',
+      'On 30 December 2026 for large and medium companies, and on 30 June 2027 for small ones. Small companies already covered by the EU’s older timber rules start in December 2026 too. The rules cover cattle, cocoa, coffee, oil palm, rubber, soy and wood, and certain products made from them.',
     link: { href: EU_RULES_PAGE, words: 'Dates on the EU’s page' },
   },
   {
     question: 'Why does the app look at changes since the end of 2020?',
     answer:
       'The EU’s cut-off date is 31 December 2020. Products must not come from land that was deforested after that day, so the app looks at what the maps have recorded since then.',
-    link: { href: EU_RULES_PAGE, words: 'The EU’s page on the rules' },
+    link: { href: EU_PAGES.faq.url, words: 'The EU’s own questions and answers' },
   },
   {
     question: 'Can I mark a plot with one point, or do I need its outline?',
-    answer: `One point is enough for a plot of up to ${EU_POINT_DEFAULT_HECTARES} hectares. A larger plot needs an outline, unless the plot is for cattle.`,
-    link: { href: EU_PAGES.geojson.url, words: 'The EU’s page on plot files' },
+    answer: `The EU accepts one point for a plot of up to ${EU_POINT_DEFAULT_HECTARES} hectares. A larger plot needs an outline, unless it is for cattle. In this app, a point shows only the 2020 forest map. To see tree loss, draw the outline or add a radius.`,
+    link: { href: EU_PAGES.faq.url, words: 'The EU’s own questions and answers' },
   },
   {
     question: 'Which files can I use?',
     answer:
-      'GeoJSON or CSV, up to about 4 MB. GeoJSON is the map file the EU’s system reads. CSV is a simple table file that you can save from Excel. If you have no file, paste coordinates or draw the plot on the map.',
+      'GeoJSON or CSV, up to about 4 MB. GeoJSON is the map file the EU’s system reads. CSV is a table saved from Excel. For a table of several plots, use “Check a plot file”. With no file, use “Look up a plot” to paste coordinates or draw.',
   },
   {
     question: 'If the maps show no tree loss, does my plot meet the EU rules?',
@@ -74,7 +78,7 @@ export const FAQ: Question[] = [
   {
     question: 'Does AI decide the results?',
     answer:
-      'No. Ordinary software reads the maps and checks the files. If you ask, AI explains a result in plain words, marked “AI-generated”. AI can also help find the coordinates in text you paste, and you check them before the lookup runs.',
+      'No. Ordinary software reads the maps and checks the files. With an account, you can ask AI to explain a result, marked “AI-generated”. If our software can’t read coordinates you paste, “Look up” sends the lines with numbers or directions to an AI service, and you check what it finds.',
     link: { href: '/method#ai', words: 'What we send to the AI' },
   },
 ]

@@ -9,16 +9,23 @@
  *
  *   - Opens the production build in a sealed headless Chrome (./shoot.mjs) at desktop, laptop,
  *     tablet and phone sizes.
- *   - Presses every question by mouse, and one by keyboard. Each time, only its own answer shows.
+ *   - Presses every question by mouse, down the list and back up, and one by keyboard. Each time,
+ *     only its own answer shows.
  *   - Fails if an answer is taller than the card, overlaps the questions, or the page scrolls
  *     sideways, or if the pressed question moves under the pointer.
+ *   - Fails if the chosen question loses its wash, or takes it in another palette, or if the menu's
+ *     FAQ link stays under the fade on a phone.
  *   - Takes a screenshot at each size, in light and dark.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   end
  *     At the very end of the page a shorter answer leaves less to scroll, so the browser itself moves
- *     the page down. Nothing can hold the question still there, so that one case is let through.
+ *     the question down. Nothing can hold it still there, so a move down is let through at the end.
+ *     A move up is what Faq.tsx's choose() prevents, and fails everywhere.
+ *   overflow-anchor
+ *     Turned off, because Chrome would otherwise hold the question still by itself in some cases and
+ *     hide a broken choose() from this check. Not every browser does.
  *
  *   Usage: `npm run build`, then `node scripts/landing-faq-browser.mjs [shots-dir]`.
  *
@@ -52,7 +59,9 @@ await withServer(async (base) => {
       const count = await page.run(`document.querySelectorAll('[data-faq] h3 button').length`)
       check(count > 1, `${width}: no questions found`)
       check((await page.run(STATE(0))).shown.join() === 'faq-a0', `${width}: the first answer is not the one open at the start`)
-      for (let i = count - 1; i >= 0; i--) {
+      await page.run(`document.querySelector('[data-pane]').style.overflowAnchor = 'none'`)
+      const down = Array.from({ length: count }, (_, i) => i)
+      for (const i of [...down.slice(1), ...down.toReversed().slice(1)]) {
         await page.run(`document.querySelector('#faq-q${i}').scrollIntoView({ block: 'center', behavior: 'instant' })`)
         const before = await page.run(STATE(i))
         await page.press(before.x, before.y)
@@ -63,12 +72,19 @@ await withServer(async (base) => {
         check(!s.spills, `${at}: the answer spills out of the card`)
         check(!s.overlaps, `${at}: the answer covers its question`)
         check(s.beside === width >= 1024, `${at}: the answer is on the wrong side`)
-        check(s.end || Math.abs(s.top - before.top) <= 2, `${at}: the question moved ${Math.round(s.top - before.top)}px when pressed`)
+        const moved = Math.round(s.top - before.top)
+        check(moved >= -2 && (s.end || moved <= 2), `${at}: the question moved ${moved}px when pressed`)
         check(!s.sideways, `${at}: the page scrolls sideways`)
       }
       await page.run(`document.querySelector('#faq-q1').focus()`)
       await page.key('Enter')
       check((await page.run(STATE(1))).shown.join() === 'faq-a1', `${width}: Enter did not open the second answer`)
+      const washed = (palette) => page.run(`(async () => { const root = document.documentElement; ${palette ? `root.dataset.palette = '${palette}'` : 'delete root.dataset.palette'}
+        return getComputedStyle(document.querySelector('[data-faq] [aria-expanded=true]')).backgroundImage.includes('gradient') })()`)
+      check(!(await washed('pine')) && await washed(''), `${width}: the chosen question's wash is not Paper and moss's alone`)
+      if (width < 768) check(await page.run(`(() => { const nav = document.querySelector('header nav'), words = document.createRange()
+        nav.scrollLeft = nav.scrollWidth; words.selectNodeContents(nav.querySelector('a[href="#faq"]'))
+        const box = nav.getBoundingClientRect(); return words.getBoundingClientRect().right <= box.left + box.width * 0.85 + 1 })()`), `${width}: the menu's FAQ link stays under the fade`)
       for (const theme of ['light', 'dark']) {
         await page.theme(theme)
         await page.run(`document.activeElement.blur(); document.querySelector('#faq').scrollIntoView({ behavior: 'instant' })`)

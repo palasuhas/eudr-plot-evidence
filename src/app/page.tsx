@@ -69,9 +69,10 @@ const BAR_INNER =
   `${FRAME} flex min-h-[4.5rem] items-center justify-between pr-[6.5rem] max-lg:flex-col max-lg:items-start max-lg:pt-3 max-lg:pr-0`;
 /* On a phone the five links stay on one line and the line scrolls sideways inside itself, so the
  * sticky header keeps one row and the page never scrolls sideways. Its right edge fades, to show
- * there is more. */
+ * there is more, and the row ends with as much empty space, so the last link is clear of the fade
+ * once the line is scrolled to its end. */
 const BAR_NAV =
-  "-mx-3 flex items-center gap-1 max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:overflow-x-auto max-md:px-1 max-md:whitespace-nowrap max-md:[scrollbar-width:none] " +
+  "-mx-3 flex items-center gap-1 max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:overflow-x-auto max-md:pl-1 max-md:pr-16 max-md:whitespace-nowrap max-md:[scrollbar-width:none] " +
   "max-md:[mask-image:linear-gradient(to_right,black_85%,transparent)]";
 const BAR_LINK =
   "inline-flex min-h-control-sm shrink-0 items-center rounded-control px-3 text-13 font-medium text-body transition hover:bg-hover hover:text-ink max-lg:min-h-10";

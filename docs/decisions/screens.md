@@ -93,8 +93,8 @@ still leads there), the steps lose their visible 1, 2 and 3, and "How it works" 
 "How it works", and the menu links to it as "FAQ". It is one card: eight questions on the left and
 the chosen answer on the right, or under its question on a narrow window. One answer is always open.
 The owner chose it from three previews, after rejecting eight stacked folds. The chosen question
-takes the logo's wash, as a chosen thing does elsewhere. The words are plain and short, in `src/lib/faq.ts`. An answer about the EU's
-rules links to the EU page it rests on.
+takes the logo's wash, as a chosen thing does elsewhere. The words are plain and short, in
+`src/lib/faq.ts`. An answer about the EU's rules links to the EU page it rests on.
 
 **Why.** A visitor had to leave the page to learn when the rules start, what a result means, or
 whether a plot is kept. The owner asked for language anyone can understand, with no filler. The
