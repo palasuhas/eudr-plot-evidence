@@ -5,9 +5,8 @@ did not intend to share, and record the security fixes that need review before d
 
 **Summary.**
 
-- **Turing College said yes in writing on 2026-12-18 (gate 7).** What is left is the owner's: confirm
-  the live site's AI key is not the course's study key and has a spending limit, then make the
-  repository public, then gate 6. The submission repository
+- **Turing College said yes in writing on 2026-12-18 (gate 7).** Its three
+  conditions were met on 2026-12-24. What is left: the owner makes the repository public, then gate 6. The submission repository
   `TuringCollegeSubmissions/supala-AFA.BAI.CAP.1.1` stays private and was not changed or synced.
 - The first approved cleanup completed on 2026-11-24 across 70 branches, with a verified fresh clone.
   A second review found the remaining course brief and personal career notes. Their additional
@@ -146,8 +145,11 @@ The owner chose and approved the first history rewrite on 2026-11-24; it complet
    - *No keys in the code:* met. A pattern scan on 2026-12-24 of every branch and pull request on
      GitHub (803 commits, 3,732 files' versions) found only dummy local test addresses, and
      none inside the ZIP, PDF and slide files. Text shown inside pictures was not read.
-   - *Not the study key, and a spending limit:* the owner confirms both in OpenRouter. On 2026-11-17
-     the key had a limit of 33 dollars that does not refill; it has not been read since.
+   - *Not the study key:* met. The live site had been using it. On 2026-12-24 the owner put a key
+     from their own OpenRouter workspace into Vercel and redeployed; the owner's screenshots show a
+     live summary and that key's first two requests.
+   - *A spending limit:* met, as the owner confirmed on 2026-12-24: the new key has a limit and
+     auto top-up is off, so the credit balance is a second cap. The session did not see either.
 
 ## References
 
