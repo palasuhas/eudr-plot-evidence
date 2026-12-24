@@ -15,13 +15,17 @@
  *     date, both maps' readings against it, Hansen's own label, and a line on what no map can show
  *     (owner, 2026-11-23).
  *   - Names a few fixed evidence notes per reply. Those keys are all the AI ever receives, and only
- *     when a signed-in person presses Explain.
+ *     when a signed-in person presses Explain. A reply in which no map gave a reading names none, so
+ *     it offers no Explain (owner, 2026-12-24).
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   CHAT_NOTES
  *     The only text the `plot-chat` AI job may send (../lib/ai.ts checks each key). Fixed, so a
- *     question can never steer the model or put a figure in front of it.
+ *     question can never steer the model or put a figure in front of it. None is about a missing
+ *     reading: code's own line says "Not available", and told of one, the AI called the loss unknown
+ *     on a plot where Hansen had mapped it (owner, 2026-12-24). An incomplete map is named, so its
+ *     gap never puts the other map's reading in doubt (owner, 2026-12-24, review CF-2).
  *   focusFor
  *     A single year takes a period only from a word right before it ("since 2022", "up to 2023"),
  *     so "what happened to the plot in 2023" stays that one year (review CR-1).
@@ -41,10 +45,10 @@ import {
 
 export const CHAT_NOTES = {
   baseline: 'The forest map describes land cover at its reference date. It does not measure later loss.',
-  loss: 'Hansen measures tree cover lost in the period the person asked about. A tree cover change does not identify its cause.',
-  no_loss: 'Hansen recorded no tree cover loss in the measured area for the period requested.',
-  missing: 'The requested map reading is unavailable. An unavailable reading is not evidence of an absence of forest or tree cover loss.',
-  partial: 'Coverage is incomplete. The measured portion cannot establish what happened in the unmeasured portion.',
+  loss: 'Hansen mapped tree cover loss on this plot in the period the person asked about. The map does not identify its cause.',
+  no_loss: 'Hansen recorded no tree cover loss in the measured area. That holds only for the years it reported within the request.',
+  partial_forest: 'The forest map covers only part of this plot. It cannot show what stood on the part it does not cover. This gap applies to the forest map only.',
+  partial_loss: 'Hansen covers only part of this plot. It cannot show whether tree cover was lost on the part it does not cover. This gap applies to Hansen only.',
   coverage: 'Map coverage describes where the source could supply a reading for the requested plot.',
 } as const
 export type ChatNote = keyof typeof CHAT_NOTES
@@ -142,29 +146,26 @@ export function answerPlotQuestion(question: string, answer: PlotAnswer, previou
     if (topic === 'forest') {
       for (const year of years.filter(year => year !== 2020)) {
         reply.lines.push(chatForestYear(year))
-        reply.notes.push('missing')
       }
     }
     if (forest.value === NOT_AVAILABLE || forest.value.notCovered >= 1) {
       reply.lines.push(chatForestMissing(forest.unreachable))
-      reply.notes.push('missing')
     } else if (topic === 'coverage') {
       reply.lines.push(chatCoverage('JRC', 1 - forest.value.notCovered))
-      reply.notes.push(forest.value.notCovered > 0 ? 'partial' : 'coverage')
+      reply.notes.push(forest.value.notCovered > 0 ? 'partial_forest' : 'coverage')
     } else {
       reply.lines.push(gfc2020PlotSentence(forest.value))
       reply.notes.push('baseline')
-      if (forest.value.notCovered > 0) reply.notes.push('partial')
+      if (forest.value.notCovered > 0) reply.notes.push('partial_forest')
     }
   }
   if (topic === 'loss' || topic === 'overview' || topic === 'coverage') {
     reply.sources.push('hansen')
     if (loss.value === NOT_AVAILABLE || loss.value.notCovered >= 1 || !loss.value.years.length) {
       reply.lines.push(chatLossMissing(loss.unreachable))
-      reply.notes.push('missing')
     } else if (topic === 'coverage') {
       reply.lines.push(chatCoverage('Hansen', 1 - loss.value.notCovered))
-      reply.notes.push(loss.value.notCovered > 0 ? 'partial' : 'coverage')
+      reply.notes.push(loss.value.notCovered > 0 ? 'partial_loss' : 'coverage')
     } else {
       const rows = loss.value.years
       let selected = rows
@@ -183,7 +184,6 @@ export function answerPlotQuestion(question: string, answer: PlotAnswer, previou
         selected = rows.filter(({ year }) => years.includes(year))
         for (const year of years.filter(year => !(year === 2020 && topic === 'overview') && !rows.some(row => row.year === year))) {
           reply.lines.push(chatLossYear(year))
-          reply.notes.push('missing')
         }
       }
       if (selected.length) {
@@ -199,10 +199,10 @@ export function answerPlotQuestion(question: string, answer: PlotAnswer, previou
           }
         }
         reply.notes.push(selected.some(row => row.hectares > 0) ? 'loss' : 'no_loss')
-      } else if (period) { reply.lines.push(CHAT_LOSS_PERIOD_MISSING); reply.notes.push('missing') }
+      } else if (period) reply.lines.push(CHAT_LOSS_PERIOD_MISSING)
       if (loss.value.notCovered > 0) {
         reply.lines.push(notCoveredSentence(loss.value.notCovered))
-        reply.notes.push('partial')
+        if (selected.length) reply.notes.push('partial_loss')
       }
     }
   }
