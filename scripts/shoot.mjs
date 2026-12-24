@@ -76,6 +76,17 @@ export const CODE_READ =
   "!document.querySelector('form[data-intake] [data-look-up]').disabled && !document.querySelector('[data-ai-notice]')"
 
 /**
+ * Zoom the map from the whole world to farm size, so a shape drawn on it is under the 10,000
+ * hectares one lookup reads; larger, and Look up is off (../src/components/AreaCount.tsx).
+ */
+export async function zoomToFarm(page) {
+  for (let i = 0; i < 12; i++) {
+    await page.run("document.querySelector('.maplibregl-ctrl-zoom-in').click()")
+    await sleep(450)
+  }
+}
+
+/**
  * Refuse a port somebody else is already answering on.
  *
  * A run that crashed leaves both its server and its headless Chrome alive, and
@@ -453,7 +464,8 @@ export async function withServer(drive, { port = 3100 } = {}) {
           await (await fetch(`http://127.0.0.1:${port}/`)).arrayBuffer()
           break
         } catch {
-          if (attempt > 150) throw new Error(`the server never answered on ${port}`)
+          // Two servers starting at once on a busy laptop have taken over half a minute.
+          if (attempt > 450) throw new Error(`the server never answered on ${port}`)
           await sleep(200)
         }
       }

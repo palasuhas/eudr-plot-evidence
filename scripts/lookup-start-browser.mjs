@@ -181,10 +181,13 @@ await withServer(
         await page.wait('document.querySelector("[data-area-tag]")', { timeout: 20_000 })
         await new Promise((resolve) => setTimeout(resolve, 1500))
         await shot(page, 'opened-plot-1440')
-        // Beside the result the three ways are still the switch, and there is no drop-down.
+        // The form is put away beside the result (owner, 2026-12-24); Change plot brings it back,
+        // the three ways still the switch, and there is no drop-down.
+        await page.run(`document.querySelector('[data-change-plot]').click()`)
+        await page.wait(`document.querySelector('form[data-intake]').offsetParent`)
         assert.equal(await page.run(`[...document.querySelectorAll('input[name=way]')].filter((r) => r.closest('label').offsetParent).length`), 3, 'the switch is not shown beside a result')
         assert.equal(await page.run(`document.querySelectorAll('main select').length`), 0, 'a drop-down is on the lookup page')
-        console.log('ok   "Look up" sends the corners as a closed outline, opens the map and the result, and keeps the text and the switch')
+        console.log('ok   "Look up" sends the corners as a closed outline, opens the map and the result, and keeps the text and the switch behind Change plot')
 
         // One coordinate: a spot's result and a pin, in the open workspace.
         await page.run(type(`${SPOT.latitude}, ${SPOT.longitude}`))
@@ -192,15 +195,16 @@ await withServer(
         await page.wait('document.querySelector("[data-result-pane] [data-answer] [data-line=gfc2020]")', { timeout: 20_000 })
         await page.wait('document.querySelector("[data-spot-pin]")', { timeout: 10_000 })
         assert.deepEqual(JSON.parse(sent.at(-1)), SPOT, 'a lone coordinate is sent as a spot')
-        assert.equal(await page.run(`document.querySelector('[data-result-pane] [data-pane-title]')?.textContent`), 'Result', 'the spot window names itself in its header (plan 12, P12-12)')
+        assert.equal(await page.run(`document.querySelector('[data-result-head] h1')?.textContent`), 'Result', 'the spot result names itself in its heading (plan 12, P12-12)')
         console.log('ok   one coordinate gets a spot\'s result and a pin')
 
-        // Closing the result goes back to the start page, with the text still in the box.
-        await page.run(`document.querySelector('[data-result-pane] button[aria-label="Close the result"]').click()`)
+        // New lookup goes back to the start page with an empty box; Change plot is the way to keep
+        // the text (owner, 2026-12-24).
+        await page.run(`document.querySelector('[data-new-lookup]').click()`)
         // The map is kept, hidden, so its view survives (owner, 2026-11-21, review PR36 L5).
         await page.wait('document.querySelector("main[data-start]") && !document.querySelector("[data-plot-map]").offsetParent', { timeout: 10_000 })
-        assert.equal(await page.run(`document.querySelector('textarea[name=coordinates]').value`), `${SPOT.latitude}, ${SPOT.longitude}`, 'closing the result emptied the box')
-        console.log('ok   closing the result goes back to the start page and keeps the text')
+        assert.equal(await page.run(`document.querySelector('textarea[name=coordinates]').value`), '', 'New lookup left the old text in the box')
+        console.log('ok   New lookup goes back to the start page with an empty box')
 
         // A fresh page: a dropped file, then Draw on map.
         await page.go(`${base}/lookup`)

@@ -24,8 +24,8 @@
  *   app's rows (db/migrations).
  *
  * → ./lookup-intake-browser.mjs, ./result-actions-browser.mjs, ./save-dialog-browser.mjs,
- *   ./splitters-browser.mjs, ./settings-layout-browser.mjs, ./saved-plots-browser.mjs,
- *   ./expand-browser.mjs, ./focus-ring-browser.mjs, ./chat-button-browser.mjs
+ *   ./settings-layout-browser.mjs, ./saved-plots-browser.mjs,
+ *   ./focus-ring-browser.mjs, ./chat-button-browser.mjs
  * → ./secrets.test.mjs lists this file as a reader of the keys it names.
  */
 import { randomBytes, randomUUID } from 'node:crypto'

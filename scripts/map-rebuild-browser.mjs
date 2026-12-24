@@ -58,9 +58,9 @@ await withServer(async (base) => {
     })
     await step('the box typed in', () => page.run(set('coordinates', '-9.905, -63.006')))
     await step('the radius changed', () => page.run(set('radius', '700')))
-    await step('Expand', () => page.run(`document.querySelector('${PANE} [data-expand]').click()`))
-    await step('Shrink', () => page.run(`document.querySelector('${PANE} [data-expand]').click()`))
-    await step('Draw on map', () => page.run("document.querySelector('input[name=way][value=draw]').click()"))
+    await step('Change plot', () => page.run(`document.querySelector('[data-change-plot]').click()`))
+    await step('the form put away', () => page.run(`document.querySelector('[data-change-plot]').click()`))
+    await step('Draw on map', () => page.run("document.querySelector('[data-change-plot]').click(); document.querySelector('input[name=way][value=draw]').click()"))
     await step('the How to draw note', () => page.run(`document.querySelector('.area-map [aria-label="How to draw"]').click()`))
     await step('the window resized', () => page.resize(1100, 800))
     // The first result builds its maps (two canvases on 2026-11-27, before the compiler); every

@@ -39,7 +39,7 @@
  */
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { withServer, zoomToFarm, withChrome, WATCH_ERRORS } from './shoot.mjs'
 import { fakeAnswers } from './fixtures/plot-answer.mjs'
 import { accentBox, accentPixels } from './map-pixels.mjs'
 
@@ -91,6 +91,7 @@ await withServer(async (base) => {
       await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
       await page.wait(`document.querySelector('[data-map-ready] canvas')`, { timeout: 30_000 })
       await page.wait(`!document.documentElement.dataset.motion && !document.getAnimations().some((a) => a.playState === 'running')`)
+      await zoomToFarm(page)
       await sleep(1500)
       c = await page.run(centre('[data-plot-map] canvas'))
     }

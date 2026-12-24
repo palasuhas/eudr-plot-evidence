@@ -14,6 +14,8 @@
  *     or reshape what is drawn. One plot at a time: finishing a new shape replaces the old one.
  *   - While an outline is open, each corner placed is a dot, and a tick and a cross beside the last
  *     one finish or discard it (owner, 2026-11-22).
+ *   - While a shape is drawn or reshaped, its hectares count beside it, against the 10,000 one
+ *     lookup can read (owner, 2026-12-24; ./AreaCount.tsx).
  *   - A bar under the zoom buttons zooms far in or out in one drag, and a drag of the map shows a
  *     closed hand whatever tool is chosen (owner, 2026-11-22).
  *   - The drawn shape is handed to the lookup, whose one "Look up" sends it through the same door
@@ -78,6 +80,7 @@ import { DISCARD_OUTLINE, DRAW_CIRCLE, DRAW_OUTLINE, EDIT_SHAPE, FINISH_BOUNDARY
 import { LINK, MAP_GLYPH, MAP_ROUND, MAP_ROUND_MAIN, RING } from "./ui";
 import { CloseIcon, FinishIcon, TargetIcon, TreeIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
+import { AreaCount } from "./AreaCount";
 import { DrawGuide, markFinished, type GuideStep } from "./DrawGuide";
 
 setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
@@ -350,7 +353,8 @@ function ForestBaseline({ map }: { map: MapLibre }) {
   const pinned = useRef(false);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
-    panel.current?.showPopover();
+    /* On a phone the result's sheet covers the map, and this would open over the sheet's tabs. */
+    if (!matchMedia("(width < 768px)").matches) panel.current?.showPopover();
     const fold = () => { if (!pinned.current) panel.current?.hidePopover(); };
     const timer = window.setTimeout(fold, FOREST_PANEL_OPEN_MS);
     const moved = map.on("dragstart", fold);
@@ -482,6 +486,8 @@ export default function PlotMap({
   const [placedCount, setPlacedCount] = useState(0);
   const [drawing, setDrawing] = useState(false);
   const [readyMap, setReadyMap] = useState<MapLibre | null>(null);
+  /* The drawing tool, once it listens: the area count reads it (./AreaCount.tsx). */
+  const [readyDraw, setReadyDraw] = useState<TerraDraw | null>(null);
   const ready = !!readyMap;
   /* An outline refused as it was closed, crossing itself: said until the next change to it. */
   const [refused, setRefused] = useState(false);
@@ -721,6 +727,7 @@ export default function PlotMap({
       };
       box.addEventListener("keydown", undoKeys);
       draw.current = terra;
+      setReadyDraw(terra);
       setReadyMap(created);
     });
     map.current = created;
@@ -752,6 +759,7 @@ export default function PlotMap({
       created.remove();
       map.current = null;
       setReadyMap(null);
+      setReadyDraw(null);
     };
   }, [actions, layerBox]);
 
@@ -858,6 +866,9 @@ export default function PlotMap({
     }
   }, [mode, ready]);
 
+  /* The open outline's last corner, where its tick and cross stand: the area count keeps clear. */
+  const openCorner = () => (outline.current?.state === "drawing" ? outline.current.placed.at(-1) : undefined);
+
   /* What the guide would show now, read when it plays. */
   const where = (): GuideStep | null => {
     const polygon = outline.current, circle = circleMode.current;
@@ -893,6 +904,7 @@ export default function PlotMap({
             Undo a corner and adjust the boundary before finishing.
           </p>
         )}
+        {readyMap && readyDraw && mode !== "static" && <AreaCount map={readyMap} draw={readyDraw} measured={plot?.area} corner={openCorner} />}
         {!fileShown && (
           <p className="rounded-tip bg-overlay px-2 py-1 text-12 text-body shadow-float">{FILE_NOT_SHOWN}</p>
         )}

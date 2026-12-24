@@ -35,7 +35,7 @@ import { OUTLINE, OUTLINE_ICON } from "@/components/ui";
 import { GlyphButton, PrinterIcon } from "./icons";
 import type { ReactNode, RefObject } from "react";
 import type { Polygon } from "@/lib/geometry";
-import { OUTLINE_LABEL, PRINT_SHEET, SHEET_METHOD, SHEET_NOTE, SHEET_TITLE, lookedUpAt } from "@/lib/wording";
+import { OUTLINE_LABEL, PRINT, PRINT_SHEET, SHEET_METHOD, SHEET_NOTE, SHEET_TITLE, lookedUpAt } from "@/lib/wording";
 
 /* A sheet's top and bottom, on paper only: globals.css shows them while a sheet is printing. An
  * outline's result and a point's share them, so every sheet has its title, time and method (RV4-2). */
@@ -63,8 +63,8 @@ export function SheetFooter() {
 }
 
 /** `glyph` draws the printer alone, named by its tooltip, for the result's row of actions (owner,
- *  2026-11-23, plan 12, P12-11). */
-export function PrintSheet({ target, label = PRINT_SHEET, glyph = false }: { target: RefObject<HTMLElement | null>; label?: string; glyph?: boolean }) {
+ *  2026-11-23, plan 12, P12-11); `short` says only "Print", for the heading over a result. */
+export function PrintSheet({ target, label = PRINT_SHEET, glyph = false, short = false }: { target: RefObject<HTMLElement | null>; label?: string; glyph?: boolean; short?: boolean }) {
   function print() {
     const element = target.current;
     if (!element) return;
@@ -84,8 +84,8 @@ export function PrintSheet({ target, label = PRINT_SHEET, glyph = false }: { tar
 
   if (glyph) return <GlyphButton name={label} icon={<PrinterIcon />} look={OUTLINE_ICON} data-print-sheet onClick={print} />;
   return (
-    <button type="button" data-print-sheet onClick={print} className={`${OUTLINE} self-start print:hidden`}>
-      <PrinterIcon /> {label}
+    <button type="button" data-print-sheet onClick={print} aria-label={short ? label : undefined} className={`${OUTLINE} self-start print:hidden`}>
+      <PrinterIcon /> {short ? PRINT : label}
     </button>
   );
 }

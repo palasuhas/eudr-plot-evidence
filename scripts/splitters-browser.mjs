@@ -1,21 +1,16 @@
 /**
  * PURPOSE
  *
- *   Checks, in a real browser, the three dividers a person drags to resize the lookup: the
- *   sidebar's width, the result pane's width against the map, and the result's height against the
- *   chat. Each must work by keyboard and by mouse, stay within its limits, come back after Expand
- *   or Minimise, and leave the page usable at every window size.
+ *   Checks, in a real browser, the divider a person drags to resize the sidebar. It must work by
+ *   keyboard and by mouse, stay within its limits and leave the page usable at every window size.
+ *   It is the only one: the result's own dividers went with the tabs (owner, 2026-12-24).
  *
  * SUMMARY
  *
- *   - Run after `npm run build`: node --env-file=.env.local scripts/splitters-browser.mjs [folder for pictures]
- *   - The maps are answered by a fixture; the chat waits for a summary since plan 12, so a
- *     throwaway account on the development database is signed in and the summary made up in the
- *     page (./dev-account.mjs), then deleted.
- *   - Checks: Home, End and Enter on the sidebar divider; an arrow on the pane divider, kept
- *     through Expand; Home and Shift+Down on the height divider; a mouse drag; the height kept
- *     through Minimise and the chat's own minimise; a lost pointer clearing the drag; no sideways
- *     scroll and the chat's typing box in view from 320 to 1920 pixels wide; no dividers on a phone.
+ *   - Run after `npm run build`: node scripts/splitters-browser.mjs [folder for pictures]
+ *   - The maps are answered by a fixture.
+ *   - Checks: Home, End and Enter; a mouse drag; a lost pointer clearing the drag; no sideways
+ *     scroll and the chat's typing box in view from 320 to 1920 pixels wide; no divider on a phone.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
@@ -27,24 +22,17 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
 import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
-import { openChat, requireDevelopmentDatabase, signInForChat } from './dev-account.mjs'
 
-/* Checked before the server starts, so it never starts against production (review PR12-S1). */
-requireDevelopmentDatabase()
-let endAccount
 import { FIXTURE } from './fixtures/plot-answer.mjs'
 
 const SHOTS = process.argv[2]
 const PLOT = '-9.9, -63\n-9.9, -62.991\n-9.909, -62.991'
 const RAIL = 'Sidebar width'
-const WIDTH = 'Map and results width'
-const HEIGHT = 'Results and chat height'
 const separator = (label) => `[role=separator][aria-label="${label}"]`
 const has = (selector) => `!!document.querySelector(${JSON.stringify(selector)})`
 const press = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
 
-try {
 await withServer((origin) => withChrome(async (page) => {
   await page.onNewDocument(WATCH_ERRORS)
   await page.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/api/lookup', requestStage: 'Request' }] })
@@ -69,8 +57,6 @@ await withServer((origin) => withChrome(async (page) => {
   })()`)
   const shot = async (name) => { if (SHOTS) await page.shot(path.join(SHOTS, name)) }
 
-  // The chat waits for a summary, which needs an account (plan 12).
-  endAccount = await signInForChat(page, origin, 'splitters')
   await page.go(origin + '/lookup')
   await page.run(`(() => {
     const box = document.querySelector('textarea')
@@ -89,53 +75,27 @@ await withServer((origin) => withChrome(async (page) => {
   await key(RAIL, 'Enter')
   assert.equal(await value(RAIL), 208)
 
-  /* The pane: one arrow press is 16 pixels, and the width comes back after Expand. */
-  const before = await value(WIDTH)
-  await key(WIDTH, 'ArrowLeft')
-  assert.equal(await value(WIDTH), before + 16)
-  await page.run(press('[data-expand]'))
-  await page.wait(has('main[data-expanded]'))
-  assert.equal(await page.run(has(separator(WIDTH))), false, 'no width divider while expanded')
-  await page.run(press('[data-expand]'))
-  await page.wait(`!document.querySelector('main[data-expanded]')`)
-  assert.equal(await value(WIDTH), before + 16)
-
-  /* The height divider appears with the chat; keys, then a mouse drag. */
-  await openChat(page, 'aside[data-result-pane]')
-  await page.wait(has(separator(HEIGHT)))
-  await key(HEIGHT, 'Home')
-  assert.equal(await value(HEIGHT), 180)
-  await key(HEIGHT, 'ArrowDown', true)
-  assert.equal(await value(HEIGHT), 244)
+  /* A mouse drag, with Ask open beside it. */
+  await page.run(press('[data-result-tab=ask]'))
+  await page.wait(has('[data-plot-chat]'))
+  assert.equal(await page.run(`document.querySelectorAll('[role=separator]').length`), 1, 'the result has no divider of its own')
   await pause(700)
   await shot('before-drag.png')
-  const grab = await centre(HEIGHT)
+  const grab = await centre(RAIL)
   await page.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', ...grab, button: 'left', clickCount: 1 })
-  await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: grab.x, y: grab.y + 32, button: 'left', buttons: 1 })
-  await page.wait(`Math.abs(Number(document.querySelector('${separator(HEIGHT)}').getAttribute('aria-valuenow')) - 276) < 2`)
-  await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: grab.x, y: grab.y + 32, button: 'left', clickCount: 1 })
-  assert.ok(Math.abs(await value(HEIGHT) - 276) < 2)
+  await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: grab.x + 32, y: grab.y, button: 'left', buttons: 1 })
+  await page.wait(`Math.abs(Number(document.querySelector('${separator(RAIL)}').getAttribute('aria-valuenow')) - 240) < 2`)
+  await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: grab.x + 32, y: grab.y, button: 'left', clickCount: 1 })
   assert.equal(await page.run('document.documentElement.hasAttribute("data-resizing")'), false)
-
-  /* Minimising the result or the chat hides the divider; restoring brings the same height back. */
-  await page.run(press('[data-minimise]'))
-  await page.wait(`!document.querySelector('${separator(HEIGHT)}')`)
-  await page.run(press('[data-minimise]'))
-  await page.wait(has(separator(HEIGHT)))
-  assert.ok(Math.abs(await value(HEIGHT) - 276) < 2)
-  await page.run(press('[data-chat-minimise]'))
-  await page.wait(`!document.querySelector('${separator(HEIGHT)}')`)
-  await page.run(press('[data-chat-minimise]'))
-  await page.wait(has(separator(HEIGHT)))
 
   /* A pointer the browser takes away still ends the drag. */
   const seam = await page.run(`(() => {
-    const r = document.querySelector('${separator(WIDTH)}').getBoundingClientRect()
+    const r = document.querySelector('${separator(RAIL)}').getBoundingClientRect()
     return { x: r.x + 5, y: r.y + 30 }
   })()`)
   await page.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', ...seam, button: 'left', clickCount: 1 })
   await page.wait('document.documentElement.hasAttribute("data-resizing")')
-  await page.run(`document.querySelector('${separator(WIDTH)}').releasePointerCapture(1)`)
+  await page.run(`document.querySelector('${separator(RAIL)}').releasePointerCapture(1)`)
   await page.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', ...seam, button: 'left', clickCount: 1 })
   await page.wait('!document.documentElement.hasAttribute("data-resizing")')
   await shot('resized.png')
@@ -155,13 +115,7 @@ await withServer((origin) => withChrome(async (page) => {
       })()`), true, `typing box in view at ${w}`)
     }
   }
-  assert.ok(Math.abs(await value(HEIGHT) - 276) < 2, 'the height dragged to comes back')
-  await key(HEIGHT, 'Enter')
-  await key(WIDTH, 'Enter')
   await shot('reset.png')
   assert.deepEqual(await page.run('window.__errors'), [])
-  console.log('PASS all splitters, keyboard bounds/reset, pointer sizing, expand/minimise restoration, responsive containment and chat typing box')
+  console.log('PASS the sidebar divider, keyboard bounds and reset, pointer sizing, responsive containment and chat typing box')
 }, { port: 9469 }), { port: 3269 })
-} finally {
-  await endAccount?.()
-}

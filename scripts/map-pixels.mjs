@@ -8,7 +8,7 @@
  * SUMMARY
  *
  *   - accentPixels(page): pixels in the map's box near the page's accent colour, the colour of
- *     the plot, its drawing and its handles, with the map's controls and the tick and cross
+ *     the plot, its drawing and its handles, with the map's controls, hectare count and the tick and cross
  *     hidden. The background map draws a few dozen near it at most.
  *   - accentBox(page, within): the same count, and the box round those pixels in page coordinates,
  *     over the whole map or only the part `within`.
@@ -64,7 +64,7 @@ export async function accentBox(page, within) {
    * open outline are not the drawing, so they are hidden for the picture: the zoom bar's greys come
    * within reach of some palettes' accent, and the tick is filled with it (review PR43-5). Shown
    * again even if the picture fails, so later steps see them. */
-  const SHOW = (visibility) => `document.querySelectorAll('[data-plot-map] .maplibregl-control-container, [data-draw-actions]').forEach((e) => { e.style.visibility = '${visibility}' })`
+  const SHOW = (visibility) => `document.querySelectorAll('[data-plot-map] .maplibregl-control-container, [data-draw-actions], [data-area-count]').forEach((e) => { e.style.visibility = '${visibility}' })`
   await page.run(SHOW('hidden'))
   let data
   try {

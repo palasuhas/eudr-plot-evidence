@@ -145,9 +145,9 @@ await withServer(
           await page.run(ask)
           await page.wait("document.querySelector('aside[data-result-pane] [data-answer]')")
           await page.wait("document.querySelector('aside[data-result-pane]').getAnimations().length === 0")
-          await page.run(`document.querySelector('aside[data-result-pane] [aria-label="Close the result"]').click()`)
-          await page.wait("!document.querySelector('aside[data-result-pane]')")
-          assert.ok(await page.run("document.activeElement.matches('[data-look-up]')"), 'closing the result returns focus')
+          await page.run(`document.querySelector('[data-new-lookup]').click()`)
+          await page.wait("!document.querySelector('aside[data-result-pane]') && !document.documentElement.dataset.motion && document.activeElement !== document.body")
+          assert.ok(await page.run("document.activeElement.matches('form[data-intake] textarea')"), 'New lookup puts the keyboard in the empty box')
         }
         assert.deepEqual(await page.run('window.__errors'), [], 'script errors')
         console.log('ok   no script error and no refused script')

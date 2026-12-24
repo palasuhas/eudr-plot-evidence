@@ -68,21 +68,13 @@ await withServer(async (base) => {
         const name = `${PREFIX}-${width}-${theme}`
         await page.shot(path.join(SHOTS, `${name}.png`))
         console.log(name, await page.run(MEASURE))
+        await page.run(`document.querySelector('[data-result-tab=pictures]').click()`)
         await page.run(`[...document.querySelectorAll('[data-show-pictures]')].find((b) => b.offsetParent).click()`)
         await page.wait('[...document.querySelectorAll("[data-pictures] img")].length === 2 && [...document.querySelectorAll("[data-pictures] img")].every((img) => img.complete)')
         await page.run(`document.querySelector('[data-pictures]').scrollIntoView({ block: 'start' })`)
         await new Promise((resolve) => setTimeout(resolve, 400))
         await page.shot(path.join(SHOTS, `${name}-pictures.png`))
         console.log(`${name}-pictures`, await page.run(MEASURE))
-        // Since task 10 the pictures expand the result; shrunk again, they must still be readable.
-        if (await page.run(`document.querySelector('[data-expand][aria-pressed=true]') !== null`)) {
-          await page.run(`document.querySelector('[data-expand]').click()`)
-          await page.wait(`document.querySelector('[data-expand]').getAttribute('aria-pressed') === 'false'`)
-          await page.run(`document.querySelector('[data-pictures]').scrollIntoView({ block: 'start' })`)
-          await new Promise((resolve) => setTimeout(resolve, 400))
-          await page.shot(path.join(SHOTS, `${name}-pictures-shrunk.png`))
-          console.log(`${name}-pictures-shrunk`, await page.run(MEASURE))
-        }
       }
     }
   }, { port: PORTS.chrome, width: 1440, height: 900, scrollbars: true })

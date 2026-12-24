@@ -72,6 +72,12 @@ const value = (name) => `document.querySelector('[name="${name}"]').value`
 const LOOK_UP = `[...document.querySelectorAll('[data-look-up]')].find((b) => b.offsetParent)`
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/** The form is put away beside a result (owner, 2026-12-24); its heading's button brings it back. */
+async function openForm(page) {
+  await page.run(`document.querySelector('[data-change-plot][aria-expanded=false]').click()`)
+  await page.wait(`document.querySelector('form[data-intake]').offsetParent`)
+}
+
 await withServer(
   async (base) => {
     await withChrome(
@@ -136,6 +142,7 @@ await withServer(
 
         // A circle: the same box and the radius box, the same way.
         assert.equal(await page.run(value('radius')), '', 'the radius box starts empty')
+        await openForm(page)
         await page.run(fill('-9.905, -63.005', '600'))
         await page.wait(`${LOOK_UP}.disabled === false`)
         await page.run(`${LOOK_UP}.click()`)
@@ -147,6 +154,7 @@ await withServer(
         console.log("ok   the circle boxes keep what was typed, and the plot's result takes the spot's pin off the map")
 
         // With the radius emptied, the kept coordinate looks up as it stands, and the pin comes back.
+        await openForm(page)
         await page.run(fill('-9.905, -63.005', ''))
         await page.wait(`${LOOK_UP}.disabled === false`)
         await page.run(`${LOOK_UP}.click()`)
@@ -165,6 +173,7 @@ await withServer(
 
         // A refused spot takes the pin off with its result (PR19-1). The accepted spot just above
         // put the pin there, so its leaving is the refusal's doing.
+        await openForm(page)
         await page.run(fill(`${REFUSED}, ${SPOT.longitude}`, ''))
         await page.wait(`${LOOK_UP}.disabled === false`)
         await page.run(`${LOOK_UP}.click()`)

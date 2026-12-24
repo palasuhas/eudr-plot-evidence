@@ -37,7 +37,7 @@
  */
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { withServer, withChrome, WATCH_ERRORS } from './shoot.mjs'
+import { withServer, zoomToFarm, withChrome, WATCH_ERRORS } from './shoot.mjs'
 import { fakeAnswers } from './fixtures/plot-answer.mjs'
 import { accentBox, accentPixels } from './map-pixels.mjs'
 
@@ -57,6 +57,7 @@ async function openDraw(page, base) {
   await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
   await page.wait(`document.querySelector('[data-map-ready] canvas')`, { timeout: 30_000 })
   await page.wait(`!document.documentElement.dataset.motion && !document.getAnimations().some((a) => a.playState === 'running')`)
+  await zoomToFarm(page)
   // The map's first tiles, so the counts compare like with like.
   await sleep(2000)
   return page.run(centre('[data-plot-map] canvas'))
@@ -128,6 +129,8 @@ await withServer(async (base) => {
       await rail('Check a plot file', '/check')
       await rail('Look up a plot', '/lookup')
       await page.wait(`document.querySelector('[data-map-ready] canvas')`, { timeout: 30_000 })
+      // The map comes back at the world view, where a farm-sized shape is too small to see.
+      await zoomToFarm(page)
       await sleep(2000)
     }
 
@@ -149,6 +152,9 @@ await withServer(async (base) => {
     const looked = await accentPixels(page)
     assert.ok(looked > 500, `the looked-up outline does not show: ${looked} pixels`)
     if (SHOTS) await page.shot(path.join(SHOTS, 'circle-looked-up.png'))
+    // The drawing tools are put away with the form beside a result; Change plot brings them back.
+    await page.run(`document.querySelector('[data-change-plot]').click()`)
+    await page.wait(`document.querySelector('[data-draw-toolbar]')?.offsetWidth`)
     await tool('Clear drawing')
     await sleep(400)
     const cleared = await accentPixels(page)

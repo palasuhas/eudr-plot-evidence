@@ -13,7 +13,8 @@ way and nobody re-argues it from taste.
 - Hover, selection and floating layers still step: darker in light mode, lighter in dark mode.
 - Every page title sits at one spot, left-aligned; every move between pages slides; every wait shows one ring and a line.
 - A focus ring shows only for the keyboard; a clicked text box takes its accent edge, the start box nothing.
-- The lookup has one layout, the result on the right with its chat behind a button and an Expand; outlines draw like map tools do, with a quiet guide (plan 10).
+- A result is one box beside the map with four tabs, Overview, Loss by year, Satellite pictures and Ask; the form is put away until Change plot. A plot's hectares show beside its outline.
+- Outlines draw like map tools do, with a quiet guide (plan 10).
 - A legal question in the plot chat gets the EUDR's cut-off and both maps against it, never a verdict; replies are quiet text with numbered map links.
 - Every dropdown has one look in the palette's colours; a phone keeps its own picker.
 - Two choices are two buttons, not a menu: under File upload, Choose file and Try a sample stand side by side.
@@ -28,6 +29,48 @@ way and nobody re-argues it from taste.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
 belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
+
+---
+
+## A result is one box with four tabs
+
+A person who has looked up a plot wants the answer, not the form they filled in. The result now has
+one heading and one box beside the map, and everything else is one press away.
+
+**Decision.** From three drawn layouts (owner, 2026-12-24, option C):
+
+- **The form is put away once there is a result.** The heading says what was looked up: the plot's
+  size and where it is. "Change plot" beside it brings the form back with what was typed. "New
+  lookup" starts again from an empty one. A refused lookup brings the form back with the reason.
+- **One box, four tabs:** Overview, Loss by year, Satellite pictures and Ask. On a desktop none of
+  them made the page scroll with the check's made-up plot; at 800 pixels wide the pictures scroll inside the box.
+- **Print and Save plot sit in the heading,** with words. A print holds every part of the evidence,
+  whichever tab is open, and never the chat.
+- **Ask is always there,** with no summary first and no account, since code writes its answers. The
+  summary keeps its place in the Overview, under "In plain words", and "Chat more" opens Ask.
+- **The pictures load only on "Show pictures",** never by opening their tab.
+- **The size in hectares shows beside the outline on the map,** above it or below it, while a plot is
+  drawn and after it is looked up. Too large a plot is said there, before Look up is pressed.
+- **The tabs have a band of their own, and thin lines part the groups** (owner, 2026-12-24, option C
+  of three drawn spacings, over wider gaps alone and a tile around each group). 24 pixels at the
+  box's edge, on each side of a line and between the two figures, which stand 12 apart on a phone so
+  their labels keep their lines.
+
+On a phone the same tabs are in the result's sheet, with Print and Save in its header.
+
+**Why.** The owner found the page clumsy and hard to navigate. The form, the map, the figures, a row
+of five actions, the chat and two dividers all showed at once, each in a small box that scrolled by
+itself. The hectares were asked for so a person knows, while drawing, that a plot must stay under
+10,000 hectares.
+
+**What it cost.** The figures and the chat are no longer side by side. Changing the coordinates takes
+one press more. New lookup empties the box, where closing the result used to keep the text. This
+replaces earlier choices, whose entries stay below as history: the one row of actions and the chat
+that waits for a summary (plan 12, P12-11, P12D-2), Expand, Minimise and the chat's own card (plan
+10, P10D-2, P10D-5), and the dividers beside and inside the result (plan 11). The sidebar keeps its
+divider, and a tablet still folds the sidebar beside a result.
+
+**Checked by** `scripts/result-tabs-browser.mjs` and `scripts/area-count-browser.mjs`.
 
 ---
 
@@ -281,6 +324,8 @@ the buttons have an edge; it needs the development database, so it was not run i
 
 ## Lookup actions stay with their results
 
+**Changed (owner, 2026-12-24).** The row of actions, the panes and the chat's window buttons gave way to tabs: [A result is one box with four tabs](#a-result-is-one-box-with-four-tabs).
+
 **Decision.** From plan 11 (owner, 2026-11-23), Look up uses code first, then eligible AI extraction after sign-in, preserving the draft and asking for compact coordinate confirmation. Only the result footer shows the model selector, Summarise and an icon that opens Save plot. A successful summary replaces Summarise with Chat more about this plot; summary and chat use the same model choice. Save uses My plots without folders. KPI cards use a soft rose-to-sage wash.
 
 The hand/pointer buttons are removed; clicking an active drawing tool or Escape returns to neutral navigation. The remaining drawing controls float bottom-centre in the map with a blurred backdrop, a red eraser and help behind i. JRC controls collapse to an icon; the target fits the current plot without geolocation. The sidebar, map/results width and results/chat height can be resized with pointer or keyboard, reset, and temporarily expanded without discarding the chosen sizes. Phone sheets have no resize handles.
@@ -321,6 +366,8 @@ The first pointer-initiated Tab accepting an example skips the card's thick focu
 
 ## The lookup's panes, drawing and guide
 
+**Changed (owner, 2026-12-24).** The row of actions, the panes and the chat's window buttons gave way to tabs: [A result is one box with four tabs](#a-result-is-one-box-with-four-tabs).
+
 **Decision.** The lookup has one desktop layout: the map in the middle and the result in a pane on its right; the Wide map layout and its switch are gone (owner, P10D-3). The plot's chat starts closed behind an "Ask about this plot" button at the foot of the result, and opens under it in the same pane, about 60/40, each part scrolling on its own; on a phone it opens inside the result's sheet (P10D-2, P10D-6, P10D-12). Expand, a glyph beside the result's close button, and Satellite pictures widen the result to half the page and fold the sidebar; Shrink gives the sidebar back unless the person had folded it (P10D-5, P10D-13); a phone has no Expand. Outlines are drawn with Terra Draw like circles, the way map and CAD tools draw: a click adds a corner, a double-click, Enter or a click on the first corner finishes, Backspace or Ctrl+Z takes a corner back, Escape drops the outline, and a corner can be dragged while drawing (P10D-7). The drawing tools are two switches, [Hand | Pointer] and [Outline | Circle], and a finished shape chooses the pointer (P10D-8). A see-through cursor plays the next step on the map after 6 seconds without a click (8 between corners), at most twice a step and never for a tool already used to finish a shape (P10D-9, P10D-10). Finish boundary, and the Look up that follows it, sit below the map, centred (owner, 2026-11-22). Under a finger the lookup's controls are 36 pixels, its drawing toggles square (owner, 2026-11-22). The map's credit folds behind its i button 5 seconds after the map loads (publication notice fix, 2026-11-25), and the footer's i button is gone.
 
 **Changed in the PR's review (owner, 2026-11-23).** From 768 pixels wide the result's column starts at the way switch's row, so the room above the result is the result's; the drawing tools or a way's form take a row of their own under the switch, the tools starting at its left edge. The opened chat is a card of its own under the result's card, its button still at the result's foot. Show satellite pictures and Print evidence sheet sit side by side wherever both keep one line. On a narrow map the drawing hint folds into "How to draw". On a tablet a result folds the sidebar, and the title beside it is one smaller line. The tools are named Hand, Pointer, Outline and Circle everywhere. ([review](../plans/10-lookup-layout/review/review-pr42.md))
@@ -332,6 +379,8 @@ The first pointer-initiated Tab accepting an example skips the card's thick focu
 **What it cost.** This replaces parts of [The lookup opens as a start page](#the-lookup-opens-as-a-start-page-with-three-ways-in) (44 pixels under a finger, the corner count and Finish boundary above the map) of [The lighter lookup](#the-lighter-lookup-and-paper-and-moss-as-the-default) (the layout switch), and of [Approved desktop screens and appearance](#approved-desktop-screens-and-appearance) (the Wide map layout). The outline reaches into Terra Draw's private parts for three things it lacks, pinned to version 1.39 ([`code.md`](code.md#the-map-uses-maplibre-and-terra-draw)). The original three-second credit timing was replaced with five seconds in the owner's authorized notice fix on 2026-11-25, following OpenStreetMap's attribution guidelines. Other pages keep a phone's 40-pixel buttons.
 
 ## The plot chat's round: the EUDR cut-off, quieter replies, and its own window buttons
+
+**Changed (owner, 2026-12-24).** The row of actions, the panes and the chat's window buttons gave way to tabs: [A result is one box with four tabs](#a-result-is-one-box-with-four-tabs).
 
 **Decision.** A question about compliance, risk or legality gets code's answer, never the AI's: the EUDR's cut-off date, 31 December 2020 (Regulation (EU) 2023/1115, Article 2), both maps' readings against it, Hansen's own coloured label, and a line saying the maps are evidence, not a legal finding, and that legality and a due diligence statement are not covered. It never says "compliant". Explain asks the AI to say in everyday words what the evidence means, not to repeat the figures, and its label adds "AI can make mistakes". Replies are open text with no tile and no line; the user's question keeps its bubble. A reply's maps are small raised numbers in the link colour after its last line, 1 always JRC and 2 always Hansen, a quarter smaller than the text, underlined on hover, a tooltip naming the map, and a link to it. The conversation fades out at its foot, and the sign-in line is centred. The result's card and the chat's card each have Minimise beside Close, and the chat an Expand that widens the column as the result's does; not on a phone. A minimised result's row names it, "Plot evidence" or, for a spot, "Result". Signed in, the model menu sits under the typing box, borderless, with a ring beside it filling with today's AI requests, its words in a tooltip (replacing P10D-4's "no usage bar"). A circle picked up with the Pointer is one ring, its handles hidden, still resized from its edge (PR #48).
 

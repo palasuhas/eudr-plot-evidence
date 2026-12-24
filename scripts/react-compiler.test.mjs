@@ -59,7 +59,6 @@ const KEPT = {
   'src/components/PlotLookup.tsx': 'the looked-up plot feeds the effect that zooms the map to it',
   'src/components/PlotMap.tsx': 'the file preview feeds the effect that fits the map to the file',
   'src/components/PlotQueue.tsx': 'Full keeps the hidden print copies from redrawing (review CR4-9)',
-  'src/components/Workspace.tsx': 'the pane ref is a ref callback, detached and attached again if it changes',
 }
 
 const files = []

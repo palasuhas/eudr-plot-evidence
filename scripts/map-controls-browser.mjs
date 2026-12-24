@@ -123,6 +123,9 @@ await withServer((origin) => withChrome(async (page) => {
 
   /* The credit's i stays in the map's corner, open or closed, and the opened credit stays clear of
    * the drawing bar (plan 12, P12-6). */
+  // Wide enough that the map beside the result has room for the credit next to the drawing bar.
+  await page.resize(1440, 900)
+  await page.run(`document.querySelector('[data-change-plot]').click()`)
   await page.run(`document.querySelector('[name=way][value=draw]').click()`)
   await page.wait(`document.querySelector('[data-draw-toolbar]')`)
   const corner = `(() => {

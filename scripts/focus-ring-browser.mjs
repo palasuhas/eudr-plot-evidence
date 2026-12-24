@@ -8,9 +8,7 @@
  *
  * SUMMARY
  *
- *   - Run after `npm run build`: node --env-file=.env.local scripts/focus-ring-browser.mjs
- *     It signs in a throwaway account on the development database, since the chat waits for a
- *     summary (plan 12; ./dev-account.mjs).
+ *   - Run after `npm run build`: node scripts/focus-ring-browser.mjs
  *   - Each control, clicked: no outer ring. A text box still takes its accent edge, as Odyss's
  *     does (owner, 2026-11-21).
  *   - The same control, reached with Shift+Tab then Tab: one ring, the app's, that nothing cuts
@@ -31,11 +29,6 @@
  */
 import assert from 'node:assert/strict'
 import { withServer, withChrome, WATCH_ERRORS, CODE_READ } from './shoot.mjs'
-import { openChat, requireDevelopmentDatabase, signInForChat } from './dev-account.mjs'
-
-/* Checked before the server starts, so it never starts against production (review PR12-S1). */
-requireDevelopmentDatabase()
-let endAccount
 
 const PORTS = { server: 3198, chrome: 9398 }
 
@@ -115,15 +108,12 @@ async function check(page, name, { target, focus, ring, edge = false }) {
   console.log(`ok   ${name}: no ring after a mouse click, a ring from the keyboard`)
 }
 
-try {
 await withServer(
   async (base) => {
     await withChrome(
       async (page) => {
         await page.onNewDocument(WATCH_ERRORS)
         await page.theme('dark')
-        // The chat waits for a summary, which needs an account (plan 12).
-        endAccount = await signInForChat(page, base, 'focus')
         await page.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/api/lookup*', requestStage: 'Request' }] })
         page.on((message) => {
           if (message.method !== 'Fetch.requestPaused') return
@@ -149,13 +139,16 @@ await withServer(
         await page.wait('document.querySelector("[data-area-tag]")', { timeout: 20_000 })
         await new Promise((resolve) => setTimeout(resolve, 1500))
 
+        // The map's layer note shuts itself after a few seconds; it lies over the opened form until then.
+        await page.wait(`!document.querySelector('[data-layer-panel]:popover-open')`, { timeout: 9000 })
+        // The form is put away beside a result; Change plot brings it back.
+        await page.run(`document.querySelector('[data-change-plot]').click()`)
+        await page.wait(`document.querySelector('input[name=radius]').offsetParent`)
         await check(page, 'the radius box (the owner\'s screenshot)', { target: 'input[name=radius]', focus: 'input[name=radius]', ring: 'form.area-strip > label:has(input[name=radius])', edge: true })
         await check(page, 'the way switch', { target: 'label:has(> input[name=way][value=coordinates])', focus: 'input[name=way]', ring: 'label:has(> input[name=way][value=coordinates])' })
-        // The chat waits behind its button (plan 10, task 9): opened first, so its box is there.
-        await openChat(page, '[data-result-pane]')
-        // Opening puts the keyboard in the box; it is let go, so its resting edge can be read.
-        await page.wait(`document.activeElement === document.querySelector('input[aria-label="Question about this plot"]')`)
-        await page.run('document.activeElement.blur()')
+        // The chat is in its own tab, opened first, so its box is there.
+        await page.run(`document.querySelector('[data-result-tab=ask]').click()`)
+        await page.wait(`document.querySelector('input[aria-label="Question about this plot"]')`)
         await check(page, 'the plot chat\'s box', { target: 'input[aria-label="Question about this plot"]', focus: 'input[aria-label="Question about this plot"]', ring: 'div:has(> input[aria-label="Question about this plot"])', edge: true })
         await check(page, 'the map\'s zoom button', { target: '.maplibregl-ctrl-zoom-in', focus: '.maplibregl-ctrl-zoom-in', ring: '.maplibregl-ctrl-zoom-in' })
         await check(page, 'the map\'s credit button', { target: '.maplibregl-ctrl-attrib-button', focus: '.maplibregl-ctrl-attrib-button', ring: '.maplibregl-ctrl-attrib-button' })
@@ -174,6 +167,3 @@ await withServer(
   },
   { port: PORTS.server },
 )
-} finally {
-  await endAccount?.()
-}

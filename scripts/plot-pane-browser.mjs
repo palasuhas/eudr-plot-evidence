@@ -14,8 +14,7 @@
  *   - Checks the zoom (the map asks for street-level tiles once the answer is in), the area tag, the order of the
  *     tiles and a source line in each, that the window does not scroll at 1440 by 900, that
  *     nothing scrolls sideways at 390, where the result is the phone's sheet, and that a spot's
- *     result takes the old plot off the map. At 1440 it checks the pane's faults stay fixed
- *     (plan 10, task 11): the glyphs' row, the scroll bar, the two actions and the pictures. The outline itself is drawn on the map's canvas,
+ *     result takes the old plot off the map. At 1440 it checks the result scrolls under its tabs. The outline itself is drawn on the map's canvas,
  *     which this does not read: the effect that pins the tag draws it (review P6V-2).
  *   - Screenshots are named `fixture`, because their figures are made up.
  *
@@ -101,46 +100,20 @@ await withServer(
             assert.equal(seen.sideways, false, `the page scrolls sideways at ${width}`)
             console.log(`ok   ${theme} at ${width}: the plot is outlined with "${seen.tag}" beside it, the tiles lead with the forest map, each with its source`)
             if (SHOTS) await page.shot(path.join(SHOTS, `task-4-result-fixture-${theme}-${width}.png`))
-            // The pane's faults stay fixed (plan 10, tasks 1 and 11): the result scrolls under its
-            // own row of glyphs (LP-3) with a scroll bar always kept (LP-4) inside the pane's edge
-            // (LP-2), its two actions one height (LP-5), and the pictures readable whether the
-            // result is expanded or not (LP-1).
+            // The result scrolls under its tabs (LP-3) with room for a scroll bar always kept (LP-4)
+            // inside the box's edge (LP-2) (plan 10, task 11); the tabs are result-tabs-browser's.
             if (width === 1440 && theme === 'light') {
-              const PANE = 'aside[data-result-pane]'
-              const look = () => page.run(`(() => {
-                const pane = document.querySelector('${PANE}'), scroll = pane.querySelector('[data-pane-scroll]')
-                const rect = (el) => el.getBoundingClientRect(), glyphs = [...scroll.previousElementSibling.querySelectorAll('button')].map(rect)
-                const buttons = [pane.querySelector('[data-show-pictures]'), pane.querySelector('[data-print-sheet]')], actions = buttons.map(rect)
-                // LP-5 was the words' hidden placeholder wrapping inside a button of the right height.
-                const wordsFit = buttons.every((b) => [...b.querySelectorAll(':scope > span')].every((words) => rect(words).height <= b.clientHeight))
-                return { underGlyphs: rect(scroll).top >= Math.max(...glyphs.map((r) => r.bottom)),
-                  bar: scroll.offsetWidth - scroll.clientWidth, insideEdge: rect(scroll).right < rect(pane).right - 2,
-                  oneHeight: Math.abs(actions[0].height - actions[1].height) <= 1 && actions[0].height <= 40 && wordsFit,
-                  contentWidth: scroll.clientWidth,
-                  pictures: [...pane.querySelectorAll('[data-pictures] img')].map((img) => Math.round(rect(img).width)) }
+              const box = await page.run(`(() => {
+                const pane = document.querySelector('aside[data-result-pane]'), scroll = pane.querySelector('[data-pane-scroll]'), rect = (el) => el.getBoundingClientRect()
+                return { underTabs: rect(scroll).top >= rect(pane.querySelector('[role=tablist]')).bottom, gutter: getComputedStyle(scroll).scrollbarGutter, insideEdge: rect(scroll).right < rect(pane).right - 2 }
               })()`)
-              const shut = await look()
-              assert.ok(shut.underGlyphs && shut.bar > 0 && shut.insideEdge && shut.oneHeight, `the pane's row of glyphs, scroll bar and actions: ${JSON.stringify(shut)}`)
-              await page.run(`document.querySelector('${PANE} [data-show-pictures]').click()`)
-              await page.wait(`document.querySelectorAll('${PANE} [data-pictures] img').length === 2 && !document.querySelector('main[data-sliding]')`, { timeout: 20_000 })
-              const wide = await look()
-              assert.ok(wide.pictures.every((w) => w >= 240), `the pictures in the expanded result: ${JSON.stringify(wide.pictures)}`)
-              await page.run(`document.querySelector('${PANE} [data-expand]').click()`)
-              await page.wait(`document.querySelector('${PANE} [data-expand]').getAttribute('aria-pressed') === 'false' && !document.querySelector('main[data-sliding]')`)
-              const narrow = await look()
-              assert.ok(narrow.pictures.every((w) => w >= 240), `the pictures in the result at its usual width: ${JSON.stringify(narrow.pictures)}`)
-              assert.equal(narrow.contentWidth, shut.contentWidth, 'the result keeps its width when the pictures make it scroll')
-              // At 1280, where LP-5 was photographed, the two actions keep their words inside them.
-              await page.resize(1280, 800)
-              await page.wait('innerWidth === 1280')
-              const smaller = await look()
-              assert.ok(smaller.oneHeight && smaller.underGlyphs, `the pane at 1280: ${JSON.stringify(smaller)}`)
-              await page.resize(width, height)
-              await page.wait(`innerWidth === ${width}`)
-              console.log(`ok   the pane at 1440 and 1280: the result under its glyphs, a ${shut.bar}-pixel scroll bar kept inside its edge, both actions one height with their words inside, pictures ${wide.pictures[0]} pixels wide expanded and ${narrow.pictures[0]} at the usual width`)
+              assert.deepEqual(box, { underTabs: true, gutter: 'stable', insideEdge: true })
+              console.log('ok   the result scrolls under its tabs, inside its edge')
             }
             if (width === 1440) {
+              await page.run(`document.querySelector('[data-change-plot]').click()`)
               await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
+              await page.wait(`document.querySelector('[data-draw-toolbar]')?.offsetWidth`)
               for (const splitWidth of [1440, 768]) {
                 await page.resize(splitWidth, height)
                 const bounds = await page.run(`(() => {

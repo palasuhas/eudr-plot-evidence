@@ -19,6 +19,7 @@
  * → ../../docs/decisions/code.md#a-value-the-source-does-not-have-is-not-a-value
  */
 import { EU_MAX_FILE_MB } from './eu-file-rules'
+import { MAX_HECTARES } from './geometry'
 
 export const NOT_AVAILABLE = 'Not available'
 
@@ -54,6 +55,9 @@ export const WHOLE_FILE_POINTER = 'To look up every plot at once, paste the same
 /* Short, beside its picture icon, in the result's one row of actions (owner, 2026-11-23, plan 12). */
 export const SHOW_PICTURES = 'Satellite pictures'
 export const PICTURES_BUSY = 'Fetching…'
+/* Under the pictures' own tab, which is already named for them (owner, 2026-12-24). */
+export const GET_PICTURES = 'Show pictures'
+export const PICTURES_ASK = 'The clearest satellite picture of the plot from late 2020 and one from the last 90 days, to compare yourself.'
 export const BEFORE_PICTURE = 'Late 2020'
 export const RECENT_PICTURE = 'Last 90 days'
 export const PICTURE_WORDS =
@@ -75,6 +79,13 @@ export function gfc2020PlotSentence({ forest, notForest, notCovered }: { forest:
 /* The tag beside the plot on the map once it is looked up (plan 6, task 4): the same figure as
  * plotSize, short enough to sit on the map. */
 export const plotArea = (hectares: number) => `About ${plotHectares(hectares)} hectares`
+/* The count on the map while a plot is drawn (owner, 2026-12-24): the limit first, then the area
+ * beside it, then what to do when it is over. */
+const LIMIT = MAX_HECTARES.toLocaleString('en')
+export const AREA_LIMIT = `Up to ${LIMIT} hectares`
+/* Under one hectare it keeps two digits, so a small plot never reads as 0. */
+export const areaOfLimit = (hectares: number) => `${hectares < 1 ? lossFigure(hectares) : plotHectares(hectares)} of ${LIMIT} hectares`
+export const AREA_TOO_LARGE = 'Too large to look up. Make the shape smaller.'
 /* The table's title says what it holds, so only the limit of the reading is said (owner,
  * 2026-11-23, plan 12, P12-10). */
 export const HANSEN_PLOT_WORDS =
@@ -124,16 +135,14 @@ export const LOOK_UP_ANOTHER = 'Look up another'
 export const RESULT_SHOWN = 'The result is shown.'
 export const RESULT = 'Result'
 export const CLOSE_RESULT = 'Close the result'
-/* The result's Expand glyph, beside its close button (plan 10, P10D-13). */
-export const EXPAND_RESULT = 'Expand the result'
-export const SHRINK_RESULT = 'Shrink the result'
-/* Fold a box in the result's column to its row of buttons, and open it again (owner, 2026-11-23). */
-export const MINIMISE_RESULT = 'Minimise the result'
-export const RESTORE_RESULT = 'Restore the result'
-export const CHAT_MINIMISE = 'Minimise the chat'
-export const CHAT_RESTORE = 'Restore the chat'
-export const CHAT_EXPAND = 'Expand the chat'
-export const CHAT_SHRINK = 'Shrink the chat'
+/* The heading over a result, and its tabs (owner, 2026-12-24). */
+export const NEW_LOOKUP = 'New lookup'
+export const CHANGE_PLOT = 'Change plot'
+export const CHANGE_LOCATION = 'Change location'
+export const RESULT_TABS_NAME = 'Parts of the result'
+export const RESULT_TABS = { overview: 'Overview', years: 'Loss by year', pictures: 'Satellite pictures', ask: 'Ask' } as const
+export const circleWords = (latitude: unknown, longitude: unknown, radiusMetres: unknown) =>
+  `${latitude}, ${longitude}, radius ${Number(radiusMetres).toLocaleString('en')} m`
 export const FILE_NOT_SHOWN = 'This file could not be shown on the map. It can still be looked up.'
 /* The lookup's start page (owner, 2026-11-21): one line of help under the chosen way. */
 export const START_HELP_COORDINATES = 'Paste or type coordinates: one for a single location, three or more for the corners of a plot.'
@@ -234,6 +243,7 @@ export const plotsBuilt = (plots: number) => `${plots === 1 ? 'One plot' : `${pl
 
 /* The evidence sheet (plan 4, task 14): a print layout of a result the page already holds. */
 export const PRINT_SHEET = 'Print evidence sheet'
+export const PRINT = 'Print'
 export const SHEET_TITLE = 'Evidence sheet: what public maps show for this plot'
 /* `at` is the server's stamp on the answer, shown in the reader's own time zone, which timeStyle long names. */
 export const lookedUpAt = (at: string) =>
@@ -363,6 +373,9 @@ export const COLUMNS_FILLED =
 export const SUMMARISE = 'Summarise'
 export const SUMMARISING = 'Summarising…'
 export const RETRY_SUMMARY = 'Retry summary'
+/* The summary's place in the result's Overview (owner, 2026-12-24). */
+export const PLAIN_WORDS = 'In plain words'
+export const PLAIN_WORDS_NOTE = 'An AI-written summary of these readings.'
 /* Short, so the result's actions keep one row (owner, 2026-11-23, plan 12). */
 export const CHAT_MORE = 'Chat more'
 export const AI_MODEL = 'AI model'

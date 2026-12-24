@@ -34,8 +34,11 @@
  *   - A map that could not be reached says so on its own line; the others still show.
  *   - "Print evidence sheet" prints the result alone, with the outline, the date and time the
  *     server stamped on the lookup, and the method page's address (task 14).
- *   - Below the result sit Summarise, the chat and Save; the AI model is picked in the chat, and
- *     Summarise uses that pick (owner, 2026-11-23, PR #52). The save icon opens a naming dialog for My plots. Sign-in preserves the requested action;
+ *   - On the lookup page the result is one box of four tabs, Overview, Loss by year, Satellite
+ *     pictures and Ask, beside the map, and on a desktop the form is put away under a heading that
+ *     says what was looked up (owner, 2026-12-24; ./ResultTabs.tsx, ./ResultHead.tsx).
+ *   - Summarise is in the Overview; the AI model is picked under Ask, and
+ *     Summarise uses that pick (owner, 2026-11-23, PR #52). Save plot opens a naming dialog for My plots. Sign-in preserves the requested action;
  *     summaries stay inside the printable evidence (plan 11, ./PlotConversation.tsx).
  *   - Laid out from the mockups of plan 6, task 4, and the owner's Mockup B (2026-11-20): drawing
  *     tools with their glyphs, the map inset as a panel, the looked-up plot outlined on it with
@@ -62,7 +65,9 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "
 import { createPortal } from "react-dom";
 import { Tooltip } from "@/components/Tooltip";
 import { Note } from "@/components/Note";
-import { LookUp, ResultPane, useWorkspace, type Way } from "@/components/Workspace";
+import { LookUp, ResultPane, resultTitle, useNarrow, useWorkspace, type Way } from "@/components/Workspace";
+import { ResultHead } from "@/components/ResultHead";
+import { ResultTabs, type Tab } from "@/components/ResultTabs";
 import { SpotResult } from "@/components/SpotResult";
 import { BINARY_FILE, DEFAULT_RADIUS, RADIUS_STEP, readPlace, steppedRadius, swapPairs } from "@/lib/read-place";
 import { MODES, type BoundaryEditor, type Drawn, type Mode } from "@/components/PlotMap";
@@ -80,8 +85,11 @@ import { OutlineSketch, PrintSheet, SheetFooter, SheetHeader } from "@/component
 import { Source, TileHead } from "@/components/Source";
 import styles from "./LookupWorkspace.module.css";
 import type { LookupAnswer, PlotAnswer, PlotChoices } from "@/lib/lookup";
+import { hectares, isTooLarge, type Polygon } from "@/lib/geometry";
 import { send } from "@/lib/send";
 import {
+  CHANGE_LOCATION,
+  CHANGE_PLOT,
   FILE_TOO_LARGE,
   SWAP_ORDER,
   GFC2020_CREDIT,
@@ -93,6 +101,7 @@ import {
   NO_VALUE_FOR_PLOT,
   ONE_PLOT_PER_LOOKUP,
   WHOLE_FILE_POINTER,
+  circleWords,
   gfc2020PlotSentence,
   mapUnreachable,
   notCoveredSentence,
@@ -124,34 +133,48 @@ const preloadMap = () => void import("@/components/PlotMap");
  * which is what the server makes of it (review RV3-3). */
 export type PlaceSent = Record<string, unknown>;
 
-function Missing({ unreachable, map }: { unreachable: boolean; map: string }) {
+function Missing({ unreachable, map, part }: { unreachable: boolean; map: string; part: string }) {
   return (
-    <p>
+    <p data-part={part}>
       <NotAvailable />: {unreachable ? mapUnreachable(map) : NO_VALUE_FOR_PLOT}
     </p>
   );
 }
 
-/* `head` sits under the plot's size (a saved result's date and version). */
-export function PlotResult({ answer, place, head, summarySlot, utilitiesHost }: { answer: PlotAnswer; place: PlaceSent; head?: ReactNode; summarySlot?: (element: HTMLDivElement | null) => void; utilitiesHost?: HTMLElement | null }) {
+/* What the heading over a plot's result says was looked up. */
+function LookedUp({ result, place }: { result: PlotAnswer; place: PlaceSent }) {
+  return [
+    result.plot.name,
+    plotArea(result.plot.hectares),
+    "radiusMetres" in place && circleWords(place.latitude, place.longitude, place.radiusMetres),
+  ].filter(Boolean).join(" · ");
+}
+
+/* `head` sits under the plot's size (a saved result's date and version). `tab` is the open tab on
+ * the lookup page, which also hands in where the summary goes in its Overview and where Print goes,
+ * as an icon in a phone's sheet (`glyph`). Without a tab, as on a saved plot and on paper, every
+ * part shows, one under the other. A part says which tabs hold it in `data-part`, and the
+ * stylesheet shows the open one's. */
+export function PlotResult({ answer, place, head, tab, glyph = true, summarySlot, utilitiesHost }: { answer: PlotAnswer; place: PlaceSent; head?: ReactNode; tab?: Tab; glyph?: boolean; summarySlot?: (element: HTMLDivElement | null) => void; utilitiesHost?: HTMLElement | null }) {
   /* Satellite pictures and Print sit in the row of actions under the result (plan 12, P12-11):
-   * on the lookup page that row is PlotLookup's, handed in as `utilitiesHost`; a saved plot's page
-   * draws the row here and the host is its own. */
+   * a saved plot's page draws that row here and the host is its own. On the lookup page Print is in
+   * the heading over the result and the pictures have a tab. */
   const [ownUtilitiesHost, setOwnUtilitiesHost] = useState<HTMLSpanElement | null>(null);
-  const rowUtilitiesHost = summarySlot ? utilitiesHost ?? null : ownUtilitiesHost;
+  const rowUtilitiesHost = tab ? utilitiesHost ?? null : ownUtilitiesHost;
   const { gfc2020, hansen } = answer;
   const labels = resultLabels({ plot: answer });
   const sheet = useRef<HTMLElement>(null);
   const measuredLoss = hansen.value !== NOT_AVAILABLE && hansen.value.notCovered < 1 ? hansen.value.years : [];
   const forestShare = gfc2020.value === NOT_AVAILABLE || gfc2020.value.notCovered >= 1 ? NOT_AVAILABLE : percent(gfc2020.value.forest);
   const loss = lossSince2021(hansen.value);
+  const mostLoss = Math.max(...measuredLoss.map((year) => year.hectares));
   return (
-    <section ref={sheet} data-plot-answer className={`${TILES} ${styles.plotResult}`}>
+    <section ref={sheet} data-plot-answer data-tab={tab} className={`${TILES} ${styles.plotResult}`}>
       {/* The evidence sheet's own header, on paper only (task 14). */}
       <SheetHeader name={answer.plot.name} at={answer.at}>
         <OutlineSketch polygons={answer.plot.polygons} />
       </SheetHeader>
-      <div className={styles.summaryStrip}>
+      <div data-part="overview" className={styles.summaryStrip}>
         {answer.plot.name && <p>{answer.plot.name}</p>}
         <small>{plotArea(answer.plot.hectares)}</small>
       </div>
@@ -169,31 +192,31 @@ export function PlotResult({ answer, place, head, summarySlot, utilitiesHost }: 
         * (./LookupWorkspace.module.css). */}
       <div data-line="gfc2020" className={TILE}>
         <div className="sr-only print:not-sr-only"><TileHead icon={<TreeIcon />} text={gfc2020.label} /></div>
-        <div className={styles.kpi} data-unnamed={unnamed(labels.gfc2020.text) || undefined}>
+        <div data-part="overview" className={styles.kpi} data-unnamed={unnamed(labels.gfc2020.text) || undefined}>
           <strong className="print:hidden" data-unavailable={forestShare === NOT_AVAILABLE || undefined}>{forestShare}</strong>
           <ResultLabel label={labels.gfc2020} />
           <Source kind="gfc" name={gfc2020.source.name} link={gfc2020.source.link} detail={`version ${gfc2020.source.version}, ${gfc2020.source.date}`}>{GFC2020_CREDIT}</Source>
         </div>
         {gfc2020.value === NOT_AVAILABLE ? (
-          <Missing unreachable={gfc2020.unreachable} map={gfc2020.source.name} />
+          <Missing part="overview" unreachable={gfc2020.unreachable} map={gfc2020.source.name} />
         ) : (
-          <p className="font-medium">{gfc2020PlotSentence(gfc2020.value)}</p>
+          <p data-part="overview" className="font-medium">{gfc2020PlotSentence(gfc2020.value)}</p>
         )}
       </div>
 
       <div data-line="hansen" className={TILE}>
         <div className="sr-only print:not-sr-only"><TileHead icon={<ChartIcon />} text={hansen.label} /></div>
-        <div className={styles.kpi} data-unnamed={unnamed(labels.hansen.text) || undefined}>
+        <div data-part="overview" className={styles.kpi} data-unnamed={unnamed(labels.hansen.text) || undefined}>
           <strong className="print:hidden" data-unavailable={loss === NOT_AVAILABLE || undefined}>{loss}</strong>
           <ResultLabel label={labels.hansen} />
           <Source kind="hansen" name={hansen.source.name} link={hansen.source.link} detail={`version ${hansen.source.version}, ${hansen.source.date}`}>Credit: Hansen/UMD/Google/USGS/NASA, CC BY 4.0.</Source>
         </div>
         {hansen.value === NOT_AVAILABLE ? (
-          <Missing unreachable={hansen.unreachable} map={hansen.source.name} />
+          <Missing part="overview years" unreachable={hansen.unreachable} map={hansen.source.name} />
         ) : (
           <>
-            <p className="text-13">{HANSEN_PLOT_WORDS}</p>
-            {measuredLoss.length > 0 && <table className={TABLE}>
+            <p data-part="overview years" className="text-13">{HANSEN_PLOT_WORDS}</p>
+            {measuredLoss.length > 0 && <table data-part="years" className={TABLE}>
               <caption className="py-1 text-left text-13 font-semibold">Tree-cover loss by year</caption>
               <thead>
                 <tr className={TABLE_HEAD}>
@@ -205,21 +228,32 @@ export function PlotResult({ answer, place, head, summarySlot, utilitiesHost }: 
                 {hansen.value.years.map(({ year, hectares }) => (
                   <tr key={year} className={TABLE_ROW}>
                     <td className={TD}>{year}</td>
-                    <td className={`${TD} text-right`}>{hectares.toLocaleString("en")}</td>
+                    <td className={`${TD} text-right`}>
+                      {/* A bar as long as the year's share of the worst year, on screen only; a
+                        * year with no loss has none. */}
+                      <span className="flex items-center justify-end gap-3">
+                        <span aria-hidden="true" className="flex flex-1 print:hidden">
+                          {hectares > 0 && <span data-bar className="h-3 min-w-0.5 rounded-tip bg-muted" style={{ width: `${(100 * hectares) / mostLoss}%` }} />}
+                        </span>
+                        <span className="min-w-12">{hectares.toLocaleString("en")}</span>
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>}
-            {hansen.value.notCovered > 0 && <p className="text-13">{notCoveredSentence(hansen.value.notCovered)}</p>}
+            {hansen.value.notCovered > 0 && <p data-part="overview years" className="text-13">{notCoveredSentence(hansen.value.notCovered)}</p>}
           </>
         )}
+        {/* The figure's box, with its source, is in the Overview, so the yearly figures name it too. */}
+        {tab && <div data-part="years" className="print:hidden"><Source kind="hansen" name={hansen.source.name} link={hansen.source.link} detail={`version ${hansen.source.version}, ${hansen.source.date}`}>Credit: Hansen/UMD/Google/USGS/NASA, CC BY 4.0.</Source></div>}
       </div>
 
-      {/* The summary, the chat opener and Save (./PlotConversation.tsx). On the lookup page they
+      {/* The summary, the chat opener (./PlotConversation.tsx). On the lookup page they
         * live in PlotLookup and are only shown here, through the slot, so a resize that turns the
         * pane into the phone's sheet keeps them; a saved plot's page has no slot and draws them in place. */}
-      {summarySlot ? <div data-summary-slot ref={summarySlot} /> : <PlotConversation answer={answer} utilitiesHost={setOwnUtilitiesHost} />}
-      <div data-result-utilities className={styles.resultUtilities}><SatellitePictures place={place} utilitiesHost={rowUtilitiesHost} />{rowUtilitiesHost && createPortal(<PrintSheet target={sheet} glyph />, rowUtilitiesHost)}</div>
+      {tab ? <div data-part="overview" data-summary-slot ref={summarySlot} /> : <PlotConversation answer={answer} utilitiesHost={setOwnUtilitiesHost} />}
+      <div data-part="pictures" data-result-utilities className={styles.resultUtilities}><SatellitePictures place={place} utilitiesHost={tab ? undefined : rowUtilitiesHost} />{rowUtilitiesHost && createPortal(<PrintSheet target={sheet} glyph={glyph} short />, rowUtilitiesHost)}</div>
       <SheetFooter />
     </section>
   );
@@ -255,7 +289,8 @@ const EXAMPLE = {
 };
 
 export function PlotLookup() {
-  const { way, start, ask, owner, spot, setSpot, setExpanded } = useWorkspace();
+  const { way, start, ask, owner, setOwner, spot, setSpot, putAway, changing, setChanging } = useWorkspace();
+  const narrow = useNarrow();
   const { since, run } = useWaiting();
   const [spotAnswer, setSpotAnswer] = useState<LookupAnswer | null>(null);
   /* Each way keeps its own text, so switching between them loses nothing typed. */
@@ -273,8 +308,8 @@ export function PlotLookup() {
   const [utilitiesHost, setUtilitiesHost] = useState<HTMLSpanElement | null>(null);
   const [summaryHost, setSummaryHost] = useState<HTMLDivElement | null>(null);
   const [chatHost, setChatHost] = useState<HTMLDivElement | null>(null);
-  /* Where the opened chat goes on a desktop: a card of its own under the result's (review R42). */
-  const [chatPanelHost, setChatPanelHost] = useState<HTMLDivElement | null>(null);
+  /* The result's open tab, kept with its lookup, so a new result opens on its Overview. */
+  const [picked, setPicked] = useState<{ n: number; tab: Tab }>({ n: 0, tab: "overview" });
   const lookups = useRef(0);
   const [choices, setChoices] = useState<PlotChoices["choices"] | null>(null);
   /* A refusal belongs to the way it was given under, so it never shows under another way's box
@@ -333,8 +368,8 @@ export function PlotLookup() {
       if (body || !pick) setChoices(body && "choices" in body ? body.choices : null);
       setAnswer(body && !("choices" in body) ? { result: body, place, n: ++lookups.current } : null);
       if (body) claim("plot");
-      /* A refusal takes the result away, so an expanded pane gives its room back (review T10R-2). */
-      else setExpanded(false, false);
+      /* A refusal takes the result away, so the form comes back to say why. */
+      else setChanging(true);
     });
   }
 
@@ -404,13 +439,39 @@ export function PlotLookup() {
 
   /* The lines under the box: why a lookup was refused, that Look up will send the text to the AI,
    * that the AI is reading it, and why code could not read it. All but the first are about the box's
-   * text, so drawing shows none of them. */
+   * text, so drawing shows none of them, and nor does a result that has
+   * put the box away. */
+  const boxShown = typed && !putAway;
   const refusedLine = typed ? fileError || error || intake.error : error;
-  const willSend = typed && intake.willAskAi && !intake.error && intake.since === null && !intake.confirmation;
-  const aiReading = typed && intake.since !== null;
-  const codeUnread = typed && !("place" in code) && text.trim() && !intake.canSubmit && !intake.error && !error ? code.unread : null;
+  const willSend = boxShown && intake.willAskAi && !intake.error && intake.since === null && !intake.confirmation;
+  const aiReading = boxShown && intake.since !== null;
+  const codeUnread = boxShown && !("place" in code) && text.trim() && !intake.canSubmit && !intake.error && !error ? code.unread : null;
 
-  const toolbar = way === "draw" ? (
+  /* The map says why beside the shape (./AreaCount.tsx); the server refuses it too. */
+  const tooLarge = !!drawn && isTooLarge(hectares([drawn.coordinates as Polygon]));
+
+  const tab = shown && picked.n === shown.n ? picked.tab : "overview";
+  const openTab = (next: Tab) => shown && setPicked({ n: shown.n, tab: next });
+  const line = owner === "spot"
+    ? spotAnswer && `${spotAnswer.point.latitude}, ${spotAnswer.point.longitude}`
+    : shown && !choices && <LookedUp result={shown.result} place={shown.place} />;
+  const evidence = owner === "spot" ? !!spotAnswer : owner === "plot" && !!(answer || choices);
+  /* New lookup starts again from an empty form; Change plot is the way back to what was typed. */
+  function startAgain() {
+    intake.cancel();
+    if (typed) {
+      setText("");
+      setRadius("");
+    } else {
+      clearDrawing();
+      setMode("polygon");
+    }
+    setOwner(null);
+  }
+  /* Where Print and Save draw their buttons: over the result, or in a phone's sheet. */
+  const places = <><span ref={setUtilitiesHost} data-utilities-slot className="contents" /><span ref={setSaveHost} data-save-slot className="contents" /></>;
+
+  const toolbar = way === "draw" && !putAway ? (
       <div data-draw-toolbar className={styles.drawStrip}>
         {/* Mockup B's rule before the tools went with their centring: at the row's right end it
           * stood against the method box instead (owner, 2026-11-21, review PR38-5). */}
@@ -452,13 +513,18 @@ export function PlotLookup() {
 
   return (
     <div className="contents">
-
+      {evidence && owner && !narrow && (
+        <ResultHead title={resultTitle(owner)} line={line} change={owner === "spot" ? CHANGE_LOCATION : CHANGE_PLOT} changing={changing}
+          onChange={() => setChanging(!changing)} onNew={startAgain}>
+          {owner === "plot" && !choices && places}
+        </ResultHead>
+      )}
 
       {/* One box for coordinates or a file. On the start page it is the page's card; beside a result
         * it is the strip above the map (./LookupWorkspace.module.css). A file may be dropped
         * anywhere on it. */}
       <form
-        hidden={!typed}
+        hidden={!typed || putAway}
         data-intake={way}
         onSubmit={(event) => {
           event.preventDefault();
@@ -574,7 +640,7 @@ export function PlotLookup() {
           onNeutral={() => setMode("neutral")}
           file={"place" in onMap ? onMap.preview : ""}
           /* Only Draw draws: under any other way a click on the map starts nothing (review P5D-2). */
-          mode={way === "draw" ? mode : "static"}
+          mode={way === "draw" && !putAway ? mode : "static"}
           editor={editor}
           onCorners={setCorners}
           plot={looked}
@@ -595,28 +661,27 @@ export function PlotLookup() {
         />
         {/* Its one button below the map, centred, the next step after the map (owner, 2026-11-22,
           * plan 10 task 14): Finish boundary, then the Look up that takes its place (Q5). */}
-        {way === "draw" && (
+        {way === "draw" && !putAway && (
           <div className={styles.drawFoot}>
             {(corners > 0 || (!drawn && mode === "polygon")) ? (
               <button type="button" disabled={corners < 3} onClick={() => editor.current?.finish()} className={FILLED}>
                 <FinishIcon /> {FINISH_BOUNDARY}
               </button>
             ) : (
-              <LookUp since={since} disabled={!drawn} onClick={() => drawn && lookUp({ geojson: drawn })} />
+              <LookUp since={since} disabled={!drawn || tooLarge} onClick={() => drawn && lookUp({ geojson: drawn })} />
             )}
           </div>
         )}
       </div>}
 
       <ResultPane id="spot">{spotAnswer && <SpotResult answer={spotAnswer} />}</ResultPane>
-      {/* The chat is drawn under the result, behind its button (plan 10, task 9), but lives here, so
+      {/* The chat is drawn in the result's Ask tab but lives here, so
         * it outlasts the pane turning into the phone's sheet; a new reading starts a new one. */}
       {shown && !choices && (
-        <Fragment key={shown.n}><PlotConversation answer={shown.result} host={chatHost} summaryHost={summaryHost} panelHost={chatPanelHost}
-          saveHost={setSaveHost} utilitiesHost={setUtilitiesHost} />
-        <SavePlot host={saveHost} place={shown.place} name={shown.result.plot.name} onSaved={result => setAnswer(now => now?.n === shown.n ? {...now, result} : now)} /></Fragment>
+        <Fragment key={shown.n}><PlotConversation answer={shown.result} tabs={{ host: chatHost, summaryHost, asking: tab === "ask", onAsk: () => openTab("ask") }} />
+        <SavePlot glyph={narrow} host={saveHost} place={shown.place} name={shown.result.plot.name} onSaved={result => setAnswer(now => now?.n === shown.n ? {...now, result} : now)} /></Fragment>
       )}
-      <ResultPane id="plot" foot={setChatHost} beside={setChatPanelHost}>
+      <ResultPane id="plot" {...(shown && !choices && { foot: setChatHost, tools: places, shown: tab, tabs: <ResultTabs tab={tab} onTab={openTab} /> })}>
         {choices ? (
           <section data-choices className="flex flex-col gap-2">
             <p>{ONE_PLOT_PER_LOOKUP}</p>
@@ -660,6 +725,8 @@ export function PlotLookup() {
                 key={answer.n}
                 answer={answer.result}
                 place={answer.place}
+                tab={tab}
+                glyph={narrow}
                 summarySlot={setSummaryHost}
                 utilitiesHost={utilitiesHost}
               />

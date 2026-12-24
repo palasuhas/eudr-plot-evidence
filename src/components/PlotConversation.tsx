@@ -40,7 +40,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PlotAnswer } from "@/lib/lookup";
 import { MODELS } from "@/lib/ai-models";
-import { AI_MISTAKES, CHAT_MORE, CHAT_TITLE, RETRY_SUMMARY, SUMMARISE, SUMMARISING, plotCategories } from "@/lib/wording";
+import { AI_MISTAKES, CHAT_MORE, CHAT_TITLE, PLAIN_WORDS, PLAIN_WORDS_NOTE, RETRY_SUMMARY, SUMMARISE, SUMMARISING, plotCategories } from "@/lib/wording";
 import { send } from "@/lib/send";
 import { PlotChat } from "./PlotChat";
 import { ChatIcon, GlyphButton, SparklesIcon } from "./icons";
@@ -51,12 +51,11 @@ import styles from "./LookupWorkspace.module.css";
 
 type Summary = { revision: string; busy?: boolean; text?: string; label?: string; error?: string };
 
-export function PlotConversation({ answer, host, summaryHost, panelHost, saveHost, utilitiesHost }: {
+/** `tabs` is the lookup's result: `summaryHost` is in its Overview, `host` is its Ask tab, `asking`
+ *  whether that is the tab open, and `onAsk` opens it. Without it everything draws in place. */
+export function PlotConversation({ answer, tabs, utilitiesHost }: {
   answer: PlotAnswer;
-  host?: HTMLElement | null;
-  summaryHost?: HTMLElement | null;
-  panelHost?: HTMLElement | null;
-  saveHost?: (host: HTMLSpanElement | null) => void;
+  tabs?: { host: HTMLElement | null; summaryHost: HTMLElement | null; asking: boolean; onAsk: () => void };
   /** Where the result puts Satellite pictures and Print, in this row (plan 12, P12-11). */
   utilitiesHost?: (host: HTMLSpanElement | null) => void;
 }) {
@@ -89,7 +88,6 @@ export function PlotConversation({ answer, host, summaryHost, panelHost, saveHos
   /* A summary, or why there is none, scrolls into view as it arrives (plan 12, P12-8). */
   const arrival = useReveal<HTMLDivElement>(current?.text ?? current?.error);
   const complete = !!current?.text;
-  const external = host !== undefined;
 
   function summarise() {
     if (request.current) return;
@@ -109,7 +107,8 @@ export function PlotConversation({ answer, host, summaryHost, panelHost, saveHos
   /* Closing the chat gives focus back to the button that opened it. */
   function openChat(button: HTMLButtonElement) {
     opener.current = button;
-    setOpened(revision);
+    if (tabs) tabs.onAsk();
+    else setOpened(revision);
     setFocusRequest((n) => n + 1);
   }
 
@@ -118,25 +117,27 @@ export function PlotConversation({ answer, host, summaryHost, panelHost, saveHos
    * The chat waits for a summary, whose button then opens it as Chat more (P12D-2); when a summary
    * fails or the day's AI use is spent, the chat's own button shows beside the retry, since the
    * chat needs no AI (owner, 2026-11-23). */
-  const row = (
-    <div data-result-actions className={`${styles.resultActions} print:hidden`}>
-      {utilitiesHost && <span ref={utilitiesHost} data-utilities-slot className="contents" />}
+  const button = (
       <button
         type="button"
         ref={summaryButton}
         data-summary-action
         aria-disabled={current?.busy || undefined}
-        aria-expanded={complete ? opened === revision : undefined}
+        aria-expanded={complete && !tabs ? opened === revision : undefined}
         className={OUTLINE}
         onClick={(event) => (current?.busy ? undefined : complete ? openChat(event.currentTarget) : summarise())}
       >
         {complete ? <ChatIcon /> : <SparklesIcon />}
         {current?.busy ? SUMMARISING : complete ? CHAT_MORE : current?.error ? RETRY_SUMMARY : SUMMARISE}
       </button>
+  );
+  const row = (
+    <div data-result-actions className={`${styles.resultActions} print:hidden`}>
+      {utilitiesHost && <span ref={utilitiesHost} data-utilities-slot className="contents" />}
+      {button}
       {current?.error && (
         <GlyphButton name={CHAT_TITLE} icon={<ChatIcon />} look={OUTLINE_ICON} data-plot-chat-open aria-expanded={opened === revision} onClick={(event) => openChat(event.currentTarget)} />
       )}
-      {saveHost && <span ref={saveHost} data-save-slot className="contents" />}
     </div>
   );
   const words = (
@@ -151,23 +152,32 @@ export function PlotConversation({ answer, host, summaryHost, panelHost, saveHos
     </div>
   );
 
+  /* In the Overview the summary has a heading of its own, and its button under it. Paper leaves
+   * out the heading, and an unasked summary altogether. */
+  const plain = (
+    <div data-in-plain-words className="flex flex-col items-start gap-3">
+      <h2 className="text-15 font-semibold text-ink print:hidden">{PLAIN_WORDS}</h2>
+      {!complete && <p className="text-13 text-muted print:hidden">{PLAIN_WORDS_NOTE}</p>}
+      {words}
+      <div className="print:hidden">{button}</div>
+    </div>
+  );
+
   return (
     <>
-      {external ? (summaryHost ? createPortal(words, summaryHost) : null) : words}
-      {external ? (host ? createPortal(row, host) : null) : row}
-      {!external && <div ref={setLocalChat} />}
+      {!tabs && <>{words}{row}<div ref={setLocalChat} /></>}
+      {tabs?.summaryHost && createPortal(plain, tabs.summaryHost)}
       <PlotChat
         key={revision}
         answer={answer}
-        host={external ? host ?? null : localChat}
-        panelHost={panelHost}
+        host={tabs ? tabs.host : localChat}
         model={model}
         onModelChange={setModel}
-        open={opened === revision}
+        open={tabs ? tabs.asking : opened === revision}
         focusRequest={focusRequest}
-        onOpenChange={(next) => {
-          setOpened(next ? revision : null);
-          if (!next) requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : summaryButton.current)?.focus());
+        onClose={tabs ? undefined : () => {
+          setOpened(null);
+          requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : summaryButton.current)?.focus());
         }}
       />
     </>
