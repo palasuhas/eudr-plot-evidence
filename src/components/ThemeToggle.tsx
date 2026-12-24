@@ -7,7 +7,8 @@
  *   decision P6D-9 ("The design and code should be exactly the same for odyss and this app").
  *   Changed: only this app's colour, size and corner names in place of Odyss's, and the storage key, which stays `eudr:theme` so a choice a visitor stored before still applies; and one
  *   call to ../lib/palettes.ts's restorePalette, so the palette survives the same remount as the
- *   theme (review R33-W5). This app writes three keys to the browser: this one, the palette's
+ *   theme (review R33-W5); and the corner switch's name labels open to its left. This app
+ *   writes three keys to the browser: this one, the palette's
  *   (../lib/palettes.ts) and the intro tour's (../lib/tour.ts). Every
  *   "→" path and dated note below is Odyss's and points into that repository, not this one;
  *   three pointers to its docs are written as plain names, as this repo's link check reads them.
@@ -296,6 +297,8 @@ export function ThemeToggle() {
         <Tooltip
           key={value}
           text={label}
+          // Beside the switch: below it, the label covered a result's New lookup (owner, 2026-12-25).
+          side="left"
           className={
             value === current
               ? "inline-flex"

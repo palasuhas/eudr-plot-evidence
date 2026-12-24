@@ -24,7 +24,9 @@
   /* The room beside the page's own words, and round the map. Steps on the scale (plan 14, task 9):
    * 24 and, round the map, 20 on a wide screen and 16 below 1280; 12 on a phone. The map, the
    * result's column and the rows beside them take `--map-inset` by name, so it is set in one place
-   * at each width (review DS10-R6); the scale check judges each value the name is given. */
+   * at each width (review DS10-R6), and repeated only by the theme switch's edge over a result
+   * (`.app-theme-corner` in ../app/globals.css), which sits outside this page. The scale
+   * check judges each value the name is given. */
   --inset: 1.5rem;
   --map-inset: 1.25rem;
   --status-pad: .5rem;
@@ -426,6 +428,13 @@ main.workspace {
   /* The switch has the row above to itself: kept beside it, New lookup was covered when the switch
    * slid open (owner, 2026-12-25). */
   .resultButtons { margin-top: 3rem; }
+  /* A short window scrolls the page under the switch, which stays put, so there the buttons stand
+   * at the left, under the title (review PR89-R1). The height is the one that lets the page scroll,
+   * above. */
+  @media (height < 37rem) {
+    .resultHead { flex-direction: column; }
+    .resultButtons { margin-top: 0; }
+  }
   .workspace .resultHead h1 { margin-inline: 0; padding-inline: 0; }
   @media (width < 64rem) { .workspace .resultHead h1 { font-size: var(--text-24); } }
   /* One arrangement (owner, plan 10, P10D-3): the map in the middle, the result's column on its

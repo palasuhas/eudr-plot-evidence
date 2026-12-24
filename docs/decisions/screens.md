@@ -49,7 +49,9 @@ one heading and one box beside the map, and everything else is one press away.
 - **The heading's buttons take a row of their own under the light/dark switch** (owner, 2026-12-25).
   The switch slides open to the left, and beside the buttons it covered "New lookup". 20 pixels above
   the switch, 18 between the rows and 20 under the buttons, all with one right edge. The map and the
-  box start a little lower for it. Checked by `scripts/result-edges-browser.mjs`.
+  box start a little lower for it. In a window under 592 pixels high the page scrolls and the switch
+  does not, so there the buttons stand at the left, under the title. The switch's name label opens to
+  its left, since below the switch it covered "New lookup". Checked by `scripts/result-edges-browser.mjs`.
 - **Ask is always there,** with no summary first and no account, since code writes its answers. The
   summary keeps its place in the Overview, under "In plain words", and "Chat more" opens Ask.
 - **The pictures load only on "Show pictures",** never by opening their tab.
