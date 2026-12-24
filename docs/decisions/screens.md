@@ -390,7 +390,7 @@ as the card beneath it and could not be told apart from it.
 
 ## Guided workspace controls and sidebar
 
-The lookup workspace follows the Odyss button scale. The method switch and the drawing tools are one switch, a 34px track with 28px knobs, and the drawing tools are glyphs only (owner, 2026-11-21). Undo, Clear and the drawing note are 32px glyph squares. Finish boundary and Look up use the 36px primary action. Labels use 13px type and tool glyphs use 14px. Keep the idle lookup button content-sized. A busy lookup can grow to show progress.
+The lookup workspace follows the Odyss button scale. The method switch and the drawing tools are one switch, a 34px track with 28px knobs, and the drawing tools are glyphs only (owner, 2026-11-21). Undo, Clear and the drawing note are 32px glyph squares. Finish boundary and Look up take the one button height (owner, 2026-12-24; [above](#one-button-height-a-red-edge-on-the-last-step-of-a-delete-tinted-pills-in-the-chat)). Labels use 13px type and tool glyphs use 14px. Keep the idle lookup button content-sized. A busy lookup can grow to show progress.
 
 Container width determines when method choices use short labels. On a coarse pointer the interactive targets grow to at least 44px on each axis. They occupy real layout space and may wrap. The compact desktop scale also exceeds the 24px WCAG minimum. [Carbon button sizes](https://carbondesignsystem.com/components/button/style/) and [WCAG target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) inform these choices. [WCAG enhanced target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) informs the touch target.
 

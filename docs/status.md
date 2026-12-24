@@ -8,6 +8,10 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **The app's buttons match, merged** ([PR #83](https://github.com/palasuhas/eudr-plot-evidence/pull/83), squashed into `main` as `effbd31` on 2026-12-24 at the owner's word, after GitHub's checks and Vercel's preview passed on the PR head `b5bdf01`). The owner chose from drawn options: every button with words is 32 pixels tall, 36 on a phone or under a finger; the button that really deletes has red words and a red edge; the plot chat's small buttons are tinted pills. Decided in [`screens.md`](decisions/screens.md#one-button-height-a-red-edge-on-the-last-step-of-a-delete-tinted-pills-in-the-chat).
+  - **Reviewed** by a code and a security review. Security found nothing; the code review's six findings (PR83-F1 to F6) are fixed and read again by the same reviewer, whose three wording points are fixed too.
+  - **Checked:** 398 of 398 tests, lint and the type check on the fixes; the build on the PR head; nine browser checks on local production builds. `touch-size` passes only with JRC's "Retry" link skipped, the open fault under PR #80 below.
+  - **Not verified:** the signed-in screens (the live chat, the delete dialog, Settings, the save window), since `.env.local` here has no development database address; whether the pills read apart from a person's own question, which wears the same tint; real phones, Safari and Firefox; the live site after the merge.
 - **A landing page FAQ, open and waiting for review** ([PR #84](https://github.com/palasuhas/eudr-plot-evidence/pull/84), branch `task/landing-faq`, head `db1b09f`, 2026-12-24, owner's request; not on `main` or the live site). One card holds eight plain-language questions, the chosen answer beside them or, on a narrow window, under its question. The owner chose it from three previews. A separate session is reviewing it.
   - **Checked:** 398 of 398 tests, lint, the type check, the build, the new `landing-faq-browser` at five sizes and `landing-fold-browser` at 22, on a local production build; GitHub's checks and Vercel's preview passed on the PR head.
   - **Not verified:** real phones, Safari and Firefox, the other stored palettes. The EU's start dates are typed in, so a change by the EU needs an edit. Whether the EU's 2020 forest map is legally binding is left out, because its source pages would not open.
@@ -476,6 +480,7 @@ is in its plan's task list.
 
 | Commit | Date | What landed |
 |---|---|---|
+| `effbd31` | 2026-12-24 | One button height, a red edge on the last delete and tinted chat pills, with its review's fixes (PR #83) |
 | `3deca9e` | 2026-12-24 | The landing page's AI-generated photo in place of the illustration (PR #82) |
 | `bcbf0c0` | 2026-12-24 | The plot chat's AI explains only maps that gave a reading, with its review's fixes (PR #81) |
 | `b3a57fd` | 2026-12-24 | The lookup's file menu is two buttons, with its review's fixes (PR #80) |
