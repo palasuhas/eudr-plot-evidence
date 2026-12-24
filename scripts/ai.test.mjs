@@ -59,7 +59,8 @@ test('plot chat sends only predefined evidence notes and shares account, quota a
   const body = { job: 'plot-chat', input: ['partial', 'loss'], question: 'My plot is called KP04', year: 2023 }
   assert.equal((await aiRoute(request(body), { post, count: async () => null })).status, 401)
   assert.equal((await aiRoute(request(body), { post, count: async () => false })).status, 429)
-  for (const input of [[], ['arbitrary free text'], ['loss', 2023], { question: 'which source?' }])
+  // 'missing' was a note until 2026-12-24: the AI is told of no map without a reading.
+  for (const input of [[], ['missing', 'loss'], ['arbitrary free text'], ['loss', 2023], { question: 'which source?' }])
     assert.equal((await aiRoute(request({ ...body, input }), { post, count: signedIn })).status, 400)
   assert.equal(sent.length, 0)
   const reply = await aiRoute(request(body), { post, count: signedIn })
@@ -67,6 +68,7 @@ test('plot chat sends only predefined evidence notes and shares account, quota a
   assert.equal(reply.body.label, LABEL)
   const messages = JSON.stringify(sent[0].body.messages)
   assert.match(messages, /Coverage is incomplete/)
+  assert.match(messages, /mapped tree cover loss on this plot/)
   assert.doesNotMatch(messages, /KP04|2023|My plot/)
   const refused = recorded('It lost 12 hectares.')
   assert.equal((await aiRoute(request(body), { post: refused.post, count: signedIn })).status, 502)

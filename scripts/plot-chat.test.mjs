@@ -8,6 +8,7 @@
  *
  *   - Each phrasing sits beside a close one that must read differently, such as one year beside a
  *     range.
+ *   - A map without a reading is never handed to the AI, beside the map that has one, which is.
  *   - Also checks the summary strip's total loss since 2021.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -19,7 +20,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { answerPlotQuestion } from '@/lib/plot-chat'
+import { answerPlotQuestion, CHAT_NOTES } from '@/lib/plot-chat'
 import { CHAT_GUIDANCE, CHAT_SUGGESTIONS, lossSince2021, NOT_AVAILABLE } from '@/lib/wording'
 
 const answer = {
@@ -52,12 +53,47 @@ test('zero, unavailable, fully uncovered, missing years and partial coverage hav
   const missing = answerPlotQuestion('What do the maps show?', {
     ...answer, gfc2020: { value: NOT_AVAILABLE, unreachable: true }, hansen: { value: { ...answer.hansen.value, notCovered: 1 } },
   })
-  assert.deepEqual(missing.notes, ['missing'])
+  assert.deepEqual(missing.notes, [], 'no map gave a reading, so there is nothing for the AI to explain')
   assert.match(missing.lines.join(' '), /could not be reached/)
   assert.ok(!missing.lines.join(' ').includes('0 ha'))
   const coverage = answerPlotQuestion('Is there coverage?', answer)
   assert.ok(coverage.lines.every(line => line.includes('90%')))
   assert.deepEqual(coverage.notes, ['partial'])
+})
+
+// With one map unavailable, the AI was told a reading was missing but not which, and said loss was
+// unknown under a line where Hansen had mapped it (owner's screenshot, 2026-12-24). It now gets only
+// the maps that gave a reading, and none means no Explain; code's own line still says Not available.
+test('the AI is told only about the map that gave a reading, and nothing when none did', () => {
+  const gone = { value: NOT_AVAILABLE, unreachable: true }
+  const forest = { value: { forest: .73, notForest: .27, notCovered: 0 } }
+  const loss = { value: { years: [{ year: 2021, hectares: 0 }, { year: 2023, hectares: 1.36 }], notCovered: 0 } }
+  const ask = (gfc2020, hansen, question = 'What do the maps show?') => answerPlotQuestion(question, { ...answer, gfc2020, hansen })
+  const sent = reply => reply.notes.map(key => CHAT_NOTES[key]).join(' ')
+
+  const jrcGone = ask(gone, loss)
+  assert.deepEqual(jrcGone.notes, ['loss'])
+  assert.match(sent(jrcGone), /mapped tree cover loss on this plot/, 'the AI is told loss was found')
+  assert.doesNotMatch(sent(jrcGone), /unavailable|missing|not evidence/i)
+  assert.match(jrcGone.lines.join(' '), /JRC forest cover: Not available.*1\.36 ha/)
+
+  const hansenGone = ask(forest, gone)
+  assert.deepEqual(hansenGone.notes, ['baseline'])
+  assert.match(hansenGone.lines.join(' '), /73%.*tree-cover loss: Not available/i)
+
+  const bothGone = ask(gone, gone)
+  assert.deepEqual(bothGone.notes, [])
+  assert.equal(bothGone.lines.filter(line => line.includes(NOT_AVAILABLE)).length, 2)
+
+  // A question about the missing map alone, or a year it does not hold, has nothing to explain.
+  assert.deepEqual(ask(gone, loss, 'Was it forest in 2020?').notes, [])
+  assert.deepEqual(ask(forest, loss, 'Loss in 2030?').notes, [])
+  const partly = { value: { ...loss.value, notCovered: .1 } }
+  assert.deepEqual(ask(forest, partly, 'Loss in 2030?').notes, [], 'part coverage is no reading for a year the map lacks')
+  assert.deepEqual(ask(forest, partly, 'Loss in 2023?').notes, ['loss', 'partial'])
+  // The same questions with both maps there are explained as before.
+  assert.deepEqual(ask(forest, loss).notes, ['baseline', 'loss'])
+  assert.deepEqual(ask(forest, loss, 'Was it forest in 2020?').notes, ['baseline'])
 })
 
 test('area and unrelated requests stay local', () => {
