@@ -41,6 +41,7 @@
  * → ../docs/decisions/code.md#no-new-dependency-for-what-a-few-lines-do
  */
 import { spawn, spawnSync } from 'node:child_process'
+import { createServer } from 'node:net'
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -90,14 +91,27 @@ async function refuseOccupied(port, probe, what) {
   try {
     await fetch(`http://127.0.0.1:${port}${probe}`)
   } catch {
-    /* Nothing there, which is what we want. */
-    return
+    /* Nothing answers, but a program that is still shutting down can hold the port a while longer.
+     * Chrome would then listen on another address without a word, and the run would wait for it
+     * until its time limit. So wait until the port can really be had. */
+    for (let i = 0; i < 150; i++) {
+      if (await canListen(port)) return
+      await sleep(200)
+    }
+    throw new Error(`port ${port} is held by a program that does not answer on it. Pass another port.`)
   }
   throw new Error(
     `something is already answering on ${port}. It is probably a previous run's ${what}: find it ` +
       `with \`netstat -ano | grep :${port}\` and kill that process id, or pass another port.`,
   )
 }
+
+/** Whether this process can listen on `port` right now. It lets go of it again at once. */
+const canListen = (port) =>
+  new Promise((resolve) => {
+    const probe = createServer().once('error', () => resolve(false))
+    probe.listen(port, '127.0.0.1', () => probe.close(() => resolve(true)))
+  })
 
 /** What this run started and has not ended yet: one function each, all of them synchronous,
  * because nothing else runs once node is exiting. */
@@ -126,10 +140,18 @@ function cleanUpOnExit() {
 }
 
 /** The helper that outlives a run killed outright: it waits for this process to be gone, which
- * closes its input, then deletes the folder, trying for over a minute. After a normal run the
- * folder is already gone. */
-const DELETE_AFTERWARDS =
-  "process.stdin.resume().on('close', () => require('node:fs').rmSync(process.argv[1], { recursive: true, force: true, maxRetries: 40, retryDelay: 100 }))"
+ * closes its input, then deletes the folder, trying twice a second for two minutes whatever the
+ * error. It stops once the folder has stayed away for three seconds, because a browser that is
+ * still shutting down can write it again. After a normal run the folder is already gone. */
+const DELETE_AFTERWARDS = `
+  const { existsSync, rmSync } = require('node:fs')
+  let tries = 0, gone = 0
+  process.stdin.resume().on('close', function again() {
+    if (existsSync(process.argv[1])) gone = 0
+    else if (++gone > 6) return
+    try { rmSync(process.argv[1], { recursive: true, force: true }) } catch {}
+    if (++tries < 240) setTimeout(again, 500)
+  })`
 
 /**
  * Start a program, with no shell in between, and return the function that ends it and deletes
@@ -177,7 +199,7 @@ export function launch(command, args, { folder, ...options } = {}) {
       rmSync(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
     } catch (error) {
       /* Not worth failing a screenshot pass over, but never silent. */
-      console.warn(`could not delete the temporary folder ${folder} yet, a helper keeps trying for a minute: ${error.message}`)
+      console.warn(`could not delete the temporary folder ${folder} yet, a helper keeps trying for two minutes: ${error.message}`)
     }
     helper.stdin.destroy()
   }

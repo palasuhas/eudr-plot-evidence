@@ -70,8 +70,8 @@ async function check(name, folder) {
     if (!(await soon(() => fetch(`http://127.0.0.1:${port}/`).then(() => false, () => true)))) faults.push(`its ${what} still answers on ${port}`)
   }
   /* Windows can hold Chrome's files for many seconds on a busy laptop, and shoot.mjs's helper keeps
-   * trying for over a minute, so this waits as long. */
-  if (!(await soon(() => left().length === 0, 100))) faults.push(`its temporary folder is still there: ${left()}`)
+   * trying for two minutes, so this waits as long. */
+  if (!(await soon(() => left().length === 0, 120))) faults.push(`its temporary folder is still there: ${left()}, holding ${left().flatMap((entry) => readdirSync(path.join(folder, entry), { recursive: true })).slice(0, 5)}`)
   console.log(faults.length ? `${name} FAILED: ${faults.join('; ')}\n${output}` : `${name}: nothing left behind`)
   return faults
 }
