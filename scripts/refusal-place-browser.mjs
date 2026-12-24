@@ -1,8 +1,8 @@
 /**
  * PURPOSE
  *
- *   The red line saying why a lookup was refused, the grey line for text code cannot read, and the
- *   line saying Look up will use the AI all sit under the lookup box, and the box stays the size it
+ *   The red line saying why a lookup was refused, the grey line for text code cannot read, the line
+ *   saying Look up will use the AI and the one saying the AI is reading all sit under the lookup box, and the box stays the size it
  *   was. They used to open inside the box and stretch it (owner, 2026-12-24).
  *
  * SUMMARY
@@ -10,12 +10,15 @@
  *   - At 1280 and 390 wide: a lookup answered with an error shows its line below the box's bottom
  *     edge, inside the window's width, and the box's height is what it was before. The same holds
  *     for the grey line and the AI's line, beside a coordinate that shows neither.
+ *   - While the AI reads, its line and Cancel sit under the box; Cancel brings the AI's notice back.
  *   - Draw on map shows no line about the box's text; going back to Coordinates shows it again.
  *
  * THE DETAIL, FOR DEVELOPERS
  *
  *   Run `npm run build` first, then `node scripts/refusal-place-browser.mjs [folder for pictures]`.
- *   The page's own fetch is replaced for /api/lookup, so no outside map is asked.
+ *   The page's own fetch is replaced for /api/lookup, so no outside map is asked. For the last line
+ *   the page's data is told an account is signed in and /api/ai never answers, so no database, no
+ *   account and no AI is used; the server itself would still refuse that visitor.
  *
  * → ./shoot.mjs, ../src/components/PlotLookup.tsx, ../src/components/LookupWorkspace.module.css
  */
@@ -65,5 +68,30 @@ await withServer((origin) => withChrome(async (page) => {
     if (SHOTS) await page.shot(path.join(SHOTS, `refusal-${width}.png`))
     assert.deepEqual(seen, { words: REFUSED, below: true, fits: true, height: before })
     console.log(`ok   at ${width}: the refusal sits under the box, which stays ${Math.round(before)}px tall`)
+  }
+
+  await page.onNewDocument(`{ const signedIn = (part) => { if (typeof part?.[1] === 'string') part[1] = part[1].replaceAll('"account":null', '"account":{"name":"Test Person","email":"test@example.test"}'); return part }
+    const parts = self.__next_f = self.__next_f || [], push = parts.push.bind(parts)
+    let next = push
+    Object.defineProperty(parts, 'push', { get: () => (...some) => next(...some.map(signedIn)), set: (made) => { next = made } })
+    const real = window.fetch; window.fetch = (url, ...rest) => String(url?.url ?? url).includes('/api/ai') ? new Promise(() => {}) : real(url, ...rest) }`)
+  for (const width of [1280, 390]) {
+    await page.resize(width, 800)
+    await page.go(origin + '/lookup')
+    const type = (words) => page.run(`{ const t = document.querySelector('form[data-intake] textarea')
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(t, ${JSON.stringify(words)})
+      t.dispatchEvent(new Event('input', { bubbles: true })) }`)
+    await type(FIND.notice[1])
+    await page.wait(`document.querySelector('[data-ai-notice]')`)
+    const before = await page.run(`${BOX}.height`)
+    await page.run(`document.querySelector('[data-look-up]').click()`)
+    await page.wait(`document.querySelector('[data-ai-reading]')`)
+    const at = JSON.parse(await page.run(`JSON.stringify((() => { const p = document.querySelector('[data-ai-reading]').getBoundingClientRect(), box = ${BOX}
+      return { below: p.top >= box.bottom, fits: p.left >= 0 && p.right <= innerWidth, height: box.height } })())`))
+    if (SHOTS) await page.shot(path.join(SHOTS, `reading-${width}.png`))
+    assert.deepEqual(at, { below: true, fits: true, height: before })
+    await page.run(`document.querySelector('[data-ai-reading] button').click()`)
+    await page.wait(`!document.querySelector('[data-ai-reading]') && document.querySelector('[data-ai-notice]')`)
+    console.log(`ok   at ${width}: the AI is reading line sits under the box, which keeps its height, and Cancel ends it`)
   }
 }, { port: 9474 }), { port: 3274 })

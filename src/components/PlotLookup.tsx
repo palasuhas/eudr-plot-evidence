@@ -403,9 +403,11 @@ export function PlotLookup() {
   );
 
   /* The lines under the box: why a lookup was refused, that Look up will send the text to the AI,
-   * and why code could not read the text. The last two are about the box, so drawing shows neither. */
+   * that the AI is reading it, and why code could not read it. All but the first are about the box's
+   * text, so drawing shows none of them. */
   const refusedLine = typed ? fileError || error || intake.error : error;
   const willSend = typed && intake.willAskAi && !intake.error && intake.since === null && !intake.confirmation;
+  const aiReading = typed && intake.since !== null;
   const codeUnread = typed && !("place" in code) && text.trim() && !intake.canSubmit && !intake.error && !error ? code.unread : null;
 
   const toolbar = way === "draw" ? (
@@ -533,7 +535,6 @@ export function PlotLookup() {
         </div>
 
         <div className={styles.reading}>
-          {intake.since !== null && <p role="status">{AI_READING} <button type="button" className={LINK} onClick={intake.cancel}>{CANCEL}</button></p>}
           {intake.confirmation && "place" in intake.confirmation && (
             <section data-extraction-confirmation aria-live="polite" aria-label={CHECK_COORDINATES} className="flex flex-col gap-3 rounded-control border border-line bg-raised p-4 [&_pre]:max-h-40 [&_pre]:overflow-auto [&_pre]:whitespace-pre-wrap [&_pre]:[font:inherit]">
               <p className="font-medium">{CHECK_COORDINATES}</p>
@@ -553,11 +554,12 @@ export function PlotLookup() {
 
       {/* Under the box, not in it, so no line makes the box taller as a person types or is refused
         * (owner, 2026-12-24). The AI's line stays beside a refusal, since Look up still sends then. */}
-      {(refusedLine || willSend || codeUnread) && (
+      {(refusedLine || willSend || aiReading || codeUnread) && (
         <div data-under-box className={`area-status text-13 ${styles.underBox}`}>
           {refusedLine && <p role="alert" data-refusal className={ERROR}>{refusedLine}</p>}
           {/* Said before Look up is pressed, so the text never leaves unannounced (review of PR #50, H1). */}
           {willSend && <p data-ai-notice role="status" className="text-muted">{AI_WILL_READ}</p>}
+          {aiReading && <p data-ai-reading role="status">{AI_READING} <button type="button" className={LINK} onClick={intake.cancel}>{CANCEL}</button></p>}
           {codeUnread && <p data-code-unread role="status" className="text-muted">{codeUnread}</p>}
         </div>
       )}

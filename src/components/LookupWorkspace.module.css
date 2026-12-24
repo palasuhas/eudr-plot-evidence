@@ -141,7 +141,7 @@
 }
 .workspace [data-look-up]:disabled { background-color: var(--color-overlay); }
 .workspace :global(.area-status)[role="alert"] { padding-inline: 1.5rem; }
-/* The lines under the box: a refusal, the AI's notice, or why code could not read the text. */
+/* The lines under the box: a refusal, the AI's notice, that the AI is reading, or why code could not read the text. */
 .underBox { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding-inline: 1.5rem; }
 /* One line of words and its room above and below, so the line under the boxes never touches the
  * map, and appearing moves nothing (owner, 2026-11-23: the map is cropped for it). */
@@ -495,7 +495,7 @@ main.workspace {
 }
 .workspace .intake :is(textarea, input)::placeholder { color: var(--color-muted); opacity: 1; }
 
-/* In the box: that the AI is reading, and the coordinates it found for the person to confirm. */
+/* In the box: the coordinates the AI found, for the person to confirm. */
 .reading { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding: .5rem 1.5rem; }
 .reading:empty { padding-block: 0; }
 @media (width < 768px) { .reading { padding-inline: .75rem; } }
