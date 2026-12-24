@@ -8,6 +8,9 @@ is in [`archive/status.md`](archive/status.md).
 
 **Summary.**
 
+- **A landing page FAQ, open and waiting for review** ([PR #84](https://github.com/palasuhas/eudr-plot-evidence/pull/84), branch `task/landing-faq`, head `db1b09f`, 2026-12-24, owner's request; not on `main` or the live site). One card holds eight plain-language questions, the chosen answer beside them or, on a narrow window, under its question. The owner chose it from three previews. A separate session is reviewing it.
+  - **Checked:** 398 of 398 tests, lint, the type check, the build, the new `landing-faq-browser` at five sizes and `landing-fold-browser` at 22, on a local production build; GitHub's checks and Vercel's preview passed on the PR head.
+  - **Not verified:** real phones, Safari and Firefox, the other stored palettes. The EU's start dates are typed in, so a change by the EU needs an edit. Whether the EU's 2020 forest map is legally binding is left out, because its source pages would not open.
 - **This repository is public** (2026-12-24, made so by the owner). Turing College agreed in writing (their email of 2026-12-18, read 2026-12-24), on three conditions: no API keys in the code, the course's study OpenRouter key not used in a publicly running app, and a spending limit. Details in [gate 7](public-release-readiness.md#before-any-public-release).
   - **All three conditions met 2026-12-24.** No keys found in any branch or pull request on GitHub, ZIP files included. The live site had been using the course's key; the owner replaced it in Vercel with one from their own OpenRouter workspace, and a live summary was counted against it. The owner confirmed that key has a spending limit and that auto top-up is off.
   - **Also done:** pull requests 63 to 66 are gone. [PR #78](https://github.com/palasuhas/eudr-plot-evidence/pull/78) (semver, a medium advisory in the build tools) is merged as `f9068e7`; `npm audit` reports zero.
