@@ -28,7 +28,7 @@
  * → ../lib/plot-queue.ts, ./PlotLookup.tsx, ./SpotResult.tsx, ./EvidenceSheet.tsx
  * → ../../scripts/plot-queue.test.mjs, ../../scripts/file-check-browser.mjs
  */
-import { FILLED, FRAME, GREY_SM, LINK } from "@/components/ui";
+import { FILLED, FRAME, GREY, LINK } from "@/components/ui";
 import { memo, useEffect, useRef, useState } from "react";
 import { NotAvailable } from "@/components/NotAvailable";
 import { PlotResult } from "@/components/PlotLookup";
@@ -157,11 +157,11 @@ export function PlotQueue({ plots, primary = false }: { plots: unknown[]; primar
   return (
     <section data-plot-queue className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" data-queue-start disabled={running} onClick={() => go(plots.map((_, i) => i))} className={primary ? FILLED : GREY_SM}>
+        <button type="button" data-queue-start disabled={running} onClick={() => go(plots.map((_, i) => i))} className={primary ? FILLED : GREY}>
           {LOOK_UP_EVERY_PLOT}
         </button>
         {running && (
-          <button type="button" data-queue-stop onClick={() => (stop.current = true)} className={GREY_SM}>
+          <button type="button" data-queue-stop onClick={() => (stop.current = true)} className={GREY}>
             {STOP}
           </button>
         )}

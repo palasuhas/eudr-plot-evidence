@@ -8,7 +8,8 @@
  *
  * SUMMARY
  *
- *   - One question, two buttons: Cancel, then the action named in full ("Delete my account").
+ *   - One question, two buttons: Cancel, then the action named in full ("Delete my account"), in
+ *     red words with a red edge, since every question here is about deleting (owner, 2026-12-24).
  *   - Escape and Cancel both answer no.
  *   - The browser's own dialog element, so focus is held inside it and returned afterwards.
  *
@@ -30,7 +31,7 @@
  */
 import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { GREY } from "./ui";
+import { GREY, OUTLINE_DELETE } from "./ui";
 import { CANCEL } from "@/lib/wording";
 
 export function useConfirm(): [ReactNode, (question: string, action: string) => Promise<boolean>] {
@@ -74,7 +75,7 @@ export function useConfirm(): [ReactNode, (question: string, action: string) => 
           <button value="no" autoFocus className={GREY} data-confirm-cancel>
             {CANCEL}
           </button>
-          <button value="yes" className={GREY} data-confirm-yes>
+          <button value="yes" className={OUTLINE_DELETE} data-confirm-yes>
             {asked.action}
           </button>
         </div>

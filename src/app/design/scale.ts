@@ -121,7 +121,8 @@ export const COLOURS: { group: string; prefix: string; colours: { name: string; 
     prefix: "--color-",
     colours: [
       { name: "accent", use: "Links and the keyboard's focus ring." },
-      { name: "accent-soft", use: "A faint accent wash behind a mark." },
+      { name: "accent-soft", use: "A faint accent wash behind a mark, or a small chat button." },
+      { name: "accent-soft-hover", use: "That wash on a chat button pointed at." },
       { name: "on-accent", use: "Words on the accent." },
       { name: "error", use: "A refusal or a failure." },
       { name: "confirm", use: "A step that worked, such as a saved plot." },

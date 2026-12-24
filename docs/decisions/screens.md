@@ -17,6 +17,7 @@ way and nobody re-argues it from taste.
 - A legal question in the plot chat gets the EUDR's cut-off and both maps against it, never a verdict; replies are quiet text with numbered map links.
 - Every dropdown has one look in the palette's colours; a phone keeps its own picker.
 - Two choices are two buttons, not a menu: under File upload, Choose file and Try a sample stand side by side.
+- Every button with words is one height, 32 pixels, 36 on a phone or under a finger; the button that really deletes has red words and a red edge; the plot chat's small buttons are tinted pills.
 - Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab, and the radius box steps.
 - One scale for the app's look: eight text sizes, five corners, twelve gaps, four weights, palette colours only and two shadows, styled with classes and shared looks (plan 14).
 - The landing page wears the app's look: a map in the app's rounded frame, with the headline and the legend on two floating cards. It has no typeface, button or corner of its own.
@@ -24,6 +25,30 @@ way and nobody re-argues it from taste.
 
 Every entry is the same three things: **the decision, the reason, and what it cost.** The conventions
 belong in [`../../AGENTS.md`](../../AGENTS.md) under *Conventions*.
+
+---
+
+## One button height, a red edge on the last step of a delete, tinted pills in the chat
+
+**Decision.** From fifteen drawn options (owner, 2026-12-24, option C of each):
+
+- **Every button with words is 32 pixels tall,** the main button included, and 36 on a phone or under
+  a finger. The one value is `--spacing-button` in [`globals.css`](../../src/app/globals.css). The
+  landing page's two buttons stay a step taller. A field that shares a row with a button takes the
+  button's height (`FIELD_SM`); a field in a form of its own keeps its height, 36, or 40 on a phone.
+- **The button that really deletes** has red words and a red edge, no fill (`OUTLINE_DELETE`). It shows
+  only in the "are you sure?" dialog, after Cancel. The button that opens the dialog stays grey.
+- **The plot chat's suggested questions and Explain** are one look, a round accent tint with no edge
+  (`PILL`), the one small exception to the height: 28 with a mouse, 32 in a narrow window, 36 under a finger. The tint
+  deepens when pointed at. Send stays the round accent button.
+
+**Why.** The plain box came in two heights, so Edit and Cancel stood shorter than "Confirm and look
+up" beside them, and "Choose file" differed between two pages. In the dialog, Delete looked exactly
+like Cancel. The chat's two small buttons had two edges and two sizes.
+
+**What it cost.** The main button stands out a little less. The accent now also tints two small chat
+buttons, where plan 6 (P6D-2) kept it for the main and second-choice buttons. The other options were
+one height of 36 (recommended) or 40, a solid red delete, and pills with an edge.
 
 ---
 
@@ -387,7 +412,7 @@ as the card beneath it and could not be told apart from it.
 
 ## Guided workspace controls and sidebar
 
-The lookup workspace follows the Odyss button scale. The method switch and the drawing tools are one switch, a 34px track with 28px knobs, and the drawing tools are glyphs only (owner, 2026-11-21). Undo, Clear and the drawing note are 32px glyph squares. Finish boundary and Look up use the 36px primary action. Labels use 13px type and tool glyphs use 14px. Keep the idle lookup button content-sized. A busy lookup can grow to show progress.
+The lookup workspace follows the Odyss button scale. The method switch and the drawing tools are one switch, a 34px track with 28px knobs, and the drawing tools are glyphs only (owner, 2026-11-21). Undo, Clear and the drawing note are 32px glyph squares. Finish boundary and Look up take the one button height (owner, 2026-12-24; [above](#one-button-height-a-red-edge-on-the-last-step-of-a-delete-tinted-pills-in-the-chat)). Labels use 13px type and tool glyphs use 14px. Keep the idle lookup button content-sized. A busy lookup can grow to show progress.
 
 Container width determines when method choices use short labels. On a coarse pointer the interactive targets grow to at least 44px on each axis. They occupy real layout space and may wrap. The compact desktop scale also exceeds the 24px WCAG minimum. [Carbon button sizes](https://carbondesignsystem.com/components/button/style/) and [WCAG target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) inform these choices. [WCAG enhanced target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) informs the touch target.
 

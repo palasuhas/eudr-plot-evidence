@@ -18,7 +18,7 @@
 .workspace {
   --tool: var(--control-dense);
   --choice: var(--control-standard);
-  --action: var(--control-primary);
+  --action: var(--spacing-button);
   --row: var(--control-primary);
   /* The room beside the page's own words, and round the map. Steps on the scale (plan 14, task 9):
    * 24 and, round the map, 20 on a wide screen and 16 below 1280; 12 on a phone. The map, the
@@ -393,11 +393,11 @@ main.workspace {
 .workspace .clearTool:disabled { color: var(--color-faint); }
 
 /* Under a finger the controls grow in the layout, so their hit areas never overlap: to 36 pixels,
- * the primary button's own height, not the 44 of Apple's guidance, since at 44 the switches' knobs
+ * a button's own height there, not the 44 of Apple's guidance, since at 44 the switches' knobs
  * read as tall boxes round a small glyph (owner, 2026-11-22, plan 10 task 13). 36 is half again
  * WCAG 2.5.8's 24, and the knobs stay square. */
-/* A phone steps every button up to 40 (globals.css); the lookup's, the result sheet's included,
- * keep the 36 its controls take under a finger, so the page's buttons are one height. */
+/* A phone steps a field up to 40 (globals.css); the lookup's, the result sheet's included, keep
+ * the 36 its buttons take, so a field and the buttons near it are one height. */
 @media (width < 768px) {
   .workspace { --spacing-control: var(--control-primary); }
 }
@@ -642,7 +642,7 @@ main.workspace[data-start] {
 /* In a narrow result, as on a tablet, Satellite pictures keeps only its glyph, so the four keep one
  * line and the result its share of the column; its tooltip names it. */
 @container actions (width < 25rem) {
-  .resultActions [data-show-pictures] { width: var(--spacing-control); padding: 0; }
+  .resultActions [data-show-pictures] { width: var(--spacing-button); padding: 0; }
   .resultActions [data-show-pictures] [data-word] {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }

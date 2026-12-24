@@ -178,6 +178,8 @@ const EDGE = ["edge-from", "edge-to"];
 const PAIRS = [
   ...TEXT.flatMap((fg) => LAYERS.map((bg) => [fg, bg, AA, `${fg} words on the ${bg} layer`])),
   ...LAYERS.map((bg) => ["ink", ["accent-soft", null, bg], AA, `words on the accent's tint over ${bg}`]),
+  ...LAYERS.map((bg) => ["ink", ["accent-soft-hover", null, bg], AA, `words on the accent's hovered tint over ${bg}`]),
+  ["error", ["hover", null, "surface"], AA, "the delete button's words, hovered, in the dialog"],
   ...LAYERS.map((bg) => ["ink", ["hover", null, bg], AA, `words on a hovered row over ${bg}`]),
   ["on-accent", "accent", AA, "words on a chosen, accent-filled option"],
   ["on-gradient", "gradient-from", AA, "white words on the main button's first gradient stop"],
@@ -269,6 +271,19 @@ test("rail, page, card and state fills follow the theme hierarchy", () => {
     }
   }
   assert.deepEqual(wrong, [], "layers stepping the wrong way")
+})
+
+// A tinted button pointed at replaces its tint with a stronger one, so the two are measured side by
+// side on one ground, not one over the other (review PR83-F1).
+test("a hovered tint is a step past the tint at rest, in every theme and palette", () => {
+  const wrong = []
+  for (const theme of ["light", "dark", ...SCENARIOS]) {
+    const [rest, hovered] = ["accent-soft", "accent-soft-hover"].map((t) => flat(theme, t, "surface"))
+    const ground = luminance(colour(theme, "surface"))
+    const away = Math.abs(luminance(hovered) - ground) > Math.abs(luminance(rest) - ground)
+    if (!away || contrast(hovered, rest) < STATE) wrong.push(`${theme}: ${contrast(hovered, rest).toFixed(2)}`)
+  }
+  assert.deepEqual(wrong, [])
 })
 
 // Each palette, as painted. The page's words are measured on every layer but the sidebar,
