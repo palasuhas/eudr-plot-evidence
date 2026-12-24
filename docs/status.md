@@ -12,12 +12,17 @@ is in [`archive/status.md`](archive/status.md).
   - **All three conditions met 2026-12-24.** No keys found in any branch or pull request on GitHub, ZIP files included. The live site had been using the course's key; the owner replaced it in Vercel with one from their own OpenRouter workspace, and a live summary was counted against it. The owner confirmed that key has a spending limit and that auto top-up is off.
   - **Also done:** pull requests 63 to 66 are gone. [PR #78](https://github.com/palasuhas/eudr-plot-evidence/pull/78) (semver, a medium advisory in the build tools) is merged as `f9068e7`; `npm audit` reports zero.
   - **Security settings read back after the switch (gate 6):** secret scanning, push protection, Dependabot alerts and fixes, and private reporting are on, with no open alerts; both `main` rulesets are active. A signed-out visitor sees the repository, not the submission repository.
-  - **Open, the owner's:** before running the app's AI on the laptop, replace the course's key in `.env.local` too.
+  - **The course's key is for the laptop only** (owner, 2026-12-24): it stays in `.env.local` for development and testing, never in Vercel. That day Turing College's OpenAI models were temporarily unavailable, so GPT-6 Luna answers error 403 on the laptop; Gemma 4, the default, works.
   - **Open, outside the app:** on 2026-12-24 JRC's server redirected its 2020 forest map to a "temporary unavailability" page, so lookups show that map as "Not available". Recheck with `scripts/gfc2020-live.mjs`.
   - **Not verified:** the limit's amount, which the session did not see; Vercel's protection for pull requests from forks; most of the 435 job logs (18 sampled, nothing sensitive); text shown inside pictures.
 - **The plot chat's AI explains only maps that gave a reading** ([PR #81](https://github.com/palasuhas/eudr-plot-evidence/pull/81), 2026-12-24, from the owner's screenshot). With JRC unavailable, the AI said the missing data did not show if trees were lost, under a line where Hansen had mapped loss. It is no longer told of a missing reading, a reply with no reading offers no Explain (owner's choice), "no loss" covers only the years read (CF-1), and a coverage gap names its map (CF-2). Decision in [`decisions/screens.md`](decisions/screens.md#the-plot-chats-round-the-eudr-cut-off-quieter-replies-and-its-own-window-buttons).
-  - **Checked:** 394 of 394 tests, lint, the type check and the build, with `main` at `b37a773` merged in; the new checks fail on the code before each fix.
+  - **Checked:** 394 of 394 tests, lint, the type check and the build, with `main` at `b3a57fd` merged in; the new checks fail on the code before each fix.
   - **Not verified:** a live AI reply, so the model's own wording (`scripts/ai-cut-live.mjs` is updated, not run); the chat in a browser. The AI is still told not to name the maps (owner, 2026-11-23), so it could mention a gap without saying whose. A chat page left open across the deploy may get an error from Explain until reloaded.
+- **The lookup's file menu is two buttons, merged** ([PR #80](https://github.com/palasuhas/eudr-plot-evidence/pull/80), squashed into `main` as `b3a57fd` on 2026-12-24 at the owner's word, after GitHub's checks and Vercel's preview passed on the PR head `3573714`). Under File upload, "Choose file" opens the file picker at once and "Try a sample" stands beside it, on the start page only and while the box is empty. Decision in [`decisions/screens.md`](decisions/screens.md#the-file-way-shows-two-buttons-not-a-menu).
+  - **Reviewed** by one fresh read (ids PR80-R1 to R6), all six fixed: Swap's width beside a file's result, the README's old sentence, the row's room while a lookup runs, a stray press replacing pasted text, and two tidy-ups in the browser check.
+  - **Checked:** 392 of 392 tests, lint, the type check, the build, and the browser checks `plot-file`, `lookup-box` and `lookup-start`, on a local production build with PR #79 in it.
+  - **Open:** `touch-size-browser.mjs` fails while JRC's server is down, since it counts the "Retry" link in "Baseline unavailable. Retry" as a button. With that one link skipped it passes.
+  - **Not verified:** real phones, Safari and Firefox; nobody but the writing session read the review's fixes; the live site after the merge was not opened.
 - **Landing page in the app's look, merged** ([PR #79](https://github.com/palasuhas/eudr-plot-evidence/pull/79), 2026-12-24, owner's request). The owner found the landing page and the app inconsistent and chose "the map stays" from three previews. The map and its legend stay; the typeface, square ink boxes and black buttons of the map sheet below are replaced by the app's own. The review fixed a button label that broke onto two lines between about 460 and 485 pixels wide, taught the check to count label lines, and moved the step icons to the paler wash (owner). Decision in [`decisions/screens.md`](decisions/screens.md#the-landing-page-wears-the-apps-look).
   - **Checked:** `npm test`, lint, the type check, the build, `landing-fold-browser` at 22 sizes and `design-page-browser`, on local production builds; screenshots in light and dark at desktop, tablet and phone width, and under the stored pine palette, before the review's fixes.
   - **Not verified:** real phones, Safari and Firefox, keyboard focus on the new buttons, measured contrast; on a short laptop window (1280×600) the two cards still cover much of the plot.
@@ -367,9 +372,9 @@ is in [`archive/status.md`](archive/status.md).
   review found a real redirect to other sites after sign-in (PR14-SEC-1), fixed before the merge:
   sign-in now returns only to four listed pages. Sign-up keeps the page too. Recorded in
   [`redesign-tasks.md`](plans/6-redesign/redesign-tasks.md#pr-14s-own-review-2026-11-19).
-- **This machine:** `.env.local` holds only dev owner strings (`DEV_LOCAL_OWNER_URL`,
-  `DEV_MAIN_OWNER_URL`, `DEV_PREVIEW_OWNER_URL`), so no script has a default database; a run passes
-  one as `OWNER_DATABASE_URL`. The Vercel, Neon and GitHub CLIs are signed in. Commits are signed as
+- **This machine:** the main folder's `.env.local` was missing and was made again on 2026-12-24 with
+  `OPENROUTER_API_KEY` only. Sign-in, saved plots, satellite pictures and every check that uses the
+  database need their keys put back first. The Vercel, Neon and GitHub CLIs are signed in. Commits are signed as
   `palasuhas`. Node.js 26 runs here; GitHub Actions runs 24.
 
 ## Before submission, in order
@@ -461,6 +466,8 @@ is in its plan's task list.
 
 | Commit | Date | What landed |
 |---|---|---|
+| `b3a57fd` | 2026-12-24 | The lookup's file menu is two buttons, with its review's fixes (PR #80) |
+| `b37a773` | 2026-12-24 | The landing page in the app's look, with its review's fixes (PR #79) |
 | `2f4a3d3` | 2026-12-15 | The landing page as a map sheet, with its review's fixes (PR #77) |
 | `e9d1b12` | 2026-12-14 | Plan 14, one design system, with its review's fixes (PR #72) |
 | `8633c15` | 2026-11-23 | Plan 11, lookup polish, with its review's fixes (PR #50) |
