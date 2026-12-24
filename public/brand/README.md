@@ -6,7 +6,8 @@ unverified stock image or a missing redistribution permission.
 **Summary.**
 
 - The landing page's hero picture, `forest-edge.jpg`, is an AI-generated photo made for this
-  project and chosen by the owner from eight on 2026-12-24. The runner-up is kept outside the site.
+  project and chosen by the owner from eight on 2026-12-24. The runner-up is kept in the
+  repository, and no page shows it.
 - `field-atlas.jpg`, the hero before it, is an OpenAI ImageGen illustration made for this project,
   on the owner's word of 2026-11-26. No page shows it now.
 - `step-{place,evidence,record}.svg`, original drawings made for this project by Codex on
