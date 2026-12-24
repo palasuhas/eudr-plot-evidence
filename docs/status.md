@@ -445,6 +445,10 @@ Waiting on the owner:
     (L2, the palette's own knob colours are too pale behind dark mode's text); the old strip rules
     for the drawing toolbar in `LookupWorkspace.module.css` are still there under the new floating
     ones (L3, removing them needs a look at every layout).
+- **Parked: country facts inside ChatGPT** (plan 15; owner, 2026-12-24), and "Sign in with ChatGPT" with it,
+  until OpenAI's features are available in the EU. Nothing is built, and the exception to "The AI never
+  writes a number" is neither approved nor refused. Start from
+  [when to review it](plans/15-chatgpt-plugin/chatgpt-plugin.md#when-to-review-this-plan).
 
 ## Not verified
 
