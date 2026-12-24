@@ -15,6 +15,11 @@ is in [`archive/status.md`](archive/status.md).
   - **Open, the owner's:** before running the app's AI on the laptop, replace the course's key in `.env.local` too.
   - **Open, outside the app:** on 2026-12-24 JRC's server redirected its 2020 forest map to a "temporary unavailability" page, so lookups show that map as "Not available". Recheck with `scripts/gfc2020-live.mjs`.
   - **Not verified:** the limit's amount, which the session did not see; Vercel's protection for pull requests from forks; most of the 435 job logs (18 sampled, nothing sensitive); text shown inside pictures.
+- **The lookup's file menu is two buttons, merged** ([PR #80](https://github.com/palasuhas/eudr-plot-evidence/pull/80), squashed into `main` as `b3a57fd` on 2026-12-24 at the owner's word, after GitHub's checks and Vercel's preview passed on the PR head `3573714`). Under File upload, "Choose file" opens the file picker at once and "Try a sample" stands beside it, on the start page only and while the box is empty. Decision in [`decisions/screens.md`](decisions/screens.md#the-file-way-shows-two-buttons-not-a-menu).
+  - **Reviewed** by one fresh read (ids PR80-R1 to R6), all six fixed: Swap's width beside a file's result, the README's old sentence, the row's room while a lookup runs, a stray press replacing pasted text, and two tidy-ups in the browser check.
+  - **Checked:** 392 of 392 tests, lint, the type check, the build, and the browser checks `plot-file`, `lookup-box` and `lookup-start`, on a local production build with PR #79 in it.
+  - **Open:** `touch-size-browser.mjs` fails while JRC's server is down, since it counts the "Retry" link in "Baseline unavailable. Retry" as a button. With that one link skipped it passes.
+  - **Not verified:** real phones, Safari and Firefox; nobody but the writing session read the review's fixes; the live site after the merge was not opened.
 - **Landing page in the app's look, merged** ([PR #79](https://github.com/palasuhas/eudr-plot-evidence/pull/79), 2026-12-24, owner's request). The owner found the landing page and the app inconsistent and chose "the map stays" from three previews. The map and its legend stay; the typeface, square ink boxes and black buttons of the map sheet below are replaced by the app's own. The review fixed a button label that broke onto two lines between about 460 and 485 pixels wide, taught the check to count label lines, and moved the step icons to the paler wash (owner). Decision in [`decisions/screens.md`](decisions/screens.md#the-landing-page-wears-the-apps-look).
   - **Checked:** `npm test`, lint, the type check, the build, `landing-fold-browser` at 22 sizes and `design-page-browser`, on local production builds; screenshots in light and dark at desktop, tablet and phone width, and under the stored pine palette, before the review's fixes.
   - **Not verified:** real phones, Safari and Firefox, keyboard focus on the new buttons, measured contrast; on a short laptop window (1280×600) the two cards still cover much of the plot.
@@ -458,6 +463,8 @@ is in its plan's task list.
 
 | Commit | Date | What landed |
 |---|---|---|
+| `b3a57fd` | 2026-12-24 | The lookup's file menu is two buttons, with its review's fixes (PR #80) |
+| `b37a773` | 2026-12-24 | The landing page in the app's look, with its review's fixes (PR #79) |
 | `2f4a3d3` | 2026-12-15 | The landing page as a map sheet, with its review's fixes (PR #77) |
 | `e9d1b12` | 2026-12-14 | Plan 14, one design system, with its review's fixes (PR #72) |
 | `8633c15` | 2026-11-23 | Plan 11, lookup polish, with its review's fixes (PR #50) |
