@@ -67,12 +67,12 @@ test("withServer refuses a port that already answers", async () => {
   });
 });
 
-test("withServer refuses a port that is not a whole number, before any shell sees it", async () => {
+test("withServer refuses a port that is not a whole number", async () => {
   let drove = false;
   await assert.rejects(
     () => withServer(async () => { drove = true }, { port: "3100 & echo reached" }),
     /whole number from 1 to 65535/,
-    "withServer passed a port that is not a number on to the shell",
+    "withServer passed on a port that is not a number",
   );
   assert.equal(drove, false, "the driver ran on a port that is not a number");
 });
