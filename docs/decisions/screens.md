@@ -16,6 +16,7 @@ way and nobody re-argues it from taste.
 - The lookup has one layout, the result on the right with its chat behind a button and an Expand; outlines draw like map tools do, with a quiet guide (plan 10).
 - A legal question in the plot chat gets the EUDR's cut-off and both maps against it, never a verdict; replies are quiet text with numbered map links.
 - Every dropdown has one look in the palette's colours; a phone keeps its own picker.
+- Two choices are two buttons, not a menu: under File upload, Choose file and Try a sample stand side by side.
 - Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab, and the radius box steps.
 - One scale for the app's look: eight text sizes, five corners, twelve gaps, four weights, palette colours only and two shadows, styled with classes and shared looks (plan 14).
 - The landing page wears the app's look: a map in the app's rounded frame, with the headline and the legend on two floating cards. It has no typeface, button or corner of its own.
@@ -364,3 +365,11 @@ The lookup workspace follows the Odyss button scale. The method switch and the d
 Container width determines when method choices use short labels. On a coarse pointer the interactive targets grow to at least 44px on each axis. They occupy real layout space and may wrap. The compact desktop scale also exceeds the 24px WCAG minimum. [Carbon button sizes](https://carbondesignsystem.com/components/button/style/) and [WCAG target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) inform these choices. [WCAG enhanced target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) informs the touch target.
 
 From 768px the sidebar starts at 208px and folds to a 56px strip. As in Odyss, the brand mark becomes the expand control on hover or keyboard focus. Page and account icons retain their accessible names and show tooltips. The layout keeps its width across client navigation. A fresh load opens the sidebar. Phones use the labeled menu drawer. The account tooltip shows the full signed-in email in either sidebar layout. In the compact sidebar, Sign out has its own icon, accessible name and tooltip. On touch tablets, every compact sidebar link and button has a target at least 44px wide and tall.
+
+## The file way shows two buttons, not a menu
+
+**Decision.** On the lookup's File way, "Choose file" opens the computer's file picker at once, and "Try a sample" stands beside it (owner, 2026-12-24). This replaces plan 11's menu, where "Choose file" opened a list of "Upload from computer" and "Try a sample file". The sample is offered on the start page only, while the box is empty, so a stray press never replaces what a person pasted (review PR80-R4); beside a result, "Choose file" stands over "Look up".
+
+**Why.** Nothing on the button said that it opened a menu, and a visitor with no file of their own found the sample only by opening it. With just two choices, a menu hid more than it saved. A dropdown with an arrow was drawn beside this and not chosen: it still cost an extra click and still hid the sample.
+
+**What it cost.** The start page's row holds three buttons. They fit one row on a 390-pixel phone and wrap on narrower ones; once the box holds text there are two, so "Look up" has room to grow while it runs. `scripts/plot-file-browser.mjs` checks both.

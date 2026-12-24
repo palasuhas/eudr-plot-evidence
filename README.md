@@ -161,7 +161,7 @@ on the `preview` branch.
 
 ## Looking up and keeping a plot
 
-**Look up** reads coordinates or a plot file with code first. When code finds no coordinates in what was pasted, a line under the box says Look up will send the text to the AI; sign in if asked, and the text stays in place. Confirm the coordinates the AI found before the maps are queried. Choose file offers an upload or a demonstration sample.
+**Look up** reads coordinates or a plot file with code first. When code finds no coordinates in what was pasted, a line under the box says Look up will send the text to the AI; sign in if asked, and the text stays in place. Confirm the coordinates the AI found before the maps are queried. Choose file opens the computer's file picker; on the start page, while the box is empty, Try a sample puts in a demonstration plot.
 
 **Satellite pictures**, **Summarise**, a print icon and a save icon sit in one row below the results, and the pictures and the summary scroll into view as they arrive. The chat waits for a summary: once one is in, **Chat more** opens it, and when a summary fails, the chat icon beside **Retry summary** opens it too. Signed in, the AI model menu sits in the chat beside the ring of today's AI use; the first summary uses the default model and the menu sets it after that. **Swap** trades each pair's numbers in the coordinates box. The save icon opens a naming dialog and keeps the plot under My plots. Drawing tools float inside the map; the layer icon controls JRC forest cover and the target icon returns to the plot. Drag the sidebar, map/results or results/chat dividers to adjust the workspace; arrow keys also resize, and Enter resets.
 

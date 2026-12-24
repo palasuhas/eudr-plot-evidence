@@ -144,11 +144,9 @@ export const radiusUp = (metres: number) => `Radius ${metres} metres more`
 export const radiusDown = (metres: number) => `Radius ${metres} metres less`
 export const START_HELP_FILE = 'Drop in a plot file, or paste what it holds: GeoJSON, or a list of coordinates.'
 export const SWAP_ORDER = 'Swap latitude and longitude'
-/* The File way's menu (plan 11): an upload, or the sample the app carries. */
+/* The File way's two buttons (owner, 2026-12-24): an upload, or the sample the app carries. */
 export const CHOOSE_FILE = 'Choose file'
-export const CHOOSE_PLOT_FILE = 'Choose a plot file'
-export const UPLOAD_FILE = 'Upload from computer'
-export const TRY_SAMPLE_FILE = 'Try a sample file'
+export const TRY_SAMPLE = 'Try a sample'
 /* The one AI job that reads a person's own text (owner, 2026-11-21; plan 11), only its lines with
  * numbers or directions (plan 13): the AI points at the coordinates, and code keeps only numbers it
  * finds written in those lines. The first line shows
