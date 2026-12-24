@@ -61,6 +61,27 @@ still leads there), the steps lose their visible 1, 2 and 3, and "How it works" 
 
 ---
 
+## The landing page answers questions
+
+**Decision.** From the owner's request (2026-12-24): a "Frequently asked questions" section follows
+"How it works", and the menu links to it as "FAQ". It is one card: eight questions on the left and
+the chosen answer on the right, or under its question on a narrow window. One answer is always open.
+The owner chose it from three previews, after rejecting eight stacked folds. The chosen question
+takes the logo's wash, as a chosen thing does elsewhere. The words are plain and short, in `src/lib/faq.ts`. An answer about the EU's
+rules links to the EU page it rests on.
+
+**Why.** A visitor had to leave the page to learn when the rules start, what a result means, or
+whether a plot is kept. The owner asked for language anyone can understand, with no filler. The
+stacked folds were eight identical boxes beside an empty column; one card fills the page's width and
+stays short.
+
+**What it cost.** A short answer leaves room under it on a desktop. Without JavaScript only the first
+answer shows. The starting dates are typed in, and nothing follows a change on the EU's page,
+which was last read on 2026-12-24. Whether the EU's 2020 forest map is legally binding is left out,
+because the pages that say so could not be opened that day.
+
+---
+
 ## The landing page is a map sheet
 
 **Replaced on 2026-12-24** by [the entry above](#the-landing-page-wears-the-apps-look). Kept because
