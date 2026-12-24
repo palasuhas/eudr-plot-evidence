@@ -16,6 +16,7 @@ way and nobody re-argues it from taste.
 - The lookup has one layout, the result on the right with its chat behind a button and an Expand; outlines draw like map tools do, with a quiet guide (plan 10).
 - A legal question in the plot chat gets the EUDR's cut-off and both maps against it, never a verdict; replies are quiet text with numbered map links.
 - Every dropdown has one look in the palette's colours; a phone keeps its own picker.
+- Two choices are two buttons, not a menu: under File upload, Choose file and Try a sample stand side by side.
 - Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab, and the radius box steps.
 - One scale for the app's look: eight text sizes, five corners, twelve gaps, four weights, palette colours only and two shadows, styled with classes and shared looks (plan 14).
 - The landing page is one sheet of a printed survey map: the plot on the map face, the headline in its title box, the three sources as its legend. It has its own face, Familjen Grotesk, and keeps the app's colours.
