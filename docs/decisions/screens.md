@@ -213,6 +213,8 @@ pictures for the owner to approve.
 
 - **The radius box reads "Radius in metres (0)",** with − and + buttons that step ten metres. 0 is
   the default and means the exact point, typed or left empty, so no one-point lookup changed.
+  Anything else that is not a radius is refused with "The radius must be 0 or more metres, such as
+  300." (owner, 2026-12-24, in the review of PR #86).
 - **The red line saying why a lookup was refused sits under the lookup box,** never in it. So do the
   grey line for text the app cannot read and the notice that Look up will use the AI, their words
   unchanged (owner, 2026-12-24, second round), and the line saying the AI is reading, with its
