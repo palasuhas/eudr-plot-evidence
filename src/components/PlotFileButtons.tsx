@@ -27,7 +27,7 @@
  * → ../../scripts/plot-file-browser.mjs
  */
 import { useRef } from "react";
-import { GREY_SM } from "./ui";
+import { GREY } from "./ui";
 import { CHOOSE_FILE, TRY_SAMPLE } from "@/lib/wording";
 import sample from "@/data/sample-plot.json";
 
@@ -40,7 +40,7 @@ export function PlotFileButtons({ takeFile, offerSample }: { takeFile: (file?: F
       {offerSample && (
         <button
           type="button"
-          className={GREY_SM}
+          className={GREY}
           onClick={() => {
             choose.current?.focus();
             takeFile(new File([JSON.stringify(sample, null, 2)], "sample-plot.geojson", { type: "application/geo+json" }));
@@ -49,7 +49,7 @@ export function PlotFileButtons({ takeFile, offerSample }: { takeFile: (file?: F
           {TRY_SAMPLE}
         </button>
       )}
-      <button ref={choose} type="button" data-choose-file className={GREY_SM} onClick={() => input.current?.click()}>{CHOOSE_FILE}</button>
+      <button ref={choose} type="button" data-choose-file className={GREY} onClick={() => input.current?.click()}>{CHOOSE_FILE}</button>
       <input
         ref={input}
         type="file"

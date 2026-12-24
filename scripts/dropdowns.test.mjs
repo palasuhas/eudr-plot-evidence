@@ -67,7 +67,7 @@ export function selectProblems(files) {
       selects++
       const tag = source.slice(match.index, source.indexOf('</select>', match.index))
       const expression = classNameOf(tag)
-      if (!expression || !/\bFIELD(_QUIET)?\b/.test(expression)) { found.push(`${file}: a <select> without FIELD`); continue }
+      if (!expression || !/\bFIELD(_QUIET|_SM)?\b/.test(expression)) { found.push(`${file}: a <select> without FIELD`); continue }
       const sheet = /import (\w+) from ["'](\.\/[\w.-]+\.module\.css)["']/.exec(source)
       for (const [, name, cls] of expression.matchAll(/\b(\w+)\.(\w+)\b/g)) {
         if (!sheet || name !== sheet[1]) continue

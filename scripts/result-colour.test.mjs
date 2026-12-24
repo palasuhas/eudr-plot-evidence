@@ -177,5 +177,5 @@ test('the result red outside a label fails, beside the same inside one passing',
 })
 
 test('ui.ts is read: its shared strings are found by name', () => {
-  assert.ok(SHARED.has('GREY') && SHARED.has('GREY_SM') && SHARED.has('CHIP'), [...SHARED.keys()].join(', '))
+  assert.ok(SHARED.has('GREY') && SHARED.has('OUTLINE') && SHARED.has('CHIP'), [...SHARED.keys()].join(', '))
 })

@@ -17,7 +17,7 @@
  *     phone the same, inside the result's sheet (P10D-12).
  *   - The open panel is a header with its title and a close button, an empty screen with two "Try
  *     asking" questions, the conversation and the typing box; no history or new chat (P10D-4), the
- *     questions as small pills (owner, 2026-11-22). Signed in, a row under the typing box holds
+ *     questions as small tinted pills, as Explain is (owner, 2026-12-24). Signed in, a row under the typing box holds
  *     the AI model menu and a ring showing how much of today's AI allowance is used (owner,
  *     2026-11-23, replacing P10D-4's "no usage bar"). It is the only model menu for the plot: the
  *     summary under the result uses the model picked here (owner, 2026-11-23).
@@ -73,19 +73,19 @@ import { ChatIcon, CloseIcon, ExpandIcon, GlyphButton, MinimiseIcon, RestoreIcon
 import { ResultLabel } from "./ResultLabel";
 import { Tooltip } from "./Tooltip";
 import { useWorkspace } from "./Workspace";
-import { CARD_EDGE, ERROR, FIELD_QUIET, LINK } from "./ui";
+import { CARD_EDGE, ERROR, FIELD_QUIET, LINK, PILL } from "./ui";
 import { Busy } from "./Waiting";
 
 /* The chat's looks, on plan 14's scale (task 6): classes rather than a style file of its own. The
  * panel is a card of its own, with every card's edge, the lookup box's (owner, 2026-11-23). */
 const CHAT = `flex min-h-0 min-w-0 flex-col overflow-hidden rounded-panel bg-surface text-13 text-ink animate-rise print:hidden ${CARD_EDGE}`;
 const HEADER = "flex flex-none flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-3 py-1";
-/* Under a finger every button takes the lookup's 36-pixel touch size (owner, 2026-11-22, plan 10
+/* Under a finger Send takes the touch size: 36 on the lookup, 40 on a saved plot's phone page (owner, 2026-11-22, plan 10
  * task 13). */
 const TOUCH = "pointer-coarse:min-h-control pointer-coarse:min-w-control";
 /* "Try asking" and its questions as small pills on one line, wrapping where narrow (owner,
- * 2026-11-22, replacing P10D-4's card). */
-const TRY_BUTTON = `rounded-full border border-line px-3 py-1 text-12 text-ink transition-colors hover:bg-hover ${TOUCH}`;
+ * 2026-11-22, replacing P10D-4's card), tinted as Explain is (owner, 2026-12-24). */
+const TRY_BUTTON = PILL;
 /* Scrolls on its own and keeps its scroll; text leaving at the foot fades rather than being cut,
  * and the padding lets the latest reply clear the fade (owner, 2026-11-23). */
 const HISTORY = "min-h-0 flex-[1_1_12rem] overflow-auto overscroll-contain px-3 pt-2 pb-6 [scrollbar-width:thin] mask-b-from-[calc(100%-1.5rem)]";
@@ -95,7 +95,7 @@ const QUESTION = "max-w-[87%] self-end rounded-panel rounded-br-tip bg-accent-so
 const CITE = "ms-1 px-0.5 align-super text-[.75em] font-semibold leading-none text-accent no-underline underline-offset-2 hover:underline";
 const BYLINE = "text-12 text-muted";
 /* The per-reply AI button (review R33-W2), switched off while any explanation is being written. */
-const EXPLAIN = `mt-2 rounded-full border border-outline px-2 py-0.5 text-12 text-ink transition-colors hover:not-disabled:bg-hover disabled:text-faint ${TOUCH}`;
+const EXPLAIN = `${PILL} mt-2`;
 /* Clicked into, the accent edge; the ring for the keyboard only (owner, 2026-11-21; globals.css
  * `data-keys`). The box inside draws no ring of its own, hence its `!`: the app's keyboard ring
  * sits outside Tailwind's layers and would otherwise win. */
