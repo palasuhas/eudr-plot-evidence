@@ -415,14 +415,17 @@ main.workspace {
   main.workspace .head h1 { padding-inline: 0; }
   main.workspace:not([data-start]) .head h1 { margin-inline: 0; }
   /* Clear of the theme switch in the window's corner, which slides open to the left. Over a
-   * result the heading keeps clear of it as a whole (.resultHead). */
+   * result the buttons take a row of their own under it (.resultHead). */
   main.workspace .head :is(h1,p) { max-width: calc(100% - 12rem); }
   /* The result's heading takes the page's title's place, across the map and the result. */
   main.workspace:has([data-result-head]) .head { display: none; }
   .resultHead {
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    max-width: calc(100% - 3.5rem); padding: 1.25rem var(--map-inset) 1rem;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    padding: 1.25rem var(--map-inset);
   }
+  /* The switch has the row above to itself: kept beside it, New lookup was covered when the switch
+   * slid open (owner, 2026-12-25). */
+  .resultButtons { margin-top: 3rem; }
   .workspace .resultHead h1 { margin-inline: 0; padding-inline: 0; }
   @media (width < 64rem) { .workspace .resultHead h1 { font-size: var(--text-24); } }
   /* One arrangement (owner, plan 10, P10D-3): the map in the middle, the result's column on its

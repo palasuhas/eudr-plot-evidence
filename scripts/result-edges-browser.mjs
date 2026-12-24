@@ -14,6 +14,8 @@
  *   - PR88-R3: New lookup drops a drawn plot's waiting answer; left alone, that answer opens.
  *   - PR88-R4: a refused single location brings the form back though it was shut meanwhile, and
  *     shutting the form while the AI reads the text stops the reading.
+ *   - The theme switch, slid open, stays a row above the result's buttons, 16 pixels clear and with one right edge, at
+ *     1440, 1024 and 800 wide, for a plot and for a single location.
  *   - Every part runs, and the check fails at the end naming each that did not hold.
  *
  * THE DETAIL, FOR DEVELOPERS
@@ -92,6 +94,28 @@ await withServer((base) => withChrome(async (page) => {
     await page.wait(RESULT)
     await sleep(700)
   }
+  await part('the theme switch, slid open, stays a row above the buttons', async () => {
+    for (const [width, radius] of [[1440, '600'], [1024, '600'], [800, '600'], [1440, '0'], [800, '0']]) {
+      await lookUp(width, radius)
+      const at = await page.run(`(() => { const r = document.querySelector('[data-theme-corner] [role=group]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width } })()`)
+      await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y })
+      await sleep(600)
+      const seen = await page.run(`(() => {
+        const box = (e) => e.getBoundingClientRect()
+        const theme = box(document.querySelector('[data-theme-corner] [role=group]'))
+        const all = [...document.querySelectorAll('[data-result-head] button:not([data-change-plot])')].map(box)
+        const title = box(document.querySelector('[data-result-head] h1'))
+        return { open: theme.width, gap: Math.min(...all.map((b) => b.top)) - theme.bottom,
+          edge: Math.abs(Math.max(...all.map((b) => b.right)) - theme.right), oneRow: new Set(all.map((b) => Math.round(b.top))).size === 1, inside: all.every((b) => b.right <= innerWidth),
+          titleClear: title.right <= theme.left || title.top >= theme.bottom }
+      })()`)
+      await shot(`theme-open-${width}-${radius}`)
+      assert.ok(seen.open > at.width * 2, `the switch did not open at ${width}: ${JSON.stringify(seen)}`)
+      assert.ok(seen.gap >= 16 && seen.edge < 1 && seen.oneRow && seen.inside && seen.titleClear, `at ${width}, radius ${radius}: ${JSON.stringify(seen)}`)
+      await page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 400 })
+    }
+  })
+
   const buttons = (inside) => `['[data-print-sheet]', '[data-save-plot]'].map((b) => !!document.querySelector('${inside} ' + b)?.offsetParent)`
 
   await part('PR88-R3: New lookup drops a drawn plot\'s waiting answer, which opens when left alone', async () => {
