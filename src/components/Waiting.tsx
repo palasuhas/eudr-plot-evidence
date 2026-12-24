@@ -25,6 +25,9 @@
  *   Busy's `since`
  *     The moment the wait began, from useWaiting; or, for a component that keeps its own
  *     `busy` flag, that flag, and the moment it turned on is taken as the wait's start.
+ *   Busy's `icon`
+ *     Goes in here rather than before Busy, so it stays beside its word, not at the edge of the
+ *     room kept for the busy words, and gives its place to the ring while the work runs.
  *   useWaiting
  *     Two state changes per wait, start and end. `turn` stops an earlier run's end from clearing
  *     a later run's wait.
@@ -99,7 +102,7 @@ export function announcer() {
   return line;
 }
 
-type BusyProps = { idle: ReactNode; busy: string };
+type BusyProps = { icon?: ReactNode; idle: ReactNode; busy: string };
 
 export function Busy({ since, ...words }: BusyProps & { since: number | null | boolean }) {
   if (since === true) return <Started {...words} />;
@@ -112,7 +115,7 @@ function Started(words: BusyProps) {
   return <BusyAt since={since} {...words} />;
 }
 
-function BusyAt({ since, idle, busy }: BusyProps & { since: number | null }) {
+function BusyAt({ since, icon, idle, busy }: BusyProps & { since: number | null }) {
   const elapsed = useElapsed(since);
   const phase = phaseAt(elapsed);
   const working = phase === "working" || phase === "long";
@@ -131,7 +134,9 @@ function BusyAt({ since, idle, busy }: BusyProps & { since: number | null }) {
   }, [long, busy]);
   return (
     <span className="inline-grid">
-      <span className={`col-start-1 row-start-1 ${working ? "invisible" : ""}`}>{idle}</span>
+      <span className={`col-start-1 row-start-1 ${working ? "invisible" : ""}`}>
+        {icon ? <span data-icon-words className="inline-flex items-center gap-2">{icon}{idle}</span> : idle}
+      </span>
       <span aria-hidden={!working} className={`col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 ${working ? "" : "invisible"}`}>
         <span aria-hidden="true" data-ring className={`${RING} size-3.5`} />
         <span data-busy-word>{busy}</span>

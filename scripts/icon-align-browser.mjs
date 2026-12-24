@@ -8,7 +8,7 @@
  *
  * SUMMARY
  *
- *   - At 1440 and 390 wide, every sidebar row, way and drawing tool: the icon's middle within
+ *   - At 1440 and 390 wide, every sidebar row, way, Look up, Choose file and drawing tool: the icon's middle within
  *     half a pixel of the middle of its words' capital letters.
  *   - The About and Next steps lists: each icon level with its item's first line, within 1.5
  *     pixels.
@@ -55,6 +55,10 @@ await withServer(
           await page.resize(width, 900)
           await page.go(`${base}/lookup`)
           const rows = [...JSON.parse(await page.run(OFFSETS('[data-rail] a, main fieldset label')))]
+          rows.push(...JSON.parse(await page.run(OFFSETS('[data-look-up]'))))
+          await page.run(`document.querySelector('input[name=way][value=file]').click()`)
+          await page.wait(`document.querySelector('[data-choose-file]')`)
+          rows.push(...JSON.parse(await page.run(OFFSETS('[data-choose-file]'))))
           await page.run(`document.querySelector('input[name=way][value=draw]').click()`)
           await page.wait(`document.querySelector('main:not([data-start]) [role=toolbar] button')`, { timeout: 10_000 })
           rows.push(...JSON.parse(await page.run(OFFSETS('main [role=toolbar] button'))).filter((r) => r.words))

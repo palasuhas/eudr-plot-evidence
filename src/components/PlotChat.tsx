@@ -69,7 +69,7 @@ import { send } from "@/lib/send";
 import { AI_ASKING, AI_MISTAKES, AI_MODEL, CHAT_CLOSE, CHAT_EXPAND, CHAT_EXPLAIN, CHAT_MINIMISE, CHAT_RESTORE, CHAT_SHRINK, CHAT_SOURCE_OPEN, CHAT_SUGGESTIONS, CHAT_TITLE, CHAT_TRY, SOURCE_EXPLANATIONS, SOURCE_NAMES, aiUsage } from "@/lib/wording";
 import { ModelOptions } from "./AiText";
 import { useAccount } from "./Account";
-import { ChatIcon, CloseIcon, ExpandIcon, GlyphButton, MinimiseIcon, RestoreIcon, ShrinkIcon } from "./icons";
+import { ChatIcon, CloseIcon, ExpandIcon, GlyphButton, MinimiseIcon, RestoreIcon, SendIcon, ShrinkIcon, SparklesIcon } from "./icons";
 import { ResultLabel } from "./ResultLabel";
 import { Tooltip } from "./Tooltip";
 import { useWorkspace } from "./Workspace";
@@ -230,7 +230,7 @@ export function PlotChat({ answer, host, panelHost, model, onModelChange, open, 
                   )}
                   {turn.error && <p role="alert" className={ERROR}>{turn.error}</p>}
                   {turn.explanation && <div className="mt-2 rounded-control bg-accent-soft p-2">
-                    <p className={`${BYLINE} mb-1`}><span aria-hidden="true">✦ </span>{turn.explanation.label} · {AI_MISTAKES}</p><p>{turn.explanation.text}</p>
+                    <p className={`${BYLINE} mb-1`}><span className="me-1 inline-flex align-middle"><SparklesIcon /></span>{turn.explanation.label} · {AI_MISTAKES}</p><p>{turn.explanation.text}</p>
                   </div>}
                 </div>
               </li>
@@ -242,7 +242,7 @@ export function PlotChat({ answer, host, panelHost, model, onModelChange, open, 
           <input ref={input} className="min-h-control min-w-0 flex-1 bg-transparent text-ink focus:outline-none!" aria-label="Question about this plot" maxLength={600} autoComplete="off" value={draft}
             placeholder={turns.length ? "Ask a follow-up…" : "Ask a question about this plot…"} onChange={event => setDraft(event.target.value)} />
           <button type="submit" aria-label="Send plot question" disabled={!draft.trim()} className={SEND}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7" /></svg>
+            <SendIcon />
           </button>
         </div>
         {account && <div className="mt-1 flex items-center justify-end gap-2">

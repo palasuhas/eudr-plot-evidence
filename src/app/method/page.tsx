@@ -5,7 +5,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { AI_JOBS, AI_SERVICE, COUNTRY_DATA_NOTICE, NOTHING_KEPT, NOT_YET_READ, SERVICES, SOURCES } from "@/lib/method";
 import { LINK } from "@/components/ui";
-import { ChartIcon, GlobeIcon, LayersIcon, ScaleIcon, TreeIcon } from "@/components/icons";
+import { ChartIcon, GlobeIcon, LayersIcon, OutsideIcon, ScaleIcon, TreeIcon } from "@/components/icons";
 import { Note } from "@/components/Note";
 import { BACKGROUND_LABEL, EVIDENCE_LABEL, SOURCE_NAMES } from "@/lib/wording";
 import { CAPTION, HEADING, ILLUSTRATION, PAGE, SUBHEAD } from "@/components/page-looks";
@@ -95,7 +95,7 @@ export default function Method() {
                     </figure>
                   ) : <div aria-hidden="true" data-stand-in className={STAND_IN}>{source.shortName === SOURCE_NAMES.eu ? <ScaleIcon /> : source.shortName === SOURCE_NAMES.tmf ? <TreeIcon /> : <ChartIcon />}</div>}
                   <div className={`${SOURCE_TITLE} ${source.illustration ? "mt-2 @max-[40rem]/editorial:mt-0" : ""}`}>
-                    <h4 className={`${SOURCE_NAME} ${source.illustration ? "text-balance" : "text-wrap"}`}><a href={source.link} target="_blank" rel="noreferrer" className="hover:underline hover:underline-offset-[.18em]">{source.shortName}{"\u00a0"}<span aria-hidden="true" className="text-13 text-muted">↗</span></a></h4>
+                    <h4 className={`${SOURCE_NAME} ${source.illustration ? "text-balance" : "text-wrap"}`}><a href={source.link} target="_blank" rel="noreferrer" className="hover:underline hover:underline-offset-[.18em]">{source.shortName}{"\u00a0"}<span aria-hidden="true" className="inline-flex align-middle text-muted"><OutsideIcon /></span></a></h4>
                     <Note name={`About ${source.shortName}`}>
                       <strong>{source.name}</strong>
                       <p className="mt-2">{source.answers}</p>

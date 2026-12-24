@@ -39,6 +39,7 @@ import { ERROR, FIELD_SM, GREY, LINK } from "./ui";
 import { MODELS } from "@/lib/ai-models";
 import { send } from "@/lib/send";
 import { AI_ASKING, AI_MODEL_PICK, AI_NEEDS_ACCOUNT, aiModelOption } from "@/lib/wording";
+import { SparklesIcon } from "./icons";
 import { Busy } from "./Waiting";
 
 /* The model menu's options, shared with the plot chat's model menu so the two list models alike
@@ -97,7 +98,7 @@ export function AiText<Answer>({ job, input, label, onAnswer, filled }: {
       {text === null && (
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <button type="button" disabled={busy} onClick={askAi} className={GREY}>
-            <Busy since={busy} idle={label} busy={AI_ASKING} />
+            <Busy icon={<SparklesIcon />} since={busy} idle={label} busy={AI_ASKING} />
           </button>
           {/* The label and its menu wrap as one, so a phone never leaves the label behind. FIELD_SM
             * fills its box; the inner span gives the box a width the longest name fits in. */}

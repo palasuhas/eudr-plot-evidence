@@ -34,6 +34,7 @@ import { NotAvailable } from "@/components/NotAvailable";
 import { PlotResult } from "@/components/PlotLookup";
 import { SpotResult } from "@/components/SpotResult";
 import { PrintSheet } from "@/components/EvidenceSheet";
+import { SearchIcon, StopIcon } from "@/components/icons";
 import { post } from "@/lib/send";
 import { resultLabels } from "@/lib/labels";
 import type { LookupAnswer, PlotAnswer } from "@/lib/lookup";
@@ -158,11 +159,11 @@ export function PlotQueue({ plots, primary = false }: { plots: unknown[]; primar
     <section data-plot-queue className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" data-queue-start disabled={running} onClick={() => go(plots.map((_, i) => i))} className={primary ? FILLED : GREY}>
-          {LOOK_UP_EVERY_PLOT}
+          <SearchIcon />{LOOK_UP_EVERY_PLOT}
         </button>
         {running && (
           <button type="button" data-queue-stop onClick={() => (stop.current = true)} className={GREY}>
-            {STOP}
+            <StopIcon />{STOP}
           </button>
         )}
         {rows.length > 0 && <p data-queue-count className="text-13">{queueCount(answered.length, plots.length)}</p>}

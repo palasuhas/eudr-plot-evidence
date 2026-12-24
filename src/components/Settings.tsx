@@ -16,12 +16,12 @@ import { orUnreachable, signedInUser } from "@/lib/auth";
 import { signInHref } from "@/lib/sign-in-path";
 import { ACCOUNT_UNREACHABLE, MY_PLOTS, PRIVACY, READING_SETTINGS } from "@/lib/wording";
 import { AccountFrame } from "./AccountFrame";
-import { UsersIcon } from "./icons";
+import { BookmarkIcon, DeleteIcon, DisplayIcon, LockIcon, PersonIcon, SignInIcon, SignOutIcon } from "./icons";
 import { SignOutButton } from "./SignOutButton";
 import { ChangePassword } from "./ChangePassword";
 import { ThemeChoices } from "./ThemeToggle";
 import { Loading } from "./Loading";
-import { ACTION, ROW, ROW_LINK, ROW_LINK_DELETE } from "./settings-looks";
+import { ACTION, ROW, ROW_ICON, ROW_LINK, ROW_LINK_DELETE, ROW_NAME } from "./settings-looks";
 
 const DETAIL = "mt-0.5 text-12 text-muted";
 
@@ -42,35 +42,47 @@ async function SettingsContent() {
   return <div data-settings className="@container/settings flex flex-col divide-y divide-line *:py-4">
     {user === "unreachable" ? <p role="status" className="text-13">{ACCOUNT_UNREACHABLE}</p> :
       <div className={ROW}>
-        <div className="flex min-w-0 items-center gap-3">
+        <div className={ROW_NAME}>
           <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-raised font-semibold text-body">
-            {account ? account.email.slice(0, 1).toUpperCase() : <UsersIcon />}
+            {account ? account.email.slice(0, 1).toUpperCase() : <PersonIcon />}
           </span>
           <div className="min-w-0">
             <p className="font-medium text-ink wrap-anywhere">{account?.email ?? "Guest"}</p>
             {!account && <p className={DETAIL}>Sign in to save plots and their results.</p>}
           </div>
         </div>
-        {account ? <SignOutButton className={ACTION} /> : <Link href={signInHref("/settings")} className={ACTION}>Sign in</Link>}
+        {account ? <SignOutButton className={ACTION} icon={<SignOutIcon />} /> : <Link href={signInHref("/settings")} className={ACTION}><SignInIcon />Sign in</Link>}
       </div>}
     {/* One line at any width: the switch is three small knobs, with room beside its label. */}
     <div className="flex items-center justify-between gap-5 text-13">
-      <div><p>Display mode</p><p className={DETAIL}>Light, dark or as your device.</p></div>
+      <div className={ROW_NAME}>
+        <span className={ROW_ICON}><DisplayIcon /></span>
+        <div><p>Display mode</p><p className={DETAIL}>Light, dark or as your device.</p></div>
+      </div>
       <ThemeChoices />
     </div>
     {/* Palette selection is temporarily hidden; stored appearance still restores normally. */}
     {account && <ChangePassword />}
-    {account && <div>
-      <MoveLink href="/plots" className={ROW_LINK}>{MY_PLOTS}</MoveLink>
-      <p className={DETAIL}>Your saved plots and their results.</p>
+    {account && <div className={ROW_NAME}>
+      <span className={ROW_ICON}><BookmarkIcon /></span>
+      <div>
+        <MoveLink href="/plots" className={ROW_LINK}>{MY_PLOTS}</MoveLink>
+        <p className={DETAIL}>Your saved plots and their results.</p>
+      </div>
     </div>}
-    <div>
-      <MoveLink href="/privacy" className={ROW_LINK}>{PRIVACY}</MoveLink>
-      <p className={DETAIL}>What Deforest Lens keeps about you, and for how long.</p>
+    <div className={ROW_NAME}>
+      <span className={ROW_ICON}><LockIcon /></span>
+      <div>
+        <MoveLink href="/privacy" className={ROW_LINK}>{PRIVACY}</MoveLink>
+        <p className={DETAIL}>What Deforest Lens keeps about you, and for how long.</p>
+      </div>
     </div>
-    {account && <div>
-      <MoveLink href="/account" className={ROW_LINK_DELETE}>Delete account</MoveLink>
-      <p className={DETAIL}>Erases your saved plots, files and results.</p>
+    {account && <div className={ROW_NAME}>
+      <span className={ROW_ICON}><DeleteIcon /></span>
+      <div>
+        <MoveLink href="/account" className={ROW_LINK_DELETE}>Delete account</MoveLink>
+        <p className={DETAIL}>Erases your saved plots, files and results.</p>
+      </div>
     </div>}
   </div>;
 }

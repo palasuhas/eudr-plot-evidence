@@ -21,7 +21,7 @@
  */
 import type { Metadata } from "next";
 import { PlotsFrame } from "./frame";
-import { OutlineIcon } from "@/components/icons";
+import { BookmarkIcon } from "@/components/icons";
 import { PANE } from "@/components/ui";
 import { PICK_A_PLOT, SAVED_PLOT } from "@/lib/wording";
 
@@ -37,7 +37,7 @@ export default function MyPlots() {
       back="/plots"
       pane={
         <aside aria-label={SAVED_PLOT} data-saved-pane="empty" className={`${PANE} items-center justify-center p-6 text-center text-body max-md:hidden md:h-full`}>
-          <span className="mb-4 grid size-12 place-items-center rounded-panel border border-line text-muted" aria-hidden="true"><OutlineIcon /></span>
+          <span className="mb-4 grid size-12 place-items-center rounded-panel border border-line text-muted" aria-hidden="true"><BookmarkIcon /></span>
           <p className="max-w-60">{PICK_A_PLOT}</p>
         </aside>
       }

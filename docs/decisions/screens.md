@@ -18,7 +18,9 @@ way and nobody re-argues it from taste.
 - Every dropdown has one look in the palette's colours; a phone keeps its own picker.
 - Two choices are two buttons, not a menu: under File upload, Choose file and Try a sample stand side by side.
 - Every button with words is one height, 32 pixels, 36 on a phone or under a finger; the button that really deletes has red words and a red edge; the plot chat's small buttons are tinted pills.
-- Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab, and the radius box steps.
+- Every card and tile wears the lookup box's soft edge and shadow; the start box offers its example to Tab.
+- The radius box shows its default, 0 for the exact point, with − and + buttons; a refused lookup's red line, the hint for unreadable text and the AI's notice and reading line sit under the box, never in it.
+- Every icon is Lucide's, in one line weight; a button with words takes one only when its action has an obvious picture, and one picture keeps one meaning.
 - One scale for the app's look: eight text sizes, five corners, twelve gaps, four weights, palette colours only and two shadows, styled with classes and shared looks (plan 14).
 - The landing page wears the app's look: a map in the app's rounded frame, with the headline and the legend on two floating cards. It has no typeface, button or corner of its own.
 - The landing page answers eight questions on one card, one answer open at a time.
@@ -205,6 +207,50 @@ pictures for the owner to approve.
 
 ---
 
+## The radius says its default, and an error sits under the box
+
+**Decision.** From the owner, 2026-12-24:
+
+- **The radius box reads "Radius in metres (0)",** with − and + buttons that step ten metres. 0 is
+  the default and means the exact point, typed or left empty, so no one-point lookup changed.
+  Anything else that is not a radius is refused with "The radius must be 0 or more metres, such as
+  300." (owner, 2026-12-24, in the review of PR #86).
+- **The red line saying why a lookup was refused sits under the lookup box,** never in it. So do the
+  grey line for text the app cannot read and the notice that Look up will use the AI, their words
+  unchanged (owner, 2026-12-24, second round), and the line saying the AI is reading, with its
+  Cancel (third round). The notice still shows before anything is sent. The card to confirm what the
+  AI found stays in the box.
+
+**Why.** "(optional)" did not say what an empty box does. The error opened inside the box and
+stretched it, which looked wrong. The others did the same.
+
+**What it cost.** A typed 0, refused before, is now read as the exact point.
+`scripts/refusal-place-browser.mjs` holds the four lines' places.
+
+---
+
+## One icon set
+
+**Decision.** From the owner's answers of 2026-12-24:
+
+- **Every icon is Lucide's,** in the app's own frame and one line weight, kept in
+  `src/components/icons.tsx` with nothing installed. A typed arrow or star is an icon too.
+- **A button with words takes an icon when its action has an obvious picture:** Look up, Choose
+  file, Download, Search, Swap, Try again, Stop, Sign in, Sign out, Delete. Cancel, Edit, Clear, the
+  chat's suggested questions and links inside sentences stay words.
+- **One picture keeps one meaning.** In the sidebar, My plots is a bookmark (it had the Draw
+  outline tool's shape), Next steps a checklist (it had the map layers') and the account one person.
+- **Each Settings row starts with an icon,** in one column, so the rows read like the sidebar's.
+
+**Why.** Half the icons were Lucide's, the rest drawn by hand or copied from Odyss, and a few buttons
+had a drawing of their own with a thicker or thinner line. An icon helps a person find an action,
+but one on every button is clutter.
+
+**What it cost.** Look up, Choose file and a few other buttons are wider by one icon. `scripts/icons.test.mjs`
+fails when an icon is drawn or typed outside the one file.
+
+---
+
 ## Settings, fields and links (plan 14, task 4)
 
 **Decision.** From the owner's review of the plan 14, task 4 pictures (2026-12-13):
@@ -254,7 +300,7 @@ The first pointer-initiated Tab accepting an example skips the card's thick focu
 
 **Decision.** Every card and tile (the shared `TILE`, `FOLD` and `STEP`, the reading pane `PANE`, and the My plots list) wears the lookup start box's edge: a one-pixel line in `--color-card-edge` and the card shadow. In light mode the edge is the palette's line and the shadow shows; in dark mode the shadow is off and the edge is the line a step brighter, as the start box's was. `ui.ts` `CARD_EDGE` and `globals.css` `--color-card-edge` are the one place for it, and `scripts/lookup-box-browser.mjs` measures it in all four palettes, light and dark.
 
-**Changed in the same round (owner, 2026-11-23).** The start box's example is only an example, so it sits lighter, and Tab in the empty start box puts it in, so a visitor can try the app at once; a note with a drawn Tab key says so, where there is a keyboard. A second Tab moves on, and beside a result the strip's box takes Tab as any box does. The radius box has up and down buttons inside its edge, which step ten metres, never to zero or past the largest circle; the arrow keys do the same.
+**Changed in the same round (owner, 2026-11-23).** The start box's example is only an example, so it sits lighter, and Tab in the empty start box puts it in, so a visitor can try the app at once; a note with a drawn Tab key says so, where there is a keyboard. A second Tab moves on, and beside a result the strip's box takes Tab as any box does. The radius box has up and down buttons inside its edge, which step ten metres, never to zero or past the largest circle; the arrow keys do the same. (Since 2026-12-24 the buttons are − and +, and they step down to 0, the exact point, [above](#the-radius-says-its-default-and-an-error-sits-under-the-box).)
 
 **Why.** Suhas liked the start box's edge and asked for it on every tile, and asked for the example to read as an example a visitor can try with one key (2026-11-23).
 

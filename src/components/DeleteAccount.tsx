@@ -23,6 +23,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useConfirm } from "./Confirm";
 import { ERROR, FIELD, GREY, LABEL } from "./ui";
+import { DeleteIcon } from "./icons";
 import { Busy } from "./Waiting";
 import {
   CONFIRM_DELETE_ACCOUNT,
@@ -68,7 +69,7 @@ export function DeleteAccount() {
           <input name="password" type="password" autoComplete="current-password" required className={FIELD} />
         </label>
         <button type="submit" disabled={busy} className={`${GREY} self-start`}>
-          <Busy since={busy} idle={DELETE_ACCOUNT} busy={DELETING} />
+          <Busy icon={<DeleteIcon />} since={busy} idle={DELETE_ACCOUNT} busy={DELETING} />
         </button>
         {error && <p role="alert" className={ERROR}>{error}</p>}
       </form>

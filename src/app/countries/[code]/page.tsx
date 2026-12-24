@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { lookupCountry } from "@/lib/countries";
 import { CountryResult } from "@/components/CountryResult";
+import { BackIcon } from "@/components/icons";
 import { LINK } from "@/components/ui";
 import { BACK_LINK, PAGE } from "@/components/page-looks";
 import { Loading } from "@/components/Loading";
@@ -30,7 +31,7 @@ export default function Country({ params, searchParams }: PageProps<"/countries/
   </main>;
 }
 
-const BACK = "← Country overview";
+const BACK = <><BackIcon />Country overview</>;
 
 /* On its own page, each of the country's two tables sits on a card of its own, and each source line
  * is muted, a step under its table; the background's sources sit tight under their words. */
