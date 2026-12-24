@@ -98,7 +98,7 @@ async function refuseOccupied(port, probe, what) {
  * `run` is handed a page object with the four verbs a screenshot session needs:
  * `go`, `run`, `wait` and `shot`.
  */
-export async function withChrome(drive, { port = 9333, width = 1280, height = 900, scrollbars = false, limit = 600_000 } = {}) {
+export async function withChrome(drive, { port = 9333, width = 1280, height = 900, scrollbars = false, limit = 600_000, tour = false } = {}) {
   await refuseOccupied(port, '/json/version', 'headless Chrome')
 
   const profile = mkdtempSync(path.join(tmpdir(), 'shoot-'))
@@ -133,6 +133,9 @@ export async function withChrome(drive, { port = 9333, width = 1280, height = 90
       await Promise.race([
         (async () => {
           page = await attach(port, { width, height })
+          /* A fresh profile is a first visit, whose intro tour would take the focus and cover the
+           * page, so it is marked as seen unless the check is about the tour. */
+          if (!tour) await page.onNewDocument("try { localStorage.setItem('eudr:toured', 'done') } catch {}")
           await drive(page)
         })(),
         overrun,

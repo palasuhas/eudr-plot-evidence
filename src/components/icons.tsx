@@ -346,3 +346,11 @@ export const LockIcon = () => (
 
 /** Save a named plot, using the shared icon frame. */
 export const SaveIcon = () => <Glyph><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></Glyph>;
+
+/** Take the intro tour. Lucide "compass". */
+export const CompassIcon = () => (
+  <Glyph>
+    <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />
+    <circle cx="12" cy="12" r="10" />
+  </Glyph>
+);

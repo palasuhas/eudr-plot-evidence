@@ -11,6 +11,7 @@
  *   - A theme chosen on this browser is applied before the first paint; "follow my computer" is
  *     left to the stylesheet.
  *   - The workspace scrolls between the navigation and the privacy footer.
+ *   - The intro tour is mounted here and shows on the lookup page only (../components/Tour.tsx).
  *   - The rail is told whether the visitor is signed in, checked on the server from the session
  *     cookie (../lib/auth.ts); a signed-out visit does not reach the database. The pages are told
  *     too, through ../components/Account.tsx, so a result can offer "Save this plot".
@@ -43,6 +44,7 @@ import { Public_Sans } from "next/font/google";
 import { AppFooter } from "@/components/AppFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Rail } from "@/components/Rail";
+import { Tour } from "@/components/Tour";
 import { Arrivals } from "@/components/MoveLink";
 import { RING } from "@/components/ui";
 import { AccountProvider } from "@/components/Account";
@@ -128,6 +130,7 @@ export default async function RootLayout({ children, modal }: LayoutProps<"/">) 
           <AppFooter signedIn={!!account} />
         </div>
         {modal}
+        <Tour />
       </body>
     </html>
   );
